@@ -41,22 +41,17 @@ DebuggerSettings class >> generalDebuggingSettingsOn: aBuilder [
 				description: 'How deprecation are handled';
 				target: Deprecation;
 				with: [
-					(aBuilder setting: #activateTransformations)
-						label:
-							'Performs automatic transformations on deprecated methods';
-						default: true;
+					(aBuilder pickOne: #reaction)
+						label: 'Reaction';
+						domainValues: DeprecationReaction allSubclasses;
+						default: Deprecation defaultReaction;
+						description: 'What happens when a deprecated method runs. Every deprecation is recorded in the log anyway.'.
+					(aBuilder pickOne: #rewriting)
+						label: 'Rewrite the callers';
+						domainValues: DeprecationRewriting allSubclasses;
+						default: Deprecation defaultRewriting;
 						description:
-							'If true, then the caller will be rewritten for each deprecated method invocation'.
-					(aBuilder setting: #raiseWarning)
-						label: 'Raise a blocking dialog';
-						default: true;
-						description:
-							'If true, then a dialog is popup for each deprecated method invocation'.
-					(aBuilder setting: #showWarning)
-						label: 'Transcript message';
-						default: true;
-						description:
-							'If true, then a message is send to the Transcript for each deprecated method invocation' ].
+							'When a deprecation that has a rewriting rule rewrites the caller of the deprecated method. PHEP-0004 rewrites only in the last version of its compatibility period: 4 versions for kernel packages, 2 for the others.' ].
 
 			(aBuilder setting: #logDebuggerStackToFile)
 				label: 'Write message to debug log file when fall into debugger';
