@@ -5,27 +5,43 @@ Class {
 	#package : 'BaselineOfUnifiedFFI'
 }
 
-{ #category : 'baseline' }
+{ #category : 'baselines' }
 BaselineOfUnifiedFFI >> baseline: spec [
 
 	<baseline>
+	| repository |
+	repository := self packageRepositoryURLForSpec: spec.
 	spec for: #common do: [
-		spec baseline: 'OSEnvironments' with: [
-			spec
-				repository: (self packageRepositoryURLForSpec: spec);
-				loads: #( 'Core' ) ].
-		spec baseline: 'OSEnvironmentsTests' with: [
-			spec
-				repository: (self packageRepositoryURLForSpec: spec);
-				className: 'BaselineOfOSEnvironments';
-				loads: #( 'Tests' ) ].
+			spec postLoadDoIt: #reset.
 
-		spec
-			package: 'UnifiedFFI' with: [ spec requires: #( 'OSEnvironments' ) ];
-			package: 'UnifiedFFI-Tests' with: [ spec requires: #( 'UnifiedFFI' ) ].
+			"UnifiedFFI extends Bitmap with tfPointerAddress"
+			spec baseline: 'Display' with: [ spec loads: #( 'Core' ) from: repository ].
 
-		spec
-			group: 'default' with: #( 'core' );
-			group: 'minimal' with: #( 'UnifiedFFI' 'OSEnvironments' );
-			group: 'core' with: #( 'minimal' 'UnifiedFFI-Tests' 'OSEnvironmentsTests' ) ]
+			"The tests decompile FFI methods"
+			spec baseline: 'Flashback' with: [ spec loads: #( 'Core' ) from: repository ].
+
+			spec baseline: 'OSEnvironments' with: [ spec loads: #( 'Core' ) from: repository ].
+			spec baseline: 'OSEnvironmentsTests' with: [
+				spec
+					repository: repository;
+					className: 'BaselineOfOSEnvironments';
+					loads: #( 'Tests' ) ].
+
+			spec
+				package: 'UnifiedFFI' with: [ spec requires: #( 'Display' ) ];
+				package: 'UnifiedFFI-Tests' with: [ spec requires: #( 'UnifiedFFI' 'OSEnvironments' 'Flashback' ) ].
+
+			spec
+				group: 'default' with: #( 'core' );
+				group: 'minimal' with: #( 'UnifiedFFI' 'OSEnvironments' );
+				group: 'core' with: #( 'minimal' 'Tests' );
+				group: 'Tests' with: #( 'UnifiedFFI-Tests' 'OSEnvironmentsTests' ) ]
+]
+
+{ #category : 'do-its' }
+BaselineOfUnifiedFFI >> reset [
+
+	self classNamed: #FFIMethodRegistry ifPresent: [ :class | class resetAll ].
+
+	self classNamed: #FFIBackend ifPresent: [ :class | class reset ]
 ]
