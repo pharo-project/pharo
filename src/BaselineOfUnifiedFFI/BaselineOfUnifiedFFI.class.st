@@ -10,18 +10,35 @@ BaselineOfUnifiedFFI >> baseline: spec [
 
 	<baseline>
 	spec for: #common do: [
-		spec baseline: 'OSEnvironments' with: [ spec loads: #( 'Core' ) ].
-		spec baseline: 'OSEnvironmentsTests' with: [
+			spec postLoadDoIt: #reset.
+
+			"UnifiedFFI extends Bitmap with tfPointerAddress"
+			spec baseline: 'Display' with: [ spec loads: #( 'Core' ) ].
+
+			"The tests decompile FFI methods"
+			spec baseline: 'Flashback' with: [ spec loads: #( 'Core' ) ].
+
+			spec baseline: 'OSEnvironments' with: [ spec loads: #( 'Core' ) ].
+			spec baseline: 'OSEnvironmentsTests' with: [
+				spec
+					className: 'BaselineOfOSEnvironments';
+					loads: #( 'Tests' ) ].
+
 			spec
-				className: 'BaselineOfOSEnvironments';
-				loads: #( 'Tests' ) ].
+				package: 'UnifiedFFI' with: [ spec requires: #( 'Display' ) ];
+				package: 'UnifiedFFI-Tests' with: [ spec requires: #( 'UnifiedFFI' 'OSEnvironments' 'Flashback' ) ].
 
-		spec
-			package: 'UnifiedFFI' with: [ spec requires: #( 'OSEnvironments' ) ];
-			package: 'UnifiedFFI-Tests' with: [ spec requires: #( 'UnifiedFFI' ) ].
+			spec
+				group: 'default' with: #( 'core' );
+				group: 'minimal' with: #( 'UnifiedFFI' 'OSEnvironments' );
+				group: 'core' with: #( 'minimal' 'Tests' );
+				group: 'Tests' with: #( 'UnifiedFFI-Tests' 'OSEnvironmentsTests' ) ]
+]
 
-		spec
-			group: 'default' with: #( 'core' );
-			group: 'minimal' with: #( 'UnifiedFFI' 'OSEnvironments' );
-			group: 'core' with: #( 'minimal' 'UnifiedFFI-Tests' 'OSEnvironmentsTests' ) ]
+{ #category : 'do-its' }
+BaselineOfUnifiedFFI >> reset [
+
+	self classNamed: #FFIMethodRegistry ifPresent: [ :class | class resetAll ].
+
+	self classNamed: #FFIBackend ifPresent: [ :class | class reset ]
 ]
