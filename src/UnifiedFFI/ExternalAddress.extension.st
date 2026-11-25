@@ -36,11 +36,6 @@ ExternalAddress >> copyFrom: startIndex to: endIndex [
 ]
 
 { #category : '*UnifiedFFI' }
-ExternalAddress >> copyFromOffset: startZeroBasedOffset to: endZeroBasedOffset [
-	^ self copyFrom: startZeroBasedOffset + 1 to: endZeroBasedOffset + 1
-]
-
-{ #category : '*UnifiedFFI' }
 ExternalAddress >> freeArrayOfStrings [
 	"this is used to free an array created with `arrayOfStringsFrom:`"
 	| string index |
