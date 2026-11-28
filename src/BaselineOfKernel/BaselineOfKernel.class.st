@@ -98,6 +98,8 @@ BaselineOfKernel >> baseline: spec [
 				package: 'System-SessionManager';
 				package: 'System-Support';
 				package: 'Zinc-Character-Encoding-Core';
+
+				package: 'System-Interpreter';
 				package: 'Hermes-Extensions';
 				package: 'Hermes-Extensions-Tests' with: [ spec requires: #( 'Hermes-Extensions' ) ];
 				package: 'Clap-Core';
@@ -108,11 +110,11 @@ BaselineOfKernel >> baseline: spec [
 				package: 'Math-Operations-Extensions';
 				package: 'System-NumberPrinting';
 				package: 'Multilingual-Encodings';
+
 				package: 'Kernel-Tests';
 				package: 'Kernel-CodeModel-Tests';
-				package: 'System-Time-Tests';
-				package: 'System-Interpreter'.
-				
+				package: 'System-Time-Tests'.
+
 			spec
 				group: 'Core'
 				with:
