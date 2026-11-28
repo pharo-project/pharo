@@ -9,9 +9,8 @@ CompiledCode class >> checkIsValidBytecodeEncoder: aBytecodeEncoderSubclass [
 
 { #category : '*System-Interpreter' }
 CompiledCode >> encoderClass [
-	^ self signFlag
-		ifTrue: [ SecondaryBytecodeSetEncoderClass ]
-		ifFalse: [ PrimaryBytecodeSetEncoderClass ]
+
+	^ EncoderForSistaV1
 ]
 
 { #category : '*System-Interpreter' }
@@ -57,34 +56,6 @@ CompiledCode >> headerDescription [
 	self frameSize printOn: s.
 	s nextPut: $"; cr.
 	^ s contents
-]
-
-{ #category : '*System-Interpreter' }
-CompiledCode class >> initializeEncoderClasses [
-
-	SecondaryBytecodeSetEncoderClass := EncoderForSistaV1
-]
-
-{ #category : '*System-Interpreter' }
-CompiledCode class >> installPrimaryBytecodeSet: aBytecodeEncoderSubclass [
-
-	PrimaryBytecodeSetEncoderClass == aBytecodeEncoderSubclass ifTrue:
-		[ ^self ].
-	self checkIsValidBytecodeEncoder: aBytecodeEncoderSubclass.
-	self checkBytecodeSetConflictsInMethodsWith: [:m|
-		m usesPrimaryBytecodeSet and: [m encoderClass ~~ aBytecodeEncoderSubclass]].
-	PrimaryBytecodeSetEncoderClass := aBytecodeEncoderSubclass
-]
-
-{ #category : '*System-Interpreter' }
-CompiledCode class >> installSecondaryBytecodeSet: aBytecodeEncoderSubclass [
-
-	PrimaryBytecodeSetEncoderClass == aBytecodeEncoderSubclass ifTrue:
-		[ ^ self ].
-	self checkIsValidBytecodeEncoder: aBytecodeEncoderSubclass.
-	self checkBytecodeSetConflictsInMethodsWith: [ :m |
-		m usesSecondaryBytecodeSet and: [ m encoderClass ~~ aBytecodeEncoderSubclass ] ].
-	SecondaryBytecodeSetEncoderClass := aBytecodeEncoderSubclass
 ]
 
 { #category : '*System-Interpreter' }

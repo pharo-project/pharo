@@ -30,8 +30,6 @@ Class {
 	#type : 'compiledMethod',
 	#classVars : [
 		'LargeFrame',
-		'PrimaryBytecodeSetEncoderClass',
-		'SecondaryBytecodeSetEncoderClass',
 		'SmallFrame'
 	],
 	#category : 'Kernel-CodeModel-Methods',
@@ -126,9 +124,9 @@ CompiledCode class >> handleFailingNew: numberOfBytes header: headerWord [
 
 { #category : 'instance creation' }
 CompiledCode class >> headerFlagForEncoder: anEncoderClass [
-	anEncoderClass == PrimaryBytecodeSetEncoderClass ifTrue: [ ^ 0 ].
-	anEncoderClass == SecondaryBytecodeSetEncoderClass ifTrue: [ ^ SmallInteger minVal ].
-	self error: 'The encoder is not one of the two installed bytecode sets'
+
+	"We only have a single bytecode set now"
+	^ 0
 ]
 
 { #category : 'class initialization' }
