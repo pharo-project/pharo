@@ -132,25 +132,12 @@ CompiledCode class >> headerFlagForEncoder: anEncoderClass [
 ]
 
 { #category : 'class initialization' }
-CompiledCode class >> installPrimaryBytecodeSet: aBytecodeEncoderSubclass [
+CompiledCode class >> initialize [
+	"Initialize class variables specifying the size of the temporary frame
+	needed to run instances of me."
 
-	PrimaryBytecodeSetEncoderClass == aBytecodeEncoderSubclass ifTrue:
-		[ ^self ].
-	self checkIsValidBytecodeEncoder: aBytecodeEncoderSubclass.
-	self checkBytecodeSetConflictsInMethodsWith: [:m|
-		m usesPrimaryBytecodeSet and: [m encoderClass ~~ aBytecodeEncoderSubclass]].
-	PrimaryBytecodeSetEncoderClass := aBytecodeEncoderSubclass
-]
-
-{ #category : 'class initialization' }
-CompiledCode class >> installSecondaryBytecodeSet: aBytecodeEncoderSubclass [
-
-	PrimaryBytecodeSetEncoderClass == aBytecodeEncoderSubclass ifTrue:
-		[ ^ self ].
-	self checkIsValidBytecodeEncoder: aBytecodeEncoderSubclass.
-	self checkBytecodeSetConflictsInMethodsWith: [ :m |
-		m usesSecondaryBytecodeSet and: [ m encoderClass ~~ aBytecodeEncoderSubclass ] ].
-	SecondaryBytecodeSetEncoderClass := aBytecodeEncoderSubclass
+	SmallFrame := 16. "Context range for temps+stack"
+	LargeFrame := 56
 ]
 
 { #category : 'instance creation' }
@@ -416,24 +403,6 @@ CompiledCode >> hasSelector: selector [
 	^ self hasSelector: selector specialSelectorIndex: (Smalltalk specialSelectorIndexOrNil: selector)
 ]
 
-{ #category : 'accessing - literals' }
-CompiledCode >> hasSelector: selector specialSelectorIndex: specialOrNil [
-	"Answers true if the method refers to the selector.
-	 If you don't know what's a special selector, use #hasSelector:.
-	 If you do, you may call this method directly to avoid recomputing
-	 the special selector index all the time.
-	 I traverse the method and all the compiled blocks in the literals"
-	
-	(self refersToLiteral: selector) ifTrue: [ ^ true ].
-	"refersToLiteral: traverses all blocks, but only for non-special literals"
-	specialOrNil ifNil: [ ^ false ].
-	"if the selector is special, scan all blocks and myself"
-	self withAllBlocksDo: [ :aCompiledCode |
-		(aCompiledCode scanFor: self encoderClass firstSpecialSelectorByte + specialOrNil)
-			ifTrue: [ ^true ] ].
-	^false
-]
-
 { #category : 'testing' }
 CompiledCode >> hasSourceCode [
 	^ self subclassResponsibility
@@ -471,33 +440,6 @@ CompiledCode >> header [
 	receiver and the form of the context needed to run the receiver."
 
 	^self objectAt: 1
-]
-
-{ #category : 'accessing - literals' }
-CompiledCode >> headerDescription [
-	"Answer a description containing the information about the form of the
-	receiver and the form of the context needed to run the receiver."
-
-	| s |
-	s := '' writeStream.
-	self header printOn: s.
-	s cr; nextPutAll: '"signFlag: '.
-	self signFlag printOn: s.
-	s nextPutAll: ' ('.
-	self encoderClass name printOn: s.
-	s nextPut: $).
-	s cr; nextPutAll: 'primitive: '.
-	self primitive printOn: s.
-	s cr; nextPutAll: ' numArgs: '.
-	self numArgs printOn: s.
-	s cr; nextPutAll: ' numTemps: '.
-	self numTemps printOn: s.
-	s cr; nextPutAll: ' numLiterals: '.
-	self numLiterals printOn: s.
-	s cr; nextPutAll: ' frameSize: '.
-	self frameSize printOn: s.
-	s nextPut: $"; cr.
-	^ s contents
 ]
 
 { #category : 'accessing - literals' }
@@ -650,16 +592,6 @@ CompiledCode >> literalsToSkip [
 	^ self subclassResponsibility
 ]
 
-{ #category : 'scanning' }
-CompiledCode >> localReadsSelf [
-	^ self encoderClass readsSelfFor: self
-]
-
-{ #category : 'scanning' }
-CompiledCode >> localReadsThisContext [
-	^ self encoderClass readsThisContextFor: self
-]
-
 { #category : 'testing' }
 CompiledCode >> localSendsAnySelectorOf: aCollection [
 	<reflection: 'Structural queries on methods - Method element references'>
@@ -669,11 +601,6 @@ CompiledCode >> localSendsAnySelectorOf: aCollection [
 	].
 
 	^ false
-]
-
-{ #category : 'scanning' }
-CompiledCode >> localSendsToSuper [
-	^ self encoderClass sendsToSuperFor: self
 ]
 
 { #category : 'scanning' }

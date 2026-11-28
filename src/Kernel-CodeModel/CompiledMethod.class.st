@@ -431,11 +431,6 @@ CompiledMethod >> literalsToSkip [
 	^ 2
 ]
 
-{ #category : 'queries' }
-CompiledMethod >> markerOrNil [
-	^ self encoderClass markerOrNilFor: self
-]
-
 { #category : 'accessing' }
 CompiledMethod >> method [
 	"polymorphic with closure"

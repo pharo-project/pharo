@@ -18,6 +18,12 @@ BytecodeEncoder class >> arraySizeLimitForPushArrayInstruction [
 	^ 127
 ]
 
+{ #category : 'class initialization' }
+BytecodeEncoder class >> initialize [
+
+	CompiledCode initializeEncoderClasses
+]
+
 { #category : 'accessing' }
 BytecodeEncoder class >> instructionSizeAt: pc of: aMehtod [
 
