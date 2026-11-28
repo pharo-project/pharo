@@ -12,23 +12,9 @@ Class {
 		'sender',
 		'pc'
 	],
-	#classVars : [
-		'SpecialConstants'
-	],
-	#category : 'Kernel-CodeModel-Methods',
-	#package : 'Kernel-CodeModel',
-	#tag : 'Methods'
+	#category : 'System-Interpreter',
+	#package : 'System-Interpreter'
 }
-
-{ #category : 'class initialization' }
-InstructionStream class >> initialize [
-	"Initialize an array of special constants returned by single-bytecode returns."
-
-	SpecialConstants :=
-		(Array with: true with: false with: nil)
-			, (Array with: -1 with: 0 with: 1 with: 2)
-	"InstructionStream initialize."
-]
 
 { #category : 'instance creation' }
 InstructionStream class >> on: method [
@@ -153,27 +139,19 @@ InstructionStream >> interpretNext3ByteSistaV1Instruction: bytecode for: client 
 	pc := pc + 2.
 	client pc: pc.
 	"we search the bytecodes by what we expect to be the static frequency."
-	bytecode = 248 ifTrue:
-		[^client callPrimitive: byte2 + (byte3 bitShift: 8)].
-	bytecode = 250 ifTrue:
-		[self error: 'We only support full blocks'].
-	bytecode = 251 ifTrue:
-		[^client pushRemoteTemp: byte2 inVectorAt: byte3].
-	bytecode = 252 ifTrue:
-		[^client storeIntoRemoteTemp: byte2 inVectorAt: byte3].
-	bytecode = 253 ifTrue:
-		[^client popIntoRemoteTemp: byte2 inVectorAt: byte3].
+	bytecode = 248 ifTrue: [ ^ client callPrimitive: byte2 + (byte3 bitShift: 8) ].
+	bytecode = 250 ifTrue: [ self error: 'We only support full blocks' ].
+	bytecode = 251 ifTrue: [ ^ client pushRemoteTemp: byte2 inVectorAt: byte3 ].
+	bytecode = 252 ifTrue: [ ^ client storeIntoRemoteTemp: byte2 inVectorAt: byte3 ].
+	bytecode = 253 ifTrue: [ ^ client popIntoRemoteTemp: byte2 inVectorAt: byte3 ].
 	"249		11111001 	xxxxxxxx	syyyyyyy	Reserved for Push Float"
-	bytecode = 254 ifTrue:
-		[^client
-			jumpOrPopIfNotInstanceOf: (method literalAt: (extA bitShift: 8) + byte2 + 1)
-			distance: ((extB bitShift: 8) + byte3) ].
-	bytecode = 249 ifTrue:
-		[^client
-			pushFullClosure: (method literalAt: (extA bitShift: 8) + byte2 + 1)
-			numCopied: (byte3 bitAnd: 16r3F)
-			receiverOnStack: (byte3 bitAt: 7) = 1
-			ignoreOuterContext: (byte3 bitAt: 8) = 1 ].
+	bytecode = 254 ifTrue: [ ^ self notYetImplemented ].
+	bytecode = 249 ifTrue: [
+		^ client
+			  pushFullClosure: (method literalAt: (extA bitShift: 8) + byte2 + 1)
+			  numCopied: (byte3 bitAnd: 16r3F)
+			  receiverOnStack: (byte3 bitAt: 7) = 1
+			  ignoreOuterContext: (byte3 bitAt: 8) = 1 ].
 	^ client unusedBytecode
 ]
 
@@ -326,6 +304,13 @@ InstructionStream >> method: method pc: startpc [
 	pc := startpc
 ]
 
+{ #category : 'as yet unclassified' }
+InstructionStream >> nextPc: currentByte [
+	"Answer the pc of the next bytecode following the current one, given the current bytecode.
+	 Skips the extension bytecodes."
+	^ pc + (self method encoderClass instructionSizeAt: pc of: self method)
+]
+
 { #category : 'scanning' }
 InstructionStream >> pc [
 	"Answer the index of the next bytecode."
@@ -365,6 +350,20 @@ InstructionStream >> scanFor: scanBlock [
 			[^true].
 		 pc := pc + (encoderClass instructionSizeAt: pc of: method)].
 	^false
+]
+
+{ #category : 'not yet' }
+InstructionStream >> secondByte [
+	"Answer the second byte of the current bytecode."
+
+	^ self method at: self pc + 1
+]
+
+{ #category : 'not yet' }
+InstructionStream >> selectorToSendOrSelf [
+	"If this instruction is a send, answer the selector, otherwise answer self."
+ 
+	^ self method encoderClass selectorToSendOrItselfFor: self in: self method at: pc
 ]
 
 { #category : 'should be packaged in sindarin' }

@@ -266,8 +266,8 @@ literal which is a Smi
 Class {
 	#name : 'EncoderForSistaV1',
 	#superclass : 'BytecodeEncoder',
-	#category : 'Kernel-BytecodeEncoders',
-	#package : 'Kernel-BytecodeEncoders'
+	#category : 'System-Interpreter',
+	#package : 'System-Interpreter'
 }
 
 { #category : 'bytecode decoding' }

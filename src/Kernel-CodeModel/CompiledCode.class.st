@@ -75,13 +75,6 @@ CompiledCode class >> checkBytecodeSetConflictsInMethodsWith: aBlock [
 		ifFound: [ Warning signal: 'There are existing CompiledMethods with a different encoderClass.' ]
 ]
 
-{ #category : 'class initialization' }
-CompiledCode class >> checkIsValidBytecodeEncoder: aBytecodeEncoderSubclass [
-
-	(aBytecodeEncoderSubclass inheritsFrom: BytecodeEncoder) ifFalse:
-		[self error: 'A bytecode set encoder is expected to be a subclass of BytecodeEncoder']
-]
-
 { #category : 'accessing' }
 CompiledCode class >> fullFrameSize [
 
@@ -136,17 +129,6 @@ CompiledCode class >> headerFlagForEncoder: anEncoderClass [
 	anEncoderClass == PrimaryBytecodeSetEncoderClass ifTrue: [ ^ 0 ].
 	anEncoderClass == SecondaryBytecodeSetEncoderClass ifTrue: [ ^ SmallInteger minVal ].
 	self error: 'The encoder is not one of the two installed bytecode sets'
-]
-
-{ #category : 'class initialization' }
-CompiledCode class >> initialize [
-	"Initialize class variables specifying the size of the temporary frame
-	needed to run instances of me."
-
-	SmallFrame := 16.	"Context range for temps+stack"
-	LargeFrame := 56.
-	PrimaryBytecodeSetEncoderClass := nil. "Old encoder was removed"
-	SecondaryBytecodeSetEncoderClass := EncoderForSistaV1
 ]
 
 { #category : 'class initialization' }
@@ -338,13 +320,6 @@ CompiledCode >> definitionString [
 	"Polymorphic to class definitionString"
 
 	^ self sourceCode
-]
-
-{ #category : 'accessing' }
-CompiledCode >> encoderClass [
-	^ self signFlag
-		ifTrue: [ SecondaryBytecodeSetEncoderClass ]
-		ifFalse: [ PrimaryBytecodeSetEncoderClass ]
 ]
 
 { #category : 'accessing' }
@@ -676,32 +651,6 @@ CompiledCode >> literalsToSkip [
 ]
 
 { #category : 'scanning' }
-CompiledCode >> localMessages [
-	"Answer a Set of all the message selectors sent by this method."
-
-	<reflection: 'Structural queries on methods - Method element references'>
-	| scanner aSet |
-	aSet := IdentitySet new.
-	scanner := InstructionStream on: self.
-	scanner scanFor: [ :x |
-		| selectorOrSelf |
-		(selectorOrSelf := scanner selectorToSendOrSelf) isSymbol
-			ifTrue: [ aSet add: selectorOrSelf ].
-		false "keep scanning" ].
-	^ aSet
-]
-
-{ #category : 'scanning' }
-CompiledCode >> localReadsRef: literalAssociation [
-	"Answer whether the receiver loads the argument."
-	| litIndex scanner |
-	(litIndex := self indexOfLiteral: literalAssociation) = 0 ifTrue:
-		[^false].
-	litIndex := litIndex - 1.
-	^(scanner := InstructionStream on: self) scanFor: (self encoderClass bindingReadScanBlockFor: litIndex using: scanner)
-]
-
-{ #category : 'scanning' }
 CompiledCode >> localReadsSelf [
 	^ self encoderClass readsSelfFor: self
 ]
@@ -725,16 +674,6 @@ CompiledCode >> localSendsAnySelectorOf: aCollection [
 { #category : 'scanning' }
 CompiledCode >> localSendsToSuper [
 	^ self encoderClass sendsToSuperFor: self
-]
-
-{ #category : 'scanning' }
-CompiledCode >> localWritesRef: literalAssociation [
-	"Answer whether the receiver stores into the argument."
-	| litIndex scanner |
-	(litIndex := self indexOfLiteral: literalAssociation) = 0 ifTrue:
-		[^false].
-	litIndex := litIndex - 1.
-	^(scanner := InstructionStream on: self) scanFor: (self encoderClass bindingWriteScanBlockFor: litIndex using: scanner)
 ]
 
 { #category : 'scanning' }
@@ -867,15 +806,6 @@ CompiledCode >> propertyAt: aString ifAbsent: aFullBlockClosure [
 ]
 
 { #category : 'scanning' }
-CompiledCode >> readsField: varIndex [
-	"Answer whether the receiver loads the instance variable indexed by the argument."
-	| varIndexCode scanner |
-	varIndexCode := varIndex - 1.
-	((scanner := InstructionStream on: self) scanFor: (self encoderClass instVarReadScanBlockFor: varIndexCode using: scanner)) ifTrue: [ ^ true ].
-	^ self innerCompiledBlocksAnySatisfy: [ :cb | cb readsField: varIndex ]
-]
-
-{ #category : 'scanning' }
 CompiledCode >> readsRef: literalAssociation [
 	"Answer whether the receiver loads the argument."
 	(self localReadsRef: literalAssociation) ifTrue: [ ^ true ].
@@ -956,16 +886,6 @@ CompiledCode >> sameLiteralsAs: method [
 	     and: [literal1 isAssociation
 	                ifTrue: [literal1 key = literal2 key and: [literal1 value = literal2 value]]
 	                ifFalse: [literal1 = literal2]]
-]
-
-{ #category : 'scanning' }
-CompiledCode >> scanFor: byte [
-	"Answer whether the receiver contains the argument as a bytecode."
-
-	^ (InstructionStream on: self) scanFor: [:instr | instr = byte]
-"
-Smalltalk browseAllSelect: [:m | m scanFor: 134]
-"
 ]
 
 { #category : 'accessing' }
@@ -1099,16 +1019,6 @@ CompiledCode >> withAllNestedLiteralsDo: aBlockClosure [
 
 	self withAllBlocksDo: [ :aCompiledCode |
 		aCompiledCode literals do: aBlockClosure ]
-]
-
-{ #category : 'scanning' }
-CompiledCode >> writesField: varIndex [
-	"Answer whether the receiver stores into the instance variable indexed by the argument."
-
-	| varIndexCode scanner |
-	varIndexCode := varIndex - 1.
-	((scanner := InstructionStream on: self) scanFor: (self encoderClass instVarWriteScanBlockFor: varIndexCode using: scanner)) ifTrue: [ ^ true ].
-	^ self innerCompiledBlocksAnySatisfy: [ :cb | cb writesField: varIndex ]
 ]
 
 { #category : 'scanning' }

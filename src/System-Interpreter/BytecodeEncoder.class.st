@@ -8,8 +8,8 @@ Class {
 		'stream',
 		'position'
 	],
-	#category : 'Kernel-BytecodeEncoders',
-	#package : 'Kernel-BytecodeEncoders'
+	#category : 'System-Interpreter',
+	#package : 'System-Interpreter'
 }
 
 { #category : 'accessing' }
