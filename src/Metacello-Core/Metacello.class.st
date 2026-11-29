@@ -389,26 +389,6 @@ Metacello >> onConflictUseLoaded [
 ]
 
 { #category : 'api options' }
-Metacello >> onDowngrade: aBlock [
-
-	self scriptExecutor onDowngrade: aBlock
-]
-
-{ #category : 'api options' }
-Metacello >> onDowngradeUseIncoming [
-  self onDowngrade: [ :ex :loaded :incoming | ex useIncoming ]
-]
-
-{ #category : 'api options' }
-Metacello >> onDowngradeUseIncoming: projectNames [
-
-	self onDowngrade: [ :ex :loaded :incoming |
-			(projectNames includes: loaded baseName)
-				ifTrue: [ ex useIncoming ]
-				ifFalse: [ ex useLoaded ] ]
-]
-
-{ #category : 'api options' }
 Metacello >> onLock: aBlock [
 
 	self scriptExecutor onLock: aBlock
