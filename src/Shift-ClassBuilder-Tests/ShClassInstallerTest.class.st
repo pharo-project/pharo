@@ -490,6 +490,38 @@ ShClassInstallerTest >> testRecompilingAClassKeepExtensionMethodsAsExtension [
 ]
 
 { #category : 'tests' }
+ShClassInstallerTest >> testRemovingClassSlotKeepsTheValuesOfTheOthers [
+
+	newClass := self newClass: #ShCITestClass slots: #(  ) metaclassSlots: #( a b c ).
+	newClass
+		instVarNamed: #a put: 1;
+		instVarNamed: #b put: 2;
+		instVarNamed: #c put: 3.
+
+	newClass class removeSlot: (newClass class slotNamed: #a).
+
+	self assert: (newClass instVarNamed: #b) equals: 2.
+	self assert: (newClass instVarNamed: #c) equals: 3
+]
+
+{ #category : 'tests' }
+ShClassInstallerTest >> testRemovingSlotKeepsTheValuesOfTheOthers [
+
+	| instance |
+	newClass := self newClass: #ShCITestClass slots: #( a b c ).
+	instance := newClass new.
+	instance
+		instVarNamed: #a put: 1;
+		instVarNamed: #b put: 2;
+		instVarNamed: #c put: 3.
+
+	newClass removeSlot: (newClass slotNamed: #a).
+
+	self assert: (instance instVarNamed: #b) equals: 2.
+	self assert: (instance instVarNamed: #c) equals: 3
+]
+
+{ #category : 'tests' }
 ShClassInstallerTest >> testShrinkingAnInstanceInvalidatesBlockClosures [
 
 	| clas inst block |
