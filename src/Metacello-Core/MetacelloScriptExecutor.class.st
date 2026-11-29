@@ -14,10 +14,25 @@ Class {
 		'roots',
 		'resolution'
 	],
+	#classVars : [
+		'ExecutionMutex'
+	],
 	#category : 'Metacello-Core-Scripts',
 	#package : 'Metacello-Core',
 	#tag : 'Scripts'
 }
+
+{ #category : 'execution' }
+MetacelloScriptExecutor class >> critical: aBlock [
+	"Evaluate aBlock while no script runs in another process. A script works on a copy of the registry that it installs while it runs (see MetacelloProjectRegistry class>>#copyRegistryDuring:commitIfSuccess:), so two scripts at once lose each other's registrations. A script that a script runs, from a postLoad for example, runs at once. A script stopped in a debugger would keep the others waiting, the UI process among them, until the debugger is closed: they fail instead"
+
+	| mutex owner |
+	mutex := ExecutionMutex ifNil: [ ExecutionMutex := Mutex new ].
+	owner := mutex owner.
+	(owner isNotNil and: [ owner ~~ Processor activeProcess and: [ owner isSuspended ] ]) ifTrue: [
+		MetacelloError signal: 'Another Metacello script is stopped, in a debugger probably: proceed or close it first' ].
+	^ mutex critical: aBlock
+]
 
 { #category : 'args' }
 MetacelloScriptExecutor >> addRoot: aProjectSpec [
@@ -70,18 +85,19 @@ MetacelloScriptExecutor >> classNameArg: anObject [
 
 { #category : 'execution' }
 MetacelloScriptExecutor >> execute [
-	"Perform the action with one engine on every root the script names"
+	"Perform the action with one engine on every root the script names, while no script runs in another process (see MetacelloScriptExecutor class>>#critical:)"
 
-	| engine |
-	engine := MetacelloScriptEngine new
-		          options: self options copy;
-		          roots: self rootSpecs;
-		          yourself.
-	^ [
-		  self class codeSupportAnnouncer announce: (MetacelloExecutionStartAnnouncement executor: self).
-		  engine perform: actionArg key withArguments: actionArg value ] ensure: [
-		  resolution := engine resolution.
-		  self class codeSupportAnnouncer announce: (MetacelloExecutionEndAnnouncement executor: self) ]
+	^ self class critical: [
+		  | engine |
+		  engine := MetacelloScriptEngine new
+			            options: self options copy;
+			            roots: self rootSpecs;
+			            yourself.
+		  [
+			  self class codeSupportAnnouncer announce: (MetacelloExecutionStartAnnouncement executor: self).
+			  engine perform: actionArg key withArguments: actionArg value ] ensure: [
+				  resolution := engine resolution.
+				  self class codeSupportAnnouncer announce: (MetacelloExecutionEndAnnouncement executor: self) ] ]
 ]
 
 { #category : 'actions api' }

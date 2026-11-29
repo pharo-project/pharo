@@ -52,6 +52,72 @@ MetacelloScriptExecutorTest >> testARegistryScriptOnARegisteredBaselineAnswersIt
 ]
 
 { #category : 'tests' }
+MetacelloScriptExecutorTest >> testAScriptInAnotherProcessWaitsForTheOneRunning [
+	"A script runs on a copy of the registry that it installs, and puts back the registry it found unless it keeps its copy. A resolve that started while a load ran, and ended after it, put back the registry from before the load, losing what the load registered"
+
+	| loadPaused letLoadGo resolvePaused letResolveGo loadDone resolveDone errors |
+	loadPaused := Semaphore new.
+	letLoadGo := Semaphore new.
+	resolvePaused := Semaphore new.
+	letResolveGo := Semaphore new.
+	loadDone := Semaphore new.
+	resolveDone := Semaphore new.
+	errors := OrderedCollection new.
+	[
+		[
+			Metacello new
+				baseline: 'TestToLock1';
+				repository: 'http://repo.com';
+				loader: MetacelloTestLoader new;
+				resolver: (MetacelloPausingResolver signalling: loadPaused waitingFor: letLoadGo);
+				load ]
+			on: Error
+			do: [ :error | errors add: error ].
+		loadDone signal ] fork.
+	loadPaused wait.
+	[
+		[
+			Metacello new
+				baseline: 'TestNoHooks';
+				repository: 'http://repo.com';
+				resolver: (MetacelloPausingResolver signalling: resolvePaused waitingFor: letResolveGo);
+				resolve ]
+			on: Error
+			do: [ :error | errors add: error ].
+		resolveDone signal ] fork.
+	resolvePaused waitTimeoutMilliseconds: 200.
+	letLoadGo signal.
+	loadDone wait.
+	letResolveGo signal.
+	resolveDone wait.
+
+	self assertEmpty: errors.
+	self assert:
+		(MetacelloProjectRegistry registrationNamed: 'TestToLock1' ifPresent: [ :each | each loadedInImage ] ifAbsent: [ false ])
+]
+
+{ #category : 'tests' }
+MetacelloScriptExecutorTest >> testAScriptWhileAnotherIsStoppedInADebuggerIsAnError [
+	"A script stopped in a debugger would keep the others waiting until the debugger is closed: run from the UI process, one would freeze the image"
+
+	| held process |
+	held := Semaphore new.
+	process := [
+		           MetacelloScriptExecutor critical: [
+			           held signal.
+			           Processor activeProcess suspend ] ] fork.
+	held wait.
+	[
+		self
+			should: [
+				Metacello new
+					baseline: 'TestToLock2';
+					repository: 'http://repo.com';
+					register ]
+			raise: MetacelloError ] ensure: [ process terminate ]
+]
+
+{ #category : 'tests' }
 MetacelloScriptExecutorTest >> testAScriptWithoutRootIsAnError [
 
 	self
