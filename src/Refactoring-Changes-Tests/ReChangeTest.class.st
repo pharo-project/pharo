@@ -487,6 +487,44 @@ ReChangeTest >> testPerformRenameInstanceVariable [
 	self deny: (change changeClass instVarNames includes: change newName)
 ]
 
+{ #category : 'tests - perform' }
+ReChangeTest >> testPerformRenameTypedClassInstanceVariable [
+
+	| define |
+	define := changes defineClass: [ :aBuilder |
+		          aBuilder
+			          superclass: Object;
+			          name: self changeMockClass name , 'Temporary';
+			          classSlots: { (#slot1 => InitializedSlot default: 5) };
+			          package: self class package name ].
+	self performAndUndoChange: define do: [
+		| rename |
+		rename := changes renameInstanceVariable: 'slot1' to: 'slot2' in: define definedClass class.
+		self performAndUndoChange: rename do: [
+			self assert: (define definedClass class slotNamed: #slot2) class equals: InitializedSlot.
+			self assert: (define definedClass class slotNamed: #slot2) default equals: 5 ].
+		self assert: (define definedClass class slotNamed: #slot1) class equals: InitializedSlot ]
+]
+
+{ #category : 'tests - perform' }
+ReChangeTest >> testPerformRenameTypedInstanceVariable [
+
+	| define |
+	define := changes defineClass: [ :aBuilder |
+		          aBuilder
+			          superclass: Object;
+			          name: self changeMockClass name , 'Temporary';
+			          slots: { (#slot1 => InitializedSlot default: 5) };
+			          package: self class package name ].
+	self performAndUndoChange: define do: [
+		| rename |
+		rename := changes renameInstanceVariable: 'slot1' to: 'slot2' in: define definedClass.
+		self performAndUndoChange: rename do: [
+			self assert: (define definedClass slotNamed: #slot2) class equals: InitializedSlot.
+			self assert: (define definedClass slotNamed: #slot2) default equals: 5 ].
+		self assert: (define definedClass slotNamed: #slot1) class equals: InitializedSlot ]
+]
+
 { #category : 'tests' }
 ReChangeTest >> testRemoveClass [
 
