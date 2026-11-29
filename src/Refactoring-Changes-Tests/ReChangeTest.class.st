@@ -495,15 +495,15 @@ ReChangeTest >> testPerformRenameTypedClassInstanceVariable [
 		          aBuilder
 			          superclass: Object;
 			          name: self changeMockClass name , 'Temporary';
-			          classSlots: { (#slot1 => InitializedSlot default: 5) };
+			          classSlots: { (ReChangeMockSlot named: #slot1 tag: 5) };
 			          package: self class package name ].
 	self performAndUndoChange: define do: [
 		| rename |
 		rename := changes renameInstanceVariable: 'slot1' to: 'slot2' in: define definedClass class.
 		self performAndUndoChange: rename do: [
-			self assert: (define definedClass class slotNamed: #slot2) class equals: InitializedSlot.
-			self assert: (define definedClass class slotNamed: #slot2) default equals: 5 ].
-		self assert: (define definedClass class slotNamed: #slot1) class equals: InitializedSlot ]
+			self assert: (define definedClass class slotNamed: #slot2) class equals: ReChangeMockSlot.
+			self assert: (define definedClass class slotNamed: #slot2) tag equals: 5 ].
+		self assert: (define definedClass class slotNamed: #slot1) class equals: ReChangeMockSlot ]
 ]
 
 { #category : 'tests - perform' }
@@ -514,15 +514,15 @@ ReChangeTest >> testPerformRenameTypedInstanceVariable [
 		          aBuilder
 			          superclass: Object;
 			          name: self changeMockClass name , 'Temporary';
-			          slots: { (#slot1 => InitializedSlot default: 5) };
+			          slots: { (ReChangeMockSlot named: #slot1 tag: 5) };
 			          package: self class package name ].
 	self performAndUndoChange: define do: [
 		| rename |
 		rename := changes renameInstanceVariable: 'slot1' to: 'slot2' in: define definedClass.
 		self performAndUndoChange: rename do: [
-			self assert: (define definedClass slotNamed: #slot2) class equals: InitializedSlot.
-			self assert: (define definedClass slotNamed: #slot2) default equals: 5 ].
-		self assert: (define definedClass slotNamed: #slot1) class equals: InitializedSlot ]
+			self assert: (define definedClass slotNamed: #slot2) class equals: ReChangeMockSlot.
+			self assert: (define definedClass slotNamed: #slot2) tag equals: 5 ].
+		self assert: (define definedClass slotNamed: #slot1) class equals: ReChangeMockSlot ]
 ]
 
 { #category : 'tests' }
