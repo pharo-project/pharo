@@ -430,6 +430,17 @@ ShClassInstallerTest >> testModifyingClassSideInstances [
 ]
 
 { #category : 'tests' }
+ShClassInstallerTest >> testModifyingClassSideKeepsItsSlots [
+
+	newClass := self newClass: #ShCITestClass slots: #(  ) metaclassSlots: { (#aSlot => ShTestSlot) }.
+
+	newClass class addInstVarNamed: 'aVariable'.
+
+	self assert: (newClass class hasSlotNamed: #aVariable).
+	self assert: (newClass class slotNamed: #aSlot) class equals: ShTestSlot
+]
+
+{ #category : 'tests' }
 ShClassInstallerTest >> testModifyingSuperclass [
 
 	superClass := self newClass: #ShCITestClass slots: #( anInstanceVariable ).
