@@ -3,6 +3,8 @@ I preview a class rename and let the user choose which changes to apply.
 
 Computing a preview can take time, so I run it in the background after a short typing pause. Only one computation runs at a time. If the user keeps typing, I keep only the latest pending request.
 
+I do not show a scope dropdown. A class rename must update every reference; limiting it to a scope would leave senders pointing at a name that no longer exists. The dropdown only hid table rows and did not change what Apply did (issue 20267).
+
 refreshPreview: stores a computation block in pendingPreview. That block asks the driver for a preview and returns another block that displays the result. startNextPreview runs the computation in the background, then sends the returned block to the UI thread. Once that block finishes, it starts the latest pending computation, if any.
 
 Each request has a token. publishPreview:named:request: displays a result only if its token still matches previewRequest. Editing the name or closing the dialog invalidates the token, so an older result cannot replace the current preview.
@@ -62,7 +64,6 @@ StRenameClassPreviewPresenter >> accept [
 	(nameIsValid and: [ self isPreviewPending not and: [ selectedChanges isEmptyOrNil not ] ])
 		ifFalse: [ ^ self ].
 	self performChanges.
-	self updateGlobalActiveScope.
 	self closeWindow
 ]
 
@@ -133,12 +134,6 @@ StRenameClassPreviewPresenter >> connectPresenters [
 		selection selectedItem ifNotNil: [
 			self buildDiffFor: selection selectedItem ] ].
 
-	scopeDropList whenSelectedItemChangedDo: [ :scope |
-			self
-				updateActiveScope;
-				updateChanges;
-				updateTablePresenter ].
-
 	buttonCancel action: [ self closeWindow ].
 	buttonOk action: [ self accept ] .
 	buttonBrowseMethod action: [ self browseMethods ].
@@ -155,14 +150,7 @@ StRenameClassPreviewPresenter >> defaultKeyboardFocus [
 
 { #category : 'layout' }
 StRenameClassPreviewPresenter >> defaultLayout [
-	| scopesLayout nameLayout inputLayout behaviorHeaderLayout |
-
-	scopesLayout := SpBoxLayout newLeftToRight
-		vAlignCenter;
-		spacing: 5;
-		add: scopeLabel expand: false;
-		add: scopeDropList;
-		yourself.
+	| nameLayout inputLayout behaviorHeaderLayout |
 
 	inputLayout := SpBoxLayout newTopToBottom
 		spacing: 2;
@@ -199,7 +187,6 @@ StRenameClassPreviewPresenter >> defaultLayout [
 	mainLayout := SpBoxLayout newTopToBottom
 		spacing: 10;
 		add: topLayout expand: false;
-		add: scopesLayout expand: false;
 		add: table;
 		add: diffPresenter;
 		yourself.
@@ -360,9 +347,27 @@ StRenameClassPreviewPresenter >> scopes: aCollection [
 ]
 
 { #category : 'accessing' }
+StRenameClassPreviewPresenter >> scopeDropList [
+
+	^ scopeDropList
+]
+
+{ #category : 'accessing' }
+StRenameClassPreviewPresenter >> scopeLabel [
+
+	^ scopeLabel
+]
+
+{ #category : 'accessing' }
 StRenameClassPreviewPresenter >> selectorInput [
 
 	^ newNameInput
+]
+
+{ #category : 'accessing' }
+StRenameClassPreviewPresenter >> table [
+
+	^ table
 ]
 
 { #category : 'private' }
@@ -387,14 +392,14 @@ StRenameClassPreviewPresenter >> updateActiveScope [
 { #category : 'update' }
 StRenameClassPreviewPresenter >> updateChanges [
 
-	changes ifNil: [ changesInScope := OrderedCollection new.
-		selectedChanges := OrderedCollection new ]
-
-	ifNotNil: [
-		changesInScope := changes select: [ :change |
-							change isInScope: activeScope ].
-		selectedChanges := OrderedCollection withAll: changesInScope ]
-
+	changes ifNil: [
+			changesInScope := OrderedCollection new.
+			selectedChanges := OrderedCollection new ]
+		ifNotNil: [
+			"A class rename always rewrites every reference. Do not hide rows
+			by scope: Apply still executes the nested changes as a whole."
+			changesInScope := OrderedCollection withAll: changes.
+			selectedChanges := OrderedCollection withAll: changes ]
 ]
 
 { #category : 'update' }

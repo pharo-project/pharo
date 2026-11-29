@@ -242,6 +242,41 @@ StRenameClassPreviewPresenterTest >> testPublicationFailureLeavesApplyDisabledAn
 ]
 
 { #category : 'helpers' }
+StRenameClassPreviewPresenterTest >> layout: aLayout contains: aPresenter [
+
+	(aLayout children includes: aPresenter) ifTrue: [ ^ true ].
+	aLayout children do: [ :each |
+			(each respondsTo: #children) ifTrue: [
+					(self layout: each contains: aPresenter) ifTrue: [ ^ true ] ] ].
+	^ false
+]
+
+{ #category : 'tests' }
+StRenameClassPreviewPresenterTest >> testClassRenamePreviewDoesNotShowScopeDropList [
+
+	| presenter layout |
+	presenter := self newPresenterFor: self newDriver.
+	layout := presenter defaultLayout.
+	self deny: (self layout: layout contains: presenter scopeDropList).
+	self deny: (self layout: layout contains: presenter scopeLabel)
+]
+
+{ #category : 'tests' }
+StRenameClassPreviewPresenterTest >> testClassRenamePreviewKeepsChangesOutsidePackageScope [
+
+	| presenter packageScope |
+	packageScope := RBPackageEnvironment packageName: 'Kernel'.
+	presenter := self newPresenterFor: self newDriver.
+	presenter scopes: { packageScope }.
+	presenter defaultLayout.
+	presenter newNameInput text: 'IrisRenamedClass'.
+	self finishPreview: presenter.
+	self deny: presenter changes isEmptyOrNil.
+	self assert: presenter table items size equals: presenter changes size.
+	self assert: (presenter table items includesAll: presenter changes)
+]
+
+{ #category : 'helpers' }
 StRenameClassPreviewPresenterTest >> finishPreview: presenter [
 
 	presenter isPreviewPending ifTrue: [
