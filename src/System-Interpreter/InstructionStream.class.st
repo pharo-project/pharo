@@ -12,23 +12,9 @@ Class {
 		'sender',
 		'pc'
 	],
-	#classVars : [
-		'SpecialConstants'
-	],
-	#category : 'Kernel-CodeModel-Methods',
-	#package : 'Kernel-CodeModel',
-	#tag : 'Methods'
+	#category : 'System-Interpreter',
+	#package : 'System-Interpreter'
 }
-
-{ #category : 'class initialization' }
-InstructionStream class >> initialize [
-	"Initialize an array of special constants returned by single-bytecode returns."
-
-	SpecialConstants :=
-		(Array with: true with: false with: nil)
-			, (Array with: -1 with: 0 with: 1 with: 2)
-	"InstructionStream initialize."
-]
 
 { #category : 'instance creation' }
 InstructionStream class >> on: method [
@@ -44,7 +30,7 @@ InstructionStream class >> on: method pc: aPC [
 	^self new method: method pc: aPC
 ]
 
-{ #category : 'scanning' }
+{ #category : 'interpreting' }
 InstructionStream >> advanceToFollowingPc [
 	"Advance the PC to the next valid PC in the instruction stream.
 	Take into account that the current instruction may have a variable size and occupy more than a single byte."
@@ -57,14 +43,14 @@ InstructionStream >> compiledCode [
 	^self method
 ]
 
-{ #category : 'scanning' }
+{ #category : 'interpreting' }
 InstructionStream >> decodeNextInstruction [
 	"Return the next bytecode instruction as a message that an InstructionClient would understand.  This advances the pc by one instruction."
 
 	^ self interpretNextInstructionFor: MessageCatcher new
 ]
 
-{ #category : 'scanning' }
+{ #category : 'interpreting' }
 InstructionStream >> followingPc [
 	"Answer the pc of the following bytecode."
 
@@ -153,27 +139,19 @@ InstructionStream >> interpretNext3ByteSistaV1Instruction: bytecode for: client 
 	pc := pc + 2.
 	client pc: pc.
 	"we search the bytecodes by what we expect to be the static frequency."
-	bytecode = 248 ifTrue:
-		[^client callPrimitive: byte2 + (byte3 bitShift: 8)].
-	bytecode = 250 ifTrue:
-		[self error: 'We only support full blocks'].
-	bytecode = 251 ifTrue:
-		[^client pushRemoteTemp: byte2 inVectorAt: byte3].
-	bytecode = 252 ifTrue:
-		[^client storeIntoRemoteTemp: byte2 inVectorAt: byte3].
-	bytecode = 253 ifTrue:
-		[^client popIntoRemoteTemp: byte2 inVectorAt: byte3].
+	bytecode = 248 ifTrue: [ ^ client callPrimitive: byte2 + (byte3 bitShift: 8) ].
+	bytecode = 250 ifTrue: [ self error: 'We only support full blocks' ].
+	bytecode = 251 ifTrue: [ ^ client pushRemoteTemp: byte2 inVectorAt: byte3 ].
+	bytecode = 252 ifTrue: [ ^ client storeIntoRemoteTemp: byte2 inVectorAt: byte3 ].
+	bytecode = 253 ifTrue: [ ^ client popIntoRemoteTemp: byte2 inVectorAt: byte3 ].
 	"249		11111001 	xxxxxxxx	syyyyyyy	Reserved for Push Float"
-	bytecode = 254 ifTrue:
-		[^client
-			jumpOrPopIfNotInstanceOf: (method literalAt: (extA bitShift: 8) + byte2 + 1)
-			distance: ((extB bitShift: 8) + byte3) ].
-	bytecode = 249 ifTrue:
-		[^client
-			pushFullClosure: (method literalAt: (extA bitShift: 8) + byte2 + 1)
-			numCopied: (byte3 bitAnd: 16r3F)
-			receiverOnStack: (byte3 bitAt: 7) = 1
-			ignoreOuterContext: (byte3 bitAt: 8) = 1 ].
+	bytecode = 254 ifTrue: [ ^ self notYetImplemented ].
+	bytecode = 249 ifTrue: [
+		^ client
+			  pushFullClosure: (method literalAt: (extA bitShift: 8) + byte2 + 1)
+			  numCopied: (byte3 bitAnd: 16r3F)
+			  receiverOnStack: (byte3 bitAt: 7) = 1
+			  ignoreOuterContext: (byte3 bitAt: 8) = 1 ].
 	^ client unusedBytecode
 ]
 
@@ -311,7 +289,7 @@ InstructionStream >> interpretWithClient: aClient [
 	[pc > endPC] whileFalse: [self interpretNextInstructionFor: aClient]
 ]
 
-{ #category : 'scanning' }
+{ #category : 'interpreting' }
 InstructionStream >> method [
 	"Answer the compiled method that supplies the receiver's bytecodes."
 
@@ -326,7 +304,14 @@ InstructionStream >> method: method pc: startpc [
 	pc := startpc
 ]
 
-{ #category : 'scanning' }
+{ #category : 'interpreting' }
+InstructionStream >> nextPc: currentByte [
+	"Answer the pc of the next bytecode following the current one, given the current bytecode.
+	 Skips the extension bytecodes."
+	^ pc + (self method encoderClass instructionSizeAt: pc of: self method)
+]
+
+{ #category : 'interpreting' }
 InstructionStream >> pc [
 	"Answer the index of the next bytecode."
 
@@ -350,7 +335,7 @@ InstructionStream >> peekInstruction [
 	^ instruction
 ]
 
-{ #category : 'scanning' }
+{ #category : 'interpreting' }
 InstructionStream >> scanFor: scanBlock [
 	"Check all bytecode instructions with scanBlock, answer true if scanBlock answers true.
 	This can be used to, e.g., check whether a method contains 'push closure' bytecodes like this:
@@ -360,22 +345,36 @@ InstructionStream >> scanFor: scanBlock [
 	method := self method.
 	end := method endPC.
 	encoderClass := method encoderClass.
-	[pc <= end] whileTrue: 
+	[pc <= end] whileTrue:
 		[(scanBlock value: (byte := method at: pc)) ifTrue:
 			[^true].
 		 pc := pc + (encoderClass instructionSizeAt: pc of: method)].
 	^false
 ]
 
-{ #category : 'should be packaged in sindarin' }
+{ #category : 'interpreting' }
+InstructionStream >> secondByte [
+	"Answer the second byte of the current bytecode."
+
+	^ self method at: self pc + 1
+]
+
+{ #category : 'interpreting' }
+InstructionStream >> selectorToSendOrSelf [
+	"If this instruction is a send, answer the selector, otherwise answer self."
+
+	^ self method encoderClass selectorToSendOrItselfFor: self in: self method at: pc
+]
+
+{ #category : 'interpreting' }
 InstructionStream >> willCreateBlock [
 	"next bytecode is a block creation"
 
-	^ (self method encoderClass isCreateBlockAt: pc in: self method) or: 
+	^ (self method encoderClass isCreateBlockAt: pc in: self method) or:
 		[ self method encoderClass isCreateFullBlockAt: pc in: self method]
 ]
 
-{ #category : 'should be packaged in sindarin' }
+{ #category : 'interpreting' }
 InstructionStream >> willJump [
 	"Answer whether the next bytecode will jump."
 
@@ -389,46 +388,46 @@ InstructionStream >> willJumpIfFalse [
 	^ self method encoderClass isBranchIfFalseAt: pc in: self method
 ]
 
-{ #category : 'should be packaged in sindarin' }
+{ #category : 'interpreting' }
 InstructionStream >> willJumpIfTrue [
 	"Answer whether the next bytecode is a jump-if-false."
 
 	^ self method encoderClass isBranchIfTrueAt: pc in: self method
 ]
 
-{ #category : 'should be packaged in sindarin' }
+{ #category : 'interpreting' }
 InstructionStream >> willJumpTo [
 	"Answer whether the next bytecode is a jump-if-false."
 
 	^ self method encoderClass isJumpAt: pc in: self method
 ]
 
-{ #category : 'should be packaged in sindarin' }
+{ #category : 'interpreting' }
 InstructionStream >> willJustPop [
 
 	^ self method encoderClass isJustPopAt: pc in: self method
 ]
 
-{ #category : 'should be packaged in sindarin' }
+{ #category : 'interpreting' }
 InstructionStream >> willReturn [
 	"Answer whether the next bytecode is a return."
 
 	^ self method encoderClass isReturnAt: pc in: self method
 ]
 
-{ #category : 'should be packaged in sindarin' }
+{ #category : 'interpreting' }
 InstructionStream >> willSend [
 	"Answer whether the next bytecode is a message-send."
 
 	^ self method encoderClass isSendAt: pc in: self method
 ]
 
-{ #category : 'should be packaged in sindarin' }
+{ #category : 'interpreting' }
 InstructionStream >> willSendOrReturnOrStoreOrCreateBlock [
 
 	"Answer whether the next bytecode will be interesting for the debugger to stop."
 
-	^ self willSend or: [ 
+	^ self willSend or: [
 		  self willReturn or: [ self willStore or: [ self willCreateBlock ] ] ]
 ]
 
@@ -439,7 +438,7 @@ InstructionStream >> willStore [
 	^ self method encoderClass isStoreAt: pc in: self method
 ]
 
-{ #category : 'should be packaged in sindarin' }
+{ #category : 'interpreting' }
 InstructionStream >> willStoreButNotPop [
 	"Answer whether the next bytecode is a store that are not store-pop"
 

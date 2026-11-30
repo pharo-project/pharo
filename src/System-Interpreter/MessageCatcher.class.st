@@ -10,8 +10,8 @@ Class {
 	#instVars : [
 		'accumulator'
 	],
-	#category : 'Kernel-CodeModel',
-	#package : 'Kernel-CodeModel'
+	#category : 'System-Interpreter',
+	#package : 'System-Interpreter'
 }
 
 { #category : 'reflective operations' }
