@@ -129,6 +129,11 @@ RBNamespace >> addProtocolNamed: aString in: aClass [
 	^ changes addProtocolNamed: aString in: aClass
 ]
 
+{ #category : 'private - changes' }
+RBNamespace >> addSlot: aSlot to: aRBClass [
+	^changes addSlot: aSlot to: aRBClass
+]
+
 { #category : 'accessing' }
 RBNamespace >> allClassesDo: aBlock [
 

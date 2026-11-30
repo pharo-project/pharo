@@ -23,6 +23,13 @@ RBPushDownInstanceVariableParametrizedTest >> setUp [
 	model := self modelOnClasses: { RBBasicLintRuleTestData . RBLintRuleTestData }
 ]
 
+{ #category : 'running' }
+RBPushDownInstanceVariableParametrizedTest >> tearDown [
+
+	self packageOrganizer removePackage: #RefactoringMovedSlotsForTest.
+	super tearDown
+]
+
 { #category : 'failure tests' }
 RBPushDownInstanceVariableParametrizedTest >> testFailureNonExistantName [
 
@@ -107,4 +114,48 @@ RBPushDownInstanceVariableParametrizedTest >> testPushDownInstanceVariable [
 	self executeRefactoring: refactoring.
 	(refactoring model classNamed: #RBLintRuleTestData) subclasses do:
 		[ :each | self assert: (each directlyDefinesInstanceVariable: 'foo1') ]
+]
+
+{ #category : 'tests' }
+RBPushDownInstanceVariableParametrizedTest >> testPushDownKeepsTheKindOfTheClassSideSlot [
+
+	| root leaf |
+	root := self class classInstaller make: [ :aBuilder |
+		        aBuilder
+			        name: #RBMovedSlotRoot;
+			        classSlots: { (ReTransformationMockSlot named: #foo tag: 5) };
+			        package: #RefactoringMovedSlotsForTest ].
+	leaf := self class classInstaller make: [ :aBuilder |
+		        aBuilder
+			        superclass: root;
+			        name: #RBMovedSlotLeaf;
+			        package: #RefactoringMovedSlotsForTest ].
+
+	(self createRefactoringWithArguments: { 'foo'. #'RBMovedSlotRoot class' }) execute.
+
+	self deny: (root class hasSlotNamed: #foo).
+	self assert: (leaf class slotNamed: #foo) class equals: ReTransformationMockSlot.
+	self assert: (leaf class slotNamed: #foo) tag equals: 5
+]
+
+{ #category : 'tests' }
+RBPushDownInstanceVariableParametrizedTest >> testPushDownKeepsTheKindOfTheSlot [
+
+	| root leaf |
+	root := self class classInstaller make: [ :aBuilder |
+		        aBuilder
+			        name: #RBMovedSlotRoot;
+			        slots: { (ReTransformationMockSlot named: #foo tag: 5) };
+			        package: #RefactoringMovedSlotsForTest ].
+	leaf := self class classInstaller make: [ :aBuilder |
+		        aBuilder
+			        superclass: root;
+			        name: #RBMovedSlotLeaf;
+			        package: #RefactoringMovedSlotsForTest ].
+
+	(self createRefactoringWithArguments: { 'foo'. #RBMovedSlotRoot }) execute.
+
+	self deny: (root hasSlotNamed: #foo).
+	self assert: (leaf slotNamed: #foo) class equals: ReTransformationMockSlot.
+	self assert: (leaf slotNamed: #foo) tag equals: 5
 ]

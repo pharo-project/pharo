@@ -59,6 +59,14 @@ ReChangeFactory >> addPoolVariable: variableName to: aClass [
 	^ ReAddPoolVariableChange add: variableName to: aClass
 ]
 
+{ #category : 'refactory changes - variables' }
+ReChangeFactory >> addSlot: aSlot to: aClass [
+
+	^ (ReAddInstanceVariableChange add: aSlot name asString to: aClass)
+		  slot: aSlot;
+		  yourself
+]
+
 { #category : 'refactory changes - classes' }
 ReChangeFactory >> comment: aComment in: aRBClass [
 

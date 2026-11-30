@@ -4,6 +4,9 @@ I am a refactoring for a instance  variable addition. My changes are executed on
 Class {
 	#name : 'ReAddInstanceVariableChange',
 	#superclass : 'ReVariableChange',
+	#instVars : [
+		'slot'
+	],
 	#category : 'Refactoring-Changes',
 	#package : 'Refactoring-Changes'
 }
@@ -14,6 +17,13 @@ ReAddInstanceVariableChange >> asUndoOperation [
 	^ changeFactory
 		  removeInstanceVariable: self variable
 		  from: self changeClass
+]
+
+{ #category : 'private' }
+ReAddInstanceVariableChange >> changeObject [
+	"A copy, so that the slot I add is never one a class already owns"
+
+	^ slot ifNil: [ self variable ] ifNotNil: [ slot copy ]
 ]
 
 { #category : 'printing' }
@@ -27,5 +37,18 @@ ReAddInstanceVariableChange >> changeString [
 { #category : 'private' }
 ReAddInstanceVariableChange >> changeSymbol [
 
-	^ #addInstVarNamed:
+	^ slot ifNil: [ #addInstVarNamed: ] ifNotNil: [ #addSlot: ]
+]
+
+{ #category : 'accessing' }
+ReAddInstanceVariableChange >> slot [
+	"The slot I add, keeping its kind and its arguments, or nil when I add a plain instance variable"
+
+	^ slot
+]
+
+{ #category : 'accessing' }
+ReAddInstanceVariableChange >> slot: aSlot [
+
+	slot := aSlot
 ]

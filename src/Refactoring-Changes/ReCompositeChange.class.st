@@ -77,6 +77,12 @@ ReCompositeChange >> addProtocolNamed: aString in: aClass [
 		  (ReAddProtocolChange addProtocolNamed: aString in: aClass)
 ]
 
+{ #category : 'refactory - changes' }
+ReCompositeChange >> addSlot: aSlot to: aClass [
+
+	^ self addChange: (changeFactory addSlot: aSlot to: aClass)
+]
+
 { #category : 'accessing' }
 ReCompositeChange >> changeClass [
 

@@ -368,6 +368,17 @@ ReChangeTest >> testPerformAddRemoveMethodInteractively [
 ]
 
 { #category : 'tests - perform' }
+ReChangeTest >> testPerformAddSlot [
+
+	| change |
+	change := changes addSlot: (ReChangeMockSlot named: #foo tag: 5) to: self changeMockClass.
+	self performAndUndoChange: change do: [
+		self assert: (self changeMockClass slotNamed: #foo) class equals: ReChangeMockSlot.
+		self assert: (self changeMockClass slotNamed: #foo) tag equals: 5 ].
+	self deny: (self changeMockClass hasSlotNamed: #foo)
+]
+
+{ #category : 'tests - perform' }
 ReChangeTest >> testPerformChangeClass [
 
 	| change |
@@ -432,6 +443,42 @@ ReChangeTest >> testPerformCompositeChange [
 		self assert: (self changeMockClass canUnderstand: #method2) ].
 	self deny: (self changeMockClass canUnderstand: #method1).
 	self deny: (self changeMockClass canUnderstand: #method2)
+]
+
+{ #category : 'tests - perform' }
+ReChangeTest >> testPerformRemoveTypedClassInstanceVariable [
+
+	| define |
+	define := changes defineClass: [ :aBuilder |
+		          aBuilder
+			          superclass: Object;
+			          name: self changeMockClass name , 'Temporary';
+			          classSlots: { (ReChangeMockSlot named: #slot1 tag: 5) };
+			          package: self class package name ].
+	self performAndUndoChange: define do: [
+		| remove |
+		remove := changes removeInstanceVariable: 'slot1' from: define definedClass class.
+		self performAndUndoChange: remove do: [ self deny: (define definedClass class hasSlotNamed: #slot1) ].
+		self assert: (define definedClass class slotNamed: #slot1) class equals: ReChangeMockSlot.
+		self assert: (define definedClass class slotNamed: #slot1) tag equals: 5 ]
+]
+
+{ #category : 'tests - perform' }
+ReChangeTest >> testPerformRemoveTypedInstanceVariable [
+
+	| define |
+	define := changes defineClass: [ :aBuilder |
+		          aBuilder
+			          superclass: Object;
+			          name: self changeMockClass name , 'Temporary';
+			          slots: { (ReChangeMockSlot named: #slot1 tag: 5) };
+			          package: self class package name ].
+	self performAndUndoChange: define do: [
+		| remove |
+		remove := changes removeInstanceVariable: 'slot1' from: define definedClass.
+		self performAndUndoChange: remove do: [ self deny: (define definedClass hasSlotNamed: #slot1) ].
+		self assert: (define definedClass slotNamed: #slot1) class equals: ReChangeMockSlot.
+		self assert: (define definedClass slotNamed: #slot1) tag equals: 5 ]
 ]
 
 { #category : 'tests - perform' }
