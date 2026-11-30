@@ -121,15 +121,6 @@ ClapMetacello >> load: aMetacello [
 	self printReportOf: aMetacello resolution
 ]
 
-{ #category : 'execution' }
-ClapMetacello >> metacelloScript [
-
-	| metacello |
-	metacello := Metacello new.
-	self addProjectTo: metacello.
-	self groups ifEmpty: [ metacello load ] ifNotEmpty: [ metacello load: self groups ]
-]
-
 { #category : 'printing' }
 ClapMetacello >> printReportOf: aResolution [
 
