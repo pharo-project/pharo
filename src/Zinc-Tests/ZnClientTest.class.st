@@ -697,18 +697,19 @@ ZnClientTest >> testProgressNoIfFail [
 ]
 
 { #category : 'testing' }
-ZnClientTest >> testQueryGoogle [
-	| client |
-	(client := ZnClient new)
-		http;
-		host: 'www.google.com';
-		addPath: 'search';
-		queryAt: 'q' put: 'Pharo Smalltalk';
-		get.
-	self assert: client isSuccess.
-	self assert: (client response contentType matches: ZnMimeType textHtml).
-	self assert: (client contents includesSubstring: 'pharo.org').
-	client close
+ZnClientTest >> testQuery [
+
+	self withServerDo: [ :server |
+		| client |
+		(client := ZnClient new)
+			url: server localUrl;
+			addPath: 'echo';
+			queryAt: 'q' put: 'Pharo Smalltalk';
+			get.
+		self assert: client isSuccess.
+		self assert: (client response contentType matches: ZnMimeType textPlain).
+		self assert: (client contents includesSubstring: '/echo?q=Pharo%20Smalltalk').
+		client close ]
 ]
 
 { #category : 'testing' }
