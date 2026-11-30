@@ -24,7 +24,9 @@ Metaclass >> addInstVarNamed: aString [
 	"Add the argument, aString, as one of the receiver's instance variables."
 
 	<reflection: 'Class structural modification - Instance variable modification'>
-	aString substrings do: [ :each | self addSlot: (InstanceVariableSlot named: each asSymbol) ]
+	| newSlots |
+	newSlots := aString substrings collect: [ :each | InstanceVariableSlot named: each asSymbol ].
+	self instanceSide classInstaller update: self instanceSide to: [ :builder | builder classSlots: self localSlots , newSlots ]
 ]
 
 { #category : 'class hierarchy' }

@@ -57,6 +57,40 @@ ShClassInstallerTest >> tearDown [
 ]
 
 { #category : 'tests' }
+ShClassInstallerTest >> testAddingSeveralClassSideVariablesModifiesTheClassOnce [
+
+	| modifications |
+	newClass := self newClass: #ShCITestClass slots: #(  ).
+	modifications := 0.
+	SystemAnnouncer uniqueInstance weak
+		when: ClassModifiedClassDefinition
+		do: [ :announcement | announcement classAffected == newClass class ifTrue: [ modifications := modifications + 1 ] ]
+		for: self.
+
+	[ newClass class addInstVarNamed: 'a b c' ] ensure: [ SystemAnnouncer uniqueInstance unsubscribe: self ].
+
+	self assert: modifications equals: 1.
+	self assert: (#( a b c ) allSatisfy: [ :each | newClass class hasSlotNamed: each ])
+]
+
+{ #category : 'tests' }
+ShClassInstallerTest >> testAddingSeveralVariablesModifiesTheClassOnce [
+
+	| modifications |
+	newClass := self newClass: #ShCITestClass slots: #(  ).
+	modifications := 0.
+	SystemAnnouncer uniqueInstance weak
+		when: ClassModifiedClassDefinition
+		do: [ :announcement | announcement classAffected == newClass ifTrue: [ modifications := modifications + 1 ] ]
+		for: self.
+
+	[ newClass addInstVarNamed: 'a b c' ] ensure: [ SystemAnnouncer uniqueInstance unsubscribe: self ].
+
+	self assert: modifications equals: 1.
+	self assert: newClass instVarNames equals: #( a b c )
+]
+
+{ #category : 'tests' }
 ShClassInstallerTest >> testBuildingClassesWithSlotsClassifiesItsMethods [
 	"This is a regression test. 
 	What was happening before was that the slots were generating a method to initialize themselves and after that the old class organization was copied. The problem is that during the first class creation, this was reseting the protocol of the generated slot methods."
