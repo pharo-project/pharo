@@ -344,6 +344,7 @@ PBBootstrap >> packagesOfBaselineGroup: aGroupName [
 		baseline: 'PharoBootstrap';
 		repository: ('tonel://' , self originRepository directory fullName);
 		ignoreImage;
+		silently;
 		onConflictUseIncoming;
 		record: aGroupName.
 	^ record collect: [ :s | s packageName ]
