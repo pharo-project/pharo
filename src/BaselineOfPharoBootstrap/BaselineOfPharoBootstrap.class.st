@@ -23,28 +23,35 @@ BaselineOfPharoBootstrap >> baseline: spec [
 
 	<baseline>
 	spec for: #common do: [
-		BaselineOfKernel corePackageNames do: [ :package | spec package: package ].
-		BaselineOfKernel additionalPackagesPackageNames do: [ :package | spec package: package ].
+		spec baseline: 'Kernel-Core' with: [
+			spec
+				repository: (self packageRepositoryURLForSpec: spec);
+				className: 'BaselineOfKernel';
+				loads: #( 'Core' ) ].
+		spec baseline: 'Kernel-Additional' with: [
+			spec
+				repository: (self packageRepositoryURLForSpec: spec);
+				className: 'BaselineOfKernel';
+				loads: #( 'AdditionalPackages' ) ].
+
 		BaselineOfCompiler corePackageNames do: [ :package | spec package: package ].
 		BaselineOfFileSystem corePackageNames do: [ :package | spec package: package ].
 		BaselineOfTraits corePackageNames do: [ :package | spec package: package ].
 
-		"We have to inline dependencies of monticello/metacello here :( "
-		BaselineOfCompression corePackageNames do: [ :package | spec package: package ].
-		BaselineOfZincHTTP corePackageNames do: [ :package | spec package: package ].
-		BaselineOfZodiac corePackageNames do: [ :package | spec package: package ].
-		BaselineOfMonticello corePackageNames do: [ :package | spec package: package ].
-		BaselineOfMetacello corePackageNames do: [ :package | spec package: package ].
+		spec baseline: 'Metacello' with: [
+			spec
+				repository: (self packageRepositoryURLForSpec: spec);
+				className: 'BaselineOfMetacello';
+				loads: #( 'Core' ) ].
 
-		spec group: 'KernelGroup' with: BaselineOfKernel corePackageNames.
-		spec group: 'AdditionalPackages' with: BaselineOfKernel additionalPackagesPackageNames.
 		spec group: 'CompilerGroup' with: BaselineOfCompiler corePackageNames.
 		spec group: 'FileSystemGroup' with: BaselineOfFileSystem corePackageNames.
 		spec group: 'TraitGroup' with: BaselineOfTraits corePackageNames.
-		spec group: 'MetacelloGroup' with: BaselineOfMetacello corePackageNames.
 
 		"Group of packages to load with Hermes."
-		spec group: 'ToLoadByHermes' with: { 'AdditionalPackages'. 'CompilerGroup'. 'FileSystemGroup'. 'TraitGroup'. 'MetacelloGroup' }.
+		spec
+			group: 'ToLoadByHermes'
+			with: { 'Kernel-Additional'. 'CompilerGroup'. 'FileSystemGroup'. 'TraitGroup'. 'Metacello' }.
 
 		"Group of packages to export as MCZ"
 		spec group: 'ToExportAsMCZ' with: { 'KernelGroup'. 'ToLoadByHermes' } ]
