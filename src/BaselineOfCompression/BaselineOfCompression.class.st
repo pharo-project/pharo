@@ -14,7 +14,8 @@ BaselineOfCompression >> baseline: spec [
 	<baseline>
 	spec for: #common do: [
 		spec
-			package: 'Compression';
+			package: 'System-Hashing';
+			package: 'Compression' with: [ spec requires: #( 'System-Hashing' ) ];
 			package: 'Compression-Tests'.
 
 		spec

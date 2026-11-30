@@ -51,8 +51,6 @@ BaselineOfMonticello >> baseline: spec [
 			package: 'Random-Core';
 			package: 'Random-Tests';
 
-			package: 'System-Hashing';
-
 			package: 'Monticello' with: [
 				spec requires: #( 'Zinc' 'Compression' ) ];
 			package: 'Monticello-Model';
@@ -76,7 +74,7 @@ BaselineOfMonticello >> baseline: spec [
 		spec
 			group: 'Core'
 			with:
-				#( 'Ring-Definitions-Core' 'Ring-OldChunkImporter' 'Jobs' 'Random-Core' 'System-Hashing' 'Monticello-Model'
+				#( 'Ring-Definitions-Core' 'Ring-OldChunkImporter' 'Jobs' 'Random-Core' 'Monticello-Model'
 				   'Monticello' 'STON-Core' 'MonticelloFileTree-Core' 'Ring-Definitions-Monticello' );
 			group: 'RemoteRepositories'
 			with:
