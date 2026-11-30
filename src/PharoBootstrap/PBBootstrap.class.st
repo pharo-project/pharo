@@ -128,19 +128,19 @@ PBBootstrap >> bootstrap [
 		logged: 'Bootstrap process'
 ]
 
-{ #category : 'package-names' }
-PBBootstrap >> bootstrapBaselineNames [
-	"The baselines loaded into this image to compute the package lists of the bootstrap"
-
-	^ #( #BaselineOfKernel #BaselineOfCompiler #BaselineOfTraits #BaselineOfFileSystem #BaselineOfMonticello #BaselineOfPharoBootstrap
-	     #BaselineOfMetacello )
-]
-
 { #category : 'accessing' }
 PBBootstrap >> bootstrapBaseline [
 	"The baseline is looked up by name because #ensureBaselineOfPharoBootstrap reloads it from the repository to bootstrap."
 
 	^ self class environment at: #BaselineOfPharoBootstrap
+]
+
+{ #category : 'package-names' }
+PBBootstrap >> bootstrapBaselineNames [
+	"The baselines loaded into this image to compute the package lists of the bootstrap"
+
+	^ #( #BaselineOfKernel #BaselineOfCompiler #BaselineOfTraits #BaselineOfFileSystem #BaselineOfMonticello #BaselineOfPharoBootstrap
+	     #BaselineOfMetacello BaselineOfCompression BaselineOfZincHTTP BaselineOfZodiac )
 ]
 
 { #category : 'accessing' }
