@@ -241,7 +241,8 @@ ShiftClassInstaller >> makeWithBuilder: aBuilder [
 ShiftClassInstaller >> migrateClassTo: newClass [
 	| slotsToMigrate oldClassVariables newClassVariables|
 
-	builder isRebuild ifFalse: [^ self].
+	"A new class has nothing to migrate, but its class-side slots initialize it, as new initializes the slots of an instance"
+	builder isRebuild ifFalse: [ ^ newClass class initializeSlots: newClass ].
 	self assert: newClass isNotNil.
 
 	self oldClass superclass removeSubclass: self oldClass.

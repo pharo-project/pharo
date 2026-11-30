@@ -24,9 +24,27 @@ MetacelloLockTest >> testLoadLockedWillNotIncludeLockedPackages [
 		baseline: 'TestToLock2';
 		repository: 'http://repo.com';
 		lock.
-		
-	packages := (self project version recordWithEngine: MetacelloScriptEngine new)  loadDirectives collect: [ :directive | directive spec ].
-	self assertCollection: (packages collect: #name) hasSameElements: #( 'Package1' )
+	packages := OrderedCollection new.
+	(Metacello new
+		 baseline: 'TestToLock1';
+		 repository: 'http://repo.com';
+		 record) packageDirectivesDo: [ :each | packages add: each spec name ].
+	self assertCollection: packages hasSameElements: #( 'Package1' )
+]
+
+{ #category : 'tests' }
+MetacelloLockTest >> testLockedAnswersTheLockedProjects [
+
+	Metacello new
+		baseline: 'TestToLock1';
+		repository: 'http://repo.com';
+		register.
+	Metacello new
+		baseline: 'TestToLock2';
+		repository: 'http://repo.com';
+		lock.
+
+	self assert: (Metacello new locked collect: [ :each | each name ] as: Array) equals: #( 'TestToLock2' )
 ]
 
 { #category : 'tests' }

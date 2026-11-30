@@ -16,6 +16,7 @@ Class {
 SHCustomStyleTest >> setUp [
 
 	super setUp.
+  "The tests change the entries of the groups: keep a copy of each entries attributes"
 	savedStyles := Dictionary new.
 	SHCustomStyle groups keysDo: [ :groupName |
 		savedStyles at: groupName put: { 

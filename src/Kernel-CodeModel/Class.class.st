@@ -128,9 +128,11 @@ Class >> addClassVariable: aClassVariable [
 { #category : 'instance variables' }
 Class >> addInstVarNamed: aString [
 	"Add the argument, aString, as one of the receiver's instance variables."
+
 	<reflection: 'Class structural modification - Instance variable modification'>
-	aString substrings do: [ :each|
-		self addSlot: (InstanceVariableSlot named: each asSymbol) ]
+	| newSlots |
+	newSlots := aString substrings collect: [ :each | InstanceVariableSlot named: each asSymbol ].
+	self classInstaller update: self to: [ :builder | builder slots: self localSlots , newSlots ]
 ]
 
 { #category : 'pool variables' }

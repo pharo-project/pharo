@@ -98,6 +98,8 @@ BaselineOfKernel >> baseline: spec [
 				package: 'System-SessionManager';
 				package: 'System-Support';
 				package: 'Zinc-Character-Encoding-Core';
+
+				package: 'System-Interpreter';
 				package: 'Hermes-Extensions';
 				package: 'Hermes-Extensions-Tests' with: [ spec requires: #( 'Hermes-Extensions' ) ];
 				package: 'Clap-Core';
@@ -108,9 +110,11 @@ BaselineOfKernel >> baseline: spec [
 				package: 'Math-Operations-Extensions';
 				package: 'System-NumberPrinting';
 				package: 'Multilingual-Encodings';
+
 				package: 'Kernel-Tests';
 				package: 'Kernel-CodeModel-Tests';
-				package: 'System-Time-Tests'. "The order of packages in the groups are important for the bootstrap! It define the load order."
+				package: 'System-Time-Tests'.
+
 			spec
 				group: 'Core'
 				with:
@@ -121,7 +125,7 @@ BaselineOfKernel >> baseline: spec [
 					'System-Finalization'. 'System-Platforms'. 'System-SessionManager'. 'System-Support'. 'Zinc-Character-Encoding-Core' };
 				group: 'AdditionalPackages'
 				with: { 'Clap-Core'. 'Clap-Commands-Pharo'. 'Hermes-Extensions'. 'NumberParser'. 'ReflectionMirrors-Primitives'.
-					'System-Time'. 'Math-Operations-Extensions'. 'System-NumberPrinting'. 'System-Version'. 'Multilingual-Encodings' };
+					'System-Time'. 'Math-Operations-Extensions'. 'System-NumberPrinting'. 'System-Version'. 'Multilingual-Encodings'. 'System-Interpreter' };
 				group: 'Tests'
 				with:
 					{ 'Collections-Tests'. 'Kernel-Tests'. 'Kernel-CodeModel-Tests'. 'Announcements-Core-Tests'. 'System-Platforms-Tests'.

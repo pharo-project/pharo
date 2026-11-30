@@ -565,13 +565,7 @@ OCProgramNode >> exactNodeDefines: aName [
 { #category : 'printing' }
 OCProgramNode >> formattedCode [
 
-	^ self formattedCodeIn: self class
-]
-
-{ #category : 'printing' }
-OCProgramNode >> formattedCodeIn: context [
-
-	^ context formatter format: self
+	^ self class formatter format: self
 ]
 
 { #category : 'accessing' }
@@ -1181,6 +1175,22 @@ OCProgramNode >> recurseInto [
 { #category : 'accessing - meta variable' }
 OCProgramNode >> recurseIntoCharacter [
 	^$`
+]
+
+{ #category : 'deprecation' }
+OCProgramNode >> references: aVariableName [
+
+	self
+		deprecated: 'Use #referencesVariableNamed: instead'
+		transformWith: '`@receiver references: `@argument' -> '`@receiver referencesVariableNamed: `@argument'.
+	^ self referencesVariableNamed: aVariableName
+]
+
+{ #category : 'testing' }
+OCProgramNode >> referencesVariableNamed: aVariableName [
+	"Return wether the variable named aVariable is accessed in read or write with the receiver."
+
+	^ self children anySatisfy: [:each | each referencesVariableNamed: aVariableName]
 ]
 
 { #category : 'replacing' }

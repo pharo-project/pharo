@@ -879,6 +879,27 @@ LinkInstallerTest >> testUninstallLink [
 	self assert: node links isEmpty
 ]
 
+{ #category : 'links - removing' }
+LinkInstallerTest >> testUninstallLinkFromAllNodesOfObject [
+	"Uninstalling a link removes its nodes one by one while going through them.
+	Whether that skips a node depends on where the nodes land in the link's set, so try several times"
+
+	20 timesRepeat: [
+		| link obj |
+		link := MetaLink new.
+		obj := ReflectivityExamples2 new.
+		link
+			installOnVariableNamed: #classVar
+			for: obj
+			option: #all
+			instanceSpecific: false.
+		self assert: link nodes size equals: 4.
+
+		link uninstall.
+		self assert: link nodes isEmpty.
+		self assert: (link linkInstaller linkToNodesMapper findNodesForObject: obj) isEmpty ]
+]
+
 { #category : 'links - installing' }
 LinkInstallerTest >> testUninstallLinkFromNode [
 	"A link which is object specific must be removed from every possible node when uninstalled throug the MetaLink uninstall api"
