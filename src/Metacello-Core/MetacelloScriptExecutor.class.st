@@ -131,11 +131,6 @@ MetacelloScriptExecutor >> onConflict: aBlock [
 ]
 
 { #category : 'options api' }
-MetacelloScriptExecutor >> onDowngrade: aBlock [
-    self options at: #'onDowngrade' put: aBlock
-]
-
-{ #category : 'options api' }
 MetacelloScriptExecutor >> onLock: aBlock [
   self options at: #'onLock' put: aBlock
 ]

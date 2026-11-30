@@ -110,14 +110,6 @@ MetacelloScriptEngine >> handleConflict: exception [
 ]
 
 { #category : 'handlers' }
-MetacelloScriptEngine >> handleDowngrade: exception [
-    ^ (self options at: #'onDowngrade' ifAbsent: [ ^ exception pass ])
-        cull: exception
-        cull: exception existingProjectRegistration
-        cull: exception newProjectRegistration
-]
-
-{ #category : 'handlers' }
 MetacelloScriptEngine >> handleLock: exception [
   ^ (self options at: #'onLock' ifAbsent: [ ^ exception pass ])
     cull: exception
