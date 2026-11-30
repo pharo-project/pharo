@@ -18,29 +18,6 @@ BaselineOfPharoBootstrap class >> kernelPackageNames [
 	^ self packagesOfGroupNamed: #KernelGroup
 ]
 
-{ #category : 'traversing' }
-BaselineOfPharoBootstrap class >> packagesRecursiveIn: aGroupName [
-
-	| allMembers allPackagesInBaseline packages groups |
-	allMembers := self version groups detect: [ :g | g name = aGroupName ].
-	allPackagesInBaseline := self version packages collect: [ :each | each name ].
-	packages := allMembers includes select: [ :aName | allPackagesInBaseline includes: aName ].
-	groups := allMembers includes reject: [ :aName | allPackagesInBaseline includes: aName ].		
-	^ packages , (groups flatCollect: [ :aInnerGroupName | self packagesRecursiveIn: aInnerGroupName ]).
-]
-
-{ #category : 'accessing' }
-BaselineOfPharoBootstrap class >> packagesToExportAsMCZ [
-
-	^ self packagesRecursiveIn: 'ToExportAsMCZ'
-]
-
-{ #category : 'accessing' }
-BaselineOfPharoBootstrap class >> packagesToExportWithHermes [
-
-	^ self packagesRecursiveIn: 'ToLoadByHermes'
-]
-
 { #category : 'baselines' }
 BaselineOfPharoBootstrap >> baseline: spec [
 
@@ -64,16 +41,10 @@ BaselineOfPharoBootstrap >> baseline: spec [
 		spec group: 'CompilerGroup' with: BaselineOfCompiler corePackageNames.
 		spec group: 'FileSystemGroup' with: BaselineOfFileSystem corePackageNames.
 		spec group: 'TraitGroup' with: BaselineOfTraits corePackageNames.
-
-		spec
-			group: 'MonticelloCore'
-			with: BaselineOfCompression corePackageNames, BaselineOfZincHTTP corePackageNames, BaselineOfZodiac corePackageNames, BaselineOfMonticello corePackageNames.
 		spec group: 'MetacelloGroup' with: BaselineOfMetacello corePackageNames.
 
 		"Group of packages to load with Hermes."
-		spec
-			group: 'ToLoadByHermes'
-			with: { 'AdditionalPackages'. 'CompilerGroup'. 'FileSystemGroup'. 'TraitGroup'. 'MonticelloCore'. 'MetacelloGroup' }.
+		spec group: 'ToLoadByHermes' with: { 'AdditionalPackages'. 'CompilerGroup'. 'FileSystemGroup'. 'TraitGroup'. 'MetacelloGroup' }.
 
 		"Group of packages to export as MCZ"
 		spec group: 'ToExportAsMCZ' with: { 'KernelGroup'. 'ToLoadByHermes' } ]

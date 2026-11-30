@@ -101,7 +101,7 @@ PBBootstrap class >> repositoryLocation [
 { #category : 'package-names' }
 PBBootstrap >> allPackagesForHermes [
 
-	^ self bootstrapBaseline allPackageNames
+	^ self packagesOfBaselineGroup: 'hermesPackageNames'
 ]
 
 { #category : 'accessing' }
@@ -293,7 +293,7 @@ PBBootstrap >> generateHermesFiles [
 { #category : 'package-names' }
 PBBootstrap >> hermesPackageNames [
 
-	^ self bootstrapBaseline packagesToExportWithHermes
+	^ self packagesOfBaselineGroup: 'ToLoadByHermes'
 ]
 
 { #category : 'accessing' }
@@ -316,7 +316,7 @@ PBBootstrap >> initializeImage [
 { #category : 'package-names' }
 PBBootstrap >> kernelPackageNames [
 
-	^ self bootstrapBaseline kernelPackageNames
+	^ self packagesOfBaselineGroup: 'KernelGroup'
 ]
 
 { #category : 'accessing' }
@@ -337,9 +337,22 @@ PBBootstrap >> originRepository [
 ]
 
 { #category : 'package-names' }
+PBBootstrap >> packagesOfBaselineGroup: aGroupName [
+
+	| record |
+	record := Metacello new
+		baseline: 'PharoBootstrap';
+		repository: ('tonel://' , self originRepository directory fullName);
+		ignoreImage;
+		onConflictUseIncoming;
+		record: aGroupName.
+	^ record collect: [ :s | s packageName ]
+]
+
+{ #category : 'package-names' }
 PBBootstrap >> packagesToExportAsMCZ [
 
-	^ self bootstrapBaseline packagesToExportAsMCZ
+	^ self packagesOfBaselineGroup: 'ToExportAsMCZ'
 ]
 
 { #category : 'preparation' }
@@ -363,7 +376,7 @@ PBBootstrap >> prepareEnvironmentForExport [
 	logger log: '[+] Cleaning bootstrap model'.
 	allPackages := ringEnvironment ask packages collect: #name.
 
-	(allPackages reject: [ :x | self bootstrapBaseline kernelPackageNames includes: x ]) do: [ :x |
+	(allPackages reject: [ :x | self kernelPackageNames includes: x ]) do: [ :x |
 			| p |
 			p := ringEnvironment ask packageNamed: x.
 			p extensionMethods do: [ :e | e methodClass removeLocalMethod: e ].
