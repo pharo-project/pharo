@@ -172,8 +172,9 @@ PBBootstrap >> createHermesPackageListFiles [
 		            ('hermesCompilerPackages.txt' -> BaselineOfCompiler corePackageNames).
 		            ('hermesFileSystemPackages.txt' -> BaselineOfFileSystem corePackageNames).
 		            ('hermesTraitsPackages.txt' -> BaselineOfTraits corePackageNames).
-		            ('hermesMonticelloPackages.txt' -> BaselineOfCompression corePackageNames , BaselineOfZincHTTP corePackageNames
-		             , BaselineOfZodiac corePackageNames , BaselineOfMonticello corePackageNames).
+		            ('hermesMonticelloPackages.txt'
+		             -> (BaselineOfCompression corePackageNames , BaselineOfZincHTTP corePackageNames , BaselineOfZodiac corePackageNames
+			              , BaselineOfMonticello corePackageNames)).
 		            ('hermesMetacelloPackages.txt' -> BaselineOfMetacello corePackageNames) }.
 
 	toExport keysAndValuesDo: [ :fileName :packageNames |
