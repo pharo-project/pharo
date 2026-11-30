@@ -36,6 +36,15 @@ RandomTest >> setUp [
 ]
 
 { #category : 'tests' }
+RandomTest >> testClockBasedSeedFollowsTheWallClock [
+	"Copies of one saved image create their first generators as long after the VM started, with the same identity hashes: only the wall clock tells their seeds apart."
+
+	| before |
+	before := Time microsecondClockValue.
+	self assert: (Random new seed bitXor: before) < (1 bitShift: 32)
+]
+
+{ #category : 'tests' }
 RandomTest >> testDistribution [
 	| results occurrences generator |
 	1 to: 100 do: [ :i |
