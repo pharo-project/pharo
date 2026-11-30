@@ -103,6 +103,14 @@ ZnChunkedStreamTest >> testReadingGzipStepped [
 ]
 
 { #category : 'testing' }
+ZnChunkedStreamTest >> testReadingIllegalChunkSize [
+
+	| chunked |
+	chunked := 'zz' , String crlf , 'abc' , String crlf , '0' , String crlf , String crlf.
+	self should: [ (ZnChunkedReadStream on: chunked readStream) upToEnd ] raise: ZnParseError
+]
+
+{ #category : 'testing' }
 ZnChunkedStreamTest >> testReadingNext [
 	| data chunked plain |
 	data := String withAll: ($a to: $z), ($A to: $Z).
