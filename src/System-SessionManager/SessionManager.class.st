@@ -399,12 +399,13 @@ SessionManager >> snapshot: save andQuit: quit [
 	   wait signal ] forkAt: Processor timingPriority - 1.
 	wait wait.
 
+	"The execution of the deferred startup actions are executed in the caller thread.
+	They run before an error is resignaled, so that what the snapshot stopped restarts even if the caller unwinds."
+	self currentSession executeDeferredStartupActions: snapshotOperation isImageStarting.
+
 	snapshotOperation hasError ifTrue: [ 
 		"Resignal the exception from its original context (or a copy of it) to have the original stack trace"
 		snapshotOperation error raiseUnhandledError  ].
-
-	"The execution of the deferred startup actions are executed in the caller thread."
-	self currentSession executeDeferredStartupActions: snapshotOperation isImageStarting.
 
 	^ snapshotOperation
 ]
