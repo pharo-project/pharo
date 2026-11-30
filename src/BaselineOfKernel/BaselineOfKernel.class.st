@@ -12,12 +12,6 @@ BaselineOfKernel class >> additionalPackagesPackageNames [
 ]
 
 { #category : 'accessing' }
-BaselineOfKernel class >> corePackageNames [
-
-	^ self packagesOfGroupNamed: #Core
-]
-
-{ #category : 'accessing' }
 BaselineOfKernel class >> testsPackageNames [
 
 	^ self packagesOfGroupNamed: #Tests

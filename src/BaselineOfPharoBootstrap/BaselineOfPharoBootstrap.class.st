@@ -46,25 +46,36 @@ BaselineOfPharoBootstrap >> baseline: spec [
 
 	<baseline>
 	spec for: #common do: [
-			BaselineOfKernel corePackageNames do: [ :package | spec package: package ].
-			BaselineOfKernel additionalPackagesPackageNames do: [ :package | spec package: package ].
-			BaselineOfCompiler corePackageNames do: [ :package | spec package: package ].
-			BaselineOfFileSystem corePackageNames do: [ :package | spec package: package ].
-			BaselineOfTraits corePackageNames do: [ :package | spec package: package ].
-			BaselineOfMonticello corePackageNames do: [ :package | spec package: package ].
-			BaselineOfMetacello corePackageNames do: [ :package | spec package: package ].
+		BaselineOfKernel corePackageNames do: [ :package | spec package: package ].
+		BaselineOfKernel additionalPackagesPackageNames do: [ :package | spec package: package ].
+		BaselineOfCompiler corePackageNames do: [ :package | spec package: package ].
+		BaselineOfFileSystem corePackageNames do: [ :package | spec package: package ].
+		BaselineOfTraits corePackageNames do: [ :package | spec package: package ].
 
-			spec group: 'KernelGroup' with: BaselineOfKernel corePackageNames.
-			spec group: 'AdditionalPackages' with: BaselineOfKernel additionalPackagesPackageNames.
-			spec group: 'CompilerGroup' with: BaselineOfCompiler corePackageNames.
-			spec group: 'FileSystemGroup' with: BaselineOfFileSystem corePackageNames.
-			spec group: 'TraitGroup' with: BaselineOfTraits corePackageNames.
-			spec group: 'MonticelloCore' with: BaselineOfMonticello corePackageNames.
-			spec group: 'MetacelloGroup' with: BaselineOfMetacello corePackageNames.
+		"We have to inline dependencies of monticello/metacello here :( "
+		BaselineOfCompression corePackageNames do: [ :package | spec package: package ].
+		BaselineOfZincHTTP corePackageNames do: [ :package | spec package: package ].
+		BaselineOfZodiac corePackageNames do: [ :package | spec package: package ].
+		BaselineOfMonticello corePackageNames do: [ :package | spec package: package ].
+		BaselineOfMetacello corePackageNames do: [ :package | spec package: package ].
 
-			"Group of packages to load with Hermes."
-			spec group: 'ToLoadByHermes' with: { 'AdditionalPackages'. 'CompilerGroup'. 'FileSystemGroup'. 'TraitGroup'. 'MonticelloCore' . 'MetacelloGroup' }.
+		spec group: 'KernelGroup' with: BaselineOfKernel corePackageNames.
+		spec group: 'AdditionalPackages' with: BaselineOfKernel additionalPackagesPackageNames.
+		spec group: 'CompilerGroup' with: BaselineOfCompiler corePackageNames.
+		spec group: 'FileSystemGroup' with: BaselineOfFileSystem corePackageNames.
+		spec group: 'TraitGroup' with: BaselineOfTraits corePackageNames.
 
-			"Group of packages to export as MCZ"
-			spec group: 'ToExportAsMCZ' with: { 'KernelGroup'. 'ToLoadByHermes' } ]
+		spec
+			group: 'MonticelloCore'
+			with: BaselineOfMonticello corePackageNames , BaselineOfCompression corePackageNames , BaselineOfZincHTTP corePackageNames
+				, BaselineOfZodiac corePackageNames.
+		spec group: 'MetacelloGroup' with: BaselineOfMetacello corePackageNames.
+
+		"Group of packages to load with Hermes."
+		spec
+			group: 'ToLoadByHermes'
+			with: { 'AdditionalPackages'. 'CompilerGroup'. 'FileSystemGroup'. 'TraitGroup'. 'MonticelloCore'. 'MetacelloGroup' }.
+
+		"Group of packages to export as MCZ"
+		spec group: 'ToExportAsMCZ' with: { 'KernelGroup'. 'ToLoadByHermes' } ]
 ]

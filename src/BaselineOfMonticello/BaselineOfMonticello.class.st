@@ -9,12 +9,6 @@ Class {
 }
 
 { #category : 'accessing' }
-BaselineOfMonticello class >> corePackageNames [
-
-	^ self packagesOfGroupNamed: #Core
-]
-
-{ #category : 'accessing' }
 BaselineOfMonticello class >> remoteRepositoriesPackageNames [
 
 	^ self packagesOfGroupNamed: #RemoteRepositories
@@ -28,47 +22,56 @@ BaselineOfMonticello >> baseline: spec [
 		spec baseline: 'Compression' with: [
 			spec
 				repository: (self packageRepositoryURLForSpec: spec);
-				baseline: 'Compression';
+				className: 'BaselineOfCompression';
 				loads: #( 'Core' ) ].
 		spec baseline: 'Compression-Tests' with: [
 			spec
 				repository: (self packageRepositoryURLForSpec: spec);
-				baseline: 'Compression';
+				className: 'BaselineOfCompression';
 				loads: #( 'Tests' ) ].
 
 		spec baseline: 'Zinc' with: [
 			spec
 				repository: (self packageRepositoryURLForSpec: spec);
-				baseline: 'ZincHTTP';
+				className: 'BaselineOfZincHTTP';
+				loads: #( 'Core' ) ].
+
+		spec baseline: 'Zodiac' with: [
+			spec
+				repository: (self packageRepositoryURLForSpec: spec);
 				loads: #( 'Core' ) ].
 
 		spec
 			package: 'Ring-Definitions-Core';
 			package: 'Ring-OldChunkImporter' with: [ spec requires: #( 'Ring-Definitions-Core' ) ];
+
 			package: 'Jobs';
+			package: 'Jobs-Tests';
+
 			package: 'Random-Core';
+			package: 'Random-Tests';
+
 			package: 'System-Hashing';
-			package: 'Monticello-Model';
+
 			package: 'Monticello' with: [
 				spec requires: #( 'Zinc' 'Compression' ) ];
-			package: 'STON-Core';
+			package: 'Monticello-Model';
 			package: 'MonticelloFileTree-Core';
+			package: 'MonticelloRemoteRepositories' with: [
+				spec requires: #( 'Zinc' 'Compression' 'Zodiac' ) ];
+			package: 'Monticello-Tests';
+			package: 'MonticelloMocks';
+
+			package: 'STON-Core';
 			package: 'Ring-Definitions-Monticello';
+			package: 'Ring-Definitions-Core-Tests';
+			package: 'Ring-Definitions-Monticello-Tests';
+			package: 'Ring-Definitions-Tests-Containers';
+
 			package: 'Network-Kernel';
 			package: 'Network-Protocols';
 			package: 'Network-MIME' with: [
-				spec requires: #( 'Zinc' ) ];
-			package: 'MonticelloRemoteRepositories' with: [
-				spec requires: #( 'Zinc' 'Compression' ) ];
-			package: 'Zodiac-Core';
-			package: 'Compression-Tests';
-			package: 'Jobs-Tests';
-			package: 'Random-Tests';
-			package: 'Ring-Definitions-Core-Tests';
-			package: 'Monticello-Tests';
-			package: 'MonticelloMocks';
-			package: 'Ring-Definitions-Monticello-Tests';
-			package: 'Ring-Definitions-Tests-Containers'.
+				spec requires: #( 'Zinc' ) ].
 
 		spec
 			group: 'Core'
@@ -78,7 +81,7 @@ BaselineOfMonticello >> baseline: spec [
 			group: 'RemoteRepositories'
 			with:
 				#( 'Network-Kernel' 'Network-Protocols' 'Network-MIME' 'MonticelloRemoteRepositories'
-				   'Zodiac-Core' );
+				    );
 			group: 'Tests'
 			with: #( 'Compression-Tests' 'Jobs-Tests' 'Random-Tests' 'Ring-Definitions-Core-Tests' 'Monticello-Tests' 'MonticelloMocks'
 				   'Ring-Definitions-Monticello-Tests' 'Ring-Definitions-Tests-Containers' ) ]

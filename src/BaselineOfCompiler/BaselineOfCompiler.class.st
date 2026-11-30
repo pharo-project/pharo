@@ -6,12 +6,6 @@ Class {
 }
 
 { #category : 'accessing' }
-BaselineOfCompiler class >> corePackageNames [
-
-	^ self packagesOfGroupNamed: #Core
-]
-
-{ #category : 'accessing' }
 BaselineOfCompiler class >> testsPackageNames [
 
 	^ self packagesOfGroupNamed: #Tests
