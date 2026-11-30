@@ -1,5 +1,5 @@
 "
-I am a slot of my own kind, with an argument, my tag. ReChangeTest checks that a change to a slot keeps its kind and its argument.
+I am a slot of my own kind, with an argument, my tag. The refactoring tests check that changing or moving a slot keeps its kind and its argument.
 "
 Class {
 	#name : 'ReChangeMockSlot',

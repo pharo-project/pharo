@@ -58,8 +58,11 @@ RBAddVariableTransformation >> isNotGlobal [
 { #category : 'executing' }
 RBAddVariableTransformation >> privateTransform [
 
-	isClassVariable ifTrue: [ ^ self definingClass instanceSide addClassVariable: variableName ].
-	slot ifNil: [ self definingClass addInstanceVariable: variableName ] ifNotNil: [ self definingClass addSlot: slot ]
+	isClassVariable
+		ifTrue: [ self definingClass instanceSide addClassVariable: variableName ]
+		ifFalse: [ slot
+			ifNil: [ self definingClass addInstanceVariable: variableName ]
+			ifNotNil: [ self definingClass addSlot: slot ] ]
 ]
 
 { #category : 'api' }

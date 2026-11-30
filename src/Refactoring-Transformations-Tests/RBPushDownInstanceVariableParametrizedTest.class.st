@@ -16,6 +16,23 @@ RBPushDownInstanceVariableParametrizedTest class >> testParameters [
 		yourself
 ]
 
+{ #category : 'utilities' }
+RBPushDownInstanceVariableParametrizedTest >> movedSlotLeafOfRootDefining: aSlot through: aSelector [
+	"A subclass of a root class that defines aSlot, which the class builder gets through aSelector: #slots: for the instance side, #classSlots: for the class side"
+
+	| root |
+	root := self class classInstaller make: [ :aBuilder |
+		        aBuilder
+			        name: #RBMovedSlotRoot;
+			        perform: aSelector with: { aSlot };
+			        package: #RefactoringMovedSlotsForTest ].
+	^ self class classInstaller make: [ :aBuilder |
+		  aBuilder
+			  superclass: root;
+			  name: #RBMovedSlotLeaf;
+			  package: #RefactoringMovedSlotsForTest ]
+]
+
 { #category : 'running' }
 RBPushDownInstanceVariableParametrizedTest >> setUp [
 
@@ -119,43 +136,25 @@ RBPushDownInstanceVariableParametrizedTest >> testPushDownInstanceVariable [
 { #category : 'tests' }
 RBPushDownInstanceVariableParametrizedTest >> testPushDownKeepsTheKindOfTheClassSideSlot [
 
-	| root leaf |
-	root := self class classInstaller make: [ :aBuilder |
-		        aBuilder
-			        name: #RBMovedSlotRoot;
-			        classSlots: { (ReTransformationMockSlot named: #foo tag: 5) };
-			        package: #RefactoringMovedSlotsForTest ].
-	leaf := self class classInstaller make: [ :aBuilder |
-		        aBuilder
-			        superclass: root;
-			        name: #RBMovedSlotLeaf;
-			        package: #RefactoringMovedSlotsForTest ].
+	| leaf |
+	leaf := self movedSlotLeafOfRootDefining: (ReChangeMockSlot named: #foo tag: 5) through: #classSlots:.
 
 	(self createRefactoringWithArguments: { 'foo'. #'RBMovedSlotRoot class' }) execute.
 
-	self deny: (root class hasSlotNamed: #foo).
-	self assert: (leaf class slotNamed: #foo) class equals: ReTransformationMockSlot.
+	self deny: (leaf superclass class hasSlotNamed: #foo).
+	self assert: (leaf class slotNamed: #foo) class equals: ReChangeMockSlot.
 	self assert: (leaf class slotNamed: #foo) tag equals: 5
 ]
 
 { #category : 'tests' }
 RBPushDownInstanceVariableParametrizedTest >> testPushDownKeepsTheKindOfTheSlot [
 
-	| root leaf |
-	root := self class classInstaller make: [ :aBuilder |
-		        aBuilder
-			        name: #RBMovedSlotRoot;
-			        slots: { (ReTransformationMockSlot named: #foo tag: 5) };
-			        package: #RefactoringMovedSlotsForTest ].
-	leaf := self class classInstaller make: [ :aBuilder |
-		        aBuilder
-			        superclass: root;
-			        name: #RBMovedSlotLeaf;
-			        package: #RefactoringMovedSlotsForTest ].
+	| leaf |
+	leaf := self movedSlotLeafOfRootDefining: (ReChangeMockSlot named: #foo tag: 5) through: #slots:.
 
 	(self createRefactoringWithArguments: { 'foo'. #RBMovedSlotRoot }) execute.
 
-	self deny: (root hasSlotNamed: #foo).
-	self assert: (leaf slotNamed: #foo) class equals: ReTransformationMockSlot.
+	self deny: (leaf superclass hasSlotNamed: #foo).
+	self assert: (leaf slotNamed: #foo) class equals: ReChangeMockSlot.
 	self assert: (leaf slotNamed: #foo) tag equals: 5
 ]

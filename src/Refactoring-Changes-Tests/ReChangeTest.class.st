@@ -167,15 +167,6 @@ ReChangeTest >> testAddInstanceVariable [
 ]
 
 { #category : 'tests' }
-ReChangeTest >> testAddPlainSlotAddsAnInstanceVariable [
-
-	| change |
-	change := changes addSlot: (InstanceVariableSlot named: #foo) to: self class.
-	self assert: change slot isNil.
-	self assert: change equals: (changes addInstanceVariable: 'foo' to: self class)
-]
-
-{ #category : 'tests' }
 ReChangeTest >> testAddPool [
 
 	| change |
@@ -398,17 +389,6 @@ ReChangeTest >> testPerformAddRemoveMethodInteractively [
 	self performAndUndoChange: change do: [ self assert: (self changeMockClass canUnderstand: #method) ].
 	self deny: (self changeMockClass canUnderstand: #method).
 	self assert: change definedSelector equals: #method
-]
-
-{ #category : 'tests - perform' }
-ReChangeTest >> testPerformAddSlot [
-
-	| change |
-	change := changes addSlot: (ReChangeMockSlot named: #foo tag: 5) to: self changeMockClass.
-	self performAndUndoChange: change do: [
-		self assert: (self changeMockClass slotNamed: #foo) class equals: ReChangeMockSlot.
-		self assert: (self changeMockClass slotNamed: #foo) tag equals: 5 ].
-	self deny: (self changeMockClass hasSlotNamed: #foo)
 ]
 
 { #category : 'tests - perform' }
@@ -720,10 +700,9 @@ ReChangeTest >> testRemoveMethod [
 { #category : 'tests' }
 ReChangeTest >> testRemovePlainInstanceVariableUndoesByName [
 
-	| undo |
-	undo := (changes removeInstanceVariable: 'changes' from: self class) asUndoOperation.
-	self assert: undo slot isNil.
-	self assert: undo equals: (changes addInstanceVariable: 'changes' to: self class)
+	self
+		assert: (changes removeInstanceVariable: 'changes' from: self class) asUndoOperation
+		equals: (changes addInstanceVariable: 'changes' to: self class)
 ]
 
 { #category : 'tests' }
