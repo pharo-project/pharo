@@ -26,6 +26,13 @@ ReChangeMockSlot >> = other [
 ]
 
 { #category : 'comparing' }
+ReChangeMockSlot >> hasSameDefinitionAs: otherSlot [
+	"My tag is part of my definition, as a slot's arguments are"
+
+	^ (super hasSameDefinitionAs: otherSlot) and: [ tag = otherSlot tag ]
+]
+
+{ #category : 'comparing' }
 ReChangeMockSlot >> hash [
 
 	^ super hash bitXor: tag hash

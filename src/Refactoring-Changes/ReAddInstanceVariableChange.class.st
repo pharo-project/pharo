@@ -11,6 +11,14 @@ Class {
 	#package : 'Refactoring-Changes'
 }
 
+{ #category : 'comparing' }
+ReAddInstanceVariableChange >> = aChange [
+	"Adding a slot is the same change only with a slot of the same definition: kind, name and arguments"
+
+	^ super = aChange and: [
+		  slot ifNil: [ aChange slot isNil ] ifNotNil: [ aChange slot isNotNil and: [ slot hasSameDefinitionAs: aChange slot ] ] ]
+]
+
 { #category : 'converting' }
 ReAddInstanceVariableChange >> asUndoOperation [
 
@@ -38,6 +46,24 @@ ReAddInstanceVariableChange >> changeString [
 ReAddInstanceVariableChange >> changeSymbol [
 
 	^ slot ifNil: [ #addInstVarNamed: ] ifNotNil: [ #addSlot: ]
+]
+
+{ #category : 'comparing' }
+ReAddInstanceVariableChange >> hash [
+
+	^ super hash bitXor: slot class hash
+]
+
+{ #category : 'printing' }
+ReAddInstanceVariableChange >> printOn: aStream [
+	"With a slot, the expression that adds it"
+
+	slot ifNil: [ ^ super printOn: aStream ].
+	aStream
+		nextPutAll: self displayClassName;
+		nextPutAll: ' addSlot: (';
+		nextPutAll: slot definitionString;
+		nextPut: $)
 ]
 
 { #category : 'accessing' }

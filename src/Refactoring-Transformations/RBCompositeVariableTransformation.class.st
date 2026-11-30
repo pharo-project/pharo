@@ -82,8 +82,8 @@ RBCompositeVariableTransformation >> definingClass [
 
 { #category : 'accessing' }
 RBCompositeVariableTransformation >> slotIn: aRBClass [
-	"The slot that defines my instance variable in the class aRBClass stands for, so that moving it keeps its kind and arguments. Nil for a class variable, or for a class only the model knows"
+	"The slot that defines my instance variable in the class aRBClass stands for, so that moving it keeps its kind and arguments. Nil for a class variable, for a slot the class inherits, or for a class only the model knows"
 
 	isClassVariable ifTrue: [ ^ nil ].
-	^ aRBClass realClass ifNotNil: [ :class | class slotNamed: variableName asSymbol ifFound: [ :slot | slot ] ifNone: [ nil ] ]
+	^ aRBClass realClass ifNotNil: [ :class | class localSlots detect: [ :each | each name = variableName asSymbol ] ifNone: [ nil ] ]
 ]

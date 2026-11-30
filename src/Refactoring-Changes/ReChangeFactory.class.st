@@ -61,7 +61,9 @@ ReChangeFactory >> addPoolVariable: variableName to: aClass [
 
 { #category : 'refactory changes - variables' }
 ReChangeFactory >> addSlot: aSlot to: aClass [
+	"A slot its name defines alone is a plain instance variable, added by name"
 
+	aSlot needsFullDefinition ifFalse: [ ^ self addInstanceVariable: aSlot name asString to: aClass ].
 	^ (ReAddInstanceVariableChange add: aSlot name asString to: aClass)
 		  slot: aSlot;
 		  yourself

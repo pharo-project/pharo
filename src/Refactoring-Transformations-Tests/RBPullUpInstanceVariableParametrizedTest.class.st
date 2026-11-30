@@ -17,20 +17,27 @@ RBPullUpInstanceVariableParametrizedTest class >> testParameters [
 ]
 
 { #category : 'utilities' }
-RBPullUpInstanceVariableParametrizedTest >> movedSlotRootWithLeavesDefining: aCollectionOfSlots [
-	"A root class with no slot, and a subclass for each slot of aCollectionOfSlots, defining it"
+RBPullUpInstanceVariableParametrizedTest >> movedSlotRootWithLeavesDefining: aCollectionOfSlotArrays [
+	"A root class with no slot, and a subclass for each array of aCollectionOfSlotArrays, defining its slots"
+
+	^ self movedSlotRootWithLeavesDefining: aCollectionOfSlotArrays through: #slots:
+]
+
+{ #category : 'utilities' }
+RBPullUpInstanceVariableParametrizedTest >> movedSlotRootWithLeavesDefining: aCollectionOfSlotArrays through: aSelector [
+	"A root class with no slot, and a subclass for each array of aCollectionOfSlotArrays, which the class builder gets through aSelector: #slots: for the instance side, #classSlots: for the class side"
 
 	| root |
 	root := self class classInstaller make: [ :aBuilder |
 		        aBuilder
 			        name: #RBMovedSlotRoot;
 			        package: #RefactoringMovedSlotsForTest ].
-	aCollectionOfSlots doWithIndex: [ :slot :index |
+	aCollectionOfSlotArrays doWithIndex: [ :slots :index |
 		self class classInstaller make: [ :aBuilder |
 			aBuilder
 				superclass: root;
 				name: ('RBMovedSlotLeaf' , index printString) asSymbol;
-				slots: { slot };
+				perform: aSelector with: slots;
 				package: #RefactoringMovedSlotsForTest ] ].
 	^ root
 ]
@@ -126,10 +133,46 @@ RBPullUpInstanceVariableParametrizedTest >> testPullUpInstVarOnMetaclass [
 ]
 
 { #category : 'tests' }
+RBPullUpInstanceVariableParametrizedTest >> testPullUpKeepsTheKindOfASlotDefinedAtDifferentIndexes [
+	"The subclasses agree on the slot's definition, though not on where it lies among their slots"
+
+	| root |
+	root := self movedSlotRootWithLeavesDefining: {
+		        {
+			        #bar.
+			        (ReTransformationMockSlot named: #foo tag: 5) }.
+		        { (ReTransformationMockSlot named: #foo tag: 5) } }.
+
+	(self createRefactoringWithArguments: { 'foo'. #RBMovedSlotRoot }) execute.
+
+	self assert: (root slotNamed: #foo) class equals: ReTransformationMockSlot.
+	self assert: (root slotNamed: #foo) tag equals: 5
+]
+
+{ #category : 'tests' }
+RBPullUpInstanceVariableParametrizedTest >> testPullUpKeepsTheKindOfTheClassSideSlot [
+
+	| root |
+	root := self
+		        movedSlotRootWithLeavesDefining: {
+			        { (ReTransformationMockSlot named: #foo tag: 5) }.
+			        { (ReTransformationMockSlot named: #foo tag: 5) } }
+		        through: #classSlots:.
+
+	(self createRefactoringWithArguments: { 'foo'. #'RBMovedSlotRoot class' }) execute.
+
+	self assert: (root class slotNamed: #foo) class equals: ReTransformationMockSlot.
+	self assert: (root class slotNamed: #foo) tag equals: 5.
+	self deny: (root subclasses anySatisfy: [ :each | each class definesSlotNamed: #foo ])
+]
+
+{ #category : 'tests' }
 RBPullUpInstanceVariableParametrizedTest >> testPullUpKeepsTheKindOfTheSlot [
 
 	| root |
-	root := self movedSlotRootWithLeavesDefining: { (ReTransformationMockSlot named: #foo tag: 5). (ReTransformationMockSlot named: #foo tag: 5) }.
+	root := self movedSlotRootWithLeavesDefining: {
+		        { (ReTransformationMockSlot named: #foo tag: 5) }.
+		        { (ReTransformationMockSlot named: #foo tag: 5) } }.
 
 	(self createRefactoringWithArguments: { 'foo'. #RBMovedSlotRoot }) execute.
 
@@ -143,7 +186,9 @@ RBPullUpInstanceVariableParametrizedTest >> testPullUpOfDifferentSlotsAddsAnInst
 	"The subclasses disagree on the slot: none of them wins"
 
 	| root |
-	root := self movedSlotRootWithLeavesDefining: { (ReTransformationMockSlot named: #foo tag: 5). (ReTransformationMockSlot named: #foo tag: 6) }.
+	root := self movedSlotRootWithLeavesDefining: {
+		        { (ReTransformationMockSlot named: #foo tag: 5) }.
+		        { (ReTransformationMockSlot named: #foo tag: 6) } }.
 
 	(self createRefactoringWithArguments: { 'foo'. #RBMovedSlotRoot }) execute.
 

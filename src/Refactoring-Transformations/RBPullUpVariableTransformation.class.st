@@ -63,12 +63,12 @@ RBPullUpVariableTransformation >> buildTransformations [
 
 { #category : 'private' }
 RBPullUpVariableTransformation >> pulledUpSlot [
-	"The slot the subclasses defining my variable agree on, kind and arguments. When they disagree, or one is known only to the model, there is none: a plain instance variable is pulled up"
+	"The slot the subclasses defining my variable agree on, kind and arguments, wherever each places it. When they disagree, or one is known only to the model, there is none: a plain instance variable is pulled up"
 
 	| slots |
 	slots := self variableDefinitionsInHierarchy collect: [ :each | self slotIn: each ].
 	(slots isEmpty or: [ slots includes: nil ]) ifTrue: [ ^ nil ].
-	^ (slots allSatisfy: [ :each | each = slots first ])
+	^ (slots allSatisfy: [ :each | each hasSameDefinitionAs: slots first ])
 		  ifTrue: [ slots first ]
 		  ifFalse: [ nil ]
 ]

@@ -167,6 +167,15 @@ ReChangeTest >> testAddInstanceVariable [
 ]
 
 { #category : 'tests' }
+ReChangeTest >> testAddPlainSlotAddsAnInstanceVariable [
+
+	| change |
+	change := changes addSlot: (InstanceVariableSlot named: #foo) to: self class.
+	self assert: change slot isNil.
+	self assert: change equals: (changes addInstanceVariable: 'foo' to: self class)
+]
+
+{ #category : 'tests' }
 ReChangeTest >> testAddPool [
 
 	| change |
@@ -176,6 +185,30 @@ ReChangeTest >> testAddPool [
 	self assert: change isMeta not.
 	self assert: change variable equals: 'SharedPool'.
 	self universalTestFor: change
+]
+
+{ #category : 'tests' }
+ReChangeTest >> testAddSlot [
+
+	| change |
+	change := changes addSlot: (ReChangeMockSlot named: #foo tag: 5) to: self class.
+	self assert: change changeClass equals: self class.
+	self assert: change variable equals: 'foo'.
+	self assert: change slot tag equals: 5.
+	self assert: change printString equals: self class name , ' addSlot: (#foo => ReChangeMockSlot)'.
+	self universalTestFor: change
+]
+
+{ #category : 'tests' }
+ReChangeTest >> testAddSlotEquality [
+
+	| change |
+	change := changes addSlot: (ReChangeMockSlot named: #foo tag: 5) to: self class.
+	self assert: (changes addSlot: (ReChangeMockSlot named: #foo tag: 5) to: self class) equals: change.
+	self assert: (changes addSlot: (ReChangeMockSlot named: #foo tag: 5) to: self class) hash equals: change hash.
+	self deny: (changes addSlot: (ReChangeMockSlot named: #foo tag: 6) to: self class) equals: change.
+	self deny: (changes addInstanceVariable: 'foo' to: self class) equals: change.
+	self deny: change equals: (changes addInstanceVariable: 'foo' to: self class)
 ]
 
 { #category : 'tests - pattern' }
@@ -637,6 +670,29 @@ ReChangeTest >> testRemoveClassVariable [
 	self universalTestFor: change
 ]
 
+{ #category : 'tests - perform' }
+ReChangeTest >> testRemoveInheritedInstanceVariableUndoesByName [
+	"Only the class that defines a slot gives it to the undo"
+
+	| define |
+	define := changes defineClass: [ :aBuilder |
+		          aBuilder
+			          superclass: Object;
+			          name: self changeMockClass name , 'Temporary';
+			          slots: { (ReChangeMockSlot named: #slot1 tag: 5) };
+			          package: self class package name ].
+	self performAndUndoChange: define do: [
+		| subclass |
+		subclass := changes defineClass: [ :aBuilder |
+			            aBuilder
+				            superclass: define definedClass;
+				            name: self changeMockClass name , 'TemporarySubclass';
+				            package: self class package name ].
+		self
+			performAndUndoChange: subclass
+			do: [ self assert: (changes removeInstanceVariable: 'slot1' from: subclass definedClass) asUndoOperation slot isNil ] ]
+]
+
 { #category : 'tests' }
 ReChangeTest >> testRemoveInstanceVariable [
 
@@ -659,6 +715,15 @@ ReChangeTest >> testRemoveMethod [
 	self assert: change isMeta not.
 	self assert: change selector equals: #setUp.
 	self universalTestFor: change
+]
+
+{ #category : 'tests' }
+ReChangeTest >> testRemovePlainInstanceVariableUndoesByName [
+
+	| undo |
+	undo := (changes removeInstanceVariable: 'changes' from: self class) asUndoOperation.
+	self assert: undo slot isNil.
+	self assert: undo equals: (changes addInstanceVariable: 'changes' to: self class)
 ]
 
 { #category : 'tests' }
