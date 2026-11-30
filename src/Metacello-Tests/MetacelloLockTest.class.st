@@ -33,6 +33,21 @@ MetacelloLockTest >> testLoadLockedWillNotIncludeLockedPackages [
 ]
 
 { #category : 'tests' }
+MetacelloLockTest >> testLockedAnswersTheLockedProjects [
+
+	Metacello new
+		baseline: 'TestToLock1';
+		repository: 'http://repo.com';
+		register.
+	Metacello new
+		baseline: 'TestToLock2';
+		repository: 'http://repo.com';
+		lock.
+
+	self assert: (Metacello new locked collect: [ :each | each name ] as: Array) equals: #( 'TestToLock2' )
+]
+
+{ #category : 'tests' }
 MetacelloLockTest >> testRegisterProject [
 
 	Metacello new

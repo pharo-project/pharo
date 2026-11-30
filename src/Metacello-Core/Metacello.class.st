@@ -329,11 +329,9 @@ Metacello >> lock [
 
 { #category : 'api actions' }
 Metacello >> locked [
-  "list of locked projects in registry"
+	"The project specs of the projects locked in the registry (see lock)"
 
-  ^ self
-    project: [ :projectSpec | projectSpec isLocked ];
-    list
+	^ MetacelloProjectRegistry registry registrations select: [ :each | each locked ] thenCollect: [ :each | each projectSpec ]
 ]
 
 { #category : 'api options' }
