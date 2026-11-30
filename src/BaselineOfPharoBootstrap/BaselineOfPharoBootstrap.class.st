@@ -67,8 +67,7 @@ BaselineOfPharoBootstrap >> baseline: spec [
 
 		spec
 			group: 'MonticelloCore'
-			with: BaselineOfMonticello corePackageNames , BaselineOfCompression corePackageNames , BaselineOfZincHTTP corePackageNames
-				, BaselineOfZodiac corePackageNames.
+			with: BaselineOfCompression corePackageNames, BaselineOfZincHTTP corePackageNames, BaselineOfZodiac corePackageNames, BaselineOfMonticello corePackageNames.
 		spec group: 'MetacelloGroup' with: BaselineOfMetacello corePackageNames.
 
 		"Group of packages to load with Hermes."
