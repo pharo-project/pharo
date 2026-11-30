@@ -16,11 +16,18 @@ BaselineOfMetacello >> baseline: spec [
 
 	<baseline>
 	spec for: #common do: [
+
+			spec baseline: 'Monticello' with: [
+				spec
+					repository: (self packageRepositoryURLForSpec: spec);
+					loads: 'RemoteRepositories' ].
+
+
 			spec
 				package: 'Metacello-Core';
 				package: 'Metacello-CommandLine';
 				package: 'Metacello-MVS' with: [ spec requires: #( 'Metacello-Core' ) ];
-				package: 'Metacello-Tests';
+				package: 'Metacello-Tests' with: [ spec requires: #( 'Monticello' ) ];
 				package: 'Metacello-MVS-Tests' with: [ spec requires: #( 'Metacello-MVS' 'Metacello-Tests' ) ].
 
 			spec
