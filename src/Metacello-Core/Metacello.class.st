@@ -236,14 +236,15 @@ Metacello >> className: className [
 Metacello >> execute: aBlock [
 	"Run one command with my executor. A Metacello runs one command and is thrown away. If the execution should be silent, disable Jobs. My executor keeps the resolution, even when the command fails (see resolution)"
 
-	^ silently
+	^ self scriptExecutor silently
 		  ifTrue: [
-				  Job disableDuring: [
-						  aBlock value: self scriptExecutor.
-						  self scriptExecutor execute ] ]
-		  ifFalse: [
+				"Use the inlined version of disabledDuring: for compatibility with different pharo versions"
+			  	Job jobAnnouncer suspendAllWhile: [
 				  aBlock value: self scriptExecutor.
-				  self scriptExecutor execute ]
+				  self scriptExecutor execute ] ]
+		  ifFalse: [
+			  aBlock value: self scriptExecutor.
+			  self scriptExecutor execute ]
 ]
 
 { #category : 'api actions' }
@@ -292,7 +293,8 @@ Metacello >> ignoreImage [
 Metacello >> initialize [
 
 	super initialize.
-	silently := Smalltalk isInteractive not "Load silently in non interactive mode by default"
+	"Load silently in non interactive mode by default"
+	self scriptExecutor silently: Smalltalk isInteractive not
 ]
 
 { #category : 'api actions' }
@@ -488,7 +490,7 @@ Metacello >> scriptExecutorClass: anObject [
 Metacello >> silently [
 	"no progress bars"
 
-	silently := true
+	self scriptExecutor silently: true
 ]
 
 { #category : 'api repository shortcuts' }
