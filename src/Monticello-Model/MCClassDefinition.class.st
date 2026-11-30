@@ -255,8 +255,8 @@ MCClassDefinition >> hasTraitComposition [
 { #category : 'comparing' }
 MCClassDefinition >> hash [
 
-	^ ((((((name hash bitXor: superclassName hash) bitXor: traitComposition hash) bitXor: classTraitComposition hash) bitXor: packageName hash) bitXor:
-		    tagName hash) bitXor: type hash) bitXor: variables hash
+	^ ((((((name hash bitXor: superclassName hash) bitXor: traitComposition hash) bitXor: classTraitComposition hash) bitXor:
+		     packageName hash) bitXor: tagName hash) bitXor: type hash) bitXor: self sortedVariables hash
 ]
 
 { #category : 'initialization' }
