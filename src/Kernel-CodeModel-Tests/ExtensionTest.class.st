@@ -462,3 +462,13 @@ ExtensionTest >> test20CleanExtendedBehaviorsCleansAliases [
 
 	self deny: (scopedSelector extendedBehaviors includes: objectClass)
 ]
+
+{ #category : 'tests - runtime' }
+ExtensionTest >> test22ExtensionMethodLeavesNoScopedSelectorInTheSelectorTable [
+
+	| scopedSelector |
+	self compile: 'extensionMethod ^ 42' on: extensionOnObject.
+
+	scopedSelector := definerPackage visibleSelectorForSymbol: #extensionMethod.
+	self deny: (Symbol selectorTable includes: scopedSelector)
+]
