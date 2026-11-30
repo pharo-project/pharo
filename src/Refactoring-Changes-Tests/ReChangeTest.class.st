@@ -477,6 +477,25 @@ ReChangeTest >> testPerformRenameClassVariable [
 ]
 
 { #category : 'tests - perform' }
+ReChangeTest >> testPerformRenameClassVariableKeepsItsKind [
+
+	| define |
+	define := changes defineClass: [ :aBuilder |
+		          aBuilder
+			          superclass: Object;
+			          name: self changeMockClass name , 'Temporary';
+			          sharedVariables: { (ReChangeMockClassVariable named: #Shared1 tag: 5) };
+			          package: self class package name ].
+	self performAndUndoChange: define do: [
+		| rename |
+		rename := changes renameClassVariable: 'Shared1' to: 'Shared2' in: define definedClass.
+		self performAndUndoChange: rename do: [
+			self assert: (define definedClass classVariableNamed: #Shared2) class equals: ReChangeMockClassVariable.
+			self assert: (define definedClass classVariableNamed: #Shared2) tag equals: 5 ].
+		self assert: (define definedClass classVariableNamed: #Shared1) class equals: ReChangeMockClassVariable ]
+]
+
+{ #category : 'tests - perform' }
 ReChangeTest >> testPerformRenameInstanceVariable [
 	| change |
 	change := changes renameInstanceVariable: 'instVar' to: 'instVarPlus' in: self changeMockClass.
