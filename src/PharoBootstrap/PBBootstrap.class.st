@@ -166,22 +166,22 @@ PBBootstrap >> createHermesPackageListFiles [
 	"In order to not duplicate the packages to load by hermes in the baselines and in the build.sh file, we export the list of packages to load in files."
 
 	| toExport |
-	
 	logger log: '[+] Exporting Binary Packages'.
 	toExport := Dictionary newFrom: {
-			            ('hermesAdditionalKernelPackages.txt' -> BaselineOfKernel additionalPackagesPackageNames).
-			            ('hermesCompilerPackages.txt' -> BaselineOfCompiler corePackageNames).
-			            ('hermesFileSystemPackages.txt' -> BaselineOfFileSystem corePackageNames).
-			            ('hermesTraitsPackages.txt' -> BaselineOfTraits corePackageNames).
-			            ('hermesMonticelloPackages.txt' -> BaselineOfMonticello corePackageNames).
-			            ('hermesMetacelloPackages.txt' -> BaselineOfMetacello corePackageNames) }.
+		            ('hermesAdditionalKernelPackages.txt' -> BaselineOfKernel additionalPackagesPackageNames).
+		            ('hermesCompilerPackages.txt' -> BaselineOfCompiler corePackageNames).
+		            ('hermesFileSystemPackages.txt' -> BaselineOfFileSystem corePackageNames).
+		            ('hermesTraitsPackages.txt' -> BaselineOfTraits corePackageNames).
+		            ('hermesMonticelloPackages.txt' -> BaselineOfCompression corePackageNames , BaselineOfZincHTTP corePackageNames
+		             , BaselineOfZodiac corePackageNames , BaselineOfMonticello corePackageNames).
+		            ('hermesMetacelloPackages.txt' -> BaselineOfMetacello corePackageNames) }.
 
 	toExport keysAndValuesDo: [ :fileName :packageNames |
-			self bootstrapCacheDirectory / fileName writeStreamDo: [ :stream |
-					packageNames do: [ :package |
-							stream
-								nextPutAll: package;
-								nextPutAll: '.hermes ' ] ] ]
+		self bootstrapCacheDirectory / fileName writeStreamDo: [ :stream |
+			packageNames do: [ :package |
+				stream
+					nextPutAll: package;
+					nextPutAll: '.hermes ' ] ] ]
 ]
 
 { #category : 'bootstrapping' }
