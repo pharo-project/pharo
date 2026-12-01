@@ -18,7 +18,7 @@ BaselineOfMetacello >> baseline: spec [
 
 
 			spec
-				package: 'Metacello-Core';
+				package: 'Metacello-Core' with: [ spec requires: #( 'Monticello' ) ];
 				package: 'Metacello-CommandLine';
 				package: 'Metacello-MVS' with: [ spec requires: #( 'Metacello-Core' ) ];
 				package: 'Metacello-Tests' with: [ spec requires: #( 'Monticello' ) ];
