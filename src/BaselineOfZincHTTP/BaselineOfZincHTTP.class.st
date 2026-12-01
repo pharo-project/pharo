@@ -21,6 +21,6 @@ BaselineOfZincHTTP >> baseline: spec [
 			package: 'Zinc-Tests'.
 
 		spec
-			group: 'Core' with: #( 'Compression' );
-			group: 'Tests' with: #( 'Compression-Tests' ) ]
+			group: 'Core' with: #( 'Zinc-HTTP' 'Zinc-HTTP-Examples' 'Zinc-Resource-Meta-Core' );
+			group: 'Tests' with: #( 'Zinc-Tests' 'Zinc-Resource-Meta-Tests' ) ]
 ]
