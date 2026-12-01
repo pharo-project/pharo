@@ -16,7 +16,7 @@ BaselineOfSystemVersion >> baseline: spec [
 			spec
 				repository: (self packageRepositoryURLForSpec: spec);
 				className: 'BaselineOfKernel';
-				loads: #( 'Core' ) ].
+				loads: #( 'Core' 'System-Time' ) ].
 
 		spec baseline: 'ClapCore' with: [
 			spec

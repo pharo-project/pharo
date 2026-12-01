@@ -122,10 +122,15 @@ zip "monticello-src-packages.zip" pharo-local/package-cache/*.mcz
 zip "${HERMES_ARCHIVE_NAME}.zip" *.hermes hermesSUnitPackages.txt
 
 echo $(date -u) "[Compiler] Adding more Kernel packages"
-# Step 1: BasicHermesTool installs the loadHermes command (Hermes-Extensions) and what it needs (Clap).
-# It fails on any undeclared variable, so these packages must be complete.
-HERMES_FIRST_PACKAGES="Math-Operations-Extensions.hermes Clap-Core.hermes Clap-Commands-Pharo.hermes Hermes-Extensions.hermes"
+# Step 1: BasicHermesTool installs the loadHermes command (Hermes-Extensions) and what it needs (Clap),
+# and System-Version (needs Clap-Core and System-Time), so the version is set before step 2.
+# It fails on any undeclared variable, so these packages must only need the kernel and each other.
+HERMES_FIRST_PACKAGES="Math-Operations-Extensions.hermes Clap-Core.hermes Clap-Commands-Pharo.hermes Hermes-Extensions.hermes System-Time.hermes System-Version.hermes"
 ${VM} "${COMPILER_IMAGE_NAME}.image" perform --save BasicHermesTool load: --as-array ${HERMES_FIRST_PACKAGES}
+
+# Now that System-Version is loaded, we can initialize the version.
+# Step 2 needs it: FilesSourcesManager class>>initialize reads SystemVersion current.
+${VM} "${COMPILER_IMAGE_NAME}.image" perform  --save SystemVersion setMajor:minor:patch:suffix:build:commitHash: ${PHARO_MAJOR} ${PHARO_MINOR} ${PHARO_PATCH} ${PHARO_SUFFIX} ${BUILD_NUMBER} ${PHARO_COMMIT_HASH}
 
 # Step 2: the loadHermes command installs the rest, tolerating undeclared variables
 # that later packages of the list define.
@@ -135,8 +140,6 @@ ${VM} "${COMPILER_IMAGE_NAME}.image" loadHermes --save --no-fail-on-undeclared $
   tr '\n' ' '
 )
 
-# Now that System-Version is loaded, we can initialize the version
-${VM} "${COMPILER_IMAGE_NAME}.image" perform  --save SystemVersion setMajor:minor:patch:suffix:build:commitHash: ${PHARO_MAJOR} ${PHARO_MINOR} ${PHARO_PATCH} ${PHARO_SUFFIX} ${BUILD_NUMBER} ${PHARO_COMMIT_HASH}
 ${VM} "${COMPILER_IMAGE_NAME}.image" st ${BOOTSTRAP_REPOSITORY}/bootstrap/scripts/4-build-scripts/01-init.st --no-source --save --quit
 ${VM} "${COMPILER_IMAGE_NAME}.image" st ${BOOTSTRAP_REPOSITORY}/bootstrap/scripts/4-build-scripts/02-initUnicode.st --no-source --save --quit "${BOOTSTRAP_REPOSITORY}/resources/unicode/"
 ${VM} "${METACELLO_IMAGE_NAME}.image" st ${BOOTSTRAP_REPOSITORY}/bootstrap/scripts/4-build-scripts/03-bootstrapMonticello.st --save --quit
