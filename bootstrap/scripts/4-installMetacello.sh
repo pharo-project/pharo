@@ -122,10 +122,16 @@ zip "monticello-src-packages.zip" pharo-local/package-cache/*.mcz
 zip "${HERMES_ARCHIVE_NAME}.zip" *.hermes hermesSUnitPackages.txt
 
 echo $(date -u) "[Compiler] Adding more Kernel packages"
-${VM} "${COMPILER_IMAGE_NAME}.image" perform --save BasicHermesTool load: --as-array Math-Operations-Extensions.hermes
-${VM} "${COMPILER_IMAGE_NAME}.image" perform --save BasicHermesTool load: --as-array $(
+# Step 1: BasicHermesTool installs what the loadHermes command needs (Clap).
+# It fails on any undeclared variable, so these packages must be complete.
+HERMES_FIRST_PACKAGES="Math-Operations-Extensions.hermes Clap-Core.hermes Clap-Commands-Pharo.hermes"
+${VM} "${COMPILER_IMAGE_NAME}.image" perform --save BasicHermesTool load: --as-array ${HERMES_FIRST_PACKAGES}
+
+# Step 2: the loadHermes command installs the rest, tolerating undeclared variables
+# that later packages of the list define.
+${VM} "${COMPILER_IMAGE_NAME}.image" loadHermes --save --no-fail-on-undeclared $(
   tr ' ' '\n' < hermesPackageList.txt |
-  grep -v '^Math-Operations-Extensions\.hermes$' |
+  grep -v -x -F -f <(tr ' ' '\n' <<< "${HERMES_FIRST_PACKAGES}") |
   tr '\n' ' '
 )
 
