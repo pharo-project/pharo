@@ -49,6 +49,11 @@ BaselineOfCompiler >> baseline: spec [
 				className: 'BaselineOfClap';
 				loads: #( 'Tests' ) ].
 
+		spec baseline: 'SystemVersion' with: [
+			spec
+				repository: repository;
+				loads: #( 'Core' ) ].
+
 		spec
 			package: 'ClassDefinitionPrinters';
 			package: 'CodeExport';
@@ -60,7 +65,7 @@ BaselineOfCompiler >> baseline: spec [
 					#( 'AST-Core' 'AST-Core-Tests' 'ClapTests' 'ClassDefinitionPrinters' 'CodeExport' 'CodeImport' 'CodeImport-Commands'
 					   'OpalCompiler-Core' ) ];
 			package: 'ParseTreeRewriter' with: [ spec requires: #( 'AST-Core' ) ];
-			package: 'Deprecation' with: [ spec requires: #( 'AST-Core' 'ParseTreeRewriter' ) ];
+			package: 'Deprecation' with: [ spec requires: #( 'AST-Core' 'ParseTreeRewriter' 'SystemVersion' ) ];
 			package: 'AST-Core';
 			package: 'OpalCompiler-Core' with: [ spec requires: #( 'AST-Core' 'Collections' ) ];
 			package: 'DebugInfo' with: [ spec requires: #( 'OpalCompiler-Core' ) ];
