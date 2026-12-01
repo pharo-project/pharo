@@ -52,14 +52,16 @@ MetacelloMonticelloLoader >> loadAtomicPackageDirectives: packageDirectives engi
 	].
 
 	references := packageDirectives collect: [ :e |
-		| repository |
+		| repository found |
 		repository := self repositoriesFrom: e repositorySpecs.
 		SystemVersion current major >= 14 ifTrue: [
-			repository loadPackageNamed: e spec name intoLoader: model.
-		] ifFalse: [ | found |
-			found := repository packageNamed: e spec name.
+			found := repository loadPackageNamed: e spec name intoLoader: model.
+		] ifFalse: [
+			"Old way of loading packages..."
+			found := repository versionWithInfo: (repository versionInfoFromVersionNamed: e spec name).
 			model addVersion: found.
-		]
+		].
+		{ found . repository }
 	].
 
 	model load.

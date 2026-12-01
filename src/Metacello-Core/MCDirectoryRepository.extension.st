@@ -14,15 +14,15 @@ MCDirectoryRepository class >> createRepositoryFromSpec: aRepositorySpec [
 	| directory |
 	"Old Pharo versions have the wrong Tonel version"
 	directory := SystemVersion current major <= 14 ifTrue: [
-		aRepositorySpec description asFileReference
-	] ifFalse: [
 		"Remove the tonel://"
 		aRepositorySpec description
 			allButFirst: aRepositorySpec type size + 3
+	] ifFalse: [
+		aRepositorySpec description
 	].
 
 	^ self new
-		  directory: directory;
+		  directory: directory asFileReference;
 		  yourself
 ]
 
