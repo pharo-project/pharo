@@ -79,11 +79,9 @@ MetacelloScriptExecutor >> execute [
 		          yourself.
 	^ [
 		  engine silently ifFalse: [ self class codeSupportAnnouncer announce: (MetacelloExecutionStartAnnouncement executor: self) ].
-		  engine perform: actionArg key withArguments: actionArg value
-		] ensure: [
+		  engine perform: actionArg key withArguments: actionArg value ] ensure: [
 			  resolution := engine resolution.
-			  engine silently ifFalse: [
-				self class codeSupportAnnouncer announce: (MetacelloExecutionEndAnnouncement executor: self) ] ]
+			  engine silently ifFalse: [ self class codeSupportAnnouncer announce: (MetacelloExecutionEndAnnouncement executor: self) ] ]
 ]
 
 { #category : 'actions api' }
@@ -232,6 +230,12 @@ MetacelloScriptExecutor >> roots [
 	"The roots added to the script, in order, besides the one its baseline:, repository: and load: pieces build"
 
 	^ roots ifNil: [ roots := OrderedCollection new ]
+]
+
+{ #category : 'options api' }
+MetacelloScriptExecutor >> silently [
+
+	^ self options at: #silently ifAbsent: [ false ]
 ]
 
 { #category : 'options api' }

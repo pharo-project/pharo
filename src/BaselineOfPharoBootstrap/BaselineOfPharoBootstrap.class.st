@@ -54,5 +54,5 @@ BaselineOfPharoBootstrap >> baseline: spec [
 			with: { 'Kernel-Additional'. 'CompilerGroup'. 'FileSystemGroup'. 'TraitGroup'. 'Metacello' }.
 
 		"Group of packages to export as MCZ"
-		spec group: 'ToExportAsMCZ' with: { 'KernelGroup'. 'ToLoadByHermes' } ]
+		spec group: 'ToExportAsMCZ' with: { 'Kernel'. 'ToLoadByHermes' } ]
 ]

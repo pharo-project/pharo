@@ -316,7 +316,7 @@ PBBootstrap >> initializeImage [
 { #category : 'package-names' }
 PBBootstrap >> kernelPackageNames [
 
-	^ self packagesOfBaselineGroup: 'KernelGroup'
+	^ self packagesOfBaselineGroup: 'Kernel'
 ]
 
 { #category : 'accessing' }
