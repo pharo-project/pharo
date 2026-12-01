@@ -1,7 +1,7 @@
 Extension { #name : 'RGBehavior' }
 
 { #category : '*PharoBootstrap' }
-RGBehavior >> isDoubleWords [ 
+RGBehavior >> isDoubleWords [
 
 	^ self layout isDoubleWordLayout
 ]
