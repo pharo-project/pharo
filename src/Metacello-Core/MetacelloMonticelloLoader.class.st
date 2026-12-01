@@ -59,7 +59,7 @@ MetacelloMonticelloLoader >> loadAtomicPackageDirectives: packageDirectives engi
 		] ifFalse: [ | version |
 			"Old way of loading packages..."
 			version := repository versionWithInfo: (repository versionInfoFromVersionNamed: e spec name).
-			model addVersion: found.
+			model addVersion: version.
 			{ version . repository }
 		].
 	].
