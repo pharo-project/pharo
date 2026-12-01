@@ -11,7 +11,7 @@ Class {
 { #category : 'testing' }
 SycInspectNodeCommand >> canBeExecuted [
 
-	^ self context lastSelectedSourceNode notNil
+	^ self context lastSelectedSourceNode isNotNil
 ]
 
 { #category : 'execution' }

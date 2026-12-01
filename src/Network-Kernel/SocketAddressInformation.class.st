@@ -66,16 +66,15 @@ SocketAddressInformation class >> forHost: hostName service: servName flags: fla
 	| result addr |
 	PrimitiveAccessProtect critical: [
 		NetNameResolver initializeNetwork.
-			NetNameResolver
-				primGetAddressInfoHost: hostName
-				service: servName
-				flags: flags
-				family: family
-				type: type
-				protocol: protocol.
-			result := OrderedCollection new.
-			[(addr := NetNameResolver nextSocketAddressInformation) notNil]
-				whileTrue: [result add: addr]].
+		NetNameResolver
+			primGetAddressInfoHost: hostName
+			service: servName
+			flags: flags
+			family: family
+			type: type
+			protocol: protocol.
+		result := OrderedCollection new.
+		[ (addr := NetNameResolver nextSocketAddressInformation) isNotNil ] whileTrue: [ result add: addr ] ].
 	^ result
 ]
 
