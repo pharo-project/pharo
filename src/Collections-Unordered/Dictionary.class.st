@@ -335,8 +335,11 @@ Dictionary >> associationsSelect: aBlock [
 
 { #category : 'accessing' }
 Dictionary >> at: key [
-	"Answer the value associated with the key."
-	^ self at: key ifAbsent: [self errorKeyNotFound: key]
+	"Answer the value associated with the key.
+	We do not use at:ifAbsent: to avoid a full closure activation"
+	
+	^ ((array at: (self findElementOrNil: key))
+		ifNil: [ ^ self errorKeyNotFound: key ]) value
 ]
 
 { #category : 'nested dictionaries' }
