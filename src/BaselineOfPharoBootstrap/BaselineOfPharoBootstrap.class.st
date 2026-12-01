@@ -38,11 +38,6 @@ BaselineOfPharoBootstrap >> baseline: spec [
 			spec
 				repository: (self packageRepositoryURLForSpec: spec);
 				loads: #( 'Core' ) ].
-		spec baseline: 'HermesExtensions' with: [
-			spec
-				repository: (self packageRepositoryURLForSpec: spec);
-				className: 'BaselineOfHermes';
-				loads: #( 'Hermes-Extensions' ) ].
 
 		spec baseline: 'Compiler' with: [
 			spec
@@ -65,9 +60,7 @@ BaselineOfPharoBootstrap >> baseline: spec [
 		spec group: 'TraitGroup' with: BaselineOfTraits corePackageNames.
 
 		"Group of packages to load with Hermes."
-		spec
-			group: 'ToLoadByHermes'
-			with: { 'Kernel-Additional'. 'HermesExtensions'. 'Compiler'. 'FileSystem'. 'TraitGroup'. 'Metacello' }.
+		spec group: 'ToLoadByHermes' with: { 'Kernel-Additional'. 'Compiler'. 'FileSystem'. 'TraitGroup'. 'Metacello' }.
 
 		"Group of packages to export as MCZ"
 		spec group: 'ToExportAsMCZ' with: { 'Kernel-Core'. 'Hermes'. 'ToLoadByHermes' } ]
