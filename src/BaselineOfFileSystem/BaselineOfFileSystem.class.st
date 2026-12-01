@@ -27,7 +27,6 @@ BaselineOfFileSystem >> baseline: spec [
 					loads: #( 'Core' ) ].
 
 			spec
-				package: 'FFI-Kernel';
 				package: 'FileSystem-Path';
 				package: 'FileSystem-Core' with: [ spec requires: #('FileSystem-Path')] ;
 				package: 'FileSystem-Disk' with: [ spec requires: #('FileSystem-Core' 'FileSystem-Path' 'Random' 'OSEnvironments')];
@@ -41,7 +40,7 @@ BaselineOfFileSystem >> baseline: spec [
 				package: 'FileSystem-PlatformSpecific-Tests' with: [ spec requires: #('FileSystem-Core')].
 
 			spec
-				group: 'Core' with: {'FFI-Kernel'. 'FileSystem-Path'. 'FileSystem-Core'. 'FileSystem-Disk'. 'System-Sources-Files'. 'FileSystem-Memory'};
+				group: 'Core' with: {'FileSystem-Path'. 'FileSystem-Core'. 'FileSystem-Disk'. 'System-Sources-Files'. 'FileSystem-Memory'};
 				"Basic Tests"
 				group: 'Tests' with: { 'FileSystem-Core-Tests'. 'FileSystem-Disk-Tests'. 'FileSystem-Tests-Attributes' };
 				"Tests depending on LibC/UFFI"
