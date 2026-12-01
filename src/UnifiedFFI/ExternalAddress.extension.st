@@ -205,6 +205,21 @@ ExternalAddress >> readArrayOf: aType until: aBlock [
 					address := address + externalType typeSize ] ]
 ]
 
+{ #category : '*UnifiedFFI' }
+ExternalAddress >> replaceFrom: start to: stop with: replacement startingAt: repStart [
+	| dstAddress srcAddress repSize |
+
+	self flag: #pharoTodo. "Maybe replace it with a primitive (like the one at Alien)?"
+	repSize := stop - start + 1.
+	dstAddress := start = 1
+		ifTrue: [ self ]
+		ifFalse: [ self + (start - 1) ].
+	srcAddress := repStart = 1
+		ifTrue: [ replacement ]
+		ifFalse: [ replacement copyFrom: repStart to: repStart + repSize ].
+	LibC memCopy: srcAddress to: dstAddress size: repSize
+]
+
 { #category : '*UnifiedFFI-private' }
 ExternalAddress >> unpackFromArity: arity [
 	"This will 'unpack' a pointer from a certain arity. See #unpackToArity: for a better explanation."

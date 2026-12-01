@@ -471,21 +471,6 @@ ExternalAddress >> printOn: aStream [
 	aStream nextPutAll: '@ '; nextPutAll: (self asInteger storeStringBase: 16 length: 11 padded: true)
 ]
 
-{ #category : 'copying' }
-ExternalAddress >> replaceFrom: start to: stop with: replacement startingAt: repStart [
-	| dstAddress srcAddress repSize |
-
-	self flag: #pharoTodo. "Maybe replace it with a primitive (like the one at Alien)?"
-	repSize := stop - start + 1.
-	dstAddress := start = 1
-		ifTrue: [ self ]
-		ifFalse: [ self + (start - 1) ].
-	srcAddress := repStart = 1
-		ifTrue: [ replacement ]
-		ifFalse: [ replacement copyFrom: repStart to: repStart + repSize ].
-	LibC memCopy: srcAddress to: dstAddress size: repSize
-]
-
 { #category : 'accessing' }
 ExternalAddress >> signedCharAt: byteOffset [
 	"This method is duplicated in this subclass with the purpose of ensuring a monomorphic inline cache in the following message send."
