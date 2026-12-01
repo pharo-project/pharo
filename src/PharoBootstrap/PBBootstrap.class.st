@@ -98,12 +98,6 @@ PBBootstrap class >> repositoryLocation [
 	^ (OSEnvironment current at: 'BOOTSTRAP_REPOSITORY' ifAbsent: [ '.' ]) asFileReference
 ]
 
-{ #category : 'package-names' }
-PBBootstrap >> allPackagesForHermes [
-
-	^ self packagesOfBaselineGroup: 'hermesPackageNames'
-]
-
 { #category : 'accessing' }
 PBBootstrap >> architecture: aString [
 
@@ -421,7 +415,7 @@ PBBootstrap >> sourcePackageNames [
 		   addAll: #( 'BaselineOfPharoBootstrapProcess' 'PharoBootstrap' );
 		   addAll: self updatedMetacelloPackageNames;
 		   addAll: (self bootstrapBaselineNames collect: [ :each | each asString ]);
-		   addAll: self allPackagesForHermes;
+			addAll: self packagesToExportAsMCZ;
 		   yourself) asSortedCollection asArray
 ]
 
