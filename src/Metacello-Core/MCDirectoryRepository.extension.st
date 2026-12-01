@@ -11,8 +11,18 @@ MCDirectoryRepository >> asRepositorySpec [
 { #category : '*Metacello-Core' }
 MCDirectoryRepository class >> createRepositoryFromSpec: aRepositorySpec [
 
+	| directory |
+	"Old Pharo versions have the wrong Tonel version"
+	directory := SystemVersion current major <= 14 ifTrue: [
+		aRepositorySpec description asFileReference
+	] ifFalse: [
+		"Remove the tonel://"
+		aRepositorySpec description
+			allButFirst: aRepositorySpec type size + 3
+	].
+
 	^ self new
-		  directory: aRepositorySpec description asFileReference;
+		  directory: directory;
 		  yourself
 ]
 
