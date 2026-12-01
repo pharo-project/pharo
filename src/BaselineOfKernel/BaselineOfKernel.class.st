@@ -69,7 +69,6 @@ BaselineOfKernel >> baseline: spec [
 				package: 'Collections-Unordered';
 				package: 'Collections-Weak';
 				package: 'Files';
-				package: 'Hermes';
 				package: 'Kernel';
 				package: 'Kernel-CodeModel';
 				package: 'Kernel-BytecodeEncoders';
@@ -85,8 +84,6 @@ BaselineOfKernel >> baseline: spec [
 				package: 'Zinc-Character-Encoding-Core';
 
 				package: 'System-Interpreter';
-				package: 'Hermes-Extensions';
-				package: 'Hermes-Extensions-Tests' with: [ spec requires: #( 'Hermes-Extensions' ) ];
 				package: 'Clap-Core';
 				package: 'Clap-Commands-Pharo';
 				package: 'NumberParser';
