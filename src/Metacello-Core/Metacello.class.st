@@ -236,15 +236,8 @@ Metacello >> className: className [
 Metacello >> execute: aBlock [
 	"Run one command with my executor. A Metacello runs one command and is thrown away. If the execution should be silent, disable Jobs. My executor keeps the resolution, even when the command fails (see resolution)"
 
-	^ self scriptExecutor silently
-		  ifTrue: [
-				"Use the inlined version of disabledDuring: for compatibility with different pharo versions"
-			  	Job jobAnnouncer suspendAllWhile: [
-				  aBlock value: self scriptExecutor.
-				  self scriptExecutor execute ] ]
-		  ifFalse: [
-			  aBlock value: self scriptExecutor.
-			  self scriptExecutor execute ]
+	aBlock value: self scriptExecutor.
+	^ self scriptExecutor execute
 ]
 
 { #category : 'api actions' }
