@@ -240,7 +240,10 @@ def bootstrapImage(){
         }
 
         stage ("Metacello") {
-            shell "BUILD_NUMBER=${BUILD_NUMBER} BOOTSTRAP_ARCH=64 bash ./bootstrap/scripts/4-installMetacello.sh"
+            // A failing image can loop forever (e.g. recursing in the error reporter) and fill the log.
+            timeout(time: 20, unit: 'MINUTES') {
+                shell "BUILD_NUMBER=${BUILD_NUMBER} BOOTSTRAP_ARCH=64 bash ./bootstrap/scripts/4-installMetacello.sh"
+            }
             stash includes: "build/bootstrap-cache/*.zip,build/bootstrap-cache/*.sources,bootstrap/scripts/**,tests/**", name: "bootstrap64"
         }
 
