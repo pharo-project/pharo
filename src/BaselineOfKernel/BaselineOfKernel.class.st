@@ -62,10 +62,12 @@ BaselineOfKernel >> baseline: spec [
 					spec
 						className: 'BaselineOfSystemVersion';
 						repository: repository;
-						loads: 'Core' ];
-				project: 'System-Version-Tests'
-					copyFrom: 'System-Version'
-					with: [ spec loads: 'Tests' ];
+						loads: #( 'Core' ) ];
+				project: 'System-Version-Tests' with: [
+					spec
+						className: 'BaselineOfSystemVersion';
+						repository: repository;
+						loads: #( 'Tests' ) ];
 
 				package: 'Announcements-Core';
 				package: 'Collections-Abstract';
