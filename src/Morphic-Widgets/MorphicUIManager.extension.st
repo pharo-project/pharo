@@ -41,7 +41,7 @@ MorphicUIManager >> chooseDirectory: label from: dir [
 	"Answer the user choice of a directory."
 
 	| modalMorph realLabel |
-	realLabel := label ifNil: ['Choose Directory' translated].
+	realLabel := label ifNil: ['Choose Directory'].
 	(ProvideAnswerNotification signal: realLabel) ifNotNil: [:answer |
 		^answer ].
 	modalMorph := self modalMorph.
@@ -109,7 +109,7 @@ MorphicUIManager >> chooseFullFileNameMatching: patterns label: label [
 	modalMorph := self modalMorph.
 	^modalMorph theme
 		chooseFullFileNameIn: modalMorph
-		title: (label ifNil: ['Choose File' translated])
+		title: (label ifNil: ['Choose File'])
 		patterns: patterns
 		path: nil
 		preview: false
@@ -138,7 +138,7 @@ MorphicUIManager >> confirm: aStringOrText [
 		deprecated: 'Use ConfirmationRequest signal: instead.'
 		on: '2026-01-19'
 		in: #Pharo14.
-	^ self confirm: aStringOrText label: 'Question' translated
+	^ self confirm: aStringOrText label: 'Question'
 ]
 
 { #category : '*Morphic-Widgets' }
@@ -184,7 +184,7 @@ MorphicUIManager >> confirm: aStringOrText orCancel: cancelBlock [
 	^(modalMorph theme
 		questionIn: modalMorph
 		text: aStringOrText
-		title: 'Question' translated) ifNil: cancelBlock
+		title: 'Question') ifNil: cancelBlock
 ]
 
 { #category : '*Morphic-Widgets' }
@@ -209,7 +209,7 @@ MorphicUIManager >> confirm: queryString trueChoice: trueChoice falseChoice: fal
 
 	^ self
 		confirm: queryString
-		label: 'Question' translated
+		label: 'Question'
 		trueChoice: trueChoice
 		falseChoice: falseChoice
 		cancelChoice: cancelChoice
@@ -258,7 +258,7 @@ MorphicUIManager >> multiLineRequest: queryString  initialAnswer: defaultAnswer 
 	^(modalMorph theme
 		textEditorIn: modalMorph
 		text: queryString
-		title: 'Information Required' translated
+		title: 'Information Required'
 		entryText: defaultAnswer
 		entryHeight: answerHeight)
 			ifNotNil: [:text | text asString]
@@ -320,7 +320,7 @@ MorphicUIManager >> request: queryString initialAnswer: defaultAnswer [
 
 { #category : '*Morphic-Widgets' }
 MorphicUIManager >> request: aStringOrText initialAnswer: defaultAnswer entryCompletion: anEntryCompletion [
-	^ self request: aStringOrText initialAnswer: defaultAnswer title: 'Information Required' translated entryCompletion: anEntryCompletion
+	^ self request: aStringOrText initialAnswer: defaultAnswer title: 'Information Required' entryCompletion: anEntryCompletion
 ]
 
 { #category : '*Morphic-Widgets' }

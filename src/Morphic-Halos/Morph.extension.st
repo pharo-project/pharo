@@ -162,16 +162,16 @@ Morph >> addHaloActionsTo: aMenu [
 		bigTitle: self externalName
 	];
 	add: 'delete' selector: #dismissViaHalo.
-	subMenu balloonTextForLastItem: 'Delete this object -- warning -- can be destructive!' translated.
+	subMenu balloonTextForLastItem: 'Delete this object -- warning -- can be destructive!'.
 
 	self maybeAddCollapseItemTo: subMenu.
 	subMenu add: 'grab' selector: #openInHand.
-	subMenu balloonTextForLastItem: 'Pick this object up -- warning, since this removes it from its container, it can have adverse effects.' translated.
+	subMenu balloonTextForLastItem: 'Pick this object up -- warning, since this removes it from its container, it can have adverse effects.'.
 
 	subMenu addLine.
 
 	subMenu add: 'resize'  selector: #resizeFromMenu.
-	subMenu balloonTextForLastItem: 'Change the size of this object' translated.
+	subMenu balloonTextForLastItem: 'Change the size of this object'.
 
 	subMenu add: 'duplicate'  selector: #maybeDuplicateMorph.
 	subMenu balloonTextForLastItem: 'Hand me a copy of this object'.
@@ -409,11 +409,11 @@ Morph >> addToggleItemsToHaloMenu: aMenu [
 	#(#(#resistsRemovalString #toggleResistsRemoval 'whether I should be reistant to easy deletion via the pink X handle' true) #(#stickinessString #toggleStickiness 'whether I should be resistant to a drag done by mousing down on me' true) #(#lockedString #lockUnlockMorph 'when "locked", I am inert to all user interactions' true) #(#hasClipSubmorphsString #changeClipSubmorphs 'whether the parts of objects within me that are outside my bounds should be masked.' false) #(#hasDirectionHandlesString #changeDirectionHandles 'whether direction handles are shown with the halo' false) #(#hasDragAndDropEnabledString #changeDragAndDrop 'whether I am open to having objects dropped into me' false))
 		do: [ :each |
 			aMenu addUpdating: each first selector: each second.
-			aMenu balloonTextForLastItem: each third translated ].
+			aMenu balloonTextForLastItem: each third ].
 	self couldHaveRoundedCorners
 		ifFalse: [ ^ self ].
 	aMenu addUpdating: #roundedCornersString selector: #toggleCornerRounding.
-	aMenu balloonTextForLastItem: 'whether my corners should be rounded' translated
+	aMenu balloonTextForLastItem: 'whether my corners should be rounded'
 ]
 
 { #category : '*Morphic-Halos' }
@@ -482,11 +482,11 @@ Morph >> balloonHelpTextForHandle: aHandle [
 	"Answer a string providing balloon help for the
 	given halo handle"
 	(aHandle eventHandler mouseSelectorsInclude: #doRecolor:with:) ifTrue: [^ 'Change color'].
-	(aHandle eventHandler mouseSelectorsInclude: #mouseDownInDimissHandle:with:) ifTrue: [^ 'Remove from screen' translated].
+	(aHandle eventHandler mouseSelectorsInclude: #mouseDownInDimissHandle:with:) ifTrue: [^ 'Remove from screen'].
 	#(#(#addFullHandles 'More halo handles')  #(#chooseEmphasisOrAlignment 'Emphasis & alignment') #(#chooseFont 'Change font') #(#chooseNewGraphicFromHalo 'Choose a new graphic') #(#chooseStyle 'Change style') #(#doDebug:with: 'Debug') #(#doDirection:with: 'Choose forward direction') #(#doDup:with: 'Duplicate')  #(#doMenu:with: 'Menu') #(#doGrab:with: 'Pick up')  #(#mouseDownInCollapseHandle:with: 'Collapse') #(#mouseDownOnHelpHandle: 'Help')  #(#prepareToTrackCenterOfRotation:with: 'Move object or set center of rotation') #(#startDrag:with: 'Move') #(#startGrow:with: 'Change size') #(#startRot:with: 'Rotate') #(#startScale:with: 'Change scale')#(#trackCenterOfRotation:with: 'Set center of rotation') )
 		do: [:pair | (aHandle eventHandler mouseSelectorsInclude: pair first)
 				ifTrue: [^ pair last]].
-	^ 'unknown halo handle' translated
+	^ 'unknown halo handle'
 ]
 
 { #category : '*Morphic-Halos' }
@@ -808,7 +808,7 @@ Morph >> duplicateMorph: evt [
 Morph >> editBalloonHelpContent: aString [
 	| reply |
 	reply := self morphicUIManager
-		multiLineRequest: 'Edit the balloon help text for ' translated, self externalName
+		multiLineRequest: 'Edit the balloon help text for ', self externalName
 		initialAnswer: (aString ifNil: [self noHelpString] ifNotNil: [aString])
 		answerHeight: 200.
 	reply ifNil: [^ self].  "User cancelled out of the dialog"
@@ -850,34 +850,34 @@ Morph >> haloClass [
 
 { #category : '*Morphic-Halos' }
 Morph >> hasClipLayoutCellsString [
-	^ (self clipLayoutCells) -> 'clip to cell size' translated
+	^ (self clipLayoutCells) -> 'clip to cell size'
 ]
 
 { #category : '*Morphic-Halos' }
 Morph >> hasDirectionHandlesString [
-	^ (self wantsDirectionHandles) ->  'direction handles' translated
+	^ (self wantsDirectionHandles) ->  'direction handles'
 ]
 
 { #category : '*Morphic-Halos' }
 Morph >> hasDisableTableLayoutString [
-	^ (self disableTableLayout) -> 'disable layout in tables' translated
+	^ (self disableTableLayout) -> 'disable layout in tables'
 ]
 
 { #category : '*Morphic-Halos' }
 Morph >> hasDocumentAnchorString [
-	^ (self textAnchorType == #document) ->  'Document' translated
+	^ (self textAnchorType == #document) ->  'Document'
 ]
 
 { #category : '*Morphic-Halos' }
 Morph >> hasDragAndDropEnabledString [
 	"Answer a string to characterize the drag & drop status of the
 	receiver"
-	^ (self dragNDropEnabled) -> 'accept drops' translated
+	^ (self dragNDropEnabled) -> 'accept drops'
 ]
 
 { #category : '*Morphic-Halos' }
 Morph >> hasDropShadowString [
-	^ (self hasDropShadow) ->  'show shadow' translated
+	^ (self hasDropShadow) ->  'show shadow'
 ]
 
 { #category : '*Morphic-Halos' }
@@ -894,41 +894,41 @@ Morph >> hasHalo: aBool [
 
 { #category : '*Morphic-Halos' }
 Morph >> hasInlineAnchorString [
-	^ (self textAnchorType == #inline)-> 'Inline' translated
+	^ (self textAnchorType == #inline)-> 'Inline'
 ]
 
 { #category : '*Morphic-Halos' }
 Morph >> hasNoLayoutString [
-	^ (self layoutPolicy isNil) -> 'no layout' translated
+	^ (self layoutPolicy isNil) -> 'no layout'
 ]
 
 { #category : '*Morphic-Halos' }
 Morph >> hasParagraphAnchorString [
-	^ (self textAnchorType == #paragraph) -> 'Paragraph' translated
+	^ (self textAnchorType == #paragraph) -> 'Paragraph'
 ]
 
 { #category : '*Morphic-Halos' }
 Morph >> hasProportionalLayoutString [
 	| layout |
 	^ ((layout := self layoutPolicy) isNotNil
-			and: [layout isProportionalLayout]) -> 'proportional layout' translated
+			and: [layout isProportionalLayout]) -> 'proportional layout'
 ]
 
 { #category : '*Morphic-Halos' }
 Morph >> hasReverseCellsString [
-	^ (self reverseTableCells) -> 'reverse table cells' translated
+	^ (self reverseTableCells) -> 'reverse table cells'
 ]
 
 { #category : '*Morphic-Halos' }
 Morph >> hasRubberBandCellsString [
-	^ (self rubberBandCells) -> 'rubber band cells' translated
+	^ (self rubberBandCells) -> 'rubber band cells'
 ]
 
 { #category : '*Morphic-Halos' }
 Morph >> hasTableLayoutString [
 	| layout |
 	^ ((layout := self layoutPolicy) isNotNil
-			and: [layout isTableLayout]) ->   'table layout' translated
+			and: [layout isTableLayout]) ->   'table layout'
 ]
 
 { #category : '*Morphic-Halos' }
@@ -940,7 +940,7 @@ Morph >> inspectAt: aPoint event: evt [
 				chooseFrom: (morphs
 						collect: [:t |t class name asString])
 				values: morphs
-				title: ('inspect whom? (deepest at top)' translated).
+				title: 'inspect whom? (deepest at top)'.
 	target ifNil:[^self].
 	target inspectInMorphic: evt
 ]
@@ -968,7 +968,7 @@ Morph >> layoutMenuPropertyString: aSymbol from: currentSetting [
 										index := idx]].
 					index < aSymbol size
 						ifTrue: [stream nextPutAll: (aSymbol copyFrom: index to: aSymbol size) asLowercase]].
-	^ (aSymbol == currentSetting) -> wording translated
+	^ (aSymbol == currentSetting) -> wording
 ]
 
 { #category : '*Morphic-Halos' }
@@ -996,7 +996,7 @@ Morph >> lockUnlockMorph [
 { #category : '*Morphic-Halos' }
 Morph >> lockedString [
 	"Answer the string to be shown in a menu to represent the 'locked' status"
-	^ (self isLocked) -> 'be locked' translated
+	^ (self isLocked) -> 'be locked'
 ]
 
 { #category : '*Morphic-Halos' }
@@ -1090,7 +1090,7 @@ Morph >> removeHalo [
 Morph >> resistsRemovalString [
 	"Answer the string to be shown in a menu to represent the
 	'resistsRemoval' status"
-	^ (self resistsRemoval) -> 'resist being deleted' translated
+	^ (self resistsRemoval) -> 'resist being deleted'
 ]
 
 { #category : '*Morphic-Halos' }
@@ -1162,7 +1162,7 @@ Morph >> showActions [
 Morph >> stickinessString [
 	"Answer the string to be shown in a menu to represent the stickiness status"
 
-	^ (self isSticky) ->  'resist being picked up' translated
+	^ (self isSticky) ->  'resist being picked up'
 ]
 
 { #category : '*Morphic-Halos' }
@@ -1173,7 +1173,7 @@ Morph >> targetWith: evt [
 				chooseFrom: (self potentialTargets
 						collect: [:t | t class name asString])
 				values: self potentialTargets
-				title: (self externalName, ' targets...' translated).
+				title: (self externalName, ' targets...').
 	newTarget ifNil:[^self].
 	self target: newTarget
 ]
