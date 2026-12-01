@@ -26,6 +26,10 @@ BaselineOfKernel >> baseline: spec [
 
 	spec for: #common do: [
 		spec
+			baseline: 'Hermes' with: [
+				spec
+					repository: repository;
+					loads: #( 'Hermes' ) ];
 			baseline: 'Files-Tests' with: [
 				spec
 					className: 'BaselineOfFiles';
@@ -99,7 +103,7 @@ BaselineOfKernel >> baseline: spec [
 				'Collections-Streams'. 'Collections-Strings'. 'Collections-Support'. 'Collections-Unordered'. 'Collections-Weak'.
 				'Files'. 'Kernel'. 'Kernel-CodeModel'. 'Kernel-BytecodeEncoders'. 'Transcript-NonInteractive'. 'PharoBootstrap-Initialization'.
 				'Shift-ClassBuilder'. 'System-Announcements'. 'System-CommandLineHandler'. 'System-Finalization'. 'System-Platforms'.
-				'System-SessionManager'. 'System-Support'. 'Zinc-Character-Encoding-Core' };
+				'System-SessionManager'. 'System-Support'. 'Zinc-Character-Encoding-Core' . 'Hermes' };
 			group: 'AdditionalPackages'
 			with:
 				{ 'Clap-Core'. 'Clap-Commands-Pharo'. 'NumberParser'. 'ReflectionMirrors-Primitives'. 'System-Time'. 'Math-Operations-Extensions'.
