@@ -13,8 +13,13 @@ BaselineOfZincHTTP >> baseline: spec [
 
 	<baseline>
 	spec for: #common do: [
+		spec baseline: 'Network' with: [
+			spec
+				repository: (self packageRepositoryURLForSpec: spec);
+				loads: #( 'Core' ) ].
+
 		spec
-			package: 'Zinc-HTTP' with: [ spec requires: #( 'Zinc-Resource-Meta-Core' ) ];
+			package: 'Zinc-HTTP' with: [ spec requires: #( 'Network' 'Zinc-Resource-Meta-Core' ) ];
 			package: 'Zinc-HTTP-Examples' with: [ spec requires: #( 'Zinc-HTTP' 'Zinc-Resource-Meta-Core' ) ];
 			package: 'Zinc-Resource-Meta-Core';
 			package: 'Zinc-Resource-Meta-Tests' with: [ spec requires: #( 'Zinc-HTTP' 'Zinc-Resource-Meta-Core' ) ];
