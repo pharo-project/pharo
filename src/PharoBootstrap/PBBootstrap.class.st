@@ -206,7 +206,11 @@ PBBootstrap >> ensureBaselineOfPharoBootstrap [
 	self updateMonticello.
 
 	logger log: '[+] Loading new Metacello'.
-	self updatedMetacelloPackageNames do: [ :p | self updateBootstrapPackage: p ].
+	self updatedMetacelloPackageNames do: [ :p |
+		"Flush the origin repository in between loads.
+		Reloading monticello and metacello could leave dangling repositories"
+		originRepository := nil.
+		self updateBootstrapPackage: p ].
 
 	logger log: '[+] Loading Baselines to Bootstrap'.
 	self bootstrapBaselineNames do: [ :baselineName | self updateBootstrapPackage: baselineName ]
@@ -468,7 +472,7 @@ PBBootstrap >> updateMonticello [
 PBBootstrap >> updatedMetacelloPackageNames [
 	"The Metacello packages replaced in this image by their version in the repository"
 
-	^ #( 'Metacello-Core' )
+	^ #( 'MonticelloTonel-Core' 'Metacello-Core' )
 ]
 
 { #category : 'accessing' }
