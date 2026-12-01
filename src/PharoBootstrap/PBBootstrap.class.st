@@ -388,7 +388,7 @@ PBBootstrap >> prepareEnvironmentForExport [
 
 { #category : 'preparation' }
 PBBootstrap >> prepareEnvironmentForHermes [
-	ringEnvironment := self originRepository asRing2EnvironmentWith: self allPackagesForHermes.
+	ringEnvironment := self originRepository asRing2EnvironmentWith: self packagesToExportAsMCZ.
 	ringEnvironment fixProtoObjectClassSuperclass.
 	ringEnvironment addGlobalsNamed: #(Smalltalk Transcript Processor Sensor Undeclared TextConstants).
 	ringEnvironment clean
