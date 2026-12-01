@@ -61,14 +61,17 @@ BaselineOfMonticello >> baseline: spec [
 			package: 'Ring-OldChunkImporter' with: [ spec requires: #( 'Ring-Definitions-Core' ) ];
 			package: 'Jobs';
 			package: 'Jobs-Tests';
-			package: 'Monticello' with: [ spec requires: #( 'Zinc' 'Compression' ) ];
-			package: 'Monticello-Model';
-			package: 'MonticelloFileTree-Core';
-			package: 'MonticelloRemoteRepositories' with: [ spec requires: #( 'Zinc' 'Compression' 'Zodiac' ) ];
+			package: 'Monticello'
+			with: [ spec requires: #( 'Zinc' 'Compression' 'Random' 'Jobs' 'Monticello-Model' 'Ring-OldChunkImporter' ) ];
+			package: 'Monticello-Model' with: [ spec requires: #( 'Ring-Definitions-Core' ) ];
+			package: 'MonticelloFileTree-Core' with: [ spec requires: #( 'Random' 'Monticello' 'Monticello-Model' 'STON-Core' ) ];
+			package: 'MonticelloRemoteRepositories'
+			with: [ spec requires: #( 'Zinc' 'Compression' 'Zodiac' 'Network' 'Monticello' 'MonticelloFileTree-Core'
+				   'STON-Core' ) ];
 			package: 'Monticello-Tests';
 			package: 'MonticelloMocks';
 			package: 'STON-Core';
-			package: 'Ring-Definitions-Monticello';
+			package: 'Ring-Definitions-Monticello' with: [ spec requires: #( 'Monticello-Model' 'Ring-Definitions-Core' ) ];
 			package: 'Ring-Definitions-Core-Tests';
 			package: 'Ring-Definitions-Monticello-Tests';
 			package: 'Ring-Definitions-Tests-Containers';
