@@ -348,7 +348,7 @@ PBBootstrap >> packagesOfBaselineGroup: aGroupName [
 		silently;
 		onConflictUseIncoming;
 		record: aGroupName.
-	^ record collect: [ :s | s packageName ]
+	^ record loadDirectives collect: [ :s | s packageName ]
 ]
 
 { #category : 'package-names' }
