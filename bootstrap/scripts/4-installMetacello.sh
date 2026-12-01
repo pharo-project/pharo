@@ -124,8 +124,9 @@ zip "${HERMES_ARCHIVE_NAME}.zip" *.hermes hermesSUnitPackages.txt
 echo $(date -u) "[Compiler] Adding more Kernel packages"
 # Step 1: BasicHermesTool installs the loadHermes command (Hermes-Extensions) and what it needs (Clap),
 # and System-Version (needs Clap-Core and System-Time), so the version is set before step 2.
+# NumberParser: printing the version parses its numbers (String>>asInteger uses Integer class>>readFrom:).
 # It fails on any undeclared variable, so these packages must only need the kernel and each other.
-HERMES_FIRST_PACKAGES="Math-Operations-Extensions.hermes Clap-Core.hermes Clap-Commands-Pharo.hermes Hermes-Extensions.hermes System-Time.hermes System-Version.hermes"
+HERMES_FIRST_PACKAGES="Math-Operations-Extensions.hermes Clap-Core.hermes Clap-Commands-Pharo.hermes Hermes-Extensions.hermes NumberParser.hermes System-Time.hermes System-Version.hermes"
 ${VM} "${COMPILER_IMAGE_NAME}.image" perform --save BasicHermesTool load: --as-array ${HERMES_FIRST_PACKAGES}
 
 # Now that System-Version is loaded, we can initialize the version.
