@@ -26,6 +26,7 @@ BaselineOfZincHTTP >> baseline: spec [
 			package: 'Zinc-Tests' with: [ spec requires: #( 'Zinc-HTTP' 'Zinc-Resource-Meta-Core' 'Zinc-Resource-Meta-Tests' ) ].
 
 		spec
-			group: 'Core' with: #( 'Zinc-HTTP' 'Zinc-HTTP-Examples' 'Zinc-Resource-Meta-Core' );
+			group: 'Core' with: #( 'Zinc-HTTP' 'Zinc-Resource-Meta-Core' );
+			"The examples hold SUnit tests, so they stay out of Core"group: 'Examples' with: #( 'Zinc-HTTP-Examples' );
 			group: 'Tests' with: #( 'Zinc-Tests' 'Zinc-Resource-Meta-Tests' ) ]
 ]
