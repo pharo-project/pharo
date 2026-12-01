@@ -58,17 +58,6 @@ BaselineOfKernel >> baseline: spec [
 						repository: repository;
 						loads: #( 'Tests' ) ];
 
-				baseline: 'System-Version' with: [
-					spec
-						className: 'BaselineOfSystemVersion';
-						repository: repository;
-						loads: #( 'Core' ) ];
-				project: 'System-Version-Tests' with: [
-					spec
-						className: 'BaselineOfSystemVersion';
-						repository: repository;
-						loads: #( 'Tests' ) ];
-
 				package: 'Announcements-Core';
 				package: 'Collections-Abstract';
 				package: 'Collections-DoubleLinkedList';
@@ -121,9 +110,9 @@ BaselineOfKernel >> baseline: spec [
 					'System-Finalization'. 'System-Platforms'. 'System-SessionManager'. 'System-Support'. 'Zinc-Character-Encoding-Core' };
 				group: 'AdditionalPackages'
 				with: { 'Clap-Core'. 'Clap-Commands-Pharo'. 'Hermes-Extensions'. 'NumberParser'. 'ReflectionMirrors-Primitives'.
-					'System-Time'. 'Math-Operations-Extensions'. 'System-NumberPrinting'. 'System-Version'. 'Multilingual-Encodings'. 'System-Interpreter' };
+					'System-Time'. 'Math-Operations-Extensions'. 'System-NumberPrinting'. 'Multilingual-Encodings'. 'System-Interpreter' };
 				group: 'Tests'
 				with:
 					{ 'Collections-Tests'. 'Kernel-Tests'. 'Kernel-CodeModel-Tests'. 'Announcements-Core-Tests'. 'System-Platforms-Tests'.
-					 'Files-Tests'. 'SystemFinalization'. 'Zinc-Character-Encoding-Tests'. 'System-Time-Tests' . 'Hermes-Extensions-Tests' . 'System-Version-Tests' } ]
+					 'Files-Tests'. 'SystemFinalization'. 'Zinc-Character-Encoding-Tests'. 'System-Time-Tests' . 'Hermes-Extensions-Tests' } ]
 ]
