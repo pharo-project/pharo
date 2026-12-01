@@ -265,20 +265,6 @@ ExternalAddress >> clone [
 	
 ]
 
-{ #category : 'copying' }
-ExternalAddress >> copyFrom: startIndex to: endIndex [
-	| result size |
-	size := endIndex - startIndex + 1.
-	result := ByteArray new: size.
-	LibC memCopy: (self + (startIndex - 1)) to: result size: size.
-	^ result
-]
-
-{ #category : 'copying' }
-ExternalAddress >> copyFromOffset: startZeroBasedOffset to: endZeroBasedOffset [
-	^ self copyFrom: startZeroBasedOffset + 1 to: endZeroBasedOffset + 1
-]
-
 { #category : 'accessing' }
 ExternalAddress >> doubleAt: byteIndex [
 	"This method is duplicated in this subclass with the purpose of ensuring a monomorphic inline cache in the following message send."

@@ -27,6 +27,20 @@ ExternalAddress >> autoRelease [
 ]
 
 { #category : '*UnifiedFFI' }
+ExternalAddress >> copyFrom: startIndex to: endIndex [
+	| result size |
+	size := endIndex - startIndex + 1.
+	result := ByteArray new: size.
+	LibC memCopy: (self + (startIndex - 1)) to: result size: size.
+	^ result
+]
+
+{ #category : '*UnifiedFFI' }
+ExternalAddress >> copyFromOffset: startZeroBasedOffset to: endZeroBasedOffset [
+	^ self copyFrom: startZeroBasedOffset + 1 to: endZeroBasedOffset + 1
+]
+
+{ #category : '*UnifiedFFI' }
 ExternalAddress >> freeArrayOfStrings [
 	"this is used to free an array created with `arrayOfStringsFrom:`"
 	| string index |
