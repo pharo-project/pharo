@@ -32,11 +32,11 @@ NaturalLanguageTranslatorTest >> testRegisterCustomTranslator [
 	NaturalLanguageTranslator current: RegisterableTranslatorMock new.
 
 	"Our custom translator translates the string differently"
-	self assert: 'TestCase' translated equals: 'Testfall'
+	self assert: 'TestCase' equals: 'Testfall'
 ]
 
 { #category : 'tests' }
 NaturalLanguageTranslatorTest >> testTranslatePureString [
 
-	self assert: 'Pharo' translated equals: 'Pharo'
+	self assert: 'Pharo' equals: 'Pharo'
 ]

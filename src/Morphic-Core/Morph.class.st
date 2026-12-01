@@ -2399,7 +2399,7 @@ Morph >> handlesTextInputEvent: evt [
 { #category : 'drawing' }
 Morph >> hasClipSubmorphsString [
 	"Answer a string that represents the clip-submophs checkbox"
-	^ (self clipSubmorphs) -> 'provide clipping' translated
+	^ (self clipSubmorphs) -> 'provide clipping'
 ]
 
 { #category : 'drop shadows' }
@@ -3575,7 +3575,7 @@ Morph >> nextMorphWantingFocus [
 
 { #category : 'halos and balloon help' }
 Morph >> noHelpString [
-	^ 'Help not yet supplied' translated
+	^ 'Help not yet supplied'
 ]
 
 { #category : 'submorphs - accessing' }
@@ -4566,9 +4566,9 @@ Morph >> roundedCornersString [
 	"Answer the string to put in a menu that will invite the user to
 	switch to the opposite corner-rounding mode"
 	^ (self wantsRoundedCorners
-		ifTrue: ['<yes>' translated]
-		ifFalse: ['<no>' translated])
-		, ('round corners' translated)
+		ifTrue: ['<yes>']
+		ifFalse: ['<no>'])
+		, 'round corners'
 ]
 
 { #category : 'layout - properties' }

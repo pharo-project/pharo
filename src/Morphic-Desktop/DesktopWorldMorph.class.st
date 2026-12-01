@@ -81,7 +81,7 @@ DesktopWorldMorph >> jobAnnouncer: anAnnouncer [
 DesktopWorldMorph >> notifyUser: aStringOrText [
 	"Tell the user aStringOrText, with a notification that fades away"
 
-	(GrowlMorph label: 'Information' translated contents: aStringOrText) openInWorld: self
+	(GrowlMorph label: 'Information' contents: aStringOrText) openInWorld: self
 ]
 
 { #category : 'theme' }

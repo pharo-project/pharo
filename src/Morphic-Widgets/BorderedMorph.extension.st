@@ -76,7 +76,7 @@ BorderedMorph >> addPaneVSplitterBetween: leftMorph and: rightMorphs [
 BorderedMorph >> changeBorderColor: evt [
 	self theme
 		chooseColorIn: self
-		title: 'Choose Color' translated
+		title: 'Choose Color'
 		color: self borderStyle color
 		for: [ :newColor | self borderColor: newColor ]
 ]
