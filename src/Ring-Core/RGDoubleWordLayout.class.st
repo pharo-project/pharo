@@ -8,8 +8,3 @@ Class {
 	#package : 'Ring-Core',
 	#tag : 'Kernel'
 }
-
-{ #category : 'testing' }
-RGDoubleWordLayout >> isDoubleWordLayout [
-	^ true
-]

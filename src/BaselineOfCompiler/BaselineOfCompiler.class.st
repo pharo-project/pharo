@@ -53,19 +53,23 @@ BaselineOfCompiler >> baseline: spec [
 			package: 'ClassDefinitionPrinters';
 			package: 'CodeExport';
 			package: 'CodeExport-Tests' with: [ spec requires: #( 'CodeExport' ) ];
-			package: 'CodeImport';
-			package: 'CodeImport-Commands';
-			package: 'CodeImport-Tests' with: [ spec requires: #( 'AST-Core-Tests' 'ClapTests' ) ];
-			package: 'ParseTreeRewriter';
-			package: 'Deprecation';
+			package: 'CodeImport' with: [ spec requires: #( 'AST-Core' 'CodeExport' 'OpalCompiler-Core' ) ];
+			package: 'CodeImport-Commands' with: [ spec requires: #( 'AST-Core' 'CodeImport' 'OpalCompiler-Core' ) ];
+			package: 'CodeImport-Tests' with: [
+				spec requires:
+					#( 'AST-Core' 'AST-Core-Tests' 'ClapTests' 'ClassDefinitionPrinters' 'CodeExport' 'CodeImport' 'CodeImport-Commands'
+					   'OpalCompiler-Core' ) ];
+			package: 'ParseTreeRewriter' with: [ spec requires: #( 'AST-Core' ) ];
+			package: 'Deprecation' with: [ spec requires: #( 'AST-Core' 'ParseTreeRewriter' ) ];
 			package: 'AST-Core';
-			package: 'OpalCompiler-Core';
-			package: 'DebugInfo';
-			package: 'Kernel-Extended-Tests' with: [ spec requires: #( 'KernelTests' 'CollectionsTests' 'CoreTraits' ) ];
-			package: 'Kernel-Tests-WithCompiler' with: [ spec requires: #( 'KernelTests' 'CollectionsTests' ) ];
-			package: 'AST-Core-Tests';
-			package: 'OpalCompiler-Tests' with: [ spec requires: #( 'AST-Core-Tests' ) ];
-			package: 'DebugInfo-Tests' with: [ spec requires: #( 'AST-Core-Tests' ) ].
+			package: 'OpalCompiler-Core' with: [ spec requires: #( 'AST-Core' 'Collections' ) ];
+			package: 'DebugInfo' with: [ spec requires: #( 'OpalCompiler-Core' ) ];
+			package: 'Kernel-Extended-Tests' with: [ spec requires: #( 'CoreTraits' 'Deprecation' 'KernelTests' 'OpalCompiler-Core' ) ];
+			package: 'Kernel-Tests-WithCompiler' with: [ spec requires: #( 'CollectionsTests' 'KernelTests' 'OpalCompiler-Core' ) ];
+			package: 'AST-Core-Tests' with: [ spec requires: #( 'AST-Core' 'OpalCompiler-Core' 'ParseTreeRewriter' ) ];
+			package: 'OpalCompiler-Tests'
+			with: [ spec requires: #( 'AST-Core' 'AST-Core-Tests' 'OpalCompiler-Core' 'ParseTreeRewriter' ) ];
+			package: 'DebugInfo-Tests' with: [ spec requires: #( 'DebugInfo' ) ].
 
 		spec
 			group: 'Core'
