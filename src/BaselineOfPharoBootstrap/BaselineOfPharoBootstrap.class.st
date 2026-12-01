@@ -39,7 +39,11 @@ BaselineOfPharoBootstrap >> baseline: spec [
 				repository: (self packageRepositoryURLForSpec: spec);
 				loads: #( 'Core' ) ].
 
-		BaselineOfCompiler corePackageNames do: [ :package | spec package: package ].
+		spec baseline: 'Compiler' with: [
+			spec
+				repository: (self packageRepositoryURLForSpec: spec);
+				loads: #( 'Core' ) ].
+
 		BaselineOfFileSystem corePackageNames do: [ :package | spec package: package ].
 		BaselineOfTraits corePackageNames do: [ :package | spec package: package ].
 
@@ -49,12 +53,11 @@ BaselineOfPharoBootstrap >> baseline: spec [
 				className: 'BaselineOfMetacello';
 				loads: #( 'Core' ) ].
 
-		spec group: 'CompilerGroup' with: BaselineOfCompiler corePackageNames.
 		spec group: 'FileSystemGroup' with: BaselineOfFileSystem corePackageNames.
 		spec group: 'TraitGroup' with: BaselineOfTraits corePackageNames.
 
 		"Group of packages to load with Hermes."
-		spec group: 'ToLoadByHermes' with: { 'Kernel-Additional'. 'CompilerGroup'. 'FileSystemGroup'. 'TraitGroup'. 'Metacello' }.
+		spec group: 'ToLoadByHermes' with: { 'Kernel-Additional'. 'Compiler'. 'FileSystemGroup'. 'TraitGroup'. 'Metacello' }.
 
 		"Group of packages to export as MCZ"
 		spec group: 'ToExportAsMCZ' with: { 'Kernel-Core'. 'Hermes'. 'ToLoadByHermes' } ]
