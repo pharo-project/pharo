@@ -21,11 +21,16 @@ BaselineOfFileSystem >> baseline: spec [
 					repository: (self packageRepositoryURLForSpec: spec);
 					loads: #( 'Core' ) ].
 
+			spec baseline: 'OSEnvironments' with: [
+				spec
+					repository: (self packageRepositoryURLForSpec: spec);
+					loads: #( 'Core' ) ].
+
 			spec
 				package: 'FFI-Kernel';
 				package: 'FileSystem-Path';
 				package: 'FileSystem-Core' with: [ spec requires: #('FileSystem-Path')] ;
-				package: 'FileSystem-Disk' with: [ spec requires: #('FileSystem-Core' 'FileSystem-Path' 'Random')];
+				package: 'FileSystem-Disk' with: [ spec requires: #('FileSystem-Core' 'FileSystem-Path' 'Random' 'OSEnvironments')];
 				package: 'FileSystem-Memory' with: [ spec requires: #('FileSystem-Core')];
 				package: 'System-Sources-Files';
 				
