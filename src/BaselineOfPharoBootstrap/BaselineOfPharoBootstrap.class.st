@@ -49,6 +49,13 @@ BaselineOfPharoBootstrap >> baseline: spec [
 				repository: (self packageRepositoryURLForSpec: spec);
 				loads: #( 'Core' ) ].
 
+		"ExternalObject class>>initialize recreates the special objects array, which gives the VM
+		the PrimitiveError prototype for OS errors. File primitives need it to signal file errors."
+		spec baseline: 'FFIKernel' with: [
+			spec
+				repository: (self packageRepositoryURLForSpec: spec);
+				loads: #( 'Core' ) ].
+
 		spec baseline: 'FileSystem' with: [
 			spec
 				repository: (self packageRepositoryURLForSpec: spec);
@@ -67,7 +74,7 @@ BaselineOfPharoBootstrap >> baseline: spec [
 		"Group of packages to load with Hermes."
 		spec
 			group: 'ToLoadByHermes'
-			with: { 'Kernel-Additional'. 'HermesExtensions'. 'Compiler'. 'FileSystem'. 'TraitGroup'. 'Metacello' }.
+			with: { 'Kernel-Additional'. 'HermesExtensions'. 'Compiler'. 'FFIKernel'. 'FileSystem'. 'TraitGroup'. 'Metacello' }.
 
 		"Group of packages to export as MCZ"
 		spec group: 'ToExportAsMCZ' with: { 'Kernel-Core'. 'Hermes'. 'ToLoadByHermes' } ]
