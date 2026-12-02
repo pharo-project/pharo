@@ -287,7 +287,7 @@ Metacello >> initialize [
 
 	super initialize.
 	"Load silently in non interactive mode by default"
-	self scriptExecutor silently: Smalltalk isInteractive not
+	silently := Smalltalk isInteractive not
 ]
 
 { #category : 'api actions' }
@@ -468,7 +468,9 @@ Metacello >> resolver: aMetacelloResolver [
 { #category : 'accessing' }
 Metacello >> scriptExecutor [
 
-	^ scriptExecutor ifNil: [ scriptExecutor := MetacelloScriptApiExecutor new ]
+	^ scriptExecutor ifNil: [
+		  self scriptExecutorClass: MetacelloScriptApiExecutor.
+		  scriptExecutor ]
 ]
 
 { #category : 'accessing' }
@@ -476,14 +478,16 @@ Metacello >> scriptExecutorClass: anObject [
 
 	scriptExecutor ifNotNil: [ self error: 'The script executor class should be the first thing to parametrize and only once..' ].
 
-	scriptExecutor := anObject new
+	scriptExecutor := anObject new.
+	scriptExecutor silently: silently
 ]
 
 { #category : 'api options' }
 Metacello >> silently [
 	"no progress bars"
 
-	self scriptExecutor silently: true
+	silently := true.
+	scriptExecutor ifNotNil: [ scriptExecutor silently: true ]
 ]
 
 { #category : 'api repository shortcuts' }

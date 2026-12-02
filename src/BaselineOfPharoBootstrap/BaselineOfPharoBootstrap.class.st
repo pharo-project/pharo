@@ -14,8 +14,9 @@ Class {
 
 { #category : 'accessing' }
 BaselineOfPharoBootstrap class >> kernelPackageNames [
+	"The packages Espell bootstraps: the Core group of BaselineOfKernel"
 
-	^ self packagesOfGroupNamed: #KernelGroup
+	^ BaselineOfKernel corePackageNames
 ]
 
 { #category : 'baselines' }

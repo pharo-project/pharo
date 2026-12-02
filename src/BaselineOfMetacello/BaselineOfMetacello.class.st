@@ -15,9 +15,13 @@ BaselineOfMetacello >> baseline: spec [
 				repository: (self packageRepositoryURLForSpec: spec);
 				loads: 'RemoteRepositories' ].
 
+		spec baseline: 'Regex' with: [
+			spec
+				repository: (self packageRepositoryURLForSpec: spec);
+				loads: #( 'Core' ) ].
 
 		spec
-			package: 'Metacello-Core' with: [ spec requires: #( 'Monticello' ) ];
+			package: 'Metacello-Core' with: [ spec requires: #( 'Monticello' 'Regex' ) ];
 			package: 'Metacello-CommandLine' with: [ spec requires: #( 'Metacello-Core' ) ];
 			package: 'Metacello-MVS' with: [ spec requires: #( 'Metacello-Core' ) ];
 			package: 'Metacello-Tests' with: [ spec requires: #( 'Monticello' ) ];
