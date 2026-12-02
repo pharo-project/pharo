@@ -282,6 +282,7 @@ def bootstrapImage(){
         isoTesters['Hermes'] = { defineIsoTestStage("Hermes") }
         isoTesters['Random'] = { defineIsoTestStage("Random") }
         isoTesters['Compression'] = { defineIsoTestStage("Compression") }
+        isoTesters['Network'] = { defineIsoTestStage("Network") }
         parallel isoTesters
 
         stage ("Full Image") {
