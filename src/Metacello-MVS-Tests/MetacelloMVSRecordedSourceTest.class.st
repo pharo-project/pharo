@@ -73,7 +73,7 @@ MetacelloMVSRecordedSourceTest >> testReplaysTheResolution [
 	self assert: (report warnings anySatisfy: [ :each | each kind = #floatingVersion ]).
 	self assert: report buildList size equals: 2.
 	self
-		assert: ((replayed versionsOf: 'github://acme/Bar' ifFail: [ :text | self fail: text ]) detect: [ :each | each name = 'v1.1.0' ]) date
+		assert: ((replayed versionsOf: 'github://acme/Bar' using: (MetacelloMVSGraph on: MetacelloMVSRecordedSource new) ifFail: [ :text | self fail: text ]) detect: [ :each | each name = 'v1.1.0' ]) date
 		equals: (DateAndTime year: 2020 month: 1 day: 1)
 ]
 
@@ -96,13 +96,13 @@ MetacelloMVSRecordedSourceTest >> testStoresItsBaselines [
 		            repository: 'github://acme/Baz' at: 'v1.0.0' unreadable: #( #( #missingBaseline #error 'no baseline' ) );
 		            yourself.
 	copy := self evaluate: recorded storeString.
-	baseline := copy baselineOf: (self selectionOf: 'github://acme/Foo:v1.0.0' project: 'Foo').
+	baseline := copy baselineOf: (self selectionOf: 'github://acme/Foo:v1.0.0' project: 'Foo') using: (MetacelloMVSGraph on: MetacelloMVSRecordedSource new).
 	self
 		assert: baseline repositoryDescription equals: 'github://acme/Foo:v1.0.0/src';
 		assert: (baseline definitions detect: [ :each | each isClassDefinition ]) classVarNames asArray equals: #( #Version );
 		assert: baseline problems first equals: #( #writtenPath #warning 'writes the path src' );
-		assert: (copy versionsOf: 'github://acme/Bar' ifFail: [ :text | text ]) equals: 'no network';
-		deny: (copy baselineOf: (self selectionOf: 'github://acme/Baz:v1.0.0' project: 'Baz')) hasBaseline.
+		assert: (copy versionsOf: 'github://acme/Bar' using: (MetacelloMVSGraph on: MetacelloMVSRecordedSource new) ifFail: [ :text | text ]) equals: 'no network';
+		deny: (copy baselineOf: (self selectionOf: 'github://acme/Baz:v1.0.0' project: 'Baz') using: (MetacelloMVSGraph on: MetacelloMVSRecordedSource new)) hasBaseline.
 	projectVersion := (MetacelloMVSGraph on: copy) projectVersionOf: (self selectionOf: 'github://acme/Foo:v1.0.0' project: 'Foo').
 	self assert: (projectVersion references collect: [ :each | self descriptionOf: each ]) asArray equals: #( 'github://acme/Bar:v1.0.0' )
 ]
@@ -129,7 +129,7 @@ MetacelloMVSRecordedSourceTest >> testStoresOnlyTheMethodsOfTheBaselineClass [
 		            baseline: (MetacelloMVSBaselineDefinitions definitions: definitions repository: 'github://acme/Foo:v1.0.0');
 		            yourself.
 	copy := self evaluate: recorded storeString.
-	baseline := copy baselineOf: (self selectionOf: 'github://acme/Foo:v1.0.0' project: 'Foo').
+	baseline := copy baselineOf: (self selectionOf: 'github://acme/Foo:v1.0.0' project: 'Foo') using: (MetacelloMVSGraph on: MetacelloMVSRecordedSource new).
 	self
 		assert: ((baseline definitions select: [ :each | each isMethodDefinition ]) collect: [ :each | each className ]) asArray
 		equals: #( 'BaselineOfFoo' )

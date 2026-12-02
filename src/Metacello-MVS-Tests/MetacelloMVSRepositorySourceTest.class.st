@@ -7,7 +7,8 @@ Class {
 	#instVars : [
 		'platform',
 		'repository',
-		'source'
+		'source',
+		'graph'
 	],
 	#category : 'Metacello-MVS-Tests',
 	#package : 'Metacello-MVS-Tests'
@@ -44,13 +45,16 @@ MetacelloMVSRepositorySourceTest >> setUp [
 	MetacelloPlatform current: platform.
 	repository := MetacelloMVSTestRepository new.
 	platform repository: 'github://acme/Foo' is: repository.
-	source := MetacelloMVSRepositorySource new
+	source := MetacelloMVSRepositorySource new.
+	"The graph opens the repositories the source reads, through its resolver"
+	graph := MetacelloMVSGraph on: source.
+	MetacelloMVSResolver on: graph
 ]
 
 { #category : 'tests' }
 MetacelloMVSRepositorySourceTest >> testARepositoryWithoutVersionsAnswersNone [
 
-	self assert: (source versionsOf: 'github://acme/Bar' ifFail: [ :text | text ]) isEmpty
+	self assert: (source versionsOf: 'github://acme/Bar' using: graph ifFail: [ :text | text ]) isEmpty
 ]
 
 { #category : 'tests' }
@@ -59,7 +63,7 @@ MetacelloMVSRepositorySourceTest >> testAVersionInFileTreeFormatIsAWarning [
 	repository
 		version: 'v1.0.0' baseline: self fooBaseline;
 		fileFormat: #filetree.
-	self assert: ((source baselineOf: (self candidateFor: 'github://acme/Foo:v1.0.0')) problems anySatisfy: [ :each |
+	self assert: ((source baselineOf: (self candidateFor: 'github://acme/Foo:v1.0.0') using: graph) problems anySatisfy: [ :each |
 			 each first = #fileTreeFormat ])
 ]
 
@@ -67,14 +71,14 @@ MetacelloMVSRepositorySourceTest >> testAVersionInFileTreeFormatIsAWarning [
 MetacelloMVSRepositorySourceTest >> testAVersionInTonelFormatHasNoWarning [
 
 	repository version: 'v1.0.0' baseline: self fooBaseline.
-	self assert: (source baselineOf: (self candidateFor: 'github://acme/Foo:v1.0.0')) problems isEmpty
+	self assert: (source baselineOf: (self candidateFor: 'github://acme/Foo:v1.0.0') using: graph) problems isEmpty
 ]
 
 { #category : 'tests' }
 MetacelloMVSRepositorySourceTest >> testAVersionWithoutBaselineIsAnError [
 
 	repository version: 'v1.0.0' baseline: nil.
-	self assert: ((source baselineOf: (self candidateFor: 'github://acme/Foo:v1.0.0')) problems anySatisfy: [ :each |
+	self assert: ((source baselineOf: (self candidateFor: 'github://acme/Foo:v1.0.0') using: graph) problems anySatisfy: [ :each |
 			 each first = #missingBaseline ])
 ]
 
@@ -83,7 +87,7 @@ MetacelloMVSRepositorySourceTest >> testAnswersTheVersionsOfTheRepository [
 
 	repository version: 'v1.0.0' baseline: self fooBaseline.
 	self
-		assert: ((source versionsOf: 'github://acme/Foo' ifFail: [ :text | self fail: text ]) collect: [ :each | each name ]) asArray
+		assert: ((source versionsOf: 'github://acme/Foo' using: graph ifFail: [ :text | self fail: text ]) collect: [ :each | each name ]) asArray
 		equals: #( 'v1.0.0' )
 ]
 
@@ -92,7 +96,7 @@ MetacelloMVSRepositorySourceTest >> testReadsTheBaselineFromTheRepository [
 
 	| baseline |
 	repository version: 'v1.0.0' baseline: self fooBaseline.
-	baseline := source baselineOf: (self candidateFor: 'github://acme/Foo:v1.0.0').
+	baseline := source baselineOf: (self candidateFor: 'github://acme/Foo:v1.0.0') using: graph.
 	self
 		assert: baseline hasBaseline;
 		assert: baseline repositoryDescription equals: 'github://acme/Foo:v1.0.0';

@@ -266,10 +266,10 @@ MetacelloSemanticVersionNumber >> approximateBase [
 ]
 
 { #category : 'resolving' }
-MetacelloSemanticVersionNumber >> baselineOf: aCandidate from: aSource [
-	"The Monticello definitions of the baseline of aCandidate at me, from the repository aSource keeps for its project"
+MetacelloSemanticVersionNumber >> baselineOf: aCandidate from: aGraph [
+	"The Monticello definitions of the baseline of aCandidate at me, from the repository aGraph opens for its project"
 
-	^ (aSource repositoryAt: aCandidate repository) baselineOf: aCandidate project atVersion: self string
+	^ (aGraph repositoryAt: aCandidate repository) baselineOf: aCandidate project atVersion: self string
 ]
 
 { #category : 'accessing' }
@@ -409,10 +409,10 @@ MetacelloSemanticVersionNumber >> do: elementBlock separatedBy: separatorBlock [
 ]
 
 { #category : 'resolving' }
-MetacelloSemanticVersionNumber >> fileFormatOf: aCandidate from: aSource [
-	"The format of the packages of aCandidate at me, as the repository aSource keeps for its project tells"
+MetacelloSemanticVersionNumber >> fileFormatOf: aCandidate from: aGraph [
+	"The format of the packages of aCandidate at me, as the repository aGraph opens for its project tells"
 
-	^ (aSource repositoryAt: aCandidate repository) fileFormatAt: self string
+	^ (aGraph repositoryAt: aCandidate repository) fileFormatAt: self string
 ]
 
 { #category : 'resolving' }

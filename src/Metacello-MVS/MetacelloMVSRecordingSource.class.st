@@ -13,18 +13,12 @@ Class {
 }
 
 { #category : 'recording' }
-MetacelloMVSRecordingSource >> baselineOf: aCandidate [
+MetacelloMVSRecordingSource >> baselineOf: aCandidate using: aGraph [
 
 	| baseline |
-	baseline := source baselineOf: aCandidate.
+	baseline := source baselineOf: aCandidate using: aGraph.
 	recorded readFrom: aCandidate repositoryDescription baseline: baseline.
 	^ baseline
-]
-
-{ #category : 'accessing' }
-MetacelloMVSRecordingSource >> pharoSource: aPharoSource [
-
-	source pharoSource: aPharoSource
 ]
 
 { #category : 'recording' }
@@ -42,10 +36,10 @@ MetacelloMVSRecordingSource >> source: aVersionSource [
 ]
 
 { #category : 'accessing' }
-MetacelloMVSRecordingSource >> versionsOf: aRepository ifFail: aBlock [
+MetacelloMVSRecordingSource >> versionsOf: aRepository using: aGraph ifFail: aBlock [
 
 	| answer |
-	answer := source versionsOf: aRepository ifFail: [ :text |
+	answer := source versionsOf: aRepository using: aGraph ifFail: [ :text |
 			          recorded repository: aRepository failsWith: text.
 			          ^ aBlock value: text ].
 	recorded

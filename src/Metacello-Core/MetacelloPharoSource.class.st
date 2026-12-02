@@ -21,7 +21,7 @@ MetacelloPharoSource exampleGiven
 ## Life cycle
 
 1. `Metacello>>pharoSource:` (the `--pharo-source` option of the command line) puts me in the script's options. Without it, `MetacelloScriptEngine>>pharoSource` answers the image's own (`MetacelloPharoSource image`).
-2. The engine gives me to its loader (`MetacelloMonticelloLoader>>engine:`). `MetacelloMVSResolver>>resolveRoots:engine:` gives me to its graph, which gives me to its source. `MetacelloInteractiveResolver` asks its engine.
+2. The engine gives me to its loader (`MetacelloMonticelloLoader>>engine:`). Each resolver takes me from its engine when resolving starts (`MetacelloResolver>>pharoSource:`). The MVS graph and its source open repositories through their resolver (`MetacelloResolver>>repositoryFor:`).
 3. They open repositories by asking me `repositoryFor:` (the loader through `MetacelloRepositorySpec>>createRepositoryWithPharoSource:`).
 
 "

@@ -2,6 +2,8 @@
 I am the facts resolution works on: the versions and dates of each repository, and the reading of the baseline of each version. What I was told (tests) is kept; anything else I ask my source (a MetacelloMVSVersionSource) once, and cache.
 
 The source answers baseline definitions; I run them in a MetacelloMVSBaselineSandbox, checking the minimum Pharo against pharoMajor (this image's unless told), and keep the MetacelloMVSBaselineReading. I never signal: the baseline is third-party code, so whatever it fails with becomes a finding, and a repository whose versions cannot be read has no versions and a failure (failureOf:).
+
+I open each repository once, through the resolver resolving with me (resolver:, see MetacelloResolver>>repositoryFor:), and pass myself to my source so it reads from those repositories.
 "
 Class {
 	#name : 'MetacelloMVSGraph',
@@ -13,7 +15,7 @@ Class {
 		'versions',
 		'projectVersions',
 		'givenProjectVersions',
-		'pharoSource'
+		'resolver'
 	],
 	#category : 'Metacello-MVS',
 	#package : 'Metacello-MVS'
@@ -82,7 +84,7 @@ MetacelloMVSGraph >> givenProjectVersionOf: aRepository at: aVersion [
 MetacelloMVSGraph >> hasBaselineOf: aCandidate [
 	"Whether the repository of aCandidate, read as its version says, holds the baseline of its project. Asked of the source each time and not kept: a project named without a repository is looked for this way before it is required"
 
-	^ (source baselineOf: aCandidate) hasBaseline
+	^ (source baselineOf: aCandidate using: self) hasBaseline
 ]
 
 { #category : 'project specs' }
@@ -109,21 +111,6 @@ MetacelloMVSGraph >> initializeOn: aVersionSource [
 	projectVersions := Dictionary new.
 	givenProjectVersions := Dictionary new.
 	repositories := Dictionary new
-]
-
-{ #category : 'accessing' }
-MetacelloMVSGraph >> pharoSource [
-	"Where the projects written pharo:// are read from (see MetacelloPharoSource): the script's, or else the image's own"
-
-	^ pharoSource ifNil: [ pharoSource := MetacelloPharoSource image ]
-]
-
-{ #category : 'accessing' }
-MetacelloMVSGraph >> pharoSource: aPharoSource [
-	"Read the projects written pharo:// from aPharoSource, and so does my source"
-
-	pharoSource := aPharoSource.
-	source pharoSource: aPharoSource
 ]
 
 { #category : 'project specs' }
@@ -163,7 +150,7 @@ MetacelloMVSGraph >> projectVersionOf: aCandidate [
 	^ projectVersions at: aCandidate repositoryDescription -> aCandidate project ifAbsentPut: [
 		  givenProjectVersions
 			  at: aCandidate repositoryDescription
-			  ifAbsent: [ self projectVersionFrom: (source baselineOf: aCandidate) of: aCandidate ] ]
+			  ifAbsent: [ self projectVersionFrom: (source baselineOf: aCandidate using: self) of: aCandidate ] ]
 ]
 
 { #category : 'reading' }
@@ -216,13 +203,18 @@ MetacelloMVSGraph >> repository: aRepository versions: aCollection [
 	dates at: aRepository ifAbsentPut: [ Dictionary new ]
 ]
 
+{ #category : 'repositories' }
+MetacelloMVSGraph >> repositoryAt: aDescription [
+	"The repository aDescription names, opened once by my resolver (see MetacelloResolver>>repositoryFor:). Not added to Monticello's repository group: resolving registers nothing"
+
+	^ repositories at: aDescription ifAbsentPut: [ resolver repositoryFor: (MetacelloRepositorySpec description: aDescription) ]
+]
+
 { #category : 'project specs' }
 MetacelloMVSGraph >> repositoryFor: aProjectSpec [
-	"The repository Metacello's platform creates for the one repository aProjectSpec names (Iceberg's when it integrates, Monticello's otherwise), or the Pharo source's for pharo://. Once per description"
+	"The repository of the one repository aProjectSpec names"
 
-	^ repositories
-		  at: (self descriptionOf: aProjectSpec)
-		  ifAbsentPut: [ self pharoSource repositoryFor: aProjectSpec repositorySpecs first ]
+	^ self repositoryAt: (self descriptionOf: aProjectSpec)
 ]
 
 { #category : 'project specs' }
@@ -230,6 +222,13 @@ MetacelloMVSGraph >> repositoryUrlOf: aProjectSpec [
 	"Where the project aProjectSpec asks for lives, without the version it names: type://owner/name for git, the whole description for a directory (see MCRepository>>projectUrl). What the graph knows is kept per repository"
 
 	^ (self repositoryFor: aProjectSpec) projectUrl
+]
+
+{ #category : 'initialization' }
+MetacelloMVSGraph >> resolver: aResolver [
+	"Open repositories through aResolver, the one resolving with me"
+
+	resolver := aResolver
 ]
 
 { #category : 'project specs' }
@@ -254,10 +253,13 @@ MetacelloMVSGraph >> versionStringOf: aProjectSpec [
 { #category : 'versions' }
 MetacelloMVSGraph >> versionsOf: aRepository ifFail: aBlock [
 	"The version names of aRepository, read once from the source. When they cannot be read, aBlock is given why, at that moment"
+
 	| published |
 	versions at: aRepository ifPresent: [ :names | ^ names ].
-	published := source versionsOf: aRepository ifFail: [ :text | ^ aBlock value: text ].
-	dates at: aRepository put: ((published select: [ :each | each date isNotNil ]) collect: [ :each | each name -> each date ]) asDictionary.
+	published := source versionsOf: aRepository using: self ifFail: [ :text | ^ aBlock value: text ].
+	dates
+		at: aRepository
+		put: ((published select: [ :each | each date isNotNil ]) collect: [ :each | each name -> each date ]) asDictionary.
 	^ versions at: aRepository put: (published collect: [ :each | each name ]) asArray
 ]
 

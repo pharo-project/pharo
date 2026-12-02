@@ -4,12 +4,14 @@ I decide which version of each project a load uses, before anything is recorded 
 The engine asks the resolver in its options (#resolver, set with Metacello>>#resolver:), MetacelloInteractiveResolver by default. A resolver answers its problems as findings of the resolution; the load goes ahead only when there are no errors.
 
 resolution: the MetacelloResolution being built. Findings are recorded once, about a subject (see record:kind:text:on:).
+pharoSource: the MetacelloPharoSource of the script, from its engine. Resolving opens every repository through it (see repositoryFor:).
 "
 Class {
 	#name : 'MetacelloResolver',
 	#superclass : 'Object',
 	#instVars : [
-		'resolution'
+		'resolution',
+		'pharoSource'
 	],
 	#category : 'Metacello-Core-Resolution',
 	#package : 'Metacello-Core',
@@ -58,6 +60,20 @@ MetacelloResolver >> locate: aProjectSpec by: aRequester ifUnknown: aBlock [
 	^ aBlock value: 'Unknown project ' , aProjectSpec name , ': neither the registry nor the Pharo source have it'
 ]
 
+{ #category : 'repositories' }
+MetacelloResolver >> pharoSource [
+	"The Pharo source of the script, taken from its engine when resolving starts (resolveRoots:engine:), or the image's own for a resolver used without an engine"
+
+	^ pharoSource ifNil: [ pharoSource := MetacelloPharoSource image ]
+]
+
+{ #category : 'repositories' }
+MetacelloResolver >> pharoSource: aPharoSource [
+	"Read the projects written pharo:// from aPharoSource (see MetacelloPharoSource)"
+
+	pharoSource := aPharoSource
+]
+
 { #category : 'findings' }
 MetacelloResolver >> record: aSeverity kind: aKind text: aString on: aSubject [
 	"Keep a problem once, about the request of aSubject: found outside any requirement"
@@ -75,6 +91,13 @@ MetacelloResolver >> record: aSeverity kind: aKind text: aString on: aSubject [
 							 text: aString
 							 request: aSubject request)
 					about: aSubject ]
+]
+
+{ #category : 'repositories' }
+MetacelloResolver >> repositoryFor: aRepositorySpec [
+	"The repository aRepositorySpec names: the one place resolving opens repositories. pharo:// is the Pharo source of the script (see MetacelloPharoSource)"
+
+	^ self pharoSource repositoryFor: aRepositorySpec
 ]
 
 { #category : 'resolving' }

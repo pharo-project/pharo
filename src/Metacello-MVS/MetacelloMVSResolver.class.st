@@ -773,7 +773,7 @@ MetacelloMVSResolver >> resolveRoots: someProjectSpecs engine: anEngine [
 	"As a Metacello resolver: resolve the roots someProjectSpecs name, in order, each loading what its spec loads, counting what the registry says is installed (and locked), and reading the projects written pharo:// from the script's Pharo source; answer a MetacelloMVSResolution"
 
 	self installedFromRegistry.
-	graph pharoSource: anEngine pharoSource.
+	self pharoSource: anEngine pharoSource.
 	^ self resolutionOf: (self resolveRoots: someProjectSpecs)
 ]
 
@@ -839,9 +839,10 @@ MetacelloMVSResolver >> select: aCandidate in: aRequirement [
 
 { #category : 'initialization' }
 MetacelloMVSResolver >> setGraph: aGraph [
-	"A resolver resolves once: make another one to resolve again"
+	"A resolver resolves once: make another one to resolve again. aGraph opens repositories through me (see repositoryFor:)"
 
 	graph := aGraph.
+	graph resolver: self.
 	installed := Dictionary new.
 	locked := Set new.
 	assumedInstalled := Set new.

@@ -78,6 +78,7 @@ MetacelloMVSProjectSpecTest >> testOnlyRepositoriesThatPublishVersionsHaveVersio
 		repository: 'github://o/m' versions: #(  );
 		repository: (self directory: '/tmp/n') versions: #(  ).
 	graph := MetacelloMVSGraph on: source.
+	MetacelloMVSResolver on: graph.
 	self
 		assert: (graph hasVersions: (self spec: 'github://o/n:v1.6.0/src') ifFail: [ :why | self fail: why ]);
 		deny: (graph hasVersions: (self spec: 'github://o/m:v1.6.0/src') ifFail: [ :why | self fail: why ]);

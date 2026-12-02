@@ -32,10 +32,10 @@ MetacelloMVSCandidateVersion >> appliesReplaces [
 ]
 
 { #category : 'accessing' }
-MetacelloMVSCandidateVersion >> baselineFrom: aSource [
-	"The Monticello definitions of my baseline, read from my repository as my version says"
+MetacelloMVSCandidateVersion >> baselineFrom: aGraph [
+	"The Monticello definitions of my baseline, read from the repository aGraph opens for me, as my version says"
 
-	^ version baselineOf: self from: aSource
+	^ version baselineOf: self from: aGraph
 ]
 
 { #category : 'pins' }
@@ -82,10 +82,10 @@ MetacelloMVSCandidateVersion >> displayName [
 ]
 
 { #category : 'accessing' }
-MetacelloMVSCandidateVersion >> fileFormatFrom: aSource [
-	"The format of my packages, read from my repository as my version says"
+MetacelloMVSCandidateVersion >> fileFormatFrom: aGraph [
+	"The format of my packages, read from the repository aGraph opens for me, as my version says"
 
-	^ version fileFormatOf: self from: aSource
+	^ version fileFormatOf: self from: aGraph
 ]
 
 { #category : 'requiring' }

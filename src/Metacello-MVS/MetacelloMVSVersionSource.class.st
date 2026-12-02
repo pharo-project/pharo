@@ -11,22 +11,15 @@ Class {
 }
 
 { #category : 'versions' }
-MetacelloMVSVersionSource >> baselineOf: aCandidate [
-	"The MetacelloMVSBaselineDefinitions of the baseline of the version of aCandidate. Never signals: what cannot be read becomes a problem of the answer"
+MetacelloMVSVersionSource >> baselineOf: aCandidate using: aGraph [
+	"The MetacelloMVSBaselineDefinitions of the baseline of the version of aCandidate, read from the repositories aGraph opens. Never signals: what cannot be read becomes a problem of the answer"
 
 	^ self subclassResponsibility
 ]
 
 { #category : 'accessing' }
-MetacelloMVSVersionSource >> pharoSource: aPharoSource [
-	"Read the projects written pharo:// from aPharoSource (see MetacelloPharoSource)"
-
-	self subclassResponsibility
-]
-
-{ #category : 'accessing' }
-MetacelloMVSVersionSource >> versionsOf: aRepository ifFail: aBlock [
-	"The versions aRepository publishes, each answering name and date (a date may be nil), like git tags; when they cannot be read, the value of aBlock with why"
+MetacelloMVSVersionSource >> versionsOf: aRepository using: aGraph ifFail: aBlock [
+	"The versions aRepository publishes, as the repository aGraph opens for it says, each answering name and date (a date may be nil), like git tags; when they cannot be read, the value of aBlock with why"
 
 	^ self subclassResponsibility
 ]

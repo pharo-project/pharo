@@ -23,9 +23,9 @@ MetacelloMVSRecordedSource >> addAll: aRecordedSource [
 	self recordings with: aRecordedSource recordings do: [ :mine :theirs | mine addAll: theirs ]
 ]
 
-{ #category : 'versions' }
-MetacelloMVSRecordedSource >> baselineOf: aCandidate [
-	"What the baseline of the project of aCandidate was when it was recorded, where it is read from (its repository at its version, or the description of its dev root); what made its repository unreadable there; or that it was not recorded"
+{ #category : 'accessing' }
+MetacelloMVSRecordedSource >> baselineOf: aCandidate using: aGraph [
+	"What the baseline of the project of aCandidate was when it was recorded, where it is read from (its repository at its version, or the description of its dev root); what made its repository unreadable there; or that it was not recorded. aGraph opens no repository for it"
 
 	^ baselines at: aCandidate repositoryDescription -> ('BaselineOf' , aCandidate project) ifAbsent: [
 			  unreadable
@@ -44,13 +44,6 @@ MetacelloMVSRecordedSource >> initialize [
 	baselines := Dictionary new.
 	unreadable := Dictionary new.
 	redirects := Dictionary new
-]
-
-{ #category : 'accessing' }
-MetacelloMVSRecordedSource >> pharoSource: aPharoSource [
-	"A recording answers what was recorded under pharo://, wherever it was read from"
-
-	
 ]
 
 { #category : 'building' }
@@ -281,7 +274,8 @@ MetacelloMVSRecordedSource >> storeOn: aStream [
 ]
 
 { #category : 'accessing' }
-MetacelloMVSRecordedSource >> versionsOf: aRepository ifFail: aBlock [
+MetacelloMVSRecordedSource >> versionsOf: aRepository using: aGraph ifFail: aBlock [
+	"The versions recorded for aRepository: aGraph opens no repository for them"
 
 	| names known |
 	versionFailures at: aRepository ifPresent: [ :text | ^ aBlock value: text ].

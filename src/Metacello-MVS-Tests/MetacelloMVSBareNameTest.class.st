@@ -48,6 +48,7 @@ MetacelloMVSBareNameTest >> resolveFoo [
 MetacelloMVSBareNameTest >> resolverInstalling: aDictionary resolve: aDescription [
 
 	^ (MetacelloMVSResolver on: graph)
+		  pharoSource: (MetacelloPharoSource description: 'tonel://pharo-source');
 		  installed: aDictionary;
 		  resolve: aDescription project: 'Foo'
 ]
@@ -67,8 +68,7 @@ MetacelloMVSBareNameTest >> setUp [
 		spec for: #common do: [
 			spec baseline: ''Bar''.
 			spec package: ''Foo-Core'' with: [ spec requires: #( ''Bar'' ) ] ]'.
-	graph := MetacelloMVSGraph on: source.
-	graph pharoSource: (MetacelloPharoSource description: 'tonel://pharo-source')
+	graph := MetacelloMVSGraph on: source
 ]
 
 { #category : 'tests' }
@@ -164,27 +164,30 @@ MetacelloMVSBareNameTest >> testAProjectInstalledFromThePharoSourceIsKept [
 ]
 
 { #category : 'tests' }
-MetacelloMVSBareNameTest >> testASourceReadsPharoRepositoriesFromItsPharoSource [
+MetacelloMVSBareNameTest >> testAResolverOpensPharoRepositoriesFromItsPharoSource [
 
-	| repositorySource repository |
+	| repository resolver |
 	repository := MCDictionaryRepository new.
 	MetacelloPlatform current repository: 'tonel://elsewhere' is: repository.
-	repositorySource := MetacelloMVSRepositorySource new.
-	repositorySource pharoSource: (MetacelloPharoSource description: 'tonel://elsewhere').
+	resolver := MetacelloMVSResolver on: graph.
+	resolver pharoSource: (MetacelloPharoSource description: 'tonel://elsewhere').
 
-	self assert: (repositorySource repositoryAt: MetacelloPharoSource repositoryDescription) identicalTo: repository
+	self
+		assert: (resolver repositoryFor: (MetacelloRepositorySpec description: MetacelloPharoSource repositoryDescription))
+		identicalTo: repository
 ]
 
 { #category : 'tests' }
-MetacelloMVSBareNameTest >> testTheGraphGivesItsPharoSourceToItsSource [
+MetacelloMVSBareNameTest >> testTheGraphOpensRepositoriesThroughItsResolver [
 
-	| repositorySource pharoSource |
-	repositorySource := MetacelloMVSRepositorySource new.
-	pharoSource := MetacelloPharoSource description: 'tonel://pharo-source'.
+	| repository resolver |
+	repository := MCDictionaryRepository new.
+	MetacelloPlatform current repository: 'tonel://elsewhere' is: repository.
+	graph := MetacelloMVSGraph on: MetacelloMVSRepositorySource new.
+	resolver := MetacelloMVSResolver on: graph.
+	resolver pharoSource: (MetacelloPharoSource description: 'tonel://elsewhere').
 
-	(MetacelloMVSGraph on: repositorySource) pharoSource: pharoSource.
-
-	self assert: repositorySource pharoSource identicalTo: pharoSource
+	self assert: (graph repositoryAt: MetacelloPharoSource repositoryDescription) identicalTo: repository
 ]
 
 { #category : 'tests' }

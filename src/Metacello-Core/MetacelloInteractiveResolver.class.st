@@ -60,7 +60,7 @@ MetacelloInteractiveResolver >> devRootFor: aProjectSpec ifFound: aBlock [
 MetacelloInteractiveResolver >> holdsBaselineOf: aProjectSpec requestedBy: aRequester [
 	"In the repository as it is now: the default resolver reads no versions"
 
-	^ (engine pharoSource repositoryFor: aProjectSpec repositorySpecs first)
+	^ (self repositoryFor: aProjectSpec repositorySpecs first)
 		  packageNamed: aProjectSpec className
 		  ifPresent: [ :version | true ]
 		  ifAbsent: [ false ]
@@ -126,6 +126,7 @@ MetacelloInteractiveResolver >> resolveRoots: someProjectSpecs engine: anEngine 
 MetacelloInteractiveResolver >> setEngine: anEngine [
 
 	engine := anEngine.
+	self pharoSource: anEngine pharoSource.
 	resolution := MetacelloResolution new
 ]
 
