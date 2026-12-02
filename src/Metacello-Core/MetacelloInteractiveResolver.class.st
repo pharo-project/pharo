@@ -129,10 +129,9 @@ MetacelloInteractiveResolver >> reportUnknown: aProjectSpec text: aString by: aR
 { #category : 'locating' }
 MetacelloInteractiveResolver >> repository: aDescription holdsBaselineOf: aProjectSpec [
 
-	^ (MetacelloPlatform current createRepository: (MetacelloRepositorySpec description: aDescription))
-		  packageNamed: aProjectSpec className
-		  ifPresent: [ :version | true ]
-		  ifAbsent: [ false ]
+	^ (MetacelloPlatform current
+		   createRepository: (MetacelloRepositorySpec description: aDescription)
+		   pharoSource: engine pharoSource) packageNamed: aProjectSpec className ifPresent: [ :version | true ] ifAbsent: [ false ]
 ]
 
 { #category : 'locating' }

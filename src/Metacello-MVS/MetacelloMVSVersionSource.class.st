@@ -18,6 +18,13 @@ MetacelloMVSVersionSource >> baselineOf: aCandidate [
 ]
 
 { #category : 'accessing' }
+MetacelloMVSVersionSource >> pharoSource: aPharoSource [
+	"Read the projects written pharo:// from aPharoSource (see MetacelloPharoSource)"
+
+	self subclassResponsibility
+]
+
+{ #category : 'accessing' }
 MetacelloMVSVersionSource >> versionsOf: aRepository ifFail: aBlock [
 	"The versions aRepository publishes, each answering name and date (a date may be nil), like git tags; when they cannot be read, the value of aBlock with why"
 

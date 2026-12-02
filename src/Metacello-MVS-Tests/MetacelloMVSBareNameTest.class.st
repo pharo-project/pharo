@@ -56,18 +56,19 @@ MetacelloMVSBareNameTest >> resolverInstalling: aDictionary resolve: aDescriptio
 MetacelloMVSBareNameTest >> setUp [
 
 	super setUp.
-	MetacelloPlatform current repository: MetacelloPharoSource repositoryDescription is: MCDictionaryRepository new.
+	MetacelloPlatform current repository: 'tonel://pharo-source' is: MCDictionaryRepository new.
 	source := MetacelloMVSRecordedSource new.
 	source
 		repository: 'github://acme/Foo'
 		version: 'v1.0.0'
 		project: 'Foo'
 		baseline: 'baseline: spec
-	<baseline>
-	spec for: #common do: [
-		spec baseline: ''Bar''.
-		spec package: ''Foo-Core'' with: [ spec requires: #( ''Bar'' ) ] ]'.
-	graph := MetacelloMVSGraph on: source
+		<baseline>
+		spec for: #common do: [
+			spec baseline: ''Bar''.
+			spec package: ''Foo-Core'' with: [ spec requires: #( ''Bar'' ) ] ]'.
+	graph := MetacelloMVSGraph on: source.
+	graph pharoSource: (MetacelloPharoSource description: 'tonel://pharo-source')
 ]
 
 { #category : 'tests' }
@@ -160,6 +161,30 @@ MetacelloMVSBareNameTest >> testAProjectInstalledFromThePharoSourceIsKept [
 
 	self assert: resolution resolves.
 	self assert: (self barIn: resolution) equals: MetacelloPharoSource repositoryDescription
+]
+
+{ #category : 'tests' }
+MetacelloMVSBareNameTest >> testASourceReadsPharoRepositoriesFromItsPharoSource [
+
+	| repositorySource repository |
+	repository := MCDictionaryRepository new.
+	MetacelloPlatform current repository: 'tonel://elsewhere' is: repository.
+	repositorySource := MetacelloMVSRepositorySource new.
+	repositorySource pharoSource: (MetacelloPharoSource description: 'tonel://elsewhere').
+
+	self assert: (repositorySource repositoryAt: MetacelloPharoSource repositoryDescription) identicalTo: repository
+]
+
+{ #category : 'tests' }
+MetacelloMVSBareNameTest >> testTheGraphGivesItsPharoSourceToItsSource [
+
+	| repositorySource pharoSource |
+	repositorySource := MetacelloMVSRepositorySource new.
+	pharoSource := MetacelloPharoSource description: 'tonel://pharo-source'.
+
+	(MetacelloMVSGraph on: repositorySource) pharoSource: pharoSource.
+
+	self assert: repositorySource pharoSource identicalTo: pharoSource
 ]
 
 { #category : 'tests' }

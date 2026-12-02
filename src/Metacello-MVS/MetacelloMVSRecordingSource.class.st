@@ -21,6 +21,12 @@ MetacelloMVSRecordingSource >> baselineOf: aCandidate [
 	^ baseline
 ]
 
+{ #category : 'accessing' }
+MetacelloMVSRecordingSource >> pharoSource: aPharoSource [
+
+	source pharoSource: aPharoSource
+]
+
 { #category : 'recording' }
 MetacelloMVSRecordingSource >> recorded [
 	"What the source answered so far, as an MetacelloMVSRecordedSource"

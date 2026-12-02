@@ -2,7 +2,8 @@ Class {
 	#name : 'MetacelloMonticelloLoader',
 	#superclass : 'Object',
 	#instVars : [
-		'projectCache'
+		'projectCache',
+		'pharoSource'
 	],
 	#category : 'Metacello-Core-Monticello',
 	#package : 'Metacello-Core',
@@ -10,8 +11,10 @@ Class {
 }
 
 { #category : 'accessing' }
-MetacelloMonticelloLoader >> engine: aMetacelloScriptEngine [ 
-	"Nothing"
+MetacelloMonticelloLoader >> engine: aMetacelloScriptEngine [
+	"Take the Pharo source of the script, for the projects written pharo:// (see MetacelloPharoSource)"
+
+	pharoSource := aMetacelloScriptEngine pharoSource
 ]
 
 { #category : 'loading' }
@@ -131,15 +134,21 @@ MetacelloMonticelloLoader >> lookupProjectClassNamed: aString [
 	^ Smalltalk at: aString asSymbol ifAbsent: [ nil ]
 ]
 
+{ #category : 'accessing' }
+MetacelloMonticelloLoader >> pharoSource [
+	"The Pharo source of the script, or the image's own for a loader used without an engine"
+
+	^ pharoSource ifNil: [ pharoSource := MetacelloPharoSource image ]
+]
+
 { #category : 'repository-resolution' }
 MetacelloMonticelloLoader >> repositoriesFrom: aMetacelloMVRepositorySpecs [
 
 	aMetacelloMVRepositorySpecs size = 1 ifTrue: [
-		^ aMetacelloMVRepositorySpecs first createRepository ].
+		^ aMetacelloMVRepositorySpecs first createRepositoryWithPharoSource: self pharoSource ].
 
 	^ MetacelloRepositoryGroup onRepositories:
-		  (aMetacelloMVRepositorySpecs collect: [ :aSpec |
-			   aSpec createRepository ])
+		  (aMetacelloMVRepositorySpecs collect: [ :aSpec | aSpec createRepositoryWithPharoSource: self pharoSource ])
 ]
 
 { #category : 'repository-resolution' }

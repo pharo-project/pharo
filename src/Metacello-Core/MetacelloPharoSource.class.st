@@ -1,33 +1,46 @@
 "
-I name the Pharo source: the repository holding the code of this image, at the commit it was built from. A project with no repository of its own, such as a bare `spec baseline: 'SUnit'`, is taken from there when nothing else names it.
+I am the Pharo source: the repository holding the code of Pharo. A project with no repository of its own, such as a bare `spec baseline: 'SUnit'`, is taken from me when nothing else has it.
 
-Projects taken from me are written `pharo://`, never as the concrete repository: the registry keeps `pharo://`, and `MetacelloPlatform>>createRepository:` creates the concrete repository from my value each time it is asked.
+Projects taken from me are written `pharo://` in their specs and in the registry, never as my concrete repository. Whoever opens a repository is given me, and opens `pharo://` as my repository (`MetacelloPlatform>>createRepository:pharoSource:`).
 
 ## Examples
 
 ```
-MetacelloPharoSource exampleOverride
+MetacelloPharoSource exampleImage
+MetacelloPharoSource exampleGiven
 ```
 
 ## Design Rationale
 
-- I am a dynamic variable, not a setting: a script binds me for its own run only (`Metacello>>pharoSource:`, the `--pharo-source` option of the command line). Nothing is kept in the image, so a build path never ships in a release image.
-- Unbound, my value is the image's commit on GitHub (see `descriptionForVersion:`). The kernel and the code loaded from me always come from the same commit.
-- An image without commit has no Pharo source: asking me is an error, never a guess at a branch.
+- I am a plain argument, passed from the script to whoever opens repositories. No global, no binding: a build path never ships in a release image, and each script reads the source it was given.
+- Specs keep `pharo://`: one spec means the same in a script and in the registry. Only the code opening repositories needs to know me.
+- `MetacelloPlatform>>createRepository:` refuses `pharo://`. A path that forgets to pass me fails loudly.
+- On GitHub I am always downloaded as a zip, cached per commit (see `repositoryOn:`). A platform that clones github:// repositories, such as Iceberg's, would clone the whole Pharo repository instead.
 
 ## Life cycle
 
-1. `MetacelloScriptEngine>>during:keepingRegistry:` binds me to the source the script was given, for the run of each action.
-2. `MetacelloPlatform>>createRepository:` asks my value when it creates the repository of `pharo://`.
-3. Without a binding, my `default` computes the image's commit on GitHub.
+1. `Metacello>>pharoSource:` (the `--pharo-source` option of the command line) puts me in the script's options. Without it, `MetacelloScriptEngine>>pharoSource` answers the image's own (`MetacelloPharoSource image`, see `MetacelloImagePharoSource`).
+2. The engine gives me to its loader (`MetacelloMonticelloLoader>>engine:`). `MetacelloMVSResolver>>resolveRoots:engine:` gives me to its graph, which gives me to its source. `MetacelloInteractiveResolver` asks its engine.
+3. They open repositories with `MetacelloRepositorySpec>>createRepositoryWithPharoSource:` or `MetacelloPlatform>>createRepository:pharoSource:`, which asks me `repositoryOn:` for `pharo://`.
+
 "
 Class {
 	#name : 'MetacelloPharoSource',
-	#superclass : 'DynamicVariable',
+	#superclass : 'Object',
+	#instVars : [
+		'description'
+	],
 	#category : 'Metacello-Core-Model',
 	#package : 'Metacello-Core',
 	#tag : 'Model'
 }
+
+{ #category : 'instance creation' }
+MetacelloPharoSource class >> description: aRepositoryDescription [
+	"The Pharo source a script gives: a checkout of the Pharo repository, for instance"
+
+	^ self new setDescription: aRepositoryDescription
+]
 
 { #category : 'accessing' }
 MetacelloPharoSource class >> descriptionForVersion: aSystemVersion [
@@ -39,12 +52,27 @@ MetacelloPharoSource class >> descriptionForVersion: aSystemVersion [
 	^ 'github://pharo-project/pharo:' , aSystemVersion commitHash , '/src'
 ]
 
-{ #category : 'accessing' }
-MetacelloPharoSource class >> exampleOverride [
-	"The Pharo source a script bound: a local checkout of the Pharo repository"
+{ #category : 'examples' }
+MetacelloPharoSource class >> exampleGiven [
+	"The Pharo source a script gives: a local checkout of the Pharo repository"
 
 	<example>
-	^ (self value: 'tonel:///path/to/pharo/src' during: [ self value ]) inspect
+	^ (self description: 'tonel:///path/to/pharo/src') inspect
+]
+
+{ #category : 'examples' }
+MetacelloPharoSource class >> exampleImage [
+	"The Pharo source of this image"
+
+	<example>
+	^ self image inspect
+]
+
+{ #category : 'instance creation' }
+MetacelloPharoSource class >> image [
+	"The Pharo source of this image: the commit it was built from, on GitHub"
+
+	^ MetacelloImagePharoSource version: SystemVersion current
 ]
 
 { #category : 'accessing' }
@@ -55,8 +83,33 @@ MetacelloPharoSource class >> repositoryDescription [
 ]
 
 { #category : 'accessing' }
-MetacelloPharoSource >> default [
-	"Unbound, the Pharo source is the commit this image was built from, on GitHub"
+MetacelloPharoSource >> description [
+	"The description of the repository holding the Pharo source"
 
-	^ self class descriptionForVersion: SystemVersion current
+	^ description
+]
+
+{ #category : 'printing' }
+MetacelloPharoSource >> printOn: aStream [
+
+	super printOn: aStream.
+	aStream
+		nextPutAll: ' on ';
+		nextPutAll: self description
+]
+
+{ #category : 'repository creation' }
+MetacelloPharoSource >> repositoryOn: aPlatform [
+	"The repository holding the Pharo source, as aPlatform creates it. On GitHub it is always downloaded as a zip, cached per commit: a platform that clones github:// repositories, such as Iceberg's, would clone the whole Pharo repository instead"
+
+	| spec |
+	spec := MetacelloRepositorySpec description: self description.
+	spec type = 'github' ifTrue: [ ^ MCGitHubRepository location: spec description ].
+	^ aPlatform createRepository: spec
+]
+
+{ #category : 'initialization' }
+MetacelloPharoSource >> setDescription: aRepositoryDescription [
+
+	description := aRepositoryDescription
 ]

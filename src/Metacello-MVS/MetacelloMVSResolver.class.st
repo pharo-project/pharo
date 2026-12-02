@@ -814,8 +814,10 @@ MetacelloMVSResolver >> resolveRoots: aCollectionOfProjectSpecs [
 
 { #category : 'metacello' }
 MetacelloMVSResolver >> resolveRoots: someProjectSpecs engine: anEngine [
-	"As a Metacello resolver: resolve the roots someProjectSpecs name, in order, each loading what its spec loads, counting what the registry says is installed (and locked), and answer a MetacelloMVSResolution"
+	"As a Metacello resolver: resolve the roots someProjectSpecs name, in order, each loading what its spec loads, counting what the registry says is installed (and locked), and reading the projects written pharo:// from the script's Pharo source; answer a MetacelloMVSResolution"
+
 	self installedFromRegistry.
+	graph pharoSource: anEngine pharoSource.
 	^ self resolutionOf: (self resolveRoots: someProjectSpecs)
 ]
 

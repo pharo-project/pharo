@@ -35,7 +35,7 @@ MetacelloMVSDevVersion >> = anObject [
 MetacelloMVSDevVersion >> baselineOf: aCandidate from: aSource [
 	"The Monticello definitions of the baseline of aCandidate, from its repository as my description names it: at the ref it writes"
 
-	^ (MetacelloPlatform current createRepository: (MetacelloRepositorySpec description: description)) baselineOf: aCandidate project
+	^ (aSource repositoryAt: description) baselineOf: aCandidate project
 ]
 
 { #category : 'accessing' }
@@ -55,7 +55,7 @@ MetacelloMVSDevVersion >> descriptionOf: aCandidate [
 MetacelloMVSDevVersion >> fileFormatOf: aCandidate from: aSource [
 	"The format of the packages of aCandidate, from its repository as my description names it"
 
-	^ (MetacelloPlatform current createRepository: (MetacelloRepositorySpec description: description)) fileFormat
+	^ (aSource repositoryAt: description) fileFormat
 ]
 
 { #category : 'accessing' }

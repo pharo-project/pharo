@@ -154,7 +154,7 @@ MetacelloScriptExecutor >> options [
 { #category : 'options api' }
 MetacelloScriptExecutor >> pharoSource: aRepositoryDescription [
 
-	self options at: #pharoSource put: aRepositoryDescription
+	self options at: #pharoSource put: (MetacelloPharoSource description: aRepositoryDescription)
 ]
 
 { #category : 'copying' }

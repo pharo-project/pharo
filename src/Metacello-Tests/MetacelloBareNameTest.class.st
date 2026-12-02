@@ -49,10 +49,11 @@ MetacelloBareNameTest >> setUp [
 MetacelloBareNameTest >> testABareProjectNobodyHasIsAnError [
 
 	| resolution |
-	self repository: MetacelloPharoSource repositoryDescription holding: #(  ).
+	self repository: 'tonel://pharo-source' holding: #(  ).
 
 	resolution := Metacello new
 		              baseline: 'NoSuchProject';
+		              pharoSource: 'tonel://pharo-source';
 		              resolve.
 
 	self

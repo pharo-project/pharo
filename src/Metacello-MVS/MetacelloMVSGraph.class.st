@@ -12,7 +12,8 @@ Class {
 		'repositories',
 		'versions',
 		'projectVersions',
-		'givenProjectVersions'
+		'givenProjectVersions',
+		'pharoSource'
 	],
 	#category : 'Metacello-MVS',
 	#package : 'Metacello-MVS'
@@ -108,6 +109,21 @@ MetacelloMVSGraph >> initializeOn: aVersionSource [
 	projectVersions := Dictionary new.
 	givenProjectVersions := Dictionary new.
 	repositories := Dictionary new
+]
+
+{ #category : 'accessing' }
+MetacelloMVSGraph >> pharoSource [
+	"Where the projects written pharo:// are read from (see MetacelloPharoSource): the script's, or else the image's own"
+
+	^ pharoSource ifNil: [ pharoSource := MetacelloPharoSource image ]
+]
+
+{ #category : 'accessing' }
+MetacelloMVSGraph >> pharoSource: aPharoSource [
+	"Read the projects written pharo:// from aPharoSource, and so does my source"
+
+	pharoSource := aPharoSource.
+	source pharoSource: aPharoSource
 ]
 
 { #category : 'project specs' }
@@ -206,7 +222,7 @@ MetacelloMVSGraph >> repositoryFor: aProjectSpec [
 
 	^ repositories
 		  at: (self descriptionOf: aProjectSpec)
-		  ifAbsentPut: [ MetacelloPlatform current createRepository: aProjectSpec repositorySpecs first ]
+		  ifAbsentPut: [ MetacelloPlatform current createRepository: aProjectSpec repositorySpecs first pharoSource: self pharoSource ]
 ]
 
 { #category : 'project specs' }

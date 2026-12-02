@@ -7,7 +7,8 @@ Class {
 	#name : 'MetacelloMVSRepositorySource',
 	#superclass : 'MetacelloMVSVersionSource',
 	#instVars : [
-		'repositories'
+		'repositories',
+		'pharoSource'
 	],
 	#category : 'Metacello-MVS',
 	#package : 'Metacello-MVS'
@@ -43,14 +44,29 @@ MetacelloMVSRepositorySource >> initialize [
 	repositories := Dictionary new
 ]
 
+{ #category : 'accessing' }
+MetacelloMVSRepositorySource >> pharoSource [
+	"Where the projects written pharo:// are read from (see MetacelloPharoSource): the script's, or else the image's own"
+
+	^ pharoSource ifNil: [ pharoSource := MetacelloPharoSource image ]
+]
+
+{ #category : 'accessing' }
+MetacelloMVSRepositorySource >> pharoSource: aPharoSource [
+
+	pharoSource := aPharoSource
+]
+
 { #category : 'reading' }
 MetacelloMVSRepositorySource >> repositoryAt: aRepositoryString [
 	"The repository Metacello's platform creates for aRepositoryString, once. Not added to Monticello's repository group: resolving registers nothing"
 
 	^ repositories at: aRepositoryString ifAbsentPut: [
-			  MetacelloPlatform current createRepository: ((MetacelloProjectSpec project: MetacelloProject new)
-					   repository: aRepositoryString;
-					   yourself) repositorySpecs first ]
+		  MetacelloPlatform current
+			  createRepository: ((MetacelloProjectSpec project: MetacelloProject new)
+				   repository: aRepositoryString;
+				   yourself) repositorySpecs first
+			  pharoSource: self pharoSource ]
 ]
 
 { #category : 'reading' }

@@ -46,6 +46,13 @@ MetacelloMVSRecordedSource >> initialize [
 	redirects := Dictionary new
 ]
 
+{ #category : 'accessing' }
+MetacelloMVSRecordedSource >> pharoSource: aPharoSource [
+	"A recording answers what was recorded under pharo://, wherever it was read from"
+
+	
+]
+
 { #category : 'building' }
 MetacelloMVSRecordedSource >> problemsFrom: aCollectionOfTriples into: aBaselineDefinitions [
 
