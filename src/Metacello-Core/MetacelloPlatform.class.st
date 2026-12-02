@@ -44,8 +44,19 @@ MetacelloPlatform class >> unselect [
 ]
 
 { #category : 'repository creation' }
+MetacelloPlatform >> createPharoSourceRepository [
+	"The repository of the Pharo source (see MetacelloPharoSource). On GitHub it is always downloaded as a zip, cached per commit: a platform that clones github:// repositories, such as Iceberg's, would clone the whole Pharo repository instead"
+
+	| spec |
+	spec := MetacelloRepositorySpec description: MetacelloPharoSource value.
+	spec type = 'github' ifTrue: [ ^ MCGitHubRepository location: spec description ].
+	^ self createRepository: spec
+]
+
+{ #category : 'repository creation' }
 MetacelloPlatform >> createRepository: aRepositorySpec [
 
+	aRepositorySpec type = 'pharo' ifTrue: [ ^ self createPharoSourceRepository ].
 	^ MCRepository newRepositoryFromSpec: aRepositorySpec
 ]
 
@@ -60,6 +71,7 @@ MetacelloPlatform >> extractTypeFromDescription: description [
 	(description beginsWith: 'github://') ifTrue: [ ^ 'github' ].
 	(description beginsWith: 'bitbucket://') ifTrue: [ ^ 'bitbucket' ].
 	(description beginsWith: 'ftp://') ifTrue: [ ^ 'ftp' ].
+	description = MetacelloPharoSource repositoryDescription ifTrue: [ ^ 'pharo' ].
 	^ 'http'
 ]
 

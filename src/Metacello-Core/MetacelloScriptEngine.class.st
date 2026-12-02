@@ -38,9 +38,10 @@ MetacelloScriptEngine >> doLoadProjectSpecFrom: aMetacelloPackageSpec [
 
 { #category : 'private' }
 MetacelloScriptEngine >> during: aBlock keepingRegistry: aBoolean [
-	"Run aBlock on a copy of the registry, with the script's handlers for upgrades, downgrades, conflicts and locks; keep the copy only when aBlock succeeds and aBoolean. Answer what aBlock answers"
+	"Run aBlock on a copy of the registry, with the script's handlers for upgrades, downgrades, conflicts and locks, and its Pharo source bound when it has one (see MetacelloPharoSource); keep the copy only when aBlock succeeds and aBoolean. Answer what aBlock answers"
 
-	^ MetacelloProjectRegistry copyRegistryDuring: [ self handleNotificationsForAction: aBlock ] commitIfSuccess: aBoolean
+	^ self withPharoSourceDo: [
+		  MetacelloProjectRegistry copyRegistryDuring: [ self handleNotificationsForAction: aBlock ] commitIfSuccess: aBoolean ]
 ]
 
 { #category : 'private' }
@@ -349,4 +350,14 @@ MetacelloScriptEngine >> unregister [
 	^ self roots collect: [ :spec |
 			  MetacelloProjectRegistry registrationNamed: spec className ifPresent: [ :existing | existing unregisterProject ].
 			  spec ]
+]
+
+{ #category : 'private' }
+MetacelloScriptEngine >> withPharoSourceDo: aBlock [
+	"Run aBlock with the Pharo source the script was given bound. Without one, the binding of an outer script, or the image's own commit, holds"
+
+	^ self options
+		  at: #pharoSource
+		  ifPresent: [ :description | MetacelloPharoSource value: description during: aBlock ]
+		  ifAbsent: aBlock
 ]

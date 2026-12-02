@@ -411,6 +411,13 @@ Metacello >> onWarningLog [
       ex resume ]
 ]
 
+{ #category : 'api options' }
+Metacello >> pharoSource: aRepositoryDescription [
+	"Take the projects that name no repository, and that nothing else provides, from aRepositoryDescription (a checkout of the Pharo repository, for instance) instead of the commit of this image on GitHub. Only for this script (see MetacelloPharoSource)"
+
+	self scriptExecutor pharoSource: aRepositoryDescription
+]
+
 { #category : 'api actions' }
 Metacello >> record [
 
