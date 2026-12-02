@@ -6,8 +6,8 @@ Subclasses: MetacelloMVSRepositorySource (asks the repositories Metacello create
 Class {
 	#name : 'MetacelloMVSVersionSource',
 	#superclass : 'Object',
-	#category : 'Metacello-MVS',
-	#package : 'Metacello-MVS'
+	#category : 'Metacello-Core',
+	#package : 'Metacello-Core'
 }
 
 { #category : 'versions' }

@@ -6,8 +6,8 @@ Repositories that know no versions (Monticello's) answer none, so nothing of the
 Class {
 	#name : 'MetacelloMVSRepositorySource',
 	#superclass : 'MetacelloMVSVersionSource',
-	#category : 'Metacello-MVS',
-	#package : 'Metacello-MVS'
+	#category : 'Metacello-Core',
+	#package : 'Metacello-Core'
 }
 
 { #category : 'reading' }
