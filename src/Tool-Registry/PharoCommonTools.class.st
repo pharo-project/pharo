@@ -60,7 +60,7 @@ PharoCommonTools class >> menuRitaOn: aBuilder [
 		action: [
 				Metacello new
 					baseline: 'Rita';
-					repository: 'github://tinchodias/pharo-rita-history:Pharo14/src';
+					repository: 'github://pharo-vcs/Rita:Pharo15/src';
 					onConflictUseIncoming;
 					onWarningLog;
 					load ]
