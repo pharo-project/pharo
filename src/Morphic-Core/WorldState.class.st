@@ -458,7 +458,7 @@ were redrawn."
 					i := 1.
 					[remnants isEmpty or: [i > n]] whileFalse:
 							[mm := submorphs at: i.
-							((remnantIntersects := remnants select: [:each | (mm fullBounds intersects: each)]) notEmpty and: [mm visible])
+							((remnantIntersects := remnants select: [:each | (mm fullBounds intersects: each)]) isNotEmpty and: [mm visible])
 								ifTrue:
 									[morphs addLast: mm.
 
@@ -751,6 +751,14 @@ WorldState >> worldRenderer [
 { #category : 'accessing' }
 WorldState >> worldRenderer: anObject [
 
-	worldRenderer := anObject.
-	worldRenderer activate
+	self worldRenderer: anObject whenImageStarting: false
+]
+
+{ #category : 'accessing' }
+WorldState >> worldRenderer: aWorldRenderer whenImageStarting: isImageStarting [
+	"Set and activate aWorldRenderer.
+	isImageStarting tells it whether the image is starting from a snapshot"
+
+	worldRenderer := aWorldRenderer.
+	worldRenderer activateWhenImageStarting: isImageStarting
 ]

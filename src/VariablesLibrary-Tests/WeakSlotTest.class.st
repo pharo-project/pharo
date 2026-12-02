@@ -7,6 +7,23 @@ Class {
 }
 
 { #category : 'tests' }
+WeakSlotTest >> testClassSideKeepsItsValueWhenTheClassSideChanges [
+
+	| slot |
+	slot := #slot1 => WeakSlot.
+	aClass := self make: [ :builder | builder classSlots: { slot } ].
+	slot write: Object to: aClass.
+
+	aClass := self make: [ :builder |
+		          builder classSlots: {
+			          (#slot1 => WeakSlot).
+			          (#slot2 => InstanceVariableSlot) } ].
+
+	self assert: (aClass class hasSlotNamed: #slot2).
+	self assert: ((aClass class slotNamed: #slot1) read: aClass) equals: Object
+]
+
+{ #category : 'tests' }
 WeakSlotTest >> testReadWeakSlotCompiled [
 	| object slot |
 	<ignoreNotImplementedSelectors: #(slot1: slot1)>

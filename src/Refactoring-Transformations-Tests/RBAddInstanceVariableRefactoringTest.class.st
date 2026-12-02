@@ -62,6 +62,25 @@ RBAddInstanceVariableRefactoringTest >> testFailureNewExistingName [
 ]
 
 { #category : 'failure tests' }
+RBAddInstanceVariableRefactoringTest >> testFailureNewExistingNameSaysItIsDefined [
+
+	| refactoring |
+	model := RBNamespace new.
+	model defineClass: [ :aBuilder |
+		aBuilder
+			superclass: Object;
+			name: #FOOBAR;
+			slots: { #asdf };
+			package: #'Refactory-Test data' ].
+	refactoring := RBAddInstanceVariableRefactoring model: model variable: 'asdf' class: #FOOBAR.
+
+	self
+		should: [ refactoring generateChanges ]
+		raise: RBRefactoringError
+		withExceptionDo: [ :error | self assert: (error messageText endsWith: 'or one of its subclasses defines variable asdf') ]
+]
+
+{ #category : 'failure tests' }
 RBAddInstanceVariableRefactoringTest >> testFailureNewHierarchyExistingName [
 
 	| refactoring |

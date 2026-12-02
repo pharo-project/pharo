@@ -8,9 +8,8 @@ Class {
 		'smtp',
 		'socket'
 	],
-	#category : 'Network-Tests-Protocols',
-	#package : 'Network-Tests',
-	#tag : 'Protocols'
+	#category : 'Network-Mail-Tests',
+	#package : 'Network-Mail-Tests'
 }
 
 { #category : 'running' }

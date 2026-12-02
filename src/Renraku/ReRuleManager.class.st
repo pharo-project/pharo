@@ -134,9 +134,10 @@ ReRuleManager class >> newManagerForPackage: aPackage [
 	manifest ifNil: [ ^ self default ].
 
 	defaultRules := self defaultRules.
-	"remove rules banned for the package"
+	"remove rules banned or rejected for the package"
 	rules := defaultRules reject: [ :rule |
-		builder bansRule: rule for: aPackage ].
+		(builder bansRule: rule for: aPackage) or: [
+		builder containsRejectedRule: rule class uniqueIdentifierName ] ].
 	(rules size = defaultRules size and: [
 	 manifest forcedRules isEmpty ])
 		ifTrue: [ ^ self default ].

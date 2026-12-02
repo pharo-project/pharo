@@ -184,6 +184,27 @@ MCClassDefinitionTest >> testEqualsWithTraitDefinition [
 ]
 
 { #category : 'tests' }
+MCClassDefinitionTest >> testHashAgreesWithEquality [
+	"Equality sorts the variables, so their order must not change the hash either. Tonel reads a class's class variables before its pools, while the class definition of the same class in the image lists them the other way round."
+
+	| classVariablesFirst poolsFirst |
+	classVariablesFirst := (MCClassDefinition named: 'ClassA')
+		                       superclassName: 'SuperA';
+		                       packageName: self packageForTestName;
+		                       classVarNames: #( ClassVarA );
+		                       poolDictionaryNames: #( PoolA );
+		                       yourself.
+	poolsFirst := (MCClassDefinition named: 'ClassA')
+		              superclassName: 'SuperA';
+		              packageName: self packageForTestName;
+		              poolDictionaryNames: #( PoolA );
+		              classVarNames: #( ClassVarA );
+		              yourself.
+	self assert: classVariablesFirst equals: poolsFirst.
+	self assert: classVariablesFirst hash equals: poolsFirst hash
+]
+
+{ #category : 'tests' }
 MCClassDefinitionTest >> testKindOfSubclass [
 	| classes |
 	classes := {self mockClassA. String. Context. WeakArray. Float. CompiledMethod. DoubleByteArray . DoubleWordArray }.

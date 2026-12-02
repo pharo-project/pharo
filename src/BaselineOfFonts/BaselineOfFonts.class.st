@@ -5,12 +5,6 @@ Class {
 	#package : 'BaselineOfFonts'
 }
 
-{ #category : 'accessing' }
-BaselineOfFonts class >> corePackageNames [
-
-	^ self packagesOfGroupNamed: #Core
-]
-
 { #category : 'baselines' }
 BaselineOfFonts >> baseline: spec [
 

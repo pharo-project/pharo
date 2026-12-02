@@ -7,18 +7,25 @@ Class {
 
 { #category : 'baseline' }
 BaselineOfUnifiedFFI >> baseline: spec [
+
 	<baseline>
-	
 	spec for: #common do: [
-		spec 
-			"unified ffi"
-			package: 'UnifiedFFI';
-			package: 'UnifiedFFI-Tests' with: [ spec requires: #('UnifiedFFI') ];
-			package: 'System-OSEnvironments' with: [ spec requires: #('UnifiedFFI') ];
-			package: 'System-OSEnvironments-Tests' with: [ spec requires: #('System-OSEnvironments') ].
-			
-		spec 
-			group: 'default' with: #('core');
-			group: 'minimal' with: #('UnifiedFFI' 'System-OSEnvironments');
-			group: 'core' with: #('minimal' 'UnifiedFFI-Tests' 'System-OSEnvironments-Tests') ]
+		spec baseline: 'OSEnvironments' with: [
+			spec
+				repository: (self packageRepositoryURLForSpec: spec);
+				loads: #( 'Core' ) ].
+		spec baseline: 'OSEnvironmentsTests' with: [
+			spec
+				repository: (self packageRepositoryURLForSpec: spec);
+				className: 'BaselineOfOSEnvironments';
+				loads: #( 'Tests' ) ].
+
+		spec
+			package: 'UnifiedFFI' with: [ spec requires: #( 'OSEnvironments' ) ];
+			package: 'UnifiedFFI-Tests' with: [ spec requires: #( 'UnifiedFFI' ) ].
+
+		spec
+			group: 'default' with: #( 'core' );
+			group: 'minimal' with: #( 'UnifiedFFI' 'OSEnvironments' );
+			group: 'core' with: #( 'minimal' 'UnifiedFFI-Tests' 'OSEnvironmentsTests' ) ]
 ]

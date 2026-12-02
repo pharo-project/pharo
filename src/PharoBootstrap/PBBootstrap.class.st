@@ -98,12 +98,6 @@ PBBootstrap class >> repositoryLocation [
 	^ (OSEnvironment current at: 'BOOTSTRAP_REPOSITORY' ifAbsent: [ '.' ]) asFileReference
 ]
 
-{ #category : 'package-names' }
-PBBootstrap >> allPackagesForHermes [
-
-	^ self bootstrapBaseline allPackageNames
-]
-
 { #category : 'accessing' }
 PBBootstrap >> architecture: aString [
 
@@ -128,19 +122,19 @@ PBBootstrap >> bootstrap [
 		logged: 'Bootstrap process'
 ]
 
-{ #category : 'package-names' }
-PBBootstrap >> bootstrapBaselineNames [
-	"The baselines loaded into this image to compute the package lists of the bootstrap"
-
-	^ #( #BaselineOfKernel #BaselineOfCompiler #BaselineOfTraits #BaselineOfFileSystem #BaselineOfMonticello #BaselineOfPharoBootstrap
-	     #BaselineOfMetacello )
-]
-
 { #category : 'accessing' }
 PBBootstrap >> bootstrapBaseline [
 	"The baseline is looked up by name because #ensureBaselineOfPharoBootstrap reloads it from the repository to bootstrap."
 
 	^ self class environment at: #BaselineOfPharoBootstrap
+]
+
+{ #category : 'package-names' }
+PBBootstrap >> bootstrapBaselineNames [
+	"The baselines loaded into this image to compute the package lists of the bootstrap"
+
+	^ #( #BaselineOfKernel #BaselineOfCompiler #BaselineOfTraits #BaselineOfFileSystem #BaselineOfMonticello #BaselineOfPharoBootstrap
+	     #BaselineOfMetacello BaselineOfCompression BaselineOfZincHTTP BaselineOfZodiac )
 ]
 
 { #category : 'accessing' }
@@ -163,25 +157,16 @@ PBBootstrap >> buildNumber: aBuildNumber [
 
 { #category : 'preparation' }
 PBBootstrap >> createHermesPackageListFiles [
-	"In order to not duplicate the packages to load by hermes in the baselines and in the build.sh file, we export the list of packages to load in files."
-
-	| toExport |
+	"In order to not duplicate the packages to load by hermes in the baselines and in the build.sh file, we export the list of packages to load in files.
 	
-	logger log: '[+] Exporting Binary Packages'.
-	toExport := Dictionary newFrom: {
-			            ('hermesAdditionalKernelPackages.txt' -> BaselineOfKernel additionalPackagesPackageNames).
-			            ('hermesCompilerPackages.txt' -> BaselineOfCompiler corePackageNames).
-			            ('hermesFileSystemPackages.txt' -> BaselineOfFileSystem corePackageNames).
-			            ('hermesTraitsPackages.txt' -> BaselineOfTraits corePackageNames).
-			            ('hermesMonticelloPackages.txt' -> BaselineOfMonticello corePackageNames).
-			            ('hermesMetacelloPackages.txt' -> BaselineOfMetacello corePackageNames) }.
+	Files are exported on dependency order, to be loaded as is"
 
-	toExport keysAndValuesDo: [ :fileName :packageNames |
-			self bootstrapCacheDirectory / fileName writeStreamDo: [ :stream |
-					packageNames do: [ :package |
-							stream
-								nextPutAll: package;
-								nextPutAll: '.hermes ' ] ] ]
+	logger log: '[+] Exporting Binary Packages'.
+	self bootstrapCacheDirectory / 'hermesPackageList.txt' writeStreamDo: [ :stream |
+		self hermesPackageNames do: [ :package |
+			stream
+				nextPutAll: package;
+				nextPutAll: '.hermes ' ] ]
 ]
 
 { #category : 'bootstrapping' }
@@ -205,7 +190,8 @@ PBBootstrap >> ensureBaselineOfPharoBootstrap [
 	self updateMonticello.
 
 	logger log: '[+] Loading new Metacello'.
-	self updatedMetacelloPackageNames do: [ :p | self updateBootstrapPackage: p ].
+	self updatedMetacelloPackageNames do: [ :p |
+		self updateBootstrapPackage: p ].
 
 	logger log: '[+] Loading Baselines to Bootstrap'.
 	self bootstrapBaselineNames do: [ :baselineName | self updateBootstrapPackage: baselineName ]
@@ -292,7 +278,8 @@ PBBootstrap >> generateHermesFiles [
 { #category : 'package-names' }
 PBBootstrap >> hermesPackageNames [
 
-	^ self bootstrapBaseline packagesToExportWithHermes
+	^ (self packagesOfBaselineGroup: 'ToLoadByHermes')
+		difference: (self packagesOfBaselineGroup: 'Kernel-Core')
 ]
 
 { #category : 'accessing' }
@@ -315,7 +302,7 @@ PBBootstrap >> initializeImage [
 { #category : 'package-names' }
 PBBootstrap >> kernelPackageNames [
 
-	^ self bootstrapBaseline kernelPackageNames
+	^ self packagesOfBaselineGroup: 'Kernel-Core'
 ]
 
 { #category : 'accessing' }
@@ -336,9 +323,23 @@ PBBootstrap >> originRepository [
 ]
 
 { #category : 'package-names' }
+PBBootstrap >> packagesOfBaselineGroup: aGroupName [
+
+	| record |
+	record := Metacello new
+		baseline: 'PharoBootstrap';
+		repository: ('tonel://' , self originRepository directory fullName);
+		ignoreImage;
+		silently;
+		onConflictUseIncoming;
+		record: aGroupName.
+	^ record loadDirectives collect: [ :s | s packageName ]
+]
+
+{ #category : 'package-names' }
 PBBootstrap >> packagesToExportAsMCZ [
 
-	^ self bootstrapBaseline packagesToExportAsMCZ
+	^ self packagesOfBaselineGroup: 'ToExportAsMCZ'
 ]
 
 { #category : 'preparation' }
@@ -362,7 +363,7 @@ PBBootstrap >> prepareEnvironmentForExport [
 	logger log: '[+] Cleaning bootstrap model'.
 	allPackages := ringEnvironment ask packages collect: #name.
 
-	(allPackages reject: [ :x | self bootstrapBaseline kernelPackageNames includes: x ]) do: [ :x |
+	(allPackages reject: [ :x | self kernelPackageNames includes: x ]) do: [ :x |
 			| p |
 			p := ringEnvironment ask packageNamed: x.
 			p extensionMethods do: [ :e | e methodClass removeLocalMethod: e ].
@@ -378,7 +379,7 @@ PBBootstrap >> prepareEnvironmentForExport [
 
 { #category : 'preparation' }
 PBBootstrap >> prepareEnvironmentForHermes [
-	ringEnvironment := self originRepository asRing2EnvironmentWith: self allPackagesForHermes.
+	ringEnvironment := self originRepository asRing2EnvironmentWith: self packagesToExportAsMCZ.
 	ringEnvironment fixProtoObjectClassSuperclass.
 	ringEnvironment addGlobalsNamed: #(Smalltalk Transcript Processor Sensor Undeclared TextConstants).
 	ringEnvironment clean
@@ -405,7 +406,7 @@ PBBootstrap >> sourcePackageNames [
 		   addAll: #( 'BaselineOfPharoBootstrapProcess' 'PharoBootstrap' );
 		   addAll: self updatedMetacelloPackageNames;
 		   addAll: (self bootstrapBaselineNames collect: [ :each | each asString ]);
-		   addAll: self allPackagesForHermes;
+			addAll: self packagesToExportAsMCZ;
 		   yourself) asSortedCollection asArray
 ]
 

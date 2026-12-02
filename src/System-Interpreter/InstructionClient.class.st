@@ -8,8 +8,8 @@ Class {
 	#instVars : [
 		'mappedInlinePrimitiveHandlers'
 	],
-	#category : 'DebugInfo',
-	#package : 'DebugInfo'
+	#category : 'System-Interpreter',
+	#package : 'System-Interpreter'
 }
 
 { #category : 'extended instruction decoding' }

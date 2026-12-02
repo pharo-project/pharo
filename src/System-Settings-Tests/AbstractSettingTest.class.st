@@ -49,10 +49,21 @@ AbstractSettingTest >> settingNamed: aSymbol [
 	^ self transientSettings detect: [ :each | each name = aSymbol ]
 ]
 
-{ #category : 'helpers' }
-AbstractSettingTest >> transientSettings [
+{ #category : 'tests - transient' }
+AbstractSettingTest >> testBuilderCanDeclareTransientButton [
 
-	^ (SettingsBuilder forPragmaNamed: #transient_settings_test_data) settings
+	| button |
+	button := self settingNamed: #transientButton.
+
+	self assert: button class equals: ActionSetting.
+	self assert: button isTransient
+]
+
+{ #category : 'tests - transient' }
+AbstractSettingTest >> testBuilderCanDeclareTransientSetting [
+
+	self assert: (self settingNamed: #transientSetting) isTransient.
+	self deny: (self settingNamed: #persistentSetting) isTransient
 ]
 
 { #category : 'tests - receiver' }
@@ -71,23 +82,6 @@ AbstractSettingTest >> testButtonWithoutParentIsReceivedByItsDeclaringClass [
 AbstractSettingTest >> testSettingInheritsTheReceiverOfItsGroup [
 
 	self assert: (self receiverSettingNamed: #settingWithoutTarget) settingReceiver equals: Object
-]
-
-{ #category : 'tests - transient' }
-AbstractSettingTest >> testBuilderCanDeclareTransientButton [
-
-	| button |
-	button := self settingNamed: #transientButton.
-
-	self assert: button class equals: ActionSetting.
-	self assert: button isTransient
-]
-
-{ #category : 'tests - transient' }
-AbstractSettingTest >> testBuilderCanDeclareTransientSetting [
-
-	self assert: (self settingNamed: #transientSetting) isTransient.
-	self deny: (self settingNamed: #persistentSetting) isTransient
 ]
 
 { #category : 'tests - transient' }
@@ -125,4 +119,10 @@ AbstractSettingTest >> testStoredSettingsFactoryIgnoresTransientSettings [
 		assert: storedSettings first settingNodeIdentifier
 		equals: (self settingNamed: #persistentSetting) settingIdentifier.
 	self assert: storedSettings first realValue equals: 42
+]
+
+{ #category : 'helpers' }
+AbstractSettingTest >> transientSettings [
+
+	^ (SettingsBuilder forPragmaNamed: #transient_settings_test_data) settings
 ]

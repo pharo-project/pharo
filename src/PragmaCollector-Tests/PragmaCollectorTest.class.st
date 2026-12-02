@@ -18,7 +18,7 @@ PragmaCollectorTest >> setUp [
 { #category : 'tests' }
 PragmaCollectorTest >> testInstanceCreation [
 
-	self assert: collector announcer notNil.
+	self assert: collector announcer isNotNil.
 	self assert: collector isEmpty
 ]
 
