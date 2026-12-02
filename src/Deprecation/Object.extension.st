@@ -1,19 +1,6 @@
 Extension { #name : 'Object' }
 
 { #category : '*Deprecation' }
-Object >> backwardCompatible: anExplanationString on: date in: version transformWith: aRule [
-	"Automatically transform the backward compatible calls to this method"
-
-	BackwardCompatibility new
-		context: thisContext sender;
-		explanation: anExplanationString;
-		date: date;
-		version: version;
-		rule: aRule;
-		signal
-]
-
-{ #category : '*Deprecation' }
 Object >> deprecated: anExplanationString [
 	"Warn that the sending method has been deprecated."
 
