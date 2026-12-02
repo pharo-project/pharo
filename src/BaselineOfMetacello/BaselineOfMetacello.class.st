@@ -13,7 +13,7 @@ BaselineOfMetacello >> baseline: spec [
 		spec baseline: 'Monticello' with: [
 			spec
 				repository: (self packageRepositoryURLForSpec: spec);
-				loads: 'RemoteRepositories' ].
+				loads: #( 'Core' 'RemoteRepositories' ) ].
 
 		spec baseline: 'Regex' with: [
 			spec

@@ -140,6 +140,7 @@ ${VM} "${COMPILER_IMAGE_NAME}.image" loadHermes --save --no-fail-on-undeclared $
   grep -v -x -F -f <(tr ' ' '\n' <<< "${HERMES_FIRST_PACKAGES}") |
   tr '\n' ' '
 )
+${VM} "${COMPILER_IMAGE_NAME}.image" eval --save "SystemEnvironment deprecatedAliases: { #SystemDictionary }." # This line should be removed in Pharo 14 since it is for backward compatibility.
 
 ${VM} "${COMPILER_IMAGE_NAME}.image" st ${BOOTSTRAP_REPOSITORY}/bootstrap/scripts/4-build-scripts/01-init.st --no-source --save --quit
 ${VM} "${COMPILER_IMAGE_NAME}.image" st ${BOOTSTRAP_REPOSITORY}/bootstrap/scripts/4-build-scripts/02-initUnicode.st --no-source --save --quit "${BOOTSTRAP_REPOSITORY}/resources/unicode/"
