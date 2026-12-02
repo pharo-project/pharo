@@ -163,7 +163,14 @@ MetacelloMVSBareNameTest >> testAProjectInstalledFromThePharoSourceIsKept [
 ]
 
 { #category : 'tests' }
-MetacelloMVSBareNameTest >> testTheGraphGetsItsRepositoriesFromItsResolver [
+MetacelloMVSBareNameTest >> testTheReportSaysWhichBareNameIsUnknown [
+
+	self assert:
+		(self resolveFoo verboseReport includesSubstring: 'Unknown project Bar: neither the registry nor the Pharo source have it')
+]
+
+{ #category : 'tests' }
+MetacelloMVSBareNameTest >> testTheResolverReadsThroughTheSourceOfItsGraph [
 
 	| repository resolver |
 	repository := MCDictionaryRepository new.
@@ -172,12 +179,5 @@ MetacelloMVSBareNameTest >> testTheGraphGetsItsRepositoriesFromItsResolver [
 	resolver := MetacelloMVSResolver on: graph.
 	resolver pharoSource: (MetacelloPharoSource description: 'tonel://elsewhere').
 
-	self assert: (graph repositoryAt: MetacelloPharoSource repositoryDescription) identicalTo: repository
-]
-
-{ #category : 'tests' }
-MetacelloMVSBareNameTest >> testTheReportSaysWhichBareNameIsUnknown [
-
-	self assert:
-		(self resolveFoo verboseReport includesSubstring: 'Unknown project Bar: neither the registry nor the Pharo source have it')
+	self assert: (graph source repositoryAt: MetacelloPharoSource repositoryDescription) identicalTo: repository
 ]

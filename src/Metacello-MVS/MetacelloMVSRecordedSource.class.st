@@ -23,15 +23,17 @@ MetacelloMVSRecordedSource >> addAll: aRecordedSource [
 	self recordings with: aRecordedSource recordings do: [ :mine :theirs | mine addAll: theirs ]
 ]
 
-{ #category : 'accessing' }
-MetacelloMVSRecordedSource >> baselineOf: aCandidate using: aGraph [
-	"What the baseline of the project of aCandidate was when it was recorded, where it is read from (its repository at its version, or the description of its dev root); what made its repository unreadable there; or that it was not recorded. aGraph gives no repository for it"
+{ #category : 'reading' }
+MetacelloMVSRecordedSource >> baselineOf: aProjectName in: aRepository at: aVersion [
+	"What the baseline was when it was recorded, where it is read from (aRepository at aVersion, or the description of a dev version); what made its repository unreadable there; or that it was not recorded"
 
-	^ baselines at: aCandidate repositoryDescription -> ('BaselineOf' , aCandidate project) ifAbsent: [
+	| description |
+	description := aVersion descriptionIn: aRepository.
+	^ baselines at: description -> ('BaselineOf' , aProjectName) ifAbsent: [
 			  unreadable
-				  at: aCandidate repositoryDescription
+				  at: description
 				  ifAbsent: [
-				  MetacelloBaselineDefinitions error: #repositoryFailure text: 'Not recorded: the baseline of ' , aCandidate printString ] ]
+				  MetacelloBaselineDefinitions error: #repositoryFailure text: 'Not recorded: the baseline of ' , aRepository , ' ' , aVersion printString ] ]
 ]
 
 { #category : 'initialization' }
@@ -273,9 +275,9 @@ MetacelloMVSRecordedSource >> storeOn: aStream [
 		nextPutAll: 'yourself)'
 ]
 
-{ #category : 'accessing' }
-MetacelloMVSRecordedSource >> versionsOf: aRepository using: aGraph ifFail: aBlock [
-	"The versions recorded for aRepository: aGraph gives no repository for them"
+{ #category : 'reading' }
+MetacelloMVSRecordedSource >> versionsOf: aRepository ifFail: aBlock [
+	"The versions recorded for aRepository"
 
 	| names known |
 	versionFailures at: aRepository ifPresent: [ :text | ^ aBlock value: text ].

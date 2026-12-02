@@ -1,21 +1,21 @@
 "
-I decide which version of each project a load uses, before anything is recorded or loaded, and answer a MetacelloResolution. Recording then follows the resolution and decides nothing.
+I decide which version of each project a load uses, before anything is recorded or loaded, and answer a `MetacelloResolution`. Recording then follows the resolution and decides nothing.
 
-The engine asks the resolver in its options (#resolver, set with Metacello>>#resolver:), MetacelloInteractiveResolver by default. A resolver answers its problems as findings of the resolution; the load goes ahead only when there are no errors.
+The engine asks the resolver in its options (#resolver, set with `Metacello>>#resolver:`), `MetacelloInteractiveResolver` by default. A resolver answers its problems as findings of the resolution; the load goes ahead only when there are no errors.
 
-resolution: the MetacelloResolution being built. Findings are recorded once, about a subject (see record:kind:text:on:).
-pharoSource: the MetacelloPharoSource of the script, given by the engine when it hands me out (see MetacelloScriptEngine>>resolver). The resolver creates every repository, the pharo:// ones from it (see repositoryFor:).
-registry: the MetacelloProjectRegistry of the projects the image has, the image's own unless one is given (registry:). It is the first place a project named without a repository is looked for (see locate:by:ifUnknown:).
-user: the MetacelloUserRequest asking for the roots, the requester of the roots and the subject of their findings (see locateRoots:ifUnknown:).
+resolution: the `MetacelloResolution` being built. Findings are recorded once, about a subject (see record:kind:text:on:).
+source: the `MetacelloVersionSource` I read repositories, versions and baselines through, the only reader. It creates every repository, the pharo:// ones from the script's Pharo source, given by the engine when it hands me out (see `MetacelloScriptEngine>>resolver`). The loader gets its repositories from me (see repositoryFor:).
+registry: the `MetacelloProjectRegistry` of the projects the image has, the image's own unless one is given (registry:). It is the first place a project named without a repository is looked for (see locate:by:ifUnknown:).
+user: the `MetacelloUserRequest` asking for the roots, the requester of the roots and the subject of their findings (see locateRoots:ifUnknown:).
 "
 Class {
 	#name : 'MetacelloResolver',
 	#superclass : 'Object',
 	#instVars : [
 		'resolution',
-		'pharoSource',
 		'registry',
-		'user'
+		'user',
+		'source'
 	],
 	#category : 'Metacello-Core-Resolution',
 	#package : 'Metacello-Core',
@@ -35,9 +35,9 @@ MetacelloResolver >> error: aKind text: aString on: aSubject [
 
 { #category : 'locating' }
 MetacelloResolver >> holdsBaselineOf: aProjectSpec requestedBy: aRequester [
-	"Whether the repository aProjectSpec names holds its baseline, for aRequester"
+	"Whether the repository aProjectSpec names holds its baseline, read as its description is written (see MetacelloVersionSource>>holdsBaselineOf:)"
 
-	self subclassResponsibility
+	^ self source holdsBaselineOf: aProjectSpec
 ]
 
 { #category : 'initialization' }
@@ -79,16 +79,16 @@ MetacelloResolver >> locateRoots: someProjectSpecs ifUnknown: aBlock [
 
 { #category : 'repositories' }
 MetacelloResolver >> pharoSource [
-	"The Pharo source of the script, given by its engine when it hands me out (see MetacelloScriptEngine>>resolver), or the image's own for a resolver used without an engine"
+	"The Pharo source of the script, kept by my source (see MetacelloVersionSource>>pharoSource)"
 
-	^ pharoSource ifNil: [ pharoSource := MetacelloPharoSource image ]
+	^ self source pharoSource
 ]
 
 { #category : 'repositories' }
 MetacelloResolver >> pharoSource: aPharoSource [
-	"Read the projects written pharo:// from aPharoSource (see MetacelloPharoSource)"
+	"Read the projects written pharo:// from aPharoSource (see MetacelloPharoSource), given by the engine when it hands me out (see MetacelloScriptEngine>>resolver)"
 
-	pharoSource := aPharoSource
+	self source pharoSource: aPharoSource
 ]
 
 { #category : 'findings' }
@@ -135,10 +135,9 @@ MetacelloResolver >> registry: aMetacelloProjectRegistry [
 
 { #category : 'repositories' }
 MetacelloResolver >> repositoryFor: aRepositorySpec [
-	"The repository aRepositorySpec names: the one place Metacello creates repositories, to resolve and to load. pharo:// is the repository of the script's Pharo source (see MetacelloPharoSource); any other is the platform's"
+	"The repository aRepositorySpec names, created by my source (see MetacelloVersionSource>>repositoryFor:)"
 
-	aRepositorySpec type = 'pharo' ifTrue: [ ^ self pharoSource repository ].
-	^ MetacelloPlatform current createRepository: aRepositorySpec
+	^ self source repositoryFor: aRepositorySpec
 ]
 
 { #category : 'resolving' }
@@ -146,6 +145,19 @@ MetacelloResolver >> resolveRoots: someProjectSpecs engine: anEngine [
 	"Answer a MetacelloResolution whose roots are the projects someProjectSpecs name, in order, each loading what its spec loads (empty for its default groups), with every project those loads reach"
 
 	^ self subclassResponsibility
+]
+
+{ #category : 'accessing' }
+MetacelloResolver >> source [
+	"The MetacelloVersionSource I read repositories, versions and baselines from: the only reader"
+
+	^ source ifNil: [ source := MetacelloRepositorySource new ]
+]
+
+{ #category : 'accessing' }
+MetacelloResolver >> source: aVersionSource [
+
+	source := aVersionSource
 ]
 
 { #category : 'locating' }

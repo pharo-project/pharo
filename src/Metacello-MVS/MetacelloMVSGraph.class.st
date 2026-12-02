@@ -1,9 +1,9 @@
 "
-I am the facts resolution works on: the versions and dates of each repository, and the reading of the baseline of each version. What I was told (tests) is kept; anything else I ask my source (a MetacelloVersionSource) once, and cache.
+I am the facts mvs resolution works on: the versions and dates of each repository, and the project version of each candidate, read from its baseline. What I was told (tests) is kept; anything else I ask my source (a `MetacelloVersionSource`) once, and cache. I never talk to repositories: the source creates and reads them.
 
-The source answers baseline definitions; I run them in a MetacelloBaselineSandbox, checking the minimum Pharo against pharoMajor (this image's unless told), and keep the MetacelloMVSBaselineReading. I never signal: the baseline is third-party code, so whatever it fails with becomes a finding, and a repository whose versions cannot be read has no versions and a failure (failureOf:).
+The source answers baseline definitions; I run them in a `MetacelloBaselineSandbox` and keep the `MetacelloMVSProjectVersion`. I never signal: the baseline is third-party code, so whatever it fails with becomes a finding, and a repository whose versions cannot be read has no versions and a failure.
 
-I get each repository once from the resolver resolving with me, which creates it (resolver:, see MetacelloResolver>>repositoryFor:), and pass myself to my source so it reads from those repositories.
+The `MetacelloMVSResolver` resolving with me reads through my source (see `MetacelloMVSResolver>>setGraph:`).
 "
 Class {
 	#name : 'MetacelloMVSGraph',
@@ -11,11 +11,9 @@ Class {
 	#instVars : [
 		'dates',
 		'source',
-		'repositories',
 		'versions',
 		'projectVersions',
-		'givenProjectVersions',
-		'resolver'
+		'givenProjectVersions'
 	],
 	#category : 'Metacello-MVS',
 	#package : 'Metacello-MVS'
@@ -30,6 +28,13 @@ MetacelloMVSGraph class >> new [
 MetacelloMVSGraph class >> on: aVersionSource [
 	"A graph asks aVersionSource the facts it was not given by hand"
 	^ self basicNew initializeOn: aVersionSource
+]
+
+{ #category : 'reading' }
+MetacelloMVSGraph >> baselineOf: aCandidate [
+	"The baseline definitions of the project of aCandidate, read by the source in its repository at its version"
+
+	^ source baselineOf: aCandidate project in: aCandidate repository at: aCandidate version
 ]
 
 { #category : 'reading' }
@@ -84,7 +89,7 @@ MetacelloMVSGraph >> givenProjectVersionOf: aRepository at: aVersion [
 MetacelloMVSGraph >> hasBaselineOf: aCandidate [
 	"Whether the repository of aCandidate, read as its version says, holds the baseline of its project. Asked of the source each time and not kept: a project named without a repository is looked for this way before it is required"
 
-	^ (source baselineOf: aCandidate using: self) hasBaseline
+	^ (self baselineOf: aCandidate) hasBaseline
 ]
 
 { #category : 'project specs' }
@@ -109,8 +114,7 @@ MetacelloMVSGraph >> initializeOn: aVersionSource [
 	versions := Dictionary new.
 	dates := Dictionary new.
 	projectVersions := Dictionary new.
-	givenProjectVersions := Dictionary new.
-	repositories := Dictionary new
+	givenProjectVersions := Dictionary new
 ]
 
 { #category : 'project specs' }
@@ -150,7 +154,7 @@ MetacelloMVSGraph >> projectVersionOf: aCandidate [
 	^ projectVersions at: aCandidate repositoryDescription -> aCandidate project ifAbsentPut: [
 		  givenProjectVersions
 			  at: aCandidate repositoryDescription
-			  ifAbsent: [ self projectVersionFrom: (source baselineOf: aCandidate using: self) of: aCandidate ] ]
+			  ifAbsent: [ self projectVersionFrom: (self baselineOf: aCandidate) of: aCandidate ] ]
 ]
 
 { #category : 'reading' }
@@ -203,32 +207,18 @@ MetacelloMVSGraph >> repository: aRepository versions: aCollection [
 	dates at: aRepository ifAbsentPut: [ Dictionary new ]
 ]
 
-{ #category : 'repositories' }
-MetacelloMVSGraph >> repositoryAt: aDescription [
-	"The repository aDescription names, created once by my resolver (see MetacelloResolver>>repositoryFor:). Not added to Monticello's repository group: resolving registers nothing"
-
-	^ repositories at: aDescription ifAbsentPut: [ resolver repositoryFor: (MetacelloRepositorySpec description: aDescription) ]
-]
-
-{ #category : 'project specs' }
-MetacelloMVSGraph >> repositoryFor: aProjectSpec [
-	"The repository of the one repository aProjectSpec names"
-
-	^ self repositoryAt: (self descriptionOf: aProjectSpec)
-]
-
 { #category : 'project specs' }
 MetacelloMVSGraph >> repositoryUrlOf: aProjectSpec [
-	"Where the project aProjectSpec asks for lives, without the version it names: type://owner/name for git, the whole description for a directory (see MCRepository>>projectUrl). What the graph knows is kept per repository"
+	"Where the project aProjectSpec asks for lives, without the version it names (see MetacelloVersionSource>>repositoryUrlOf:)"
 
-	^ (self repositoryFor: aProjectSpec) projectUrl
+	^ source repositoryUrlOf: (self descriptionOf: aProjectSpec)
 ]
 
-{ #category : 'initialization' }
-MetacelloMVSGraph >> resolver: aResolver [
-	"Get repositories from aResolver, the one resolving with me, which creates them"
+{ #category : 'accessing' }
+MetacelloMVSGraph >> source [
+	"The MetacelloVersionSource I ask what I was not given by hand"
 
-	resolver := aResolver
+	^ source
 ]
 
 { #category : 'project specs' }
@@ -245,9 +235,9 @@ MetacelloMVSGraph >> specFor: aRepositoryString project: aProjectName loads: aCo
 
 { #category : 'project specs' }
 MetacelloMVSGraph >> versionStringOf: aProjectSpec [
-	"The version aProjectSpec names after the repository, as written, or nil"
+	"The version aProjectSpec names after the repository, as written, or nil (see MetacelloVersionSource>>versionStringOf:)"
 
-	^ (self repositoryFor: aProjectSpec) projectVersion ifNotNil: [ :string | string ifEmpty: [ nil ] ]
+	^ source versionStringOf: (self descriptionOf: aProjectSpec)
 ]
 
 { #category : 'versions' }
@@ -256,7 +246,7 @@ MetacelloMVSGraph >> versionsOf: aRepository ifFail: aBlock [
 
 	| published |
 	versions at: aRepository ifPresent: [ :names | ^ names ].
-	published := source versionsOf: aRepository using: self ifFail: [ :text | ^ aBlock value: text ].
+	published := source versionsOf: aRepository ifFail: [ :text | ^ aBlock value: text ].
 	dates
 		at: aRepository
 		put: ((published select: [ :each | each date isNotNil ]) collect: [ :each | each name -> each date ]) asDictionary.

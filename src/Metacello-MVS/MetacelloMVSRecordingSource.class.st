@@ -12,13 +12,25 @@ Class {
 	#package : 'Metacello-MVS'
 }
 
-{ #category : 'recording' }
-MetacelloMVSRecordingSource >> baselineOf: aCandidate using: aGraph [
+{ #category : 'reading' }
+MetacelloMVSRecordingSource >> baselineOf: aProjectName in: aRepository at: aVersion [
 
 	| baseline |
-	baseline := source baselineOf: aCandidate using: aGraph.
-	recorded readFrom: aCandidate repositoryDescription baseline: baseline.
+	baseline := source baselineOf: aProjectName in: aRepository at: aVersion.
+	recorded readFrom: (aVersion descriptionIn: aRepository) baseline: baseline.
 	^ baseline
+]
+
+{ #category : 'reading' }
+MetacelloMVSRecordingSource >> pharoSource [
+
+	^ source pharoSource
+]
+
+{ #category : 'reading' }
+MetacelloMVSRecordingSource >> pharoSource: aPharoSource [
+
+	source pharoSource: aPharoSource
 ]
 
 { #category : 'recording' }
@@ -28,6 +40,20 @@ MetacelloMVSRecordingSource >> recorded [
 	^ recorded
 ]
 
+{ #category : 'reading' }
+MetacelloMVSRecordingSource >> repositoryAt: aDescription [
+	"The repository of the source I record"
+
+	^ source repositoryAt: aDescription
+]
+
+{ #category : 'reading' }
+MetacelloMVSRecordingSource >> repositoryFor: aRepositorySpec [
+	"The repository of the source I record"
+
+	^ source repositoryFor: aRepositorySpec
+]
+
 { #category : 'recording' }
 MetacelloMVSRecordingSource >> source: aVersionSource [
 
@@ -35,13 +61,13 @@ MetacelloMVSRecordingSource >> source: aVersionSource [
 	recorded := MetacelloMVSRecordedSource new
 ]
 
-{ #category : 'accessing' }
-MetacelloMVSRecordingSource >> versionsOf: aRepository using: aGraph ifFail: aBlock [
+{ #category : 'reading' }
+MetacelloMVSRecordingSource >> versionsOf: aRepository ifFail: aBlock [
 
 	| answer |
-	answer := source versionsOf: aRepository using: aGraph ifFail: [ :text |
-			          recorded repository: aRepository failsWith: text.
-			          ^ aBlock value: text ].
+	answer := source versionsOf: aRepository ifFail: [ :text |
+		          recorded repository: aRepository failsWith: text.
+		          ^ aBlock value: text ].
 	recorded
 		repository: aRepository versions: (answer collect: [ :each | each name ]);
 		repository: aRepository

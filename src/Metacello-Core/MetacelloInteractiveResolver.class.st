@@ -52,16 +52,6 @@ MetacelloInteractiveResolver >> devRootFor: aProjectSpec ifFound: aBlock [
 	project projectSpec isDev ifTrue: [ aBlock value: project ]
 ]
 
-{ #category : 'locating' }
-MetacelloInteractiveResolver >> holdsBaselineOf: aProjectSpec requestedBy: aRequester [
-	"In the repository as it is now: the default resolver reads no versions"
-
-	^ (self repositoryFor: aProjectSpec repositorySpecs first)
-		  packageNamed: aProjectSpec className
-		  ifPresent: [ :version | true ]
-		  ifAbsent: [ false ]
-]
-
 { #category : 'private' }
 MetacelloInteractiveResolver >> path [
 	"The projects whose references are being visited, the outermost first"

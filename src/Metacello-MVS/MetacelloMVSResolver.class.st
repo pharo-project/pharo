@@ -207,24 +207,13 @@ MetacelloMVSResolver >> error: aKind text: aString about: aCandidate in: aRequir
 
 { #category : 'metacello' }
 MetacelloMVSResolver >> hasBaselineOf: aProjectSpec [
-	"The image has the BaselineOf of aProjectSpec from the repository it names"
+	"The image has the BaselineOf class of aProjectSpec, and my registry has it from the repository aProjectSpec names"
 
 	(Smalltalk globals includesKey: aProjectSpec className asSymbol) ifFalse: [ ^ false ].
-	^ MetacelloProjectRegistry
+	^ self registry
 		  registrationNamed: aProjectSpec className
 		  ifPresent: [ :registration | registration repositoryDescriptions includesAll: aProjectSpec repositoryDescriptions ]
 		  ifAbsent: [ false ]
-]
-
-{ #category : 'locating' }
-MetacelloMVSResolver >> holdsBaselineOf: aProjectSpec requestedBy: aRequester [
-	"At the version of aRequester: siblings are loaded at one version (see alignSiblingsOf:in:). The Pharo source is read as it is, like a project in dev mode"
-
-	| version |
-	version := (self isFromPharoSource: aProjectSpec)
-		           ifTrue: [ MetacelloDevVersion description: MetacelloPharoSource repositoryDescription ]
-		           ifFalse: [ aRequester version ].
-	^ graph hasBaselineOf: (self probeFor: aProjectSpec at: version)
 ]
 
 { #category : 'resolving' }
@@ -272,7 +261,7 @@ MetacelloMVSResolver >> isFloating: aProjectSpec [
 MetacelloMVSResolver >> isFromPharoSource: aProjectSpec [
 	"Whether aProjectSpec asks for the Pharo source: taken as it is, like a project in dev mode, at the commit of the image or the source the script gave"
 
-	^ (graph descriptionOf: aProjectSpec) = MetacelloPharoSource repositoryDescription
+	^ aProjectSpec repositoryDescriptions first = MetacelloPharoSource repositoryDescription
 ]
 
 { #category : 'resolving' }
@@ -350,17 +339,6 @@ MetacelloMVSResolver >> minimumOf: aProjectSpec [
 	ref := graph versionStringOf: aProjectSpec.
 	(MetacelloSemanticVersionNumber isSeries: ref) ifTrue: [ ^ MetacelloSemanticVersionNumber fromSeries: ref ].
 	^ MetacelloSemanticVersionNumber fromVersionString: ref
-]
-
-{ #category : 'bare names' }
-MetacelloMVSResolver >> probeFor: aProjectSpec at: aVersion [
-	"A candidate of aProjectSpec at aVersion, only to ask the graph whether its baseline is there: it is neither required nor selected"
-
-	^ (MetacelloMVSCandidateVersion
-		   resolvedProject: (MetacelloResolvedProject projectSpec: aProjectSpec)
-		   repository: (graph repositoryUrlOf: aProjectSpec))
-		  version: aVersion;
-		  yourself
 ]
 
 { #category : 'resolving' }
@@ -799,10 +777,10 @@ MetacelloMVSResolver >> select: aCandidate in: aRequirement [
 
 { #category : 'initialization' }
 MetacelloMVSResolver >> setGraph: aGraph [
-	"A resolver resolves once: make another one to resolve again. aGraph gets its repositories from me (see repositoryFor:)"
+	"A resolver resolves once: make another one to resolve again. I read through the source of aGraph"
 
 	graph := aGraph.
-	graph resolver: self.
+	source := graph source.
 	installed := Dictionary new.
 	locked := Set new.
 	assumedInstalled := Set new.
