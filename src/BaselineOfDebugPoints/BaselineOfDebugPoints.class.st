@@ -11,8 +11,7 @@ BaselineOfDebugPoints >> baseline: spec [
 	<baseline>
 	spec for: #common do: [
 		spec
-			baseline: 'Reflectivity'
-			with: [ spec repository: (self packageRepositoryURLForSpec: spec) ].
+			baseline: 'Reflectivity'.
 
 		spec
 			package: 'DebugPoints'

@@ -14,15 +14,9 @@ Class {
 BaselineOfMorphicDesktop >> baseline: spec [
 
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
-
 	spec for: #common do: [
-		spec baseline: 'MorphicWidgets' with: [ spec repository: repository ].
-		spec baseline: 'NewValueHolder' with: [
-			spec
-				repository: repository;
-				loads: 'core' ].
+		spec baseline: 'MorphicWidgets'.
+		spec baseline: 'NewValueHolder' with: [ spec loads: 'core' ].
 
 		spec package: 'System-Identification'.
 		spec package: 'System-Settings-Core' with: [ spec requires: #( 'System-Identification' 'MorphicWidgets' ) ].

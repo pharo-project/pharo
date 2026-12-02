@@ -9,10 +9,8 @@ Class {
 BaselineOfFonts >> baseline: spec [
 
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
 	spec for: #common do: [ "Fonts draw on forms"
-		spec baseline: 'Display' with: [ spec repository: repository ].
+		spec baseline: 'Display'.
 
 		spec
 			package: 'Fonts-Abstract';
