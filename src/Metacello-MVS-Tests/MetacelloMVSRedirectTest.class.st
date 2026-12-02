@@ -49,7 +49,7 @@ MetacelloMVSRedirectTest >> testTheRecordingIgnoresAnotherDescriptionOfTheSamePl
 
 	| recorded wrapped platform |
 	recorded := MetacelloMVSRecordedSource new.
-	wrapped := MetacelloMVSTestPlatform new.
+	wrapped := MetacelloTestPlatform new.
 	wrapped repository: 'github://acme/Foo:v1.0.0' is: (MCGitHubRepository location: 'github://acme/Foo:v1.0.0/src').
 	platform := MetacelloMVSRecordingPlatform on: wrapped recordingInto: recorded.
 	self assert: (self repositoryOf: 'github://acme/Foo:v1.0.0' on: platform) description equals: 'github://acme/Foo:v1.0.0/src'.

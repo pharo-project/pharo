@@ -40,7 +40,7 @@ MetacelloMVSRepositorySourceTest >> fooBaseline [
 MetacelloMVSRepositorySourceTest >> setUp [
 
 	super setUp.
-	platform := MetacelloMVSTestPlatform new.
+	platform := MetacelloTestPlatform new.
 	MetacelloPlatform current: platform.
 	repository := MetacelloMVSTestRepository new.
 	platform repository: 'github://acme/Foo' is: repository.
