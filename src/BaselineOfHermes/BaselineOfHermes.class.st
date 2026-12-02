@@ -17,11 +17,16 @@ BaselineOfHermes >> baseline: spec [
 				repository: repository;
 				className: 'BaselineOfClap';
 				loads: #( 'Core' ) ].
+		spec baseline: 'ClapTests' with: [
+			spec
+				repository: repository;
+				className: 'BaselineOfClap';
+				loads: #( 'Tests' ) ].
 
 		spec
 			package: 'Hermes';
 			package: 'Hermes-Extensions' with: [ spec requires: #( 'ClapCore' ) ];
-			package: 'Hermes-Extensions-Tests' with: [ spec requires: #( 'Hermes-Extensions' ) ].
+			package: 'Hermes-Extensions-Tests' with: [ spec requires: #( 'Hermes-Extensions' 'ClapTests' ) ].
 		spec
 			group: 'Core' with: { 'Hermes'. 'Hermes-Extensions' };
 			group: 'Tests' with: { 'Hermes-Extensions-Tests' } ]
