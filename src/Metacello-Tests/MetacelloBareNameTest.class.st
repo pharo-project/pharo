@@ -1,0 +1,130 @@
+"
+I test how Metacello's default resolver finds a project named without a repository, such as `TestToLock2` in `BaselineOfTestToLock1` or a root given by its name only. In order: the registry, then the repository of the baseline declaring it when that repository holds its baseline, then the Pharo source (`pharo://`).
+
+The repositories are Tonel directories on a memory file system, given to a `MetacelloTestPlatform`; the test baselines are in the image, so nothing is fetched.
+"
+Class {
+	#name : 'MetacelloBareNameTest',
+	#superclass : 'MetacelloTestCase',
+	#instVars : [
+		'platform'
+	],
+	#category : 'Metacello-Tests-Resolution',
+	#package : 'Metacello-Tests',
+	#tag : 'Resolution'
+}
+
+{ #category : 'running' }
+MetacelloBareNameTest >> lock2In: aResolution [
+
+	^ aResolution projects detect: [ :each | each name = 'TestToLock2' ]
+]
+
+{ #category : 'private' }
+MetacelloBareNameTest >> repository: aDescription holding: someProjectNames [
+	"Give the platform, for aDescription, a Tonel directory holding the baselines of someProjectNames"
+
+	platform repository: aDescription is: (self tonelRepositoryHolding: someProjectNames)
+]
+
+{ #category : 'running' }
+MetacelloBareNameTest >> resolveLock1 [
+	"TestToLock1, from http://repo.com, asks for TestToLock2 by its name only"
+
+	^ Metacello new
+		  baseline: 'TestToLock1';
+		  repository: 'http://repo.com';
+		  resolve
+]
+
+{ #category : 'running' }
+MetacelloBareNameTest >> setUp [
+
+	super setUp.
+	platform := MetacelloTestPlatform new.
+	MetacelloPlatform current: platform
+]
+
+{ #category : 'tests' }
+MetacelloBareNameTest >> testABareReferenceMissingFromTheDeclaringRepositoryTakesThePharoSource [
+
+	| lock2 |
+	self repository: 'http://repo.com' holding: #( 'TestToLock1' ).
+
+	lock2 := self lock2In: self resolveLock1.
+
+	self assert: lock2 projectSpec repositoryDescriptions asArray equals: { MetacelloPharoSource repositoryDescription }
+]
+
+{ #category : 'tests' }
+MetacelloBareNameTest >> testABareReferenceTakesItsSiblingFromTheDeclaringRepository [
+
+	| lock2 |
+	self repository: 'http://repo.com' holding: #( 'TestToLock1' 'TestToLock2' ).
+
+	lock2 := self lock2In: self resolveLock1.
+
+	self assert: lock2 projectSpec repositoryDescriptions asArray equals: #( 'http://repo.com' )
+]
+
+{ #category : 'tests' }
+MetacelloBareNameTest >> testABareReferenceTakesTheRegisteredProject [
+
+	| lock2 |
+	Metacello new
+		baseline: 'TestToLock2';
+		repository: 'http://registered.com';
+		register.
+	self repository: 'http://repo.com' holding: #( 'TestToLock1' 'TestToLock2' ).
+
+	lock2 := self lock2In: self resolveLock1.
+
+	self assert: lock2 projectSpec repositoryDescriptions asArray equals: #( 'http://registered.com' )
+]
+
+{ #category : 'tests' }
+MetacelloBareNameTest >> testABareRootTakesThePharoSource [
+
+	| resolution |
+	resolution := Metacello new
+		              baseline: 'TestToLock2';
+		              resolve.
+
+	self
+		assert: (self lock2In: resolution) projectSpec repositoryDescriptions asArray
+		equals: { MetacelloPharoSource repositoryDescription }
+]
+
+{ #category : 'tests' }
+MetacelloBareNameTest >> testABareRootTakesTheRegisteredProject [
+
+	| resolution |
+	Metacello new
+		baseline: 'TestToLock2';
+		repository: 'http://registered.com';
+		register.
+
+	resolution := Metacello new
+		              baseline: 'TestToLock2';
+		              resolve.
+
+	self assert: (self lock2In: resolution) projectSpec repositoryDescriptions asArray equals: #( 'http://registered.com' )
+]
+
+{ #category : 'tests' }
+MetacelloBareNameTest >> testAProjectFromThePharoSourceIsRegisteredAsPharoSource [
+	"Even when the script gives a concrete Pharo source: a build path never reaches the registry"
+
+	Metacello new
+		baseline: 'TestToLock2';
+		pharoSource: 'tonel://../src';
+		loader: MetacelloTestLoader new;
+		load.
+
+	self
+		assert: (MetacelloProjectRegistry
+			 registrationNamed: 'BaselineOfTestToLock2'
+			 ifPresent: [ :registration | registration repositoryDescriptions asArray ]
+			 ifAbsent: [ #(  ) ])
+		equals: { MetacelloPharoSource repositoryDescription }
+]

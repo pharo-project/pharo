@@ -145,6 +145,13 @@ MetacelloProjectSpec >> hasNoLoadConflicts: aMetacelloProjectSpec [
 						  self repositories hasNoLoadConflicts: aMetacelloProjectSpec repositories ] ] ]
 ]
 
+{ #category : 'querying' }
+MetacelloProjectSpec >> hasRepository [
+	"Whether I name a repository: a project named only, such as a bare spec baseline: 'SUnit', names none"
+
+	^ self repositorySpecs isNotEmpty
+]
+
 { #category : 'testing' }
 MetacelloProjectSpec >> hasVersion [
 

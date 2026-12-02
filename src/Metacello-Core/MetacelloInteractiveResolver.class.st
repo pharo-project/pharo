@@ -55,6 +55,16 @@ MetacelloInteractiveResolver >> devRootFor: aProjectSpec ifFound: aBlock [
 ]
 
 { #category : 'private' }
+MetacelloInteractiveResolver >> locatedSpecFor: aProjectSpec [
+	"aProjectSpec when it names a repository. Otherwise a copy naming the repository of the baseline asking for it when that repository holds its baseline, or else the Pharo source (see MetacelloPharoSource)"
+
+	aProjectSpec hasRepository ifTrue: [ ^ aProjectSpec ].
+	^ aProjectSpec copy
+		  repository: (self siblingRepositoryOf: aProjectSpec ifNone: [ MetacelloPharoSource repositoryDescription ]);
+		  yourself
+]
+
+{ #category : 'private' }
 MetacelloInteractiveResolver >> path [
 	"The projects whose references are being visited, the outermost first"
 
@@ -72,12 +82,15 @@ MetacelloInteractiveResolver >> prepare: aProjectSpec registering: aRegistration
 
 { #category : 'private' }
 MetacelloInteractiveResolver >> registrationFor: aProjectSpec [
-	"A project already registered is reconciled with aProjectSpec (locks, upgrades, downgrades and conflicts, answered by the engine's handlers); any other is taken as declared"
+	"A project already registered is reconciled with aProjectSpec (locks, upgrades, downgrades and conflicts, answered by the engine's handlers), or taken as registered when aProjectSpec names no repository; any other is taken as declared, from where it is found when it names no repository (see locatedSpecFor:)"
 
 	^ MetacelloProjectRegistry
 		  registrationNamed: aProjectSpec className
-		  ifPresent: [ :existing | engine resolvePresentProject: existing new: aProjectSpec asProjectRegistration ]
-		  ifAbsent: [ aProjectSpec asProjectRegistration ]
+		  ifPresent: [ :existing |
+			  aProjectSpec hasRepository
+				  ifTrue: [ engine resolvePresentProject: existing new: aProjectSpec asProjectRegistration ]
+				  ifFalse: [ existing ] ]
+		  ifAbsent: [ (self locatedSpecFor: aProjectSpec) asProjectRegistration ]
 ]
 
 { #category : 'private' }
@@ -108,6 +121,20 @@ MetacelloInteractiveResolver >> setEngine: anEngine [
 
 	engine := anEngine.
 	resolution := MetacelloResolution new
+]
+
+{ #category : 'private' }
+MetacelloInteractiveResolver >> siblingRepositoryOf: aProjectSpec ifNone: aBlock [
+	"The description of the repository of the project asking for aProjectSpec, when that repository holds the baseline of aProjectSpec. aBlock answers otherwise: for a root, which nobody asks for, and for a project asked from the Pharo source, which comes next anyway"
+
+	| repositorySpec |
+	requester ifNil: [ ^ aBlock value ].
+	repositorySpec := requester projectSpec repositorySpecs first.
+	repositorySpec description = MetacelloPharoSource repositoryDescription ifTrue: [ ^ aBlock value ].
+	^ (MetacelloPlatform current createRepository: repositorySpec)
+		  packageNamed: aProjectSpec className
+		  ifPresent: [ :version | repositorySpec description ]
+		  ifAbsent: aBlock
 ]
 
 { #category : 'visiting' }
