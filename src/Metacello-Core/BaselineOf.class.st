@@ -57,6 +57,12 @@ BaselineOf class >> allPackageNames [
 ]
 
 { #category : 'accessing' }
+BaselineOf class >> corePackageNames [
+
+	^ self deepPackagesOfGroupNamed: #Core
+]
+
+{ #category : 'accessing' }
 BaselineOf class >> deepPackagesOfGroupNamed: aName [
 	"Traverses the group tree to collect packages"
 	| allGroups projects group |

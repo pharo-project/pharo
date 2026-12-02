@@ -776,7 +776,7 @@ TestCase >> nameForReport [
 { #category : 'CI support' }
 TestCase >> onPharoCITestingEnvironment [
 
-	^ (VirtualMachine new readEnvironmentVariable: 'PHARO_CI_TESTING_ENVIRONMENT') notNil
+	^ (VirtualMachine new readEnvironmentVariable: 'PHARO_CI_TESTING_ENVIRONMENT') isNotNil
 ]
 
 { #category : 'running' }

@@ -7,18 +7,6 @@ Integer >> metacelloIntegerLessThanSelf: anInteger [
 ]
 
 { #category : '*Deprecated14' }
-Integer >> metacelloSemanticIntegerLessThanSelf: anInteger [
-    ^ anInteger < self
-]
-
-{ #category : '*Deprecated14' }
-Integer >> metacelloSemanticStringLessThanSelf: aString [
-    "string version components are always '<' integer component"
-
-    ^ true
-]
-
-{ #category : '*Deprecated14' }
 Integer >> metacelloStringLessThanSelf: aString [
 	"string version components are always '<' integer component"
 	

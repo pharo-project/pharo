@@ -32,7 +32,7 @@ WorldMorph >> contentsMenu: aMenu [
 
 { #category : '*Morphic-Desktop' }
 WorldMorph >> contentsMenuTitle [
-	^ 'World contents' translated
+	^ 'World contents'
 ]
 
 { #category : '*Morphic-Desktop' }

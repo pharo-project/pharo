@@ -10,6 +10,20 @@ Class {
 }
 
 { #category : 'helpers' }
+StRenameClassPreviewPresenterTest >> controlledPresenter [
+
+	^ self newPresenterFor: self newDriver
+]
+
+{ #category : 'helpers' }
+StRenameClassPreviewPresenterTest >> finishPreview: presenter [
+
+	presenter isPreviewPending ifTrue: [
+		presenter computeNextPreview; publishNextPreview ].
+	self deny: presenter isPreviewPending
+]
+
+{ #category : 'helpers' }
 StRenameClassPreviewPresenterTest >> newDriver [
 
 	^ ReRenameClassDriver2 new
@@ -42,6 +56,20 @@ StRenameClassPreviewPresenterTest >> testClearingNameClearsErrorAndDisablesApply
 	self finishPreview: presenter.
 
 	self assert: presenter validationLabel label equals: ''.
+	self deny: presenter buttonOk isEnabled.
+	self assert: presenter changes isEmptyOrNil
+]
+
+{ #category : 'tests' }
+StRenameClassPreviewPresenterTest >> testClosingDiscardsQueuedCompletion [
+
+	| presenter |
+	presenter := self controlledPresenter.
+	presenter newNameInput text: 'IrisFirstName'.
+	presenter computeNextPreview.
+	presenter closeWindow.
+	presenter publishNextPreview.
+	self deny: presenter isPreviewPending.
 	self deny: presenter buttonOk isEnabled.
 	self assert: presenter changes isEmptyOrNil
 ]
@@ -105,6 +133,63 @@ StRenameClassPreviewPresenterTest >> testInvalidNameClearsPreviousPreviewAndDisa
 ]
 
 { #category : 'tests' }
+StRenameClassPreviewPresenterTest >> testLatestPendingNameWinsAndOlderCompletionIsDiscarded [
+
+	| presenter |
+	presenter := self controlledPresenter.
+	presenter newNameInput text: 'IrisFirstName'.
+	presenter computeNextPreview.
+	"Only the latest pending name should be computed after the first result is discarded."
+	presenter newNameInput text: 'IrisIntermediateName'.
+	presenter newNameInput text: 'IrisFinalName'.
+	self deny: presenter buttonOk isEnabled.
+	self assert: presenter queuedComputations equals: 0.
+	presenter publishNextPreview.
+	self deny: presenter buttonOk isEnabled.
+	self assert: presenter changes isEmptyOrNil.
+	self assert: presenter queuedComputations equals: 1.
+	presenter computeNextPreview.
+	presenter publishNextPreview.
+
+	self assert: presenter name equals: 'IrisFinalName'.
+	self assert: presenter queuedComputations equals: 0.
+	self assert: presenter buttonOk isEnabled.
+	self assert: (presenter changes anySatisfy: [ :change |
+		change class = ReRenameClassChange and: [ change newName = #IrisFinalName ] ])
+]
+
+{ #category : 'tests' }
+StRenameClassPreviewPresenterTest >> testPendingPreviewCannotBeAccepted [
+
+	| presenter |
+	presenter := self controlledPresenter.
+	presenter newNameInput text: 'IrisFirstName'.
+	presenter accept.
+	self assert: presenter isPreviewPending.
+	self deny: presenter buttonOk isEnabled
+]
+
+{ #category : 'tests' }
+StRenameClassPreviewPresenterTest >> testPublicationFailureLeavesApplyDisabledAndAllowsRecovery [
+
+	| presenter brokenResult |
+	presenter := self controlledPresenter.
+	presenter newNameInput text: 'IrisFirstName'.
+	brokenResult := ReClassRenamePreview new
+		driver: self newDriver;
+		compositeChange: Object new;
+		yourself.
+	presenter publishPreview: brokenResult named: 'IrisFirstName' request: presenter currentRequest.
+	self deny: presenter isPreviewPending.
+	self deny: presenter buttonOk isEnabled.
+	self deny: presenter validationLabel label isEmpty.
+	presenter newNameInput text: 'IrisFinalName'.
+	presenter computeNextPreview; publishNextPreview; computeNextPreview; publishNextPreview.
+	self assert: presenter buttonOk isEnabled.
+	self assert: presenter validationLabel label equals: ''
+]
+
+{ #category : 'tests' }
 StRenameClassPreviewPresenterTest >> testRestoringOriginalNameDiscardsPreviousPreview [
 
 	| presenter |
@@ -162,89 +247,4 @@ StRenameClassPreviewPresenterTest >> waitForEnabledPreview: presenter [
 	[ presenter buttonOk isEnabled not and: [
 		Time millisecondClockValue < deadline ] ] whileTrue: [ 10 milliSeconds wait ].
 	self assert: presenter buttonOk isEnabled
-]
-
-{ #category : 'helpers' }
-StRenameClassPreviewPresenterTest >> controlledPresenter [
-
-	^ self newPresenterFor: self newDriver
-]
-
-{ #category : 'tests' }
-StRenameClassPreviewPresenterTest >> testLatestPendingNameWinsAndOlderCompletionIsDiscarded [
-
-	| presenter |
-	presenter := self controlledPresenter.
-	presenter newNameInput text: 'IrisFirstName'.
-	presenter computeNextPreview.
-	"Only the latest pending name should be computed after the first result is discarded."
-	presenter newNameInput text: 'IrisIntermediateName'.
-	presenter newNameInput text: 'IrisFinalName'.
-	self deny: presenter buttonOk isEnabled.
-	self assert: presenter queuedComputations equals: 0.
-	presenter publishNextPreview.
-	self deny: presenter buttonOk isEnabled.
-	self assert: presenter changes isEmptyOrNil.
-	self assert: presenter queuedComputations equals: 1.
-	presenter computeNextPreview.
-	presenter publishNextPreview.
-
-	self assert: presenter name equals: 'IrisFinalName'.
-	self assert: presenter queuedComputations equals: 0.
-	self assert: presenter buttonOk isEnabled.
-	self assert: (presenter changes anySatisfy: [ :change |
-		change class = ReRenameClassChange and: [ change newName = #IrisFinalName ] ])
-]
-
-{ #category : 'tests' }
-StRenameClassPreviewPresenterTest >> testPendingPreviewCannotBeAccepted [
-
-	| presenter |
-	presenter := self controlledPresenter.
-	presenter newNameInput text: 'IrisFirstName'.
-	presenter accept.
-	self assert: presenter isPreviewPending.
-	self deny: presenter buttonOk isEnabled
-]
-
-{ #category : 'tests' }
-StRenameClassPreviewPresenterTest >> testClosingDiscardsQueuedCompletion [
-
-	| presenter |
-	presenter := self controlledPresenter.
-	presenter newNameInput text: 'IrisFirstName'.
-	presenter computeNextPreview.
-	presenter closeWindow.
-	presenter publishNextPreview.
-	self deny: presenter isPreviewPending.
-	self deny: presenter buttonOk isEnabled.
-	self assert: presenter changes isEmptyOrNil
-]
-
-{ #category : 'tests' }
-StRenameClassPreviewPresenterTest >> testPublicationFailureLeavesApplyDisabledAndAllowsRecovery [
-
-	| presenter brokenResult |
-	presenter := self controlledPresenter.
-	presenter newNameInput text: 'IrisFirstName'.
-	brokenResult := ReClassRenamePreview new
-		driver: self newDriver;
-		compositeChange: Object new;
-		yourself.
-	presenter publishPreview: brokenResult named: 'IrisFirstName' request: presenter currentRequest.
-	self deny: presenter isPreviewPending.
-	self deny: presenter buttonOk isEnabled.
-	self deny: presenter validationLabel label isEmpty.
-	presenter newNameInput text: 'IrisFinalName'.
-	presenter computeNextPreview; publishNextPreview; computeNextPreview; publishNextPreview.
-	self assert: presenter buttonOk isEnabled.
-	self assert: presenter validationLabel label equals: ''
-]
-
-{ #category : 'helpers' }
-StRenameClassPreviewPresenterTest >> finishPreview: presenter [
-
-	presenter isPreviewPending ifTrue: [
-		presenter computeNextPreview; publishNextPreview ].
-	self deny: presenter isPreviewPending
 ]

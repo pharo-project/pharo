@@ -1,7 +1,6 @@
 Extension { #name : 'RGDoubleWordLayout' }
 
 { #category : '*PharoBootstrap' }
-RGDoubleWordLayout >> isDoubleWordLayout [ 
-
+RGDoubleWordLayout >> isDoubleWordLayout [
 	^ true
 ]

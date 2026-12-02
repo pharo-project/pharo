@@ -54,7 +54,7 @@ ZdcSimpleSocketStream >> atEnd [
 	available at the socket, and the socket must be closed"
 
 	readBuffer isEmpty ifFalse: [ ^ false ].
-	(socket notNil and: [ self socketIsDataAvailable ])
+	(socket isNotNil and: [ self socketIsDataAvailable ])
 		ifTrue: [
 			"Assuming there really is data available, read it and recurse"
 			self fillReadBufferNoWait.
@@ -136,7 +136,7 @@ ZdcSimpleSocketStream >> flushWriteBuffer [
 ZdcSimpleSocketStream >> isConnected [
 	"Are we connected at the socket level ?"
 
-	^ socket notNil and: [ self socketIsConnected ]
+	^ socket isNotNil and: [ self socketIsConnected ]
 ]
 
 { #category : 'testing' }
@@ -145,7 +145,7 @@ ZdcSimpleSocketStream >> isDataAvailable [
 	This does not block."
 
 	readBuffer isEmpty ifFalse: [ ^ true ].
-	(socket notNil and: [ self socketIsDataAvailable ])
+	(socket isNotNil and: [ self socketIsDataAvailable ])
 		ifTrue: [
 			"Assuming there really is data available, read it and recurse"
 			self fillReadBufferNoWait.

@@ -236,14 +236,8 @@ Metacello >> className: className [
 Metacello >> execute: aBlock [
 	"Run one command with my executor. A Metacello runs one command and is thrown away. If the execution should be silent, disable Jobs. My executor keeps the resolution, even when the command fails (see resolution)"
 
-	^ silently
-		  ifTrue: [
-				  Job disableDuring: [
-						  aBlock value: self scriptExecutor.
-						  self scriptExecutor execute ] ]
-		  ifFalse: [
-				  aBlock value: self scriptExecutor.
-				  self scriptExecutor execute ]
+	aBlock value: self scriptExecutor.
+	^ self scriptExecutor execute
 ]
 
 { #category : 'api actions' }
@@ -292,7 +286,8 @@ Metacello >> ignoreImage [
 Metacello >> initialize [
 
 	super initialize.
-	silently := Smalltalk isInteractive not "Load silently in non interactive mode by default"
+	"Load silently in non interactive mode by default"
+	silently := Smalltalk isInteractive not
 ]
 
 { #category : 'api actions' }
@@ -473,7 +468,9 @@ Metacello >> resolver: aMetacelloResolver [
 { #category : 'accessing' }
 Metacello >> scriptExecutor [
 
-	^ scriptExecutor ifNil: [ scriptExecutor := MetacelloScriptApiExecutor new ]
+	^ scriptExecutor ifNil: [
+		  self scriptExecutorClass: MetacelloScriptApiExecutor.
+		  scriptExecutor ]
 ]
 
 { #category : 'accessing' }
@@ -481,14 +478,16 @@ Metacello >> scriptExecutorClass: anObject [
 
 	scriptExecutor ifNotNil: [ self error: 'The script executor class should be the first thing to parametrize and only once..' ].
 
-	scriptExecutor := anObject new
+	scriptExecutor := anObject new.
+	scriptExecutor silently: silently
 ]
 
 { #category : 'api options' }
 Metacello >> silently [
 	"no progress bars"
 
-	silently := true
+	silently := true.
+	scriptExecutor ifNotNil: [ scriptExecutor silently: true ]
 ]
 
 { #category : 'api repository shortcuts' }
