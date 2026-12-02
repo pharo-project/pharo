@@ -25,7 +25,7 @@ MetacelloMVSRecordedSource >> addAll: aRecordedSource [
 
 { #category : 'accessing' }
 MetacelloMVSRecordedSource >> baselineOf: aCandidate using: aGraph [
-	"What the baseline of the project of aCandidate was when it was recorded, where it is read from (its repository at its version, or the description of its dev root); what made its repository unreadable there; or that it was not recorded. aGraph opens no repository for it"
+	"What the baseline of the project of aCandidate was when it was recorded, where it is read from (its repository at its version, or the description of its dev root); what made its repository unreadable there; or that it was not recorded. aGraph gives no repository for it"
 
 	^ baselines at: aCandidate repositoryDescription -> ('BaselineOf' , aCandidate project) ifAbsent: [
 			  unreadable
@@ -275,7 +275,7 @@ MetacelloMVSRecordedSource >> storeOn: aStream [
 
 { #category : 'accessing' }
 MetacelloMVSRecordedSource >> versionsOf: aRepository using: aGraph ifFail: aBlock [
-	"The versions recorded for aRepository: aGraph opens no repository for them"
+	"The versions recorded for aRepository: aGraph gives no repository for them"
 
 	| names known |
 	versionFailures at: aRepository ifPresent: [ :text | ^ aBlock value: text ].

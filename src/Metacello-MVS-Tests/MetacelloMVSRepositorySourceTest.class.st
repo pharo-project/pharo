@@ -46,7 +46,7 @@ MetacelloMVSRepositorySourceTest >> setUp [
 	repository := MetacelloMVSTestRepository new.
 	platform repository: 'github://acme/Foo' is: repository.
 	source := MetacelloMVSRepositorySource new.
-	"The graph opens the repositories the source reads, through its resolver"
+	"The graph gets the repositories the source reads from its resolver"
 	graph := MetacelloMVSGraph on: source.
 	MetacelloMVSResolver on: graph
 ]

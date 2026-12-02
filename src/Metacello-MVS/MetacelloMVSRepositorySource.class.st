@@ -1,5 +1,5 @@
 "
-I am the version source mvs reads real repositories through: I ask the repository the graph opens for a repository string (through its resolver: Iceberg's when it integrates, the Pharo source's for pharo://) for its versions (MCRepository>>versions) and for the baseline at a version (MCRepository>>baselineOf:atVersion:). Fetching, caching and reading files are the repository's.
+I am the version source mvs reads real repositories through: I ask the repository the graph gives for a repository string (through its resolver: Iceberg's when it integrates, the Pharo source's for pharo://) for its versions (MCRepository>>versions) and for the baseline at a version (MCRepository>>baselineOf:atVersion:). Fetching, caching and reading files are the repository's.
 
 Repositories that know no versions (Monticello's) answer none, so nothing of them is ever selected.
 "
@@ -12,7 +12,7 @@ Class {
 
 { #category : 'reading' }
 MetacelloMVSRepositorySource >> baselineOf: aCandidate using: aGraph [
-	"The baseline of the version of aCandidate, as the repository aGraph opens for it reads it, with a warning when its packages are in FileTree format. Never signals: what cannot be read becomes a problem"
+	"The baseline of the version of aCandidate, as the repository aGraph gives for it reads it, with a warning when its packages are in FileTree format. Never signals: what cannot be read becomes a problem"
 
 	| findings definitions format |
 	findings := MetacelloMVSBaselineDefinitions none.

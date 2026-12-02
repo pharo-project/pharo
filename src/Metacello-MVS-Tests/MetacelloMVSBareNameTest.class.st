@@ -163,7 +163,7 @@ MetacelloMVSBareNameTest >> testAProjectInstalledFromThePharoSourceIsKept [
 ]
 
 { #category : 'tests' }
-MetacelloMVSBareNameTest >> testTheGraphOpensRepositoriesThroughItsResolver [
+MetacelloMVSBareNameTest >> testTheGraphGetsItsRepositoriesFromItsResolver [
 
 	| repository resolver |
 	repository := MCDictionaryRepository new.

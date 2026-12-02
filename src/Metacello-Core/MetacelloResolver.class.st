@@ -4,7 +4,7 @@ I decide which version of each project a load uses, before anything is recorded 
 The engine asks the resolver in its options (#resolver, set with Metacello>>#resolver:), MetacelloInteractiveResolver by default. A resolver answers its problems as findings of the resolution; the load goes ahead only when there are no errors.
 
 resolution: the MetacelloResolution being built. Findings are recorded once, about a subject (see record:kind:text:on:).
-pharoSource: the MetacelloPharoSource of the script, given by the engine when it hands me out (see MetacelloScriptEngine>>resolver). Resolving opens every repository through it (see repositoryFor:).
+pharoSource: the MetacelloPharoSource of the script, given by the engine when it hands me out (see MetacelloScriptEngine>>resolver). The resolver creates every repository, the pharo:// ones from it (see repositoryFor:).
 registry: the MetacelloProjectRegistry of the projects the image has, the image's own unless one is given (registry:). It is the first place a project named without a repository is looked for (see locate:by:ifUnknown:).
 "
 Class {

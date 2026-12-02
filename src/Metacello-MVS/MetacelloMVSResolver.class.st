@@ -803,7 +803,7 @@ MetacelloMVSResolver >> select: aCandidate in: aRequirement [
 
 { #category : 'initialization' }
 MetacelloMVSResolver >> setGraph: aGraph [
-	"A resolver resolves once: make another one to resolve again. aGraph opens repositories through me (see repositoryFor:)"
+	"A resolver resolves once: make another one to resolve again. aGraph gets its repositories from me (see repositoryFor:)"
 
 	graph := aGraph.
 	graph resolver: self.

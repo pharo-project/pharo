@@ -3,7 +3,7 @@ I am the facts resolution works on: the versions and dates of each repository, a
 
 The source answers baseline definitions; I run them in a MetacelloMVSBaselineSandbox, checking the minimum Pharo against pharoMajor (this image's unless told), and keep the MetacelloMVSBaselineReading. I never signal: the baseline is third-party code, so whatever it fails with becomes a finding, and a repository whose versions cannot be read has no versions and a failure (failureOf:).
 
-I open each repository once, through the resolver resolving with me (resolver:, see MetacelloResolver>>repositoryFor:), and pass myself to my source so it reads from those repositories.
+I get each repository once from the resolver resolving with me, which creates it (resolver:, see MetacelloResolver>>repositoryFor:), and pass myself to my source so it reads from those repositories.
 "
 Class {
 	#name : 'MetacelloMVSGraph',
@@ -205,7 +205,7 @@ MetacelloMVSGraph >> repository: aRepository versions: aCollection [
 
 { #category : 'repositories' }
 MetacelloMVSGraph >> repositoryAt: aDescription [
-	"The repository aDescription names, opened once by my resolver (see MetacelloResolver>>repositoryFor:). Not added to Monticello's repository group: resolving registers nothing"
+	"The repository aDescription names, created once by my resolver (see MetacelloResolver>>repositoryFor:). Not added to Monticello's repository group: resolving registers nothing"
 
 	^ repositories at: aDescription ifAbsentPut: [ resolver repositoryFor: (MetacelloRepositorySpec description: aDescription) ]
 ]
@@ -226,7 +226,7 @@ MetacelloMVSGraph >> repositoryUrlOf: aProjectSpec [
 
 { #category : 'initialization' }
 MetacelloMVSGraph >> resolver: aResolver [
-	"Open repositories through aResolver, the one resolving with me"
+	"Get repositories from aResolver, the one resolving with me, which creates them"
 
 	resolver := aResolver
 ]
