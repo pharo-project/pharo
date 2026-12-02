@@ -167,15 +167,15 @@ ZipArchive >> extractAllTo: aDirectory informing: job overwrite: overwriteAll [
 	count := 0.
 	lastUpdate := 0.
 	(self members select: #isDirectory) , (self members reject: #isDirectory) do: [ :entry |
-		count := count + 1.
-		(count = 1 or: [ (Time millisecondsSince: lastUpdate) >= 100 ]) ifTrue: [
-			lastUpdate := Time millisecondClockValue.
-			progress
-				title: (entry isDirectory
-					 ifTrue: [ 'Creating ' ]
-					 ifFalse: [ 'Extracting ' ]) , entry fileName;
-				currentValue: count ].
-		self extractMember: entry inDirectory: aDirectory overwrite: overwriteAll ]
+			count := count + 1.
+			(count = 1 or: [ (Time millisecondsSince: lastUpdate) >= 100 ]) ifTrue: [
+					lastUpdate := Time millisecondClockValue.
+					progress
+						title: (entry isDirectory
+								 ifTrue: [ 'Creating ' ]
+								 ifFalse: [ 'Extracting ' ]) , entry fileName;
+						currentValue: count ].
+			self extractMember: entry inDirectory: aDirectory overwrite: overwriteAll ]
 ]
 
 { #category : 'archive operations' }
