@@ -47,9 +47,9 @@ MetacelloMVSResolver >> addProjectOf: aCandidate to: aResolution [
 
 { #category : 'resolving' }
 MetacelloMVSResolver >> addRoot: aRootSpec [
-	"Count the project of aRootSpec among the roots, once: it must be in dev mode or name a repository with versions"
+	"Count the project of aRootSpec among the roots, once: it must be in dev mode, come from the Pharo source, or name a repository with versions"
 
-	(aRootSpec isDev or: [ graph hasVersions: aRootSpec ifFail: [ :text | ^ self error: #repositoryFailure text: text on: user ] ])
+	(aRootSpec isDev or: [ (self isFromPharoSource: aRootSpec) or: [ graph hasVersions: aRootSpec ifFail: [ :text | ^ self error: #repositoryFailure text: text on: user ] ] ])
 		ifTrue: [ (rootNames includes: (graph projectOf: aRootSpec)) ifFalse: [ rootNames add: (graph projectOf: aRootSpec) ] ]
 		ifFalse: [ self error: #invalidReference text: (self whyNoVersions: aRootSpec) on: user ]
 ]
@@ -291,6 +291,13 @@ MetacelloMVSResolver >> isFloating: aProjectSpec [
 	^ (graph versionStringOf: aProjectSpec) ifNil: [ false ] ifNotNil: [ :ref | MetacelloSemanticVersionNumber isSeries: ref ]
 ]
 
+{ #category : 'bare names' }
+MetacelloMVSResolver >> isFromPharoSource: aProjectSpec [
+	"Whether aProjectSpec asks for the Pharo source: taken as it is, like a project in dev mode, at the commit of the image or the source the script gave"
+
+	^ (graph descriptionOf: aProjectSpec) = MetacelloPharoSource repositoryDescription
+]
+
 { #category : 'resolving' }
 MetacelloMVSResolver >> isInstalledAtAVersion: aProjectSpec [
 	"Whether what the image has installed, loaded from aProjectSpec, is at a semantic version, which can be compared with the versions asked. A branch, a commit or a directory is not"
@@ -338,6 +345,20 @@ MetacelloMVSResolver >> keep: aFinding about: aCandidate [
 		ifNone: [ resolution add: aFinding about: aCandidate ]
 ]
 
+{ #category : 'bare names' }
+MetacelloMVSResolver >> locate: aProjectSpec by: aRequester ifUnknown: aBlock [
+	"aProjectSpec when it names a repository. Otherwise the project it names: as the image has it installed; else from the repository of aRequester at its version, when that holds its baseline; else from the Pharo source (see MetacelloPharoSource). aBlock is given why when the Pharo source does not hold it either"
+
+	| name |
+	aProjectSpec hasRepository ifTrue: [ ^ aProjectSpec ].
+	name := graph projectOf: aProjectSpec.
+	installed at: name ifPresent: [ :spec | ^ graph specFor: (graph descriptionOf: spec) project: name loads: aProjectSpec loads ].
+	self siblingOf: aProjectSpec by: aRequester ifFound: [ :spec | ^ spec ].
+	^ self
+		  pharoSourceSpecOf: aProjectSpec
+		  ifNone: [ aBlock value: 'Unknown project ' , name , ': neither the registry nor the Pharo source have it' ]
+]
+
 { #category : 'resolving' }
 MetacelloMVSResolver >> locked: aCollectionOfProjectNames [
 	"The projects whose installed version the registry locks"
@@ -373,6 +394,28 @@ MetacelloMVSResolver >> minimumOf: aProjectSpec [
 	ref := graph versionStringOf: aProjectSpec.
 	(MetacelloSemanticVersionNumber isSeries: ref) ifTrue: [ ^ MetacelloSemanticVersionNumber fromSeries: ref ].
 	^ MetacelloSemanticVersionNumber fromVersionString: ref
+]
+
+{ #category : 'bare names' }
+MetacelloMVSResolver >> pharoSourceSpecOf: aProjectSpec ifNone: aBlock [
+	"The project of aProjectSpec from the Pharo source, when it holds its baseline; aBlock answers otherwise"
+
+	| description spec |
+	description := MetacelloPharoSource repositoryDescription.
+	spec := graph specFor: description project: (graph projectOf: aProjectSpec) loads: aProjectSpec loads.
+	(graph hasBaselineOf: (self probeFor: spec at: (MetacelloMVSDevVersion description: description))) ifFalse: [ ^ aBlock value ].
+	^ spec
+]
+
+{ #category : 'bare names' }
+MetacelloMVSResolver >> probeFor: aProjectSpec at: aVersion [
+	"A candidate of aProjectSpec at aVersion, only to ask the graph whether its baseline is there: it is neither required nor selected"
+
+	^ (MetacelloMVSCandidateVersion
+		   resolvedProject: (MetacelloResolvedProject projectSpec: aProjectSpec)
+		   repository: (graph repositoryUrlOf: aProjectSpec))
+		  version: aVersion;
+		  yourself
 ]
 
 { #category : 'resolving' }
@@ -531,6 +574,8 @@ MetacelloMVSResolver >> reportUpgradesOf: aRequirement [
 	| releases asked latestInMajor newest |
 	"A requirement that stopped before its reference was read (no versions) has no repository"
 	aRequirement repository ifNil: [ ^ self ].
+	"A project named without a repository asks for no version: there is nothing to ask instead"
+	aRequirement asked hasRepository ifFalse: [ ^ self ].
 	releases := self releasesOf: aRequirement repository.
 	releases ifEmpty: [ ^ self ].
 	newest := releases max.
@@ -575,13 +620,14 @@ MetacelloMVSResolver >> reportUpgradesOf: aRequirement [
 
 { #category : 'resolving' }
 MetacelloMVSResolver >> require: aRequiredSpec by: aCandidate [
-	"Resolve one requirement, recorded as a MetacelloMVSRequirement and passed to what it calls, which attach their findings to it. aCandidate asked for it: a candidate version, or the user for a root. A project in dev mode is taken at its dev version (see requireDev:by:in:). An error stops it there"
+	"Resolve one requirement, recorded as a MetacelloMVSRequirement and passed to what it calls, which attach their findings to it. aCandidate asked for it: a candidate version, or the user for a root. A project named without a repository is looked for first (see locate:by:ifUnknown:). A project in dev mode is taken at its dev version (see requireDev:by:in:), and so is one from the Pharo source. An error stops it there"
 
-	| requirement replaced spec repository version grew |
+	| requirement located replaced spec repository version grew |
 	requirement := resolution addRequirement: (MetacelloMVSRequirement from: aCandidate asked: aRequiredSpec).
-	"replacements holds both the root's replaces (spec replace:with:, an exact version) and the projects in dev mode: what comes back is aRequiredSpec when nothing replaces it, a replace, or a dev spec"
-	replaced := self replacementFor: aRequiredSpec by: aCandidate in: requirement.
-	replaced isDev ifTrue: [ ^ self requireDev: replaced by: aCandidate in: requirement ].
+	located := self locate: aRequiredSpec by: aCandidate ifUnknown: [ :text | ^ self error: #unknownProject text: text about: aCandidate in: requirement ].
+	"replacements holds both the root's replaces (spec replace:with:, an exact version) and the projects in dev mode: what comes back is located when nothing replaces it, a replace, or a dev spec"
+	replaced := self replacementFor: located by: aCandidate in: requirement.
+	(replaced isDev or: [ self isFromPharoSource: replaced ]) ifTrue: [ ^ self requireDev: replaced by: aCandidate in: requirement ].
 	(graph hasVersions: replaced ifFail: [ :text | ^ self error: #repositoryFailure text: text about: aCandidate in: requirement ]) ifFalse: [
 			^ self
 				  error: #invalidReference
@@ -736,16 +782,21 @@ MetacelloMVSResolver >> resolve: aRepositoryString project: aProjectName loads: 
 
 { #category : 'resolving' }
 MetacelloMVSResolver >> resolveRoots: aCollectionOfProjectSpecs [
-	"Walk the requirements from each root aCollectionOfProjectSpecs names, in order, as far as possible and answer the MetacelloMVSResolution: the build list, the requirements met and the findings. The user requires the roots. A root marked dev replaces its project (see MetacelloProjectSpec>>beDev). Each project is read for the union of the groups its dependents ask. At the end, the projects nobody selected uses are dropped (see dropUnused:), what dev mode did is said (see reportDevs), and the newer versions the baselines could ask for are reported as infos (see reportUpgrades)"
+	"Walk the requirements from each root aCollectionOfProjectSpecs names, in order, as far as possible and answer the MetacelloMVSResolution: the build list, the requirements met and the findings. The user requires the roots. A root named without a repository is looked for first (see locate:by:ifUnknown:). A root marked dev replaces its project (see MetacelloProjectSpec>>beDev). Each project is read for the union of the groups its dependents ask. At the end, the projects nobody selected uses are dropped (see dropUnused:), what dev mode did is said (see reportDevs), and the newer versions the baselines could ask for are reported as infos (see reportUpgrades)"
 
+	| roots |
 	aCollectionOfProjectSpecs ifEmpty: [
 			self error: #invalidReference text: 'Nothing to load: no root' on: user.
 			^ resolution ].
-	aCollectionOfProjectSpecs do: [ :spec | spec isDev ifTrue: [ self replaceByDev: spec ] ].
-	aCollectionOfProjectSpecs do: [ :spec | self addRoot: (replacements at: (graph projectOf: spec) ifAbsent: [ spec ]) ].
+	roots := aCollectionOfProjectSpecs collect: [ :spec |
+		         self locate: spec by: user ifUnknown: [ :text |
+				         self error: #unknownProject text: text on: user.
+				         ^ resolution ] ].
+	roots do: [ :spec | spec isDev ifTrue: [ self replaceByDev: spec ] ].
+	roots do: [ :spec | self addRoot: (replacements at: (graph projectOf: spec) ifAbsent: [ spec ]) ].
 	resolution hasErrors ifTrue: [ ^ resolution ].
 	resolution rootNames: rootNames.
-	aCollectionOfProjectSpecs do: [ :spec | self require: spec by: user ].
+	roots do: [ :spec | self require: spec by: user ].
 	[ pending isEmpty ] whileFalse: [ self visit: pending removeFirst ].
 	resolution buildList: (dropsUnused
 			 ifTrue: [ self usedIn: selected ]
@@ -845,6 +896,17 @@ MetacelloMVSResolver >> setGraph: aGraph [
 	rootNames := OrderedCollection new.
 	user := MetacelloUserRequest new.
 	resolution := MetacelloMVSResolution new
+]
+
+{ #category : 'bare names' }
+MetacelloMVSResolver >> siblingOf: aProjectSpec by: aRequester ifFound: aBlock [
+	"Give aBlock the project of aProjectSpec from the repository of aRequester at its version, when that holds its baseline: siblings are loaded at one version (see alignSiblingsOf:in:). Not for the user, who has no repository, nor for a project of the Pharo source, which comes next anyway"
+
+	| spec |
+	aRequester == user ifTrue: [ ^ self ].
+	aRequester repositoryDescription = MetacelloPharoSource repositoryDescription ifTrue: [ ^ self ].
+	spec := graph specFor: aRequester repositoryDescription project: (graph projectOf: aProjectSpec) loads: aProjectSpec loads.
+	(graph hasBaselineOf: (self probeFor: spec at: aRequester version)) ifTrue: [ aBlock value: spec ]
 ]
 
 { #category : 'resolving' }

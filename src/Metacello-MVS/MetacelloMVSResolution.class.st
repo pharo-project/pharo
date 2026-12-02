@@ -195,6 +195,7 @@ MetacelloMVSResolution >> kindDescriptions [
 		  (#siblingConflict -> 'Projects of one repository at versions that cannot be aligned').
 		  (#spelling -> 'Repository spelled with another capitalization').
 		  (#taggedVersionAvailable -> 'No version asked, but the repository has versions').
+		  (#unknownProject -> 'Project named only, found nowhere').
 		  (#unversionedReference -> 'No version asked').
 		  (#writtenPath -> 'Repository string writes a path') } asDictionary
 ]

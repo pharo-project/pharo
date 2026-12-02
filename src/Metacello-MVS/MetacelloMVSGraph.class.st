@@ -77,6 +77,13 @@ MetacelloMVSGraph >> givenProjectVersionOf: aRepository at: aVersion [
 	^ self givenProjectVersionOf: aRepository , ':' , aVersion
 ]
 
+{ #category : 'reading' }
+MetacelloMVSGraph >> hasBaselineOf: aCandidate [
+	"Whether the repository of aCandidate, read as its version says, holds the baseline of its project. Asked of the source each time and not kept: a project named without a repository is looked for this way before it is required"
+
+	^ (source baselineOf: aCandidate) hasBaseline
+]
+
 { #category : 'project specs' }
 MetacelloMVSGraph >> hasVersions: aProjectSpec ifFail: aBlock [
 	"Whether aProjectSpec names one repository, and that repository has versions (see versionsOf:ifFail:). When the repository cannot be created or its versions cannot be read, aBlock is given why"
