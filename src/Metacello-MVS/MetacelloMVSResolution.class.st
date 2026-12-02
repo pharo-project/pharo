@@ -5,7 +5,6 @@ buildList: repository -> the MetacelloMVSCandidateVersion chosen.
 requirements: every MetacelloMVSRequirement met: what was asked, by which version, and what it resolved to.
 rootRepository: the repository of the root.
 rivals: major conflict -> the candidate version of the other major, so that the description tells who asked each.
-subjects: finding -> the candidate it was found about, for its repository and its chain.
 
 I resolve when I have no errors; with errors, the build list is incomplete and I hold no projects.
 "
@@ -15,22 +14,12 @@ Class {
 	#instVars : [
 		'buildList',
 		'requirements',
-		'subjects',
 		'rivals',
 		'rootNames'
 	],
 	#category : 'Metacello-MVS',
 	#package : 'Metacello-MVS'
 }
-
-{ #category : 'accessing' }
-MetacelloMVSResolution >> add: aFinding about: aSubject [
-	"Keep aFinding, found about aSubject (the version that asked, or whose baseline was read, or the user), and answer it"
-
-	findings add: aFinding.
-	subjects at: aFinding put: aSubject.
-	^ aFinding
-]
 
 { #category : 'accessing' }
 MetacelloMVSResolution >> addMajorConflict: aFinding about: aCandidate against: anotherCandidate [
@@ -102,17 +91,6 @@ MetacelloMVSResolution >> errorsDescription [
 ]
 
 { #category : 'accessing' }
-MetacelloMVSResolution >> findingKind: aKind severity: aSeverity text: aString about: aSubject ifNone: aBlock [
-	"The finding kept already with this kind, severity and text about the same repository, or the value of aBlock: each is reported once, with its first chain"
-
-	^ findings
-		  detect: [ :each |
-			  each kind = aKind and: [
-				  each severity = aSeverity and: [ each text = aString and: [ (self subjectOf: each) isAboutSameProjectAs: aSubject ] ] ] ]
-		  ifNone: aBlock
-]
-
-{ #category : 'accessing' }
 MetacelloMVSResolution >> findingsOf: aProjectName [
 	"The findings about the version selected (or visited) of aProjectName"
 
@@ -124,7 +102,6 @@ MetacelloMVSResolution >> initialize [
 
 	super initialize.
 	buildList := Dictionary new.
-	subjects := IdentityDictionary new.
 	rivals := IdentityDictionary new.
 	requirements := OrderedCollection new.
 	rootNames := #(  )
@@ -163,7 +140,8 @@ MetacelloMVSResolution >> isSupersededSelection: aCandidate [
 { #category : 'report' }
 MetacelloMVSResolution >> kindDescriptions [
 
-	^ {
+	^ super kindDescriptions
+		  addAll: {
 		  (#assumedInstalled -> 'Counted as installed because its packages are present').
 		  (#baselineFailure -> 'Baseline does not load').
 		  (#chronologyInversion -> 'Versions dated out of order').
@@ -195,9 +173,9 @@ MetacelloMVSResolution >> kindDescriptions [
 		  (#siblingConflict -> 'Projects of one repository at versions that cannot be aligned').
 		  (#spelling -> 'Repository spelled with another capitalization').
 		  (#taggedVersionAvailable -> 'No version asked, but the repository has versions').
-		  (#unknownProject -> 'Project named only, found nowhere').
 		  (#unversionedReference -> 'No version asked').
-		  (#writtenPath -> 'Repository string writes a path') } asDictionary
+		  (#writtenPath -> 'Repository string writes a path') } asDictionary;
+		  yourself
 ]
 
 { #category : 'report' }
@@ -291,13 +269,6 @@ MetacelloMVSResolution >> shortDescriptionOf: aFinding [
 			^ subject project , ' ' , rival version string , ' in ' , rival requiredBy displayName , ', ' , subject version string , ' in '
 			  , subject requiredBy displayName ].
 	^ subject locate: (super shortDescriptionOf: aFinding)
-]
-
-{ #category : 'accessing' }
-MetacelloMVSResolution >> subjectOf: aFinding [
-	"What aFinding was found about: the version that asked, or whose baseline was read, or the user for the load as a whole"
-
-	^ subjects at: aFinding
 ]
 
 { #category : 'report' }

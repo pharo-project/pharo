@@ -22,7 +22,6 @@ Class {
 		'requiredFrom',
 		'locked',
 		'assumedInstalled',
-		'resolution',
 		'dropsUnused',
 		'user',
 		'devUses',
@@ -212,17 +211,6 @@ MetacelloMVSResolver >> error: aKind text: aString about: aCandidate in: aRequir
 		text: aString
 		about: aCandidate
 		in: aRequirement
-]
-
-{ #category : 'findings' }
-MetacelloMVSResolver >> error: aKind text: aString on: aSubject [
-	"Record an error of aKind about aSubject, found outside any requirement"
-
-	self
-		record: #error
-		kind: aKind
-		text: aString
-		on: aSubject
 ]
 
 { #category : 'metacello' }
@@ -451,25 +439,6 @@ MetacelloMVSResolver >> record: aSeverity kind: aKind text: aString about: aCand
 						            request: aRequirement request)
 				           about: aCandidate ].
 	aRequirement findings add: finding
-]
-
-{ #category : 'findings' }
-MetacelloMVSResolver >> record: aSeverity kind: aKind text: aString on: aSubject [
-	"Keep a problem once, about the request of aSubject: found outside any requirement"
-
-	resolution
-		findingKind: aKind
-		severity: aSeverity
-		text: aString
-		about: aSubject
-		ifNone: [
-				resolution
-					add: (MetacelloResolutionFinding
-							 severity: aSeverity
-							 kind: aKind
-							 text: aString
-							 request: aSubject request)
-					about: aSubject ]
 ]
 
 { #category : 'upgrades' }
@@ -1037,17 +1006,6 @@ MetacelloMVSResolver >> warning: aKind text: aString about: aCandidate in: aRequ
 		text: aString
 		about: aCandidate
 		in: aRequirement
-]
-
-{ #category : 'findings' }
-MetacelloMVSResolver >> warning: aKind text: aString on: aSubject [
-	"Record a warning of aKind about aSubject, found outside any requirement: accepted, but to deprecate"
-
-	self
-		record: #warning
-		kind: aKind
-		text: aString
-		on: aSubject
 ]
 
 { #category : 'resolving' }

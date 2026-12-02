@@ -2,8 +2,7 @@
 I am Metacello's default resolver: a project takes the version its dependents declare, and whenever that conflicts with what is already registered (an upgrade, a downgrade, a conflict, a lock), I ask: I signal a notification that the script's handlers (onUpgrade:, onDowngrade:, onConflict:, onLock:) or the user answer. I load the baseline of each project I choose, and register it.
 
 engine: the MetacelloScriptEngine resolving, for its loader, options and handlers.
-resolution: the MetacelloResolution being built.
-requester: the name of the project whose references I am visiting.
+requester: the MetacelloResolvedProject whose references I am visiting.
 path: the projects whose references I am visiting, the outermost first: a project reached again on it is a dependency cycle.
 "
 Class {
@@ -11,7 +10,6 @@ Class {
 	#superclass : 'MetacelloResolver',
 	#instVars : [
 		'engine',
-		'resolution',
 		'requester',
 		'path'
 	],
@@ -27,7 +25,7 @@ MetacelloInteractiveResolver >> addRootFor: aProjectSpec ifUnknown: aBlock [
 	| user located rootSpec root |
 	user := MetacelloUserRequest new.
 	located := self locate: aProjectSpec by: user ifUnknown: [ :text |
-		           self reportUnknown: aProjectSpec text: text by: user.
+		           self error: #unknownProject text: text on: user.
 		           ^ aBlock value ].
 	[
 		[ rootSpec := (self registrationFor: located) projectSpec copy ]
@@ -106,24 +104,11 @@ MetacelloInteractiveResolver >> registrationFor: aProjectSpec [
 
 { #category : 'private' }
 MetacelloInteractiveResolver >> reportCycleAt: aResolvedProject [
-	"aResolvedProject requires itself through the projects after it on the path: report the cycle on its last request"
+	"aResolvedProject requires itself through the projects after it on the path: report the cycle about it"
 
 	| cycle |
 	cycle := (path copyFrom: (path indexOf: aResolvedProject) to: path size) copyWith: aResolvedProject.
-	resolution addFinding: (MetacelloResolutionFinding
-			 error: #cycle
-			 text: 'Dependency cycle: ' , (' -> ' join: (cycle collect: [ :each | each name ]))
-			 request: aResolvedProject requests last)
-]
-
-{ #category : 'private' }
-MetacelloInteractiveResolver >> reportUnknown: aProjectSpec text: aString by: aRequester [
-	"aRequester asked for aProjectSpec, named without a repository and found nowhere (see locate:by:ifUnknown:)"
-
-	resolution addFinding: (MetacelloResolutionFinding
-		 error: #unknownProject
-		 text: aString
-		 request: (MetacelloProjectRequest requester: aRequester projectSpec: aProjectSpec))
+	self error: #cycle text: 'Dependency cycle: ' , (' -> ' join: (cycle collect: [ :each | each name ])) on: aResolvedProject
 ]
 
 { #category : 'resolving' }
@@ -188,7 +173,7 @@ MetacelloInteractiveResolver >> visitProjectReference: aProjectReferenceSpec [
 	reference isLocked ifTrue: [ ^ self ].
 	self devRootFor: reference ifFound: [ :root | ^ self visitDevReference: reference of: root ].
 
-	located := self locate: reference by: requester ifUnknown: [ :text | ^ self reportUnknown: reference text: text by: requester ].
+	located := self locate: reference by: requester ifUnknown: [ :text | ^ self error: #unknownProject text: text on: requester ].
 	registration := self registrationFor: located.
 	registered := registration projectSpec.
 	toLoad := (registered compareEqual: reference)

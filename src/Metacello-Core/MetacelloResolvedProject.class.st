@@ -79,6 +79,18 @@ MetacelloResolvedProject >> installsBaseline [
 	^ installsBaseline == true
 ]
 
+{ #category : 'findings' }
+MetacelloResolvedProject >> isAboutProject: aProjectName [
+
+	^ self name = aProjectName
+]
+
+{ #category : 'findings' }
+MetacelloResolvedProject >> isAboutSameProjectAs: aSubject [
+
+	^ aSubject isAboutProject: self name
+]
+
 { #category : 'pins' }
 MetacelloResolvedProject >> isLocked [
 	"The registry locks this version: it is never changed"
@@ -120,6 +132,13 @@ MetacelloResolvedProject >> repositoryDescriptionDo: aBlock [
 	"Give aBlock the description of the repository I am loaded from"
 
 	aBlock value: self projectSpec repositorySpecs first description
+]
+
+{ #category : 'findings' }
+MetacelloResolvedProject >> request [
+	"The MetacelloProjectRequest a finding about me is about: the last one that asked for me"
+
+	^ requests last
 ]
 
 { #category : 'requests' }

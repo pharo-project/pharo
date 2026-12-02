@@ -81,6 +81,7 @@ MetacelloBareNameTest >> testABareReferenceMissingFromTheDeclaringRepositoryTake
 
 { #category : 'tests' }
 MetacelloBareNameTest >> testABareReferenceNobodyHasIsAnError [
+	"The error is about the project whose baseline names it"
 
 	| resolution |
 	self repository: 'http://repo.com' holding: #( 'TestToLock1' ).
@@ -90,7 +91,8 @@ MetacelloBareNameTest >> testABareReferenceNobodyHasIsAnError [
 
 	self
 		assert: (resolution errors collect: [ :each | each kind -> each text ]) asArray
-		equals: { (#unknownProject -> 'Unknown project TestToLock2: neither the registry nor the Pharo source have it') }
+		equals: { (#unknownProject -> 'Unknown project TestToLock2: neither the registry nor the Pharo source have it') }.
+	self assert: (resolution subjectOf: resolution errors first) name equals: 'TestToLock1'
 ]
 
 { #category : 'tests' }
