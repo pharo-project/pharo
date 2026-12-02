@@ -41,6 +41,7 @@ ReRenameClassDriver2Test >> testChangesAfterReconfiguration [
 		change class = ReRenameClassChange and: [
 			change newName = #AnotherNewName ] ])
 ]
+
 { #category : 'tests' }
 ReRenameClassDriver2Test >> testChangesCanBeRequestedTwice [
 
@@ -60,6 +61,7 @@ ReRenameClassDriver2Test >> testChangesCanBeRequestedTwice [
 	self deny: firstChanges changes isEmpty.
 	self assert: firstChanges identicalTo: secondChanges
 ]
+
 { #category : 'tests' }
 ReRenameClassDriver2Test >> testDetectsBehaviorPreservingPrecondition [
     "Verify that the driver detects a behavior-preserving precondition violation."

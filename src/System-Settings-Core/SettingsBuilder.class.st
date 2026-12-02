@@ -84,7 +84,7 @@ SettingsBuilder >> button: aString [
 SettingsBuilder >> fixGroups [
 
 	settings 
-		select: [ :setting | setting hasParent not and: [ setting parentName notNil ] ]
+		select: [ :setting | setting hasParent not and: [ setting parentName isNotNil ] ]
 		thenDo: [ :setting | setting parentGroup: (settings detect: [ :s | s name = setting parentName ]) ]
 ]
 

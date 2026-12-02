@@ -68,7 +68,7 @@ OCValueNode >> evaluateForReceiver: aReceiver [
 
 { #category : 'testing' }
 OCValueNode >> hasParentheses [
-	^self parentheses notEmpty
+	^self parentheses isNotEmpty
 ]
 
 { #category : 'testing' }

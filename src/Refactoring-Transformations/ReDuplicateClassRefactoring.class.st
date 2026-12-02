@@ -103,6 +103,13 @@ ReDuplicateClassRefactoring >> copyClass [
 		ifFalse: [ self copyClassDefinition ]
 ]
 
+{ #category : 'initialization' }
+ReDuplicateClassRefactoring >> copyClass: cls withName: aName [
+
+	self className: aName.
+	aClass := self classObjectFor: cls
+]
+
 { #category : 'transforming' }
 ReDuplicateClassRefactoring >> copyClassDefinition [
 
@@ -114,25 +121,6 @@ ReDuplicateClassRefactoring >> copyClassDefinition [
 			 comment: aClass comment;
 			 tagName: self packageTagName;
 			 yourself)
-]
-
-{ #category : 'transforming' }
-ReDuplicateClassRefactoring >> copyTraitDefinition [
-
-	self model defineTrait: [ :builder |
-		builder
-			name: className;
-			traitComposition: aClass traitComposition;
-			package: self packageName;
-			tag: self packageTagName;
-			comment: aClass comment ]
-]
-
-{ #category : 'initialization' }
-ReDuplicateClassRefactoring >> copyClass: cls withName: aName [
-
-	self className: aName.
-	aClass := self classObjectFor: cls
 ]
 
 { #category : 'transforming' }
@@ -155,6 +143,18 @@ ReDuplicateClassRefactoring >> copySelectedMethods [
 	newClass := self model classNamed: className.
 	self copyMethods: self instanceMethods of: aClass in: newClass.
 	self copyMethods: self classMethods of: aClass classSide in: newClass classSide
+]
+
+{ #category : 'transforming' }
+ReDuplicateClassRefactoring >> copyTraitDefinition [
+
+	self model defineTrait: [ :builder |
+		builder
+			name: className;
+			traitComposition: aClass traitComposition;
+			package: self packageName;
+			tag: self packageTagName;
+			comment: aClass comment ]
 ]
 
 { #category : 'transforming' }
