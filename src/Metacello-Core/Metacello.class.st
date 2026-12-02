@@ -3,7 +3,7 @@
 
 In this guide we'll take a walk through a couple of common development scenarios and highlight some of the features of the *Metacello Scripting API*.
 
-*For installatation and more detailed documentation on the Metacello Scripting API, see the [Metcello Scripting API Documentation][1].*
+*For more detailed documentation on the Metacello Scripting API, see the [Metacello Scripting API Documentation][1].*
 
 ## Introduction
 
@@ -13,110 +13,93 @@ job of loading projects into your image.
 ```Smalltalk
 Metacello new
 	repository: 'github://SeasideSt/Seaside:v3.4.6/repository';
-	baseline: 'Seaside';
+	baseline: 'Seaside3';
 	load.
 ```
 
 ## Loading
 
-In this example of the [`load` command][5] we are leveraging a couple of default values, namely the `version` of the project and the `repository` where the **BaselineOfSeaside** package can be found:
+In this example of the [`load` command][5], `baseline:` names the project, whose **BaselineOfSeaside3** package Metacello reads from the repository, and the [repository description][3] says where that repository is and which version to load: the tag `v3.4.6`, with the code in its `repository` directory.
+
+`load` loads the default group of the baseline. `load:` loads the groups or packages it names instead:
 
 ```Smalltalk
 Metacello new
+	baseline: 'Seaside3';
 	repository: 'github://SeasideSt/Seaside:v3.4.6/repository';
-	baseline: 'Seaside';
-	load.
+	load: #('Core' 'REST').
 ```
 
-You can also specify the full [repository description][3] as follows:
-
-```Smalltalk
-Metacello new
-	baseline: 'Seaside';
-	repository: 'github://SeasideSt/Seaside:v3.4.6/repository';
-  	load.
-```
-
-##Listing
+## Listing
 
 Once you've loaded one or more projects into your image, you may want to list them. The following is an example of the [`list` command][6]:
 
 ```Smalltalk
 Metacello image
-	baseline: [ :spec | true ];
+	baseline: 'Seaside3';
 	list.
 ```
 
-The `image` message tells Metacello that you'd like to look at only loaded baselines. 
+The `image` message tells Metacello that you'd like to look at only loaded baselines: the script fails when Seaside3 is not loaded.
 
-The *block* argument to the `baseline:` message is used to *select* against the list of loaded [MetacelloProjectSpec][7] instances in the [registry][8].
-
-The `list` command itself returns a list of [MetacelloProjectSpec][7] instances that can be printed, inspected or otherwise manipulated.
-
-In addition to a *select block*, you can specify a *select collection* specifying the names of the projects you'd like to select:
+The `list` command itself returns a list of [MetacelloProjectSpec][7] instances, one for each baseline the script names, that can be printed, inspected or otherwise manipulated.
 
 ```Smalltalk
 Metacello registry
-	baseline: #('Seaside' 'MetacelloPreview');
+	baseline: 'Seaside3';
 	list.
 ```
 
 The `registry` message tells Metacello that you'd like to look at all projects in the [registry][8] whether or not they are loaded.
 
-The *collection* argument to the `baseline:` message is used to *select* against the list of project names in the [registry][8].
+The registrations of all the projects in the [registry][8] are listed by:
+
+```Smalltalk
+Metacello registrations.
+```
 
 ## Getting
 
 Once you've loaded a project into your image the next logical step is upgrading your project to a new version. 
 
-Let's say that a new `#stable` version of Seaside has been released and that you want to upgrade. This is a two step process: 
+Let's say that a new version of Seaside has been released and that you want to upgrade. This is a two step process: 
 
-* [get a new version of the configuration][11]
+* [get the baseline of the new version][11]
 * [load the new version][12]
 
-### Get a new version of the configuration
+### Get the baseline of the new version
 
-The following expression gets the latest version of the baseline:
-
-```Smalltalk
-Metacello image
-	baseline: 'Seaside';
-	get.
-```
-
-By using the `image` message, you can leverage the fact that the [registry][8] remembers from which repository you loaded the original version of the baseline.
-
-The `get` command simply downloads the latest version of the configuration package from the repository.
-
-You may download the configuration from a different repository:
+The following expression gets the baseline of Seaside from the repository of its new version:
 
 ```Smalltalk
 Metacello image
-	baseline: 'Seaside30';
-	repository: 'github://path/to/repository';
+	baseline: 'Seaside3';
+	repository: 'github://SeasideSt/Seaside:v3.5.9/repository';
 	get.
 ```
+
+The `get` command loads the baseline package from the repository, not the packages of the project.
 
 The `get` command will update the [registry][8] with the new repository location information.
 
-You may also use the `get` command to load a baseline for a project into your image without actually loading the project itself:
+You may also use the `get` command to load the baseline of a project that is not registered yet, without actually loading the project itself:
 
 ```Smalltalk
-Metacello image
-	baseline: 'SeasideRest';
-	repository: 'github://SeasideSt/Seaside:v3.4.6/repository';
+Metacello new
+	baseline: 'Seaside3';
+	repository: 'github://SeasideSt/Seaside:v3.5.9/repository';
 	get.
 ```
 
-The 'SeasideRest' project information will be registered in the [registry][8] and marked as *unloaded*.
+The project information will be registered in the [registry][8] and marked as *unloaded*.
 
 ### Load the new version
 
-Once you've got a new copy of the Seaside30 configuration loaded into your image, you may upgrade your image with the following expression:
+Once you've got the baseline of the new version of Seaside into your image, you may upgrade your image with the following expression:
 
 ```Smalltalk
 Metacello image
-	baseline: 'Seaside';
+	baseline: 'Seaside3';
 	load.
 ```
 
@@ -124,13 +107,9 @@ By using the `image` message, you are asking Metacello to look the project up in
 
 Of course, the `load` command updates the [registry][8].
 
-In this case you use the `registry` message to indicate that you are interested in both *loaded* and *unloaded* projects.
+## Locking
 
-##Locking
-
-Let's say that you are using an older version of Seaside (say 3.0.5) instead of the #stable version (3.0.7) and that your application doesn't work with newer versions of Seaside (you've tried and it's more work to get you application to work with the newer version of Seaside than it's worth).
-
-Let's also say that you want to try out something in the SeasideRest project, but when you try loading SeasideRest, you end up having Seaside 3.0.7 loaded as well. 
+Let's say that your application works only with the version of Seaside you have loaded, and that you want to try out a project that depends on Seaside: loading it would load the version of Seaside it asks for as well.
 
 This is an unfortunate side effect of Metacello trying to *do the right thing*, only in your case it is the wrong thing.
 
@@ -138,7 +117,7 @@ Fortunately, the [`lock` command][9] can give you control. First you need to `lo
 
 ```Smalltalk
 Metacello image
-  baseline: 'Seaside';
+  baseline: 'Seaside3';
   lock.
 ```
 
@@ -152,20 +131,17 @@ You can unlock your project by executing:
 
 ```Smalltalk
 Metacello image
-  baseline: 'Seaside';
+  baseline: 'Seaside3';
   unlock.
 ```
 
 [1]: https://github.com/dalehenrich/metacello-work/blob/master/docs/MetacelloScriptingAPI.md
-[2]: http://www.lukas-renggli.ch/blog/gofer
 [3]: https://github.com/dalehenrich/metacello-work/blob/master/docs/MetacelloScriptingAPI.md#repository-descriptions
-[4]: https://github.com/dalehenrich/metacello-work/blob/master/docs/MetacelloScriptingAPI.md#repository-shortcuts
 [5]: https://github.com/dalehenrich/metacello-work/blob/master/docs/MetacelloScriptingAPI.md#loading
 [6]: https://github.com/dalehenrich/metacello-work/blob/master/docs/MetacelloScriptingAPI.md#listing
 [7]: https://github.com/dalehenrich/metacello-work/blob/master/docs/MetacelloScriptingAPI.md#metacelloprojectspec
 [8]: https://github.com/dalehenrich/metacello-work/blob/master/docs/MetacelloScriptingAPI.md#metacello-project-registry
 [9]: https://github.com/dalehenrich/metacello-work/blob/master/docs/MetacelloScriptingAPI.md#locking
-[10]: https://github.com/dalehenrich/metacello-work/blob/master/docs/MetacelloScriptingAPI.md#metacello-version-numbers
 [11]: https://github.com/dalehenrich/metacello-work/blob/master/docs/MetacelloUserGuide.md#get-a-new-version-of-the-configuration
 [12]: https://github.com/dalehenrich/metacello-work/blob/master/docs/MetacelloUserGuide.md#load-the-new-version
 "
@@ -260,14 +236,8 @@ Metacello >> className: className [
 Metacello >> execute: aBlock [
 	"Run one command with my executor. A Metacello runs one command and is thrown away. If the execution should be silent, disable Jobs. My executor keeps the resolution, even when the command fails (see resolution)"
 
-	^ silently
-		  ifTrue: [
-				  Job disableDuring: [
-						  aBlock value: self scriptExecutor.
-						  self scriptExecutor execute ] ]
-		  ifFalse: [
-				  aBlock value: self scriptExecutor.
-				  self scriptExecutor execute ]
+	aBlock value: self scriptExecutor.
+	^ self scriptExecutor execute
 ]
 
 { #category : 'api actions' }
@@ -316,7 +286,8 @@ Metacello >> ignoreImage [
 Metacello >> initialize [
 
 	super initialize.
-	silently := Smalltalk isInteractive not "Load silently in non interactive mode by default"
+	"Load silently in non interactive mode by default"
+	silently := Smalltalk isInteractive not
 ]
 
 { #category : 'api actions' }
@@ -353,11 +324,9 @@ Metacello >> lock [
 
 { #category : 'api actions' }
 Metacello >> locked [
-  "list of locked projects in registry"
+	"The project specs of the projects locked in the registry (see lock)"
 
-  ^ self
-    project: [ :projectSpec | projectSpec isLocked ];
-    list
+	^ MetacelloProjectRegistry registry registrations select: [ :each | each locked ] thenCollect: [ :each | each projectSpec ]
 ]
 
 { #category : 'api options' }
@@ -386,26 +355,6 @@ Metacello >> onConflictUseIncoming: incomingProjects useLoaded: loadedProjects [
 { #category : 'api options' }
 Metacello >> onConflictUseLoaded [
   self onConflict: [ :ex :loaded :incoming | ex useLoaded ]
-]
-
-{ #category : 'api options' }
-Metacello >> onDowngrade: aBlock [
-
-	self scriptExecutor onDowngrade: aBlock
-]
-
-{ #category : 'api options' }
-Metacello >> onDowngradeUseIncoming [
-  self onDowngrade: [ :ex :loaded :incoming | ex useIncoming ]
-]
-
-{ #category : 'api options' }
-Metacello >> onDowngradeUseIncoming: projectNames [
-
-	self onDowngrade: [ :ex :loaded :incoming |
-			(projectNames includes: loaded baseName)
-				ifTrue: [ ex useIncoming ]
-				ifFalse: [ ex useLoaded ] ]
 ]
 
 { #category : 'api options' }
@@ -519,7 +468,9 @@ Metacello >> resolver: aMetacelloResolver [
 { #category : 'accessing' }
 Metacello >> scriptExecutor [
 
-	^ scriptExecutor ifNil: [ scriptExecutor := MetacelloScriptApiExecutor new ]
+	^ scriptExecutor ifNil: [
+		  self scriptExecutorClass: MetacelloScriptApiExecutor.
+		  scriptExecutor ]
 ]
 
 { #category : 'accessing' }
@@ -527,14 +478,16 @@ Metacello >> scriptExecutorClass: anObject [
 
 	scriptExecutor ifNotNil: [ self error: 'The script executor class should be the first thing to parametrize and only once..' ].
 
-	scriptExecutor := anObject new
+	scriptExecutor := anObject new.
+	scriptExecutor silently: silently
 ]
 
 { #category : 'api options' }
 Metacello >> silently [
 	"no progress bars"
 
-	silently := true
+	silently := true.
+	scriptExecutor ifNotNil: [ scriptExecutor silently: true ]
 ]
 
 { #category : 'api repository shortcuts' }

@@ -21,34 +21,35 @@ RubEditingMode class >> buildTabKeymapOn: aBuilder [
 
 { #category : 'menu' }
 RubEditingMode class >> extendedSearchMenuOn: aBuilder [
-	(aBuilder item: #'extendedSearch' translated)
-		label: 'Code search...' translated;
+
+	(aBuilder item: #extendedSearch)
+		label: 'Code search...';
 		withSeparatorAfter;
 		with: [
-					(aBuilder item: #'Senders of it' translated)
-						keyText: 'n';
-						selector: #sendersOfIt.
-					(aBuilder item: #'Implementors of it' translated)
-						keyText: 'm';
-						selector: #implementorsOfIt.
-					(aBuilder item: #'References to it' translated)
-						keyText: 'N';
-						selector: #referencesToIt;
-						withSeparatorAfter.
-					(aBuilder item: #'Selectors containing it' translated)
-						keyText: 'W';
-						selector: #methodNamesContainingIt.
-					(aBuilder item: #'Case insensitive method literal strings with it' translated)
-						keyText: 'E';
-						selector: #methodStringsContainingit.
-					(aBuilder item: #'Case sensitive method literal strings with it' translated)
-						keyText: 'U';
-						selector: #methodCaseSensitiveStringsContainingIt.
-					(aBuilder item: #'Method source with it' translated)
-						selector: #methodSourceContainingIt;
-						withSeparatorAfter.
-					(aBuilder item: #'Class names containing it' translated) selector: #classNamesContainingIt.
-					(aBuilder item: #'Class comments with it' translated) selector: #classCommentsContainingIt ]
+			(aBuilder item: #'Senders of it')
+				keyText: 'n';
+				selector: #sendersOfIt.
+			(aBuilder item: #'Implementors of it')
+				keyText: 'm';
+				selector: #implementorsOfIt.
+			(aBuilder item: #'References to it')
+				keyText: 'N';
+				selector: #referencesToIt;
+				withSeparatorAfter.
+			(aBuilder item: #'Selectors containing it')
+				keyText: 'W';
+				selector: #methodNamesContainingIt.
+			(aBuilder item: #'Case insensitive method literal strings with it')
+				keyText: 'E';
+				selector: #methodStringsContainingit.
+			(aBuilder item: #'Case sensitive method literal strings with it')
+				keyText: 'U';
+				selector: #methodCaseSensitiveStringsContainingIt.
+			(aBuilder item: #'Method source with it')
+				selector: #methodSourceContainingIt;
+				withSeparatorAfter.
+			(aBuilder item: #'Class names containing it') selector: #classNamesContainingIt.
+			(aBuilder item: #'Class comments with it') selector: #classCommentsContainingIt ]
 ]
 
 { #category : 'menu' }

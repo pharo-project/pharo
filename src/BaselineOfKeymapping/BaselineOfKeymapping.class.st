@@ -5,12 +5,6 @@ Class {
 	#package : 'BaselineOfKeymapping'
 }
 
-{ #category : 'accessing' }
-BaselineOfKeymapping class >> corePackageNames [
-
-	^ self deepPackagesOfGroupNamed: #Core
-]
-
 { #category : 'baselines' }
 BaselineOfKeymapping >> baseline: spec [
 

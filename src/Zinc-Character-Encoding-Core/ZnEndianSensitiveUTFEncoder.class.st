@@ -15,13 +15,6 @@ Class {
 	#package : 'Zinc-Character-Encoding-Core'
 }
 
-{ #category : 'accessing' }
-ZnEndianSensitiveUTFEncoder class >> handlesEncoding: string [
-	"Return true when my instances handle the encoding described by string"
-
-	^ false
-]
-
 { #category : 'testing' }
 ZnEndianSensitiveUTFEncoder class >> isAbstract [
 	^ self = ZnEndianSensitiveUTFEncoder

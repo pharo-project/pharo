@@ -176,7 +176,7 @@ ZnUrl >> addPathSegment: segment [
 	"Modify the receiver's path by adding segment at the end"
 
 	segments ifNil: [ segments := OrderedCollection new ].
-	(segments notEmpty and: [ segments last = $/ ])
+	(segments isNotEmpty and: [ segments last = $/ ])
 		ifTrue: [ segments removeLast ].
 	segments add: segment
 ]
@@ -593,7 +593,7 @@ ZnUrl >> parseHostPort: stream [
 			stream atEnd
 				ifFalse: [
 					portNumber := Integer readFrom: stream ifFail: [ ZnPortNotANumber signal ].
-					(portNumber between: 1 and: 65535) ifFalse: [ DomainError signalFrom: 1 to: 65535 ].
+					(portNumber between: 1 and: 65535) ifFalse: [ (ZnPortNotANumber port: portNumber) signal ].
 					self port: portNumber ] ]
 ]
 

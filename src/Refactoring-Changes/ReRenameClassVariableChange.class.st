@@ -10,8 +10,11 @@ Class {
 
 { #category : 'private' }
 ReRenameClassVariableChange >> addNewVariable [
-	(changeFactory addClassVariable: newName to: self changeClass)
-		execute
+	"The new class variable is a copy of the old one under the new name, so it keeps its kind and its arguments"
+
+	| class |
+	class := self changeClass.
+	class addClassVariable: ((class classVariableNamed: oldName) copy name: newName asSymbol)
 ]
 
 { #category : 'private' }

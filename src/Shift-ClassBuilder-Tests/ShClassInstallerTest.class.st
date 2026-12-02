@@ -57,6 +57,40 @@ ShClassInstallerTest >> tearDown [
 ]
 
 { #category : 'tests' }
+ShClassInstallerTest >> testAddingSeveralClassSideVariablesModifiesTheClassOnce [
+
+	| modifications |
+	newClass := self newClass: #ShCITestClass slots: #(  ).
+	modifications := 0.
+	SystemAnnouncer uniqueInstance weak
+		when: ClassModifiedClassDefinition
+		do: [ :announcement | announcement classAffected == newClass class ifTrue: [ modifications := modifications + 1 ] ]
+		for: self.
+
+	[ newClass class addInstVarNamed: 'a b c' ] ensure: [ SystemAnnouncer uniqueInstance unsubscribe: self ].
+
+	self assert: modifications equals: 1.
+	self assert: (#( a b c ) allSatisfy: [ :each | newClass class hasSlotNamed: each ])
+]
+
+{ #category : 'tests' }
+ShClassInstallerTest >> testAddingSeveralVariablesModifiesTheClassOnce [
+
+	| modifications |
+	newClass := self newClass: #ShCITestClass slots: #(  ).
+	modifications := 0.
+	SystemAnnouncer uniqueInstance weak
+		when: ClassModifiedClassDefinition
+		do: [ :announcement | announcement classAffected == newClass ifTrue: [ modifications := modifications + 1 ] ]
+		for: self.
+
+	[ newClass addInstVarNamed: 'a b c' ] ensure: [ SystemAnnouncer uniqueInstance unsubscribe: self ].
+
+	self assert: modifications equals: 1.
+	self assert: newClass instVarNames equals: #( a b c )
+]
+
+{ #category : 'tests' }
 ShClassInstallerTest >> testBuildingClassesWithSlotsClassifiesItsMethods [
 	"This is a regression test. 
 	What was happening before was that the slots were generating a method to initialize themselves and after that the old class organization was copied. The problem is that during the first class creation, this was reseting the protocol of the generated slot methods."
@@ -430,6 +464,17 @@ ShClassInstallerTest >> testModifyingClassSideInstances [
 ]
 
 { #category : 'tests' }
+ShClassInstallerTest >> testModifyingClassSideKeepsItsSlots [
+
+	newClass := self newClass: #ShCITestClass slots: #(  ) metaclassSlots: { (#aSlot => ShTestSlot) }.
+
+	newClass class addInstVarNamed: 'aVariable'.
+
+	self assert: (newClass class hasSlotNamed: #aVariable).
+	self assert: (newClass class slotNamed: #aSlot) class equals: ShTestSlot
+]
+
+{ #category : 'tests' }
 ShClassInstallerTest >> testModifyingSuperclass [
 
 	superClass := self newClass: #ShCITestClass slots: #( anInstanceVariable ).
@@ -487,6 +532,38 @@ ShClassInstallerTest >> testRecompilingAClassKeepExtensionMethodsAsExtension [
 	self assert: extensionMethod isExtension.
 	self assert: extensionMethod package name equals: self generatedClassesPackageName , '2' ] ensure: [
 		self packageOrganizer removePackage: self generatedClassesPackageName , '2' ]
+]
+
+{ #category : 'tests' }
+ShClassInstallerTest >> testRemovingClassSlotKeepsTheValuesOfTheOthers [
+
+	newClass := self newClass: #ShCITestClass slots: #(  ) metaclassSlots: #( a b c ).
+	newClass
+		instVarNamed: #a put: 1;
+		instVarNamed: #b put: 2;
+		instVarNamed: #c put: 3.
+
+	newClass class removeSlot: (newClass class slotNamed: #a).
+
+	self assert: (newClass instVarNamed: #b) equals: 2.
+	self assert: (newClass instVarNamed: #c) equals: 3
+]
+
+{ #category : 'tests' }
+ShClassInstallerTest >> testRemovingSlotKeepsTheValuesOfTheOthers [
+
+	| instance |
+	newClass := self newClass: #ShCITestClass slots: #( a b c ).
+	instance := newClass new.
+	instance
+		instVarNamed: #a put: 1;
+		instVarNamed: #b put: 2;
+		instVarNamed: #c put: 3.
+
+	newClass removeSlot: (newClass slotNamed: #a).
+
+	self assert: (instance instVarNamed: #b) equals: 2.
+	self assert: (instance instVarNamed: #c) equals: 3
 ]
 
 { #category : 'tests' }

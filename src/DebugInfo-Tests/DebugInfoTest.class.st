@@ -443,7 +443,7 @@ DebugInfoTest >> testNotStopAtDynamicArrayCreation [
 	dynamicArrayCreationNode := methodToTest ast statements first.
 	arrayCreationPCs := dynamicArrayCreationNode methodNode pcsForNode:
 		                    dynamicArrayCreationNode.
-	self assert: arrayCreationPCs notEmpty.
+	self assert: arrayCreationPCs isNotEmpty.
 
 	self deny: (debugInfo shouldStopAt: arrayCreationPCs first)
 ]
@@ -465,7 +465,7 @@ DebugInfoTest >> testNotStopAtFullBlockCreation [
 	"A block may have many PCs: the creation of the block but also the creation of the temp verctor and the copied vars
 	None of them are stop points."
 	blockCreationPCs := blockNode methodNode pcsForNode: blockNode.
-	self assert: blockCreationPCs notEmpty.
+	self assert: blockCreationPCs isNotEmpty.
 
 	blockCreationPCs do: [ :e | self deny: (debugInfo shouldStopAt: e) ]
 ]
@@ -478,7 +478,7 @@ DebugInfoTest >> testNotStopAtLiterals [
 	debugInfo := self newDebugInfoFor: methodToTest.
 
 	literalNodes := methodToTest ast statements.
-	self assert: literalNodes notEmpty.
+	self assert: literalNodes isNotEmpty.
 
 	literalNodes do: [ :node |
 			| literalPCs |
@@ -500,7 +500,7 @@ DebugInfoTest >> testNotStopAtVariableReads [
 	debugInfo := self newDebugInfoFor: methodToTest.
 
 	variableNodes := methodToTest ast statements.
-	self assert: variableNodes notEmpty.
+	self assert: variableNodes isNotEmpty.
 
 	variableNodes do: [ :node |
 			| variableReadPCs |
@@ -784,7 +784,7 @@ DebugInfoTest >> testReadLocalBlockTempVectorTemporaryVariableFromClosure [
 			equals: 3 ] value: 7.
 
 	"Verify that the inner block got effectively executed"
-	self assert: debugInfo notNil
+	self assert: debugInfo isNotNil
 ]
 
 { #category : 'tests - read variables' }
@@ -1011,7 +1011,7 @@ DebugInfoTest >> testReadOuterBlockCopiedTemporaryVariableFromClosure [
 				equals: 42 ] value ] value: 7.
 
 	"Verify that the inner block got effectively executed"
-	self assert: debugInfo notNil
+	self assert: debugInfo isNotNil
 ]
 
 { #category : 'tests - read variables' }
@@ -1067,7 +1067,7 @@ DebugInfoTest >> testReadOuterBlockTempVectorTemporaryVariableFromClosure [
 				equals: 3 ] value ] value: 7.
 
 	"Verify that the inner block got effectively executed"
-	self assert: debugInfo notNil
+	self assert: debugInfo isNotNil
 ]
 
 { #category : 'tests - read variables' }
@@ -1096,7 +1096,7 @@ DebugInfoTest >> testReadOuterBlockTemporaryVariableFromClosure [
 				equals: 42 ] value ] value: 7.
 
 	"Verify that the inner block got effectively executed"
-	self assert: debugInfo notNil
+	self assert: debugInfo isNotNil
 ]
 
 { #category : 'tests - read variables' }
@@ -1125,7 +1125,7 @@ DebugInfoTest >> testReadOuterBlockTemporaryVariableFromOptimizedBlock [
 					equals: 42 ] ] value: 7.
 
 	"Verify that the inner block got effectively executed"
-	self assert: debugInfo notNil
+	self assert: debugInfo isNotNil
 ]
 
 { #category : 'tests - read variables' }

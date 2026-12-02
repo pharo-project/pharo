@@ -25,12 +25,6 @@ ReRenameArgumentOrTemporaryDriver2 class >> driverName [
 ]
 
 { #category : 'accessing' }
-ReRenameArgumentOrTemporaryDriver2 class >> shouldPreviewChangesByDefault [
-
-	^ true
-]
-
-{ #category : 'accessing' }
 ReRenameArgumentOrTemporaryDriver2 >> applicabilityPreconditionsMessage [
 
 	^ refactoring failedApplicabilityMessage

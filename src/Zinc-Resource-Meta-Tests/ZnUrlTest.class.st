@@ -333,6 +333,13 @@ ZnUrlTest >> testParsingEscape [
 ]
 
 { #category : 'testing' }
+ZnUrlTest >> testParsingPortOutOfRange [
+
+	self should: [ ZnUrl fromString: 'http://foo:0' ] raise: ZnPortNotANumber.
+	self should: [ ZnUrl fromString: 'http://foo:65536' ] raise: ZnPortNotANumber
+]
+
+{ #category : 'testing' }
 ZnUrlTest >> testParsingSimple [
 	| url |
 	url := ZnUrl fromString: 'http://www.example.com:8080/foo/bar/baz.txt?x=1&y=2#m1'.

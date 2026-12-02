@@ -29,11 +29,11 @@ MetacelloRepositorySpec >> acceptVisitor: aVisitor [
 
 { #category : 'mc support' }
 MetacelloRepositorySpec >> canUpgradeTo: aMetacelloRepositorySpec [
-  self description = aMetacelloRepositorySpec description
-    ifTrue: [ ^ true ].
-  (#('github' 'gitorious' 'bitbucket') includes: self type)
-    ifTrue: [ ^ self createRepository canUpgradeTo: aMetacelloRepositorySpec createRepository ].
-  ^ false
+
+	self description = aMetacelloRepositorySpec description ifTrue: [ ^ true ].
+	(#( 'github' 'bitbucket' ) includes: self type) ifTrue: [
+		^ self createRepository canUpgradeTo: aMetacelloRepositorySpec createRepository ].
+	^ false
 ]
 
 { #category : 'mc support' }
@@ -82,7 +82,8 @@ MetacelloRepositorySpec >> hasNoLoadConflicts: aMetacelloRepositorySpec [
 	self type = aMetacelloRepositorySpec type ifFalse: [ "if the types are different then we don't need to create the repoitory to 
        know that there will be conflicts"
 		^ false ].
-	(#( 'github' 'gitorious' 'bitbucket' ) includes: self type) ifTrue: [ ^ self createRepository hasNoLoadConflicts: aMetacelloRepositorySpec createRepository ].
+	(#( 'github' 'bitbucket' ) includes: self type) ifTrue: [
+		^ self createRepository hasNoLoadConflicts: aMetacelloRepositorySpec createRepository ].
 	^ false
 ]
 

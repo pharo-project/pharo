@@ -20,9 +20,10 @@ Class >> addSlot: aSlot [
 { #category : '*Shift-ClassBuilder' }
 Class >> removeClassSlot: aSlot [
 	<reflection: 'Class structural modification - Slot modification'>
+	"The builder numbers anew the slots it gets, and my class side is migrated through its own slots: it gets copies, as fillFor: gives it"
 	^ self classInstaller update: self to: [ :builder |
 		builder
-			classSlots: (self class classLayout slots copyWithout: aSlot)]
+			classSlots: ((self class classLayout slots copyWithout: aSlot) collect: [ :each | each copy ])]
 ]
 
 { #category : '*Shift-ClassBuilder' }
@@ -31,6 +32,7 @@ Class >> removeSlot: aSlot [
 	(self classLayout slots includes: aSlot) ifFalse: [
 		self error: aSlot name , ' is not one of my slots' ].
 
+	"The builder numbers anew the slots it gets, and my instances are migrated through my own slots: it gets copies, as fillFor: gives it"
 	^ self classInstaller update: self to: [ :builder |
-		  builder slots: (self classLayout slots copyWithout: aSlot) ]
+		  builder slots: ((self classLayout slots copyWithout: aSlot) collect: [ :each | each copy ]) ]
 ]

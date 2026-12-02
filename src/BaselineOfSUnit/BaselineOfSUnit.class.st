@@ -17,12 +17,6 @@ Class {
 	#package : 'BaselineOfSUnit'
 }
 
-{ #category : 'accessing' }
-BaselineOfSUnit class >> corePackageNames [
-
-	^ self packagesOfGroupNamed: #Core
-]
-
 { #category : 'baselines' }
 BaselineOfSUnit >> baseline: spec [
 	<baseline>

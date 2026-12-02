@@ -51,9 +51,10 @@ RBNegationCondition >> printOn: aStream [
 ]
 
 { #category : 'displaying' }
-RBNegationCondition >> violationMessageOn: aStream [ 
+RBNegationCondition >> violationMessageOn: aStream [
+	"I fail when my condition holds, so I report its message for that case"
 
-	condition violationMessageOn: aStream
+	aStream nextPutAll: self errorString
 ]
 
 { #category : 'accessing' }

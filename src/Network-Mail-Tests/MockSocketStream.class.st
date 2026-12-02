@@ -9,9 +9,8 @@ Class {
 		'inStream',
 		'outStream'
 	],
-	#category : 'Network-Tests-Kernel',
-	#package : 'Network-Tests',
-	#tag : 'Kernel'
+	#category : 'Network-Mail-Tests',
+	#package : 'Network-Mail-Tests'
 }
 
 { #category : 'instance creation' }
