@@ -3,7 +3,7 @@ I am a version source that answers from versions and baselines given up front: r
 "
 Class {
 	#name : 'MetacelloMVSRecordedSource',
-	#superclass : 'MetacelloMVSVersionSource',
+	#superclass : 'MetacelloVersionSource',
 	#instVars : [
 		'dates',
 		'baselines',
@@ -31,7 +31,7 @@ MetacelloMVSRecordedSource >> baselineOf: aCandidate using: aGraph [
 			  unreadable
 				  at: aCandidate repositoryDescription
 				  ifAbsent: [
-				  MetacelloMVSBaselineDefinitions error: #repositoryFailure text: 'Not recorded: the baseline of ' , aCandidate printString ] ]
+				  MetacelloBaselineDefinitions error: #repositoryFailure text: 'Not recorded: the baseline of ' , aCandidate printString ] ]
 ]
 
 { #category : 'initialization' }
@@ -128,7 +128,7 @@ MetacelloMVSRecordedSource >> repository: aRepository at: aVersion class: aClass
 					 source: each third) ].
 	self repository: aRepository at: aVersion baseline: (self
 			 problemsFrom: aCollectionOfTriples
-			 into: (MetacelloMVSBaselineDefinitions definitions: definitions repository: aRepositoryDescription))
+			 into: (MetacelloBaselineDefinitions definitions: definitions repository: aRepositoryDescription))
 ]
 
 { #category : 'building' }
@@ -138,7 +138,7 @@ MetacelloMVSRecordedSource >> repository: aRepository at: aVersion unreadable: a
 	self
 		repository: aRepository
 		at: aVersion
-		baseline: (self problemsFrom: aCollectionOfTriples into: MetacelloMVSBaselineDefinitions none)
+		baseline: (self problemsFrom: aCollectionOfTriples into: MetacelloBaselineDefinitions none)
 ]
 
 { #category : 'building' }
@@ -159,7 +159,7 @@ MetacelloMVSRecordedSource >> repository: aRepository version: aVersion project:
 	"aVersion of aRepository, whose BaselineOf<aProjectName> has the baseline: method aMethodSource. For tests written by hand"
 
 	versions at: aRepository put: ((versions at: aRepository ifAbsent: [ #(  ) ]) copyWith: aVersion).
-	self repository: aRepository at: aVersion baseline: (MetacelloMVSBaselineDefinitions
+	self repository: aRepository at: aVersion baseline: (MetacelloBaselineDefinitions
 			 baselineClassNamed: 'BaselineOf' , aProjectName
 			 method: aMethodSource
 			 repository: aRepository , ':' , aVersion)
@@ -173,7 +173,7 @@ MetacelloMVSRecordedSource >> repository: aRepository versions: aCollection [
 
 { #category : 'printing' }
 MetacelloMVSRecordedSource >> storeBaseline: aBaselineDefinitions of: aRepository at: aVersion on: aStream [
-	"The baseline class and its own methods: the other classes of the baseline package are not read (see MetacelloMVSBaselineSandbox>>baselineClass)"
+	"The baseline class and its own methods: the other classes of the baseline package are not read (see MetacelloBaselineSandbox>>baselineClass)"
 
 	| problems class |
 	problems := (aBaselineDefinitions problems collect: [ :each | each asArray ]) asArray.

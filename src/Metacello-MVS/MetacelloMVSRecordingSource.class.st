@@ -3,7 +3,7 @@ I am a version source that answers what another source answers, and records it a
 "
 Class {
 	#name : 'MetacelloMVSRecordingSource',
-	#superclass : 'MetacelloMVSVersionSource',
+	#superclass : 'MetacelloVersionSource',
 	#instVars : [
 		'source',
 		'recorded'

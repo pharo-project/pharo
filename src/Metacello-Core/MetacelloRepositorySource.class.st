@@ -4,18 +4,18 @@ I am the version source mvs reads real repositories through: I ask the repositor
 Repositories that know no versions (Monticello's) answer none, so nothing of them is ever selected.
 "
 Class {
-	#name : 'MetacelloMVSRepositorySource',
-	#superclass : 'MetacelloMVSVersionSource',
+	#name : 'MetacelloRepositorySource',
+	#superclass : 'MetacelloVersionSource',
 	#category : 'Metacello-Core',
 	#package : 'Metacello-Core'
 }
 
 { #category : 'reading' }
-MetacelloMVSRepositorySource >> baselineOf: aCandidate using: aGraph [
+MetacelloRepositorySource >> baselineOf: aCandidate using: aGraph [
 	"The baseline of the version of aCandidate, as the repository aGraph gives for it reads it, with a warning when its packages are in FileTree format. Never signals: what cannot be read becomes a problem"
 
 	| findings definitions format |
-	findings := MetacelloMVSBaselineDefinitions none.
+	findings := MetacelloBaselineDefinitions none.
 	[
 		definitions := aCandidate baselineFrom: aGraph.
 		format := aCandidate fileFormatFrom: aGraph ]
@@ -34,7 +34,7 @@ MetacelloMVSRepositorySource >> baselineOf: aCandidate using: aGraph [
 ]
 
 { #category : 'reading' }
-MetacelloMVSRepositorySource >> versionsOf: aRepository using: aGraph ifFail: aBlock [
+MetacelloRepositorySource >> versionsOf: aRepository using: aGraph ifFail: aBlock [
 	"The repository is not ours: whatever it fails with (unknown host, no network) is the value of aBlock with why"
 
 	^ [ (aGraph repositoryAt: aRepository) versions asArray ]

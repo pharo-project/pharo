@@ -222,7 +222,7 @@ MetacelloMVSResolver >> holdsBaselineOf: aProjectSpec requestedBy: aRequester [
 
 	| version |
 	version := (self isFromPharoSource: aProjectSpec)
-		           ifTrue: [ MetacelloMVSDevVersion description: MetacelloPharoSource repositoryDescription ]
+		           ifTrue: [ MetacelloDevVersion description: MetacelloPharoSource repositoryDescription ]
 		           ifFalse: [ aRequester version ].
 	^ graph hasBaselineOf: (self probeFor: aProjectSpec at: version)
 ]
@@ -642,7 +642,7 @@ MetacelloMVSResolver >> requireDev: aDevSpec by: aRequester in: aRequirement [
 	self
 		select: (self
 				 candidateFor: aDevSpec
-				 version: (MetacelloMVSDevVersion description: (graph descriptionOf: aDevSpec))
+				 version: (MetacelloDevVersion description: (graph descriptionOf: aDevSpec))
 				 requiredBy: aRequester
 				 in: aRequirement)
 		in: aRequirement.

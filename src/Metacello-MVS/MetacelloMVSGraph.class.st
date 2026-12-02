@@ -1,7 +1,7 @@
 "
-I am the facts resolution works on: the versions and dates of each repository, and the reading of the baseline of each version. What I was told (tests) is kept; anything else I ask my source (a MetacelloMVSVersionSource) once, and cache.
+I am the facts resolution works on: the versions and dates of each repository, and the reading of the baseline of each version. What I was told (tests) is kept; anything else I ask my source (a MetacelloVersionSource) once, and cache.
 
-The source answers baseline definitions; I run them in a MetacelloMVSBaselineSandbox, checking the minimum Pharo against pharoMajor (this image's unless told), and keep the MetacelloMVSBaselineReading. I never signal: the baseline is third-party code, so whatever it fails with becomes a finding, and a repository whose versions cannot be read has no versions and a failure (failureOf:).
+The source answers baseline definitions; I run them in a MetacelloBaselineSandbox, checking the minimum Pharo against pharoMajor (this image's unless told), and keep the MetacelloMVSBaselineReading. I never signal: the baseline is third-party code, so whatever it fails with becomes a finding, and a repository whose versions cannot be read has no versions and a failure (failureOf:).
 
 I get each repository once from the resolver resolving with me, which creates it (resolver:, see MetacelloResolver>>repositoryFor:), and pass myself to my source so it reads from those repositories.
 "
@@ -93,7 +93,7 @@ MetacelloMVSGraph >> hasVersions: aProjectSpec ifFail: aBlock [
 
 	| repository |
 	aProjectSpec repositoryDescriptions size = 1 ifFalse: [ ^ false ].
-	"The repository is not ours, and creating it fails in ways with no common class: Monticello signals a plain Error for an unknown type, Iceberg its own errors when it cannot clone, the file system its own for a missing directory. Each becomes a finding instead of stopping the resolution, as reading its versions does (see MetacelloMVSRepositorySource>>versionsOf:ifFail:)"
+	"The repository is not ours, and creating it fails in ways with no common class: Monticello signals a plain Error for an unknown type, Iceberg its own errors when it cannot clone, the file system its own for a missing directory. Each becomes a finding instead of stopping the resolution, as reading its versions does (see MetacelloRepositorySource>>versionsOf:ifFail:)"
 	repository := [ self repositoryUrlOf: aProjectSpec ]
 		              on: Error
 		              do: [ :error | ^ aBlock value: (self descriptionOf: aProjectSpec) , ': ' , error description ].
@@ -157,7 +157,7 @@ MetacelloMVSGraph >> projectVersionOf: aCandidate [
 MetacelloMVSGraph >> read: aBaselineDefinitions of: aCandidate into: aProjectVersion [
 
 	| sandbox |
-	sandbox := MetacelloMVSBaselineSandbox
+	sandbox := MetacelloBaselineSandbox
 		           onDefinitions: aBaselineDefinitions definitions
 		           repository: aBaselineDefinitions repositoryDescription.
 	aProjectVersion repositoryDescription: aBaselineDefinitions repositoryDescription.

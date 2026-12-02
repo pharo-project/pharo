@@ -6,7 +6,7 @@ When I know where the baseline is read from (repository:tag/path), a baseline as
 requirementsInto: gives an MetacelloMVSBaselineReading the baseline class and its version spec; the reading expands groups from them.
 "
 Class {
-	#name : 'MetacelloMVSBaselineSandbox',
+	#name : 'MetacelloBaselineSandbox',
 	#superclass : 'Object',
 	#instVars : [
 		'definitions',
@@ -17,14 +17,14 @@ Class {
 }
 
 { #category : 'instance creation' }
-MetacelloMVSBaselineSandbox class >> onDefinitions: aCollection [
+MetacelloBaselineSandbox class >> onDefinitions: aCollection [
 	"The Monticello definitions of a BaselineOf class, whatever format they were read from"
 
 	^ self new setDefinitions: aCollection
 ]
 
 { #category : 'instance creation' }
-MetacelloMVSBaselineSandbox class >> onDefinitions: aCollection repository: aRepositoryString [
+MetacelloBaselineSandbox class >> onDefinitions: aCollection repository: aRepositoryString [
 
 	^ (self onDefinitions: aCollection)
 		  setRepositoryString: aRepositoryString;
@@ -32,7 +32,7 @@ MetacelloMVSBaselineSandbox class >> onDefinitions: aCollection repository: aRep
 ]
 
 { #category : 'reading' }
-MetacelloMVSBaselineSandbox >> anonymousSubclassOf: aClass named: aSymbol with: aBlock [
+MetacelloBaselineSandbox >> anonymousSubclassOf: aClass named: aSymbol with: aBlock [
 	"A subclass of aClass named aSymbol, installed nowhere. The class builder looks the name up in the environment it installs into, even for an anonymous class, and would update a class of that name in the image: it builds in an empty environment instead. The class then gets the image's environment back, so that its methods compile against the image's globals"
 
 	| class |
@@ -47,7 +47,7 @@ MetacelloMVSBaselineSandbox >> anonymousSubclassOf: aClass named: aSymbol with: 
 ]
 
 { #category : 'reading' }
-MetacelloMVSBaselineSandbox >> baselineClass [
+MetacelloBaselineSandbox >> baselineClass [
 	"An anonymous subclass of BaselineOf with the variables and methods of my definitions, installed nowhere: a class of the same name in the image is neither used nor changed. The extensions the baseline package makes to other classes are left out: compiled here they would land in the wrong class, and in a package of the image"
 
 	| classDefinition baselineClass |
@@ -66,7 +66,7 @@ MetacelloMVSBaselineSandbox >> baselineClass [
 ]
 
 { #category : 'reading' }
-MetacelloMVSBaselineSandbox >> copiesProjects [
+MetacelloBaselineSandbox >> copiesProjects [
 	"Whether the baseline aliases a project with project:copyFrom:with:, a second name for the same requirement"
 
 	self methodASTsDo: [ :ast | (ast sentMessages includes: #project:copyFrom:with:) ifTrue: [ ^ true ] ].
@@ -74,7 +74,7 @@ MetacelloMVSBaselineSandbox >> copiesProjects [
 ]
 
 { #category : 'reading' }
-MetacelloMVSBaselineSandbox >> imageQueries [
+MetacelloBaselineSandbox >> imageQueries [
 	"What the baseline asks the image to decide its dependencies, in its code (not its comments): the globals Smalltalk, SystemVersion, BaselineOfPharo, and the messages classNamed: and environment. Its requirements can then depend on the image that resolves them"
 
 	| found |
@@ -89,19 +89,19 @@ MetacelloMVSBaselineSandbox >> imageQueries [
 ]
 
 { #category : 'reading' }
-MetacelloMVSBaselineSandbox >> messageNodesDo: aBlock [
+MetacelloBaselineSandbox >> messageNodesDo: aBlock [
 
 	self methodASTsDo: [ :ast | ast allChildren do: [ :node | node isMessage ifTrue: [ aBlock value: node ] ] ]
 ]
 
 { #category : 'reading' }
-MetacelloMVSBaselineSandbox >> methodASTsDo: aBlock [
+MetacelloBaselineSandbox >> methodASTsDo: aBlock [
 
 	definitions do: [ :each | each isMethodDefinition ifTrue: [ aBlock value: (OCParser parseMethod: each source) ] ]
 ]
 
 { #category : 'reading' }
-MetacelloMVSBaselineSandbox >> platformBlocks [
+MetacelloBaselineSandbox >> platformBlocks [
 	"The Pharo-specific attributes of for:do: blocks, such as #'pharo14.x'"
 
 	| found |
@@ -118,7 +118,7 @@ MetacelloMVSBaselineSandbox >> platformBlocks [
 ]
 
 { #category : 'reading' }
-MetacelloMVSBaselineSandbox >> replacements [
+MetacelloBaselineSandbox >> replacements [
 	"What the baseline replaces with spec replace: 'Bloc' with: 'github://me/Bloc:v3.0.1-fix/src': project name -> repository string, literals only"
 
 	| found |
@@ -130,7 +130,7 @@ MetacelloMVSBaselineSandbox >> replacements [
 ]
 
 { #category : 'reading' }
-MetacelloMVSBaselineSandbox >> repositorySuperclass [
+MetacelloBaselineSandbox >> repositorySuperclass [
 	"BaselineOf, or an anonymous subclass of it answering where the baseline is loaded from: where I read it. A superclass, so that a baseline overriding these methods can still call super"
 
 	| superclass |
@@ -143,7 +143,7 @@ MetacelloMVSBaselineSandbox >> repositorySuperclass [
 ]
 
 { #category : 'reading' }
-MetacelloMVSBaselineSandbox >> requirementsInto: aProjectVersion [
+MetacelloBaselineSandbox >> requirementsInto: aProjectVersion [
 	"Give aProjectVersion the baseline class and its version spec on this platform, and answer the projects a load of the default groups requires, as project specs (see MetacelloMVSBaselineReading>>#referencesFor:into:)"
 
 	aProjectVersion baselineClass: self baselineClass.
@@ -151,19 +151,19 @@ MetacelloMVSBaselineSandbox >> requirementsInto: aProjectVersion [
 ]
 
 { #category : 'reading' }
-MetacelloMVSBaselineSandbox >> setDefinitions: aCollection [
+MetacelloBaselineSandbox >> setDefinitions: aCollection [
 
 	definitions := aCollection
 ]
 
 { #category : 'reading' }
-MetacelloMVSBaselineSandbox >> setRepositoryString: aString [
+MetacelloBaselineSandbox >> setRepositoryString: aString [
 
 	repositoryString := aString
 ]
 
 { #category : 'reading' }
-MetacelloMVSBaselineSandbox >> usesRemovedMetacelloAPI [
+MetacelloBaselineSandbox >> usesRemovedMetacelloAPI [
 	"Whether the baseline sends packageRepositoryURL, which Metacello no longer has (packageRepositoryURLForSpec: replaced it) and which only this sandbox still answers"
 
 	self methodASTsDo: [ :ast | (ast sentMessages includes: #packageRepositoryURL) ifTrue: [ ^ true ] ].

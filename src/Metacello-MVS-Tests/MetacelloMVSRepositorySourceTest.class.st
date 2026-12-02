@@ -1,5 +1,5 @@
 "
-I test how MetacelloMVSRepositorySource asks the repositories Metacello's platform creates for their versions and baselines, on a test platform and repository.
+I test how MetacelloRepositorySource asks the repositories Metacello's platform creates for their versions and baselines, on a test platform and repository.
 "
 Class {
 	#name : 'MetacelloMVSRepositorySourceTest',
@@ -29,7 +29,7 @@ MetacelloMVSRepositorySourceTest >> candidateFor: aRepositoryString [
 { #category : 'tests' }
 MetacelloMVSRepositorySourceTest >> fooBaseline [
 
-	^ (MetacelloMVSBaselineDefinitions
+	^ (MetacelloBaselineDefinitions
 		   baselineClassNamed: 'BaselineOfFoo'
 		   method: 'baseline: spec
 	<baseline>
@@ -45,7 +45,7 @@ MetacelloMVSRepositorySourceTest >> setUp [
 	MetacelloPlatform current: platform.
 	repository := MetacelloMVSTestRepository new.
 	platform repository: 'github://acme/Foo' is: repository.
-	source := MetacelloMVSRepositorySource new.
+	source := MetacelloRepositorySource new.
 	"The graph gets the repositories the source reads from its resolver"
 	graph := MetacelloMVSGraph on: source.
 	MetacelloMVSResolver on: graph

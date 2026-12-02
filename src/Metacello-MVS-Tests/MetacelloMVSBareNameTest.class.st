@@ -32,7 +32,7 @@ MetacelloMVSBareNameTest >> barIn: aResolution [
 { #category : 'helpers' }
 MetacelloMVSBareNameTest >> pharoSourceHoldsBar [
 
-	source readFrom: MetacelloPharoSource repositoryDescription baseline: (MetacelloMVSBaselineDefinitions
+	source readFrom: MetacelloPharoSource repositoryDescription baseline: (MetacelloBaselineDefinitions
 		 baselineClassNamed: 'BaselineOfBar'
 		 method: self barBaseline
 		 repository: MetacelloPharoSource repositoryDescription)
@@ -168,7 +168,7 @@ MetacelloMVSBareNameTest >> testTheGraphGetsItsRepositoriesFromItsResolver [
 	| repository resolver |
 	repository := MCDictionaryRepository new.
 	MetacelloPlatform current repository: 'tonel://elsewhere' is: repository.
-	graph := MetacelloMVSGraph on: MetacelloMVSRepositorySource new.
+	graph := MetacelloMVSGraph on: MetacelloRepositorySource new.
 	resolver := MetacelloMVSResolver on: graph.
 	resolver pharoSource: (MetacelloPharoSource description: 'tonel://elsewhere').
 
