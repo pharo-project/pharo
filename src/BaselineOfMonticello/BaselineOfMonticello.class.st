@@ -44,7 +44,7 @@ BaselineOfMonticello >> baseline: spec [
 		spec baseline: 'Network' with: [
 			spec
 				repository: (self packageRepositoryURLForSpec: spec);
-				loads: #( 'Core' 'MIME' ) ].
+				loads: #( 'Core' ) ].
 
 		spec baseline: 'Random' with: [
 			spec
