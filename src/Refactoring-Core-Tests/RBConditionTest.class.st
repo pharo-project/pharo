@@ -290,6 +290,15 @@ RBConditionTest >> testIsClassNamedDefinedInNot [
 ]
 
 { #category : 'tests' }
+RBConditionTest >> testNegationViolationMessageSaysWhatHolds [
+
+	| condition |
+	condition := (RBCondition withBlock: [ true ] errorString: 'it <1?holds:does not hold>') not.
+	self deny: condition check.
+	self assert: (String streamContents: [ :stream | condition violationMessageOn: stream ]) equals: 'it holds'
+]
+
+{ #category : 'tests' }
 RBConditionTest >> testTrue [
 	
 	self assert: RBCondition true check.

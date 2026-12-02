@@ -13,37 +13,35 @@ Class {
 }
 
 { #category : 'testing' }
-ClyBrowseCoveringTestCaseCommand class >> canBeExecutedInContext: aBrowserContext [
-	(super canBeExecutedInContext: aBrowserContext) ifFalse: [ ^false ].
+ClyBrowseCoveringTestCaseCommand >> canBeExecuted [
 
-	^ aBrowserContext lastSelectedItem hasProperty: ClyTestedClassProperty
+	super canBeExecuted ifFalse: [ ^ false ].
+
+	^ self context lastSelectedItem hasProperty: ClyTestedClassProperty
 ]
 
-{ #category : 'activation' }
-ClyBrowseCoveringTestCaseCommand class >> fullBrowserMenuActivation [
-	<classAnnotation>
-	^ CmdContextMenuActivation
-		byItemOf: ClyQueryMenuGroup
-		for: ClyClass asCalypsoItemContext
+{ #category : 'execution' }
+ClyBrowseCoveringTestCaseCommand >> executeRefactoring [
+
+	| testCase |
+	testCase := (selectedClassItem getProperty: ClyTestedClassProperty) coveringTestCase.
+	self browser spawnBrowser: ClyFullBrowserMorph withState: [ :b | b selectClass: testCase ]
+]
+
+{ #category : 'testing' }
+ClyBrowseCoveringTestCaseCommand >> isAvailableInMenuOf: aToolContext [
+
+	^ aToolContext isAboutBrowserItemType: ClyClass
 ]
 
 { #category : 'accessing' }
-ClyBrowseCoveringTestCaseCommand >> defaultMenuItemName [
+ClyBrowseCoveringTestCaseCommand >> name [
 	^ 'Browse test class'
 ]
 
 { #category : 'execution' }
-ClyBrowseCoveringTestCaseCommand >> execute [
-	| testCase |
-	testCase := (selectedClassItem getProperty: ClyTestedClassProperty) coveringTestCase.
+ClyBrowseCoveringTestCaseCommand >> prepareFullExecution [
 
-	browser spawnBrowser: ClyFullBrowserMorph withState: [ :b |
-		b selectClass: testCase]
-]
-
-{ #category : 'execution' }
-ClyBrowseCoveringTestCaseCommand >> prepareFullExecutionInContext: aToolContext [
-	super prepareFullExecutionInContext: aToolContext.
-
-	selectedClassItem := aToolContext lastSelectedItem
+	super prepareFullExecution.
+	selectedClassItem := self context lastSelectedItem
 ]

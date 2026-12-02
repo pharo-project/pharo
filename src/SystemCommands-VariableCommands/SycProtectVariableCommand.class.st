@@ -11,35 +11,42 @@ Class {
 	#package : 'SystemCommands-VariableCommands'
 }
 
-{ #category : 'activation' }
-SycProtectVariableCommand class >> sourceCodeMenuActivation [
-	<classAnnotation>
+{ #category : 'execution' }
+SycProtectVariableCommand >> executeRefactoring [
 
-	^SycSourceCodeMenuActivation byRootGroupItemOrder: 1.2 for: ClySourceCodeContext
+	^ ((ReProtectInstanceVariableDriver newApplication: self application)
+		scopes: refactoringScopes
+		variable: variables first
+		class: selectedClass) runRefactoring
 ]
 
 { #category : 'accessing' }
-SycProtectVariableCommand >> defaultMenuIconName [
+SycProtectVariableCommand >> fullBrowserOrder [
+
+	^ 2000
+]
+
+{ #category : 'accessing' }
+SycProtectVariableCommand >> iconName [
+
 	^ #group
 ]
 
 { #category : 'accessing' }
-SycProtectVariableCommand >> defaultMenuItemName [
-	^'Protect'
+SycProtectVariableCommand >> name [
+
+	^ 'Protect'
+]
+
+{ #category : 'accessing' }
+SycProtectVariableCommand >> order [
+
+	^ 1.2
 ]
 
 { #category : 'execution' }
-SycProtectVariableCommand >> execute [ 
+SycProtectVariableCommand >> prepareFullExecution [
 
-	^ ((ReProtectInstanceVariableDriver newApplication: self application)
-		   scopes: refactoringScopes 
-		   variable: variables first
-		   class: selectedClass) runRefactoring
-]
-
-{ #category : 'execution' }
-SycProtectVariableCommand >> prepareFullExecutionInContext: aToolContext [
-
-	super prepareFullExecutionInContext: aToolContext.
-	selectedClass := aToolContext selectedVariables first definingClass.
+	super prepareFullExecution.
+	selectedClass := variables first definingClass
 ]

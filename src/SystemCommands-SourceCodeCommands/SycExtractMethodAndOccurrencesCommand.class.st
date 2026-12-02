@@ -1,5 +1,5 @@
 "
-I am a command to extract selected ast node into separate method 
+Extracts selected ast node into separate method.
 "
 Class {
 	#name : 'SycExtractMethodAndOccurrencesCommand',
@@ -11,55 +11,53 @@ Class {
 	#package : 'SystemCommands-SourceCodeCommands'
 }
 
-{ #category : 'testing' }
-SycExtractMethodAndOccurrencesCommand class >> canBeExecutedInContext: aSourceCodeContext [
-
-	^ (super canBeExecutedInContext: aSourceCodeContext) and: [
-		  aSourceCodeContext isMethodSelected not ]
-]
-
-{ #category : 'testing' }
-SycExtractMethodAndOccurrencesCommand class >> methodEditorShortcutActivation [
-	<classAnnotation>
-
-	^CmdShortcutActivation by: $e meta, $m meta for: ClySourceCodeContext
-]
-
 { #category : 'converting' }
 SycExtractMethodAndOccurrencesCommand >> asRefactorings [
 
 	| selectedInterval refactoring |
-	selectedInterval := (selectedTextInterval ifNil: [ (1 to: 0) ]) ifEmpty: [
-		                    sourceNode sourceInterval ].
+	selectedInterval := (self selectedTextInterval ifNil: [ (1 to: 0) ]) ifEmpty: [
+		                    self sourceNode sourceInterval ].
 	refactoring := RBExtractMethodAndOccurrences
 		               extract: selectedInterval
-		               from: method selector
-		               in: method origin.
+		               from: self method selector
+		               in: self method origin.
 	self setUpOptionsOf: refactoring.
 	^ { refactoring }
 ]
 
+{ #category : 'testing' }
+SycExtractMethodAndOccurrencesCommand >> canBeExecuted [
+
+	^ super canBeExecuted and: [ self context isMethodSelected not ]
+]
+
 { #category : 'accessing' }
-SycExtractMethodAndOccurrencesCommand >> defaultMenuIconName [
+SycExtractMethodAndOccurrencesCommand >> iconName [
 	^ #restart
 ]
 
 { #category : 'accessing' }
-SycExtractMethodAndOccurrencesCommand >> defaultMenuItemName [
+SycExtractMethodAndOccurrencesCommand >> name [
 	^ '(Old refactor) Extract method with occurrences'
 ]
 
 { #category : 'accessing' }
-SycExtractMethodAndOccurrencesCommand >> description [
+SycExtractMethodAndOccurrencesCommand >> order [
 
-	^ 'Extracts selected ast node into separate method.'
+	^ 1.4
 ]
 
 { #category : 'execution' }
-SycExtractMethodAndOccurrencesCommand >> readParametersFromContext: aSourceCodeContext [
-	super readParametersFromContext: aSourceCodeContext.
-	self setUpModelFromContext: aSourceCodeContext.
-	selectedTextInterval := aSourceCodeContext selectedTextInterval
+SycExtractMethodAndOccurrencesCommand >> prepareFullExecution [
+
+	super prepareFullExecution.
+	self setUpModelFromContext: self context.
+	selectedTextInterval := self context selectedTextInterval
+]
+
+{ #category : 'accessing' }
+SycExtractMethodAndOccurrencesCommand >> selectedTextInterval [
+	^ selectedTextInterval ifNil: [ self context ifNotNil: [ :ctx | ctx selectedTextInterval ] ]
 ]
 
 { #category : 'execution' }
@@ -76,23 +74,23 @@ SycExtractMethodAndOccurrencesCommand >> setUpOptionToChangeExtractionClass: ref
 		].
 		cls ifNil: [
 			self inform: 'Command aborted, you must select a class.'.
-			CmdCommandAborted signal ].
+			CmCommandAborted signal ].
 		cls ]
 ]
 
 { #category : 'execution' }
 SycExtractMethodAndOccurrencesCommand >> setUpOptionToChangeMethodNameDuring: refactoring [
-
 	| dialog |
+	
 	refactoring setOption: #methodName toUse: [ :methodName :ref | | invalidArgs |
-		invalidArgs := self computeInvalidArgNamesForSelector: method selector.
-		dialog := StMethodNameEditorPresenter
-			openOn: methodName
-			withInvalidArgs: invalidArgs
-			canRenameArgs: true
-			canRemoveArgs: false
-			canAddArgs: false.
-		dialog cancelled ifTrue: [ CmdCommandAborted signal ].
+		invalidArgs := self computeInvalidArgNamesForSelector: self method selector.
+		dialog := (StMethodNameEditorPresenter newApplication: StPharoApplication current model: methodName)
+			invalidArgNames: invalidArgs;
+			canRenameArgs: true;
+			canRemoveArgs: false;
+			canAddArgs: false;
+			openModal.
+		dialog cancelled ifTrue: [ CmCommandAborted signal ].
 		methodName ]
 ]
 

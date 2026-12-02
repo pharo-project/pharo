@@ -9,20 +9,6 @@ Class {
 	#tag : 'Commands'
 }
 
-{ #category : 'testing' }
-ClyRunFailedTestsFromMethodDataSourceCommand class >> canBeExecutedInContext: aBrowserContext [
-	| testResult |
-	(super canBeExecutedInContext: aBrowserContext) ifFalse: [ ^false].
-
-	testResult := aBrowserContext browser resultView dataSource getMetaProperty: ClyTestResultProperty.
-	^testResult hasBrokenTests
-]
-
-{ #category : 'activation' }
-ClyRunFailedTestsFromMethodDataSourceCommand class >> menuOrder [
-	^super menuOrder + 1
-]
-
 { #category : 'execution' }
 ClyRunFailedTestsFromMethodDataSourceCommand >> buildTestSuite [
 
@@ -36,8 +22,18 @@ ClyRunFailedTestsFromMethodDataSourceCommand >> buildTestSuite [
 	^suite
 ]
 
+{ #category : 'testing' }
+ClyRunFailedTestsFromMethodDataSourceCommand >> canBeExecuted [
+
+	| testResult |
+	super canBeExecuted ifFalse: [ ^ false ].
+
+	testResult := self context browser resultView dataSource getMetaProperty: ClyTestResultProperty.
+	^ testResult hasBrokenTests
+]
+
 { #category : 'accessing' }
-ClyRunFailedTestsFromMethodDataSourceCommand >> defaultMenuItemName [
+ClyRunFailedTestsFromMethodDataSourceCommand >> name [
 	self hasTestResult ifFalse: [ ^'Run failed' ].
 
 	^'Run failed (', self testResult brokenCount asString, ')'

@@ -169,6 +169,21 @@ ShiftClassInstaller >> installingEnvironment: anEnvironment [
 	builder installingEnvironment: anEnvironment
 ]
 
+{ #category : 'migrating' }
+ShiftClassInstaller >> invalidateBlockClosuresWithReceivers: receivers [
+
+	| blocksToInvalidate errorCompiledBlock |
+	blocksToInvalidate := OrderedCollection streamContents: [ :s |
+		                      FullBlockClosure allSubInstancesDo: [ :aBlock |
+			                      (receivers includes: aBlock receiver) ifTrue: [ s nextPut: aBlock ] ] ].
+
+	blocksToInvalidate ifEmpty: [ ^ self ].
+
+	errorCompiledBlock := [ self error: 'Receiver is invalid. Original Block cannot be evaluated' ] compiledBlock.
+
+	blocksToInvalidate do: [ :e | e compiledBlock: errorCompiledBlock ]
+]
+
 { #category : 'building' }
 ShiftClassInstaller >> make [
 	| newClass |
@@ -211,7 +226,7 @@ ShiftClassInstaller >> make [
 ShiftClassInstaller >> make: aBlock [
 
 	aBlock value: builder.
-	^self make
+	^self makeWithBuilder: builder
 ]
 
 { #category : 'initialization' }
@@ -226,7 +241,8 @@ ShiftClassInstaller >> makeWithBuilder: aBuilder [
 ShiftClassInstaller >> migrateClassTo: newClass [
 	| slotsToMigrate oldClassVariables newClassVariables|
 
-	builder isRebuild ifFalse: [^ self].
+	"A new class has nothing to migrate, but its class-side slots initialize it, as new initializes the slots of an instance"
+	builder isRebuild ifFalse: [ ^ newClass class initializeSlots: newClass ].
 	self assert: newClass isNotNil.
 
 	self oldClass superclass removeSubclass: self oldClass.
@@ -277,7 +293,10 @@ ShiftClassInstaller >> migrateInstancesTo: newClass [
 	newObjects := oldObjects collect: [ :e |
 		(readOnlyOldObjectsFlags add: e isReadOnlyObject).
 		self copyObject: e to: newClass ].
-
+	
+	builder instancesHasShrinked 
+		ifTrue: [ self invalidateBlockClosuresWithReceivers: oldObjects ].
+	
 	oldObjects elementsForwardIdentityTo: newObjects copyHash: true.
 
 	newObjects with: readOnlyOldObjectsFlags do: [ :anObject :aFlag | anObject setIsReadOnlyObject: aFlag ]

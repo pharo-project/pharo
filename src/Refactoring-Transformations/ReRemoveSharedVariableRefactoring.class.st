@@ -43,6 +43,13 @@ ReRemoveSharedVariableRefactoring >> breakingChangePreconditions [
 		   referencesSharedVariable: variableName) not }
 ]
 
+{ #category : 'accessing' }
+ReRemoveSharedVariableRefactoring >> model: aRBNamespace [
+
+	super model: aRBNamespace.
+	transformation ifNotNil: [ transformation model: aRBNamespace ]
+]
+
 { #category : 'preconditions' }
 ReRemoveSharedVariableRefactoring >> preconditions [
 
@@ -53,19 +60,6 @@ ReRemoveSharedVariableRefactoring >> preconditions [
 ReRemoveSharedVariableRefactoring >> privateTransform [
 
 	transformation privateTransform
-]
-
-{ #category : 'accessing' }
-ReRemoveSharedVariableRefactoring >> refactoredClass [
-
-	^ class
-]
-
-{ #category : 'accessing' }
-ReRemoveSharedVariableRefactoring >> model: aRBNamespace [
-
-	super model: aRBNamespace.
-	transformation ifNotNil: [ transformation model: aRBNamespace ]
 ]
 
 { #category : 'initialization' }

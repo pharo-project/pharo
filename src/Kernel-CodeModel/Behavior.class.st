@@ -73,10 +73,7 @@ Behavior >> addSelectorSilently: selector withMethod: compiledMethod [
 	receiver's method dictionary.
 	Do this without sending system change notifications"
 	<reflection: 'Class structural modification - Selector/Method modification'>
-	self methodDict at: selector put: compiledMethod.
-
-	"We record all selectors that are used as method names"
-	Symbol recordSelector: selector
+	self methodDict at: selector put: compiledMethod
 ]
 
 { #category : 'adding-removing methods' }
@@ -916,7 +913,7 @@ Behavior >> hasMethodAccessingVariable: aVariable [
 Behavior >> hasMethods [
 	"Answer whether the receiver has any methods in its method dictionary."
 	<reflection: 'Class structural inspection - Selectors and methods inspection'>
-	^ self methodDict notEmpty
+	^ self methodDict isNotEmpty
 ]
 
 { #category : 'accessing - properties' }
@@ -1677,7 +1674,10 @@ Behavior >> selectorsDo: selectorBlock [
 Behavior >> selectorsWithArgs: numberOfArgs [
 	"Return all selectors defined in this class that take this number of arguments"
 	<reflection: 'Class structural inspection - Selectors and methods inspection'>
-	self deprecated: 'issue #19467'.
+	self
+		deprecated: 'issue #19467'
+		on: '2026-04-30'
+		in: #Pharo14.
 	^ self selectors select: [:selector | selector numArgs = numberOfArgs]
 ]
 

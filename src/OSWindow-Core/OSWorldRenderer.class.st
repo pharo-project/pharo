@@ -75,7 +75,7 @@ OSWorldRenderer class >> restart [
 	OSSDL2Driver shutDown: true.
 
 	self startUp: true.
-	UIManager default activate.
+	UIManager default activateWhenImageStarting: false.
 
 	oldWindows 
 	 select: [ :e | e sdl2Window isNotNil ]
@@ -88,20 +88,19 @@ OSWorldRenderer class >> restart [
 OSWorldRenderer class >> settingsOn: aBuilder [
 
 	<systemsettings>
-
 	(aBuilder group: #canvasScaleFactorGroup)
-		parent: #appearance;
+		parentName: #appearance;
 		label: 'World renderer canvas scaling';
 		with: [
-			(aBuilder pickOne: #canvasScaleFactor)
-				label: 'Canvas scale factor';
-				target: self;
-				domainValues: (1 to: 5);
-				default: 1.
-			(aBuilder setting: #autoSetCanvasScaleFactor)
-				label: 'Set canvas scale factor automatically';
-				target: self;
-				default: true ]
+				(aBuilder range: #canvasScaleFactor)
+					label: 'Canvas scale factor';
+					target: self;
+					range: (1 to: 5);
+					defaultValue: 1.
+				(aBuilder setting: #autoSetCanvasScaleFactor)
+					label: 'Set canvas scale factor automatically';
+					target: self;
+					defaultValue: true ]
 ]
 
 { #category : 'accessing' }
@@ -231,8 +230,11 @@ OSWorldRenderer >> display [
 	^ display
 ]
 
-{ #category : 'private' }
-OSWorldRenderer >> doActivate [
+{ #category : 'activation' }
+OSWorldRenderer >> doActivateWhenImageStarting: isImageStarting [
+	"Open my OS window.
+	When the image starts, the driver replaces the event loop of the previous session.
+	Otherwise, as when a native window opens, it keeps the running loop shared by all windows"
 
 	| attributes initialExtent |
 	initialExtent := world worldState realWindowExtent ifNil: [
@@ -258,7 +260,7 @@ OSWorldRenderer >> doActivate [
 	driver
 		afterSetWindowTitle: self defaultWindowTitle
 		onWindow: osWindow.
-	driver startUp: true.
+	driver startUp: isImageStarting.
 
 	world worldState doFullRepaint.
 	world displayWorld.

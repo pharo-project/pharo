@@ -1,48 +1,40 @@
 "
-I am a command to pull up given methods
+Pull up methods.
 "
 Class {
 	#name : 'SycPullUpMethodCommand',
-	#superclass : 'SycRefactoringMethodCommand',
-	#instVars : [
-		'refactoringScopes'
-	],
+	#superclass : 'SycMethodRefactoringCommand',
 	#category : 'SystemCommands-MethodCommands',
 	#package : 'SystemCommands-MethodCommands'
 }
 
 { #category : 'testing' }
-SycPullUpMethodCommand class >> canBeExecutedInContext: aToolContext [
+SycPullUpMethodCommand >> canBeExecuted [
+	^ super canBeExecuted and: [ self context lastSelectedClass superclass ~= Object ]
+]
 
-	^aToolContext isMethodSelected and: [ aToolContext lastSelectedClass superclass ~= Object ]
+{ #category : 'execution' }
+SycPullUpMethodCommand >> executeRefactoring [
+
+	^ ((RePullUpMethodDriver newApplication: self application)
+		   model: model
+		   scopes: self refactoringScopes
+		   pullUpMethods: self methods)
+		  runRefactoring
 ]
 
 { #category : 'accessing' }
-SycPullUpMethodCommand >> defaultMenuIconName [
+SycPullUpMethodCommand >> iconName [
+
 	^ #up
 ]
 
 { #category : 'accessing' }
-SycPullUpMethodCommand >> defaultMenuItemName [
-	^'(R) Pull up'
+SycPullUpMethodCommand >> name [
+	^ '(R) Pull up'
 ]
 
 { #category : 'accessing' }
-SycPullUpMethodCommand >> description [
-
-	^ 'Pull up methods.'
-]
-
-{ #category : 'execution' }
-SycPullUpMethodCommand >> executeRefactorings [
-
-	^ ((RePullUpMethodDriver newApplication: self application) model: model scopes: refactoringScopes pullUpMethods: methods)
-		  runRefactoring
-]
-
-{ #category : 'execution' }
-SycPullUpMethodCommand >> prepareFullExecutionInContext: aToolContext [
-
-	super prepareFullExecutionInContext: aToolContext.
-	refactoringScopes := aToolContext refactoringScopes
+SycPullUpMethodCommand >> order [
+	^ 10
 ]

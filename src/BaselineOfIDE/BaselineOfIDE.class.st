@@ -79,6 +79,7 @@ BaselineOfIDE >> baseline: spec [
 
 		self load: 'Monticello' group: 'Tests' spec: spec.
 		self load: 'Metacello' group: 'Tests' spec: spec.
+		self load: 'Regex' group: 'Tests' spec: spec.
 
 		spec baseline: 'ReflectionMirrors' with: [ spec repository: repository ].
 		spec baseline: 'FuzzyMatcher' with: [ spec repository: repository ].
@@ -204,26 +205,18 @@ BaselineOfIDE >> loadIceberg [
 	(self classNamed: #Iceberg) enableMetacelloIntegration: true.
 
 	OSEnvironment current at: #GITHUB_TOKEN ifPresent: [ :token |
-		| credentials |
-		credentials := (self classNamed: #IceTokenCredentials) new
-			               username:
-				               (OSEnvironment current
-					                at: #GITHUB_USER
-					                ifAbsent: [ self error: 'Github token was found but not the github user associated to this token.' ]);
-			               token: token;
-			               host: 'github.com';
-			               yourself.
+			| credentials |
+			credentials := (self classNamed: #IceTokenCredentials) new
+				               username:
+					               (OSEnvironment current at: #GITHUB_USER ifAbsent: [ self error: 'Github token was found but not the github user associated to this token.' ]);
+				               token: token;
+				               host: 'github.com';
+				               yourself.
 
-		(self classNamed: #IceCredentialStore) current storeCredential: credentials forHostname: 'github.com'.
-		'Using authentification for Github API' traceCr ].
+			(self classNamed: #IceCredentialStore) current storeCredential: credentials forHostname: 'github.com'.
+			'Using authentification for Github API' traceCr ].
 
-	self registerPharo.
-	self registerProject: 'Spec2' baseline: 'Spec2' otherBaselines: #('SpecCore').
-	self registerProject: 'NewTools'.
-	self registerProject: 'Roassal'.
-	self registerProject: 'Microdown'.
-	self registerProject: 'DocumentBrowser' baseline: 'NewToolsDocumentBrowser' otherBaselines: #().
-	self registerIceberg
+	IcebergSystemProjectRecorder register
 ]
 
 { #category : 'actions' }
@@ -250,12 +243,6 @@ BaselineOfIDE >> newTools: spec [
 			loads: #('default') ].
 ]
 
-{ #category : 'private - register' }
-BaselineOfIDE >> pharoPluginClass [
-	
-	^ self classNamed: #IcePharoPlugin
-]
-
 { #category : 'actions' }
 BaselineOfIDE >> postload: loader package: packageSpec [
 	"Ignore pre and post loads if already executed"
@@ -271,27 +258,19 @@ BaselineOfIDE >> postload: loader package: packageSpec [
 		register: ExternalChangesBrowser as: #changeList;
 		register: StFileSystemPresenter as: #fileList;
 		register: StFinderPresenter as: #finder;
-		register: StProcessBrowser as: #processBrowser.
-
-	(MorphicCoreUIManager readClassVariableNamed: #UIProcess) ifNotNil: [ :proc | proc terminate ].
-	MorphicCoreUIManager writeClassVariableNamed: #UIProcess value: nil.
-
-	PolymorphSystemSettings desktopColor: Color veryVeryLightGray lighter.
-	SourceCodeFonts setSourceCodeFonts: 10.
-	FreeTypeSystemSettings loadFt2Library: true.
-	FreeTypeSettings current monitorType: #LCD.
-	FreeTypeSettings current glyphContrast: 55.
-
-	RealEstateAgent usedStrategy: #cascadeFor:initialExtent:world:.
-	GrowlMorph position: #bottomLeft.
-	ShortcutReminder enabled: true.
-
-	KMRepository reset.
-	Morph shortcutsHandler: KMShortcutHandler new.
+		register: StProcessBrowser as: #processBrowser;
+		register: StOpenFilePresenter as: #fileDialog;
+		register: StSaveFilePresenter as: #fileSaveDialog;
+		register: StOpenDirectoryPresenter as: #directoryDialog;
+		register: FontChooser as: #fontChooser;
+		register: StSettingsBrowser as: #settingsBrowser.
 
 	OCProgramNode formatterClass: (self class environment at: #EFFormatter ifAbsent: [ OCSimpleFormatter ]).
 
 	Color flushCache.
+
+	"Morphic answers an empty icon pack until a pack is set. IconPacks downloads the default one"
+	ThemeIcons current: ThemeIcons loadDefault.
 
 	RubTextFieldArea defaultFindReplaceServiceClass: SpRubFindReplaceService.
 	RubEditingArea defaultFindReplaceServiceClass: SpRubFindReplaceService.
@@ -299,8 +278,6 @@ BaselineOfIDE >> postload: loader package: packageSpec [
 	RubCharacterScanner initialize.
 
 	RubAbstractTextArea highlightMessageSend: true.
-
-	(self class environment at: #PolymorphSystemSettings) defaultTheme beCurrent.
 
 	SDL_Event initialize.
 
@@ -313,79 +290,7 @@ BaselineOfIDE >> postload: loader package: packageSpec [
 	self loadExtraTools.
 	self makeCalypsoDefaultBrowser.
 
-	Initialized := true.
-]
-
-{ #category : 'actions' }
-BaselineOfIDE >> registerIceberg [
-	
-	self pharoPluginClass addIcebergProjectToIceberg.
-	"Register baselines"
-	Metacello new baseline: 'Tonel'; register.
-	Metacello new baseline: 'LibGit'; register.
-	Metacello new baseline: 'Iceberg'; register
-]
-
-{ #category : 'actions' }
-BaselineOfIDE >> registerPharo [
-	
-	self pharoPluginClass addPharoProjectToIceberg
-]
-
-{ #category : 'private - register' }
-BaselineOfIDE >> registerProject: projectName [
-
-	^ self 
-		registerProject: projectName 
-		baseline: projectName 
-		otherBaselines: #()
-]
-
-{ #category : 'private - register' }
-BaselineOfIDE >> registerProject: projectName baseline: baselineName [
-
-	^ self 
-		registerProject: projectName 
-		baseline: baselineName 
-		otherBaselines: #()
-]
-
-{ #category : 'private - register' }
-BaselineOfIDE >> registerProject: projectName baseline: baselineName otherBaselines: anArray [
-
-	^ self 
-		registerProject: projectName
-		externalProject: projectName
-		baseline: baselineName 
-		otherBaselines: anArray
-]
-
-{ #category : 'private - register' }
-BaselineOfIDE >> registerProject: projectName externalProject: externalProject [
-
-	^ self 
-		registerProject: projectName 
-		externalProject: externalProject
-		baseline: projectName 
-		otherBaselines: #()
-]
-
-{ #category : 'private - register' }
-BaselineOfIDE >> registerProject: projectName externalProject: externalProject baseline: baselineName otherBaselines: anArray [
-	| baselineClass className |
-
-	className := ('BaselineOf', baselineName) asSymbol.
-	baselineClass := self classNamed: className.
-	baselineClass ifNil: [ ^ self ].
-
-	self pharoPluginClass
-		addProjectNamed: projectName
-		commit: (self pharoPluginClass commitOfExternalProject: externalProject)
-		baselines: { className }
-		tags: #(#system).
-	"Register baselines"
-	({baselineName}, anArray) do: [ :each |
-		Metacello new baseline: each; register ]
+	Initialized := true
 ]
 
 { #category : 'baselines - dependencies' }

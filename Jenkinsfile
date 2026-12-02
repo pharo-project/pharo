@@ -146,7 +146,7 @@ Build Url: ${env.BUILD_URL}
 def defineIsoTestStage(projectName, testPackages=""){
     stage("Tests-ISO-" + projectName) {
         def testGroup = "Tests"
-        timeout(2) {
+        timeout(5) {
             dir(env.STAGE_NAME){
                 def PHARO_MAJOR = shellOutput('git describe --tags --first-parent | cut -d\'-\' -f 1 | cut -c 2- | cut -d\'.\' -f 1-1')
                 def PHARO_MINOR = shellOutput('git describe --tags --first-parent | cut -d\'-\' -f 1 | cut -c 2- | cut -d\'.\' -f 2-2')
@@ -155,40 +155,102 @@ def defineIsoTestStage(projectName, testPackages=""){
                 unstash "bootstrap64"
                 unzip "build/bootstrap-cache/metacello.zip"
                 shell "bash -c './bootstrap/scripts/getPharoVM.sh ${PHARO_SHORT}'"
-                shell "bash -c './pharo metacello.image metacello install --save --strict --signalErrorOnWarning \"filetree://../src\" SUnit --groups Core'"
-                shell "bash -c './pharo metacello.image metacello install --save --strict --signalErrorOnWarning \"filetree://../src\" " + projectName + " --groups " + testGroup + "'"
-                /*
+                shell "bash -c './pharo metacello.image metacello install --strict --signalErrorOnWarning \"filetree://../src\" SUnit --groups Core'"
+                shell "bash -c './pharo metacello.image metacello install --strict --signalErrorOnWarning \"filetree://../src\" " + projectName + " --groups " + testGroup + "'"
+                /* 
                 Some Baselines do specify tests in the Tests group that do not run on isolation.
                 For that scenario, users can define an explicit list of packages as `testPackages`.
                 In that case, take the packages specified by the user instead of the project packages.
                 */
                 def testPackageArguments = testPackages == "" ? "--project-name ${projectName}" : testPackages
-                shell "bash -c './pharo metacello.image test --junit-xml-output --stage-name ${env.STAGE_NAME} ${testPackageArguments}'"
+                // As runTests.sh does: tests know they run on the CI, and a deprecation they run is an error
+                shell "bash -c 'PHARO_CI_TESTING_ENVIRONMENT=1 ./pharo metacello.image test --junit-xml-output --deprecations-as-errors --stage-name ${env.STAGE_NAME} ${testPackageArguments}'"
                 junit allowEmptyResults: false, testResults: "${env.STAGE_NAME}*.xml"
             }
         }
     }
 }
 
+// The bootstrap cache holds the output of 3-prepare.sh (see bootstrap/scripts/bootstrap-cache.sh).
+// Development branch builds always bootstrap and archive it; pull request builds only read it.
+def bootstrapBundleDirectory() {
+    return "build/bootstrap-bundle"
+}
+
+// The full name of the multibranch job that holds this branch or pull request
+def multibranchJobName() {
+    return env.JOB_NAME.substring(0, env.JOB_NAME.lastIndexOf('/'))
+}
+
+// Answers whether the output of 3-prepare.sh was restored from the last successful build of the target branch
+def restoreBootstrapCache() {
+    if (isDevelopmentBranch() || env.CHANGE_TARGET == null) {
+        currentBuild.description = "Full bootstrap"
+        return false
+    }
+    try {
+        // lastSuccessful() also accepts unstable builds, such as builds with failing tests
+        copyArtifacts(
+            projectName: "${multibranchJobName()}/${env.CHANGE_TARGET}",
+            selector: lastSuccessful(),
+            filter: "${bootstrapBundleDirectory()}/*",
+            optional: true)
+        def force = params.FORCE_BOOTSTRAP ? 1 : 0
+        // bootstrap-cache.sh exits with 0 on a hit, 1 on a miss and anything else on an error
+        def status = sh(returnStatus: true, script: "BOOTSTRAP_ARCH=64 BOOTSTRAP_FORCE=${force} bash ./bootstrap/scripts/bootstrap-cache.sh restore ${bootstrapBundleDirectory()}")
+        currentBuild.description = status == 0 ? "Bootstrap cache hit" : (status == 1 ? "Bootstrap cache miss" : "Bootstrap cache error")
+        return status == 0
+    } catch (org.jenkinsci.plugins.workflow.steps.FlowInterruptedException e) {
+        // The build was aborted: stop
+        throw e
+    } catch (e) {
+        // The cache only saves time: when it fails, bootstrap as on a miss
+        echo "Bootstrap cache error, running the full bootstrap: ${e}"
+        currentBuild.description = "Bootstrap cache error"
+        return false
+    }
+}
+
+def saveBootstrapCache() {
+    shell "BUILD_NUMBER=${BUILD_NUMBER} BOOTSTRAP_ARCH=64 bash ./bootstrap/scripts/bootstrap-cache.sh save ${bootstrapBundleDirectory()}"
+    archiveArtifacts artifacts: "${bootstrapBundleDirectory()}/*", fingerprint: true
+}
+
 def bootstrapImage(){
     cleanWs()
     try {
+        def cacheHit = false
         stage ("Fetch Requirements") {
             checkout scm
+            cacheHit = restoreBootstrapCache()
             // Stage 1 is to remove any artefacts, not required for Jenkins
-            shell "BUILD_NUMBER=${BUILD_NUMBER} BOOTSTRAP_ARCH=64 bash ./bootstrap/scripts/2-download.sh"
+            shell "BUILD_NUMBER=${BUILD_NUMBER} BOOTSTRAP_ARCH=64 BOOTSTRAP_CACHE_HIT=${cacheHit ? 1 : 0} bash ./bootstrap/scripts/2-download.sh"
         }
 
         stage ("Bootstrap") {
-            shell "BUILD_NUMBER=${BUILD_NUMBER} BOOTSTRAP_ARCH=64 bash ./bootstrap/scripts/3-prepare.sh"
+            if (cacheHit) {
+                echo "Bootstrap cache hit: skipping 3-prepare.sh"
+            } else {
+                shell "BUILD_NUMBER=${BUILD_NUMBER} BOOTSTRAP_ARCH=64 bash ./bootstrap/scripts/3-prepare.sh"
+                // Saved before 4-installMetacello.sh, which changes bootstrap.image in place
+                if (isDevelopmentBranch()) {
+                    saveBootstrapCache()
+                }
+            }
         }
 
         stage ("Metacello") {
-            shell "BUILD_NUMBER=${BUILD_NUMBER} BOOTSTRAP_ARCH=64 bash ./bootstrap/scripts/4-installMetacello.sh"
+            // A failing image can loop forever (e.g. recursing in the error reporter) and fill the log.
+            timeout(time: 5, unit: 'MINUTES') {
+                shell "BUILD_NUMBER=${BUILD_NUMBER} BOOTSTRAP_ARCH=64 bash ./bootstrap/scripts/4-installMetacello.sh"
+            }
             stash includes: "build/bootstrap-cache/*.zip,build/bootstrap-cache/*.sources,bootstrap/scripts/**,tests/**", name: "bootstrap64"
         }
 
         def isoTesters = [:]
+        isoTesters['Beacon'] = { defineIsoTestStage("Beacon") }
+	      isoTesters['EnlumineurFormatter'] = { defineIsoTestStage("EnlumineurFormatter") }
+        isoTesters['ReferenceFinder'] = { defineIsoTestStage("ReferenceFinder") }
         isoTesters['SUnit'] = { defineIsoTestStage("SUnit") }
         isoTesters['Kernel'] = { defineIsoTestStage("Kernel", "\'Kernel-Tests\'  \'Kernel-CodeModel-Tests\'") }
         isoTesters['Compiler'] = { defineIsoTestStage("Compiler", "\'OpalCompiler-Tests\'  \'DebugInfo-Tests\' \'Kernel-Extended-Tests\' \'Kernel-Tests-WithCompiler\'") }
@@ -207,6 +269,20 @@ def bootstrapImage(){
         isoTesters['Refactoring'] = { defineIsoTestStage("Refactoring") }
         isoTesters['DebuggerCLI'] = { defineIsoTestStage("DebuggerCLI") }
         isoTesters['Clap'] = { defineIsoTestStage("Clap") }
+        isoTesters['Regex'] = { defineIsoTestStage("Regex") }
+        isoTesters['Flashback'] = { defineIsoTestStage("Flashback") }
+        isoTesters['Fuel'] = { defineIsoTestStage("Fuel") }
+        isoTesters['ClassParser'] = { defineIsoTestStage("ClassParser") }
+        isoTesters['Display'] = { defineIsoTestStage("Display") }
+        isoTesters['Fonts'] = { defineIsoTestStage("Fonts") }
+        isoTesters['Keymapping'] = { defineIsoTestStage("Keymapping") }
+        isoTesters['MorphicCore'] = { defineIsoTestStage("MorphicCore") }
+        isoTesters['MorphicWidgets'] = { defineIsoTestStage("MorphicWidgets") }
+        isoTesters['Metacello'] = { defineIsoTestStage("Metacello") }
+        isoTesters['Hermes'] = { defineIsoTestStage("Hermes") }
+        isoTesters['Random'] = { defineIsoTestStage("Random") }
+        isoTesters['Compression'] = { defineIsoTestStage("Compression") }
+        isoTesters['Network'] = { defineIsoTestStage("Network") }
         parallel isoTesters
 
         stage ("Full Image") {
@@ -266,7 +342,12 @@ def launchBenchmark(){
 }
 
 try{
-  properties([disableConcurrentBuilds()])
+  properties([
+    disableConcurrentBuilds(),
+    parameters([booleanParam(name: 'FORCE_BOOTSTRAP', defaultValue: false, description: 'Run the bootstrap even if the bootstrap cache matches')]),
+    // Lets pull request builds copy the bootstrap cache from development branch builds
+    copyArtifactPermission("${multibranchJobName()}/*")
+  ])
 
   // We run the whole process in 64 bits all the time now
   def architectures = ['64']

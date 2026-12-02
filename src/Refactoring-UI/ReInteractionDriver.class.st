@@ -22,7 +22,8 @@ Class {
 		'informDialog',
 		'stoppedBeforeApplyingRefactoring',
 		'selectDialogForBreakingChanges',
-		'forTesting'
+		'forTesting',
+		'transformedRefactoring'
 	],
 	#classInstVars : [
 		'shouldPreviewChanges'
@@ -72,17 +73,18 @@ ReInteractionDriver class >> refactoringsSettingsOn: aBuilder [
 	(aBuilder group: #Refactorings)
 		label: 'Refactorings';
 		description: 'Settings about the refactorings and transformations of Pharo.';
-		parent: #tools;
+		parentName: #tools;
 		with: [
 				(aBuilder group: #Previews)
 					label: 'Preview changes';
-					description: 'A list of settings to declare for which refactoring the user wants a preview of the cnahges before applying them or not.';
+					description:
+						'A list of settings to declare for which refactoring the user wants a preview of the cnahges before applying them or not.';
 					with: [
 							self drivers do: [ :aDriver |
 										(aBuilder setting: aDriver name asSymbol)
 											label: 'Preview changes: ' , aDriver menuItemString;
 											selector: #shouldPreviewChanges;
-											default: self shouldPreviewChangesByDefault;
+											defaultValue: self shouldPreviewChangesByDefault;
 											target: aDriver ] ] ]
 ]
 
@@ -128,12 +130,14 @@ ReInteractionDriver >> applyChanges [
 
 { #category : 'execution' }
 ReInteractionDriver >> changes [
-	"Drivers should not call generateChanges of Refactoring because generateChanges is performing the preconditions and raising errors 
+	"Drivers should not call generateChanges of Refactoring because generateChanges is performing the preconditions and raising errors
 	The API method generateChanges is for refactoring scripting."
-	
-	refactoring privateTransform.
-	^ refactoring changes
 
+	transformedRefactoring == refactoring ifFalse: [
+		refactoring privateTransform.
+		transformedRefactoring := refactoring
+	].
+	^ refactoring changes
 ]
 
 { #category : 'configuration' }
@@ -143,7 +147,7 @@ ReInteractionDriver >> configureRefactoring [
 	refactoring prepareForExecution
 ]
 
-{ #category : 'ui - requests' }
+{ #category : 'ui requests' }
 ReInteractionDriver >> confirm: aString [
 
 	^ self application confirm: aString
@@ -237,7 +241,7 @@ ReInteractionDriver >> hasFailedBehaviorPreservingPreconditions [
 	^ refactoring failedBreakingChangePreconditions isNotEmpty
 ]
 
-{ #category : 'ui - requests' }
+{ #category : 'ui requests' }
 ReInteractionDriver >> inform: aString [
 	"Display a message for the user to read and then dismiss."
 
@@ -349,14 +353,18 @@ ReInteractionDriver >> requestDialog: aDialog [
 
 { #category : 'execution' }
 ReInteractionDriver >> runRefactoring [
+	"Configures the refactoring, gathers user input and applies the changes."
 
-	self configureRefactoring.
-	self gatherUserInput ifFalse: [ ^ self "user abandons" ].
-	self hasFailedApplicabilityPreconditions ifTrue: [ ^ self "applicability failed" ].
-	self hasFailedBehaviorPreservingPreconditions
-		ifTrue: [ self handleBreakingChanges ]
-		ifFalse: [ self applyChanges ].
+	[
+		self configureRefactoring.
+		self gatherUserInput ifFalse: [ ^ self "user abandons" ].
+		self hasFailedApplicabilityPreconditions ifTrue: [ ^ self "applicability failed" ].
 
+		self hasFailedBehaviorPreservingPreconditions
+			ifTrue: [ self handleBreakingChanges ]
+			ifFalse: [ self applyChanges ] ]
+		on: Error
+		do: [ :e | self inform: 'The refactoring could not be executed: ' , e messageText ]
 ]
 
 { #category : 'accessing' }

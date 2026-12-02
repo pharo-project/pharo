@@ -82,7 +82,7 @@ OCSequenceNode >> addFaultyNode: aNode [
 { #category : 'adding nodes' }
 OCSequenceNode >> addNode: aNode [
 	aNode parent: self.
-	(statements notEmpty and: [ statements last isReturn ])
+	(statements isNotEmpty and: [ statements last isReturn ])
 		ifTrue: [ self error: 'Cannot add statement after return node' ].
 	statements := statements asOrderedCollection
 		add: aNode;
@@ -129,7 +129,7 @@ OCSequenceNode >> addNodeFirst: aNode [
 { #category : 'adding nodes' }
 OCSequenceNode >> addNodes: aCollection [
 	aCollection do: [ :each | each parent: self ].
-	(statements notEmpty and: [ statements last isReturn ])
+	(statements isNotEmpty and: [ statements last isReturn ])
 		ifTrue: [ self error: 'Cannot add statement after return node' ].
 	statements := statements asOrderedCollection
 		addAll: aCollection;
@@ -375,7 +375,7 @@ OCSequenceNode >> isUsingAsReturnValue: aNode [
 
 { #category : 'testing' }
 OCSequenceNode >> lastIsReturn [
-	^statements notEmpty and: [statements last lastIsReturn]
+	^statements isNotEmpty and: [statements last lastIsReturn]
 ]
 
 { #category : 'accessing - token' }
@@ -423,6 +423,13 @@ OCSequenceNode >> postCopy [
 	super postCopy.
 	self temporaries: (self temporaries collect: [ :each | each copy ]).
 	self statements: (self statements collect: [ :each | each copy ])
+]
+
+{ #category : 'testing' }
+OCSequenceNode >> referencesVariableNamed: aVariableName [
+	"Return wether the variable named aVariable is accessed in read or write with the receiver."
+	
+	^ statements anySatisfy: [:each | each referencesVariableNamed: aVariableName]
 ]
 
 { #category : 'replacing' }

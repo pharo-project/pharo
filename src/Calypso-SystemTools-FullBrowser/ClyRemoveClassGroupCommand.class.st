@@ -1,5 +1,5 @@
 "
-I am a command to remove class group with containing classes.
+Removes class group with containing classes.
  
 Internal Representation and Key Implementation Points.
 
@@ -8,7 +8,7 @@ Internal Representation and Key Implementation Points.
 "
 Class {
 	#name : 'ClyRemoveClassGroupCommand',
-	#superclass : 'CmdCommand',
+	#superclass : 'SycPackageCommand',
 	#instVars : [
 		'classGroup'
 	],
@@ -18,22 +18,9 @@ Class {
 }
 
 { #category : 'testing' }
-ClyRemoveClassGroupCommand class >> canBeExecutedInContext: aToolContext [
-	^aToolContext isPackageTagSelected
-]
+ClyRemoveClassGroupCommand >> canBeExecuted [
 
-{ #category : 'activation' }
-ClyRemoveClassGroupCommand class >> fullBrowserMenuActivation [
-	<classAnnotation>
-
-	^CmdContextMenuActivation byRootGroupItemOrder: 10000 for: ClyFullBrowserClassGroupContext
-]
-
-{ #category : 'activation' }
-ClyRemoveClassGroupCommand class >> fullBrowserShortcutActivation [
-	<classAnnotation>
-
-	^CmdShortcutActivation removalFor: ClyFullBrowserClassGroupContext
+	^ self context isPackageTagSelected
 ]
 
 { #category : 'accessing' }
@@ -46,36 +33,35 @@ ClyRemoveClassGroupCommand >> classGroup: anObject [
 	classGroup := anObject
 ]
 
-{ #category : 'accessing' }
-ClyRemoveClassGroupCommand >> defaultMenuIconName [
-	^#remove
-]
-
-{ #category : 'accessing' }
-ClyRemoveClassGroupCommand >> defaultMenuItemName [
-	^'Remove'
-]
-
-{ #category : 'accessing' }
-ClyRemoveClassGroupCommand >> description [
-
-^ 'Removes class group with containing classes.'
-]
-
 { #category : 'execution' }
-ClyRemoveClassGroupCommand >> execute [
+ClyRemoveClassGroupCommand >> executeRefactoring [
 
 	classGroup removeWithClasses
 ]
 
+{ #category : 'accessing' }
+ClyRemoveClassGroupCommand >> iconName [
+	^#remove
+]
+
+{ #category : 'accessing' }
+ClyRemoveClassGroupCommand >> name [
+	^'Remove'
+]
+
+{ #category : 'accessing' }
+ClyRemoveClassGroupCommand >> order [
+
+	^ 10000
+]
+
 { #category : 'execution' }
-ClyRemoveClassGroupCommand >> prepareFullExecutionInContext: aToolContext [
+ClyRemoveClassGroupCommand >> prepareFullExecution [
+
 	| confirmed |
-	super prepareFullExecutionInContext: aToolContext.
-
-	classGroup := aToolContext lastSelectedClassGroup.
-
+	super prepareFullExecution.
+	classGroup := self context lastSelectedClassGroup.
 	classGroup classesSize > 0 ifTrue: [
-		confirmed := self confirm: 'Are you sure you want to remove all classes in group ', classGroup name, '?'.
-		confirmed ifFalse: [CmdCommandAborted signal]]
+			confirmed := self confirm: 'Are you sure you want to remove all classes in group ' , classGroup name , '?'.
+			confirmed ifFalse: [ CmCommandAborted signal ] ]
 ]

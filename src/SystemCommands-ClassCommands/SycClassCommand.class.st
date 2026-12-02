@@ -8,7 +8,7 @@ Internal Representation and Key Implementation Points.
 "
 Class {
 	#name : 'SycClassCommand',
-	#superclass : 'CmdCommand',
+	#superclass : 'ClyCommand',
 	#traits : 'TRefactoringCommandSupport',
 	#classTraits : 'TRefactoringCommandSupport classTrait',
 	#instVars : [
@@ -18,11 +18,6 @@ Class {
 	#package : 'SystemCommands-ClassCommands'
 }
 
-{ #category : 'testing' }
-SycClassCommand class >> canBeExecutedInContext: aToolContext [
-	^aToolContext isClassSelected
-]
-
 { #category : 'instance creation' }
 SycClassCommand class >> for: classes [
 	^self new
@@ -30,8 +25,9 @@ SycClassCommand class >> for: classes [
 ]
 
 { #category : 'testing' }
-SycClassCommand class >> isAbstract [
-	^self = SycClassCommand
+SycClassCommand >> canBeExecuted [
+
+	^ self context isClassSelected
 ]
 
 { #category : 'accessing' }
@@ -45,21 +41,15 @@ SycClassCommand >> classes: anObject [
 ]
 
 { #category : 'accessing' }
-SycClassCommand >> description [
-	"Answer a <String> describing the receiver, useful for instance in menu items pop-ups"
+SycClassCommand >> orderInContext: aToolContext [
 
-	^ self class comment.
-]
-
-{ #category : 'activation - drag and drop' }
-SycClassCommand >> prepareExecutionInDragContext: aToolContext [
-	super prepareExecutionInDragContext: aToolContext.
-
-	classes := aToolContext selectedClasses
+	^ aToolContext isFullBrowserClassContext
+		ifTrue: [ self fullBrowserOrder ]
+		ifFalse: [ self order ]
 ]
 
 { #category : 'execution' }
-SycClassCommand >> prepareFullExecutionInContext: aToolContext [
-	super prepareFullExecutionInContext: aToolContext.
-	classes := aToolContext selectedClasses
+SycClassCommand >> prepareFullExecution [
+
+	classes := self context selectedClasses
 ]

@@ -1,4 +1,6 @@
 "
+Runs all selected test methods using selected test cases (runTestCases)
+
 I run all selected test methods using selected test cases (runTestCases) as their implementation.
 I am allow browser to run inherited test method by selected class.
  
@@ -18,39 +20,21 @@ Class {
 	#tag : 'Commands'
 }
 
-{ #category : 'activation' }
-ClyRunTestsFromMethodsCommand class >> contextClass [
-	^ClyMethod asCalypsoItemContext
-]
-
 { #category : 'execution' }
-ClyRunTestsFromMethodsCommand >> defaultMenuIconName [
-
-	| fullResult |
-	fullResult := self testResult.
-	runTestCases do: [ :each |
-		fullResult concreteResultOf: runTestCases first ifPresent: [:testResult |
-			^testResult iconName ]].
-
-	^fullResult iconName
+ClyRunTestsFromMethodsCommand >> executeRefactoring [
+	self testItems do: [:each | self runTestItem: each ]
 ]
 
 { #category : 'accessing' }
-ClyRunTestsFromMethodsCommand >> description [
+ClyRunTestsFromMethodsCommand >> iconName [
 
-	^ 'Runs all selected test methods using selected test cases (runTestCases)'
-]
+	| fullResult |
+	fullResult := self testResult.
+	self runTestCases do: [ :each |
+		fullResult concreteResultOf: self runTestCases first ifPresent: [:testResult |
+			^testResult iconName ]].
 
-{ #category : 'execution' }
-ClyRunTestsFromMethodsCommand >> execute [
-	testItems do: [:each | self runTestItem: each ]
-]
-
-{ #category : 'execution' }
-ClyRunTestsFromMethodsCommand >> readParametersFromContext: aToolContext [
-	super readParametersFromContext: aToolContext.
-
-	runTestCases := aToolContext selectedClasses
+	^fullResult iconName
 ]
 
 { #category : 'execution' }
@@ -62,6 +46,11 @@ ClyRunTestsFromMethodsCommand >> runTest: testSelector of: testClass [
 	self
 		notifyUserAboutResults: testResult
 		with: 'Method: ' , testClass asString , '>>#' , testSelector asString
+]
+
+{ #category : 'accessing' }
+ClyRunTestsFromMethodsCommand >> runTestCases [
+	^ runTestCases ifNil: [ self context ifNotNil: [ :ctx | ctx selectedClasses ] ]
 ]
 
 { #category : 'execution' }
@@ -80,7 +69,7 @@ ClyRunTestsFromMethodsCommand >> targetTestCasesFor: testItem [
 	itemTestCases := IdentitySet new.
 	fullResult := self testResultOf: testItem.
 
-	runTestCases do: [:each |
+	self runTestCases do: [:each |
 		fullResult concreteResultOf: each ifPresent: [ :concreteResult |
 			itemTestCases add: each ]].
 

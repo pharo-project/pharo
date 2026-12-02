@@ -539,7 +539,7 @@ TestCase class >> runAllAndLogResult [
 
 	"runs all tests in the image"
 
-	TestCase suite run traceCr
+	TestCase suite run traceNewLine
 ]
 
 { #category : 'instance creation' }
@@ -776,7 +776,7 @@ TestCase >> nameForReport [
 { #category : 'CI support' }
 TestCase >> onPharoCITestingEnvironment [
 
-	^ (VirtualMachine new readEnvironmentVariable: 'PHARO_CI_TESTING_ENVIRONMENT') notNil
+	^ (VirtualMachine new readEnvironmentVariable: 'PHARO_CI_TESTING_ENVIRONMENT') isNotNil
 ]
 
 { #category : 'running' }

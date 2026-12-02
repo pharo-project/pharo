@@ -1,4 +1,6 @@
 "
+Finds Hierarchical senders of a method
+
 This command find the senders of a given method in the classes upper in the inheritance chain above a given method.
 "
 Class {
@@ -9,33 +11,33 @@ Class {
 }
 
 { #category : 'testing' }
-SycShowLocalSendersCommand class >> canBeExecutedInContext: aToolContext [
+SycShowLocalSendersCommand >> canBeExecuted [
 
-	^ (super canBeExecutedInContext: aToolContext) and: [ aToolContext selectedMessages size = 1 ]
+	^ super canBeExecuted and: [ self context selectedMessages size = 1 ]
+]
+
+{ #category : 'execution' }
+SycShowLocalSendersCommand >> executeRefactoring [
+
+	(Smalltalk tools toolNamed: #messageList) browse: self searchInTheWholeHierarchy.
 ]
 
 { #category : 'accessing' }
-SycShowLocalSendersCommand >> defaultMenuIconName [
+SycShowLocalSendersCommand >> iconName [
 
 	^ #browse
 ]
 
 { #category : 'accessing' }
-SycShowLocalSendersCommand >> defaultMenuItemName [
+SycShowLocalSendersCommand >> name [
 
 	^ 'Hierarchical senders'
 ]
 
 { #category : 'accessing' }
-SycShowLocalSendersCommand >> description [
+SycShowLocalSendersCommand >> order [
 
-	^ 'Finds Hierarchical senders of a method'
-]
-
-{ #category : 'execution' }
-SycShowLocalSendersCommand >> execute [
-
-	(Smalltalk tools toolNamed: #messageList) browse: self searchInTheWholeHierarchy.
+	^ 2
 ]
 
 { #category : 'execution' }

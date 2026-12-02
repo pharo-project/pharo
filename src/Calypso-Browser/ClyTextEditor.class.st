@@ -13,14 +13,16 @@ Class {
 
 { #category : 'context menu' }
 ClyTextEditor class >> contextMenuOn: aBuilder [
-	<RubSmalltalkCodeMenu>
 
+	<RubSmalltalkCodeMenu>
 	| context |
-	(aBuilder model editingMode isKindOf: ClyTextEditingMode)
-		ifFalse: [ ^self ].
+	(aBuilder model editingMode isKindOf: ClyTextEditingMode) ifFalse: [ ^ self ].
 
 	context := aBuilder model browserTool createCommandContext.
-	CmdContextMenuActivation registerContextMenuOn: aBuilder inContext: context
+	ClyCommandGroupMenuRenderer new
+		registerTree: (ClyCommandGroupBuilder new buildMenuOf: (ClyCommandRegistry default activationsOf: #contextMenu inContext: context) context: context pureRoots: #(  ))
+		on: aBuilder
+		rootName: nil
 ]
 
 { #category : 'accessing' }
@@ -52,7 +54,7 @@ ClyTextEditor >> notify: aString at: anInteger in: aStream [
 
 	InformativeNotification signal: message.
 	
-	pos := self selectionInterval notEmpty
+	pos := self selectionInterval isNotEmpty
 		ifTrue: [ self startIndex + anInteger - 1 ]
 		ifFalse: [ anInteger ].
 	self selectFrom: pos to: pos - 1. "move cursor in front of the location"

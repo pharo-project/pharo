@@ -53,6 +53,13 @@ Class {
 	#tag : 'Contexts'
 }
 
+{ #category : 'commands' }
+ClySystemBrowserContext class >> calypsoSystemToolsCoreCommandsIn: aCommandMap [
+
+	<calypsoCommands>
+	(aCommandMap contextMenu group: ClyQueryMenuGroup) add: ClyFindClassCommand
+]
+
 { #category : 'accessing - packages' }
 ClySystemBrowserContext class >> rememberedPackage [
 
@@ -70,15 +77,6 @@ ClySystemBrowserContext >> confirmUnusedVariablesInDefiningClass: variables [
 	^tool confirmUnusedVariablesInDefiningClass: variables
 ]
 
-{ #category : 'command execution' }
-ClySystemBrowserContext >> executeCommand: aCommand by: aCommandActivator [
-
-	aCommand isComplexRefactoring ifTrue: [
-		aCommand confirmRefactoringInContext: self by: aCommandActivator].
-
-	aCommand execute
-]
-
 { #category : 'refactoring support' }
 ClySystemBrowserContext >> firstNavigationScopes [
 
@@ -93,7 +91,7 @@ ClySystemBrowserContext >> firstSelectedMethod [
 
 { #category : 'selection-classes' }
 ClySystemBrowserContext >> isClassSelected [
-	^self selectedClassItems notEmpty
+	^self selectedClassItems isNotEmpty
 ]
 
 { #category : 'selection-methods' }
@@ -130,12 +128,12 @@ ClySystemBrowserContext >> isMessageSelected [
 
 { #category : 'selection-methods' }
 ClySystemBrowserContext >> isMethodSelected [
-	^self selectedMethodItems notEmpty
+	^self selectedMethodItems isNotEmpty
 ]
 
 { #category : 'selection-packages' }
 ClySystemBrowserContext >> isPackageSelected [
-	^self selectedPackageItems notEmpty
+	^self selectedPackageItems isNotEmpty
 ]
 
 { #category : 'selection-classes' }

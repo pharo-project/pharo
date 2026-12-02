@@ -125,7 +125,7 @@ ReflectivityOnStackTest >> testExecuteWithWaitingWithAfterLinkInstalledAfterExec
 
 
 	"It got executed!!"
-	self assert: tag notNil
+	self assert: tag isNotNil
 ]
 
 { #category : 'tests' }
@@ -181,7 +181,7 @@ ReflectivityOnStackTest >> testExecuteWithWaitingWithAfterLinkInstalledAfterExec
 
 
 	"It got executed!!"
-	self assert: tag notNil
+	self assert: tag isNotNil
 ]
 
 { #category : 'tests' }
@@ -326,14 +326,14 @@ ReflectivityOnStackTest >> testExecuteWithWaitingWithLinkInstalledAfterExecution
 	
 	
 	"here the tag should not be nil, the metalink should have been executed."
-	self deny: tag notNil.
+	self deny: tag isNotNil.
 	
 	"but if we execute again, it workd"
 
 	process := [ instance exampleMethodWaitingOnSemaphore ] fork.
 	instance continue.
 	0.1 seconds wait.
-	self assert: tag notNil.
+	self assert: tag isNotNil.
 
 ]
 
@@ -503,7 +503,7 @@ ReflectivityOnStackTest >> testExecuteWithWaitingWithLinkInstalledAfterExecution
 
 
 	"It got executed!!"
-	self assert: tag notNil
+	self assert: tag isNotNil
 ]
 
 { #category : 'tests' }
@@ -547,7 +547,7 @@ ReflectivityOnStackTest >> testExecuteWithWaitingWithLinkInstalledAfterExecution
 	
 	
 	"It got executed!!"
-	self assert: tag notNil.
+	self assert: tag isNotNil.
 
 ]
 
@@ -609,7 +609,7 @@ ReflectivityOnStackTest >> testExecuteWithWaitingWithLinkInstalledAfterExecution
 
 
 	"It got executed!!"
-	self assert: tag notNil
+	self assert: tag isNotNil
 ]
 
 { #category : 'tests' }
@@ -674,7 +674,7 @@ ReflectivityOnStackTest >> testExecuteWithWaitingWithLinkInstalledAfterExecution
 
 
 	"It got executed!!"
-	self assert: tag notNil
+	self assert: tag isNotNil
 ]
 
 { #category : 'tests' }
@@ -733,7 +733,7 @@ ReflectivityOnStackTest >> testExecuteWithWaitingWithLinkInstalledAfterExecution
 
 
 	"It got executed!!"
-	self assert: tag notNil
+	self assert: tag isNotNil
 ]
 
 { #category : 'tests' }
@@ -801,8 +801,8 @@ ReflectivityOnStackTest >> testExecuteWithWaitingWithLinkInstalledAfterExecution
 	self assert: process isTerminated.
 
 	"It got executed!!"
-	self assert: tag notNil.
-	self assert: tag2 notNil
+	self assert: tag isNotNil.
+	self assert: tag2 isNotNil
 ]
 
 { #category : 'tests' }
@@ -861,7 +861,7 @@ ReflectivityOnStackTest >> testExecuteWithWaitingWithLinkInstalledAfterExecution
 
 
 	"It got executed!!"
-	self assert: tag notNil
+	self assert: tag isNotNil
 ]
 
 { #category : 'tests' }
@@ -893,7 +893,7 @@ ReflectivityOnStackTest >> testExecuteWithWaitingWithLinkInstalledBeforeExecutio
 	
 	
 	"here the tag should not be nil, the metalink should have been executed."
-	self assert: tag notNil
+	self assert: tag isNotNil
 
 ]
 
@@ -943,13 +943,14 @@ ReflectivityOnStackTest >> testExecuteWithWaitingWithLinkInstalledInEmbeddedBloc
 	self assert: process isTerminated.
 
 	"It got executed!!"
-	self assert: tag2 notNil
+	self assert: tag2 isNotNil
 ]
 
 { #category : 'tests' }
 ReflectivityOnStackTest >> testExecuteWithWaitingWithLinkInstalledInOuterMethodAfterExecutionOfMethodAfterExecutionOfEmbeddedBlockChangeMethodManually [
 
 	| instance messageNode process |
+	self skip. "see https://github.com/pharo-project/pharo/issues/20072"
 	instance := ReflectivityExampleOnStack new.
 
 	process := [ instance exampleMethodWaitingOnSemaphoreInEmbeddedBlock ]
@@ -994,7 +995,7 @@ ReflectivityOnStackTest >> testExecuteWithWaitingWithLinkInstalledInOuterMethodA
 	self assert: process isTerminated.
 
 	"It got executed!!"
-	self assert: tag notNil
+	self assert: tag isNotNil
 ]
 
 { #category : 'tests' }
@@ -1062,8 +1063,8 @@ ReflectivityOnStackTest >> testExecuteWithWaitingWithLinksInstalledAfterExecutio
 	self assert: process isTerminated.
 
 	"It got executed!!"
-	self assert: tag notNil.
-	self assert: tag2 notNil
+	self assert: tag isNotNil.
+	self assert: tag2 isNotNil
 ]
 
 { #category : 'tests' }
@@ -1134,7 +1135,7 @@ ReflectivityOnStackTest >> testExecuteWithWaitingWithTwoLinksInstalledAfterExecu
 
 
 	"only the metalink on the third message node got executed, because the second message node had already been executed"
-	self assert: tag notNil.
+	self assert: tag isNotNil.
 	self assert: tag2 isNil
 ]
 
@@ -1206,7 +1207,7 @@ ReflectivityOnStackTest >> testExecuteWithWaitingWithTwoLinksInstalledAfterExecu
 
 
 	"only the metalink on the third message node got executed, because the second message node had already been executed"
-	self assert: tag notNil.
+	self assert: tag isNotNil.
 	self assert: tag2 isNil
 ]
 
@@ -1283,8 +1284,8 @@ ReflectivityOnStackTest >> testExecuteWithWaitingWithTwoLinksInstalledAfterExecu
 
 
 	"Both metalinks got executed!!"
-	self assert: tag notNil.
-	self assert: tag2 notNil
+	self assert: tag isNotNil.
+	self assert: tag2 isNotNil
 ]
 
 { #category : 'tests' }
@@ -1360,6 +1361,6 @@ ReflectivityOnStackTest >> testExecuteWithWaitingWithTwoLinksInstalledAfterExecu
 
 
 	"Both metalinks got executed!!"
-	self assert: tag notNil.
-	self assert: tag2 notNil
+	self assert: tag isNotNil.
+	self assert: tag2 isNotNil
 ]

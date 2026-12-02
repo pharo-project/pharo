@@ -126,16 +126,14 @@ QSystemTally >> fullPrintOn: aStream tallyExact: isExact orThreshold: perCent ti
 		totalTime: totalTime
 		tallyExact: isExact
 		orThreshold: threshold.
-	aStream nextPut: Character newPage; cr.
 
-	aStream nextPutAll: '**Leaves**'; cr.
+	aStream cr; nextPutAll: '**Leaves**'; cr.
 
 	self leavesPrintOn: aStream
 		tallyExact: isExact
 		orThreshold: threshold
 		time: totalTime.
 		
-	
 	aStream 
 		cr;
 		nextPutAll: '**FFI Methods**'; 
@@ -373,7 +371,7 @@ QSystemTally >> treePrintOn: aStream tabs: tabs thisTab: myTab total: total tota
 		ifTrue: [ receivers ]
 		ifFalse: [ self sonsOver: threshold ].
 	sons ifNil: [ ^ self ].
-	sons notEmpty
+	sons isNotEmpty
 		ifTrue: [ tabs addLast: myTab.
 			sons := self asSortedCollection: sons.
 			1 to: sons size do: [ :i |

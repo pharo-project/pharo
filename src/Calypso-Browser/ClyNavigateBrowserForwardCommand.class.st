@@ -1,4 +1,6 @@
 "
+Go forward in the navigation history
+
 I am a command to go forward in the browser.
 I move browser to the next navigation state which was recorded after go back operation.
 
@@ -12,27 +14,17 @@ Class {
 	#tag : 'NavigationHistory'
 }
 
-{ #category : 'accessing' }
-ClyNavigateBrowserForwardCommand class >> defaultShortcut [
-	^Character arrowRight alt
+{ #category : 'execution' }
+ClyNavigateBrowserForwardCommand >> executeRefactoring [
+	self browser navigateForward
 ]
 
 { #category : 'accessing' }
-ClyNavigateBrowserForwardCommand >> defaultMenuIconName [
+ClyNavigateBrowserForwardCommand >> iconName [
 	^#forward
 ]
 
 { #category : 'accessing' }
-ClyNavigateBrowserForwardCommand >> defaultMenuItemName [
+ClyNavigateBrowserForwardCommand >> name [
 	^'go forward'
-]
-
-{ #category : 'accessing' }
-ClyNavigateBrowserForwardCommand >> description [
-	^'go forward in the navigation history'
-]
-
-{ #category : 'execution' }
-ClyNavigateBrowserForwardCommand >> execute [
-	browser navigateForward
 ]

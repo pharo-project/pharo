@@ -1,5 +1,5 @@
 "
-I am a command to run all covering tests of selected methods
+Runs all covering tests of selected methods.
 "
 Class {
 	#name : 'ClyRunCoveringTestMethodsCommand',
@@ -10,23 +10,14 @@ Class {
 }
 
 { #category : 'testing' }
-ClyRunCoveringTestMethodsCommand class >> canBeExecutedInContext: aToolContext [
+ClyRunCoveringTestMethodsCommand >> canBeExecuted [
 
-	^aToolContext selectedMethodItems anySatisfy: [ :each |
-		each hasProperty: ClyTestedMethodProperty ]
+	^ self context selectedMethodItems anySatisfy: [ :each | each hasProperty: ClyTestedMethodProperty ]
 ]
 
 { #category : 'accessing' }
-ClyRunCoveringTestMethodsCommand >> description [
-
-	^ 'Runs all covering tests of selected methods.'
-]
-
-{ #category : 'execution' }
-ClyRunCoveringTestMethodsCommand >> readParametersFromContext: aToolContext [
-	super readParametersFromContext: aToolContext.
-	testItems := aToolContext selectedItems
-		select: [ :each | each hasProperty: ClyTestedMethodProperty ]
+ClyRunCoveringTestMethodsCommand >> testItems [
+	^ testItems ifNil: [ self context ifNotNil: [ :ctx | ctx selectedItems select: [ :each | each hasProperty: ClyTestedMethodProperty ] ] ]
 ]
 
 { #category : 'execution' }

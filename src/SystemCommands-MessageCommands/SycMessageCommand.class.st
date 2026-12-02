@@ -11,18 +11,13 @@ Internal Representation and Key Implementation Points.
 "
 Class {
 	#name : 'SycMessageCommand',
-	#superclass : 'CmdCommand',
+	#superclass : 'ClyCommand',
 	#instVars : [
 		'messages'
 	],
 	#category : 'SystemCommands-MessageCommands',
 	#package : 'SystemCommands-MessageCommands'
 }
-
-{ #category : 'testing' }
-SycMessageCommand class >> canBeExecutedInContext: aToolContext [
-	^aToolContext isMessageSelected | aToolContext isMethodSelected
-]
 
 { #category : 'instance creation' }
 SycMessageCommand class >> for: messages [
@@ -36,8 +31,9 @@ SycMessageCommand class >> forMethods: methods [
 ]
 
 { #category : 'testing' }
-SycMessageCommand class >> isAbstract [
-	^self = SycMessageCommand
+SycMessageCommand >> canBeExecuted [
+
+	^ self context isMessageSelected | self context isMethodSelected
 ]
 
 { #category : 'accessing' }
@@ -50,11 +46,18 @@ SycMessageCommand >> messages: anObject [
 	messages := anObject
 ]
 
-{ #category : 'execution' }
-SycMessageCommand >> prepareFullExecutionInContext: aToolContext [
-	super prepareFullExecutionInContext: aToolContext.
+{ #category : 'accessing' }
+SycMessageCommand >> orderInContext: aToolContext [
 
-	messages := aToolContext selectedMessages
+	^ aToolContext isMethodSourceContext
+		ifTrue: [ 1.2 ]
+		ifFalse: [ self order ]
+]
+
+{ #category : 'execution' }
+SycMessageCommand >> prepareFullExecution [
+
+	messages := self context selectedMessages
 ]
 
 { #category : 'accessing' }

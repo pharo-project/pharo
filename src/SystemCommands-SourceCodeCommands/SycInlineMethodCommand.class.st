@@ -8,39 +8,45 @@ Class {
 	#package : 'SystemCommands-SourceCodeCommands'
 }
 
-{ #category : 'testing' }
-SycInlineMethodCommand class >> canBeExecutedInContext: aSourceCodeContext [
-
-	^ (super canBeExecutedInContext: aSourceCodeContext) and: [
-		  aSourceCodeContext isMethodSelected not and: [
-			  aSourceCodeContext isMessageSelected ] ]
-]
-
 { #category : 'converting' }
 SycInlineMethodCommand >> asRefactorings [
 
-	^ { ((RBInlineMethodRefactoring inline: sourceNode sourceInterval inMethod: method selector forClass: method origin)
+	^ { ((RBInlineMethodRefactoring inline: self sourceNode sourceInterval inMethod: self method selector forClass: self method origin)
 		   setOption: #shouldNotCreateExtraBindings toUse: [ :ref :aString |
 			   (self confirm: ('Do you want to inline the expression ''<1s>'' in the current method?' expandMacrosWith: aString)) not ];
 		   yourself) }
 ]
 
+{ #category : 'testing' }
+SycInlineMethodCommand >> canBeExecuted [
+
+	^ super canBeExecuted and: [ self context isMethodSelected not and: [ self context isMessageSelected ] ]
+]
+
+{ #category : 'execution' }
+SycInlineMethodCommand >> executeRefactoring [
+
+	^ ((ReInlineMethodDriver newApplication: self application)
+		   scopes: refactoringScopes
+		   interval: self sourceNode sourceInterval
+		   selector: self method selector
+		   class: self method origin) runRefactoring 
+]
+
 { #category : 'accessing' }
-SycInlineMethodCommand >> defaultMenuIconName [
+SycInlineMethodCommand >> iconName [
+
 	^ #smallRightFlush
 ]
 
 { #category : 'accessing' }
-SycInlineMethodCommand >> defaultMenuItemName [
+SycInlineMethodCommand >> name [
+
 	^ 'Inline method'
 ]
 
-{ #category : 'execution' }
-SycInlineMethodCommand >> execute [
+{ #category : 'accessing' }
+SycInlineMethodCommand >> order [
 
-	^ ((ReInlineMethodDriver newApplication: self application)
-		   scopes: refactoringScopes
-		   interval: sourceNode sourceInterval
-		   selector: method selector
-		   class: method origin) runRefactoring 
+	^ 1.4
 ]

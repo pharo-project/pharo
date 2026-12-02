@@ -5,6 +5,97 @@ Class {
 	#package : 'Metacello-CommandLine-Tests'
 }
 
+{ #category : 'helpers' }
+ClapMetacelloTest >> fooRequiringBar: aBarVersion loader: aLoader [
+	"An offline MVS load of Foo v1.0.0, which requires Bar at aBarVersion: the recorded source only has Bar v1.1.0"
+
+	| source |
+	source := MetacelloMVSRecordedSource new.
+	source
+		repository: 'github://acme/Foo'
+		version: 'v1.0.0'
+		project: 'Foo'
+		baseline: 'baseline: spec
+	<baseline>
+	spec for: #common do: [
+		spec baseline: ''Bar'' with: [ spec repository: ''github://acme/Bar:' , aBarVersion , ''' ].
+		spec package: ''Foo-Core'' with: [ spec requires: #( ''Bar'' ) ] ]';
+		repository: 'github://acme/Bar'
+		version: 'v1.1.0'
+		project: 'Bar'
+		baseline: 'baseline: spec
+	<baseline>
+	spec for: #common do: [ spec package: ''Bar-Core'' ]'.
+	^ Metacello new
+		  baseline: 'Foo';
+		  repository: 'github://acme/Foo:v1.0.0';
+		  resolver: (MetacelloMVSResolver on: (MetacelloMVSGraph on: source));
+		  loader: aLoader;
+		  yourself
+]
+
+{ #category : 'helpers' }
+ClapMetacelloTest >> installFoo [
+	"The command that the tests run with a Metacello of their own, printing on in-memory streams"
+
+	context := (ClapMetacello commandSpecification activationWith: #( 'metacello' 'install' 'github://acme/Foo:v1.0.0' 'Foo' ))
+		           setStdio: (ClapPluggableStdio onByteArraysWithInput: '');
+		           yourself.
+	^ context command
+]
+
+{ #category : 'helpers' }
+ClapMetacelloTest >> offlineDuring: aBlock [
+	"Run aBlock with Metacello as the MVS tests run it: a registry of its own, and Metacello's own platform, which reads a repository description without cloning it as Iceberg's does"
+
+	| previousPlatform |
+	previousPlatform := MetacelloPlatform current.
+	MetacelloPlatform current: MetacelloPlatform new.
+	[ MetacelloProjectRegistry useRegistry: MetacelloProjectRegistry new during: aBlock ] ensure: [ MetacelloPlatform current: previousPlatform ]
+]
+
+{ #category : 'tests' }
+ClapMetacelloTest >> testACleanResolutionPrintsTheReportAndLoads [
+
+	| loader command |
+	loader := MetacelloTestLoader new.
+	command := self installFoo.
+	self offlineDuring: [ command load: (self fooRequiringBar: 'v1.1.0' loader: loader) ].
+
+	self assert: (self outputString beginsWith: '0 errors, ').
+	self assert: (loader loaded collect: [ :each | each key ]) asArray equals: #( 'Bar-Core' 'Foo-Core' 'BaselineOfFoo' 'BaselineOfBar' )
+]
+
+{ #category : 'tests' }
+ClapMetacelloTest >> testAResolutionWithErrorsPrintsTheReportAndFails [
+
+	| loader command exit |
+	loader := MetacelloTestLoader new.
+	command := self installFoo.
+	self offlineDuring: [
+		exit := [
+		        command load: (self fooRequiringBar: 'v9.0.0' loader: loader).
+		        nil ]
+			        on: Exit
+			        do: [ :e | e ] ].
+
+	self deny: exit isSuccess.
+	self assert: exit messageText equals: 'Nothing was loaded: the resolution has errors (see the report above)'.
+	self assert: (self outputString beginsWith: '1 errors, ').
+	self assert: (self outputString includesSubstring: 'github://acme/Bar:v9.0.0 has no version').
+	self assert: loader loaded isEmpty
+]
+
+{ #category : 'tests' }
+ClapMetacelloTest >> testCanBeVerbose [
+
+	| command |
+	context := ClapMetacello commandSpecification activationWith:
+		           #( 'metacello' 'install' '--verbose' 'github://myorg/myproject:v1.0.0/src' 'MyProject' ).
+	command := context command.
+	self assert: command isVerbose
+]
+
 { #category : 'tests' }
 ClapMetacelloTest >> testCanGetMultipleGroups [
 
@@ -50,13 +141,24 @@ ClapMetacelloTest >> testCanKeepAliveWithNoQuitOption [
 ]
 
 { #category : 'tests' }
-ClapMetacelloTest >> testCanSave [
+ClapMetacelloTest >> testCanPutProjectsInDevMode [
 
 	| command |
-	context := ClapMetacello commandSpecification activationWith: #( 'metacello' 'install' '--save' 'github://myorg/myproject:main/src' 'MyProject').
+	context := ClapMetacello commandSpecification activationWith:
+		           #( 'metacello' 'install' 'github://pharo-graphics/Toplo:v1.0.0/src' 'Toplo' '--dev' 'Bloc' 'github://pharo-graphics/Bloc:master/src'
+		              '--dev' 'Album' 'github://myfork/Album:fix/src' 'Core,Tests' '--mvs' ).
 	command := context command.
 
-	self assert: command shouldSave
+	self assert: command devs asArray equals: {
+			{
+				'Bloc'.
+				'github://pharo-graphics/Bloc:master/src'.
+				#(  ) }.
+			{
+				'Album'.
+				'github://myfork/Album:fix/src'.
+				#( 'Core' 'Tests' ) } }.
+	self assert: (command projectNameIfAbsent: [ self fail ]) equals: 'Toplo'
 ]
 
 { #category : 'tests' }
@@ -70,10 +172,35 @@ ClapMetacelloTest >> testCanSignalErrorOnWarning [
 ]
 
 { #category : 'tests' }
-ClapMetacelloTest >> testDoesNotSaveByDefault [
+ClapMetacelloTest >> testCanUseMVS [
 
 	| command |
-	context := ClapMetacello commandSpecification activationWith: #( 'metacello' 'install' 'github://myorg/myproject:main/src' 'MyProject').
+	context := ClapMetacello commandSpecification activationWith:
+		           #( 'metacello' 'install' '--mvs' 'github://myorg/myproject:v1.0.0/src' 'MyProject' ).
+	command := context command.
+	self assert: command usesMVS
+]
+
+{ #category : 'tests' }
+ClapMetacelloTest >> testDevProjectsNeedNoDefaultRoot [
+
+	| command |
+	context := ClapMetacello commandSpecification activationWith:
+		           #( 'metacello' 'install' '--dev' 'Bloc' 'github://pharo-graphics/Bloc:master/src' ).
+	command := context command.
+
+	self assert: (command projectNameIfAbsent: [ #none ]) equals: #none.
+	self assert: command devs asArray equals: { {
+			'Bloc'.
+			'github://pharo-graphics/Bloc:master/src'.
+			#(  ) } }
+]
+
+{ #category : 'tests' }
+ClapMetacelloTest >> testDoesNotSaveWithNoSaveOption [
+
+	| command |
+	context := ClapMetacello commandSpecification activationWith: #( 'metacello' 'install' '--no-save' 'github://myorg/myproject:main/src' 'MyProject').
 	command := context command.
 
 	self deny: command shouldSave
@@ -90,6 +217,16 @@ ClapMetacelloTest >> testDoesNotSignalErrorOnWarningByDefault [
 ]
 
 { #category : 'tests' }
+ClapMetacelloTest >> testDoesNotUseMVSByDefault [
+
+	| command |
+	context := ClapMetacello commandSpecification activationWith:
+		           #( 'metacello' 'install' 'github://myorg/myproject:main/src' 'MyProject' ).
+	command := context command.
+	self deny: command usesMVS
+]
+
+{ #category : 'tests' }
 ClapMetacelloTest >> testGetEmptyCollectionWhenNoGroupSpecified [
 
 	| command |
@@ -97,6 +234,24 @@ ClapMetacelloTest >> testGetEmptyCollectionWhenNoGroupSpecified [
 	command := context command.
 
 	self assert: command groups isEmpty
+]
+
+{ #category : 'tests' }
+ClapMetacelloTest >> testIsNotVerboseByDefault [
+
+	| command |
+	context := ClapMetacello commandSpecification activationWith:
+		           #( 'metacello' 'install' 'github://myorg/myproject:v1.0.0/src' 'MyProject' ).
+	command := context command.
+	self deny: command isVerbose
+]
+
+{ #category : 'tests' }
+ClapMetacelloTest >> testNoProjectIsInDevModeByDefault [
+
+	context := ClapMetacello commandSpecification activationWith:
+		           #( 'metacello' 'install' 'github://myorg/myproject:v1.0.0/src' 'MyProject' ).
+	self assert: context command devs isEmpty
 ]
 
 { #category : 'tests' }
@@ -120,6 +275,16 @@ ClapMetacelloTest >> testRepositoryUrl [
 ]
 
 { #category : 'tests' }
+ClapMetacelloTest >> testSavesByDefault [
+
+	| command |
+	context := ClapMetacello commandSpecification activationWith: #( 'metacello' 'install' 'github://myorg/myproject:main/src' 'MyProject').
+	command := context command.
+
+	self assert: command shouldSave
+]
+
+{ #category : 'tests' }
 ClapMetacelloTest >> testStrict [
 
 	| command |
@@ -127,4 +292,24 @@ ClapMetacelloTest >> testStrict [
 	command := context command.
 
 	self assert: command strict
+]
+
+{ #category : 'tests' }
+ClapMetacelloTest >> testTheLoadSaysWhatItLoadsBeforeLoadingIt [
+	"A package that does not compile stops the load before Loaded is said: the plan and the Loading line before it say where it stopped"
+
+	| loader command texts |
+	loader := MetacelloTestLoader new.
+	command := self installFoo.
+	texts := OrderedCollection new.
+	[ self offlineDuring: [ command load: (self fooRequiringBar: 'v1.1.0' loader: loader) ] ]
+		on: MetacelloNotification
+		do: [ :notification |
+			texts add: notification messageText.
+			notification resume ].
+	self assert: (texts includes: 'Resolving the projects').
+	self assert: (texts anySatisfy: [ :each | (each beginsWith: 'Load plan:') and: [ each includesSubstring: 'load : Bar-Core' ] ]).
+	self assert: (texts includes: 'Loading the packages').
+	self assert: (texts includes: 'Loading -> Bar-Core (BaselineOfBar)').
+	self assert: (texts includes: 'Loading -> Foo-Core (BaselineOfFoo)')
 ]

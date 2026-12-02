@@ -9,16 +9,40 @@ Class {
 	#tag : 'Contexts'
 }
 
-{ #category : 'selection strategy' }
-ClyFullBrowserClassGroupContext class >> selectionStrategy [
-	<classAnnotation>
+{ #category : 'commands' }
+ClyFullBrowserClassGroupContext class >> calypsoSystemToolsFullBrowserCommandsIn: aCommandMap [
 
-	^ClyContextSelectionStrategyAnnotation for: ClyFullBrowserMorph selectionType: ClyClassGroup
+	<calypsoCommands>
+	aCommandMap tabs add: ClyClassCreationToolMorph.
+	(aCommandMap toolbar group: ClyPackageToolbarGroup)
+		add: ClySwitchToPackagesCommand order: 1;
+		add: ClySwitchToProjectsCommand order: 10;
+		add: ClySwitchToScopedViewCommand order: 1.
+	aCommandMap shortcuts
+		add: ClyRemoveClassGroupCommand key: $x meta;
+		add: ClyRenamePackageTagCommand key: $r meta.
+	aCommandMap contextMenu
+		add: ClyRemoveClassGroupCommand;
+		add: ClyRenamePackageTagCommand;
+		add: SycAddNewClassTagCommand
+]
+
+{ #category : 'selection strategy' }
+ClyFullBrowserClassGroupContext class >> selectionContextDeclaration [
+
+	<calypsoSelectionContext>
+	^ ClySelectionContextDeclaration browser: ClyFullBrowserMorph itemType: ClyClassGroup
 ]
 
 { #category : 'testing' }
 ClyFullBrowserClassGroupContext >> isClassGroupSelected [
 	^self hasSelectedItems
+]
+
+{ #category : 'testing' }
+ClyFullBrowserClassGroupContext >> isFullBrowserClassGroupContext [
+
+	^ true
 ]
 
 { #category : 'testing' }

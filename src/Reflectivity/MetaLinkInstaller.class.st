@@ -397,15 +397,14 @@ MetaLinkInstaller >> uninstall: aMetaLink fromNode: aNode forObject: anObject [
 
 { #category : 'installation' }
 MetaLinkInstaller >> uninstallFromAllAnonymousNodes: aMetaLink [
+
 	| objectsForLink |
-	(linksRegistry isLinkObjectSpecific: aMetaLink) ifFalse:[^self].
+	(linksRegistry isLinkObjectSpecific: aMetaLink) ifFalse: [ ^ self ].
 	objectsForLink := linksRegistry objectsForLink: aMetaLink.
-	objectsForLink
-		do: [ :object |
-			aMetaLink nodes
-				do: [ :node |
-					(linkToNodesMapper isNode: node ownedBy: object)
-						ifTrue: [ self uninstall: aMetaLink fromNode: node forObject: object ] ] ]
+	"Uninstalling removes the node from the link: go through a copy of the nodes so that none is skipped"
+	objectsForLink do: [ :object |
+		aMetaLink nodes copy do: [ :node |
+			(linkToNodesMapper isNode: node ownedBy: object) ifTrue: [ self uninstall: aMetaLink fromNode: node forObject: object ] ] ]
 ]
 
 { #category : 'nodes' }

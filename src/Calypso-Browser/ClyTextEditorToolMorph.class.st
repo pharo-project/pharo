@@ -51,7 +51,7 @@ ClyTextEditorToolMorph >> applyChanges [
 	self subclassResponsibility
 ]
 
-{ #category : 'events handling' }
+{ #category : 'event handling' }
 ClyTextEditorToolMorph >> applyChangesBy: aBlock [
 
 	applyingChanges := true.
@@ -104,7 +104,7 @@ ClyTextEditorToolMorph >> buildTextMorph [
 		"build is performed in background when owner is not exist yet. But we need proper width to perform kind of styling/formatting if needed"beWrapped;
 		font: StandardFonts codeFont;
 		editingMode: self editingMode.
-	CmdKMDispatcher attachedTo: textMorph textArea withCommandsFrom: self. "It overrides default text morph shortcuts with Commander"
+	ClyKMDispatcher attachedTo: textMorph textArea withCommandsFrom: self. "It overrides default text morph shortcuts with Commander"
 	self buildLeftSideBar.
 	textModel setInitialText: self editingText
 ]
@@ -118,7 +118,7 @@ ClyTextEditorToolMorph >> cancelChanges [
 	self rebuildStatusBar
 ]
 
-{ #category : 'events handling' }
+{ #category : 'event handling' }
 ClyTextEditorToolMorph >> changesAccepted [
 
 	| applied |
@@ -142,19 +142,19 @@ ClyTextEditorToolMorph >> changesAccepted [
 			  ifFalse: [ textMorph hasUnacceptedEdits: true ] ]
 ]
 
-{ #category : 'events handling' }
+{ #category : 'event handling' }
 ClyTextEditorToolMorph >> changesAreAboutApply [
 	"it is a hook method to allow subclasses prepare state
 	just before applying changes"
 ]
 
-{ #category : 'events handling' }
+{ #category : 'event handling' }
 ClyTextEditorToolMorph >> changesCancelRequested: aRubCancelEditRequested [
 
 	changesCancelRequested := true
 ]
 
-{ #category : 'events handling' }
+{ #category : 'event handling' }
 ClyTextEditorToolMorph >> changesCancelled [
 
 	"Avoid clearing the dirty flag if the pending text differs from the current text (issue#11649)"
@@ -163,12 +163,12 @@ ClyTextEditorToolMorph >> changesCancelled [
 	self textUpdated
 ]
 
-{ #category : 'contexts' }
+{ #category : 'context' }
 ClyTextEditorToolMorph >> createCommandContext [
 	^self createTextContext
 ]
 
-{ #category : 'contexts' }
+{ #category : 'context' }
 ClyTextEditorToolMorph >> createTextContext [
 	^ClyTextEditorContext for: self
 ]
@@ -243,7 +243,7 @@ ClyTextEditorToolMorph >> isScripting [
 { #category : 'keymapping' }
 ClyTextEditorToolMorph >> kmDispatcher [
 
-	^ CmdKMDispatcher attachedTo: self
+	^ ClyKMDispatcher attachedTo: self
 ]
 
 { #category : 'accessing' }
@@ -305,7 +305,7 @@ ClyTextEditorToolMorph >> takeKeyboardFocus [
 	textMorph ifNotNil: [ textMorph takeKeyboardFocus]
 ]
 
-{ #category : 'events handling' }
+{ #category : 'event handling' }
 ClyTextEditorToolMorph >> textChanged: aTextChanged [
 
 	changesCancelRequested ifTrue: [

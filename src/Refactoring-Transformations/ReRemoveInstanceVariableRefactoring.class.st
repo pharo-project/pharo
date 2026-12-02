@@ -40,6 +40,13 @@ ReRemoveInstanceVariableRefactoring >> breakingChangePreconditions [
 	^ { self preconditionHasReferences }
 ]
 
+{ #category : 'accessing' }
+ReRemoveInstanceVariableRefactoring >> model: aRBNamespace [
+
+	super model: aRBNamespace.
+	transformation ifNotNil: [ transformation model: aRBNamespace ]
+]
+
 { #category : 'preconditions' }
 ReRemoveInstanceVariableRefactoring >> preconditionHasReferences [
 
@@ -68,18 +75,6 @@ ReRemoveInstanceVariableRefactoring >> printOn: aStream [
 ReRemoveInstanceVariableRefactoring >> privateTransform [
 
 	transformation privateTransform
-]
-
-{ #category : 'accessing' }
-ReRemoveInstanceVariableRefactoring >> refactoredClass [
-	^ class
-]
-
-{ #category : 'accessing' }
-ReRemoveInstanceVariableRefactoring >> model: aRBNamespace [
-
-	super model: aRBNamespace.
-	transformation ifNotNil: [ transformation model: aRBNamespace ]
 ]
 
 { #category : 'initialization' }

@@ -176,7 +176,7 @@ ZnUrl >> addPathSegment: segment [
 	"Modify the receiver's path by adding segment at the end"
 
 	segments ifNil: [ segments := OrderedCollection new ].
-	(segments notEmpty and: [ segments last = $/ ])
+	(segments isNotEmpty and: [ segments last = $/ ])
 		ifTrue: [ segments removeLast ].
 	segments add: segment
 ]
@@ -494,7 +494,7 @@ ZnUrl >> isRelative [
 { #category : 'private' }
 ZnUrl >> isSchemeNotUsingDoubleSlash: schemeString [
 	^ self class schemesNotUsingDoubleSlash , self class schemesOptionallyNotUsingDoubleSlash
-		includes: schemeString asLowercase
+		includes: schemeString asLowercase asSymbol
 ]
 
 { #category : 'testing' }
@@ -552,7 +552,7 @@ ZnUrl >> parseFrom: string defaultScheme: defaultScheme [
 		ifTrue: [
 			self fragment: (self decodePercent: (string copyFrom: index + 1 to: end)).
 			end := index - 1 ].
-	(index := string indexOf: $?) > 0
+	((index := (string indexOf: $?)) between: 1 and: end)
 		ifTrue: [
 			self query: (self parseQueryFrom: (ReadStream on: string from: index + 1 to: end)).
 			end := index - 1 ].
@@ -593,7 +593,7 @@ ZnUrl >> parseHostPort: stream [
 			stream atEnd
 				ifFalse: [
 					portNumber := Integer readFrom: stream ifFail: [ ZnPortNotANumber signal ].
-					(portNumber between: 1 and: 65535) ifFalse: [ DomainError signalFrom: 1 to: 65535 ].
+					(portNumber between: 1 and: 65535) ifFalse: [ (ZnPortNotANumber port: portNumber) signal ].
 					self port: portNumber ] ]
 ]
 

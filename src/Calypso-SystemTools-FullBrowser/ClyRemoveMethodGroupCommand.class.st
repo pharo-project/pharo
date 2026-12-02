@@ -1,5 +1,5 @@
 "
-I am a command to remove method group with containing methods
+Removes method group with containing methods.
 "
 Class {
 	#name : 'ClyRemoveMethodGroupCommand',
@@ -12,55 +12,39 @@ Class {
 	#tag : 'Commands-MethodGroups'
 }
 
-{ #category : 'activation' }
-ClyRemoveMethodGroupCommand class >> fullBrowserMenuActivation [
-	<classAnnotation>
+{ #category : 'execution' }
+ClyRemoveMethodGroupCommand >> executeRefactoring [
 
-	^CmdContextMenuActivation byRootGroupItemOrder: 100000 for: ClyFullBrowserMethodGroupContext
-]
-
-{ #category : 'activation' }
-ClyRemoveMethodGroupCommand class >> fullBrowserShortcutActivation [
-	<classAnnotation>
-
-	^CmdShortcutActivation removalFor: ClyFullBrowserMethodGroupContext
+	methodGroups do: [ :group |
+			group
+				removeWithMethods;
+				removeProtocolFrom: selectedClasses ]
 ]
 
 { #category : 'accessing' }
-ClyRemoveMethodGroupCommand >> defaultMenuIconName [
+ClyRemoveMethodGroupCommand >> iconName [
 	^#remove
 ]
 
 { #category : 'accessing' }
-ClyRemoveMethodGroupCommand >> defaultMenuItemName [
+ClyRemoveMethodGroupCommand >> name [
 	^'Remove'
 ]
 
 { #category : 'accessing' }
-ClyRemoveMethodGroupCommand >> description [
+ClyRemoveMethodGroupCommand >> order [
 
-^ 'Removes method group with containing methods.'
+	^ 100000
 ]
 
 { #category : 'execution' }
-ClyRemoveMethodGroupCommand >> execute [
-
-	methodGroups do: [ :group |
-		group
-			removeWithMethods;
-			removeProtocolFrom: selectedClasses ]
-]
-
-{ #category : 'execution' }
-ClyRemoveMethodGroupCommand >> prepareFullExecutionInContext: aToolContext [
+ClyRemoveMethodGroupCommand >> prepareFullExecution [
 
 	| tagsString confirmed |
-	super prepareFullExecutionInContext: aToolContext.
-	selectedClasses := aToolContext  selectedClasses.
-	
+	super prepareFullExecution.
+	selectedClasses := self context selectedClasses.
 	tagsString := ', ' join: (methodGroups collect: [ :each | each name ]).
 	(methodGroups anySatisfy: [ :each | each methodsSize > 0 ]) ifFalse: [ ^ self ].
-	
 	confirmed := self confirm: 'Are you sure you want to remove methods from ' , tagsString , '?'.
-	confirmed ifFalse: [ CmdCommandAborted signal ]
+	confirmed ifFalse: [ CmCommandAborted signal ]
 ]

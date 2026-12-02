@@ -1,5 +1,5 @@
 "
-I am a command to rename given package.
+Rename package
  
 Internal Representation and Key Implementation Points.
 
@@ -9,7 +9,7 @@ Internal Representation and Key Implementation Points.
 "
 Class {
 	#name : 'SycRenamePackageCommand',
-	#superclass : 'CmdCommand',
+	#superclass : 'SycPackageCommand',
 	#instVars : [
 		'package',
 		'refactoringScopes'
@@ -18,39 +18,32 @@ Class {
 	#package : 'SystemCommands-PackageCommands'
 }
 
-{ #category : 'testing' }
-SycRenamePackageCommand class >> canBeExecutedInContext: aToolContext [
-	^aToolContext isPackageSelected
+{ #category : 'execution' }
+SycRenamePackageCommand >> executeRefactoring [
+
+	^ ((ReRenamePackageDriver newApplication: self application) scopes: refactoringScopes packageName: package name) runRefactoring
 ]
 
 { #category : 'accessing' }
-SycRenamePackageCommand >> defaultMenuIconName [
+SycRenamePackageCommand >> iconName [
 	^ #edit
 ]
 
 { #category : 'accessing' }
-SycRenamePackageCommand >> defaultMenuItemName [
+SycRenamePackageCommand >> name [
 	^'Rename'
 ]
 
 { #category : 'accessing' }
-SycRenamePackageCommand >> description [
+SycRenamePackageCommand >> order [
 
-	^ 'Rename package'
+	^ 1
 ]
 
 { #category : 'execution' }
-SycRenamePackageCommand >> execute [
+SycRenamePackageCommand >> prepareFullExecution [
 
-	^ ((ReRenamePackageDriver newApplication: self application)
-		scopes: refactoringScopes
-		packageName: package name) runRefactoring
-]
-
-{ #category : 'execution' }
-SycRenamePackageCommand >> prepareFullExecutionInContext: aToolContext [
-	super prepareFullExecutionInContext: aToolContext.
-	package := aToolContext lastSelectedPackage.
-	refactoringScopes := aToolContext refactoringScopes.
-	
+	super prepareFullExecution.
+	package := self context lastSelectedPackage.
+	refactoringScopes := self context refactoringScopes
 ]

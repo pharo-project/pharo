@@ -1,5 +1,5 @@
 "
-I am a command to ban given critique rule
+Ban this rule
 "
 Class {
 	#name : 'ClyBanCritiqueRuleCommand',
@@ -9,24 +9,19 @@ Class {
 }
 
 { #category : 'execution' }
-ClyBanCritiqueRuleCommand >> applyResultInContext: aToolContext [
-	super applyResultInContext: aToolContext.
+ClyBanCritiqueRuleCommand >> applyCommandResult [
+	super applyCommandResult.
 
-	aToolContext tool criticView update
-]
-
-{ #category : 'initialization' }
-ClyBanCritiqueRuleCommand >> defaultMenuIconName [
-	^#smallCancel
-]
-
-{ #category : 'table decoration' }
-ClyBanCritiqueRuleCommand >> description [
-	^'Ban this rule'
+	self context tool criticView update
 ]
 
 { #category : 'execution' }
-ClyBanCritiqueRuleCommand >> execute [
+ClyBanCritiqueRuleCommand >> executeRefactoring [
 
-	critique guidedBan
+	self critique guidedBan
+]
+
+{ #category : 'accessing' }
+ClyBanCritiqueRuleCommand >> iconName [
+	^#smallCancel
 ]

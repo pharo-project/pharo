@@ -11,26 +11,33 @@ Class {
 }
 
 { #category : 'testing' }
-SycMoveMethodsToTheDefiningClassCommand class >> canBeExecutedInContext: aToolContext [
-	^aToolContext isExtensionMethodSelected
+SycMoveMethodsToTheDefiningClassCommand >> canBeExecuted [
+
+	^ self hasContext and: [ self context isExtensionMethodSelected ]
+]
+
+{ #category : 'execution' }
+SycMoveMethodsToTheDefiningClassCommand >> executeRefactoring [
+
+	self methods
+		select: [ :method | method isExtension ]
+		thenDo: [ :method | self classifyMethod: method ]
 ]
 
 { #category : 'accessing' }
-SycMoveMethodsToTheDefiningClassCommand >> defaultMenuIconName [
+SycMoveMethodsToTheDefiningClassCommand >> iconName [
 
 	^ #smallRedo
 ]
 
 { #category : 'accessing' }
-SycMoveMethodsToTheDefiningClassCommand >> defaultMenuItemName [
+SycMoveMethodsToTheDefiningClassCommand >> name [
 
 	^ 'Move to defining class'
 ]
 
-{ #category : 'execution' }
-SycMoveMethodsToTheDefiningClassCommand >> execute [
+{ #category : 'accessing' }
+SycMoveMethodsToTheDefiningClassCommand >> order [
 
-	methods
-		select: [ :method | method isExtension ]
-		thenDo: [ :method | self classifyMethod: method ]
+	^ 80
 ]

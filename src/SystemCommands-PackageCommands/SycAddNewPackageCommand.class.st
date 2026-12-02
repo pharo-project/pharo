@@ -1,5 +1,5 @@
 "
-I am a command to add new package into the system.
+Adds a new package into the system.
 
 I should be created on particular system environment which allow create packages:
 
@@ -16,7 +16,7 @@ Internal Representation and Key Implementation Points.
 "
 Class {
 	#name : 'SycAddNewPackageCommand',
-	#superclass : 'CmdCommand',
+	#superclass : 'SycPackageCommand',
 	#instVars : [
 		'systemEnvironment',
 		'packageName',
@@ -27,33 +27,33 @@ Class {
 }
 
 { #category : 'execution' }
-SycAddNewPackageCommand >> applyResultInContext: aToolContext [
-	super applyResultInContext: aToolContext.
-	aToolContext showPackage: resultPackage
+SycAddNewPackageCommand >> applyCommandResult [
+	super applyCommandResult.
+	self context showPackage: resultPackage
 ]
 
-{ #category : 'accessing' }
-SycAddNewPackageCommand >> defaultMenuIconName [
-	^#add
-]
+{ #category : 'testing' }
+SycAddNewPackageCommand >> canBeExecuted [
 
-{ #category : 'accessing' }
-SycAddNewPackageCommand >> defaultMenuItemName [
-	^'New package'
-]
-
-{ #category : 'accessing' }
-SycAddNewPackageCommand >> description [
-
-	^ 'Adds a new package into the system.'
+	^ true
 ]
 
 { #category : 'execution' }
-SycAddNewPackageCommand >> execute [
+SycAddNewPackageCommand >> executeRefactoring [
 
 	resultPackage := [ systemEnvironment createPackageNamed: packageName ]
 		                 on: PackageConflictError
 		                 do: [ systemEnvironment packageNamed: packageName ]
+]
+
+{ #category : 'accessing' }
+SycAddNewPackageCommand >> iconName [
+	^#add
+]
+
+{ #category : 'accessing' }
+SycAddNewPackageCommand >> name [
+	^'New package'
 ]
 
 { #category : 'accessing' }
@@ -67,17 +67,13 @@ SycAddNewPackageCommand >> packageName: anObject [
 ]
 
 { #category : 'execution' }
-SycAddNewPackageCommand >> prepareFullExecutionInContext: aToolContext [
-	super prepareFullExecutionInContext: aToolContext.
+SycAddNewPackageCommand >> prepareFullExecution [
 
-	systemEnvironment := aToolContext systemEnvironment.
+	systemEnvironment := self context systemEnvironment.
 	packageName := ''.
-	aToolContext isPackageSelected ifTrue: [
-		packageName := aToolContext lastSelectedPackage name].
-
-	packageName := self morphicUIManager
-		request: 'Name of the new package:' initialAnswer: packageName title: 'Create a new package'.
-	packageName isEmptyOrNil ifTrue: [ ^CmdCommandAborted signal]
+	self context isPackageSelected ifTrue: [ packageName := self context lastSelectedPackage name ].
+	packageName := self morphicUIManager request: 'Name of the new package:' initialAnswer: packageName title: 'Create a new package'.
+	packageName isEmptyOrNil ifTrue: [ ^ CmCommandAborted signal ]
 ]
 
 { #category : 'accessing' }

@@ -41,7 +41,8 @@ Class {
 		'lookAheadCode',
 		'mustSkip',
 		'doNotFormatMessageSelectors',
-		'doNotFormatMethodSelectors'
+		'doNotFormatMethodSelectors',
+		'lineIndent'
 	],
 	#classVars : [
 		'DefaultPrettyPrintContext',
@@ -205,12 +206,12 @@ EFFormatter class >> minimumNewLinesBetweenStatements: anInteger [
 
 { #category : 'accessing' }
 EFFormatter class >> multiLineMessages [
-	^ DefaultPrettyPrintContext multiLineMessages printString
+	^ DefaultPrettyPrintContext multiLineMessages
 ]
 
 { #category : 'accessing' }
 EFFormatter class >> multiLineMessages: aString [
-	DefaultPrettyPrintContext multiLineMessages: (self compiler evaluate: aString).
+	DefaultPrettyPrintContext multiLineMessages: aString.
 	self announceASettingChange
 ]
 
@@ -364,12 +365,12 @@ EFFormatter class >> numberOfSpacesInsideParentheses: anInteger [
 
 { #category : 'accessing' }
 EFFormatter class >> oneLineMessages [
-	^ DefaultPrettyPrintContext oneLineMessages printString
+	^ DefaultPrettyPrintContext oneLineMessages
 ]
 
 { #category : 'accessing' }
 EFFormatter class >> oneLineMessages: aString [
-	DefaultPrettyPrintContext oneLineMessages: (self compiler evaluate: aString).
+	DefaultPrettyPrintContext oneLineMessages: aString.
 	self announceASettingChange
 ]
 
@@ -444,7 +445,7 @@ EFFormatter class >> settingsAlignBlockBrackets: aBuilder [
 
 	(aBuilder setting: #lineUpBlockBrackets)
 		label: 'Align block brackets';
-		default: false;
+		defaultValue: false;
 		description: 'Place a new line before closing a multiline block.
 This gives a C-like syntax in Pharo .
 
@@ -464,10 +465,10 @@ When lineUpBlockBrackets is set to false
 
 { #category : 'settings' }
 EFFormatter class >> settingsCommentCloseToStatement: aBuilder [
-	
+
 	(aBuilder setting: #formatCommentCloseToStatements)
 		label: 'Place comment close to expression';
-		default: true;
+		defaultValue: true;
 		description: 'This setting places a comment close to an expression before the separator. 
 	
 When formatCommentCloseToStatements is set to true
@@ -491,10 +492,10 @@ aBoolean
 ]
 
 { #category : 'settings' }
-EFFormatter class >> settingsIndentsForKeywords: aBuilder [ 
-	
+EFFormatter class >> settingsIndentsForKeywords: aBuilder [
+
 	(aBuilder setting: #indentsForKeywords)
-		default: 1;
+		defaultValue: 1;
 		label: 'Indents for keywords';
 		description: 'Number of indentations before each keyword of a multiline message. 
 For example:
@@ -506,10 +507,10 @@ is the result for 2 indents'
 
 { #category : 'settings' }
 EFFormatter class >> settingsKeepBlockInMessage: aBuilder [
-	
+
 	(aBuilder setting: #keepBlockInMessage)
 		label: 'Keep block in message';
-		default: true;
+		defaultValue: true;
 		description: 'Keep the begining of the block on the line of the message
 
 When keepBlockInMessage is true: 
@@ -532,7 +533,7 @@ EFFormatter class >> settingsMaxLineLength: aBuilder [
 
 	(aBuilder setting: #maxLineLength)
 		label: 'Max line length';
-		default: 70;
+		defaultValue: 70;
 		description: 'Set the maximum possible length of a line.
 For example:
 1 + 2 + 3 + 4
@@ -545,7 +546,7 @@ EFFormatter class >> settingsMethodSignatureOnMultipleLines: aBuilder [
 
 	(aBuilder setting: #methodSignatureOnMultipleLines)
 		label: 'Method signature on multiple lines';
-		default: false;
+		defaultValue: false;
 		description: 'Write a multiline method signature on multiple lines only if set to true.
 Pay attention the fact that a method signature is considered multilined depends of the setting selectorAndArgumentCombinedMaxSize).
 
@@ -562,7 +563,7 @@ EFFormatter class >> settingsMinimumNewLinesBetweenStatements: aBuilder [
 
 	(aBuilder setting: #minimumNewLinesBetweenStatements)
 		label: 'Minimum new lines between statements';
-		default: 1;
+		defaultValue: 1;
 		description: 'Set the number of new lines between each statement. Its value is usually 0 or 1.
 
 The following is obtained by setting minimumNewLinesBetweenStatements to 2.
@@ -579,14 +580,14 @@ EFFormatter class >> settingsMultiLineMessages: aBuilder [
 
 	(aBuilder setting: #multiLineMessages)
 		label: 'Multi line messages';
-		default: '#(#ifTrue:ifFalse: #ifFalse:ifTrue: #ifTrue: #ifFalse: #on:do: #ensure: #ifCurtailed:)';
-		description: 'An array containing all the messages that should be written on multiple lines.
+		defaultValue: 'ifTrue:ifFalse: ifFalse:ifTrue: ifTrue: ifFalse: on:do: ensure: ifCurtailed:';
+		description: 'A string containing all the selector names that should be written on multiple lines.
 		
 Example:
 aBoolean
 	ifTrue: [ 1 ]
 	ifFalse: [ 0 ]
-is the result if #ifTrue:ifFalse is in the array'
+is the result if ifTrue:ifFalse is in the string'
 ]
 
 { #category : 'settings' }
@@ -594,7 +595,7 @@ EFFormatter class >> settingsNewLineAfterCascade: aBuilder [
 
 	(aBuilder setting: #newLineAfterCascade)
 		label: 'New line after cascade';
-		default: true;
+		defaultValue: true;
 		description: 'To add to a new line after each message in a cascade.
 
 When newLineAfterCascade is set to false.
@@ -616,7 +617,7 @@ EFFormatter class >> settingsNewLineBeforeFirstCascade: aBuilder [
 
 	(aBuilder setting: #newLineBeforeFirstCascade)
 		label: 'New line before cascade';
-		default: true;
+		defaultValue: true;
 		description: 'To add a new line before the messages participating in a cascade.
 
 When newLineBeforeFirstCascade set to false
@@ -639,8 +640,9 @@ EFFormatter class >> settingsNewLineBeforeFirstKeyword: aBuilder [
 
 	(aBuilder setting: #newLineBeforeFirstKeyword)
 		label: 'New line before first keyword';
-		default: true;
-		description: 'To add a new line before the first keyword parameter of a message. This can be useful combined with other settings.
+		defaultValue: true;
+		description:
+			'To add a new line before the first keyword parameter of a message. This can be useful combined with other settings.
 
 When newLineBeforeFirstKeyword is set to true
 
@@ -660,7 +662,7 @@ EFFormatter class >> settingsNewLinesAfterMethodComment: aBuilder [
 
 	(aBuilder setting: #numberOfNewLinesAfterMethodComment)
 		label: 'New lines after method comment';
-		default: 2;
+		defaultValue: 2;
 		description: 'Set the number of new lines after the comment of a method.
 		
 When numberOfNewLinesAfterMethodComment is set to 2
@@ -677,7 +679,7 @@ EFFormatter class >> settingsNewLinesAfterMethodSignature: aBuilder [
 
 	(aBuilder setting: #numberOfNewLinesAfterMethodSignature)
 		label: 'New lines after method signature for method without a method comment';
-		default: 2;
+		defaultValue: 2;
 		description: 'To set the number of new lines directly after the method signature for a method without a method comment.
 When numberOfNewLinesAfterMethodSignature is set to 2 new lines
 
@@ -692,7 +694,7 @@ EFFormatter class >> settingsNewLinesAfterMethodSignatureWithMethodComment: aBui
 
 	(aBuilder setting: #numberOfNewLinesAfterMethodSignatureWithMethodComment)
 		label: 'New lines after method signature for method with a method comment';
-		default: 1;
+		defaultValue: 1;
 		description: 'To set the number of new lines directly after the method signature for a method with a method comment.
 When numberOfNewLinesAfterMethodSignature is set to 1 new lines
 
@@ -708,7 +710,7 @@ EFFormatter class >> settingsNewLinesAfterTemporaries: aBuilder [
 
 	(aBuilder setting: #numberOfNewLinesAfterTemporaries)
 		label: 'New lines after temporaries';
-		default: 1;
+		defaultValue: 1;
 		description: 'To set the number of new lines after the temporaries declaration.
 
 For example setting numberOfNewLinesAfterTemporaries to 2 produces
@@ -720,11 +722,11 @@ myMethod
 ]
 
 { #category : 'settings' }
-EFFormatter class >> settingsNumberOfArgumentsForMultiLine: aBuilder [ 
-	
+EFFormatter class >> settingsNumberOfArgumentsForMultiLine: aBuilder [
+
 	(aBuilder setting: #numberOfArgumentsForMultiLine)
 		label: 'Number of arguments for multiLine';
-		default: 4;		
+		defaultValue: 4;
 		description: 'To set the number of argument that a message must have to be considered as a multiline message. 
 
 For example when set to 2 we obtain
@@ -736,11 +738,11 @@ For example when set to 2 we obtain
 ]
 
 { #category : 'settings' }
-EFFormatter class >> settingsNumberOfSpacesInIndent:aBuilder [
+EFFormatter class >> settingsNumberOfSpacesInIndent: aBuilder [
 
 	(aBuilder setting: #numberOfSpacesInIndent)
 		label: 'Number of spaces in indent';
-		default: 3;
+		defaultValue: 3;
 		description: 'Set the number of spaces representing an indentation if indentStyle is set to space.
 
 The following is the result for 5.
@@ -753,44 +755,44 @@ aBoolean
 
 { #category : 'settings' }
 EFFormatter class >> settingsOn: aBuilder [
+
 	<systemsettings>
-	
 	(aBuilder group: self settingGroup)
 		target: self;
-		parent: #codeFormatters;
+		parentName: #codeFormatters;
 		label: 'Enlumineur Pretty Printer';
 		description: 'Settings related to automatic code formatting';
-		with: [ 
-			self 
-				settingsMaxLineLength: aBuilder;
-				settingsCommentCloseToStatement: aBuilder;
-				settingsIndentStyle: aBuilder;
-				settingsNumberOfSpacesInIndent: aBuilder;
-				settingsIndentsForKeywords: aBuilder;
-				settingsKeepBlockInMessage: aBuilder;
-				settingsAlignBlockBrackets: aBuilder;
-				settingsMethodSignatureOnMultipleLines: aBuilder;
-				settingsOneLineMessages: aBuilder;
-				settingsMultiLineMessages: aBuilder;
-				settingsMinimumNewLinesBetweenStatements: aBuilder;
-				settingsNewLineAfterCascade: aBuilder;
-				settingsNewLineBeforeFirstCascade: aBuilder;
-				settingsNewLineBeforeFirstKeyword: aBuilder;
-				settingsNewLinesAfterMethodComment: aBuilder;
-				settingsNewLinesAfterMethodSignature: aBuilder;
-				settingsNewLinesAfterMethodSignatureWithMethodComment: aBuilder;
-				settingsNewLinesAfterTemporaries: aBuilder;
-				settingsNumberOfArgumentsForMultiLine: aBuilder;
-				settingsPeriodAtEndOfBlock: aBuilder;
-				settingsPeriodAtEndOfMethod: aBuilder;
-				settingsRetainBlankLinesBeforeComments: aBuilder;
-				settingsRetainBlankLinesBetweenStatements: aBuilder;
-				settingsSelectorAndArgumentCombinedMaxSize: aBuilder;
-				settingsSpacesAfterCaretSymbolInReturn: aBuilder;
-				settingsSpacesInsideBlocks: aBuilder;
-				settingsSpacesInsideParentheses: aBuilder;
-				settingsSpacesInsideArray: aBuilder;
-				settingsUseBasicCommentFormat: aBuilder]
+		with: [
+				self
+					settingsMaxLineLength: aBuilder;
+					settingsCommentCloseToStatement: aBuilder;
+					settingsIndentStyle: aBuilder;
+					settingsNumberOfSpacesInIndent: aBuilder;
+					settingsIndentsForKeywords: aBuilder;
+					settingsKeepBlockInMessage: aBuilder;
+					settingsAlignBlockBrackets: aBuilder;
+					settingsMethodSignatureOnMultipleLines: aBuilder;
+					settingsOneLineMessages: aBuilder;
+					settingsMultiLineMessages: aBuilder;
+					settingsMinimumNewLinesBetweenStatements: aBuilder;
+					settingsNewLineAfterCascade: aBuilder;
+					settingsNewLineBeforeFirstCascade: aBuilder;
+					settingsNewLineBeforeFirstKeyword: aBuilder;
+					settingsNewLinesAfterMethodComment: aBuilder;
+					settingsNewLinesAfterMethodSignature: aBuilder;
+					settingsNewLinesAfterMethodSignatureWithMethodComment: aBuilder;
+					settingsNewLinesAfterTemporaries: aBuilder;
+					settingsNumberOfArgumentsForMultiLine: aBuilder;
+					settingsPeriodAtEndOfBlock: aBuilder;
+					settingsPeriodAtEndOfMethod: aBuilder;
+					settingsRetainBlankLinesBeforeComments: aBuilder;
+					settingsRetainBlankLinesBetweenStatements: aBuilder;
+					settingsSelectorAndArgumentCombinedMaxSize: aBuilder;
+					settingsSpacesAfterCaretSymbolInReturn: aBuilder;
+					settingsSpacesInsideBlocks: aBuilder;
+					settingsSpacesInsideParentheses: aBuilder;
+					settingsSpacesInsideArray: aBuilder;
+					settingsUseBasicCommentFormat: aBuilder ]
 ]
 
 { #category : 'settings' }
@@ -798,10 +800,10 @@ EFFormatter class >> settingsOneLineMessages: aBuilder [
 
 	(aBuilder setting: #oneLineMessages)
 		label: 'One line messages';
-		default: '#(#to: #to:do: #to:by: #to:by:do:)';
+		defaultValue: 'to: to:do: to:by: to:by:do:)';
 		description: 'All the messages listed in this setting will be formatted on one single line. 
 		
-If we include #todo: in the oneLineMessages we get 
+If we include todo: in the oneLineMessages we get 
 
 1 to: 4 do: [ :i | Transcript show: i ]'
 ]
@@ -811,14 +813,14 @@ EFFormatter class >> settingsPeriodAtEndOfBlock: aBuilder [
 
 	(aBuilder setting: #periodAtEndOfBlock)
 		label: 'Period at end of block body';
-		default: false;
+		defaultValue: false;
 		description: 'This settings puts a period after the last expression of a block.
 
 Example: when set to true
 
 	1 to:10 do: [:i | i+1.]
 
-'.
+'
 ]
 
 { #category : 'settings' }
@@ -826,7 +828,7 @@ EFFormatter class >> settingsPeriodAtEndOfMethod: aBuilder [
 
 	(aBuilder setting: #periodAtEndOfMethod)
 		label: 'Period at end of method';
-		default: false;
+		defaultValue: false;
 		description: 'This setting puts a period after the last expression of a method.
 		
 For example: when set to true
@@ -842,7 +844,7 @@ EFFormatter class >> settingsRetainBlankLinesBeforeComments: aBuilder [
 
 	(aBuilder setting: #retainBlankLinesBeforeComments)
 		label: 'Retain blank lines before comments';
-		default: true;
+		defaultValue: true;
 		description: 'Keep blank lines which are before comments. 
 
 For example, when set to true the formatter will not change the following
@@ -860,7 +862,7 @@ EFFormatter class >> settingsRetainBlankLinesBetweenStatements: aBuilder [
 
 	(aBuilder setting: #retainBlankLinesBetweenStatements)
 		label: 'Retain blank lines between statements';
-		default: true;
+		defaultValue: true;
 		description: 'Keep blank lines which are between statements.
 		
 For example: when set to true the formatter will not change the following: 
@@ -879,7 +881,7 @@ EFFormatter class >> settingsSelectorAndArgumentCombinedMaxSize: aBuilder [
 
 	(aBuilder setting: #selectorAndArgumentCombinedMaxSize)
 		label: 'Selector and argument combined in method signature max size';
-		default: 40;
+		defaultValue: 40;
 		description: 'the maximum length a selector and his argument can be before the message is considered multiline
 		(depends of the setting methodSignatureOnMultipleLines 
 		which will write the message on multiple lines only if is set to true)
@@ -892,13 +894,13 @@ myMethod: argument1
 ]
 
 { #category : 'settings' }
-EFFormatter class >> settingsSpacesAfterCaretSymbolInReturn: aBuilder [ 
+EFFormatter class >> settingsSpacesAfterCaretSymbolInReturn: aBuilder [
 
 	(aBuilder setting: #numberOfSpacesAfterCaretSymbolInReturn)
 		label: 'Spaces following caret symbol in return';
-		default: 1;
+		defaultValue: 1;
 		description: 'Number of spaces expressed that is put just after the caret (^) of a return expression. 
-For example: ^   self is the result for 3 spaces'.
+For example: ^   self is the result for 3 spaces'
 ]
 
 { #category : 'settings' }
@@ -917,7 +919,7 @@ EFFormatter class >> settingsSpacesInsideArray: aBuilder [
 
 	(aBuilder setting: #numberOfSpacesInsideArray)
 		label: 'Spaces inside arrays #( here ) or { there }';
-		default: 1;
+		defaultValue: 1;
 		description: 'Set the number of spaces after the opening and before the closing symbols of an array.
 		
 For example, we get the following wehn set to 3 spaces: 
@@ -931,7 +933,7 @@ EFFormatter class >> settingsSpacesInsideBlocks: aBuilder [
 
 	(aBuilder setting: #numberOfSpacesInsideBlock)
 		label: 'Spaces inside blocks [ here ]';
-		default: 1;
+		defaultValue: 1;
 		description: 'Set the number of spaces after the opening and before the closing brackets.
 
 For example, when set to 3 spaces we get
@@ -943,7 +945,7 @@ EFFormatter class >> settingsSpacesInsideParentheses: aBuilder [
 
 	(aBuilder setting: #numberOfSpacesInsideParentheses)
 		label: 'Spaces inside parentheses ( here )';
-		default: 0;
+		defaultValue: 0;
 		description: 'Sets the number of spaces after the opening and before the closing parentheses.
 For example: (   1 + 2   ) is the result for 3 spaces'
 ]
@@ -953,7 +955,7 @@ EFFormatter class >> settingsUseBasicCommentFormat: aBuilder [
 
 	(aBuilder setting: #useBasicCommentFormat)
 		label: 'Use basic comment format';
-		default: true;
+		defaultValue: true;
 		description: 'Leave the comment unchanged and do not resize comment.'
 ]
 
@@ -1082,12 +1084,6 @@ EFFormatter >> currentLineLength [
 ]
 
 { #category : 'private - formatting' }
-EFFormatter >> decrementIdentation [
-
-	 indent := indent - 1
-]
-
-{ #category : 'private - formatting' }
 EFFormatter >> firstSeparatorShouldNotPassLine: aMessageNode [
 	"predicate that tells if the keyword should be forced to be on the same line."
 
@@ -1100,6 +1096,7 @@ EFFormatter >> firstSeparatorShouldNotPassLine: aMessageNode [
 EFFormatter >> format: aParseTree [
 
 	self initializeCodeStream.
+	lineIndent ifNil: [ lineIndent := indent ].
 	originalSource := aParseTree source.
 	self visitNode: aParseTree.
 	mustSkip ifTrue: [ ^ originalSource ].
@@ -1187,26 +1184,27 @@ EFFormatter >> formatBlock2: aBlockNode [
 { #category : 'private - formatting' }
 EFFormatter >> formatBlock: aBlockNode [
 	" see formatBlock2: for a possible alternate and faster definition."
+
 	| isMultiline |
-	
 	isMultiline := self willBeMultiline: aBlockNode body.
-	isMultiline ifTrue: [ self incrementIdentation ].
+	self
+		indent: (isMultiline
+			 ifTrue: [ 1 ]
+			 ifFalse: [ 0 ])
+		around: [
+			(self isEmptyBlock: aBlockNode) ifFalse: [ codeStream nextPutAll: self spacesInsideBlocksString ].
 
-	(self isEmptyBlock: aBlockNode) ifFalse: [ codeStream nextPutAll: self spacesInsideBlocksString ].
+			self formatBlockArgumentsFor: aBlockNode.
+			self formatBlockCommentFor: aBlockNode.
 
-	self formatBlockArgumentsFor: aBlockNode.
-	self formatBlockCommentFor: aBlockNode.
+			((isMultiline or: [ self isLineTooLongWithNode: aBlockNode body ]) and: [ self shouldPassNewLineAfterHeadOfBlock: aBlockNode ])
+				ifTrue: [ self newLine ].
 
-	((isMultiline or: [ self isLineTooLongWithNode: aBlockNode body ])
-		 and: [ self shouldPassNewLineAfterHeadOfBlock: aBlockNode ])
-		ifTrue: [ self newLine ].
+			self visitSequenceNode: aBlockNode body.
 
-	self visitSequenceNode: aBlockNode body.
-
-	(self lineUpBlockBrackets and: [ isMultiline ])
-		ifTrue: [ self newLine ]
-		ifFalse: [ codeStream nextPutAll: self spacesInsideBlocksString ].
-	isMultiline ifTrue: [ self decrementIdentation ].
+			(self lineUpBlockBrackets and: [ isMultiline ])
+				ifTrue: [ self newLine ]
+				ifFalse: [ codeStream nextPutAll: self spacesInsideBlocksString ] ]
 ]
 
 { #category : 'private - formatting' }
@@ -1419,6 +1417,7 @@ EFFormatter >> formattedSourceFor: aNode [
 	^ lookAheadCode at: aNode ifAbsentPut: [ 
 		  self class new
 			indent: self indent;
+			lineIndent: self lineIndent;
 			installNewContext: context;
 			lookAheadCode: lookAheadCode;
 			format: aNode ]
@@ -1450,12 +1449,6 @@ EFFormatter >> headOfBlockNotEmpty: aBlockNode [
 	^ aBlockNode arguments isNotEmpty or: [aBlockNode comments isNotEmpty]
 ]
 
-{ #category : 'private - formatting' }
-EFFormatter >> incrementIdentation [
-
-	 indent := indent + 1
-]
-
 { #category : 'accessing' }
 EFFormatter >> indent [
 	^ indent
@@ -1468,9 +1461,16 @@ EFFormatter >> indent: anInteger [
 ]
 
 { #category : 'private' }
-EFFormatter >> indent: anInteger around: aBlock [ 
-	self indent: self indent + anInteger.
-	^aBlock ensure: [self indent: self indent - anInteger]
+EFFormatter >> indent: anInteger around: aBlock [
+	"Indent the lines started in aBlock by anInteger levels from the line being written, not from the enclosing constructs.
+	Constructs that open on the same line, such as a keyword message and its block argument, share their levels, so a line is never indented more than anInteger levels deeper than the line its construct starts on."
+
+	| previousIndent |
+	previousIndent := indent.
+	indent := indent < lineIndent
+		ifTrue: [ indent + anInteger ]
+		ifFalse: [ indent max: lineIndent + anInteger ].
+	^ aBlock ensure: [ indent := previousIndent ]
 ]
 
 { #category : 'private' }
@@ -1613,9 +1613,10 @@ EFFormatter >> isLineTooLongWithString: aString [
 
 { #category : 'private' }
 EFFormatter >> isMultiLineMessage: aMessageNode [
-	(self multiLineMessages includes: aMessageNode selector)
+	
+	(self multiLineMessages includes: aMessageNode selector asString)
 		ifTrue: [ ^ true ].
-	(self oneLineMessages includes: aMessageNode selector)
+	(self oneLineMessages includes: aMessageNode selector asString)
 		ifTrue: [ ^ false ].
 	self numberOfArgumentsForMultiLine <= aMessageNode arguments size
 		ifTrue: [ ^ true ].
@@ -1645,6 +1646,18 @@ EFFormatter >> keepBlockInMessage [
 { #category : 'accessing' }
 EFFormatter >> keepBlockInMessage: aBoolean [
 	context keepBlockInMessage: aBoolean
+]
+
+{ #category : 'accessing' }
+EFFormatter >> lineIndent [
+
+	^ lineIndent
+]
+
+{ #category : 'accessing' }
+EFFormatter >> lineIndent: anInteger [
+
+	lineIndent := anInteger
 ]
 
 { #category : 'accessing' }
@@ -1725,8 +1738,8 @@ EFFormatter >> multiLineMessages [
 ]
 
 { #category : 'accessing' }
-EFFormatter >> multiLineMessages: anArray [
-	context multiLineMessages: anArray
+EFFormatter >> multiLineMessages: aString [
+	context multiLineMessages: aString
 ]
 
 { #category : 'private' }
@@ -1831,6 +1844,7 @@ EFFormatter >> newLines: anInteger [
 	anInteger > 0 ifTrue: [ self cleanSpacesAtTheEnd ].
 	anInteger timesRepeat: [ codeStream cr ].
 	lineStart := codeStream position.
+	lineIndent := self indent.
 	self indentTimesRepeat: self indent
 ]
 
@@ -1963,8 +1977,8 @@ EFFormatter >> oneLineMessages [
 ]
 
 { #category : 'accessing' }
-EFFormatter >> oneLineMessages: anArray [
-	context oneLineMessages: anArray
+EFFormatter >> oneLineMessages: aString [
+	context oneLineMessages: aString
 ]
 
 { #category : 'accessing' }

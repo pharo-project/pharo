@@ -1,6 +1,5 @@
 "
-I am a refactory change for a class variable renaming. The RBRefactory api is implemented in my super class, I just define
-the concrete ""classvariable"" renaming.
+I am a refactory change for a class variable renaming. The refactoring api is implemented in my superclass, I just define the concrete ""sharedvariable"" renaming.
 "
 Class {
 	#name : 'ReRenameClassVariableChange',
@@ -11,8 +10,11 @@ Class {
 
 { #category : 'private' }
 ReRenameClassVariableChange >> addNewVariable [
-	(changeFactory addClassVariable: newName to: self changeClass)
-		execute
+	"The new class variable is a copy of the old one under the new name, so it keeps its kind and its arguments"
+
+	| class |
+	class := self changeClass.
+	class addClassVariable: ((class classVariableNamed: oldName) copy name: newName asSymbol)
 ]
 
 { #category : 'private' }

@@ -12,13 +12,12 @@ it should return target selector of the message after modification.
 Internal Representation and Key Implementation Points.
 
     Instance Variables
-	originalMessage:		<ClyMessageDescription>
+	originalMessage:		<SycMessageDescription>
 "
 Class {
 	#name : 'SycChangeMessageSignatureCommand',
-	#superclass : 'CmdCommand',
+	#superclass : 'ClyCommand',
 	#traits : 'TRefactoringCommandSupport',
-	#classTraits : 'TRefactoringCommandSupport classTrait',
 	#instVars : [
 		'originalMessage',
 		'refactoringScopes',
@@ -29,25 +28,20 @@ Class {
 }
 
 { #category : 'testing' }
-SycChangeMessageSignatureCommand class >> canBeExecutedInContext: aToolContext [
-	^aToolContext isMessageSelected | aToolContext isMethodSelected
-]
-
-{ #category : 'testing' }
 SycChangeMessageSignatureCommand class >> isAbstract [
 	^self = SycChangeMessageSignatureCommand
 ]
 
 { #category : 'execution' }
-SycChangeMessageSignatureCommand >> applyResultInContext: aToolContext [
+SycChangeMessageSignatureCommand >> applyCommandResult [
 
-	super applyResultInContext: aToolContext.
-	aToolContext
+	super applyCommandResult.
+	self context
 		showMessage: originalMessage
 		renamedTo: self resultMessageSelector asSymbol
 ]
 
-{ #category : 'execution' }
+{ #category : 'converting' }
 SycChangeMessageSignatureCommand >> asRefactorings [
 	^{self createRefactoring}
 ]
@@ -55,6 +49,12 @@ SycChangeMessageSignatureCommand >> asRefactorings [
 { #category : 'requesting' }
 SycChangeMessageSignatureCommand >> canAddArgs [
 	^ true
+]
+
+{ #category : 'testing' }
+SycChangeMessageSignatureCommand >> canBeExecuted [
+
+	^ self context isMessageSelected | self context isMethodSelected
 ]
 
 { #category : 'testing' }
@@ -77,10 +77,12 @@ SycChangeMessageSignatureCommand >> createRefactoring [
 	self subclassResponsibility
 ]
 
-{ #category : 'execution' }
-SycChangeMessageSignatureCommand >> execute [
+{ #category : 'accessing' }
+SycChangeMessageSignatureCommand >> orderInContext: aToolContext [
 
-	self executeRefactorings
+	^ aToolContext isMethodSourceContext
+		ifTrue: [ 1.3 ]
+		ifFalse: [ self order ]
 ]
 
 { #category : 'accessing' }
@@ -94,13 +96,12 @@ SycChangeMessageSignatureCommand >> originalMessage: anObject [
 ]
 
 { #category : 'execution' }
-SycChangeMessageSignatureCommand >> prepareFullExecutionInContext: aToolContext [
-	super prepareFullExecutionInContext: aToolContext.
-	self setUpModelFromContext: aToolContext.
-	
-	refactoredClass := aToolContext lastSelectedMessage methodClass.
-	refactoringScopes := aToolContext refactoringScopes.
-	originalMessage := aToolContext lastSelectedMessage
+SycChangeMessageSignatureCommand >> prepareFullExecution [
+
+	self setUpModelFromContext: self context.
+	refactoredClass := self context lastSelectedMessage methodClass.
+	refactoringScopes := self context refactoringScopes.
+	originalMessage := self context lastSelectedMessage
 ]
 
 { #category : 'accessing' }
@@ -110,24 +111,26 @@ SycChangeMessageSignatureCommand >> refactoredClass: aClass [
 
 { #category : 'requesting' }
 SycChangeMessageSignatureCommand >> requestNewMessageIn: aToolContext [
-
 	| methodName dialog invalidArgNames |
+	
 	invalidArgNames := self computeInvalidArgNamesForSelector: originalMessage selector.
 	methodName := RBMethodName
-		              selector: originalMessage selector
-		              arguments: originalMessage argumentNames.
-	dialog := StMethodNameEditorPresenter
-		          openOn: methodName
-		          withInvalidArgs: invalidArgNames
-		          canRenameArgs: self canRenameArgs
-		          canRemoveArgs: self canRemoveArgs
-		          canAddArgs: self canAddArgs
-		          canEditName: self canEditName.
-	dialog cancelled ifTrue: [ CmdCommandAborted signal ].
+		selector: originalMessage selector
+		arguments: originalMessage argumentNames.
+	
+	dialog := (StMethodNameEditorPresenter newApplication: StPharoApplication current model: methodName)
+		invalidArgNames: invalidArgNames;
+		canRenameArgs: self canRenameArgs;
+		canRemoveArgs: self canRemoveArgs;
+		canAddArgs: self canAddArgs;
+		canEditName: self canEditName;
+		openModal.
+	dialog cancelled ifTrue: [ CmCommandAborted signal ].
 
-	originalMessage selector = methodName selector
-	& (originalMessage argumentNames = methodName arguments) ifTrue: [
-		CmdCommandAborted signal ].
+	((originalMessage selector = methodName selector) 
+		and: [ originalMessage argumentNames = methodName arguments ]) 
+		ifTrue: [ CmCommandAborted signal ].
+	
 	^ methodName
 ]
 

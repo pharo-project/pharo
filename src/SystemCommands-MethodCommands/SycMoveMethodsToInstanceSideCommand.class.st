@@ -1,53 +1,41 @@
 "
-I am a command to move method to the instance side of defining class
+Move method to the instance side.
 "
 Class {
 	#name : 'SycMoveMethodsToInstanceSideCommand',
-	#superclass : 'SycMethodCommand',
-	#instVars : [
-		'refactoringScopes'
-	],
+	#superclass : 'SycMethodRefactoringCommand',
 	#category : 'SystemCommands-MethodCommands',
 	#package : 'SystemCommands-MethodCommands'
 }
 
 { #category : 'testing' }
-SycMoveMethodsToInstanceSideCommand class >> canBeExecutedInContext: aToolContext [
-	^(super canBeExecutedInContext: aToolContext)
-		and: [ aToolContext isClassSideMethodSelected ]
+SycMoveMethodsToInstanceSideCommand >> canBeExecuted [
+
+	^ self hasContext and: [ self context isMethodSelected and: [ self context isClassSideMethodSelected ] ]
+]
+
+{ #category : 'execution' }
+SycMoveMethodsToInstanceSideCommand >> executeRefactoring [
+
+	self methods
+		collect: [ :each | (ReMoveMethodToClassDriver newApplication: self application) scopes: self refactoringScopes method: each class: each origin instanceSide ]
+		thenDo: [ :each | each runRefactoring ]
 ]
 
 { #category : 'accessing' }
-SycMoveMethodsToInstanceSideCommand >> defaultMenuIconName [
+SycMoveMethodsToInstanceSideCommand >> iconName [
+
 	^ #smallRedo
 ]
 
 { #category : 'accessing' }
-SycMoveMethodsToInstanceSideCommand >> defaultMenuItemName [
-	^'Move to instance side'
+SycMoveMethodsToInstanceSideCommand >> name [
+
+	^ 'Move to instance side'
 ]
 
 { #category : 'accessing' }
-SycMoveMethodsToInstanceSideCommand >> description [
+SycMoveMethodsToInstanceSideCommand >> order [
 
-	^ 'Move method to the instance side.'
-]
-
-{ #category : 'execution' }
-SycMoveMethodsToInstanceSideCommand >> execute [
-
-	methods
-		collect: [ :each |
-				(ReMoveMethodToClassDriver newApplication: self application)
-					scopes: refactoringScopes
-					method: each
-					class: each origin instanceSide ]
-		thenDo: [ :each | each runRefactoring ]
-]
-
-{ #category : 'execution' }
-SycMoveMethodsToInstanceSideCommand >> prepareFullExecutionInContext: aToolContext [
-
-	super prepareFullExecutionInContext: aToolContext.
-	refactoringScopes := aToolContext refactoringScopes
+	^ 50
 ]

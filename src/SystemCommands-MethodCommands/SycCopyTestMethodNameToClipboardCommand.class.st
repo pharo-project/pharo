@@ -3,29 +3,24 @@ Copy selected methods selector into Clipboard as testXXX
 "
 Class {
 	#name : 'SycCopyTestMethodNameToClipboardCommand',
-	#superclass : 'SycMethodExtraCmCommand',
+	#superclass : 'SycMethodCommand',
 	#category : 'SystemCommands-MethodCommands',
 	#package : 'SystemCommands-MethodCommands'
 }
 
-{ #category : 'executing' }
-SycCopyTestMethodNameToClipboardCommand >> applyCommandResult [
+{ #category : 'execution' }
+SycCopyTestMethodNameToClipboardCommand >> execute [
 
 	| text |
-	text := (self methods collect: [ :each | each selector asTestSelector ]) joinUsing: String cr.
+	text := (self methods collect: [ :method | method selector asTestSelector ]) joinUsing: String newLine.
 	Clipboard clipboardText: text.
-	self inform: 'Copied methods:' , String cr , text
+	self inform: 'Copied methods:' , String newLine , text
 ]
 
 { #category : 'accessing' }
-SycCopyTestMethodNameToClipboardCommand >> description [
-	^ 'Copy selected methods selector into Clipboard as testXXX'
-]
+SycCopyTestMethodNameToClipboardCommand >> iconName [
 
-{ #category : 'accessing' }
-SycCopyTestMethodNameToClipboardCommand >> icon [
-
-	^ self iconNamed: #smallCopy
+	^ #smallCopy
 ]
 
 { #category : 'accessing' }

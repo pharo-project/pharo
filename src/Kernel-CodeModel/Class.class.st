@@ -128,9 +128,11 @@ Class >> addClassVariable: aClassVariable [
 { #category : 'instance variables' }
 Class >> addInstVarNamed: aString [
 	"Add the argument, aString, as one of the receiver's instance variables."
+
 	<reflection: 'Class structural modification - Instance variable modification'>
-	aString substrings do: [ :each|
-		self addSlot: (InstanceVariableSlot named: each asSymbol) ]
+	| newSlots |
+	newSlots := aString substrings collect: [ :each | InstanceVariableSlot named: each asSymbol ].
+	self classInstaller update: self to: [ :builder | builder slots: self localSlots , newSlots ]
 ]
 
 { #category : 'pool variables' }
@@ -190,6 +192,13 @@ Class >> allSharedPools [
 			aSet addAll: self sharedPools; yourself]
 ]
 
+{ #category : 'accessing' }
+Class >> basicClassPool [
+	"Answer nil or the dictionary of class variables."
+
+	^classPool
+]
+
 { #category : 'class variables' }
 Class >> basicDeclareClassVariable: aClassVariable [
 	"Add aClassVariable to the receiver. Two cases are handled here:
@@ -214,6 +223,31 @@ Class >> basicDeclareClassVariable: aClassVariable [
 		self undeclaredRegistry removeKey: existingVar name.
 		existingVar becomeForward: aClassVariable ].
 	self classPool add: aClassVariable
+]
+
+{ #category : 'accessing' }
+Class >> basicEnvironment [
+
+	^ environment
+]
+
+{ #category : 'accessing' }
+Class >> basicSharedPools [
+	"Answer nil or a Set of the pool dictionaries declared in the receiver."
+
+	^sharedPools
+]
+
+{ #category : 'accessing' }
+Class >> basicSubclasses [
+
+	^ subclasses
+]
+
+{ #category : 'accessing' }
+Class >> basicSubclasses: anArray [
+
+	subclasses := anArray
 ]
 
 { #category : 'accessing' }
@@ -386,20 +420,23 @@ Class >> comment: aString [
 
 { #category : 'accessing - comment' }
 Class >> comment: aString stamp: aStamp [
-	"Store the comment, aString or Text or RemoteString, associated with the class we are organizing.  Empty string gets stored only if had a non-empty one before."
+	"Store the comment, aString or Text or RemoteString, associated with the class we are organizing. Empty string gets stored only if had a non-empty one before.
+	Normalize line endings (Pharo's internal convention) so the comment round-trips cleanly through Tonel. Avoid clashes of lf vs cr"
 
-	| oldComment oldStamp |
+	| oldComment oldStamp normalizedString |
 	oldComment := self comment.
 	oldStamp := self commentStamp.
 
-	aString string = oldComment string ifTrue: [ ^ self ].
+	normalizedString := aString string withInternalLineEndings.
 
-	SourcesManager current writeComment: aString stamp: aStamp  of: self.
+	normalizedString = oldComment string ifTrue: [ ^ self ].
+
+	SourcesManager current writeComment: normalizedString stamp: aStamp of: self.
 
 	self codeChangeAnnouncer
 		class: self
 		oldComment: oldComment
-		newComment: aString
+		newComment: normalizedString
 		oldStamp: oldStamp
 		newStamp: self commentStamp
 ]
@@ -489,7 +526,7 @@ Class >> definesClassVariableNamed: aString [
 	^ self classVarNames includes: aString
 ]
 
-{ #category : 'meta-data' }
+{ #category : 'meta data' }
 Class >> dependencies [
 	"Return the (transitive) set of behaviors that I depend on"
 	
@@ -579,7 +616,7 @@ Class >> hasMethods [
 Class >> hasSharedPools [
 	"Returns whether the receiver uses shared pools directly (Does not take into account that it may inherit shared pool uses."
 	<reflection: 'Class structural inspection - Shared pool inspection'>
-	^ self sharedPools notEmpty
+	^ self sharedPools isNotEmpty
 ]
 
 { #category : 'accessing - class hierarchy' }
@@ -740,15 +777,6 @@ Class >> readClassVariableNamed: aString [
 	"Answer the content of the Class Variable"
 	<reflection: 'Class structural inspection - Class variable inspection'>
 	^(self classVariableNamed: aString) read
-]
-
-{ #category : 'compiling' }
-Class >> reformatAll [
-	"Reformat all methods in this class.
-	Leaves old code accessible to version browsing"
-
-	super reformatAll.		"me..."
-	self classSide reformatAll.	"...and my metaclass"
 ]
 
 { #category : 'class variables' }

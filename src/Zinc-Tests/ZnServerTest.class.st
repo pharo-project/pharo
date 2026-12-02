@@ -29,7 +29,7 @@ ZnServerTest >> assertHeaderLineTooLong: serverUrl [
 	client := ZnClient new
 		url: serverUrl;
 		addPathSegment: #echo;
-		headerAt: 'X-Test' put: (String new: ZnConstants maximumLineLength withAll: $X);
+		headerAt: 'X-Test' put: (String new: (ZnCurrentOptions at: #maximumLineLength) withAll: $X);
 		yourself.
 	response := client
 		get;
@@ -46,7 +46,7 @@ ZnServerTest >> assertRequestLineTooLong: serverUrl [
 	| url response |
 	url := serverUrl
 		addPathSegment: #echo;
-		addPathSegment: (String new: ZnConstants maximumLineLength withAll: $X);
+		addPathSegment: (String new: (ZnCurrentOptions at: #maximumLineLength) withAll: $X);
 		yourself.
 	response := ZnEasy get: url.
 	self deny: response isSuccess.
@@ -410,6 +410,23 @@ ZnServerTest >> testHeaderLineTooLong [
 		self withServerDo: [ :server |
 			self deny: server debugMode.
 			self assertHeaderLineTooLong: server localUrl ] ]
+]
+
+{ #category : 'testing' }
+ZnServerTest >> testIllegalContentLength [
+
+	self withServerDo: [ :server |
+		| client |
+		self deny: server debugMode.
+		client := ZnClient new
+			          url: server localUrl / #echo;
+			          yourself.
+		"Force a content-length header that is not a number"
+		client headerAt: 'Content-Length' put: 'abc'.
+		client get.
+		self assert: client response code equals: 400.
+		self assert: (client response entity contents includesSubstring: 'ZnParseError').
+		client close ]
 ]
 
 { #category : 'testing' }

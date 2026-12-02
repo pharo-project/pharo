@@ -1,6 +1,5 @@
 "
-I am a refactory change for a instance variable renaming. The RBRefactory api is implemented in my super class, I just define
-the concrete ""instance variable"" renaming.
+I am a refactory change for a instance variable renaming. The RBRefactory api is implemented in my superclass, I just define the concrete ""instance variable"" renaming.
 "
 Class {
 	#name : 'ReRenameInstanceVariableChange',
@@ -11,9 +10,12 @@ Class {
 
 { #category : 'private' }
 ReRenameInstanceVariableChange >> addNewVariable [
+	"The new slot is a copy of the old one under the new name, so it keeps its kind and its arguments"
 
-	(self changeClass allInstVarNames includes: newName)
-		ifFalse: [ (changeFactory addInstanceVariable: newName to: self changeClass) execute ]
+	| class |
+	class := self changeClass.
+	(class allInstVarNames includes: newName) ifTrue: [ ^ self ].
+	class addSlot: ((class slotNamed: oldName) copy name: newName asSymbol)
 ]
 
 { #category : 'private' }

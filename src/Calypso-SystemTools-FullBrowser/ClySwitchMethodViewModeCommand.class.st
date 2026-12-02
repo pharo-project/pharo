@@ -15,33 +15,27 @@ Class {
 }
 
 { #category : 'testing' }
-ClySwitchMethodViewModeCommand class >> canBeExecutedInContext: aToolContext [
-	^aToolContext isClassSelected
-]
-
-{ #category : 'activation' }
-ClySwitchMethodViewModeCommand class >> fullBrowserToolbarActivation [
-	<classAnnotation>
-
-	^ClyToolbarActivation byItemOf: ClyMethodViewToolbarGroup for: ClyFullBrowserClassContext
-]
-
-{ #category : 'testing' }
 ClySwitchMethodViewModeCommand class >> isAbstract [
 	^self = ClySwitchMethodViewModeCommand
 ]
 
-{ #category : 'accessing' }
-ClySwitchMethodViewModeCommand >> defaultMenuItemName [
-	^self methodGroupType shortName
+{ #category : 'testing' }
+ClySwitchMethodViewModeCommand >> canBeExecuted [
+
+	^ self context isClassSelected
 ]
 
 { #category : 'testing' }
 ClySwitchMethodViewModeCommand >> isAppliedToBrowser [
-	^browser methodGroupView showsItemsOfType: self methodGroupType
+	^self browser methodGroupView showsItemsOfType: self methodGroupType
 ]
 
 { #category : 'accessing' }
 ClySwitchMethodViewModeCommand >> methodGroupType [
 	self subclassResponsibility
+]
+
+{ #category : 'accessing' }
+ClySwitchMethodViewModeCommand >> name [
+	^self methodGroupType shortName
 ]

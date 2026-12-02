@@ -242,8 +242,13 @@ SystemNavigation >> browseMessageList: messageList name: label [
 
 { #category : '*Tool-Base' }
 SystemNavigation >> browseMessageList: messageList name: labelString autoSelect: autoSelectString [
-	"By default it never refreshes"
-	^self browseMessageList: messageList name: labelString autoSelect: autoSelectString refreshingBlock: [ :method | false ]
+
+	^ self
+		  browseMessageList: messageList
+		  name: labelString
+		  autoSelect: autoSelectString
+		  refreshingBlock: [ :method |
+			  autoSelectString ifNil: [ true ] ifNotNil: [ method sourceCode includesSubstring: autoSelectString caseSensitive: false ] ]
 ]
 
 { #category : '*Tool-Base' }
@@ -376,7 +381,7 @@ at the top of the list."
 			allVars add: var].
 		vars isEmpty ifFalse: [lines add: allVars size]].
 	labelStream skip: -1 "cut last CR".
-	(lines notEmpty and: [lines last = allVars size]) ifTrue:
+	(lines isNotEmpty and: [lines last = allVars size]) ifTrue:
 		[lines removeLast].  "dispense with inelegant line beneath last item"
 	index := (UIManager default chooseFrom: (labelStream contents substrings: {Character cr}) lines: lines
 title: 'Instance variables in ', aClass name).

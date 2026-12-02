@@ -490,21 +490,10 @@ FormCanvas >> origin [
 	^ origin
 ]
 
-{ #category : 'drawing' }
-FormCanvas >> paragraph: para bounds: bounds color: c [
+{ #category : 'accessing' }
+FormCanvas >> port [
 
-	^ self paragraph: para bounds: bounds color: c scale: 1
-]
-
-{ #category : 'scaled drawing' }
-FormCanvas >> paragraph: para bounds: bounds color: c scale: scale [
-
-	| scanner |
-	self setPaintColor: c.
-	scanner := (port clippedBy: (bounds translateBy: origin)) displayScannerFor: para
-		foreground: c.
-	scanner scale: scale.
-	para displayOn: (self copyClipRect: bounds) using: scanner at: origin+ bounds topLeft
+	^ port
 ]
 
 { #category : 'copying' }

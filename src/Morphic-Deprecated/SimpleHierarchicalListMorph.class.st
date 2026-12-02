@@ -504,7 +504,7 @@ SimpleHierarchicalListMorph >> hExtraScrollRange [
 	^5
 ]
 
-{ #category : 'events-processing' }
+{ #category : 'events - processing' }
 SimpleHierarchicalListMorph >> handleMouseMove: anEvent [
 	"Reimplemented because we really want #mouseMove when a morph is dragged around"
 	anEvent wasHandled ifTrue:[^self]. "not interested"
@@ -1128,7 +1128,7 @@ SimpleHierarchicalListMorph >> update: aSymbol [
 				[^(scroller submorphs at: 1 ifAbsent: [^self])
 					openItemPath: (aSymbol allButFirst: 2)].
 	((aSymbol isKindOf: Array)
-		and: [aSymbol notEmpty and: [aSymbol first == #openPath]])
+		and: [aSymbol isNotEmpty and: [aSymbol first == #openPath]])
 			ifTrue:
 				[^(scroller submorphs at: 1 ifAbsent: [^self])
 					openPath: aSymbol allButFirst].
@@ -1138,7 +1138,7 @@ SimpleHierarchicalListMorph >> update: aSymbol [
 			ifTrue:
 				[^self expandRoots].
 	((aSymbol isKindOf: Array)
-		and: [aSymbol notEmpty and: [aSymbol first = getListSelector and: [
+		and: [aSymbol isNotEmpty and: [aSymbol first = getListSelector and: [
 					aSymbol second == #expandAll]]])
 			ifTrue:
 				[^self expandAll]

@@ -57,6 +57,13 @@ TraitLegacyPharoClassDefinitionPrinterTest >> testTComparableClassTrait [
 ]
 
 { #category : 'tests - traits' }
+TraitLegacyPharoClassDefinitionPrinterTest >> testTEmpty [
+
+	self assert: (self forClass: TEmpty classTrait) equals: 'TEmpty classTrait
+	instanceVariableNames: '''''
+]
+
+{ #category : 'tests - traits' }
 TraitLegacyPharoClassDefinitionPrinterTest >> testTEventVisitorClassTrait [
 
 	self assert: (self forClass: EpTEventVisitor classTrait) equals: 'EpTEventVisitor classTrait
@@ -73,13 +80,6 @@ TraitLegacyPharoClassDefinitionPrinterTest >> testTIsEmpty [
 ]
 
 { #category : 'tests - traits' }
-TraitLegacyPharoClassDefinitionPrinterTest >> testTSortable [
-
-	self assert: (self forClass: TSortable classTrait) equals: 'TSortable classTrait
-	instanceVariableNames: '''''
-]
-
-{ #category : 'tests - traits' }
 TraitLegacyPharoClassDefinitionPrinterTest >> testTrait [
 
 	self assert: (self forClass: RubScrolledTextModel) equals: 'Object subclass: #RubScrolledTextModel
@@ -87,7 +87,7 @@ TraitLegacyPharoClassDefinitionPrinterTest >> testTrait [
 	instanceVariableNames: ''hasUnacceptedEdits announcer text primarySelectionInterval interactionModel''
 	classVariableNames: ''''
 	poolDictionaries: ''''
-	category: ''Rubric-Editing-Widgets'''
+	category: ''Morphic-Widgets-Editing-Widgets'''
 ]
 
 { #category : 'tests - traits' }

@@ -9,7 +9,7 @@ Internal Representation and Key Implementation Points.
 "
 Class {
 	#name : 'SycVariableCommand',
-	#superclass : 'CmdCommand',
+	#superclass : 'ClyCommand',
 	#instVars : [
 		'variables',
 		'toolContext'
@@ -19,21 +19,22 @@ Class {
 }
 
 { #category : 'testing' }
-SycVariableCommand class >> canBeExecutedInContext: aToolContext [
-	^aToolContext isVariableSelected
-]
-
-{ #category : 'testing' }
 SycVariableCommand class >> isAbstract [
 	^self = SycVariableCommand
 ]
 
-{ #category : 'execution' }
-SycVariableCommand >> prepareFullExecutionInContext: aToolContext [
-	
-	super prepareFullExecutionInContext: aToolContext.
-	toolContext := aToolContext.
-	variables := aToolContext selectedVariables
+{ #category : 'testing' }
+SycVariableCommand >> canBeExecuted [
+
+	^ self context isVariableSelected
+]
+
+{ #category : 'accessing' }
+SycVariableCommand >> orderInContext: aToolContext [
+
+	^ aToolContext isFullBrowserVariableContext
+		ifTrue: [ self fullBrowserOrder ]
+		ifFalse: [ self order ]
 ]
 
 { #category : 'accessing' }

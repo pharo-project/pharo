@@ -264,7 +264,7 @@ OCParseTreeSearcher >> foundMatch [
 
 { #category : 'testing' }
 OCParseTreeSearcher >> hasRules [
-	^searches notEmpty
+	^searches isNotEmpty
 ]
 
 { #category : 'initialization' }
@@ -335,7 +335,7 @@ OCParseTreeSearcher >> matchesTree: aBRProgramNode do: aBlock [
 { #category : 'accessing' }
 OCParseTreeSearcher >> messages [
 	messages ifNotNil: [^messages].
-	argumentSearches notEmpty ifTrue: [^messages := #()].
+	argumentSearches isNotEmpty ifTrue: [^messages := #()].
 	messages := Set new.
 	searches do:
 			[:each |

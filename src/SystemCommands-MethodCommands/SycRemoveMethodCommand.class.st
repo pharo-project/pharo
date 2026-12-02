@@ -1,55 +1,31 @@
+"
+Removes methods.
+"
 Class {
 	#name : 'SycRemoveMethodCommand',
 	#superclass : 'SycMethodCommand',
-	#instVars : [
-		'toolContext'
-	],
 	#category : 'SystemCommands-MethodCommands',
 	#package : 'SystemCommands-MethodCommands'
 }
 
-{ #category : 'activation' }
-SycRemoveMethodCommand class >> methodMenuActivation [
-	<classAnnotation>
+{ #category : 'execution' }
+SycRemoveMethodCommand >> executeRefactoring [
 
-	^ CmdContextMenuActivation byRootGroupItemOrder: 10000 for: ClyMethod asCalypsoItemContext
-]
-
-{ #category : 'activation' }
-SycRemoveMethodCommand class >> methodShortcutActivation [
-	<classAnnotation>
-
-	^CmdShortcutActivation removalFor: ClyMethod asCalypsoItemContext
+	(ReRemoveMethodDriver new scopes: self context refactoringScopes methods: methods) runRefactoring
 ]
 
 { #category : 'accessing' }
-SycRemoveMethodCommand >> defaultMenuIconName [
+SycRemoveMethodCommand >> iconName [
 	^#remove
 ]
 
 { #category : 'accessing' }
-SycRemoveMethodCommand >> defaultMenuItemName [
+SycRemoveMethodCommand >> name [
 	^'(R) Remove'
 ]
 
 { #category : 'accessing' }
-SycRemoveMethodCommand >> description [
+SycRemoveMethodCommand >> order [
 
-	^ 'Removes methods.'
-]
-
-{ #category : 'execution' }
-SycRemoveMethodCommand >> execute [
-	
-	(ReRemoveMethodDriver new
-				 scopes: toolContext refactoringScopes
-				 methods: methods) runRefactoring
-]
-
-{ #category : 'execution' }
-SycRemoveMethodCommand >> prepareFullExecutionInContext: aToolContext [
-	super prepareFullExecutionInContext: aToolContext.
-	toolContext := aToolContext.
-	"(RBRemoveMethodDriver new scopes: aToolContext refactoringScopes methods: methods for: aToolContext lastSelectedClass) runRefactoring"
-
+	^ 10000
 ]

@@ -44,12 +44,6 @@ DrTests class >> defaultPreferredExtent [
 	^  800@600
 ]
 
-{ #category : 'class initialization' }
-DrTests class >> initialize [
-
-	self currentApplication register: self as: #testRunner
-]
-
 { #category : 'world menu' }
 DrTests class >> menuCommandOn: aBuilder [
 
@@ -111,7 +105,7 @@ DrTests >> currentPlugin: aPlugin [
 		with: newPluginPresenter.
 	pluginPresenter := newPluginPresenter.
 
-	self updateStatus: aPlugin pluginName , ' plugin is ready to work!' translated
+	self updateStatus: aPlugin pluginName , ' plugin is ready to work!'
 ]
 
 { #category : 'private' }
