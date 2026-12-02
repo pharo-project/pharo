@@ -17,7 +17,12 @@ BaselineOfNetwork >> baseline: spec [
 	spec for: #common do: [
 		spec
 			package: 'Network-Kernel';
-			package: 'Network-Protocols' with: [ spec requires: #( 'Network-Kernel' ) ].
+			package: 'Network-Protocols' with: [ spec requires: #( 'Network-Kernel' ) ];
+			package: 'Network-MIME';
+			package: 'Network-Tests' with: [ spec requires: #( 'Network-Kernel' 'Network-Protocols' 'Network-MIME' ) ].
 
-		spec group: 'Core' with: #( 'Network-Kernel' 'Network-Protocols' ) ]
+		spec
+			group: 'Core' with: #( 'Network-Kernel' 'Network-Protocols' );
+			group: 'MIME' with: #( 'Network-MIME' );
+			group: 'Tests' with: #( 'Network-Tests' ) ]
 ]

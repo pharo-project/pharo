@@ -1,11 +1,6 @@
 Extension { #name : 'String' }
 
 { #category : '*Network-MIME' }
-String >> asMIMEType [
-	^ self asZnMimeType
-]
-
-{ #category : '*Network-MIME' }
 String >> base64Decoded [
 	"Decode the receiver assuming it was encoded using Base64, returning a ByteArray.
 	Base64 encoding is a technique to represent binary data as ASCII text.

@@ -44,7 +44,7 @@ BaselineOfMonticello >> baseline: spec [
 		spec baseline: 'Network' with: [
 			spec
 				repository: (self packageRepositoryURLForSpec: spec);
-				loads: #( 'Core' ) ].
+				loads: #( 'Core' 'MIME' ) ].
 
 		spec baseline: 'Random' with: [
 			spec
@@ -74,15 +74,14 @@ BaselineOfMonticello >> baseline: spec [
 			package: 'Ring-Definitions-Monticello' with: [ spec requires: #( 'Monticello-Model' 'Ring-Definitions-Core' ) ];
 			package: 'Ring-Definitions-Core-Tests';
 			package: 'Ring-Definitions-Monticello-Tests';
-			package: 'Ring-Definitions-Tests-Containers';
-			package: 'Network-MIME' with: [ spec requires: #( 'Zinc' ) ].
+			package: 'Ring-Definitions-Tests-Containers'.
 
 		spec
 			group: 'Core'
 			with:
 				#( 'Ring-Definitions-Core' 'Ring-OldChunkImporter' 'Jobs' 'Random' 'Monticello-Model' 'Monticello' 'STON-Core' 'MonticelloFileTree-Core'
 				   'Ring-Definitions-Monticello' );
-			group: 'RemoteRepositories' with: #( 'Network' 'Network-MIME' 'MonticelloRemoteRepositories' );
+			group: 'RemoteRepositories' with: #( 'Network' 'MonticelloRemoteRepositories' );
 			group: 'Tests'
 			with: #( 'Compression-Tests' 'Jobs-Tests' 'RandomTests' 'Ring-Definitions-Core-Tests' 'Monticello-Tests' 'MonticelloMocks'
 				   'Ring-Definitions-Monticello-Tests' 'Ring-Definitions-Tests-Containers' ) ]
