@@ -5,13 +5,15 @@ The engine asks the resolver in its options (#resolver, set with Metacello>>#res
 
 resolution: the MetacelloResolution being built. Findings are recorded once, about a subject (see record:kind:text:on:).
 pharoSource: the MetacelloPharoSource of the script, from its engine. Resolving opens every repository through it (see repositoryFor:).
+registry: the MetacelloProjectRegistry of the projects the image has, the image's own unless one is given (registry:). It is the first place a project named without a repository is looked for (see locate:by:ifUnknown:).
 "
 Class {
 	#name : 'MetacelloResolver',
 	#superclass : 'Object',
 	#instVars : [
 		'resolution',
-		'pharoSource'
+		'pharoSource',
+		'registry'
 	],
 	#category : 'Metacello-Core-Resolution',
 	#package : 'Metacello-Core',
@@ -37,20 +39,13 @@ MetacelloResolver >> holdsBaselineOf: aProjectSpec requestedBy: aRequester [
 ]
 
 { #category : 'locating' }
-MetacelloResolver >> installedDescriptionOf: aProjectSpec ifFound: aBlock [
-	"Give aBlock the description of the repository the image installed the project aProjectSpec names from, when it is installed"
-
-	self subclassResponsibility
-]
-
-{ #category : 'locating' }
 MetacelloResolver >> locate: aProjectSpec by: aRequester ifUnknown: aBlock [
-	"aProjectSpec when it names a repository. Otherwise the project it names, looked for in the order below. aBlock is given why when none has it. Each resolver says how it reads the installed projects, writes a spec and checks a baseline"
+	"aProjectSpec when it names a repository. Otherwise the project it names, looked for in the order below. aBlock is given why when none has it. Each resolver says how it writes a spec and checks a baseline"
 
 	| pharoSpec |
 	aProjectSpec hasRepository ifTrue: [ ^ aProjectSpec ].
-	"1. The registry: the repository the image has the project installed from"
-	self installedDescriptionOf: aProjectSpec ifFound: [ :description | ^ self spec: aProjectSpec in: description ].
+	"1. The registry: the repository the project is installed, registered or locked from"
+	self registeredDescriptionOf: aProjectSpec ifFound: [ :description | ^ self spec: aProjectSpec in: description ].
 	"2. The repository aRequester comes from, when it holds the baseline: a sibling of aRequester"
 	aRequester repositoryDescriptionDo: [ :description | "A project of the Pharo source finds its siblings in the Pharo source, the next step anyway"
 		description = MetacelloPharoSource repositoryDescription ifFalse: [
@@ -94,6 +89,29 @@ MetacelloResolver >> record: aSeverity kind: aKind text: aString on: aSubject [
 							 text: aString
 							 request: aSubject request)
 					about: aSubject ]
+]
+
+{ #category : 'locating' }
+MetacelloResolver >> registeredDescriptionOf: aProjectSpec ifFound: aBlock [
+	"Give aBlock the description of the repository the registry has the project aProjectSpec names from: installed, or only registered or locked (see Metacello>>register and Metacello>>lock)"
+
+	self registry
+		registrationNamed: aProjectSpec className
+		ifPresent: [ :registration | aBlock value: registration repositoryDescriptions first ]
+		ifAbsent: [  ]
+]
+
+{ #category : 'accessing' }
+MetacelloResolver >> registry [
+	"The registry of the projects the image has: the image's own, unless one was given (registry:)"
+
+	^ registry ifNil: [ registry := MetacelloProjectRegistry registry ]
+]
+
+{ #category : 'accessing' }
+MetacelloResolver >> registry: aMetacelloProjectRegistry [
+
+	registry := aMetacelloProjectRegistry
 ]
 
 { #category : 'repositories' }

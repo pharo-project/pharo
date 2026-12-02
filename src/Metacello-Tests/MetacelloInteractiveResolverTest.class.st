@@ -65,6 +65,34 @@ MetacelloInteractiveResolverTest >> resolveLock1Loading: aCollection [
 ]
 
 { #category : 'tests' }
+MetacelloInteractiveResolverTest >> testABareRootTakesTheProjectOfItsRegistry [
+	"The resolver reads the registry it is given, not the image's"
+
+	| registered root resolution |
+	registered := (MetacelloProjectSpec project: MetacelloProject new)
+		              name: 'TestToLock2';
+		              className: 'BaselineOfTestToLock2';
+		              repository: 'http://registered.com';
+		              yourself.
+	MetacelloPlatform current repository: 'http://registered.com' is: (self tonelRepositoryHolding: #( 'TestToLock2' )).
+	root := (MetacelloProjectSpec project: MetacelloProject new)
+		        name: 'TestToLock2';
+		        className: 'BaselineOfTestToLock2';
+		        loads: #(  );
+		        yourself.
+
+	resolution := MetacelloInteractiveResolver new
+		              registry: (self registryInstalling: { registered });
+		              resolveRoots: { root }
+		              engine: MetacelloScriptEngine new.
+
+	self deny: resolution hasErrors.
+	self
+		assert: (resolution projects detect: [ :each | each name = 'TestToLock2' ]) projectSpec repositoryDescriptions asArray
+		equals: #( 'http://registered.com' )
+]
+
+{ #category : 'tests' }
 MetacelloInteractiveResolverTest >> testADependencyCycleIsAnErrorOfTheResolution [
 	"TestCycleA requires TestCycleB, which requires TestCycleA: there is no order to load them in"
 	self

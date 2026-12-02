@@ -66,16 +66,6 @@ MetacelloInteractiveResolver >> holdsBaselineOf: aProjectSpec requestedBy: aRequ
 		  ifAbsent: [ false ]
 ]
 
-{ #category : 'locating' }
-MetacelloInteractiveResolver >> installedDescriptionOf: aProjectSpec ifFound: aBlock [
-	"From the registry"
-
-	MetacelloProjectRegistry
-		registrationNamed: aProjectSpec className
-		ifPresent: [ :existing | aBlock value: existing repositoryDescriptions first ]
-		ifAbsent: [ ]
-]
-
 { #category : 'private' }
 MetacelloInteractiveResolver >> path [
 	"The projects whose references are being visited, the outermost first"
@@ -96,7 +86,7 @@ MetacelloInteractiveResolver >> prepare: aProjectSpec registering: aRegistration
 MetacelloInteractiveResolver >> registrationFor: aProjectSpec [
 	"A project already registered is reconciled with aProjectSpec (locks, upgrades, downgrades and conflicts, answered by the engine's handlers); any other is taken as declared"
 
-	^ MetacelloProjectRegistry
+	^ self registry
 		  registrationNamed: aProjectSpec className
 		  ifPresent: [ :existing | engine resolvePresentProject: existing new: aProjectSpec asProjectRegistration ]
 		  ifAbsent: [ aProjectSpec asProjectRegistration ]

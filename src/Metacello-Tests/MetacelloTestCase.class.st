@@ -14,6 +14,27 @@ Class {
 	#package : 'Metacello-Tests'
 }
 
+{ #category : 'helpers' }
+MetacelloTestCase >> registryInstalling: someProjectSpecs [
+	"A registry where the image has each of someProjectSpecs installed, loaded from its repository"
+
+	^ self registryInstalling: someProjectSpecs locking: #(  )
+]
+
+{ #category : 'helpers' }
+MetacelloTestCase >> registryInstalling: someProjectSpecs locking: someProjectNames [
+	"A registry where the image has each of someProjectSpecs installed, loaded from its repository, and the projects named someProjectNames locked"
+
+	| registry |
+	registry := MetacelloProjectRegistry new.
+	someProjectSpecs do: [ :each |
+		registry registerProjectRegistration: ((MetacelloProjectRegistration projectSpec: each)
+			 loadedInImage: true;
+			 locked: (someProjectNames includes: each name);
+			 yourself) ].
+	^ registry
+]
+
 { #category : 'running' }
 MetacelloTestCase >> setUp [
 

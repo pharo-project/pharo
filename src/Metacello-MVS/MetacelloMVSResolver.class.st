@@ -102,13 +102,6 @@ MetacelloMVSResolver >> ask: aProjectSpec [
 	^ asked size > size
 ]
 
-{ #category : 'resolving' }
-MetacelloMVSResolver >> assumedInstalled: aCollectionOfProjectNames [
-	"The projects installed only by the legacy rule: their version is the registration's, unchecked"
-
-	assumedInstalled := aCollectionOfProjectNames asSet
-]
-
 { #category : 'versions' }
 MetacelloMVSResolver >> candidateFor: aProjectSpec version: aVersion requiredBy: aRequester in: aRequirement [
 	"A candidate chosen for aRequirement: its request is the one of aRequirement"
@@ -235,13 +228,6 @@ MetacelloMVSResolver >> holdsBaselineOf: aProjectSpec requestedBy: aRequester [
 	^ graph hasBaselineOf: (self probeFor: aProjectSpec at: version)
 ]
 
-{ #category : 'metacello' }
-MetacelloMVSResolver >> installed: aDictionary [
-	"Project name -> the project spec the image loaded it from"
-
-	installed := aDictionary
-]
-
 { #category : 'resolving' }
 MetacelloMVSResolver >> installedCandidateFrom: aProjectSpec for: aCandidate in: aRequirement [
 	"The candidate for the version the image has of the project of aCandidate (locked or not), required by the image. Asked only when it is installed at a version (#isInstalledAtAVersion:)"
@@ -255,33 +241,19 @@ MetacelloMVSResolver >> installedCandidateFrom: aProjectSpec for: aCandidate in:
 		  yourself
 ]
 
-{ #category : 'locating' }
-MetacelloMVSResolver >> installedDescriptionOf: aProjectSpec ifFound: aBlock [
-	"From the installed versions, read from the registry once per resolution (see installedFromRegistry)"
-
-	installed at: (graph projectOf: aProjectSpec) ifPresent: [ :spec | aBlock value: (graph descriptionOf: spec) ]
-]
-
 { #category : 'metacello' }
 MetacelloMVSResolver >> installedFromRegistry [
 	"What the registry says the image has: project name -> the project spec each installed project was loaded from, the projects locked, and those installed only by the legacy rule. A project loaded from a directory counts too: it is installed at no version"
 
-	| found locks assumed |
-	found := Dictionary new.
-	locks := Set new.
-	assumed := Set new.
-	MetacelloProjectRegistry registry registrations do: [ :registration |
+	self registry registrations do: [ :registration |
 			registration isInstalled ifTrue: [
 					registration repositoryDescriptions do: [ :description |
 							| spec name |
 							spec := graph specFor: description project: registration projectName loads: #(  ).
 							name := graph projectOf: spec.
-							found at: name put: spec.
-							registration locked ifTrue: [ locks add: name ].
-							registration isInstalledByLegacyRule ifTrue: [ assumed add: name ] ] ] ].
-	self installed: found.
-	self locked: locks.
-	self assumedInstalled: assumed
+							installed at: name put: spec.
+							registration locked ifTrue: [ locked add: name ].
+							registration isInstalledByLegacyRule ifTrue: [ assumedInstalled add: name ] ] ] ]
 ]
 
 { #category : 'dev mode' }
@@ -349,13 +321,6 @@ MetacelloMVSResolver >> keep: aFinding about: aCandidate [
 		text: aFinding text
 		about: aCandidate
 		ifNone: [ resolution add: aFinding about: aCandidate ]
-]
-
-{ #category : 'resolving' }
-MetacelloMVSResolver >> locked: aCollectionOfProjectNames [
-	"The projects whose installed version the registry locks"
-
-	locked := aCollectionOfProjectNames asSet
 ]
 
 { #category : 'resolving' }
@@ -744,9 +709,10 @@ MetacelloMVSResolver >> resolve: aRepositoryString project: aProjectName loads: 
 
 { #category : 'resolving' }
 MetacelloMVSResolver >> resolveRoots: aCollectionOfProjectSpecs [
-	"Walk the requirements from each root aCollectionOfProjectSpecs names, in order, as far as possible and answer the MetacelloMVSResolution: the build list, the requirements met and the findings. The user requires the roots. A root named without a repository is looked for first (see locate:by:ifUnknown:). A root marked dev replaces its project (see MetacelloProjectSpec>>beDev). Each project is read for the union of the groups its dependents ask. At the end, the projects nobody selected uses are dropped (see dropUnused:), what dev mode did is said (see reportDevs), and the newer versions the baselines could ask for are reported as infos (see reportUpgrades)"
+	"Walk the requirements from each root aCollectionOfProjectSpecs names, in order, counting what the registry says is installed (see installedFromRegistry), as far as possible and answer the MetacelloMVSResolution: the build list, the requirements met and the findings. The user requires the roots. A root named without a repository is looked for first (see locate:by:ifUnknown:). A root marked dev replaces its project (see MetacelloProjectSpec>>beDev). Each project is read for the union of the groups its dependents ask. At the end, the projects nobody selected uses are dropped (see dropUnused:), what dev mode did is said (see reportDevs), and the newer versions the baselines could ask for are reported as infos (see reportUpgrades)"
 
 	| roots |
+	self installedFromRegistry.
 	aCollectionOfProjectSpecs ifEmpty: [
 			self error: #invalidReference text: 'Nothing to load: no root' on: user.
 			^ resolution ].
@@ -772,7 +738,6 @@ MetacelloMVSResolver >> resolveRoots: aCollectionOfProjectSpecs [
 MetacelloMVSResolver >> resolveRoots: someProjectSpecs engine: anEngine [
 	"As a Metacello resolver: resolve the roots someProjectSpecs name, in order, each loading what its spec loads, counting what the registry says is installed (and locked), and reading the projects written pharo:// from the script's Pharo source; answer a MetacelloMVSResolution"
 
-	self installedFromRegistry.
 	self pharoSource: anEngine pharoSource.
 	^ self resolutionOf: (self resolveRoots: someProjectSpecs)
 ]

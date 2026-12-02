@@ -473,7 +473,7 @@ MetacelloMVSResolverTest >> testAProjectInDevModeIsTheOneInstalledFromTheSameDes
 	self version: 'v1.0.0' of: 'a' requires: #( 'b:v1.0.0' ).
 	graph description: (self directory: '/work/b') requires: #(  ).
 	resolution := (MetacelloMVSResolver on: graph)
-		              installed: { ('b' -> (graph specFor: (self directory: '/work/b') project: 'b' loads: #(  ))) } asDictionary;
+		              registry: (self registryInstalling: { (graph specFor: (self directory: '/work/b') project: 'b' loads: #(  )) });
 		              resolveRoots: {
 				              (graph specFor: (self repo: 'a:v1.0.0') project: 'a' loads: #(  )).
 				              (self devSpec: 'b' at: (self directory: '/work/b')) }.
@@ -649,7 +649,7 @@ MetacelloMVSResolverTest >> testAVersionAskedOfAProjectInstalledAtABranchIsAnErr
 	self version: 'v1.0.0' of: 'a' requires: #( 'b:v1.0.0' ).
 	self version: 'v1.0.0' of: 'b' requires: #(  ).
 	resolution := (MetacelloMVSResolver on: graph)
-		              installed: { ('b' -> (graph specFor: (self repo: 'b:master') project: 'b' loads: #(  ))) } asDictionary;
+		              registry: (self registryInstalling: { (graph specFor: (self repo: 'b:master') project: 'b' loads: #(  )) });
 		              resolve: (self repo: 'a:v1.0.0') project: 'a'.
 	self
 		assert: (resolution errors collect: [ :each | each kind -> each text ]) asArray
@@ -667,7 +667,7 @@ MetacelloMVSResolverTest >> testAVersionAskedOfAProjectInstalledFromADirectoryIs
 	self version: 'v1.0.0' of: 'a' requires: #( 'b:v1.0.0' ).
 	self version: 'v1.0.0' of: 'b' requires: #(  ).
 	resolution := (MetacelloMVSResolver on: graph)
-		              installed: { ('b' -> (graph specFor: (self directory: '/work/b') project: 'b' loads: #(  ))) } asDictionary;
+		              registry: (self registryInstalling: { (graph specFor: (self directory: '/work/b') project: 'b' loads: #(  )) });
 		              resolve: (self repo: 'a:v1.0.0') project: 'a'.
 	self
 		assert: (resolution errors collect: [ :each | each kind ]) asArray
@@ -755,7 +755,7 @@ MetacelloMVSResolverTest >> testAnInstalledProjectInDevModeIsAnError [
 	self version: 'master' of: 'b' requires: #(  ).
 	resolution := self
 		              resolveWith: ((MetacelloMVSResolver on: graph)
-				               installed: { ('b' -> (self installed: (self repo: 'b:v1.0.0') project: 'b')) } asDictionary;
+				               registry: (self registryInstalling: { (self installed: (self repo: 'b:v1.0.0') project: 'b') });
 				               yourself)
 		              root: (self repo: 'a:v1.0.0')
 		              project: 'a'
@@ -775,7 +775,7 @@ MetacelloMVSResolverTest >> testAnInstalledVersionIsNeverDowngraded [
 	self version: 'v1.2.0' of: 'b' requires: #(  ).
 	self version: 'v1.5.0' of: 'b' requires: #(  ).
 	buildList := ((MetacelloMVSResolver on: graph)
-		              installed: { ('b' -> (self installed: (self repo: 'b:v1.5.0') project: 'b')) } asDictionary;
+		              registry: (self registryInstalling: { (self installed: (self repo: 'b:v1.5.0') project: 'b') });
 		              resolve: (self repo: 'a:v1.0.0') project: 'a') buildList.
 	self
 		assert: (self selected: 'b' in: buildList) equals: 'v1.5.0';

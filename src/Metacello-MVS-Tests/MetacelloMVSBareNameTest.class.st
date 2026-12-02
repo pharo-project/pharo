@@ -41,15 +41,15 @@ MetacelloMVSBareNameTest >> pharoSourceHoldsBar [
 { #category : 'helpers' }
 MetacelloMVSBareNameTest >> resolveFoo [
 
-	^ self resolverInstalling: Dictionary new resolve: 'github://acme/Foo:v1.0.0'
+	^ self resolverInstalling: #(  ) resolve: 'github://acme/Foo:v1.0.0'
 ]
 
 { #category : 'helpers' }
-MetacelloMVSBareNameTest >> resolverInstalling: aDictionary resolve: aDescription [
+MetacelloMVSBareNameTest >> resolverInstalling: someProjectSpecs resolve: aDescription [
 
 	^ (MetacelloMVSResolver on: graph)
 		  pharoSource: (MetacelloPharoSource description: 'tonel://pharo-source');
-		  installed: aDictionary;
+		  registry: (self registryInstalling: someProjectSpecs);
 		  resolve: aDescription project: 'Foo'
 ]
 
@@ -121,7 +121,7 @@ MetacelloMVSBareNameTest >> testABareNameTakesTheInstalledVersion [
 
 	resolution := self
 		              resolverInstalling:
-		              { ('Bar' -> (graph specFor: 'github://acme/Bar:v1.2.0' project: 'Bar' loads: #(  ))) } asDictionary
+		              { (graph specFor: 'github://acme/Bar:v1.2.0' project: 'Bar' loads: #(  )) }
 		              resolve: 'github://acme/Foo:v1.0.0'.
 
 	self assert: resolution resolves.
@@ -135,7 +135,7 @@ MetacelloMVSBareNameTest >> testABareRootTakesThePharoSource [
 	self pharoSourceHoldsBar.
 
 	resolution := (MetacelloMVSResolver on: graph)
-		              installed: Dictionary new;
+		              registry: MetacelloProjectRegistry new;
 		              resolveRoots: { ((MetacelloProjectSpec project: MetacelloProject new)
 			               name: 'Bar';
 			               className: 'BaselineOfBar';
@@ -155,8 +155,7 @@ MetacelloMVSBareNameTest >> testAProjectInstalledFromThePharoSourceIsKept [
 
 	resolution := self
 		              resolverInstalling:
-		              { ('Bar' -> (graph specFor: MetacelloPharoSource repositoryDescription project: 'Bar' loads: #(  ))) }
-			              asDictionary
+		              { (graph specFor: MetacelloPharoSource repositoryDescription project: 'Bar' loads: #(  )) }
 		              resolve: 'github://acme/Foo:v1.0.0'.
 
 	self assert: resolution resolves.
