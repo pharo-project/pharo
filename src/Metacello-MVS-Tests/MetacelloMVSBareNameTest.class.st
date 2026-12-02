@@ -163,20 +163,6 @@ MetacelloMVSBareNameTest >> testAProjectInstalledFromThePharoSourceIsKept [
 ]
 
 { #category : 'tests' }
-MetacelloMVSBareNameTest >> testAResolverOpensPharoRepositoriesFromItsPharoSource [
-
-	| repository resolver |
-	repository := MCDictionaryRepository new.
-	MetacelloPlatform current repository: 'tonel://elsewhere' is: repository.
-	resolver := MetacelloMVSResolver on: graph.
-	resolver pharoSource: (MetacelloPharoSource description: 'tonel://elsewhere').
-
-	self
-		assert: (resolver repositoryFor: (MetacelloRepositorySpec description: MetacelloPharoSource repositoryDescription))
-		identicalTo: repository
-]
-
-{ #category : 'tests' }
 MetacelloMVSBareNameTest >> testTheGraphOpensRepositoriesThroughItsResolver [
 
 	| repository resolver |

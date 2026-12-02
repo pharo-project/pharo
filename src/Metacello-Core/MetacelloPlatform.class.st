@@ -48,7 +48,7 @@ MetacelloPlatform >> createRepository: aRepositorySpec [
 
 	aRepositorySpec type = 'pharo' ifTrue: [
 		MetacelloError signal:
-			MetacelloPharoSource repositoryDescription , ' needs the Pharo source: see MetacelloPharoSource>>repositoryFor:' ].
+			MetacelloPharoSource repositoryDescription , ' needs the Pharo source: see MetacelloResolver>>repositoryFor:' ].
 	^ MCRepository newRepositoryFromSpec: aRepositorySpec
 ]
 

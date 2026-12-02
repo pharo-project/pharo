@@ -3,7 +3,7 @@ Class {
 	#superclass : 'Object',
 	#instVars : [
 		'projectCache',
-		'pharoSource'
+		'resolver'
 	],
 	#category : 'Metacello-Core-Monticello',
 	#package : 'Metacello-Core',
@@ -12,9 +12,9 @@ Class {
 
 { #category : 'accessing' }
 MetacelloMonticelloLoader >> engine: aMetacelloScriptEngine [
-	"Take the Pharo source of the script, for the projects written pharo:// (see MetacelloPharoSource)"
+	"Take the resolver of the script: it creates the repositories I load from (see MetacelloResolver>>repositoryFor:)"
 
-	pharoSource := aMetacelloScriptEngine pharoSource
+	resolver := aMetacelloScriptEngine resolver
 ]
 
 { #category : 'loading' }
@@ -134,21 +134,21 @@ MetacelloMonticelloLoader >> lookupProjectClassNamed: aString [
 	^ Smalltalk at: aString asSymbol ifAbsent: [ nil ]
 ]
 
-{ #category : 'accessing' }
-MetacelloMonticelloLoader >> pharoSource [
-	"The Pharo source of the script, or the image's own for a loader used without an engine"
-
-	^ pharoSource ifNil: [ pharoSource := MetacelloPharoSource image ]
-]
-
 { #category : 'repository-resolution' }
 MetacelloMonticelloLoader >> repositoriesFrom: aMetacelloMVRepositorySpecs [
 
 	aMetacelloMVRepositorySpecs size = 1 ifTrue: [
-		^ aMetacelloMVRepositorySpecs first createRepositoryWithPharoSource: self pharoSource ].
+		^ self repositoryFor: aMetacelloMVRepositorySpecs first ].
 
 	^ MetacelloRepositoryGroup onRepositories:
-		  (aMetacelloMVRepositorySpecs collect: [ :aSpec | aSpec createRepositoryWithPharoSource: self pharoSource ])
+		  (aMetacelloMVRepositorySpecs collect: [ :aSpec | self repositoryFor: aSpec ])
+]
+
+{ #category : 'repository-resolution' }
+MetacelloMonticelloLoader >> repositoryFor: aRepositorySpec [
+	"The repository aRepositorySpec names, created by the resolver and added to Monticello's default group"
+
+	^ aRepositorySpec addedToGroup: [ self resolver repositoryFor: aRepositorySpec ]
 ]
 
 { #category : 'repository-resolution' }
@@ -162,4 +162,11 @@ MetacelloMonticelloLoader >> resolveRepositorySpecs: aCollection [
 		repository repositoryDescription , '('
 		, repository repositoryVersionString , ')'.
 	^ aCollection
+]
+
+{ #category : 'accessing' }
+MetacelloMonticelloLoader >> resolver [
+	"The resolver of the script, or a default one for a loader used without an engine"
+
+	^ resolver ifNil: [ resolver := MetacelloInteractiveResolver new ]
 ]

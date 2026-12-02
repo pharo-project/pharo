@@ -116,9 +116,10 @@ MetacelloResolver >> registry: aMetacelloProjectRegistry [
 
 { #category : 'repositories' }
 MetacelloResolver >> repositoryFor: aRepositorySpec [
-	"The repository aRepositorySpec names: the one place resolving opens repositories. pharo:// is the Pharo source of the script (see MetacelloPharoSource)"
+	"The repository aRepositorySpec names: the one place Metacello creates repositories, to resolve and to load. pharo:// is the repository of the script's Pharo source (see MetacelloPharoSource); any other is the platform's"
 
-	^ self pharoSource repositoryFor: aRepositorySpec
+	aRepositorySpec type = 'pharo' ifTrue: [ ^ self pharoSource repository ].
+	^ MetacelloPlatform current createRepository: aRepositorySpec
 ]
 
 { #category : 'resolving' }

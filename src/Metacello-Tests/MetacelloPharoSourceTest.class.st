@@ -16,11 +16,36 @@ MetacelloPharoSourceTest >> testAPharoSourceOnGitHubIsAlwaysDownloaded [
 	| repository |
 	MetacelloPlatform current repository: 'github://pharo-project/pharo:abc123/src' is: MCDictionaryRepository new.
 
-	repository := (MetacelloPharoSource description: 'github://pharo-project/pharo:abc123/src') repositoryFor:
-		              (MetacelloRepositorySpec description: MetacelloPharoSource repositoryDescription).
+	repository := (MetacelloPharoSource description: 'github://pharo-project/pharo:abc123/src') repository.
 
 	self assert: repository class equals: MCGitHubRepository.
 	self assert: repository description equals: 'github://pharo-project/pharo:abc123/src'
+]
+
+{ #category : 'tests' }
+MetacelloPharoSourceTest >> testAResolverCreatesOtherRepositoriesWithThePlatform [
+
+	| repository |
+	repository := MCDictionaryRepository new.
+	MetacelloPlatform current repository: 'http://elsewhere.com' is: repository.
+
+	self
+		assert: ((MetacelloInteractiveResolver new pharoSource: (MetacelloPharoSource description: 'tonel://somewhere'); yourself)
+			 repositoryFor: (MetacelloRepositorySpec description: 'http://elsewhere.com'))
+		identicalTo: repository
+]
+
+{ #category : 'tests' }
+MetacelloPharoSourceTest >> testAResolverCreatesPharoRepositoriesFromItsPharoSource [
+
+	| repository |
+	repository := MCDictionaryRepository new.
+	MetacelloPlatform current repository: 'tonel://somewhere' is: repository.
+
+	self
+		assert: ((MetacelloInteractiveResolver new pharoSource: (MetacelloPharoSource description: 'tonel://somewhere'); yourself)
+			 repositoryFor: (MetacelloRepositorySpec description: MetacelloPharoSource repositoryDescription))
+		identicalTo: repository
 ]
 
 { #category : 'tests' }
@@ -49,26 +74,15 @@ MetacelloPharoSourceTest >> testPharoSourceDescriptionsHaveTheirOwnType [
 ]
 
 { #category : 'tests' }
-MetacelloPharoSourceTest >> testTheLoaderTakesThePharoSourceOfItsScript [
+MetacelloPharoSourceTest >> testTheLoaderTakesTheResolverOfItsScript [
+	"The resolver creates the repositories the loader loads from"
 
-	| engine |
+	| engine resolver |
+	resolver := MetacelloInteractiveResolver new.
 	engine := MetacelloScriptEngine new.
-	engine options at: #pharoSource put: (MetacelloPharoSource description: 'tonel://somewhere').
+	engine options at: #resolver put: resolver.
 
-	self assert: engine loader pharoSource description equals: 'tonel://somewhere'
-]
-
-{ #category : 'tests' }
-MetacelloPharoSourceTest >> testThePharoSourceCreatesItsRepositoryForPharoDescriptions [
-
-	| repository |
-	repository := MCDictionaryRepository new.
-	MetacelloPlatform current repository: 'tonel://somewhere' is: repository.
-
-	self
-		assert: ((MetacelloPharoSource description: 'tonel://somewhere') repositoryFor:
-			 (MetacelloRepositorySpec description: MetacelloPharoSource repositoryDescription))
-		identicalTo: repository
+	self assert: engine loader resolver identicalTo: resolver
 ]
 
 { #category : 'tests' }
@@ -79,19 +93,6 @@ MetacelloPharoSourceTest >> testThePharoSourceIsTheImageCommitOnGitHub [
 			  commitHash: 'abc123';
 			  yourself))
 		equals: 'github://pharo-project/pharo:abc123/src'
-]
-
-{ #category : 'tests' }
-MetacelloPharoSourceTest >> testThePharoSourceLeavesOtherDescriptionsToThePlatform [
-
-	| repository |
-	repository := MCDictionaryRepository new.
-	MetacelloPlatform current repository: 'http://elsewhere.com' is: repository.
-
-	self
-		assert: ((MetacelloPharoSource description: 'tonel://somewhere') repositoryFor:
-			 (MetacelloRepositorySpec description: 'http://elsewhere.com'))
-		identicalTo: repository
 ]
 
 { #category : 'tests' }
