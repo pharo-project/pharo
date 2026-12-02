@@ -285,6 +285,17 @@ MetacelloMVSResolver >> installedOf: aProjectName ifFound: aBlock [
 	installed at: aProjectName ifPresent: [ :each | aBlock value: each ]
 ]
 
+{ #category : 'locating' }
+MetacelloMVSResolver >> installedSpecOf: aProjectSpec ifFound: aBlock [
+	"The image's installed version, at the groups aProjectSpec asks"
+
+	| name |
+	name := graph projectOf: aProjectSpec.
+	installed
+		at: name
+		ifPresent: [ :spec | aBlock value: (graph specFor: (graph descriptionOf: spec) project: name loads: aProjectSpec loads) ]
+]
+
 { #category : 'versions' }
 MetacelloMVSResolver >> isFloating: aProjectSpec [
 
@@ -345,20 +356,6 @@ MetacelloMVSResolver >> keep: aFinding about: aCandidate [
 		ifNone: [ resolution add: aFinding about: aCandidate ]
 ]
 
-{ #category : 'bare names' }
-MetacelloMVSResolver >> locate: aProjectSpec by: aRequester ifUnknown: aBlock [
-	"aProjectSpec when it names a repository. Otherwise the project it names: as the image has it installed; else from the repository of aRequester at its version, when that holds its baseline; else from the Pharo source (see MetacelloPharoSource). aBlock is given why when the Pharo source does not hold it either"
-
-	| name |
-	aProjectSpec hasRepository ifTrue: [ ^ aProjectSpec ].
-	name := graph projectOf: aProjectSpec.
-	installed at: name ifPresent: [ :spec | ^ graph specFor: (graph descriptionOf: spec) project: name loads: aProjectSpec loads ].
-	self siblingOf: aProjectSpec by: aRequester ifFound: [ :spec | ^ spec ].
-	^ self
-		  pharoSourceSpecOf: aProjectSpec
-		  ifNone: [ aBlock value: 'Unknown project ' , name , ': neither the registry nor the Pharo source have it' ]
-]
-
 { #category : 'resolving' }
 MetacelloMVSResolver >> locked: aCollectionOfProjectNames [
 	"The projects whose installed version the registry locks"
@@ -396,15 +393,17 @@ MetacelloMVSResolver >> minimumOf: aProjectSpec [
 	^ MetacelloSemanticVersionNumber fromVersionString: ref
 ]
 
-{ #category : 'bare names' }
-MetacelloMVSResolver >> pharoSourceSpecOf: aProjectSpec ifNone: aBlock [
-	"The project of aProjectSpec from the Pharo source, when it holds its baseline; aBlock answers otherwise"
+{ #category : 'locating' }
+MetacelloMVSResolver >> pharoSourceSpecOf: aProjectSpec ifFound: aBlock [
+	"At the commit of the image, or of the source the script gave: the Pharo source is taken as it is, like a project in dev mode"
 
-	| description spec |
+	| description |
 	description := MetacelloPharoSource repositoryDescription.
-	spec := graph specFor: description project: (graph projectOf: aProjectSpec) loads: aProjectSpec loads.
-	(graph hasBaselineOf: (self probeFor: spec at: (MetacelloMVSDevVersion description: description))) ifFalse: [ ^ aBlock value ].
-	^ spec
+	self
+		spec: aProjectSpec
+		in: description
+		at: (MetacelloMVSDevVersion description: description)
+		ifHeld: aBlock
 ]
 
 { #category : 'bare names' }
@@ -616,6 +615,13 @@ MetacelloMVSResolver >> reportUpgradesOf: aRequirement [
 				asked: (graph versionStringOf: aRequirement reference)
 				text: asked , '; a newer major exists: ' , newest string
 				about: aRequirement ]
+]
+
+{ #category : 'locating' }
+MetacelloMVSResolver >> repositoryOf: aRequester ifFound: aBlock [
+
+	aRequester == user ifTrue: [ ^ self ].
+	aBlock value: aRequester repositoryDescription
 ]
 
 { #category : 'resolving' }
@@ -898,15 +904,24 @@ MetacelloMVSResolver >> setGraph: aGraph [
 	resolution := MetacelloMVSResolution new
 ]
 
-{ #category : 'bare names' }
-MetacelloMVSResolver >> siblingOf: aProjectSpec by: aRequester ifFound: aBlock [
-	"Give aBlock the project of aProjectSpec from the repository of aRequester at its version, when that holds its baseline: siblings are loaded at one version (see alignSiblingsOf:in:). Not for the user, who has no repository, nor for a project of the Pharo source, which comes next anyway"
+{ #category : 'locating' }
+MetacelloMVSResolver >> siblingOf: aProjectSpec in: aDescription by: aRequester ifFound: aBlock [
+	"At the version of aRequester: siblings are loaded at one version (see alignSiblingsOf:in:)"
+
+	self
+		spec: aProjectSpec
+		in: aDescription
+		at: aRequester version
+		ifHeld: aBlock
+]
+
+{ #category : 'locating' }
+MetacelloMVSResolver >> spec: aProjectSpec in: aDescription at: aVersion ifHeld: aBlock [
+	"Give aBlock the spec of the project aProjectSpec names from the repository aDescription, when that repository holds its baseline at aVersion"
 
 	| spec |
-	aRequester == user ifTrue: [ ^ self ].
-	aRequester repositoryDescription = MetacelloPharoSource repositoryDescription ifTrue: [ ^ self ].
-	spec := graph specFor: aRequester repositoryDescription project: (graph projectOf: aProjectSpec) loads: aProjectSpec loads.
-	(graph hasBaselineOf: (self probeFor: spec at: aRequester version)) ifTrue: [ aBlock value: spec ]
+	spec := graph specFor: aDescription project: (graph projectOf: aProjectSpec) loads: aProjectSpec loads.
+	(graph hasBaselineOf: (self probeFor: spec at: aVersion)) ifTrue: [ aBlock value: spec ]
 ]
 
 { #category : 'resolving' }

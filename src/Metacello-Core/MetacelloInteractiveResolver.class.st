@@ -21,27 +21,30 @@ Class {
 }
 
 { #category : 'resolving' }
-MetacelloInteractiveResolver >> addRootFor: aProjectSpec [
-	"Add the root aProjectSpec names to the resolution, at the version it asks, loading what it loads, and answer it. It takes the version asked over the registry when that is an upgrade, and always when aProjectSpec is in dev mode"
+MetacelloInteractiveResolver >> addRootFor: aProjectSpec ifUnknown: aBlock [
+	"Add the root aProjectSpec names to the resolution, at the version it asks, loading what it loads, and answer it. It takes the version asked over the registry when that is an upgrade, and always when aProjectSpec is in dev mode. A root named without a repository is looked for first (see locate:by:ifUnknown:): when it is found nowhere, the error is reported and aBlock answers"
 
-	| rootSpec root |
+	| located rootSpec root |
+	located := self locate: aProjectSpec by: requester ifUnknown: [ :text |
+		           self reportUnknown: aProjectSpec text: text by: MetacelloUserRequest new.
+		           ^ aBlock value ].
 	[
-		[ rootSpec := (self registrationFor: aProjectSpec) projectSpec copy ]
+		[ rootSpec := (self registrationFor: located) projectSpec copy ]
 			on: MetacelloAllowProjectUpgrade
 			do: [ :notification | notification resume: notification newProjectRegistration ] ]
 		on: MetacelloAllowConflictingProjectUpgrade
 		do: [ :notification |
-				aProjectSpec isDev
-					ifTrue: [ notification resume: notification newProjectRegistration ]
-					ifFalse: [ notification pass ] ].
+			aProjectSpec isDev
+				ifTrue: [ notification resume: notification newProjectRegistration ]
+				ifFalse: [ notification pass ] ].
 	"The root keeps the dev mark of the spec asked: references to its project look for it (see devRootFor:ifFound:)"
 	aProjectSpec isDev ifTrue: [ rootSpec beDev ].
 	rootSpec ensureProjectLoadedWithEngine: engine.
 	root := MetacelloResolvedProject projectSpec: rootSpec.
 	resolution addRoot: root.
 	root requestedBy: MetacelloUserRequest new spec: (rootSpec copy
-			 loads: aProjectSpec loads;
-			 yourself).
+		 loads: aProjectSpec loads;
+		 yourself).
 	^ root
 ]
 
@@ -54,14 +57,14 @@ MetacelloInteractiveResolver >> devRootFor: aProjectSpec ifFound: aBlock [
 	project projectSpec isDev ifTrue: [ aBlock value: project ]
 ]
 
-{ #category : 'private' }
-MetacelloInteractiveResolver >> locatedSpecFor: aProjectSpec [
-	"aProjectSpec when it names a repository. Otherwise a copy naming the repository of the baseline asking for it when that repository holds its baseline, or else the Pharo source (see MetacelloPharoSource)"
+{ #category : 'locating' }
+MetacelloInteractiveResolver >> installedSpecOf: aProjectSpec ifFound: aBlock [
+	"The version registered"
 
-	aProjectSpec hasRepository ifTrue: [ ^ aProjectSpec ].
-	^ aProjectSpec copy
-		  repository: (self siblingRepositoryOf: aProjectSpec ifNone: [ self pharoSourceRepositoryOf: aProjectSpec ]);
-		  yourself
+	MetacelloProjectRegistry
+		registrationNamed: aProjectSpec className
+		ifPresent: [ :existing | aBlock value: existing projectSpec copy ]
+		ifAbsent: [ ]
 ]
 
 { #category : 'private' }
@@ -71,18 +74,15 @@ MetacelloInteractiveResolver >> path [
 	^ path ifNil: [ path := OrderedCollection new ]
 ]
 
-{ #category : 'private' }
-MetacelloInteractiveResolver >> pharoSourceRepositoryOf: aProjectSpec [
-	"The description of the Pharo source, for aProjectSpec it is the last place to find. The image may already have its baseline: it is then not read again (see MetacelloMonticelloLoader>>loadProject:engine:). Otherwise the Pharo source must hold it"
+{ #category : 'locating' }
+MetacelloInteractiveResolver >> pharoSourceSpecOf: aProjectSpec ifFound: aBlock [
+	"The image may already have its baseline: it is then not read again (see MetacelloMonticelloLoader>>loadProject:engine:), and the Pharo source is not even opened"
 
 	| description |
 	description := MetacelloPharoSource repositoryDescription.
-	(Smalltalk globals includesKey: aProjectSpec className asSymbol) ifTrue: [ ^ description ].
-	^ (MetacelloPlatform current createRepository: (MetacelloRepositorySpec description: description))
-		  packageNamed: aProjectSpec className
-		  ifPresent: [ :version | description ]
-		  ifAbsent: [
-		  MetacelloError signal: 'Unknown project ' , aProjectSpec name , ': neither the registry nor the Pharo source have it' ]
+	((Smalltalk globals includesKey: aProjectSpec className asSymbol) or: [
+		 self repository: description holdsBaselineOf: aProjectSpec ]) ifTrue: [
+		aBlock value: (self spec: aProjectSpec in: description) ]
 ]
 
 { #category : 'private' }
@@ -96,15 +96,12 @@ MetacelloInteractiveResolver >> prepare: aProjectSpec registering: aRegistration
 
 { #category : 'private' }
 MetacelloInteractiveResolver >> registrationFor: aProjectSpec [
-	"A project already registered is reconciled with aProjectSpec (locks, upgrades, downgrades and conflicts, answered by the engine's handlers), or taken as registered when aProjectSpec names no repository; any other is taken as declared, from where it is found when it names no repository (see locatedSpecFor:)"
+	"A project already registered is reconciled with aProjectSpec (locks, upgrades, downgrades and conflicts, answered by the engine's handlers); any other is taken as declared"
 
 	^ MetacelloProjectRegistry
 		  registrationNamed: aProjectSpec className
-		  ifPresent: [ :existing |
-			  aProjectSpec hasRepository
-				  ifTrue: [ engine resolvePresentProject: existing new: aProjectSpec asProjectRegistration ]
-				  ifFalse: [ existing ] ]
-		  ifAbsent: [ (self locatedSpecFor: aProjectSpec) asProjectRegistration ]
+		  ifPresent: [ :existing | engine resolvePresentProject: existing new: aProjectSpec asProjectRegistration ]
+		  ifAbsent: [ aProjectSpec asProjectRegistration ]
 ]
 
 { #category : 'private' }
@@ -119,13 +116,40 @@ MetacelloInteractiveResolver >> reportCycleAt: aResolvedProject [
 			 request: aResolvedProject requests last)
 ]
 
+{ #category : 'private' }
+MetacelloInteractiveResolver >> reportUnknown: aProjectSpec text: aString by: aRequester [
+	"aRequester asked for aProjectSpec, named without a repository and found nowhere (see locate:by:ifUnknown:)"
+
+	resolution addFinding: (MetacelloResolutionFinding
+		 error: #unknownProject
+		 text: aString
+		 request: (MetacelloProjectRequest requester: aRequester projectSpec: aProjectSpec))
+]
+
+{ #category : 'locating' }
+MetacelloInteractiveResolver >> repository: aDescription holdsBaselineOf: aProjectSpec [
+
+	^ (MetacelloPlatform current createRepository: (MetacelloRepositorySpec description: aDescription))
+		  packageNamed: aProjectSpec className
+		  ifPresent: [ :version | true ]
+		  ifAbsent: [ false ]
+]
+
+{ #category : 'locating' }
+MetacelloInteractiveResolver >> repositoryOf: aRequester ifFound: aBlock [
+	"aRequester is the project whose references are visited, or nil while the roots are added"
+
+	aRequester ifNil: [ ^ self ].
+	aBlock value: aRequester projectSpec repositorySpecs first description
+]
+
 { #category : 'resolving' }
 MetacelloInteractiveResolver >> resolveRoots: someProjectSpecs engine: anEngine [
-	"Add a root for each of someProjectSpecs, in order, then walk the references of each. A root takes the version asked, even over the registry (an upgrade of a root is always allowed). A root marked dev is never replaced: every reference to its project takes it (see visitProjectReference:)"
+	"Add a root for each of someProjectSpecs, in order, then walk the references of each. A root takes the version asked, even over the registry (an upgrade of a root is always allowed). A root marked dev is never replaced: every reference to its project takes it (see visitProjectReference:). A root found nowhere stops it there, an error of the resolution"
 
 	| roots |
 	self setEngine: anEngine.
-	roots := someProjectSpecs collect: [ :each | self addRootFor: each ].
+	roots := someProjectSpecs collect: [ :each | self addRootFor: each ifUnknown: [ ^ resolution ] ].
 	roots do: [ :each | self visitReferencesOf: each ].
 	^ resolution
 ]
@@ -137,18 +161,20 @@ MetacelloInteractiveResolver >> setEngine: anEngine [
 	resolution := MetacelloResolution new
 ]
 
-{ #category : 'private' }
-MetacelloInteractiveResolver >> siblingRepositoryOf: aProjectSpec ifNone: aBlock [
-	"The description of the repository of the project asking for aProjectSpec, when that repository holds the baseline of aProjectSpec. aBlock answers otherwise: for a root, which nobody asks for, and for a project asked from the Pharo source, which comes next anyway"
+{ #category : 'locating' }
+MetacelloInteractiveResolver >> siblingOf: aProjectSpec in: aDescription by: aRequester ifFound: aBlock [
+	"In the repository as it is now: the default resolver reads no versions"
 
-	| repositorySpec |
-	requester ifNil: [ ^ aBlock value ].
-	repositorySpec := requester projectSpec repositorySpecs first.
-	repositorySpec description = MetacelloPharoSource repositoryDescription ifTrue: [ ^ aBlock value ].
-	^ (MetacelloPlatform current createRepository: repositorySpec)
-		  packageNamed: aProjectSpec className
-		  ifPresent: [ :version | repositorySpec description ]
-		  ifAbsent: aBlock
+	(self repository: aDescription holdsBaselineOf: aProjectSpec) ifTrue: [ aBlock value: (self spec: aProjectSpec in: aDescription) ]
+]
+
+{ #category : 'locating' }
+MetacelloInteractiveResolver >> spec: aProjectSpec in: aDescription [
+	"A copy of aProjectSpec naming the repository aDescription"
+
+	^ aProjectSpec copy
+		  repository: aDescription;
+		  yourself
 ]
 
 { #category : 'visiting' }
@@ -179,37 +205,38 @@ MetacelloInteractiveResolver >> visitPackageSpec: aPackageSpec [
 
 { #category : 'visiting' }
 MetacelloInteractiveResolver >> visitProjectReference: aProjectReferenceSpec [
-	"A locked project is left as it is, and a project in dev mode keeps its root (see visitDevReference:of:). Otherwise the registry decides between the version registered and the one declared (the script's handlers answer upgrades, downgrades and conflicts). A project already resolved gets the groups asked added and, when the handlers chose another version, takes it; its references are visited again when its version or its groups changed"
+	"A locked project is left as it is, and a project in dev mode keeps its root (see visitDevReference:of:). A project named without a repository is looked for first (see locate:by:ifUnknown:): when it is found nowhere, the error is reported and the reference skipped. Otherwise the registry decides between the version registered and the one declared (the script's handlers answer upgrades, downgrades and conflicts). A project already resolved gets the groups asked added and, when the handlers chose another version, takes it; its references are visited again when its version or its groups changed"
 
-	| reference registration registered toLoad project loadsBefore changed |
+	| reference located registration registered toLoad project loadsBefore changed |
 	reference := aProjectReferenceSpec projectReference.
 	reference isLocked ifTrue: [ ^ self ].
 	self devRootFor: reference ifFound: [ :root | ^ self visitDevReference: reference of: root ].
 
-	registration := self registrationFor: reference.
+	located := self locate: reference by: requester ifUnknown: [ :text | ^ self reportUnknown: reference text: text by: requester ].
+	registration := self registrationFor: located.
 	registered := registration projectSpec.
 	toLoad := (registered compareEqual: reference)
 		          ifTrue: [ reference ]
 		          ifFalse: [
-				          registered copy
-					          mergeScriptLoads: reference;
-					          yourself ].
+			          registered copy
+				          mergeScriptLoads: reference;
+				          yourself ].
 
 	changed := false.
 	project := resolution projectFor: toLoad ifAbsent: [ nil ].
 	project
 		ifNil: [
-				self prepare: toLoad registering: registration.
-				project := resolution add: (MetacelloResolvedProject projectSpec: toLoad) ]
+			self prepare: toLoad registering: registration.
+			project := resolution add: (MetacelloResolvedProject projectSpec: toLoad) ]
 		ifNotNil: [
-				(project projectSpec hasLoadConflicts: toLoad) ifTrue: [
-						self prepare: toLoad registering: registration.
-						project changeVersionTo: toLoad.
-						changed := true ] ].
+			(project projectSpec hasLoadConflicts: toLoad) ifTrue: [
+				self prepare: toLoad registering: registration.
+				project changeVersionTo: toLoad.
+				changed := true ] ].
 	loadsBefore := project loadList asSet.
 	project requestedBy: requester spec: (reference copy
-			 loads: (registered loadListForVersion: project version);
-			 yourself).
+		 loads: (registered loadListForVersion: project version);
+		 yourself).
 	(changed or: [ project loadList asSet ~= loadsBefore ]) ifTrue: [ self visitReferencesOf: project ]
 ]
 

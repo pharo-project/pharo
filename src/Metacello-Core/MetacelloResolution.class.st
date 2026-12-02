@@ -104,9 +104,11 @@ MetacelloResolution >> initialize [
 
 { #category : 'report' }
 MetacelloResolution >> kindDescriptions [
-	"Kind -> what it means, for people. The default resolver finds nothing; resolvers that do describe their kinds"
+	"Kind -> what it means, for people"
 
 	^ Dictionary new
+		  at: #unknownProject put: 'Project named only, found nowhere';
+		  yourself
 ]
 
 { #category : 'report' }

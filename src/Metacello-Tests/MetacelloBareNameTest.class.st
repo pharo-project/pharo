@@ -48,16 +48,16 @@ MetacelloBareNameTest >> setUp [
 { #category : 'tests' }
 MetacelloBareNameTest >> testABareProjectNobodyHasIsAnError [
 
+	| resolution |
 	self repository: MetacelloPharoSource repositoryDescription holding: #(  ).
 
+	resolution := Metacello new
+		              baseline: 'NoSuchProject';
+		              resolve.
+
 	self
-		should: [
-			Metacello new
-				baseline: 'NoSuchProject';
-				resolve ]
-		raise: MetacelloError
-		withExceptionDo: [ :error |
-			self assert: error messageText equals: 'Unknown project NoSuchProject: neither the registry nor the Pharo source have it' ]
+		assert: (resolution errors collect: [ :each | each kind -> each text ]) asArray
+		equals: { (#unknownProject -> 'Unknown project NoSuchProject: neither the registry nor the Pharo source have it') }
 ]
 
 { #category : 'tests' }
