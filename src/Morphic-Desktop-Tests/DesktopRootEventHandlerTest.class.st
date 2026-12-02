@@ -70,6 +70,20 @@ DesktopRootEventHandlerTest >> testMouseDownOnAMorphIsLeftToTheMorph [
 ]
 
 { #category : 'tests' }
+DesktopRootEventHandlerTest >> testMouseDownOutsideAnOpenMenuClosesItWithoutOpeningAnother [
+
+	| menu |
+	menu := MenuMorph new.
+	menu add: 'item' target: nil selector: #yourself.
+	menu bounds: (100 @ 100 extent: 50 @ 50).
+	world addMorph: menu.
+	self assert: (world submorphs anySatisfy: [ :each | each isKindOf: MenuMorph ]).
+
+	self assert: (handler handleEvent: (self mouseDownAt: 0 @ 0) in: world).
+	self assert: (world submorphs noneSatisfy: [ :each | each isKindOf: MenuMorph ])
+]
+
+{ #category : 'tests' }
 DesktopRootEventHandlerTest >> testOtherWindowEventsAreLeftToTheWorld [
 
 	self deny: (handler handleEvent: (WindowEvent new
