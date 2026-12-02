@@ -236,6 +236,17 @@ MetacelloMVSResolver >> hasBaselineOf: aProjectSpec [
 		  ifAbsent: [ false ]
 ]
 
+{ #category : 'locating' }
+MetacelloMVSResolver >> holdsBaselineOf: aProjectSpec requestedBy: aRequester [
+	"At the version of aRequester: siblings are loaded at one version (see alignSiblingsOf:in:). The Pharo source is read as it is, like a project in dev mode"
+
+	| version |
+	version := (self isFromPharoSource: aProjectSpec)
+		           ifTrue: [ MetacelloMVSDevVersion description: MetacelloPharoSource repositoryDescription ]
+		           ifFalse: [ aRequester version ].
+	^ graph hasBaselineOf: (self probeFor: aProjectSpec at: version)
+]
+
 { #category : 'metacello' }
 MetacelloMVSResolver >> installed: aDictionary [
 	"Project name -> the project spec the image loaded it from"
@@ -254,6 +265,13 @@ MetacelloMVSResolver >> installedCandidateFrom: aProjectSpec for: aCandidate in:
 		   in: aRequirement)
 		  in: [ :candidate | (self isLocked: candidate project) ifTrue: [ candidate beLocked ] ];
 		  yourself
+]
+
+{ #category : 'locating' }
+MetacelloMVSResolver >> installedDescriptionOf: aProjectSpec ifFound: aBlock [
+	"From the installed versions, read from the registry once per resolution (see installedFromRegistry)"
+
+	installed at: (graph projectOf: aProjectSpec) ifPresent: [ :spec | aBlock value: (graph descriptionOf: spec) ]
 ]
 
 { #category : 'metacello' }
@@ -283,17 +301,6 @@ MetacelloMVSResolver >> installedOf: aProjectName ifFound: aBlock [
 	"Give aBlock what the image has installed of the project aProjectName, from whatever repository. Nothing happens when it has none"
 
 	installed at: aProjectName ifPresent: [ :each | aBlock value: each ]
-]
-
-{ #category : 'locating' }
-MetacelloMVSResolver >> installedSpecOf: aProjectSpec ifFound: aBlock [
-	"The image's installed version, at the groups aProjectSpec asks"
-
-	| name |
-	name := graph projectOf: aProjectSpec.
-	installed
-		at: name
-		ifPresent: [ :spec | aBlock value: (graph specFor: (graph descriptionOf: spec) project: name loads: aProjectSpec loads) ]
 ]
 
 { #category : 'versions' }
@@ -391,19 +398,6 @@ MetacelloMVSResolver >> minimumOf: aProjectSpec [
 	ref := graph versionStringOf: aProjectSpec.
 	(MetacelloSemanticVersionNumber isSeries: ref) ifTrue: [ ^ MetacelloSemanticVersionNumber fromSeries: ref ].
 	^ MetacelloSemanticVersionNumber fromVersionString: ref
-]
-
-{ #category : 'locating' }
-MetacelloMVSResolver >> pharoSourceSpecOf: aProjectSpec ifFound: aBlock [
-	"At the commit of the image, or of the source the script gave: the Pharo source is taken as it is, like a project in dev mode"
-
-	| description |
-	description := MetacelloPharoSource repositoryDescription.
-	self
-		spec: aProjectSpec
-		in: description
-		at: (MetacelloMVSDevVersion description: description)
-		ifHeld: aBlock
 ]
 
 { #category : 'bare names' }
@@ -615,13 +609,6 @@ MetacelloMVSResolver >> reportUpgradesOf: aRequirement [
 				asked: (graph versionStringOf: aRequirement reference)
 				text: asked , '; a newer major exists: ' , newest string
 				about: aRequirement ]
-]
-
-{ #category : 'locating' }
-MetacelloMVSResolver >> repositoryOf: aRequester ifFound: aBlock [
-
-	aRequester == user ifTrue: [ ^ self ].
-	aBlock value: aRequester repositoryDescription
 ]
 
 { #category : 'resolving' }
@@ -907,23 +894,9 @@ MetacelloMVSResolver >> setGraph: aGraph [
 ]
 
 { #category : 'locating' }
-MetacelloMVSResolver >> siblingOf: aProjectSpec in: aDescription by: aRequester ifFound: aBlock [
-	"At the version of aRequester: siblings are loaded at one version (see alignSiblingsOf:in:)"
+MetacelloMVSResolver >> spec: aProjectSpec in: aDescription [
 
-	self
-		spec: aProjectSpec
-		in: aDescription
-		at: aRequester version
-		ifHeld: aBlock
-]
-
-{ #category : 'locating' }
-MetacelloMVSResolver >> spec: aProjectSpec in: aDescription at: aVersion ifHeld: aBlock [
-	"Give aBlock the spec of the project aProjectSpec names from the repository aDescription, when that repository holds its baseline at aVersion"
-
-	| spec |
-	spec := graph specFor: aDescription project: (graph projectOf: aProjectSpec) loads: aProjectSpec loads.
-	(graph hasBaselineOf: (self probeFor: spec at: aVersion)) ifTrue: [ aBlock value: spec ]
+	^ graph specFor: aDescription project: (graph projectOf: aProjectSpec) loads: aProjectSpec loads
 ]
 
 { #category : 'resolving' }

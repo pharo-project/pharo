@@ -24,9 +24,10 @@ Class {
 MetacelloInteractiveResolver >> addRootFor: aProjectSpec ifUnknown: aBlock [
 	"Add the root aProjectSpec names to the resolution, at the version it asks, loading what it loads, and answer it. It takes the version asked over the registry when that is an upgrade, and always when aProjectSpec is in dev mode. A root named without a repository is looked for first (see locate:by:ifUnknown:): when it is found nowhere, the error is reported and aBlock answers"
 
-	| located rootSpec root |
-	located := self locate: aProjectSpec by: requester ifUnknown: [ :text |
-		           self reportUnknown: aProjectSpec text: text by: MetacelloUserRequest new.
+	| user located rootSpec root |
+	user := MetacelloUserRequest new.
+	located := self locate: aProjectSpec by: user ifUnknown: [ :text |
+		           self reportUnknown: aProjectSpec text: text by: user.
 		           ^ aBlock value ].
 	[
 		[ rootSpec := (self registrationFor: located) projectSpec copy ]
@@ -42,7 +43,7 @@ MetacelloInteractiveResolver >> addRootFor: aProjectSpec ifUnknown: aBlock [
 	rootSpec ensureProjectLoadedWithEngine: engine.
 	root := MetacelloResolvedProject projectSpec: rootSpec.
 	resolution addRoot: root.
-	root requestedBy: MetacelloUserRequest new spec: (rootSpec copy
+	root requestedBy: user spec: (rootSpec copy
 		 loads: aProjectSpec loads;
 		 yourself).
 	^ root
@@ -58,12 +59,24 @@ MetacelloInteractiveResolver >> devRootFor: aProjectSpec ifFound: aBlock [
 ]
 
 { #category : 'locating' }
-MetacelloInteractiveResolver >> installedSpecOf: aProjectSpec ifFound: aBlock [
-	"The version registered"
+MetacelloInteractiveResolver >> holdsBaselineOf: aProjectSpec requestedBy: aRequester [
+	"In the repository as it is now: the default resolver reads no versions. The image may already have the baseline of a project of the Pharo source: it is then not read again (see MetacelloMonticelloLoader>>loadProject:engine:), and the Pharo source is not even opened"
+
+	(aProjectSpec repositoryDescriptions first = MetacelloPharoSource repositoryDescription and: [
+		 Smalltalk globals includesKey: aProjectSpec className asSymbol ]) ifTrue: [ ^ true ].
+	^ (MetacelloPlatform current createRepository: aProjectSpec repositorySpecs first pharoSource: engine pharoSource)
+		  packageNamed: aProjectSpec className
+		  ifPresent: [ :version | true ]
+		  ifAbsent: [ false ]
+]
+
+{ #category : 'locating' }
+MetacelloInteractiveResolver >> installedDescriptionOf: aProjectSpec ifFound: aBlock [
+	"From the registry"
 
 	MetacelloProjectRegistry
 		registrationNamed: aProjectSpec className
-		ifPresent: [ :existing | aBlock value: existing projectSpec copy ]
+		ifPresent: [ :existing | aBlock value: existing repositoryDescriptions first ]
 		ifAbsent: [ ]
 ]
 
@@ -72,17 +85,6 @@ MetacelloInteractiveResolver >> path [
 	"The projects whose references are being visited, the outermost first"
 
 	^ path ifNil: [ path := OrderedCollection new ]
-]
-
-{ #category : 'locating' }
-MetacelloInteractiveResolver >> pharoSourceSpecOf: aProjectSpec ifFound: aBlock [
-	"The image may already have its baseline: it is then not read again (see MetacelloMonticelloLoader>>loadProject:engine:), and the Pharo source is not even opened"
-
-	| description |
-	description := MetacelloPharoSource repositoryDescription.
-	((Smalltalk globals includesKey: aProjectSpec className asSymbol) or: [
-		 self repository: description holdsBaselineOf: aProjectSpec ]) ifTrue: [
-		aBlock value: (self spec: aProjectSpec in: description) ]
 ]
 
 { #category : 'private' }
@@ -126,22 +128,6 @@ MetacelloInteractiveResolver >> reportUnknown: aProjectSpec text: aString by: aR
 		 request: (MetacelloProjectRequest requester: aRequester projectSpec: aProjectSpec))
 ]
 
-{ #category : 'locating' }
-MetacelloInteractiveResolver >> repository: aDescription holdsBaselineOf: aProjectSpec [
-
-	^ (MetacelloPlatform current
-		   createRepository: (MetacelloRepositorySpec description: aDescription)
-		   pharoSource: engine pharoSource) packageNamed: aProjectSpec className ifPresent: [ :version | true ] ifAbsent: [ false ]
-]
-
-{ #category : 'locating' }
-MetacelloInteractiveResolver >> repositoryOf: aRequester ifFound: aBlock [
-	"aRequester is the project whose references are visited, or nil while the roots are added"
-
-	aRequester ifNil: [ ^ self ].
-	aBlock value: aRequester projectSpec repositorySpecs first description
-]
-
 { #category : 'resolving' }
 MetacelloInteractiveResolver >> resolveRoots: someProjectSpecs engine: anEngine [
 	"Add a root for each of someProjectSpecs, in order, then walk the references of each. A root takes the version asked, even over the registry (an upgrade of a root is always allowed). A root marked dev is never replaced: every reference to its project takes it (see visitProjectReference:). A root found nowhere stops it there, an error of the resolution"
@@ -158,13 +144,6 @@ MetacelloInteractiveResolver >> setEngine: anEngine [
 
 	engine := anEngine.
 	resolution := MetacelloResolution new
-]
-
-{ #category : 'locating' }
-MetacelloInteractiveResolver >> siblingOf: aProjectSpec in: aDescription by: aRequester ifFound: aBlock [
-	"In the repository as it is now: the default resolver reads no versions"
-
-	(self repository: aDescription holdsBaselineOf: aProjectSpec) ifTrue: [ aBlock value: (self spec: aProjectSpec in: aDescription) ]
 ]
 
 { #category : 'locating' }

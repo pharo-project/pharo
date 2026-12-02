@@ -115,6 +115,13 @@ MetacelloResolvedProject >> projectSpec [
 	^ projectSpec
 ]
 
+{ #category : 'accessing' }
+MetacelloResolvedProject >> repositoryDescriptionDo: aBlock [
+	"Give aBlock the description of the repository I am loaded from"
+
+	aBlock value: self projectSpec repositorySpecs first description
+]
+
 { #category : 'requests' }
 MetacelloResolvedProject >> requestedBy: aRequester spec: aProjectSpec [
 	"Record that aRequester (a resolved project, or the user for a root) asked for this project as aProjectSpec declares it, and answer the MetacelloProjectRequest"

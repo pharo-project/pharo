@@ -199,6 +199,13 @@ MetacelloMVSCandidateVersion >> repositoryDescription [
 ]
 
 { #category : 'accessing' }
+MetacelloMVSCandidateVersion >> repositoryDescriptionDo: aBlock [
+	"Give aBlock the description of the repository I am loaded from"
+
+	aBlock value: self repositoryDescription
+]
+
+{ #category : 'accessing' }
 MetacelloMVSCandidateVersion >> request [
 	"The MetacelloProjectRequest I was chosen for: findings about me that no requirement holds are about it"
 
