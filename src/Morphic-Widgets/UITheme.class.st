@@ -86,6 +86,7 @@ UITheme class >> current: aUITheme [
 	"Set the current ui theme."
 
 	Current := aUITheme.
+	aUITheme installCoreMorphDefaults.
 	SystemProgressMorph reset. "reset to use new fill styles"
 	ScrollBarMorph initializeImagesCache. "reset to use new arrows"
 
@@ -116,9 +117,11 @@ UITheme class >> currentSettings [
 
 { #category : 'class initialization' }
 UITheme class >> initialize [
-	"Drop a current theme that is a plain UITheme (now abstract); #current builds the default theme the first time it is asked for"
+	"Drop a current theme that is a plain UITheme (now abstract); #current builds the default theme the first time it is asked for.
+	Give the core morphs the defaults of the theme that is already current"
 
-	(Current isNotNil and: [ Current class = UITheme ]) ifTrue: [ Current := nil ]
+	(Current isNotNil and: [ Current class = UITheme ]) ifTrue: [ Current := nil ].
+	Current ifNotNil: [ :theme | theme installCoreMorphDefaults ]
 ]
 
 { #category : 'testing' }
@@ -2030,6 +2033,13 @@ UITheme >> initialize [
 UITheme >> initializeDefaultSettings [
 
 	settings := self defaultSettings
+]
+
+{ #category : 'initialization' }
+UITheme >> installCoreMorphDefaults [
+	"Morphic-Core asks no theme. Give its morphs my defaults: string morphs take my text color"
+
+	StringMorph defaultTextColor: self textColor
 ]
 
 { #category : 'accessing' }
