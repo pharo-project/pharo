@@ -14,31 +14,9 @@ Class {
 
 { #category : 'accessing' }
 BaselineOfPharoBootstrap class >> kernelPackageNames [
+	"The packages Espell bootstraps: the Core group of BaselineOfKernel"
 
-	^ self packagesOfGroupNamed: #KernelGroup
-]
-
-{ #category : 'traversing' }
-BaselineOfPharoBootstrap class >> packagesRecursiveIn: aGroupName [
-
-	| allMembers allPackagesInBaseline packages groups |
-	allMembers := self version groups detect: [ :g | g name = aGroupName ].
-	allPackagesInBaseline := self version packages collect: [ :each | each name ].
-	packages := allMembers includes select: [ :aName | allPackagesInBaseline includes: aName ].
-	groups := allMembers includes reject: [ :aName | allPackagesInBaseline includes: aName ].		
-	^ packages , (groups flatCollect: [ :aInnerGroupName | self packagesRecursiveIn: aInnerGroupName ]).
-]
-
-{ #category : 'accessing' }
-BaselineOfPharoBootstrap class >> packagesToExportAsMCZ [
-
-	^ self packagesRecursiveIn: 'ToExportAsMCZ'
-]
-
-{ #category : 'accessing' }
-BaselineOfPharoBootstrap class >> packagesToExportWithHermes [
-
-	^ self packagesRecursiveIn: 'ToLoadByHermes'
+	^ BaselineOfKernel corePackageNames
 ]
 
 { #category : 'baselines' }
@@ -46,25 +24,59 @@ BaselineOfPharoBootstrap >> baseline: spec [
 
 	<baseline>
 	spec for: #common do: [
-			BaselineOfKernel corePackageNames do: [ :package | spec package: package ].
-			BaselineOfKernel additionalPackagesPackageNames do: [ :package | spec package: package ].
-			BaselineOfCompiler corePackageNames do: [ :package | spec package: package ].
-			BaselineOfFileSystem corePackageNames do: [ :package | spec package: package ].
-			BaselineOfTraits corePackageNames do: [ :package | spec package: package ].
-			BaselineOfMonticello corePackageNames do: [ :package | spec package: package ].
-			BaselineOfMetacello corePackageNames do: [ :package | spec package: package ].
+		spec baseline: 'Kernel-Core' with: [
+			spec
+				repository: (self packageRepositoryURLForSpec: spec);
+				className: 'BaselineOfKernel';
+				loads: #( 'Core' ) ].
+		spec baseline: 'Kernel-Additional' with: [
+			spec
+				repository: (self packageRepositoryURLForSpec: spec);
+				className: 'BaselineOfKernel';
+				loads: #( 'AdditionalPackages' ) ].
 
-			spec group: 'KernelGroup' with: BaselineOfKernel corePackageNames.
-			spec group: 'AdditionalPackages' with: BaselineOfKernel additionalPackagesPackageNames.
-			spec group: 'CompilerGroup' with: BaselineOfCompiler corePackageNames.
-			spec group: 'FileSystemGroup' with: BaselineOfFileSystem corePackageNames.
-			spec group: 'TraitGroup' with: BaselineOfTraits corePackageNames.
-			spec group: 'MonticelloCore' with: BaselineOfMonticello corePackageNames.
-			spec group: 'MetacelloGroup' with: BaselineOfMetacello corePackageNames.
+		spec baseline: 'Hermes' with: [
+			spec
+				repository: (self packageRepositoryURLForSpec: spec);
+				loads: #( 'Core' ) ].
+		spec baseline: 'HermesExtensions' with: [
+			spec
+				repository: (self packageRepositoryURLForSpec: spec);
+				className: 'BaselineOfHermes';
+				loads: #( 'Hermes-Extensions' ) ].
 
-			"Group of packages to load with Hermes."
-			spec group: 'ToLoadByHermes' with: { 'AdditionalPackages'. 'CompilerGroup'. 'FileSystemGroup'. 'TraitGroup'. 'MonticelloCore' . 'MetacelloGroup' }.
+		spec baseline: 'Compiler' with: [
+			spec
+				repository: (self packageRepositoryURLForSpec: spec);
+				loads: #( 'Core' ) ].
 
-			"Group of packages to export as MCZ"
-			spec group: 'ToExportAsMCZ' with: { 'KernelGroup'. 'ToLoadByHermes' } ]
+		"ExternalObject class>>initialize recreates the special objects array, which gives the VM
+		the PrimitiveError prototype for OS errors. File primitives need it to signal file errors."
+		spec baseline: 'FFIKernel' with: [
+			spec
+				repository: (self packageRepositoryURLForSpec: spec);
+				loads: #( 'Core' ) ].
+
+		spec baseline: 'FileSystem' with: [
+			spec
+				repository: (self packageRepositoryURLForSpec: spec);
+				loads: #( 'Core' ) ].
+
+		BaselineOfTraits corePackageNames do: [ :package | spec package: package ].
+
+		spec baseline: 'Metacello' with: [
+			spec
+				repository: (self packageRepositoryURLForSpec: spec);
+				className: 'BaselineOfMetacello';
+				loads: #( 'Core' ) ].
+
+		spec group: 'TraitGroup' with: BaselineOfTraits corePackageNames.
+
+		"Group of packages to load with Hermes."
+		spec
+			group: 'ToLoadByHermes'
+			with: { 'Kernel-Additional'. 'HermesExtensions'. 'Compiler'. 'FFIKernel'. 'FileSystem'. 'TraitGroup'. 'Metacello' }.
+
+		"Group of packages to export as MCZ"
+		spec group: 'ToExportAsMCZ' with: { 'Kernel-Core'. 'Hermes'. 'ToLoadByHermes' } ]
 ]

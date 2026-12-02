@@ -8,6 +8,16 @@ Class {
 	#package : 'Metacello-MVS-Tests'
 }
 
+{ #category : 'helpers' }
+MetacelloMVSRedirectTest >> evaluate: aString [
+	"Evaluate aString with the core compiler only (OpalCompiler>>#evaluate: belongs to OpalCompiler-UI, not in Metacello's image)"
+
+	^ (self class compiler
+		   isScripting: true;
+		   source: aString;
+		   compileOrFail) valueWithReceiver: nil
+]
+
 { #category : 'running' }
 MetacelloMVSRedirectTest >> moved [
 	"The redirect GitHub answers for SingularizePluralize"
@@ -30,7 +40,7 @@ MetacelloMVSRedirectTest >> testARecordingKeepsItsRedirectsWhenStored [
 	recorded
 		redirect: 'github://olekscode/SingularizePluralize:v1.0/src'
 		to: 'github://pharo-contributions/SingularizePluralize:v1.0/src'.
-	self assert: (self class compiler evaluate: recorded storeString) redirects equals: self moved
+	self assert: (self evaluate: recorded storeString) redirects equals: self moved
 ]
 
 { #category : 'tests' }

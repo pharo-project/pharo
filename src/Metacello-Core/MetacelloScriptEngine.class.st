@@ -314,6 +314,12 @@ MetacelloScriptEngine >> roots: aCollectionOfProjectSpecs [
 ]
 
 { #category : 'accessing' }
+MetacelloScriptEngine >> silently [
+
+	^ self options at: #'silently' ifAbsent: [ false ]
+]
+
+{ #category : 'accessing' }
 MetacelloScriptEngine >> specBuilder [
 	^ specBuilder
 ]
