@@ -36,15 +36,6 @@ MetacelloPharoSourceTest >> testAScriptGivesThePharoSourceToItsEngine [
 ]
 
 { #category : 'tests' }
-MetacelloPharoSourceTest >> testAnImageSourceWithoutCommitFailsOnlyWhenRead [
-
-	| pharoSource |
-	pharoSource := MetacelloImagePharoSource version: SystemVersion new.
-
-	self should: [ pharoSource description ] raise: MetacelloError
-]
-
-{ #category : 'tests' }
 MetacelloPharoSourceTest >> testAnImageWithoutCommitHasNoPharoSource [
 
 	self
@@ -106,5 +97,7 @@ MetacelloPharoSourceTest >> testThePlatformNeedsThePharoSourceToCreatePharoRepos
 { #category : 'tests' }
 MetacelloPharoSourceTest >> testWithoutPharoSourceAScriptTakesTheImageOne [
 
-	self assert: MetacelloScriptEngine new pharoSource class equals: MetacelloImagePharoSource
+	self
+		assert: MetacelloScriptEngine new pharoSource description
+		equals: (MetacelloPharoSource descriptionForVersion: SystemVersion current)
 ]

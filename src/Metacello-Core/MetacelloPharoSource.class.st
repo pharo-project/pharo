@@ -15,11 +15,12 @@ MetacelloPharoSource exampleGiven
 - I am a plain argument, passed from the script to whoever opens repositories. No global, no binding: a build path never ships in a release image, and each script reads the source it was given.
 - Specs keep `pharo://`: one spec means the same in a script and in the registry. Only the code opening repositories needs to know me.
 - `MetacelloPlatform>>createRepository:` refuses `pharo://`. A path that forgets to pass me fails loudly.
+- I hold one description, given or built from the image's commit (`github://pharo-project/pharo:<commit>/src`). An image without commit has no Pharo source: `image` is an error pointing to `--pharo-source`, never a guess at a branch. Such an image needs `--pharo-source` for every script, since every script asks for its source.
 - On GitHub I am always downloaded as a zip, cached per commit (see `repositoryOn:`). A platform that clones github:// repositories, such as Iceberg's, would clone the whole Pharo repository instead.
 
 ## Life cycle
 
-1. `Metacello>>pharoSource:` (the `--pharo-source` option of the command line) puts me in the script's options. Without it, `MetacelloScriptEngine>>pharoSource` answers the image's own (`MetacelloPharoSource image`, see `MetacelloImagePharoSource`).
+1. `Metacello>>pharoSource:` (the `--pharo-source` option of the command line) puts me in the script's options. Without it, `MetacelloScriptEngine>>pharoSource` answers the image's own (`MetacelloPharoSource image`).
 2. The engine gives me to its loader (`MetacelloMonticelloLoader>>engine:`). `MetacelloMVSResolver>>resolveRoots:engine:` gives me to its graph, which gives me to its source. `MetacelloInteractiveResolver` asks its engine.
 3. They open repositories with `MetacelloRepositorySpec>>createRepositoryWithPharoSource:` or `MetacelloPlatform>>createRepository:pharoSource:`, which asks me `repositoryOn:` for `pharo://`.
 
@@ -70,9 +71,9 @@ MetacelloPharoSource class >> exampleImage [
 
 { #category : 'instance creation' }
 MetacelloPharoSource class >> image [
-	"The Pharo source of this image: the commit it was built from, on GitHub"
+	"The Pharo source of this image: the commit it was built from, on GitHub. An image without commit has none (see descriptionForVersion:)"
 
-	^ MetacelloImagePharoSource version: SystemVersion current
+	^ self description: (self descriptionForVersion: SystemVersion current)
 ]
 
 { #category : 'accessing' }
