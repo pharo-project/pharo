@@ -47,16 +47,9 @@ MetacelloPlatform class >> unselect [
 MetacelloPlatform >> createRepository: aRepositorySpec [
 
 	aRepositorySpec type = 'pharo' ifTrue: [
-		MetacelloError signal: MetacelloPharoSource repositoryDescription , ' needs the Pharo source: see createRepository:pharoSource:' ].
+		MetacelloError signal:
+			MetacelloPharoSource repositoryDescription , ' needs the Pharo source: see MetacelloPharoSource>>repositoryFor:' ].
 	^ MCRepository newRepositoryFromSpec: aRepositorySpec
-]
-
-{ #category : 'repository creation' }
-MetacelloPlatform >> createRepository: aRepositorySpec pharoSource: aPharoSource [
-	"The repository aRepositorySpec names. aPharoSource holds the projects written pharo:// (see MetacelloPharoSource)"
-
-	aRepositorySpec type = 'pharo' ifTrue: [ ^ aPharoSource repositoryOn: self ].
-	^ self createRepository: aRepositorySpec
 ]
 
 { #category : 'repository creation' }

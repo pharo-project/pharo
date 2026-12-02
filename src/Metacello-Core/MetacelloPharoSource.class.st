@@ -1,7 +1,7 @@
 "
 I am the Pharo source: the repository holding the code of Pharo. A project with no repository of its own, such as a bare `spec baseline: 'SUnit'`, is taken from me when nothing else has it.
 
-Projects taken from me are written `pharo://` in their specs and in the registry, never as my concrete repository. Whoever opens a repository is given me, and opens `pharo://` as my repository (`MetacelloPlatform>>createRepository:pharoSource:`).
+Projects taken from me are written `pharo://` in their specs and in the registry, never as my concrete repository. Whoever opens a repository is given me, and asks me for it (`repositoryFor:`): `pharo://` is my repository, anything else the platform's.
 
 ## Examples
 
@@ -14,15 +14,15 @@ MetacelloPharoSource exampleGiven
 
 - I am a plain argument, passed from the script to whoever opens repositories. No global, no binding: a build path never ships in a release image, and each script reads the source it was given.
 - Specs keep `pharo://`: one spec means the same in a script and in the registry. Only the code opening repositories needs to know me.
-- `MetacelloPlatform>>createRepository:` refuses `pharo://`. A path that forgets to pass me fails loudly.
+- `MetacelloPlatform>>createRepository:` refuses `pharo://`: the platform knows nothing of me, and a path that forgets to ask me fails loudly.
 - I hold one description, given or built from the image's commit (`github://pharo-project/pharo:<commit>/src`). An image without commit has no Pharo source: `image` is an error pointing to `--pharo-source`, never a guess at a branch. Such an image needs `--pharo-source` for every script, since every script asks for its source.
-- On GitHub I am always downloaded as a zip, cached per commit (see `repositoryOn:`). A platform that clones github:// repositories, such as Iceberg's, would clone the whole Pharo repository instead.
+- On GitHub I am always downloaded as a zip, cached per commit (see `repository`). A platform that clones github:// repositories, such as Iceberg's, would clone the whole Pharo repository instead.
 
 ## Life cycle
 
 1. `Metacello>>pharoSource:` (the `--pharo-source` option of the command line) puts me in the script's options. Without it, `MetacelloScriptEngine>>pharoSource` answers the image's own (`MetacelloPharoSource image`).
 2. The engine gives me to its loader (`MetacelloMonticelloLoader>>engine:`). `MetacelloMVSResolver>>resolveRoots:engine:` gives me to its graph, which gives me to its source. `MetacelloInteractiveResolver` asks its engine.
-3. They open repositories with `MetacelloRepositorySpec>>createRepositoryWithPharoSource:` or `MetacelloPlatform>>createRepository:pharoSource:`, which asks me `repositoryOn:` for `pharo://`.
+3. They open repositories by asking me `repositoryFor:` (the loader through `MetacelloRepositorySpec>>createRepositoryWithPharoSource:`).
 
 "
 Class {
@@ -100,13 +100,21 @@ MetacelloPharoSource >> printOn: aStream [
 ]
 
 { #category : 'repository creation' }
-MetacelloPharoSource >> repositoryOn: aPlatform [
-	"The repository holding the Pharo source, as aPlatform creates it. On GitHub it is always downloaded as a zip, cached per commit: a platform that clones github:// repositories, such as Iceberg's, would clone the whole Pharo repository instead"
+MetacelloPharoSource >> repository [
+	"The repository holding the Pharo source. On GitHub it is always downloaded as a zip, cached per commit: a platform that clones github:// repositories, such as Iceberg's, would clone the whole Pharo repository instead"
 
 	| spec |
 	spec := MetacelloRepositorySpec description: self description.
 	spec type = 'github' ifTrue: [ ^ MCGitHubRepository location: spec description ].
-	^ aPlatform createRepository: spec
+	^ MetacelloPlatform current createRepository: spec
+]
+
+{ #category : 'repository creation' }
+MetacelloPharoSource >> repositoryFor: aRepositorySpec [
+	"The repository aRepositorySpec names, as Metacello's platform creates it: mine when it writes pharo://"
+
+	aRepositorySpec type = 'pharo' ifFalse: [ ^ MetacelloPlatform current createRepository: aRepositorySpec ].
+	^ self repository
 ]
 
 { #category : 'initialization' }

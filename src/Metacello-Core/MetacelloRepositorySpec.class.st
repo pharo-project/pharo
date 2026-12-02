@@ -68,7 +68,7 @@ MetacelloRepositorySpec >> createRepository [
 MetacelloRepositorySpec >> createRepositoryWithPharoSource: aPharoSource [
 	"As createRepository, aPharoSource holding the projects written pharo:// (see MetacelloPharoSource)"
 
-	^ self addedToGroup: [ MetacelloPlatform current createRepository: self pharoSource: aPharoSource ]
+	^ self addedToGroup: [ aPharoSource repositoryFor: self ]
 ]
 
 { #category : 'querying' }

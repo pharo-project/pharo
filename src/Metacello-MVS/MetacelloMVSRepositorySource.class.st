@@ -59,14 +59,12 @@ MetacelloMVSRepositorySource >> pharoSource: aPharoSource [
 
 { #category : 'reading' }
 MetacelloMVSRepositorySource >> repositoryAt: aRepositoryString [
-	"The repository Metacello's platform creates for aRepositoryString, once. Not added to Monticello's repository group: resolving registers nothing"
+	"The repository Metacello's platform creates for aRepositoryString, or the Pharo source's for pharo://, once. Not added to Monticello's repository group: resolving registers nothing"
 
 	^ repositories at: aRepositoryString ifAbsentPut: [
-		  MetacelloPlatform current
-			  createRepository: ((MetacelloProjectSpec project: MetacelloProject new)
-				   repository: aRepositoryString;
-				   yourself) repositorySpecs first
-			  pharoSource: self pharoSource ]
+		  self pharoSource repositoryFor: ((MetacelloProjectSpec project: MetacelloProject new)
+			   repository: aRepositoryString;
+			   yourself) repositorySpecs first ]
 ]
 
 { #category : 'reading' }

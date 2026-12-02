@@ -218,11 +218,11 @@ MetacelloMVSGraph >> repository: aRepository versions: aCollection [
 
 { #category : 'project specs' }
 MetacelloMVSGraph >> repositoryFor: aProjectSpec [
-	"The repository Metacello's platform creates for the one repository aProjectSpec names (Iceberg's when it integrates, Monticello's otherwise). Once per description"
+	"The repository Metacello's platform creates for the one repository aProjectSpec names (Iceberg's when it integrates, Monticello's otherwise), or the Pharo source's for pharo://. Once per description"
 
 	^ repositories
 		  at: (self descriptionOf: aProjectSpec)
-		  ifAbsentPut: [ MetacelloPlatform current createRepository: aProjectSpec repositorySpecs first pharoSource: self pharoSource ]
+		  ifAbsentPut: [ self pharoSource repositoryFor: aProjectSpec repositorySpecs first ]
 ]
 
 { #category : 'project specs' }

@@ -13,13 +13,11 @@ Class {
 MetacelloPharoSourceTest >> testAPharoSourceOnGitHubIsAlwaysDownloaded [
 	"Never cloned, even by a platform that clones github:// repositories, such as Iceberg's"
 
-	| platform repository |
-	platform := MetacelloTestPlatform new.
-	platform repository: 'github://pharo-project/pharo:abc123/src' is: MCDictionaryRepository new.
+	| repository |
+	MetacelloPlatform current repository: 'github://pharo-project/pharo:abc123/src' is: MCDictionaryRepository new.
 
-	repository := platform
-		              createRepository: (MetacelloRepositorySpec description: MetacelloPharoSource repositoryDescription)
-		              pharoSource: (MetacelloPharoSource description: 'github://pharo-project/pharo:abc123/src').
+	repository := (MetacelloPharoSource description: 'github://pharo-project/pharo:abc123/src') repositoryFor:
+		              (MetacelloRepositorySpec description: MetacelloPharoSource repositoryDescription).
 
 	self assert: repository class equals: MCGitHubRepository.
 	self assert: repository description equals: 'github://pharo-project/pharo:abc123/src'
@@ -61,6 +59,19 @@ MetacelloPharoSourceTest >> testTheLoaderTakesThePharoSourceOfItsScript [
 ]
 
 { #category : 'tests' }
+MetacelloPharoSourceTest >> testThePharoSourceCreatesItsRepositoryForPharoDescriptions [
+
+	| repository |
+	repository := MCDictionaryRepository new.
+	MetacelloPlatform current repository: 'tonel://somewhere' is: repository.
+
+	self
+		assert: ((MetacelloPharoSource description: 'tonel://somewhere') repositoryFor:
+			 (MetacelloRepositorySpec description: MetacelloPharoSource repositoryDescription))
+		identicalTo: repository
+]
+
+{ #category : 'tests' }
 MetacelloPharoSourceTest >> testThePharoSourceIsTheImageCommitOnGitHub [
 
 	self
@@ -71,17 +82,15 @@ MetacelloPharoSourceTest >> testThePharoSourceIsTheImageCommitOnGitHub [
 ]
 
 { #category : 'tests' }
-MetacelloPharoSourceTest >> testThePlatformCreatesThePharoSourceItIsGiven [
+MetacelloPharoSourceTest >> testThePharoSourceLeavesOtherDescriptionsToThePlatform [
 
-	| platform repository |
-	platform := MetacelloTestPlatform new.
+	| repository |
 	repository := MCDictionaryRepository new.
-	platform repository: 'tonel://somewhere' is: repository.
+	MetacelloPlatform current repository: 'http://elsewhere.com' is: repository.
 
 	self
-		assert: (platform
-			 createRepository: (MetacelloRepositorySpec description: MetacelloPharoSource repositoryDescription)
-			 pharoSource: (MetacelloPharoSource description: 'tonel://somewhere'))
+		assert: ((MetacelloPharoSource description: 'tonel://somewhere') repositoryFor:
+			 (MetacelloRepositorySpec description: 'http://elsewhere.com'))
 		identicalTo: repository
 ]
 
