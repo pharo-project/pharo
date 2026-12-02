@@ -63,17 +63,17 @@ if [ ! -e "${BOOTSTRAP_CACHE}/sunit.image" ]; then
     myLog "Loading Sunit Core"
     rm -fr sunit.{image,changes}
     ${VM_TARGET} metacello.image save sunit
-    ${VM_TARGET} sunit.image metacello install --strict --signalErrorOnWarning --pharo-source filetree://${SRC_DIR} SUnit --groups Core || { rm -f sunit.image sunit.changes; exit 1; } # do not keep an image where SUnit is missing
+    ${VM_TARGET} sunit.image metacello install --strict --signalErrorOnWarning --pharo-source tonel://${SRC_DIR} SUnit --groups Core || { rm -f sunit.image sunit.changes; exit 1; } # do not keep an image where SUnit is missing
 fi
 
 rm -fr ${PROJECT_NAME}.{image,changes}
 ${VM_TARGET} sunit.image save ${PROJECT_NAME}
 
 myLog "Loading ${PROJECT_NAME} Core"
-${VM_TARGET} ${PROJECT_NAME}.image metacello install --strict --signalErrorOnWarning --pharo-source filetree://${SRC_DIR} ${PROJECT_NAME} --groups Core
+${VM_TARGET} ${PROJECT_NAME}.image metacello install --strict --signalErrorOnWarning --pharo-source tonel://${SRC_DIR} ${PROJECT_NAME} --groups Core
 
 myLog "Loading ${PROJECT_NAME} Tests"
-${VM_TARGET} ${PROJECT_NAME}.image metacello install --strict --signalErrorOnWarning --pharo-source filetree://${SRC_DIR} --groups Tests ${PROJECT_NAME}
+${VM_TARGET} ${PROJECT_NAME}.image metacello install --strict --signalErrorOnWarning --pharo-source tonel://${SRC_DIR} --groups Tests ${PROJECT_NAME}
 
 myLog "Execute ${PROJECT_NAME} Tests"
 ${VM_TARGET} ${PROJECT_NAME}.image test --junit-xml-output --project-name ${PROJECT_NAME}

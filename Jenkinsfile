@@ -155,8 +155,8 @@ def defineIsoTestStage(projectName, testPackages=""){
                 unstash "bootstrap64"
                 unzip "build/bootstrap-cache/metacello.zip"
                 shell "bash -c './bootstrap/scripts/getPharoVM.sh ${PHARO_SHORT}'"
-                shell "bash -c './pharo metacello.image metacello install --strict --signalErrorOnWarning --pharo-source \"filetree://../src\" SUnit --groups Core'"
-                shell "bash -c './pharo metacello.image metacello install --strict --signalErrorOnWarning --pharo-source \"filetree://../src\" " + projectName + " --groups " + testGroup + "'"
+                shell "bash -c './pharo metacello.image metacello install --strict --signalErrorOnWarning --pharo-source \"tonel://../src\" SUnit --groups Core'"
+                shell "bash -c './pharo metacello.image metacello install --strict --signalErrorOnWarning --pharo-source \"tonel://../src\" " + projectName + " --groups " + testGroup + "'"
                 /* 
                 Some Baselines do specify tests in the Tests group that do not run on isolation.
                 For that scenario, users can define an explicit list of packages as `testPackages`.
