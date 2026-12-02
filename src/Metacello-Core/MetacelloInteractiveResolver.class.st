@@ -60,10 +60,8 @@ MetacelloInteractiveResolver >> devRootFor: aProjectSpec ifFound: aBlock [
 
 { #category : 'locating' }
 MetacelloInteractiveResolver >> holdsBaselineOf: aProjectSpec requestedBy: aRequester [
-	"In the repository as it is now: the default resolver reads no versions. The image may already have the baseline of a project of the Pharo source: it is then not read again (see MetacelloMonticelloLoader>>loadProject:engine:), and the Pharo source is not even opened"
+	"In the repository as it is now: the default resolver reads no versions"
 
-	(aProjectSpec repositoryDescriptions first = MetacelloPharoSource repositoryDescription and: [
-		 Smalltalk globals includesKey: aProjectSpec className asSymbol ]) ifTrue: [ ^ true ].
 	^ (MetacelloPlatform current createRepository: aProjectSpec repositorySpecs first pharoSource: engine pharoSource)
 		  packageNamed: aProjectSpec className
 		  ifPresent: [ :version | true ]

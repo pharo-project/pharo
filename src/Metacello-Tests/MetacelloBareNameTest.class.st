@@ -21,6 +21,13 @@ MetacelloBareNameTest >> lock2In: aResolution [
 ]
 
 { #category : 'private' }
+MetacelloBareNameTest >> pharoSource [
+	"The Pharo source every script of these tests is given: never the image's own, on GitHub"
+
+	^ 'tonel://pharo-source'
+]
+
+{ #category : 'private' }
 MetacelloBareNameTest >> repository: aDescription holding: someProjectNames [
 	"Give the platform, for aDescription, a Tonel directory holding the baselines of someProjectNames"
 
@@ -34,6 +41,7 @@ MetacelloBareNameTest >> resolveLock1 [
 	^ Metacello new
 		  baseline: 'TestToLock1';
 		  repository: 'http://repo.com';
+		  pharoSource: self pharoSource;
 		  resolve
 ]
 
@@ -42,18 +50,17 @@ MetacelloBareNameTest >> setUp [
 
 	super setUp.
 	platform := MetacelloTestPlatform new.
-	MetacelloPlatform current: platform
+	MetacelloPlatform current: platform.
+	self repository: self pharoSource holding: #( 'TestToLock2' )
 ]
 
 { #category : 'tests' }
 MetacelloBareNameTest >> testABareProjectNobodyHasIsAnError [
 
 	| resolution |
-	self repository: 'tonel://pharo-source' holding: #(  ).
-
 	resolution := Metacello new
 		              baseline: 'NoSuchProject';
-		              pharoSource: 'tonel://pharo-source';
+		              pharoSource: self pharoSource;
 		              resolve.
 
 	self
@@ -70,6 +77,20 @@ MetacelloBareNameTest >> testABareReferenceMissingFromTheDeclaringRepositoryTake
 	lock2 := self lock2In: self resolveLock1.
 
 	self assert: lock2 projectSpec repositoryDescriptions asArray equals: { MetacelloPharoSource repositoryDescription }
+]
+
+{ #category : 'tests' }
+MetacelloBareNameTest >> testABareReferenceNobodyHasIsAnError [
+
+	| resolution |
+	self repository: 'http://repo.com' holding: #( 'TestToLock1' ).
+	self repository: self pharoSource holding: #(  ).
+
+	resolution := self resolveLock1.
+
+	self
+		assert: (resolution errors collect: [ :each | each kind -> each text ]) asArray
+		equals: { (#unknownProject -> 'Unknown project TestToLock2: neither the registry nor the Pharo source have it') }
 ]
 
 { #category : 'tests' }
@@ -104,6 +125,7 @@ MetacelloBareNameTest >> testABareRootTakesThePharoSource [
 	| resolution |
 	resolution := Metacello new
 		              baseline: 'TestToLock2';
+		              pharoSource: self pharoSource;
 		              resolve.
 
 	self
@@ -122,6 +144,7 @@ MetacelloBareNameTest >> testABareRootTakesTheRegisteredProject [
 
 	resolution := Metacello new
 		              baseline: 'TestToLock2';
+		              pharoSource: self pharoSource;
 		              resolve.
 
 	self assert: (self lock2In: resolution) projectSpec repositoryDescriptions asArray equals: #( 'http://registered.com' )
@@ -133,7 +156,7 @@ MetacelloBareNameTest >> testAProjectFromThePharoSourceIsRegisteredAsPharoSource
 
 	Metacello new
 		baseline: 'TestToLock2';
-		pharoSource: 'tonel://../src';
+		pharoSource: self pharoSource;
 		loader: MetacelloTestLoader new;
 		load.
 
