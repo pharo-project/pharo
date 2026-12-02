@@ -52,5 +52,5 @@ ClyFindClassCommand >> name [
 ClyFindClassCommand >> prepareFullExecution [
 
 	super prepareFullExecution.
-	class := self context requestSingleClass: 'Choose class' from: self classQuery
+	class := self context requestSingleClass: 'Choose class' fromQuery: self classQuery
 ]
