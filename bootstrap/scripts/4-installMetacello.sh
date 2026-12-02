@@ -133,26 +133,16 @@ ${VM} "${COMPILER_IMAGE_NAME}.image" perform --save BasicHermesTool load: --as-a
 # Step 2 needs it: FilesSourcesManager class>>initialize reads SystemVersion current.
 ${VM} "${COMPILER_IMAGE_NAME}.image" perform  --save SystemVersion setMajor:minor:patch:suffix:build:commitHash: ${PHARO_MAJOR} ${PHARO_MINOR} ${PHARO_PATCH} ${PHARO_SUFFIX} ${BUILD_NUMBER} ${PHARO_COMMIT_HASH}
 
-# The rest of the list, without the step 1 packages, split at FileSystem-Path:
-# as before the single-step install, the file system loads after 01-init.st and 02-initUnicode.st,
-# in an image launch of its own (FileLocator and DiskStore initialize against the running session).
-HERMES_REST_PACKAGES=$(
+# Step 2: the loadHermes command installs the rest, tolerating undeclared variables
+# that later packages of the list define.
+${VM} "${COMPILER_IMAGE_NAME}.image" loadHermes --save --no-fail-on-undeclared $(
   tr ' ' '\n' < hermesPackageList.txt |
   grep -v -x -F -f <(tr ' ' '\n' <<< "${HERMES_FIRST_PACKAGES}") |
-  grep -v '^$'
+  tr '\n' ' '
 )
-HERMES_BEFORE_FILESYSTEM=$(sed '/^FileSystem-Path\.hermes$/,$d' <<< "${HERMES_REST_PACKAGES}" | tr '\n' ' ')
-HERMES_FROM_FILESYSTEM=$(sed -n '/^FileSystem-Path\.hermes$/,$p' <<< "${HERMES_REST_PACKAGES}" | tr '\n' ' ')
-
-# Step 2: the loadHermes command installs the compiler and what comes before the file system,
-# tolerating undeclared variables that later packages of the list define.
-${VM} "${COMPILER_IMAGE_NAME}.image" loadHermes --save --no-fail-on-undeclared ${HERMES_BEFORE_FILESYSTEM}
 
 ${VM} "${COMPILER_IMAGE_NAME}.image" st ${BOOTSTRAP_REPOSITORY}/bootstrap/scripts/4-build-scripts/01-init.st --no-source --save --quit
 ${VM} "${COMPILER_IMAGE_NAME}.image" st ${BOOTSTRAP_REPOSITORY}/bootstrap/scripts/4-build-scripts/02-initUnicode.st --no-source --save --quit "${BOOTSTRAP_REPOSITORY}/resources/unicode/"
-
-# Step 3: the file system and everything after it
-${VM} "${COMPILER_IMAGE_NAME}.image" loadHermes --save --no-fail-on-undeclared ${HERMES_FROM_FILESYSTEM}
 
 # The metacello image continues from the compiler image, which now holds every Hermes package
 ${VM} "${COMPILER_IMAGE_NAME}.image" save ${METACELLO_IMAGE_NAME}
