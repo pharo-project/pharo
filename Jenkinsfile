@@ -279,6 +279,7 @@ def bootstrapImage(){
         isoTesters['MorphicCore'] = { defineIsoTestStage("MorphicCore") }
         isoTesters['MorphicWidgets'] = { defineIsoTestStage("MorphicWidgets") }
         isoTesters['Metacello'] = { defineIsoTestStage("Metacello") }
+        isoTesters['Hermes'] = { defineIsoTestStage("Hermes") }
         parallel isoTesters
 
         stage ("Full Image") {
