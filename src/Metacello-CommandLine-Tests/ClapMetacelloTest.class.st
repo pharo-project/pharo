@@ -29,7 +29,7 @@ ClapMetacelloTest >> fooRequiringBar: aBarVersion loader: aLoader [
 	^ Metacello new
 		  baseline: 'Foo';
 		  repository: 'github://acme/Foo:v1.0.0';
-		  resolver: (MetacelloMVSResolver on: (MetacelloMVSGraph on: source));
+		  resolver: (MetacelloMVSResolver source: source);
 		  loader: aLoader;
 		  yourself
 ]

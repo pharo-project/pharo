@@ -37,7 +37,7 @@ MetacelloMVSScriptTest >> fooScript [
 { #category : 'running' }
 MetacelloMVSScriptTest >> resolver [
 
-	^ MetacelloMVSResolver on: (MetacelloMVSGraph on: source)
+	^ MetacelloMVSResolver source: source
 ]
 
 { #category : 'running' }

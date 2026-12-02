@@ -1,5 +1,5 @@
 "
-I am the version source that reads real repositories: I ask the repository I create for a repository string (Iceberg's when it integrates, the Pharo source's for pharo://) for its versions (`MCRepository>>versions`) and for the baseline at a version (the version reads it, see `MetacelloSemanticVersionNumber>>baselineOf:in:from:`). Fetching, caching and reading files are the repository's.
+I am the version source that reads real repositories: I ask the repository I create for a repository string (Iceberg's when it integrates, the Pharo source's for pharo://) for its versions (`MCRepository>>versions`) and for the baseline at a version (the version reads it, see `MetacelloSemanticVersionNumber>>baselineOf:in:from:`). I remember the versions I read, so a repository is asked once. Fetching, caching and reading files are the repository's.
 
 I never signal: the repository is not ours, so what it fails with becomes a problem of the definitions, or the value of the failure block for versions.
 
@@ -8,6 +8,9 @@ Repositories that know no versions (Monticello's) answer none, so nothing of the
 Class {
 	#name : 'MetacelloRepositorySource',
 	#superclass : 'MetacelloVersionSource',
+	#instVars : [
+		'versions'
+	],
 	#category : 'Metacello-Core',
 	#package : 'Metacello-Core'
 }
@@ -35,11 +38,21 @@ MetacelloRepositorySource >> baselineOf: aProjectName in: aRepository at: aVersi
 		  yourself
 ]
 
+{ #category : 'accessing' }
+MetacelloRepositorySource >> versions [
+	"Repository -> the versions it published, as read once"
+
+	^ versions ifNil: [ versions := Dictionary new ]
+]
+
 { #category : 'reading' }
 MetacelloRepositorySource >> versionsOf: aRepository ifFail: aBlock [
-	"The repository is not ours: whatever it fails with (unknown host, no network) is the value of aBlock with why"
+	"Read once, then remembered. The repository is not ours: whatever it fails with (unknown host, no network) is the value of aBlock with why, and is asked again next time"
 
-	^ [ (self repositoryAt: aRepository) versions asArray ]
-		  on: Error
-		  do: [ :error | aBlock value: aRepository , ': ' , error description ]
+	self versions at: aRepository ifPresent: [ :answer | ^ answer ].
+	^ self versions
+		  at: aRepository
+		  put: ([ (self repositoryAt: aRepository) versions asArray ]
+				   on: Error
+				   do: [ :error | ^ aBlock value: aRepository , ': ' , error description ])
 ]

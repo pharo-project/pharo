@@ -47,7 +47,7 @@ MetacelloMVSBareNameTest >> resolveFoo [
 { #category : 'helpers' }
 MetacelloMVSBareNameTest >> resolverInstalling: someProjectSpecs resolve: aDescription [
 
-	^ (MetacelloMVSResolver on: graph)
+	^ (MetacelloMVSResolver on: graph source: source)
 		  pharoSource: (MetacelloPharoSource description: 'tonel://pharo-source');
 		  registry: (self registryInstalling: someProjectSpecs);
 		  resolve: aDescription project: 'Foo'
@@ -68,7 +68,7 @@ MetacelloMVSBareNameTest >> setUp [
 		spec for: #common do: [
 			spec baseline: ''Bar''.
 			spec package: ''Foo-Core'' with: [ spec requires: #( ''Bar'' ) ] ]'.
-	graph := MetacelloMVSGraph on: source
+	graph := MetacelloMVSGraph new
 ]
 
 { #category : 'tests' }
@@ -134,7 +134,7 @@ MetacelloMVSBareNameTest >> testABareRootTakesThePharoSource [
 	| resolution |
 	self pharoSourceHoldsBar.
 
-	resolution := (MetacelloMVSResolver on: graph)
+	resolution := (MetacelloMVSResolver on: graph source: source)
 		              registry: MetacelloProjectRegistry new;
 		              resolveRoots: { ((MetacelloProjectSpec project: MetacelloProject new)
 			               name: 'Bar';
@@ -170,14 +170,13 @@ MetacelloMVSBareNameTest >> testTheReportSaysWhichBareNameIsUnknown [
 ]
 
 { #category : 'tests' }
-MetacelloMVSBareNameTest >> testTheResolverReadsThroughTheSourceOfItsGraph [
+MetacelloMVSBareNameTest >> testTheResolverCreatesRepositoriesThroughItsSource [
 
 	| repository resolver |
 	repository := MCDictionaryRepository new.
 	MetacelloPlatform current repository: 'tonel://elsewhere' is: repository.
-	graph := MetacelloMVSGraph on: MetacelloRepositorySource new.
-	resolver := MetacelloMVSResolver on: graph.
+	resolver := MetacelloMVSResolver source: MetacelloRepositorySource new.
 	resolver pharoSource: (MetacelloPharoSource description: 'tonel://elsewhere').
 
-	self assert: (graph source repositoryAt: MetacelloPharoSource repositoryDescription) identicalTo: repository
+	self assert: (resolver source repositoryAt: MetacelloPharoSource repositoryDescription) identicalTo: repository
 ]
