@@ -283,6 +283,7 @@ def bootstrapImage(){
         isoTesters['Random'] = { defineIsoTestStage("Random") }
         isoTesters['Compression'] = { defineIsoTestStage("Compression") }
         isoTesters['Network'] = { defineIsoTestStage("Network") }
+        isoTesters['ZincHTTP'] = { defineIsoTestStage("ZincHTTP") }
         parallel isoTesters
 
         stage ("Full Image") {
