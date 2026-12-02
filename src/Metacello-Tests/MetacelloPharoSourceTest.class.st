@@ -104,6 +104,30 @@ MetacelloPharoSourceTest >> testThePlatformNeedsThePharoSourceToCreatePharoRepos
 ]
 
 { #category : 'tests' }
+MetacelloPharoSourceTest >> testTheResolverOfTheOptionsTakesThePharoSourceOfItsScript [
+
+	| engine resolver |
+	resolver := MetacelloInteractiveResolver new.
+	engine := MetacelloScriptEngine new.
+	engine options
+		at: #pharoSource put: (MetacelloPharoSource description: 'tonel://somewhere');
+		at: #resolver put: resolver.
+
+	self assert: engine resolver identicalTo: resolver.
+	self assert: resolver pharoSource description equals: 'tonel://somewhere'
+]
+
+{ #category : 'tests' }
+MetacelloPharoSourceTest >> testTheResolverTakesThePharoSourceOfItsScript [
+
+	| engine |
+	engine := MetacelloScriptEngine new.
+	engine options at: #pharoSource put: (MetacelloPharoSource description: 'tonel://somewhere').
+
+	self assert: engine resolver pharoSource description equals: 'tonel://somewhere'
+]
+
+{ #category : 'tests' }
 MetacelloPharoSourceTest >> testWithoutPharoSourceAScriptTakesTheImageOne [
 
 	self

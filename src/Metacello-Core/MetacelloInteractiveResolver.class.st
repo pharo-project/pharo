@@ -116,7 +116,6 @@ MetacelloInteractiveResolver >> resolveRoots: someProjectSpecs engine: anEngine 
 MetacelloInteractiveResolver >> setEngine: anEngine [
 
 	engine := anEngine.
-	self pharoSource: anEngine pharoSource.
 	resolution := MetacelloResolution new
 ]
 

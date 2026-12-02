@@ -302,9 +302,11 @@ MetacelloScriptEngine >> resolvedProjectFor: aProjectSpec [
 
 { #category : 'resolution' }
 MetacelloScriptEngine >> resolver [
-	"The MetacelloResolver that chooses the version of each project, MetacelloInteractiveResolver unless the options name another"
+	"The MetacelloResolver that chooses the version of each project, MetacelloInteractiveResolver unless the options name another. It opens repositories through the script's Pharo source"
 
-	^ self options at: #resolver ifAbsent: [ MetacelloInteractiveResolver new ]
+	^ (self options at: #resolver ifAbsent: [ MetacelloInteractiveResolver new ])
+		  pharoSource: self pharoSource;
+		  yourself
 ]
 
 { #category : 'accessing' }
