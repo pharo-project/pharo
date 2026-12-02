@@ -159,8 +159,7 @@ ZipArchive >> extractAllTo: aDirectory informing: job [
 { #category : 'archive operations' }
 ZipArchive >> extractAllTo: aDirectory informing: job overwrite: overwriteAll [
 	"Extract all members to aDirectory, directories first. Existing files are kept unless
-	overwriteAll is true. job, when not nil, is told about the progress: the first member,
-	then at most every 100 ms."
+	overwriteAll is true. job, when not nil, is told about the progress, at most every 100 ms."
 
 	| progress count lastUpdate |
 	progress := job ifNil: [ DummySystemProgressItem new ].
@@ -168,7 +167,7 @@ ZipArchive >> extractAllTo: aDirectory informing: job overwrite: overwriteAll [
 	lastUpdate := 0.
 	(self members select: #isDirectory) , (self members reject: #isDirectory) do: [ :entry |
 			count := count + 1.
-			(count = 1 or: [ (Time millisecondsSince: lastUpdate) >= 100 ]) ifTrue: [
+			(Time millisecondsSince: lastUpdate) >= 100 ifTrue: [
 					lastUpdate := Time millisecondClockValue.
 					progress
 						title: (entry isDirectory

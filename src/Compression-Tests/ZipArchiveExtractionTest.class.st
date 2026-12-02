@@ -8,7 +8,8 @@ Class {
 	#superclass : 'TestCase',
 	#instVars : [
 		'fileSystem',
-		'target'
+		'target',
+		'progressReports'
 	],
 	#category : 'Compression-Tests-Archives',
 	#package : 'Compression-Tests',
@@ -21,6 +22,12 @@ ZipArchiveExtractionTest >> archiveWith: aString as: aName [
 	^ self reread: (ZipArchive new
 			   addDeflateString: aString as: aName;
 			   yourself)
+]
+
+{ #category : 'progress' }
+ZipArchiveExtractionTest >> currentValue: anInteger [
+
+	progressReports last value: anInteger
 ]
 
 { #category : 'helpers' }
@@ -40,7 +47,8 @@ ZipArchiveExtractionTest >> setUp [
 	fileSystem := FileSystem memory.
 	target := (fileSystem / 'target')
 		          ensureCreateDirectory;
-		          yourself
+		          yourself.
+	progressReports := OrderedCollection new
 ]
 
 { #category : 'tests' }
@@ -167,6 +175,20 @@ ZipArchiveExtractionTest >> testOverwriteTrueReplacesExistingFiles [
 ]
 
 { #category : 'tests' }
+ZipArchiveExtractionTest >> testProgressNamesTheMemberBeingExtracted [
+	"How often progress is reported depends on the clock. Whatever is reported names the member at that position: directories first, then files"
+
+	| archive expectedTitles |
+	archive := ZipArchive new.
+	1 to: 3 do: [ :i | archive addDeflateString: 'x' as: 'file' , i printString , '.txt' ].
+	archive addDirectory: (fileSystem / 'dir') ensureCreateDirectory as: 'dir/'.
+	expectedTitles := #( 'Creating dir/' 'Extracting file1.txt' 'Extracting file2.txt' 'Extracting file3.txt' ).
+	(self reread: archive) extractAllTo: target informing: self overwrite: false.
+	self assert: (target / 'file3.txt') exists.
+	progressReports do: [ :each | self assert: each key equals: (expectedTitles at: each value) ]
+]
+
+{ #category : 'tests' }
 ZipArchiveExtractionTest >> testUnsupportedMemberLeavesNoFileWithOverwrite [
 
 	| archive |
@@ -174,4 +196,11 @@ ZipArchiveExtractionTest >> testUnsupportedMemberLeavesNoFileWithOverwrite [
 	archive members first instVarNamed: 'compressionMethod' put: 14.
 	self should: [ archive extractAllTo: target overwrite: true ] raise: ZipArchiveError.
 	self deny: (target / 'a.txt') exists
+]
+
+{ #category : 'progress' }
+ZipArchiveExtractionTest >> title: aString [
+	"The test acts as the job of an extraction; it records each report"
+
+	progressReports add: aString -> nil
 ]
