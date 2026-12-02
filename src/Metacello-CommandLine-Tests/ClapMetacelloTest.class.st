@@ -121,6 +121,17 @@ ClapMetacelloTest >> testCanGetOneGroup [
 ]
 
 { #category : 'tests' }
+ClapMetacelloTest >> testCanGiveThePharoSource [
+
+	| command |
+	context := ClapMetacello commandSpecification activationWith:
+		           #( 'metacello' 'install' 'SUnit' '--pharo-source' 'filetree://../src' ).
+	command := context command.
+
+	self assert: (command pharoSourceIfAbsent: [ self fail ]) equals: 'filetree://../src'
+]
+
+{ #category : 'tests' }
 ClapMetacelloTest >> testCanKeepAlive [
 
 	| command |
@@ -255,6 +266,18 @@ ClapMetacelloTest >> testNoProjectIsInDevModeByDefault [
 ]
 
 { #category : 'tests' }
+ClapMetacelloTest >> testOnePositionalIsAProjectNamedOnly [
+	"Found where Metacello finds a project named without a repository: the registry, then the Pharo source"
+
+	| command |
+	context := ClapMetacello commandSpecification activationWith: #( 'metacello' 'install' 'SUnit' '--groups' 'Core' ).
+	command := context command.
+
+	self assert: (command projectNameIfAbsent: [ self fail ]) equals: 'SUnit'.
+	self deny: command namesRepository
+]
+
+{ #category : 'tests' }
 ClapMetacelloTest >> testQuitByDefault [
 
 	| command |
@@ -312,4 +335,26 @@ ClapMetacelloTest >> testTheLoadSaysWhatItLoadsBeforeLoadingIt [
 	self assert: (texts includes: 'Loading the packages').
 	self assert: (texts includes: 'Loading -> Bar-Core (BaselineOfBar)').
 	self assert: (texts includes: 'Loading -> Foo-Core (BaselineOfFoo)')
+]
+
+{ #category : 'tests' }
+ClapMetacelloTest >> testThePharoSourceIsTheImageCommitByDefault [
+
+	| command |
+	context := ClapMetacello commandSpecification activationWith: #( 'metacello' 'install' 'SUnit' ).
+	command := context command.
+
+	self assert: (command pharoSourceIfAbsent: [ #none ]) equals: #none
+]
+
+{ #category : 'tests' }
+ClapMetacelloTest >> testTwoPositionalsAreARepositoryAndAProject [
+
+	| command |
+	context := ClapMetacello commandSpecification activationWith:
+		           #( 'metacello' 'install' 'github://myorg/myproject:main/src' 'MyProject' ).
+	command := context command.
+
+	self assert: (command projectNameIfAbsent: [ self fail ]) equals: 'MyProject'.
+	self assert: command namesRepository
 ]

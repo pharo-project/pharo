@@ -18,9 +18,12 @@ ClapMetacello class >> commandSpecification [
 		        commandClass: self;
 		        addHelp;
 		        add: ClapCommandSpec forHelp;
-		        addPositional: #repository description: 'URL of the repository to load code from';
+		        addPositional: #repository description: 'URL of the repository to load code from. Alone, the name of the project to load, found in the registry or else in the Pharo source';
 		        addPositional: #project description: 'Name of the project to load (i.e. the name coming after BaselineOf)';
 		        addFlagWithPositional: #groups description: 'Names of groups to load, comma-separated';
+		        addFlagWithPositional: #'pharo-source'
+		        description:
+			        'Repository of the Pharo source, where the projects named without a repository are found: a checkout of the Pharo repository, for instance. Default: the commit of this image on GitHub';
 		        addFlag: #strict
 		        description:
 			        'Perform a strict loading -- Avoid undeclared variables and syntax errors. Default: false, for compatibility';
@@ -56,12 +59,18 @@ ClapMetacello class >> commandSpecification [
 ]
 
 { #category : 'execution' }
-ClapMetacello >> addProjectTo: aMetacello [
-	"Name the project of the positionals, when they name one, as aMetacello's baseline"
+ClapMetacello >> addPharoSourceTo: aMetacello [
+	"Give aMetacello the Pharo source --pharo-source names, if any; without it, the commit of the image holds (see MetacelloPharoSource)"
 
-	aMetacello
-		baseline: (self projectNameIfAbsent: [ ^ self ]);
-		repository: self repositoryUrl
+	aMetacello pharoSource: (self pharoSourceIfAbsent: [ ^ self ])
+]
+
+{ #category : 'execution' }
+ClapMetacello >> addProjectTo: aMetacello [
+	"Name the project of the positionals, when they name one, as aMetacello's baseline, from their repository when they name one (see namesRepository)"
+
+	aMetacello baseline: (self projectNameIfAbsent: [ ^ self ]).
+	self namesRepository ifTrue: [ aMetacello repository: self repositoryUrl ]
 ]
 
 { #category : 'accessing' }
@@ -86,6 +95,7 @@ ClapMetacello >> execute [
 		             silently;
 		             yourself.
 	self addProjectTo: metacello.
+	self addPharoSourceTo: metacello.
 	self usesMVS ifTrue: [ metacello mvs ].
 	self devs do: [ :each | metacello dev: each first repository: each second loads: each third ].
 	self shouldSignalErrorOnWarning ifTrue: [ metacello onWarning: [ :e | Error signal: e messageText in: e signalerContext ] ].
@@ -121,6 +131,20 @@ ClapMetacello >> load: aMetacello [
 	self printReportOf: aMetacello resolution
 ]
 
+{ #category : 'testing' }
+ClapMetacello >> namesRepository [
+	"Whether the positionals name the repository of their project: with two, a repository and a project. One alone is a project, found where Metacello finds a project named without a repository"
+
+	^ self positional: #project ifPresent: [ :project | true ] ifAbsent: [ false ]
+]
+
+{ #category : 'accessing' }
+ClapMetacello >> pharoSourceIfAbsent: aBlock [
+	"The repository of the Pharo source --pharo-source gives; aBlock's value without it (see MetacelloPharoSource)"
+
+	^ self positional: #'pharo-source' ifAbsent: aBlock
+]
+
 { #category : 'printing' }
 ClapMetacello >> printReportOf: aResolution [
 
@@ -131,9 +155,9 @@ ClapMetacello >> printReportOf: aResolution [
 
 { #category : 'accessing' }
 ClapMetacello >> projectNameIfAbsent: aBlock [
-	"The project of the root the positionals name; aBlock's value when they name none (only --dev roots then)"
+	"The project of the root the positionals name: the second, or the only one (see namesRepository); aBlock's value when they name none (only --dev roots then)"
 
-	^ self positional: #project ifAbsent: aBlock
+	^ self positional: #project ifAbsent: [ self positional: #repository ifAbsent: aBlock ]
 ]
 
 { #category : 'accessing' }
