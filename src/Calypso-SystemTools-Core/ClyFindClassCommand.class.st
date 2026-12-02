@@ -15,6 +15,18 @@ Class {
 }
 
 { #category : 'execution' }
+ClyFindClassCommand >> classQuery [
+
+	| packages sortedClasses |
+	sortedClasses := ClyAllClassesQuery sorted.
+	packages := self context selectedPackages.
+	packages ifEmpty: [ ^ sortedClasses ].
+	^ ClyQuery
+		  unionFrom: (Package prepareClassQueriesFrom: packages in: self browser navigationEnvironment)
+		  as: sortedClasses requiredResult
+]
+
+{ #category : 'execution' }
 ClyFindClassCommand >> executeRefactoring [
 
 	self browser selectClass: class
@@ -40,5 +52,5 @@ ClyFindClassCommand >> name [
 ClyFindClassCommand >> prepareFullExecution [
 
 	super prepareFullExecution.
-	class := self context requestSingleClass: 'Choose class'
+	class := self context requestSingleClass: 'Choose class' from: self classQuery
 ]

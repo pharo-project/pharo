@@ -187,18 +187,15 @@ ClySystemBrowserContext >> refactoringScopes [
 { #category : 'user requests' }
 ClySystemBrowserContext >> requestSingleClass: queryTitle [
 
-	^ StBrowserSearchPresenter searchConfiguring: [ :presenter :dialog |
-		  dialog title: queryTitle.
-		  presenter items: (self browser itemsForQuery: ClyAllClassesQuery sorted) ]
+	^ self requestSingleClass: queryTitle from: ClyAllClassesQuery sorted
 ]
 
 { #category : 'user requests' }
-ClySystemBrowserContext >> requestSingleClass: queryTitle from: classCollection [
+ClySystemBrowserContext >> requestSingleClass: queryTitle from: aClassQuery [
 
 	^ StBrowserSearchPresenter searchConfiguring: [ :presenter :dialog |
 		  dialog title: queryTitle.
-		  presenter items:
-			  ((self browser itemsForQuery: ClyAllClassesQuery hierarchical inScope: (ClyClassScope ofAll: classCollection)) collect: [ :item | item actualObject ]) ]
+		  presenter items: (self browser itemsForQuery: aClassQuery) ]
 ]
 
 { #category : 'user requests' }
