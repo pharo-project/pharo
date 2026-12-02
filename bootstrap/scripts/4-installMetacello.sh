@@ -140,7 +140,14 @@ ${VM} "${COMPILER_IMAGE_NAME}.image" loadHermes --save --no-fail-on-undeclared $
   grep -v -x -F -f <(tr ' ' '\n' <<< "${HERMES_FIRST_PACKAGES}") |
   tr '\n' ' '
 )
-${VM} "${COMPILER_IMAGE_NAME}.image" eval --save "SystemEnvironment deprecatedAliases: { #SystemDictionary }." # This line should be removed in Pharo 14 since it is for backward compatibility.
+# SystemDictionary was renamed SystemEnvironment in Pharo 13 (2024-08-12).
+# Kernel deprecations stay for four years: the alias goes away in Pharo 16.
+# The build breaks from Pharo 16 on, so that the alias is removed then.
+if [[ "${PHARO_MAJOR}" -ge 16 ]]; then
+  echo "Remove the SystemDictionary deprecated alias: it was deprecated in Pharo 13, and kernel deprecations last four years"
+  exit 1
+fi
+${VM} "${COMPILER_IMAGE_NAME}.image" eval --save "SystemEnvironment deprecatedAliases: { #SystemDictionary }."
 
 ${VM} "${COMPILER_IMAGE_NAME}.image" st ${BOOTSTRAP_REPOSITORY}/bootstrap/scripts/4-build-scripts/01-init.st --no-source --save --quit
 ${VM} "${COMPILER_IMAGE_NAME}.image" st ${BOOTSTRAP_REPOSITORY}/bootstrap/scripts/4-build-scripts/02-initUnicode.st --no-source --save --quit "${BOOTSTRAP_REPOSITORY}/resources/unicode/"
