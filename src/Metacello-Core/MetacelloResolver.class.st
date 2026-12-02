@@ -45,16 +45,19 @@ MetacelloResolver >> installedDescriptionOf: aProjectSpec ifFound: aBlock [
 
 { #category : 'locating' }
 MetacelloResolver >> locate: aProjectSpec by: aRequester ifUnknown: aBlock [
-	"aProjectSpec when it names a repository. Otherwise the project it names, looked for in this order: at the repository the image has it installed from; in the repository aRequester comes from, when that holds its baseline; in the Pharo source (see MetacelloPharoSource), when it holds its baseline. aBlock is given why when none has it. Each resolver says how it reads the installed projects, writes a spec and checks a baseline"
+	"aProjectSpec when it names a repository. Otherwise the project it names, looked for in the order below. aBlock is given why when none has it. Each resolver says how it reads the installed projects, writes a spec and checks a baseline"
 
 	| pharoSpec |
 	aProjectSpec hasRepository ifTrue: [ ^ aProjectSpec ].
+	"1. The registry: the repository the image has the project installed from"
 	self installedDescriptionOf: aProjectSpec ifFound: [ :description | ^ self spec: aProjectSpec in: description ].
+	"2. The repository aRequester comes from, when it holds the baseline: a sibling of aRequester"
 	aRequester repositoryDescriptionDo: [ :description | "A project of the Pharo source finds its siblings in the Pharo source, the next step anyway"
 		description = MetacelloPharoSource repositoryDescription ifFalse: [
 			| siblingSpec |
 			siblingSpec := self spec: aProjectSpec in: description.
 			(self holdsBaselineOf: siblingSpec requestedBy: aRequester) ifTrue: [ ^ siblingSpec ] ] ].
+	"3. The Pharo source (see MetacelloPharoSource), when it holds the baseline"
 	pharoSpec := self spec: aProjectSpec in: MetacelloPharoSource repositoryDescription.
 	(self holdsBaselineOf: pharoSpec requestedBy: aRequester) ifTrue: [ ^ pharoSpec ].
 	^ aBlock value: 'Unknown project ' , aProjectSpec name , ': neither the registry nor the Pharo source have it'
