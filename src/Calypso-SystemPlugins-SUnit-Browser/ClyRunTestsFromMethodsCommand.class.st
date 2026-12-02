@@ -42,10 +42,12 @@ ClyRunTestsFromMethodsCommand >> runTest: testSelector of: testClass [
 
 	| testResult |
 	testResult := testClass classForTestResult new.
-	[ (testClass suiteForSelector: testSelector) tests do: [ :each | each debug: testResult ] ] ensure: [
-		testResult updateResultsInHistory ].
+	[ (testClass suiteForSelector: testSelector) tests do: [ :each | each debug: testResult ] ]
+		ensure: [ testResult updateResultsInHistory ].
 
-	self notifyUserAboutResults: testResult with: 'Method: ' , testClass asString , '>>#' , testSelector asString
+	self
+		notifyUserAboutResults: testResult
+		with: 'Method: ' , testClass asString , '>>#' , testSelector asString
 ]
 
 { #category : 'accessing' }
