@@ -93,6 +93,43 @@ MetacelloInteractiveResolverTest >> testABareRootTakesTheProjectOfItsRegistry [
 ]
 
 { #category : 'tests' }
+MetacelloInteractiveResolverTest >> testABaselineTheImageHasFromAnotherRepositoryIsRead [
+	"The image has BaselineOfTestToLock2, but the registry has it from http://registered.com: the one asked, from http://repo.com, is read"
+
+	| resolution |
+	Metacello new
+		baseline: 'TestToLock2';
+		repository: 'http://registered.com';
+		register.
+	resolution := Metacello new
+		              baseline: 'TestToLock2';
+		              repository: 'http://repo.com';
+		              onConflictUseIncoming;
+		              resolve.
+
+	self assert: resolution roots first installsBaseline
+]
+
+{ #category : 'tests' }
+MetacelloInteractiveResolverTest >> testABaselineTheImageHasFromTheSameRepositoryIsNotReadAgain [
+	"The registry has TestToLock2 from http://repo.com and the image has its BaselineOf: that class is the baseline asked"
+
+	| resolution lock2 |
+	Metacello new
+		baseline: 'TestToLock2';
+		repository: 'http://repo.com';
+		register.
+	resolution := Metacello new
+		              baseline: 'TestToLock1';
+		              repository: 'http://repo.com';
+		              resolve.
+
+	lock2 := resolution projects detect: [ :each | each name = 'TestToLock2' ].
+	self deny: lock2 installsBaseline.
+	self assert: (resolution projects detect: [ :each | each name = 'TestToLock1' ]) installsBaseline
+]
+
+{ #category : 'tests' }
 MetacelloInteractiveResolverTest >> testADependencyCycleIsAnErrorOfTheResolution [
 	"TestCycleA requires TestCycleB, which requires TestCycleA: there is no order to load them in"
 	self
@@ -164,7 +201,8 @@ MetacelloInteractiveResolverTest >> testALoadErrorListsEachErrorAfterItsKind [
 ]
 
 { #category : 'tests' }
-MetacelloInteractiveResolverTest >> testALoadInstallsTheBaselinesTheResolverDidNotInstall [
+MetacelloInteractiveResolverTest >> testALoadInstallsTheBaselinesItRead [
+	"The baselines are read from the repository and run in the sandbox, installed nowhere: the load installs them after the packages"
 
 	| loader |
 	loader := MetacelloTestLoader new.
@@ -172,12 +210,11 @@ MetacelloInteractiveResolverTest >> testALoadInstallsTheBaselinesTheResolverDidN
 		baseline: 'TestToLock1';
 		repository: 'http://repo.com';
 		loader: loader;
-		resolver: MetacelloBaselineReadingResolver new;
 		load.
 
 	self
 		assert: (loader loaded collect: [ :each | each key ]) asArray
-		equals: #( 'Package1' 'TestToLockPackage1' 'TestToLockPackage2' 'BaselineOfTestToLock2' )
+		equals: #( 'Package1' 'TestToLockPackage1' 'TestToLockPackage2' 'BaselineOfTestToLock2' 'BaselineOfTestToLock1' )
 ]
 
 { #category : 'tests' }
@@ -188,7 +225,6 @@ MetacelloInteractiveResolverTest >> testALoadKeepsItsResolution [
 		             baseline: 'TestToLock1';
 		             repository: 'http://repo.com';
 		             loader: MetacelloTestLoader new;
-		             resolver: MetacelloBaselineReadingResolver new;
 		             yourself.
 	metacello load.
 
@@ -324,6 +360,41 @@ MetacelloInteractiveResolverTest >> testAProjectWithoutPostLoadAskedTwiceIsRecor
 		          repository: 'http://repo.com';
 		          record) loadDirectives.
 	self assert: (directives collect: [ :each | each spec name ]) asArray equals: #( 'NoHooksCore' 'NoHooksTests' 'NoHooksLatePackage' )
+]
+
+{ #category : 'tests' }
+MetacelloInteractiveResolverTest >> testARootWhoseRepositoryHasNoBaselineIsAnError [
+
+	| resolution |
+	MetacelloPlatform current repository: 'http://empty.com' is: (self tonelRepositoryHolding: #(  )).
+	resolution := MetacelloInteractiveResolver new
+		              resolveRoots: { ((MetacelloProjectSpec project: MetacelloProject new)
+				               name: 'TestToLock1';
+				               className: 'BaselineOfTestToLock1';
+				               repository: 'http://empty.com';
+				               yourself) }
+		              engine: MetacelloScriptEngine new.
+
+	self assert: (resolution errors collect: [ :each | each kind ]) asArray equals: #( #missingBaseline ).
+	self assert: resolution roots isEmpty
+]
+
+{ #category : 'tests' }
+MetacelloInteractiveResolverTest >> testIgnoreImageReadsTheBaselineTheImageHas [
+	"The registry has TestToLock2 from http://repo.com and the image has its BaselineOf, but ignoreImage reads it from the repository"
+
+	| resolution |
+	Metacello new
+		baseline: 'TestToLock2';
+		repository: 'http://repo.com';
+		register.
+	resolution := Metacello new
+		              baseline: 'TestToLock2';
+		              repository: 'http://repo.com';
+		              ignoreImage;
+		              resolve.
+
+	self assert: resolution roots first installsBaseline
 ]
 
 { #category : 'tests' }

@@ -33,6 +33,17 @@ MetacelloResolver >> error: aKind text: aString on: aSubject [
 		on: aSubject
 ]
 
+{ #category : 'baselines' }
+MetacelloResolver >> hasBaselineOf: aProjectSpec [
+	"Whether the image has the BaselineOf class of aProjectSpec, and my registry has it from the repository aProjectSpec names: that class is the baseline asked, no need to read it again"
+
+	(self class environment includesKey: aProjectSpec className asSymbol) ifFalse: [ ^ false ].
+	^ self registry
+		  registrationNamed: aProjectSpec className
+		  ifPresent: [ :registration | registration repositoryDescriptions includesAll: aProjectSpec repositoryDescriptions ]
+		  ifAbsent: [ false ]
+]
+
 { #category : 'locating' }
 MetacelloResolver >> holdsBaselineOf: aProjectSpec requestedBy: aRequester [
 	"Whether the repository aProjectSpec names holds its baseline, read as its description is written (see MetacelloVersionSource>>holdsBaselineOf:)"

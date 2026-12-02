@@ -114,15 +114,6 @@ MetacelloProjectSpec >> currentlyLoadedClassesInVersion [
 	^ #(  )
 ]
 
-{ #category : 'loading' }
-MetacelloProjectSpec >> ensureProjectLoadedWithEngine: anEngine [
-	"Ensure that the MetacelloProject version is built (We downloaded the baseline and we executed it to build a MetacelloVersion"
-
-	(self hasVersion and: [ anEngine ignoreImage not ]) ifTrue: [ ^ self ].
-
-	project := anEngine loader loadProject: self engine: anEngine
-]
-
 { #category : 'accessing' }
 MetacelloProjectSpec >> getRepositories [
     "raw access to iv"

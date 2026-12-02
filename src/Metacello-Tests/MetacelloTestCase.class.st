@@ -38,13 +38,16 @@ MetacelloTestCase >> registryInstalling: someProjectSpecs locking: someProjectNa
 { #category : 'running' }
 MetacelloTestCase >> setUp [
 
+	| baselines |
 	super setUp.
 	previousRegistry := MetacelloProjectRegistry registry.
 	previousPlatform := MetacelloPlatform current.
 	MetacelloProjectRegistry registry: MetacelloProjectRegistry new.
-	MetacelloPlatform current: (MetacelloTestPlatform new
-		 repository: 'http://repo.com' is: (self tonelRepositoryHolding: #( 'TestToLock2' ));
-		 yourself)
+	MetacelloPlatform current: MetacelloTestPlatform new.
+	"Each repository the tests and their baselines name holds every test baseline"
+	baselines := self tonelRepositoryHolding: self testBaselineNames.
+	#( 'http://repo.com' 'http://dev.com' 'http://registered.com' 'http://left.com' 'http://right.com' 'http://v1.com' 'http://v2.com' ) do: [ :each |
+		MetacelloPlatform current repository: each is: baselines ]
 ]
 
 { #category : 'running' }
@@ -55,18 +58,49 @@ MetacelloTestCase >> tearDown [
 	super tearDown
 ]
 
-{ #category : 'private' }
+{ #category : 'helpers' }
+MetacelloTestCase >> testBaselineNames [
+	"The projects of the BaselineOf classes of these tests, which http://repo.com holds"
+
+	^ #( 'TestToLock1' 'TestToLock2' 'TestCycleA' 'TestCycleB' 'TestDiamond' 'TestDiamondLeft' 'TestDiamondRight' 'TestGroups' 'TestGroupsLate'
+	     'TestGroupsShared' 'TestNoHooks' 'TestNoHooksLate' 'TestNoHooksShared' )
+]
+
+{ #category : 'helpers' }
 MetacelloTestCase >> tonelRepositoryHolding: someProjectNames [
-	"A Tonel directory on a memory file system holding the baselines of someProjectNames, as packages only"
+	"A Tonel directory on a memory file system holding the baselines of someProjectNames: the BaselineOf classes of these tests, written as Tonel. The resolvers read baselines from the repository, never from the image"
 
 	| directory |
 	directory := FileSystem memory / 'src'.
 	directory ensureCreateDirectory.
 	someProjectNames do: [ :each |
-		| package |
-		package := (directory / ('BaselineOf' , each)) ensureCreateDirectory.
-		package / 'package.st' writeStreamDo: [ :stream | stream nextPutAll: 'Package { #name : #BaselineOf' , each , ' }' ] ].
+		| name package |
+		name := 'BaselineOf' , each.
+		package := (directory / name) ensureCreateDirectory.
+		package / 'package.st' writeStreamDo: [ :stream | stream nextPutAll: 'Package { #name : #' , name , ' }' ].
+		package / (name , '.class.st') writeStreamDo: [ :stream | self writeTonelOf: (self class environment at: name asSymbol) on: stream ] ].
 	^ TonelRepository new
 		  directory: directory;
 		  yourself
+]
+
+{ #category : 'helpers' }
+MetacelloTestCase >> writeTonelOf: aBaselineClass on: aStream [
+	"Write aBaselineClass, a subclass of BaselineOf without variables, in Tonel, in a package of its own name"
+
+	aStream
+		nextPutAll: 'Class {'; lf;
+		nextPutAll: '	#name : #' , aBaselineClass name , ','; lf;
+		nextPutAll: '	#superclass : #' , aBaselineClass superclass name , ','; lf;
+		nextPutAll: '	#category : #' , aBaselineClass name; lf;
+		nextPutAll: '}'; lf.
+	aBaselineClass methods , aBaselineClass class methods do: [ :each |
+		| source |
+		source := each sourceCode.
+		aStream
+			lf;
+			nextPutAll: '{ #category : ' , each protocolName asString printString , ' }'; lf;
+			nextPutAll: each methodClass name , ' >> ' , source lines first , ' ['; lf;
+			nextPutAll: (source allButFirst: source lines first size); lf;
+			nextPutAll: ']'; lf ]
 ]

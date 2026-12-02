@@ -207,12 +207,6 @@ MetacelloScriptEngine >> lock [
 ]
 
 { #category : 'accessing' }
-MetacelloScriptEngine >> lookupProjectClassNamed: aString [ 
-	
-	^ self loader lookupProjectClassNamed: aString 
-]
-
-{ #category : 'accessing' }
 MetacelloScriptEngine >> options [
     options ifNil: [ options := Dictionary new ].
     ^ options

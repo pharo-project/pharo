@@ -227,17 +227,6 @@ MetacelloMVSResolver >> error: aKind text: aString about: aCandidate in: aRequir
 		in: aRequirement
 ]
 
-{ #category : 'metacello' }
-MetacelloMVSResolver >> hasBaselineOf: aProjectSpec [
-	"The image has the BaselineOf class of aProjectSpec, and my registry has it from the repository aProjectSpec names"
-
-	(Smalltalk globals includesKey: aProjectSpec className asSymbol) ifFalse: [ ^ false ].
-	^ self registry
-		  registrationNamed: aProjectSpec className
-		  ifPresent: [ :registration | registration repositoryDescriptions includesAll: aProjectSpec repositoryDescriptions ]
-		  ifAbsent: [ false ]
-]
-
 { #category : 'reading' }
 MetacelloMVSResolver >> hasVersions: aProjectSpec ifFail: aBlock [
 	"Whether aProjectSpec names one repository, and that repository has versions (see versionsOf:ifFail:). When the repository cannot be created or its versions cannot be read, aBlock is given why"
