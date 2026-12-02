@@ -46,6 +46,21 @@ MetacelloBareNameTest >> setUp [
 ]
 
 { #category : 'tests' }
+MetacelloBareNameTest >> testABareProjectNobodyHasIsAnError [
+
+	self repository: MetacelloPharoSource repositoryDescription holding: #(  ).
+
+	self
+		should: [
+			Metacello new
+				baseline: 'NoSuchProject';
+				resolve ]
+		raise: MetacelloError
+		withExceptionDo: [ :error |
+			self assert: error messageText equals: 'Unknown project NoSuchProject: neither the registry nor the Pharo source have it' ]
+]
+
+{ #category : 'tests' }
 MetacelloBareNameTest >> testABareReferenceMissingFromTheDeclaringRepositoryTakesThePharoSource [
 
 	| lock2 |

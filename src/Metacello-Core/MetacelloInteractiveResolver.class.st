@@ -60,7 +60,7 @@ MetacelloInteractiveResolver >> locatedSpecFor: aProjectSpec [
 
 	aProjectSpec hasRepository ifTrue: [ ^ aProjectSpec ].
 	^ aProjectSpec copy
-		  repository: (self siblingRepositoryOf: aProjectSpec ifNone: [ MetacelloPharoSource repositoryDescription ]);
+		  repository: (self siblingRepositoryOf: aProjectSpec ifNone: [ self pharoSourceRepositoryOf: aProjectSpec ]);
 		  yourself
 ]
 
@@ -69,6 +69,20 @@ MetacelloInteractiveResolver >> path [
 	"The projects whose references are being visited, the outermost first"
 
 	^ path ifNil: [ path := OrderedCollection new ]
+]
+
+{ #category : 'private' }
+MetacelloInteractiveResolver >> pharoSourceRepositoryOf: aProjectSpec [
+	"The description of the Pharo source, for aProjectSpec it is the last place to find. The image may already have its baseline: it is then not read again (see MetacelloMonticelloLoader>>loadProject:engine:). Otherwise the Pharo source must hold it"
+
+	| description |
+	description := MetacelloPharoSource repositoryDescription.
+	(Smalltalk globals includesKey: aProjectSpec className asSymbol) ifTrue: [ ^ description ].
+	^ (MetacelloPlatform current createRepository: (MetacelloRepositorySpec description: description))
+		  packageNamed: aProjectSpec className
+		  ifPresent: [ :version | description ]
+		  ifAbsent: [
+		  MetacelloError signal: 'Unknown project ' , aProjectSpec name , ': neither the registry nor the Pharo source have it' ]
 ]
 
 { #category : 'private' }
