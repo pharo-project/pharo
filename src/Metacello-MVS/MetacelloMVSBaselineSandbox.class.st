@@ -38,7 +38,7 @@ MetacelloMVSBaselineSandbox >> anonymousSubclassOf: aClass named: aSymbol with: 
 	| class |
 	class := Smalltalk anonymousClassInstaller make: [ :builder |
 			         builder
-				         installingEnvironment: SystemDictionary new;
+				         installingEnvironment: SystemEnvironment new;
 				         superclass: aClass;
 				         name: aSymbol.
 			         aBlock value: builder ].
