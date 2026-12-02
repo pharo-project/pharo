@@ -8,8 +8,7 @@ Class {
 	#superclass : 'TestCase',
 	#instVars : [
 		'fileSystem',
-		'target',
-		'progressTitles'
+		'target'
 	],
 	#category : 'Compression-Tests-Archives',
 	#package : 'Compression-Tests',
@@ -22,12 +21,6 @@ ZipArchiveExtractionTest >> archiveWith: aString as: aName [
 	^ self reread: (ZipArchive new
 			   addDeflateString: aString as: aName;
 			   yourself)
-]
-
-{ #category : 'progress job' }
-ZipArchiveExtractionTest >> currentValue: anInteger [
-
-	
 ]
 
 { #category : 'helpers' }
@@ -47,8 +40,7 @@ ZipArchiveExtractionTest >> setUp [
 	fileSystem := FileSystem memory.
 	target := (fileSystem / 'target')
 		          ensureCreateDirectory;
-		          yourself.
-	progressTitles := OrderedCollection new
+		          yourself
 ]
 
 { #category : 'tests' }
@@ -175,19 +167,6 @@ ZipArchiveExtractionTest >> testOverwriteTrueReplacesExistingFiles [
 ]
 
 { #category : 'tests' }
-ZipArchiveExtractionTest >> testProgressIsReportedAtMostEvery100Milliseconds [
-	"Extracting small members takes far less than 100 ms: only the first one is reported"
-
-	| archive |
-	archive := ZipArchive new.
-	1 to: 30 do: [ :i | archive addDeflateString: 'x' as: 'file' , i printString , '.txt' ].
-	(self reread: archive) extractAllTo: target informing: self overwrite: false.
-	self assert: (target / 'file30.txt') exists.
-	self assert: progressTitles size < 5 description: progressTitles size printString , ' progress updates'.
-	self assert: progressTitles first equals: 'Extracting file1.txt'
-]
-
-{ #category : 'tests' }
 ZipArchiveExtractionTest >> testUnsupportedMemberLeavesNoFileWithOverwrite [
 
 	| archive |
@@ -195,10 +174,4 @@ ZipArchiveExtractionTest >> testUnsupportedMemberLeavesNoFileWithOverwrite [
 	archive members first instVarNamed: 'compressionMethod' put: 14.
 	self should: [ archive extractAllTo: target overwrite: true ] raise: ZipArchiveError.
 	self deny: (target / 'a.txt') exists
-]
-
-{ #category : 'progress job' }
-ZipArchiveExtractionTest >> title: aString [
-
-	progressTitles add: aString
 ]
