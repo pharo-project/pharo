@@ -73,12 +73,6 @@ ReRenameClassDriver2 >> createAndSetNewRefactoring [
 	refactoring newName: newName
 ]
 
-{ #category : 'actions' }
-ReRenameClassDriver2 >> hasFailedBehaviorPreservingPreconditions [
-		
-	^ refactoring failedBreakingChangePreconditions isNotEmpty 
-]
-
 { #category : 'initialization' }
 ReRenameClassDriver2 >> initialize [
 
