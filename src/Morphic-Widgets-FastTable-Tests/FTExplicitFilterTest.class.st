@@ -54,6 +54,14 @@ FTExplicitFilterTest >> testSettingTheFilterTextTwiceFiltersTheRowsAgain [
 ]
 
 { #category : 'tests' }
+FTExplicitFilterTest >> testTypingALongPatternKeepsEveryCharacter [
+
+	table function field textArea takeKeyboardFocus.
+	self type: 'Morphic-Desktop'.
+	self assert: table function field text asString equals: 'Morphic-Desktop'
+]
+
+{ #category : 'tests' }
 FTExplicitFilterTest >> testTypingInTheFilterFieldFiltersTheRows [
 
 	table function field textArea takeKeyboardFocus.
@@ -64,24 +72,21 @@ FTExplicitFilterTest >> testTypingInTheFilterFieldFiltersTheRows [
 
 { #category : 'helpers' }
 FTExplicitFilterTest >> type: aString [
+	"Send what OSWindow sends for each character: a key down with its key, then a key stroke without one"
 
 	aString do: [ :each |
-		hand handleEvent: (KeyboardEvent new
-			 setType: #keyDown
-			 buttons: 0
-			 position: 0 @ 0
-			 keyValue: each asInteger
-			 charCode: each asInteger
-			 hand: hand
-			 stamp: 0).
-		hand handleEvent: (KeyboardEvent new
-			 setType: #keystroke
-			 buttons: 0
-			 position: 0 @ 0
-			 keyValue: each asInteger
-			 charCode: each asInteger
-			 hand: hand
-			 stamp: 0) ]
+		#( #keyDown #keystroke ) do: [ :type |
+			| event |
+			event := KeyboardEvent new
+				         setType: type
+				         buttons: 0
+				         position: 0 @ 0
+				         keyValue: each asInteger
+				         charCode: each asInteger
+				         hand: hand
+				         stamp: 0.
+			type = #keyDown ifTrue: [ (KeyboardKey fromCharacter: each ifNone: [ nil ]) ifNotNil: [ :key | event key: key ] ].
+			hand handleEvent: event ] ]
 ]
 
 { #category : 'helpers' }
