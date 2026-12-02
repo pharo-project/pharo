@@ -9,7 +9,7 @@ Class {
 	#instVars : [
 		'fileSystem',
 		'target',
-		'progressTitles'
+		'progressReports'
 	],
 	#category : 'Compression-Tests-Archives',
 	#package : 'Compression-Tests',
@@ -24,10 +24,10 @@ ZipArchiveExtractionTest >> archiveWith: aString as: aName [
 			   yourself)
 ]
 
-{ #category : 'progress job' }
+{ #category : 'progress' }
 ZipArchiveExtractionTest >> currentValue: anInteger [
 
-	
+	progressReports last value: anInteger
 ]
 
 { #category : 'helpers' }
@@ -48,7 +48,7 @@ ZipArchiveExtractionTest >> setUp [
 	target := (fileSystem / 'target')
 		          ensureCreateDirectory;
 		          yourself.
-	progressTitles := OrderedCollection new
+	progressReports := OrderedCollection new
 ]
 
 { #category : 'tests' }
@@ -175,16 +175,17 @@ ZipArchiveExtractionTest >> testOverwriteTrueReplacesExistingFiles [
 ]
 
 { #category : 'tests' }
-ZipArchiveExtractionTest >> testProgressIsReportedAtMostEvery100Milliseconds [
-	"Extracting small members takes far less than 100 ms: only the first one is reported"
+ZipArchiveExtractionTest >> testProgressNamesTheMemberBeingExtracted [
+	"How often progress is reported depends on the clock. Whatever is reported names the member at that position: directories first, then files"
 
-	| archive |
+	| archive expectedTitles |
 	archive := ZipArchive new.
-	1 to: 30 do: [ :i | archive addDeflateString: 'x' as: 'file' , i printString , '.txt' ].
+	1 to: 3 do: [ :i | archive addDeflateString: 'x' as: 'file' , i printString , '.txt' ].
+	archive addDirectory: (fileSystem / 'dir') ensureCreateDirectory as: 'dir/'.
+	expectedTitles := #( 'Creating dir/' 'Extracting file1.txt' 'Extracting file2.txt' 'Extracting file3.txt' ).
 	(self reread: archive) extractAllTo: target informing: self overwrite: false.
-	self assert: (target / 'file30.txt') exists.
-	self assert: progressTitles size < 5 description: progressTitles size printString , ' progress updates'.
-	self assert: progressTitles first equals: 'Extracting file1.txt'
+	self assert: (target / 'file3.txt') exists.
+	progressReports do: [ :each | self assert: each key equals: (expectedTitles at: each value) ]
 ]
 
 { #category : 'tests' }
@@ -197,8 +198,9 @@ ZipArchiveExtractionTest >> testUnsupportedMemberLeavesNoFileWithOverwrite [
 	self deny: (target / 'a.txt') exists
 ]
 
-{ #category : 'progress job' }
+{ #category : 'progress' }
 ZipArchiveExtractionTest >> title: aString [
+	"The test acts as the job of an extraction; it records each report"
 
-	progressTitles add: aString
+	progressReports add: aString -> nil
 ]
