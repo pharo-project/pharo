@@ -23,7 +23,6 @@ Class {
 		'locked',
 		'assumedInstalled',
 		'dropsUnused',
-		'user',
 		'devUses',
 		'rootNames',
 		'siblings'
@@ -716,10 +715,7 @@ MetacelloMVSResolver >> resolveRoots: aCollectionOfProjectSpecs [
 	aCollectionOfProjectSpecs ifEmpty: [
 			self error: #invalidReference text: 'Nothing to load: no root' on: user.
 			^ resolution ].
-	roots := aCollectionOfProjectSpecs collect: [ :spec |
-		         self locate: spec by: user ifUnknown: [ :text |
-				         self error: #unknownProject text: text on: user.
-				         ^ resolution ] ].
+	roots := self locateRoots: aCollectionOfProjectSpecs ifUnknown: [ ^ resolution ].
 	roots do: [ :spec | spec isDev ifTrue: [ self replaceByDev: spec ] ].
 	roots do: [ :spec | self addRoot: (replacements at: (graph projectOf: spec) ifAbsent: [ spec ]) ].
 	resolution hasErrors ifTrue: [ ^ resolution ].
@@ -823,7 +819,6 @@ MetacelloMVSResolver >> setGraph: aGraph [
 	devUses := OrderedDictionary new.
 	siblings := Dictionary new.
 	rootNames := OrderedCollection new.
-	user := MetacelloUserRequest new.
 	resolution := MetacelloMVSResolution new
 ]
 

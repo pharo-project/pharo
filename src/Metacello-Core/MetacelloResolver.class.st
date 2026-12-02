@@ -6,6 +6,7 @@ The engine asks the resolver in its options (#resolver, set with Metacello>>#res
 resolution: the MetacelloResolution being built. Findings are recorded once, about a subject (see record:kind:text:on:).
 pharoSource: the MetacelloPharoSource of the script, given by the engine when it hands me out (see MetacelloScriptEngine>>resolver). The resolver creates every repository, the pharo:// ones from it (see repositoryFor:).
 registry: the MetacelloProjectRegistry of the projects the image has, the image's own unless one is given (registry:). It is the first place a project named without a repository is looked for (see locate:by:ifUnknown:).
+user: the MetacelloUserRequest asking for the roots, the requester of the roots and the subject of their findings (see locateRoots:ifUnknown:).
 "
 Class {
 	#name : 'MetacelloResolver',
@@ -13,7 +14,8 @@ Class {
 	#instVars : [
 		'resolution',
 		'pharoSource',
-		'registry'
+		'registry',
+		'user'
 	],
 	#category : 'Metacello-Core-Resolution',
 	#package : 'Metacello-Core',
@@ -38,6 +40,13 @@ MetacelloResolver >> holdsBaselineOf: aProjectSpec requestedBy: aRequester [
 	self subclassResponsibility
 ]
 
+{ #category : 'initialization' }
+MetacelloResolver >> initialize [
+
+	super initialize.
+	user := MetacelloUserRequest new
+]
+
 { #category : 'locating' }
 MetacelloResolver >> locate: aProjectSpec by: aRequester ifUnknown: aBlock [
 	"aProjectSpec when it names a repository. Otherwise the project it names, looked for in the order below. aBlock is given why when none has it. Each resolver says how it writes a spec and checks a baseline"
@@ -56,6 +65,16 @@ MetacelloResolver >> locate: aProjectSpec by: aRequester ifUnknown: aBlock [
 	pharoSpec := self spec: aProjectSpec in: MetacelloPharoSource repositoryDescription.
 	(self holdsBaselineOf: pharoSpec requestedBy: aRequester) ifTrue: [ ^ pharoSpec ].
 	^ aBlock value: 'Unknown project ' , aProjectSpec name , ': neither the registry nor the Pharo source have it'
+]
+
+{ #category : 'locating' }
+MetacelloResolver >> locateRoots: someProjectSpecs ifUnknown: aBlock [
+	"The projects of the roots someProjectSpecs name, in order, the user asking for each (see locate:by:ifUnknown:). When one is found nowhere, the error is reported and aBlock answers"
+
+	^ someProjectSpecs collect: [ :each |
+		  self locate: each by: user ifUnknown: [ :text |
+			  self error: #unknownProject text: text on: user.
+			  ^ aBlock value ] ]
 ]
 
 { #category : 'repositories' }

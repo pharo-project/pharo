@@ -19,31 +19,27 @@ Class {
 }
 
 { #category : 'resolving' }
-MetacelloInteractiveResolver >> addRootFor: aProjectSpec ifUnknown: aBlock [
-	"Add the root aProjectSpec names to the resolution, at the version it asks, loading what it loads, and answer it. It takes the version asked over the registry when that is an upgrade, and always when aProjectSpec is in dev mode. A root named without a repository is looked for first (see locate:by:ifUnknown:): when it is found nowhere, the error is reported and aBlock answers"
+MetacelloInteractiveResolver >> addRootFor: aProjectSpec [
+	"Add the root aProjectSpec names to the resolution, at the version it asks, loading what it loads, and answer it. It takes the version asked over the registry when that is an upgrade, and always when aProjectSpec is in dev mode"
 
-	| user located rootSpec root |
-	user := MetacelloUserRequest new.
-	located := self locate: aProjectSpec by: user ifUnknown: [ :text |
-		           self error: #unknownProject text: text on: user.
-		           ^ aBlock value ].
+	| rootSpec root |
 	[
-		[ rootSpec := (self registrationFor: located) projectSpec copy ]
+		[ rootSpec := (self registrationFor: aProjectSpec) projectSpec copy ]
 			on: MetacelloAllowProjectUpgrade
 			do: [ :notification | notification resume: notification newProjectRegistration ] ]
 		on: MetacelloAllowConflictingProjectUpgrade
 		do: [ :notification |
-			aProjectSpec isDev
-				ifTrue: [ notification resume: notification newProjectRegistration ]
-				ifFalse: [ notification pass ] ].
+				aProjectSpec isDev
+					ifTrue: [ notification resume: notification newProjectRegistration ]
+					ifFalse: [ notification pass ] ].
 	"The root keeps the dev mark of the spec asked: references to its project look for it (see devRootFor:ifFound:)"
 	aProjectSpec isDev ifTrue: [ rootSpec beDev ].
 	rootSpec ensureProjectLoadedWithEngine: engine.
 	root := MetacelloResolvedProject projectSpec: rootSpec.
 	resolution addRoot: root.
 	root requestedBy: user spec: (rootSpec copy
-		 loads: aProjectSpec loads;
-		 yourself).
+			 loads: aProjectSpec loads;
+			 yourself).
 	^ root
 ]
 
@@ -103,11 +99,11 @@ MetacelloInteractiveResolver >> reportCycleAt: aResolvedProject [
 
 { #category : 'resolving' }
 MetacelloInteractiveResolver >> resolveRoots: someProjectSpecs engine: anEngine [
-	"Add a root for each of someProjectSpecs, in order, then walk the references of each. A root takes the version asked, even over the registry (an upgrade of a root is always allowed). A root marked dev is never replaced: every reference to its project takes it (see visitProjectReference:). A root found nowhere stops it there, an error of the resolution"
+	"Add a root for each of someProjectSpecs, in order, then walk the references of each. A root takes the version asked, even over the registry (an upgrade of a root is always allowed). A root marked dev is never replaced: every reference to its project takes it (see visitProjectReference:). A root named without a repository is looked for first (see locateRoots:ifUnknown:): one found nowhere stops it there, an error of the resolution"
 
 	| roots |
 	self setEngine: anEngine.
-	roots := someProjectSpecs collect: [ :each | self addRootFor: each ifUnknown: [ ^ resolution ] ].
+	roots := (self locateRoots: someProjectSpecs ifUnknown: [ ^ resolution ]) collect: [ :each | self addRootFor: each ].
 	roots do: [ :each | self visitReferencesOf: each ].
 	^ resolution
 ]
