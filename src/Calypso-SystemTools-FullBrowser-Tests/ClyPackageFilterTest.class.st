@@ -15,6 +15,13 @@ Class {
 }
 
 { #category : 'helpers' }
+ClyPackageFilterTest >> assertPackageRowsAfterAPauseSatisfy: aBlock [
+
+	self runAlarmsAfterAPause.
+	self assert: (aBlock value: self packageRows) description: 'Package rows not filtered: ' , self packageRows printString
+]
+
+{ #category : 'helpers' }
 ClyPackageFilterTest >> clickAt: aPoint [
 
 	#( #mouseDown #mouseUp ) do: [ :type |
@@ -35,6 +42,13 @@ ClyPackageFilterTest >> packageRows [
 	^ browser packageView table dataSource numberOfRows
 ]
 
+{ #category : 'helpers' }
+ClyPackageFilterTest >> runAlarmsAfterAPause [
+	"Run the alarms of the browser's world as its UI loop does once the user stops typing"
+
+	browser world worldState triggerAlarmsBefore: Time millisecondClockValue + 1000
+]
+
 { #category : 'running' }
 ClyPackageFilterTest >> setUp [
 
@@ -43,6 +57,7 @@ ClyPackageFilterTest >> setUp [
 	savedDefaultFilter := (ClyFullBrowserMorph classVariableNamed: #DefaultPackageFilter) value.
 	(ClyFullBrowserMorph classVariableNamed: #DefaultPackageFilter) value: nil.
 	world := WorldMorph new.
+	self startAlarmsOf: world.
 	hand := HandMorph new.
 	world addHand: hand.
 	world activeHand: hand.
@@ -54,6 +69,13 @@ ClyPackageFilterTest >> setUp [
 	browser prepareInitialState.
 	browser extent: 800 @ 600.
 	world addMorph: browser
+]
+
+{ #category : 'helpers' }
+ClyPackageFilterTest >> startAlarmsOf: aWorld [
+	"Run the alarms once, as the UI loop of a running world does, so that the world knows the current time"
+
+	aWorld worldState triggerAlarmsBefore: Time millisecondClockValue
 ]
 
 { #category : 'running' }
@@ -80,7 +102,7 @@ ClyPackageFilterTest >> testABrowserOpenedWithTheRememberedFilterFiltersWhenTypi
 	[
 		second packageView filterField textArea takeKeyboardFocus.
 		self type: '-Desktop'.
-		40 timesRepeat: [ (second packageView table dataSource numberOfRows between: 1 and: 5) ifFalse: [ 50 milliSeconds wait ] ].
+		self runAlarmsAfterAPause.
 		self assert: second packageView filterField getText asString equals: 'Morphic-Desktop'.
 		self assert: (second packageView table dataSource numberOfRows between: 1 and: 5) ] ensure: [
 		second packageView table cleanupFilter ]
@@ -91,6 +113,7 @@ ClyPackageFilterTest >> testClickingAndTypingInThePackageFilterOfADesktopFilters
 
 	| desktop all |
 	desktop := DesktopWorldMorph new.
+	self startAlarmsOf: desktop.
 	desktop extent: 1000 @ 800.
 	world removeHand: hand.
 	desktop addHand: hand.
@@ -101,11 +124,11 @@ ClyPackageFilterTest >> testClickingAndTypingInThePackageFilterOfADesktopFilters
 	self clickAt: browser packageView filterField center.
 	self assert: hand keyboardFocus identicalTo: browser packageView filterField textArea.
 	self type: 'Morphic'.
-	self waitUntilPackageRowsSatisfy: [ :rows | rows between: 1 and: all - 1 ].
+	self assertPackageRowsAfterAPauseSatisfy: [ :rows | rows between: 1 and: all - 1 ].
 	self assert: hand keyboardFocus identicalTo: browser packageView filterField textArea.
 	self type: '-Desktop'.
 	self assert: browser packageView filterField getText asString equals: 'Morphic-Desktop'.
-	self waitUntilPackageRowsSatisfy: [ :rows | rows between: 1 and: 5 ]
+	self assertPackageRowsAfterAPauseSatisfy: [ :rows | rows between: 1 and: 5 ]
 ]
 
 { #category : 'tests' }
@@ -115,12 +138,12 @@ ClyPackageFilterTest >> testTypingAfterANewPackageQueryFiltersThePackages [
 	all := self packageRows.
 	browser packageView filterField textArea takeKeyboardFocus.
 	self type: 'Morphic'.
-	self waitUntilPackageRowsSatisfy: [ :rows | rows between: 1 and: all - 1 ].
+	self assertPackageRowsAfterAPauseSatisfy: [ :rows | rows between: 1 and: all - 1 ].
 	browser switchToPackages.
 	browser packageView filterField setText: ''.
 	browser packageView filterField textArea takeKeyboardFocus.
 	self type: 'Morphic-Desktop'.
-	self waitUntilPackageRowsSatisfy: [ :rows | rows between: 1 and: 5 ]
+	self assertPackageRowsAfterAPauseSatisfy: [ :rows | rows between: 1 and: 5 ]
 ]
 
 { #category : 'tests' }
@@ -131,7 +154,7 @@ ClyPackageFilterTest >> testTypingInThePackageFilterFiltersThePackages [
 	browser packageView filterField textArea takeKeyboardFocus.
 	self type: 'Morphic-Desktop'.
 	self assert: browser packageView filterField getText asString equals: 'Morphic-Desktop'.
-	self waitUntilPackageRowsSatisfy: [ :rows | rows between: 1 and: all - 1 ]
+	self assertPackageRowsAfterAPauseSatisfy: [ :rows | rows between: 1 and: all - 1 ]
 ]
 
 { #category : 'tests' }
@@ -139,14 +162,13 @@ ClyPackageFilterTest >> testTypingRightAfterANewPackageQueryFiltersThePackages [
 
 	browser packageView filterField textArea takeKeyboardFocus.
 	self type: 'Morphic'.
-	"The filter process is in its delay, not waiting on its semaphore, when the query changes"
+	"The filter still waits for a pause in typing when the query changes"
 	browser switchToPackages.
 	browser packageView filterField textArea takeKeyboardFocus.
 	self type: '-Desktop'.
-	self waitUntilPackageRowsSatisfy: [ :rows | rows between: 1 and: 5 ].
-	300 milliSeconds wait.
+	self assertPackageRowsAfterAPauseSatisfy: [ :rows | rows between: 1 and: 5 ].
 	self type: '-Tests'.
-	self waitUntilPackageRowsSatisfy: [ :rows | rows = 1 ]
+	self assertPackageRowsAfterAPauseSatisfy: [ :rows | rows = 1 ]
 ]
 
 { #category : 'helpers' }
@@ -166,14 +188,4 @@ ClyPackageFilterTest >> type: aString [
 				         stamp: 0.
 			type = #keyDown ifTrue: [ (KeyboardKey fromCharacter: each ifNone: [ nil ]) ifNotNil: [ :key | event key: key ] ].
 			hand handleEvent: event ] ]
-]
-
-{ #category : 'helpers' }
-ClyPackageFilterTest >> waitUntilPackageRowsSatisfy: aBlock [
-	"The filter runs in a background process after a short delay"
-
-	40 timesRepeat: [
-		(aBlock value: self packageRows) ifTrue: [ ^ self ].
-		50 milliSeconds wait ].
-	self fail: 'Package rows not filtered: ' , self packageRows printString
 ]

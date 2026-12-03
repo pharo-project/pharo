@@ -13,6 +13,23 @@ Class {
 	#package : 'Morphic-Widgets-FastTable-Tests'
 }
 
+{ #category : 'helpers' }
+FTExplicitFilterTest >> filterProcesses [
+	"Answer the live processes running the filter function"
+
+	^ Process allInstances select: [ :process |
+		  process isTerminated not and: [
+			  (process suspendedContext ifNil: [ #(  ) ] ifNotNil: [ :context | context stack ]) anySatisfy: [ :each |
+				  each receiver isKindOf: FTFilterFunction ] ] ]
+]
+
+{ #category : 'helpers' }
+FTExplicitFilterTest >> runAlarmsAfterAPause [
+	"Run the world's alarms as its UI loop does once the user stops typing"
+
+	world worldState triggerAlarmsBefore: Time millisecondClockValue + 1000
+]
+
 { #category : 'running' }
 FTExplicitFilterTest >> setUp [
 
@@ -21,6 +38,8 @@ FTExplicitFilterTest >> setUp [
 	hand := HandMorph new.
 	world addHand: hand.
 	world activeHand: hand.
+	"Run the alarms once, as the UI loop of a running world does, so that the world knows the current time"
+	world worldState triggerAlarmsBefore: Time millisecondClockValue.
 	table := FTTableMorph new
 		         extent: 200 @ 200;
 		         dataSource: (FTSimpleDataSource elements: #( #apple #banana #cherry ));
@@ -33,24 +52,55 @@ FTExplicitFilterTest >> setUp [
 { #category : 'running' }
 FTExplicitFilterTest >> tearDown [
 
-	table function isEditingSemaphore ifNotNil: [ :semaphore | semaphore terminateProcess ].
+	table function cancelPendingFilter.
 	super tearDown
+]
+
+{ #category : 'tests' }
+FTExplicitFilterTest >> testCancellingThePendingFilterKeepsTheRows [
+
+	table function field model setText: 'an'.
+	table function cancelPendingFilter.
+	self runAlarmsAfterAPause.
+	self assert: table dataSource numberOfRows equals: 3
+]
+
+{ #category : 'tests' }
+FTExplicitFilterTest >> testFilteringStartsNoProcess [
+
+	table function field textArea takeKeyboardFocus.
+	self type: 'an'.
+	self runAlarmsAfterAPause.
+	self assert: self filterProcesses isEmpty
 ]
 
 { #category : 'tests' }
 FTExplicitFilterTest >> testSettingTheFilterTextFiltersTheRows [
 
 	table function field model setText: 'an'.
-	self waitForRows: 1
+	self runAlarmsAfterAPause.
+	self assert: table dataSource numberOfRows equals: 1
 ]
 
 { #category : 'tests' }
 FTExplicitFilterTest >> testSettingTheFilterTextTwiceFiltersTheRowsAgain [
 
 	table function field model setText: 'an'.
-	self waitForRows: 1.
+	self runAlarmsAfterAPause.
+	self assert: table dataSource numberOfRows equals: 1.
 	table function field model setText: 'e'.
-	self waitForRows: 2
+	self runAlarmsAfterAPause.
+	self assert: table dataSource numberOfRows equals: 2
+]
+
+{ #category : 'tests' }
+FTExplicitFilterTest >> testTheFilterWaitsForAPauseInTyping [
+
+	table function field textArea takeKeyboardFocus.
+	self type: 'an'.
+	self assert: table dataSource numberOfRows equals: 3.
+	self runAlarmsAfterAPause.
+	self assert: table dataSource numberOfRows equals: 1
 ]
 
 { #category : 'tests' }
@@ -67,7 +117,8 @@ FTExplicitFilterTest >> testTypingInTheFilterFieldFiltersTheRows [
 	table function field textArea takeKeyboardFocus.
 	self type: 'an'.
 	self assert: table function field text asString equals: 'an'.
-	self waitForRows: 1
+	self runAlarmsAfterAPause.
+	self assert: table dataSource numberOfRows equals: 1
 ]
 
 { #category : 'helpers' }
@@ -87,14 +138,4 @@ FTExplicitFilterTest >> type: aString [
 				         stamp: 0.
 			type = #keyDown ifTrue: [ (KeyboardKey fromCharacter: each ifNone: [ nil ]) ifNotNil: [ :key | event key: key ] ].
 			hand handleEvent: event ] ]
-]
-
-{ #category : 'helpers' }
-FTExplicitFilterTest >> waitForRows: anInteger [
-	"The filter runs in a background process after a short delay"
-
-	20 timesRepeat: [
-		table dataSource numberOfRows = anInteger ifTrue: [ ^ self ].
-		50 milliSeconds wait ].
-	self assert: table dataSource numberOfRows equals: anInteger
 ]
