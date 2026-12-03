@@ -4,12 +4,6 @@ I am the announcer of Renraku, the code critic framework: I announce what happen
 - `ReCritiqueBanned`, when the rule of a critique is banned for an entity (`notifyCritique:of:bannedOn:`);
 - `ReCritiqueDescriptionViewed`, when the user opens the description of a critique (`notifyCritique:descriptionViewedFor:`).
 
-## Examples
-
-```
-ReSystemAnnouncer instanceUnique
-```
-
 Listeners subscribe on the unique instance, preferably weakly so that they can be garbage collected, e.g. `ReSystemAnnouncer uniqueInstance weak when: ReCritiqueBanned send: #critiqueBanned: to: aListener`.
 
 ## Design Rationale
@@ -35,14 +29,6 @@ Class {
 	#package : 'Renraku',
 	#tag : 'Announcements'
 }
-
-{ #category : 'instances' }
-ReSystemAnnouncer class >> instanceUnique [
-	"The announcer shared by the whole image, on which Renraku announces its events."
-
-	<sampleInstance>
-	^ self uniqueInstance
-]
 
 { #category : 'instance creation' }
 ReSystemAnnouncer class >> uniqueInstance [

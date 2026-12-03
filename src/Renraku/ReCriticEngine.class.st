@@ -53,18 +53,9 @@ ReCriticEngine class >> exampleCritiquesOfAMethod [
 	"The critiques of a method: those of the method rules followed by those of the AST node rules, as CompiledMethod>>#critiques collects them. Point>>#isSelfEvaluating refers to its class by name, which a rule reports."
 
 	<example>
-	| engine method |
-	engine := self instanceUnique.
+	| method |
 	method := Point >> #isSelfEvaluating.
-	^ ((engine critiquesOf: method) , (engine nodeCritiquesOf: method)) inspect
-]
-
-{ #category : 'instances' }
-ReCriticEngine class >> instanceUnique [
-	"The engine shared by the whole image."
-
-	<sampleInstance>
-	^ self uniqueInstance
+	^ ((self critiquesOf: method) , (self nodeCritiquesOf: method)) inspect
 ]
 
 { #category : 'running' }
