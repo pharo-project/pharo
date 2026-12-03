@@ -29,17 +29,17 @@ BaselineOfMorphicCore >> baseline: spec [
 				baseline: 'Display' with: [ spec repository: repository ];
 				baseline: 'Fonts' with: [ spec loads: #Core from: repository ];
 				baseline: 'Keymapping' with: [ spec loads: #Core from: repository ];
-				baseline: 'UIManager' with: [ spec repository: repository ].
+				baseline: 'UIManager' with: [ spec repository: repository ];
+				baseline: 'Compression' with: [ spec loads: #Core from: repository ].
 
 			spec package: 'System-Object Events'.
 			spec package: 'System-Caching'.
 			spec package: 'Graphics-Canvas' with: [ spec requires: #( 'Display' ) ].
 			spec package: 'FormCanvas-Core' with: [ spec requires: #( 'Graphics-Canvas' 'Fonts' ) ].
 			spec package: 'System-Model'.
-			spec package: 'FileSystem-Zip'.
 			spec package: 'Morphic-Core' with: [
 				spec
-					requires: #( 'System-Object Events' 'System-Caching' 'FormCanvas-Core' 'System-Model' 'FileSystem-Zip' 'Keymapping' 'UIManager' );
+					requires: #( 'System-Object Events' 'System-Caching' 'FormCanvas-Core' 'System-Model' 'Compression' 'Keymapping' 'UIManager' );
 					preLoadDoIt: #declareWorld:package: ].
 
 			spec package: 'System-Object Events-Tests' with: [ spec requires: #( 'System-Object Events' ) ].

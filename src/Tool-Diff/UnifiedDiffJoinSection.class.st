@@ -84,19 +84,19 @@ UnifiedDiffJoinSection >> createHighlightsFrom: srcPara to: dstPara withCopy: co
 
 	| d si di dri ci srcText copyText diffs i sb eb line |
 	self createHighlights.
-	self src lineRange notEmpty
+	self src lineRange isNotEmpty
 		ifTrue: [ 
 			line := srcPara lines at: self src lineRange first.
 			si := line first.
 			line := srcPara lines at: self src lineRange last.
 			srcText := srcPara string copyFrom: si to: line last ]
 		ifFalse: [ srcText := '' ].
-	self dst lineRange notEmpty ifTrue: [ 
+	self dst lineRange isNotEmpty ifTrue: [ 
 		line := dstPara lines at: self dst lineRange first.
 		di := line first.
 		line := dstPara lines at: self dst lineRange first + aNumber.
 		dri := line first ].
-	self copyJoin lineRange notEmpty
+	self copyJoin lineRange isNotEmpty
 		ifTrue: [ 
 			line := copyPara lines at: self copyJoin lineRange first.
 			ci := line first.

@@ -1150,8 +1150,9 @@ Collection >> noneSatisfy: aBlock [
 Collection >> notEmpty [
 	"Answer whether the receiver contains any elements."
 	"use isNotEmpty for consistency with isEmpty"
-
-	^ self isEmpty not
+	
+	self deprecated: 'Use isNotEmpty' in: #Pharo15 transformWith: '`@rec notEmpty' ->  '`@rec isNotEmpty'.
+	^ self isNotEmpty
 ]
 
 { #category : 'enumerating' }

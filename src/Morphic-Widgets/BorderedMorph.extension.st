@@ -15,7 +15,7 @@ BorderedMorph >> addPaneSplitters [
 	self removeCornerGrips.
 
 	remaining := submorphs reject: [:each | each layoutFrame rightFraction = 1].
-	[remaining notEmpty] whileTrue:
+	[remaining isNotEmpty] whileTrue:
 		[target := remaining first.
 		targetX := target layoutFrame rightFraction.
 		sameX := submorphs select: [:each | each layoutFrame rightFraction = targetX].
@@ -34,7 +34,7 @@ BorderedMorph >> addPaneSplitters [
 		remaining := remaining copyWithoutAll: sameX].
 
 	remaining := submorphs copy reject: [:each | each layoutFrame bottomFraction = 1].
-	[remaining notEmpty]
+	[remaining isNotEmpty]
 		whileTrue: [target := remaining first.
 			targetY := target layoutFrame bottomFraction.
 			sameY := submorphs select: [:each | each layoutFrame bottomFraction = targetY].
@@ -76,7 +76,7 @@ BorderedMorph >> addPaneVSplitterBetween: leftMorph and: rightMorphs [
 BorderedMorph >> changeBorderColor: evt [
 	self theme
 		chooseColorIn: self
-		title: 'Choose Color' translated
+		title: 'Choose Color'
 		color: self borderStyle color
 		for: [ :newColor | self borderColor: newColor ]
 ]

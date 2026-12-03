@@ -362,6 +362,11 @@ ClyQueryResult >> isEmpty [
 ]
 
 { #category : 'testing' }
+ClyQueryResult >> isNotEmpty [
+	^self isEmpty not
+]
+
+{ #category : 'testing' }
 ClyQueryResult >> isProtected [
 
 	^ accessGuard isNotNil
@@ -422,7 +427,8 @@ ClyQueryResult >> needsRebuild [
 
 { #category : 'testing' }
 ClyQueryResult >> notEmpty [
-	^self isEmpty not
+	self deprecated: 'Use isNotEmpty' in: #Pharo15 transformWith: '`@rec notEmpty' ->  '`@rec isNotEmpty'.
+	^self isNotEmpty
 ]
 
 { #category : 'system changes' }

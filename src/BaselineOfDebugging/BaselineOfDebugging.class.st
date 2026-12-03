@@ -5,12 +5,6 @@ Class {
 	#package : 'BaselineOfDebugging'
 }
 
-{ #category : 'accessing' }
-BaselineOfDebugging class >> corePackageNames [
-
-	^ self packagesOfGroupNamed: #Core
-]
-
 { #category : 'baselines' }
 BaselineOfDebugging >> baseline: spec [
 

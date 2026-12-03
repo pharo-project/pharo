@@ -210,7 +210,7 @@ HandMorph >> captureEventsUntil: aBlock [
 	captureBlock := [:evt | release := aBlock value: evt ].
 
 	[
-		MorphicRenderLoop new doOneCycleWhile: [ release not ].
+		(MorphicRenderLoop on: self world) doOneCycleWhile: [ release not ].
 	] ensure: [
 		captureBlock := nil.
 	]
@@ -942,7 +942,7 @@ HandMorph >> restoreSavedPatchOn: aCanvas [
 	hasChanged := false.
 	savedPatch ifNotNil:
 			[aCanvas restoreSavedPatch: savedPatch at: savedPatch offset.
-			submorphs notEmpty ifTrue: [^self].
+			submorphs isNotEmpty ifTrue: [^self].
 			(temporaryCursor isNotNil and: [hardwareCursor isNil]) ifTrue: [^self].
 
 			"Make the transition to using hardware cursor. Clear savedPatch and

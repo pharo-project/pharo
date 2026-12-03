@@ -46,7 +46,7 @@ ClyFullBrowserContext >> isExtensionMethodGroupSelected [
 
 { #category : 'selection-method groups' }
 ClyFullBrowserContext >> isMethodGroupSelected [
-	^self selectedMethodGroupItems notEmpty
+	^self selectedMethodGroupItems isNotEmpty
 ]
 
 { #category : 'selection-packages' }

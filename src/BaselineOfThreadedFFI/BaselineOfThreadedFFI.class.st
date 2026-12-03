@@ -5,12 +5,6 @@ Class {
 	#package : 'BaselineOfThreadedFFI'
 }
 
-{ #category : 'accessing' }
-BaselineOfThreadedFFI class >> corePackageNames [
-
-	^ self packagesOfGroupNamed: #Core
-]
-
 { #category : 'baseline' }
 BaselineOfThreadedFFI >> baseline: spec [
 

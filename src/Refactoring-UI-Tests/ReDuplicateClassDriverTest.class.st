@@ -45,7 +45,7 @@ ReDuplicateClassDriverTest >> setUpMocksOn: driver [
 { #category : 'running' }
 ReDuplicateClassDriverTest >> tearDown [ 
 
-	(testingEnvironment notNil and: [ testingEnvironment classNames includes: self newName ])
+	(testingEnvironment isNotNil and: [ testingEnvironment classNames includes: self newName ])
 		ifTrue: [ testingEnvironment removeClass: self newName ].
 	super tearDown.
 ]

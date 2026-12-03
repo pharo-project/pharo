@@ -118,6 +118,19 @@ StRenameClassPreviewPresenter >> changesFrom: aCompositeChange scopes: aCollecti
 	self changesFrom: aCompositeChange.
 ]
 
+{ #category : 'private' }
+StRenameClassPreviewPresenter >> clearPreview [
+
+	nameIsValid := false.
+	changes := nil.
+	validationLabel label: ''.
+	buttonOk disable.
+	diffPresenter leftText: ''; rightText: ''.
+	self hideBehaviorPanel.
+	self updateChanges.
+	self updateTablePresenter
+]
+
 { #category : 'action' }
 StRenameClassPreviewPresenter >> closeWindow [
 
@@ -207,6 +220,12 @@ StRenameClassPreviewPresenter >> defaultLayout [
 	^ mainLayout
 ]
 
+{ #category : 'private' }
+StRenameClassPreviewPresenter >> dispatchPreview: aBlock [
+
+	self application defer: aBlock
+]
+
 { #category : 'accessing' }
 StRenameClassPreviewPresenter >> driver: aDriver [
 	driver := aDriver
@@ -292,6 +311,20 @@ StRenameClassPreviewPresenter >> initializePresenters [
 		icon: (self iconNamed: #search)
 ]
 
+{ #category : 'private' }
+StRenameClassPreviewPresenter >> invalidatePreview [
+
+	"Invalidate queued completions. Running computations own isolated models."
+	previewRequest := nil.
+	pendingPreview := nil
+]
+
+{ #category : 'testing' }
+StRenameClassPreviewPresenter >> isPreviewPending [
+
+	^ previewRequest isNotNil
+]
+
 { #category : 'accessing' }
 StRenameClassPreviewPresenter >> name [
 	^ name
@@ -323,6 +356,33 @@ StRenameClassPreviewPresenter >> performChanges [
 		run
 ]
 
+{ #category : 'private' }
+StRenameClassPreviewPresenter >> publishPreview: result named: aString request: request [
+
+	previewRequest == request ifFalse: [ ^ self ].
+	previewRequest := nil.
+	[
+		result errorMessage ifNotNil: [
+			self clearPreview.
+			validationLabel label: result errorMessage.
+			^ self ].
+		driver := result driver.
+		name := aString.
+		changes := result compositeChange changesToDisplayIn: self.
+		result warning ifNotNil: [
+			behaviorMessageLabel label: result warning.
+			topLayout ifNotNil: [ topLayout add: behaviorPanel expand: false ] ].
+		self updateChanges.
+		self updateTablePresenter.
+		validationLabel label: ''.
+		nameIsValid := true.
+		self updateOkButtonState
+	] on: Error do: [ :error |
+		self clearPreview.
+		validationLabel label: error messageText
+	]
+]
+
 { #category : 'accessing' }
 StRenameClassPreviewPresenter >> refactoring: aRenameClassRefactoring [
 	refactoring := aRenameClassRefactoring
@@ -352,6 +412,12 @@ StRenameClassPreviewPresenter >> refreshPreview: aString [
 	self startNextPreview
 ]
 
+{ #category : 'private' }
+StRenameClassPreviewPresenter >> schedulePreview: aBlock [
+
+	[ 150 milliSeconds wait. aBlock value ] forkAt: Processor userBackgroundPriority
+]
+
 { #category : 'accessing' }
 StRenameClassPreviewPresenter >> scopes: aCollection [
 
@@ -366,11 +432,20 @@ StRenameClassPreviewPresenter >> selectorInput [
 ]
 
 { #category : 'private' }
-StRenameClassPreviewPresenter >> invalidatePreview [
+StRenameClassPreviewPresenter >> startNextPreview [
 
-	"Invalidate queued completions. Running computations own isolated models."
-	previewRequest := nil.
-	pendingPreview := nil
+	| computation |
+	(previewRunning == true or: [ pendingPreview isNil ]) ifTrue: [ ^ self ].
+	computation := pendingPreview.
+	pendingPreview := nil.
+	previewRunning := true.
+	self schedulePreview: [
+		| publication |
+		publication := computation value.
+		self dispatchPreview: [
+			[ publication value ] ensure: [
+				previewRunning := false.
+				self startNextPreview ] ] ]
 ]
 
 { #category : 'accessing' }
@@ -436,79 +511,4 @@ StRenameClassPreviewPresenter >> validationLabel [
 StRenameClassPreviewPresenter >> windowTitle [
 
 	^ 'Refactoring changes'
-]
-
-{ #category : 'testing' }
-StRenameClassPreviewPresenter >> isPreviewPending [
-
-	^ previewRequest notNil
-]
-
-{ #category : 'private' }
-StRenameClassPreviewPresenter >> clearPreview [
-
-	nameIsValid := false.
-	changes := nil.
-	validationLabel label: ''.
-	buttonOk disable.
-	diffPresenter leftText: ''; rightText: ''.
-	self hideBehaviorPanel.
-	self updateChanges.
-	self updateTablePresenter
-]
-
-{ #category : 'private' }
-StRenameClassPreviewPresenter >> schedulePreview: aBlock [
-
-	[ 150 milliSeconds wait. aBlock value ] forkAt: Processor userBackgroundPriority
-]
-
-{ #category : 'private' }
-StRenameClassPreviewPresenter >> dispatchPreview: aBlock [
-
-	self application defer: aBlock
-]
-
-{ #category : 'private' }
-StRenameClassPreviewPresenter >> publishPreview: result named: aString request: request [
-
-	previewRequest == request ifFalse: [ ^ self ].
-	previewRequest := nil.
-	[
-		result errorMessage ifNotNil: [
-			self clearPreview.
-			validationLabel label: result errorMessage.
-			^ self ].
-		driver := result driver.
-		name := aString.
-		changes := result compositeChange changesToDisplayIn: self.
-		result warning ifNotNil: [
-			behaviorMessageLabel label: result warning.
-			topLayout ifNotNil: [ topLayout add: behaviorPanel expand: false ] ].
-		self updateChanges.
-		self updateTablePresenter.
-		validationLabel label: ''.
-		nameIsValid := true.
-		self updateOkButtonState
-	] on: Error do: [ :error |
-		self clearPreview.
-		validationLabel label: error messageText
-	]
-]
-
-{ #category : 'private' }
-StRenameClassPreviewPresenter >> startNextPreview [
-
-	| computation |
-	(previewRunning == true or: [ pendingPreview isNil ]) ifTrue: [ ^ self ].
-	computation := pendingPreview.
-	pendingPreview := nil.
-	previewRunning := true.
-	self schedulePreview: [
-		| publication |
-		publication := computation value.
-		self dispatchPreview: [
-			[ publication value ] ensure: [
-				previewRunning := false.
-				self startNextPreview ] ] ]
 ]

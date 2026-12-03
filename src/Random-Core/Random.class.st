@@ -191,10 +191,11 @@ Random >> state [
 
 { #category : 'initialization' }
 Random >> useClockBasedSeed [
-	"Set a reasonable Park-Miller starting seed [1] based on the ms clock."
+	"Set a reasonable Park-Miller starting seed [1] based on the microsecond clock, which, unlike the millisecond clock, does not restart with the VM: copies of one saved image started at different times seed differently."
 
-	[ seed := (Time millisecondClockValue bitAnd: 16rFFFFFFFFFFFFFFFF) bitXor: self hash.
-	seed = 0 ] whileTrue: [ "Try again if ever get a seed = 0" ].
+	[
+		seed := (Time microsecondClockValue bitAnd: 16rFFFFFFFFFFFFFFFF) bitXor: self hash.
+		seed = 0 ] whileTrue: [ "Try again if ever get a seed = 0" ].
 
 	self setStateFromSeed
 ]

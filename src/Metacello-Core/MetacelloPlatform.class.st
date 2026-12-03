@@ -58,8 +58,8 @@ MetacelloPlatform >> extractTypeFromDescription: description [
 	(description beginsWith: 'filetree://') ifTrue: [ ^ 'filetree' ].
 	(description beginsWith: 'tonel://') ifTrue: [ ^ 'tonel' ].
 	(description beginsWith: 'github://') ifTrue: [ ^ 'github' ].
-	(description beginsWith: 'gitorious://') ifTrue: [ ^ 'gitorious' ].
 	(description beginsWith: 'bitbucket://') ifTrue: [ ^ 'bitbucket' ].
+	(description beginsWith: 'ftp://') ifTrue: [ ^ 'ftp' ].
 	^ 'http'
 ]
 

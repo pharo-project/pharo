@@ -107,18 +107,18 @@ TaskbarMorph >> addTaskItemsFor: aMorph to: aMenu [
 	moveSubmenu := self theme newMenuIn: self for: self.
 	aMenu addLine.
 	aMenu
-		add: 'Move' translated
+		add: 'Move'
 		iconFormSet: (self iconFormSetNamed: #blank)
 		subMenu: moveSubmenu.
 	moveSubmenu
-		addToggle: 'Move left' translated
+		addToggle: 'Move left'
 		target: self
 		selector: #moveTaskLeftOf:
 		getStateSelector: nil
 		enablementSelector: [ self canMoveLeft: aMorph ]
 		argumentList: { aMorph }.
 	moveSubmenu
-		addToggle: 'Move right' translated
+		addToggle: 'Move right'
 		target: self
 		selector: #moveTaskRightOf:
 		getStateSelector: nil

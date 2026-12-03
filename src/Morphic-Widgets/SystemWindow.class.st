@@ -83,7 +83,7 @@ SystemWindow class >> buildWindowBottomEdgeShortcutsOn: aBuilder [
 			| movement |
 			movement := 0@(target bounds height / 2).
 			target bounds: ((target bounds topLeft) corner: (target bounds bottomRight + movement))]
-		description: 'Move bottXX edge of the window up by half of the window extent'
+		description: 'Move bottom edge of the window down by half of the window extent'
 ]
 
 { #category : 'keymapping' }
@@ -161,7 +161,7 @@ SystemWindow class >> buildWindowRightEdgeShortcutsOn: aBuilder [
 			| movement |
 			movement := (target bounds width / 2) negated @0.
 			target bounds: ((target bounds topLeft) corner: (target bounds bottomRight + movement))]
-		description: 'Center the window with a default extent'.
+		description: 'Move right edge of the window left by half of the window extent'.
 
 	(aBuilder shortcut: #windowRightEdgeRight)
 		category: #WindowShortcuts
@@ -170,7 +170,7 @@ SystemWindow class >> buildWindowRightEdgeShortcutsOn: aBuilder [
 			| movement |
 			movement := (target bounds width / 2)@0.
 			target bounds: ((target bounds topLeft) corner: (target bounds bottomRight + movement))]
-		description: 'Center the window with a default extent'
+		description: 'Move right edge of the window right by half of the window extent'
 ]
 
 { #category : 'keymapping' }
@@ -235,7 +235,7 @@ SystemWindow class >> buildWindowTilingShortcutsOn: aBuilder [
 		category: #WindowShortcuts
 		default: PharoShortcuts current windowMinimizeShortcut
 		do: [ :target | target minimize]
-		description: 'Miminimze the window'.
+		description: 'Minimize the window'.
 
 	(aBuilder shortcut: #windowCenter)
 		category: #WindowShortcuts
@@ -559,7 +559,7 @@ SystemWindow >> aboutText [
 	"Answer the text to use for the About dialog."
 
 	^self model
-		ifNil: ['This is a system window without a model' translated]
+		ifNil: ['This is a system window without a model']
 		ifNotNil: [self model class instanceSide comment
 					ifEmpty: ['The model of this window has no class comment']
 					ifNotEmpty: [:comment | comment]]
@@ -575,7 +575,7 @@ SystemWindow >> aboutTitle [
 		ifNotNil: [(self model respondsTo: #aboutTitle)
 					ifTrue: [self model aboutTitle]
 					ifFalse: [self model class name]].
-	^'About {1}' translated format: {title}
+	^'About {1}' format: {title}
 ]
 
 { #category : 'activation' }
@@ -850,7 +850,7 @@ SystemWindow >> addPaneHSplitters [
 	remaining := paneMorphs reject: [:each |
 			each layoutFrame bottomFraction = 1 or: [
 				each layoutFrame bottomFraction = 0]].
-	[remaining notEmpty] whileTrue: [
+	[remaining isNotEmpty] whileTrue: [
 		targetBottom := remaining first layoutFrame bottomFraction.
 		sameBottom := remaining select: [:each |
 			each layoutFrame bottomFraction = targetBottom].
@@ -931,7 +931,7 @@ SystemWindow >> addPaneVSplitters [
 	remaining := paneMorphs reject: [:each |
 			each layoutFrame rightFraction = 1 or: [
 				each layoutFrame rightFraction = 0]].
-	[remaining notEmpty] whileTrue: [
+	[remaining isNotEmpty] whileTrue: [
 		targetRight := remaining first layoutFrame rightFraction.
 		sameRight := remaining select: [:each |
 			each layoutFrame rightFraction = targetRight].
@@ -1332,7 +1332,7 @@ SystemWindow >> createWindowGroup [
 	ext := self extent.
 	group := GroupWindowMorph new.
 	group addWindow: self.
-	(group openInWindowLabeled: 'Group: ' translated , self label)
+	(group openInWindowLabeled: 'Group: ' , self label)
 		extent: ext;
 		position: pos;
 		model: group
@@ -1574,7 +1574,7 @@ SystemWindow >> fallbackMenuOn: menu [
 	"Build the menu that is put up if something is going wrong with the menubuilder"
 
 	menu
-		addToggle: 'Close' translated
+		addToggle: 'Close'
 		target: self
 		selector: #closeBoxHit
 		getStateSelector: nil
@@ -2668,7 +2668,7 @@ SystemWindow >> rejectDropMorphEvent: evt [
 SystemWindow >> relabel [
 	| newLabel |
 	newLabel := self morphicUIManager
-		request: 'New title for this window' translated
+		request: 'New title for this window'
 		initialAnswer: labelString.
 	newLabel isEmptyOrNil ifTrue: [^self].
 	self setLabel: newLabel
@@ -2853,8 +2853,8 @@ SystemWindow >> setExpandBoxBalloonText [
 
 	expandBox ifNil: [^self].
 	self unexpandedFrame
-		ifNil: [expandBox setBalloonText: 'Expand to full screen' translated]
-		ifNotNil: [expandBox setBalloonText: 'Contract to original size' translated]
+		ifNil: [expandBox setBalloonText: 'Expand to full screen']
+		ifNotNil: [expandBox setBalloonText: 'Contract to original size']
 ]
 
 { #category : 'accessing' }

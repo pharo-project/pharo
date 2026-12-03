@@ -2399,7 +2399,7 @@ Morph >> handlesTextInputEvent: evt [
 { #category : 'drawing' }
 Morph >> hasClipSubmorphsString [
 	"Answer a string that represents the clip-submophs checkbox"
-	^ (self clipSubmorphs) -> 'provide clipping' translated
+	^ (self clipSubmorphs) -> 'provide clipping'
 ]
 
 { #category : 'drop shadows' }
@@ -2458,7 +2458,7 @@ Morph >> hasProperty: aSymbol [
 
 { #category : 'submorphs - accessing' }
 Morph >> hasSubmorphs [
-	^submorphs notEmpty
+	^submorphs isNotEmpty
 ]
 
 { #category : 'menu' }
@@ -3345,7 +3345,7 @@ Morph >> morphsAt: aPoint behind: aMorph unlocked: aBool [
 								morphsAt: (tfm globalPointToLocal: aPoint)
 								behind: nil
 								unlocked: aBool.
-					found notEmpty
+					found isNotEmpty
 						ifTrue:
 							[all ifNil: [all := Array new  writeStream].
 							all nextPutAll: found]].
@@ -3575,7 +3575,7 @@ Morph >> nextMorphWantingFocus [
 
 { #category : 'halos and balloon help' }
 Morph >> noHelpString [
-	^ 'Help not yet supplied' translated
+	^ 'Help not yet supplied'
 ]
 
 { #category : 'submorphs - accessing' }
@@ -4566,9 +4566,9 @@ Morph >> roundedCornersString [
 	"Answer the string to put in a menu that will invite the user to
 	switch to the opposite corner-rounding mode"
 	^ (self wantsRoundedCorners
-		ifTrue: ['<yes>' translated]
-		ifFalse: ['<no>' translated])
-		, ('round corners' translated)
+		ifTrue: ['<yes>']
+		ifFalse: ['<no>'])
+		, 'round corners'
 ]
 
 { #category : 'layout - properties' }
@@ -4683,7 +4683,7 @@ Morph >> setNamePropertyTo: aName [
 Morph >> setNameTo: aName [
 	| nameToUse nameString |
 	nameToUse := aName ifNotNil:
-					[(nameString := aName asString) notEmpty ifTrue: [nameString] ifFalse: ['*']].
+					[(nameString := aName asString) isNotEmpty ifTrue: [nameString] ifFalse: ['*']].
 	self setNamePropertyTo: nameToUse	"no Texts here!"
 ]
 

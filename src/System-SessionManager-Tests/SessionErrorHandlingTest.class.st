@@ -29,6 +29,20 @@ SessionErrorHandlingTest >> setUp [
 ]
 
 { #category : 'tests' }
+SessionErrorHandlingTest >> testDeferredStartupActionsRunWhenSnapshotFails [
+	"A snapshot stops what the session runs, such as servers, and its startup restarts some of them in deferred actions: they run even when the image file could not be written, and the error still reaches the caller."
+
+	| failingManager restarted |
+	failingManager := TestFailingSnapshotSessionManager new.
+	restarted := false.
+	failingManager register:
+		(TestSessionHandler onStartup: [ failingManager currentSession addDeferredStartupAction: [ restarted := true ] ]).
+
+	self should: [ failingManager snapshot: true andQuit: false ] raise: UnhandledError.
+	self assert: restarted
+]
+
+{ #category : 'tests' }
 SessionErrorHandlingTest >> testErrorCaughtAndDefferedIfExceptionSignaledAtStartupWhenStartupUiManagerActive [
 
 	<haltOrBreakpointForTesting>
