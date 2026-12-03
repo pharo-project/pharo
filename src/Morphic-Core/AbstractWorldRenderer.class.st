@@ -32,7 +32,9 @@ AbstractWorldRenderer class >> closeRenderingProfileLogFile [
 AbstractWorldRenderer class >> detectCorrectOneForWorld: aWorld [
 
 	| aRenderer |
-	MainWorldRenderer ifNotNil: [ ^ MainWorldRenderer ].
+	MainWorldRenderer ifNotNil: [ :aCachedRenderer |
+		"A renderer activated by a previous session did not survive the snapshot: never reuse it"
+		aCachedRenderer isActivated ifTrue: [ ^ aCachedRenderer ] ].
 
 	(self allSubclasses sorted: [ :a :b | a priority > b priority ])
 		detect: [ :aClass | aClass isApplicableFor: aWorld ]
