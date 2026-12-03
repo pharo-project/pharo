@@ -103,23 +103,6 @@ WorldMorph class >> displaySettingsOn: aBuilder [
 		defaultValue: false
 ]
 
-{ #category : 'updating' }
-WorldMorph class >> doOneCycle [
-	"Cycle the main world, World, and not self currentWorld.
-	currentWorld answers the global ActiveWorld first. Another process sets ActiveWorld: a test that sends events through the hand of a world of its own goes through #becomeActiveDuring:. Cycling currentWorld then makes the UI process cycle the test's world, running its events and alarms while the test also does.
-	The real fix is to make the active world local to each process (a dynamic variable read by #currentWorld and set by #becomeActiveDuring: and WorldState>>#runLocalStepMethodsIn:). Until then ActiveWorld can still be left pointing at another process's world."
-
-	WorldState doDrawCycleWith: [
-		| extraWorldsToDraw |
-		extraWorldsToDraw := ExtraWorldListMutex critical: [
-			                     self extraWorldList ].
-		extraWorldsToDraw do: [ :world | world doOneCycle ].
-
-		(World isNotNil and: [
-			 (extraWorldsToDraw includes: World) not ]) ifTrue: [
-			World doOneCycle ] ]
-]
-
 { #category : 'accessing' }
 WorldMorph class >> dragActionBlock [
 
@@ -166,6 +149,13 @@ WorldMorph class >> executeResizeBlock [
 WorldMorph class >> extraWorldList [
 	ExtraWorldList ifNil: [ ExtraWorldList := #() ].
 	^ ExtraWorldList
+]
+
+{ #category : 'extra worlds' }
+WorldMorph class >> extraWorlds [
+	"Answer the worlds of native windows, which every render loop cycles"
+
+	^ ExtraWorldListMutex critical: [ self extraWorldList ]
 ]
 
 { #category : 'settings' }
