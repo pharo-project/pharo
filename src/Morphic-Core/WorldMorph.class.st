@@ -105,6 +105,9 @@ WorldMorph class >> displaySettingsOn: aBuilder [
 
 { #category : 'updating' }
 WorldMorph class >> doOneCycle [
+	"Cycle the main world, World, and not self currentWorld.
+	currentWorld answers the global ActiveWorld first. Another process sets ActiveWorld: a test that sends events through the hand of a world of its own goes through #becomeActiveDuring:. Cycling currentWorld then makes the UI process cycle the test's world, running its events and alarms while the test also does.
+	The real fix is to make the active world local to each process (a dynamic variable read by #currentWorld and set by #becomeActiveDuring: and WorldState>>#runLocalStepMethodsIn:). Until then ActiveWorld can still be left pointing at another process's world."
 
 	WorldState doDrawCycleWith: [
 		| extraWorldsToDraw |
@@ -112,9 +115,9 @@ WorldMorph class >> doOneCycle [
 			                     self extraWorldList ].
 		extraWorldsToDraw do: [ :world | world doOneCycle ].
 
-		(self currentWorld isNotNil and: [
-			 (extraWorldsToDraw includes: self currentWorld) not ]) ifTrue: [
-			self currentWorld doOneCycle ] ]
+		(World isNotNil and: [
+			 (extraWorldsToDraw includes: World) not ]) ifTrue: [
+			World doOneCycle ] ]
 ]
 
 { #category : 'accessing' }
