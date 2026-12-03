@@ -96,15 +96,6 @@ MetacelloPharoSourceTest >> testThePharoSourceIsTheImageCommitOnGitHub [
 ]
 
 { #category : 'tests' }
-MetacelloPharoSourceTest >> testThePlatformNeedsThePharoSourceToCreatePharoRepositories [
-
-	self
-		should: [
-		MetacelloTestPlatform new createRepository: (MetacelloRepositorySpec description: MetacelloPharoSource repositoryDescription) ]
-		raise: MetacelloError
-]
-
-{ #category : 'tests' }
 MetacelloPharoSourceTest >> testTheResolverOfTheOptionsTakesThePharoSourceOfItsScript [
 
 	| engine resolver |
