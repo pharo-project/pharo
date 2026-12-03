@@ -103,20 +103,6 @@ WorldMorph class >> displaySettingsOn: aBuilder [
 		defaultValue: false
 ]
 
-{ #category : 'updating' }
-WorldMorph class >> doOneCycle [
-
-	WorldState doDrawCycleWith: [
-		| extraWorldsToDraw |
-		extraWorldsToDraw := ExtraWorldListMutex critical: [
-			                     self extraWorldList ].
-		extraWorldsToDraw do: [ :world | world doOneCycle ].
-
-		(self currentWorld isNotNil and: [
-			 (extraWorldsToDraw includes: self currentWorld) not ]) ifTrue: [
-			self currentWorld doOneCycle ] ]
-]
-
 { #category : 'accessing' }
 WorldMorph class >> dragActionBlock [
 
@@ -163,6 +149,13 @@ WorldMorph class >> executeResizeBlock [
 WorldMorph class >> extraWorldList [
 	ExtraWorldList ifNil: [ ExtraWorldList := #() ].
 	^ ExtraWorldList
+]
+
+{ #category : 'extra worlds' }
+WorldMorph class >> extraWorlds [
+	"Answer the worlds of native windows, which every render loop cycles"
+
+	^ ExtraWorldListMutex critical: [ self extraWorldList ]
 ]
 
 { #category : 'settings' }
