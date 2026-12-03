@@ -3,12 +3,6 @@ I am the change manager of the refactorings: I execute the changes that refactor
 
 The key messages are `performCompositeChange:` and `performChanges:` to execute changes, `undoLastRefactoring` (also in the world menu, under Refactoring) to undo, and `changeFactory`, the `ReChangeFactory` that every change and model uses to create changes.
 
-## Examples
-
-```
-ReChangeManager instanceUnique
-```
-
 ## Design Rationale
 
 - Executing a change answers its undo change (see `ReChange`); I push it on my `undo` stack, so undo is executing what I kept. `undoPointers` records, for each refactoring, how many changes to undo so that `undoLastRefactoring` undoes a whole refactoring.
@@ -69,14 +63,6 @@ ReChangeManager class >> initialize [
 ReChangeManager class >> instance [
 
 	^ Instance ifNil: [ Instance := self basicNew initialize ]
-]
-
-{ #category : 'instances' }
-ReChangeManager class >> instanceUnique [
-	"The change manager shared by the whole image, which keeps the undo and redo lists of the refactorings."
-
-	<sampleInstance>
-	^ self instance
 ]
 
 { #category : 'world menu' }
