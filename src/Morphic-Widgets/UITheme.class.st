@@ -2783,18 +2783,6 @@ UITheme >> newEmbeddedMenuIn: aThemedMorph for: aModel [
 		color: (self menuColorFor: aThemedMorph)
 ]
 
-{ #category : 'morph creation' }
-UITheme >> newFocusIndicatorMorphFor: aMorph [
-	"Answer a new focus indicator for the given morph."
-
-	^ BorderedMorph new
-		fillStyle: Color transparent;
-		borderStyle: (SimpleBorderStyle new
-			 width: 3 scaledByDisplayScaleFactor;
-			baseColor: (self baseSelectionColorFor: aMorph));
-		bounds: aMorph focusBounds
-]
-
 { #category : 'private' }
 UITheme >> newFormSetsForScale: scale [
 

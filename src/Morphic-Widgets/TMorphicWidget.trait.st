@@ -79,7 +79,7 @@ TMorphicWidget >> focusIndicatorMorph [
 	^ BorderedMorph new
 		  fillStyle: Color transparent;
 		  borderStyle: (SimpleBorderStyle new
-			   width: 3 scaledByDisplayScaleFactor;
+			   width: 1 scaledByDisplayScaleFactor;
 			   baseColor: (self theme baseSelectionColorFor: self));
 		  bounds: self focusBounds;
 		  privateBounds: self focusBounds;
