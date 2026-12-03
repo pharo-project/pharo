@@ -12,7 +12,8 @@ Class {
 
 { #category : 'private' }
 DesktopRootEventHandler >> closePopUpMenusOf: aWorld by: evt [
-	"Close the pop-up menus open in aWorld, so that the click that closes them does not open another menu. Answer whether there were any."
+	"Close the pop-up menus open in aWorld, so that the click that closes them does not open another menu. Answer whether there were any.
+	Close all of them, not only the first: an open submenu is another menu in aWorld."
 
 	| menus |
 	menus := aWorld submorphs select: [ :each | (each isKindOf: MenuMorph) and: [ each stayUp not ] ].
