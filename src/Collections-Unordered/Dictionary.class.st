@@ -336,10 +336,8 @@ Dictionary >> associationsSelect: aBlock [
 { #category : 'accessing' }
 Dictionary >> at: key [
 	"Answer the value associated with the key.
-	We do not use at:ifAbsent: to avoid a full closure activation"
-	
-	^ ((array at: (self findElementOrNil: key))
-		ifNil: [ ^ self errorKeyNotFound: key ]) value
+	The absent block references self and key via the parameters to force a cleanblock"
+	^ self at: key ifAbsent: [:theKey :theObject | theObject errorKeyNotFound: theKey]
 ]
 
 { #category : 'nested dictionaries' }
@@ -390,8 +388,10 @@ Dictionary >> at: key ifAbsent: aBlock [
 	answer the result of evaluating aBlock."
 
 	^((array at: (self findElementOrNil: key))
-			ifNil: [aBlock]
-			ifNotNil: [:assoc | assoc]) value
+			ifNil: [
+				"if we got a block, we pass key and self as optional parameters"
+				aBlock isBlock ifTrue: [aBlock cull: key cull: self] ifFalse: [aBlock value]]
+			ifNotNil: [:assoc | assoc value]) 
 ]
 
 { #category : 'accessing' }
