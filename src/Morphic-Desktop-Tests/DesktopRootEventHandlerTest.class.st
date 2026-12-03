@@ -80,6 +80,7 @@ DesktopRootEventHandlerTest >> testMouseDownOutsideAnOpenMenuClosesItWithoutOpen
 	self assert: (world submorphs anySatisfy: [ :each | each isKindOf: MenuMorph ]).
 
 	self assert: (handler handleEvent: (self mouseDownAt: 0 @ 0) in: world).
+	"Look for any menu, not only the one opened above: the click must close it and must not open a new world menu either"
 	self assert: (world submorphs noneSatisfy: [ :each | each isKindOf: MenuMorph ])
 ]
 
