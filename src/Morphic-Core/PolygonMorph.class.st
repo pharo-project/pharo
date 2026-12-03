@@ -930,7 +930,7 @@ PolygonMorph >> drawDashedBorderOn: aCanvas usingEnds: anArray [
 PolygonMorph >> drawDropShadowOn: aCanvas [
 	"Display the receiver, a spline curve, approximated by straight
 	line segments."
-	self assert: [vertices notEmpty] description: 'a polygon must have at least one point'.
+	self assert: [vertices isNotEmpty] description: 'a polygon must have at least one point'.
 	closed
 		ifTrue: [aCanvas drawPolygon: self getVertices fillStyle: self shadowColor]
 ]
@@ -1658,10 +1658,10 @@ PolygonMorph >> openOrClosePhrase [
 	| curveName |
 	curveName := (self isCurve
 				ifTrue: ['curve']
-				ifFalse: ['polygon']) translated.
+				ifFalse: ['polygon']).
 	^ closed
-		ifTrue: ['make open {1}' translated format: {curveName}]
-		ifFalse: ['make closed {1}' translated format: {curveName}]
+		ifTrue: ['make open {1}' format: {curveName}]
+		ifFalse: ['make closed {1}' format: {curveName}]
 ]
 
 { #category : 'rotate scale and flex' }
@@ -1836,10 +1836,10 @@ PolygonMorph >> smoothOrSegmentedPhrase [
 	| lineName |
 	lineName := (closed
 					ifTrue: ['outline']
-					ifFalse: ['line']) translated.
+					ifFalse: ['line']).
 	^ self isCurve
-		ifTrue: [ 'make segmented {1}' translated format: {lineName} ]
-		ifFalse: [ 'make smooth {1}' translated format: {lineName} ]
+		ifTrue: [ 'make segmented {1}' format: {lineName} ]
+		ifFalse: [ 'make smooth {1}' format: {lineName} ]
 ]
 
 { #category : 'stepping' }

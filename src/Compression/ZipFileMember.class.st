@@ -27,12 +27,12 @@ ZipFileMember >> canonicalizeFileName [
 	Backslashes are treated as separators too, since some Windows tools write them."
 
 	| isDirectory segments |
-	isDirectory := fileName notEmpty and: [ '/\' includes: fileName last ].
+	isDirectory := fileName isNotEmpty and: [ '/\' includes: fileName last ].
 	segments := (fileName copyReplaceAll: '\' with: '/') findTokens: '/'.
 	segments := segments reject: [ :each | each = '.' or: [ each = '..' ] ].
-	(segments notEmpty and: [ self isDriveLetter: segments first ]) ifTrue: [ segments := segments allButFirst ].
+	(segments isNotEmpty and: [ self isDriveLetter: segments first ]) ifTrue: [ segments := segments allButFirst ].
 	fileName := '/' join: segments.
-	(isDirectory and: [ fileName notEmpty ]) ifTrue: [ fileName := fileName , '/' ]
+	(isDirectory and: [ fileName isNotEmpty ]) ifTrue: [ fileName := fileName , '/' ]
 ]
 
 { #category : 'initialization' }
@@ -96,7 +96,7 @@ ZipFileMember >> localHeaderRelativeOffset [
 { #category : 'testing' }
 ZipFileMember >> looksLikeDirectory [
 
-	^ (fileName notEmpty and: [ fileName last = $/ ]) and: [ uncompressedSize = 0 ]
+	^ (fileName isNotEmpty and: [ fileName last = $/ ]) and: [ uncompressedSize = 0 ]
 ]
 
 { #category : 'private - reading' }

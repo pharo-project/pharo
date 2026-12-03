@@ -10,9 +10,8 @@ Class {
 		'contentStream',
 		'uri'
 	],
-	#category : 'Network-MIME-Base',
-	#package : 'Network-MIME',
-	#tag : 'Base'
+	#category : 'Network-Mail',
+	#package : 'Network-Mail'
 }
 
 { #category : 'instance creation' }

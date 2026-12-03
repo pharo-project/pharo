@@ -1039,7 +1039,7 @@ OCParser >> parseStatementInto: statementList periodList: periods withAcceptedSt
 
 	"If the previous node in the statement list is a return node, mark this node as unreachable"
 
-	(statementList notEmpty and: [ statementList last isReturn ]) ifTrue: [
+	(statementList isNotEmpty and: [ statementList last isReturn ]) ifTrue: [
 		node addError: 'Unreachable statement' ].
 
 	"Commit the statement to the statements list"
@@ -1220,7 +1220,7 @@ OCParser >> patchNegativeLiteral [
 	currentToken value = 0
 		ifTrue:
 			[(source isNotNil and:
-					[source notEmpty
+					[source isNotEmpty
 						and: [(source at: (currentToken start min: source size)) = $-]])
 				ifFalse: [^self]].
 	nextToken := currentToken.

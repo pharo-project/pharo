@@ -79,7 +79,7 @@ SettingsManagerTest >> testAllSystemSettingsCanBeBuilt [
 	settings := SettingsManager forSystemSettings settings.
 
 	self denyEmpty: settings.
-	self assertEmpty: (settings select: [ :each | each parentName notNil and: [ each hasParent not ] ])
+	self assertEmpty: (settings select: [ :each | each parentName isNotNil and: [ each hasParent not ] ])
 ]
 
 { #category : 'tests' }

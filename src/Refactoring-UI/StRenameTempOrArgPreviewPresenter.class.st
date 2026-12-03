@@ -266,7 +266,7 @@ StRenameTempOrArgPreviewPresenter >> globalActiveScope [
 { #category : 'accessing' }
 StRenameTempOrArgPreviewPresenter >> hasWarning [
 
-	^ driver notNil and: [ driver hasFailedBehaviorPreservingPreconditions ]
+	^ driver isNotNil and: [ driver hasFailedBehaviorPreservingPreconditions ]
 ]
 
 { #category : 'accessing' }

@@ -270,7 +270,7 @@ DeprecationTest >> testMessageTextFromBlock [
 	notification := [ self deprecated: 'test']
 			on: (self class environment at: #Deprecation)
 			do: [ :d | d ].
-	self assert: notification messageText notNil
+	self assert: notification messageText isNotNil
 ]
 
 { #category : 'tests - strategies' }

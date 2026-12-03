@@ -13,5 +13,5 @@ Class {
 ManifestFFIKernel class >> manuallyResolvedDependencies [
 
 	<ignoreForCoverage>
-	^ #(#'Zinc-Character-Encoding-Core' #'Transcript-NonInteractive' #'Collections-Abstract' #'System-Platforms' #'System-Support')
+	^ #(#'Zinc-Character-Encoding-Core' #'Transcript-NonInteractive' #'Collections-Abstract' #'System-Support')
 ]

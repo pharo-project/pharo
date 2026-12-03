@@ -67,7 +67,7 @@ ClyCommandGroupMenuRenderer >> registerGroup: aPresentedGroup on: aBuilder paren
 		each isGroup
 			ifTrue: [ self registerGroup: each on: aBuilder parentName: aPresentedGroup dynamicName actualName: ownName ]
 			ifFalse: [ self registerItem: each on: aBuilder inGroup: aPresentedGroup actualName: ownName ] ].
-	(descriptor isInlined and: [ aBuilder items notEmpty ]) ifTrue: [ aBuilder withSeparatorAfter ]
+	(descriptor isInlined and: [ aBuilder items isNotEmpty ]) ifTrue: [ aBuilder withSeparatorAfter ]
 ]
 
 { #category : 'registering' }
@@ -185,7 +185,7 @@ ClyCommandGroupMenuRenderer >> renderItem: aPresentedCommand on: aMenu [
 	activator := aPresentedCommand activator.
 	activator ifNil: [ ^ self renderCommand: aPresentedCommand command on: aMenu ].
 	command := aPresentedCommand command.
-	command menuAlternatives notEmpty
+	command menuAlternatives isNotEmpty
 		ifTrue: [
 			command menuAlternatives do: [ :each | | alternative |
 				alternative := activator newForCommand: each.
