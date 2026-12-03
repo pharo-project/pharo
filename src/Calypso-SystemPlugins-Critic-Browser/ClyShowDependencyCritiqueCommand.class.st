@@ -1,4 +1,6 @@
 "
+Open dependency analyzer
+
 I a command which opens dependency browser of given package which is my analyzed object
 "
 Class {
@@ -9,24 +11,20 @@ Class {
 }
 
 { #category : 'testing' }
-ClyShowDependencyCritiqueCommand class >> canBeExecutedInContext: aCriticContext [
-	(super canBeExecutedInContext: aCriticContext) ifFalse: [ ^false ].
+ClyShowDependencyCritiqueCommand >> canBeExecuted [
 
-	^aCriticContext selectedCritique class = ArchitecturalCritique
-]
+	super canBeExecuted ifFalse: [ ^ false ].
 
-{ #category : 'accessing' }
-ClyShowDependencyCritiqueCommand >> defaultMenuIconName [
-	^#smallWindow
-]
-
-{ #category : 'table decoration' }
-ClyShowDependencyCritiqueCommand >> description [
-	^'Open dependency analyzer'
+	^ self context selectedCritique class = ArchitecturalCritique
 ]
 
 { #category : 'execution' }
-ClyShowDependencyCritiqueCommand >> execute [
+ClyShowDependencyCritiqueCommand >> executeRefactoring [
 
-	(StPackageDependenciesPresenter onPackagesNamed: { analyzedObject name }) open
+	(StPackageDependenciesPresenter onPackagesNamed: { self analyzedObject name }) open
+]
+
+{ #category : 'accessing' }
+ClyShowDependencyCritiqueCommand >> iconName [
+	^#smallWindow
 ]

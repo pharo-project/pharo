@@ -16,8 +16,8 @@ ClyClassSideLinkTableDecorator class >> decorateMainTableCell: anItemCellMorph i
 	super decorateMainTableCell: anItemCellMorph inContext: itemContext.
 
 	command := ClySwitchToClassSideCommand new.
-	itemContext prepareNewCommand: command.
-	activator := CmdCommandActivator new
+	command context: itemContext.
+	activator := ClyCommandActivator new
 			command: command;
 			context: itemContext.
 	icon := anItemCellMorph iconNamed: #forward.
@@ -28,20 +28,6 @@ ClyClassSideLinkTableDecorator class >> decorateMainTableCell: anItemCellMorph i
 
 { #category : 'decoration' }
 ClyClassSideLinkTableDecorator class >> decorateTableCell: anItemCellMorph of: aDataSourceItem [
-]
-
-{ #category : 'decoration' }
-ClyClassSideLinkTableDecorator class >> methodDecorationStrategy [
-	<classAnnotation>
-
-	^ClyTableDecorationStrategyAnnotation for: ClyFullBrowserMethodContext
-]
-
-{ #category : 'decoration' }
-ClyClassSideLinkTableDecorator class >> methodGroupDecorationStrategy [
-	<classAnnotation>
-
-	^ClyTableDecorationStrategyAnnotation for: ClyMethodsInProtocolGroup asCalypsoItemContext
 ]
 
 { #category : 'decoration' }

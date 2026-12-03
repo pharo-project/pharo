@@ -9,10 +9,10 @@ Class {
 	#tag : 'Manifest'
 }
 
-{ #category : 'metadata' }
+{ #category : 'meta data' }
 ManifestKernelTests class >> dependencies [
 
-	^ #( #'Graphics-Primitives' #'System-Announcements' #'Morphic-Core' #'Morphic-Base' #'System-Changes' #'Collections-Strings' #'Collections-Unordered'
+	^ #( #'Graphics-Primitives' #'System-Announcements' #'Morphic-Core' #'System-Changes' #'Collections-Strings' #'Collections-Unordered'
 	   #Jobs #'Collections-Streams' #'FileSystem-Disk' #'System-Support' #'Text-Core' #'Collections-Abstract' #CollectionsTests #'Collections-Support'
 	     #'Collections-Sequenceable' #'SUnit-Core' #Tests #'OpalCompiler-Core' #Traits #Kernel #'Collections-Weak' #UIManager )
 ]
@@ -24,7 +24,7 @@ ManifestKernelTests class >> manuallyResolvedDependencies [
 	^ #(#'Transcript-NonInteractive')
 ]
 
-{ #category : 'metadata' }
+{ #category : 'meta data' }
 ManifestKernelTests class >> packageName [
 	^ #KernelTests
 ]

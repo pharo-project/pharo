@@ -71,11 +71,14 @@ ScopedSelector >> bindAliasIn: aClass [
 	If many extensions are available on the same class, with the same name => conflict.
 	If there is an extension"
 
-	| theAliasedMethod allVisibleExtensionsForThisClass locallyDefined methodsInConflict |
+	| theAliasedMethod allVisibleExtensionsForThisClass locallyDefined methodsInConflict existingMethod isLegacyExtension |
 	allVisibleExtensionsForThisClass := self visibleExtensionsOn: aClass.
 
 	"Prevent conflicts!"
-	locallyDefined := aClass includesSelector: self symbol.
+	existingMethod := aClass methodDict at: self symbol ifAbsent: [ nil ].
+	isLegacyExtension := Extension allowMigration and: [existingMethod isNotNil and: [ existingMethod isExtension ] ].
+
+	locallyDefined := (aClass includesSelector: self symbol) and: [ isLegacyExtension not ].
 	methodsInConflict := locallyDefined
 		ifTrue: [ 1 ]
 		ifFalse: [ 0 ].
@@ -206,6 +209,12 @@ ScopedSelector >> keywords [
 ]
 
 { #category : 'accessing' }
+ScopedSelector >> localizedForPresenter: aSpLabelPresenter [
+
+	^ self asString localizedForPresenter: aSpLabelPresenter
+]
+
+{ #category : 'accessing' }
 ScopedSelector >> lookupAliasedMethodOnReceiverClass: aClass [
 
 	^ self lookupAliasedMethodOnReceiverClass: aClass lookupClass: nil
@@ -222,7 +231,7 @@ ScopedSelector >> lookupAliasedMethodOnReceiverClass: aClass lookupClass: lookup
 	theLookupClass := lookupClass ifNil: [ aClass ].
 
 	allVisibleExtensions := owner visibleExtensions.
-	[ theLookupClass notNil ] whileTrue: [
+	[ theLookupClass isNotNil ] whileTrue: [
 			| allVisibleExtensionsForThisClass |
 			
 			"For each class, look for a normal method or an extension with my same name.

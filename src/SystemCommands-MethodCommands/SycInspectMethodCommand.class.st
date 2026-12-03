@@ -3,27 +3,21 @@ Inspect the selected methods
 "
 Class {
 	#name : 'SycInspectMethodCommand',
-	#superclass : 'SycMethodExtraCmCommand',
+	#superclass : 'SycMethodCommand',
 	#category : 'SystemCommands-MethodCommands',
 	#package : 'SystemCommands-MethodCommands'
 }
 
-{ #category : 'executing' }
-SycInspectMethodCommand >> applyCommandResult [
+{ #category : 'execution' }
+SycInspectMethodCommand >> execute [
 
-	self methods do: #inspect
+	self methods do: [ :method | method inspect ]
 ]
 
 { #category : 'accessing' }
-SycInspectMethodCommand >> description [
+SycInspectMethodCommand >> iconName [
 
-	^ 'Inspect the selected methods'
-]
-
-{ #category : 'accessing' }
-SycInspectMethodCommand >> icon [
-
-	^ self iconNamed: #inspect
+	^ #inspect
 ]
 
 { #category : 'accessing' }

@@ -484,19 +484,20 @@ WidgetExample class >> exampleTextEntryWithCompletionDialog [
 { #category : 'examples' }
 WidgetExample class >> exampleWindowWithToolbars [
 	"Open an example window with toolbars."
-	"self exampleWindowWithToolbars"
-	<script>
 
+	"self exampleWindowWithToolbars"
+
+	<script>
 	| win fileMenu tools dock text holder |
 	win := StandardWindow new.
 	fileMenu := win newMenu.
-	fileMenu addToggle: 'Open' translated target: nil selector: #openFile.	"would be model"
+	fileMenu addToggle: 'Open' target: nil selector: #openFile. "would be model"
 	fileMenu lastItem
 		font: win theme menuFont;
 		icon: (self iconNamed: #smallOpen);
 		keyText: 'Ctrl+O'.
 	fileMenu
-		addToggle: 'Save' translated
+		addToggle: 'Save'
 		target: nil
 		selector: #saveFile
 		getStateSelector: nil
@@ -505,58 +506,51 @@ WidgetExample class >> exampleWindowWithToolbars [
 		font: win theme menuFont;
 		icon: (self iconNamed: #smallSave);
 		keyText: 'Ctrl+S'.
-	fileMenu
-		addToggle: 'Print...' translated
-		target: nil
-		selector: #print.
+	fileMenu addToggle: 'Print...' target: nil selector: #print.
 	fileMenu lastItem
 		font: win theme menuFont;
 		icon: (self iconNamed: #smallPrint);
 		keyText: 'Ctrl+P'.
-	tools := win
-		newToolbar:
-			{(win
-				newButtonFor: nil
-				getState: nil
-				action: #openFile
-				arguments: nil
-				getEnabled: nil
-				labelForm: (self iconNamed: #smallOpen)
-				help: 'Open file' translated).	"if we had a model it would go here"
-			(win
-				newButtonFor: nil
-				getState: nil
-				action: #saveFile
-				arguments: nil
-				getEnabled: nil
-				labelForm: (self iconNamed: #smallSave)
-				help: 'Save file' translated).
-			(win
-				newButtonFor: nil
-				getState: nil
-				action: #print
-				arguments: nil
-				getEnabled: nil
-				labelForm: (self iconNamed: #smallPrint)
-				help: 'Print' translated)}.
+	tools := win newToolbar: {
+		         (win
+			          newButtonFor: nil
+			          getState: nil
+			          action: #openFile
+			          arguments: nil
+			          getEnabled: nil
+			          labelForm: (self iconNamed: #smallOpen)
+			          help: 'Open file'). "if we had a model it would go here"
+		         (win
+			          newButtonFor: nil
+			          getState: nil
+			          action: #saveFile
+			          arguments: nil
+			          getEnabled: nil
+			          labelForm: (self iconNamed: #smallSave)
+			          help: 'Save file').
+		         (win
+			          newButtonFor: nil
+			          getState: nil
+			          action: #print
+			          arguments: nil
+			          getEnabled: nil
+			          labelForm: (self iconNamed: #smallPrint)
+			          help: 'Print') }.
 	holder := NewValueHolder new.
-	text := win
-		newTextEditorFor: holder
-		getText: #value
-		setText: #value:.
+	text := win newTextEditorFor: holder getText: #value setText: #value:.
 	dock := win newToolDockingBar.
 	dock
-		add: 'File' translated
-			font: win theme menuBarFont
-			icon: (self iconNamed: #smallOpen)
-			help: 'File operations' translated
-			subMenu: fileMenu;
+		add: 'File'
+		font: win theme menuBarFont
+		icon: (self iconNamed: #smallOpen)
+		help: 'File operations'
+		subMenu: fileMenu;
 		addMorphBack: tools.
 	win
-		addMorph: dock
-			fullFrame: (LayoutFrame identity bottomFraction: 0;  bottomOffset: dock minExtent y);
-		addMorph: text
-			fullFrame: (LayoutFrame identity topOffset: dock minExtent y).
+		addMorph: dock fullFrame: (LayoutFrame identity
+			 bottomFraction: 0;
+			 bottomOffset: dock minExtent y);
+		addMorph: text fullFrame: (LayoutFrame identity topOffset: dock minExtent y).
 	win
 		themeChanged;
 		openInWorld

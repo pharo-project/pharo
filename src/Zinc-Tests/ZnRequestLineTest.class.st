@@ -16,6 +16,14 @@ ZnRequestLineTest >> testReading [
 ]
 
 { #category : 'testing' }
+ZnRequestLineTest >> testReadingPortOutOfRange [
+
+	| string |
+	string := 'GET http://foo:65536/bar HTTP/1.1' , String crlf.
+	self should: [ ZnRequestLine readFrom: string readStream ] raise: ZnPortNotANumber
+]
+
+{ #category : 'testing' }
 ZnRequestLineTest >> testReadingWrongMethod [
 	| string |
 	string := 'GETT /foo/bar/xyz.txt HTTP/1.1', String crlf.
@@ -32,7 +40,7 @@ ZnRequestLineTest >> testReadingWrongVersion [
 { #category : 'testing' }
 ZnRequestLineTest >> testWriting [
 	| requestLine string |
-	requestLine := ZnRequestLine method: 'GET' uri: '/foo/bar/xyz.txt'.
+	requestLine := ZnRequestLine method: #GET uri: '/foo/bar/xyz.txt'.
 	string := String streamContents: [ :stream | requestLine writeOn: stream ].
 	self assert: string equals: 'GET /foo/bar/xyz.txt HTTP/1.1' , String crlf
 ]

@@ -8,27 +8,32 @@ Class {
 	#package : 'SystemCommands-ClassCommands'
 }
 
-{ #category : 'accessing' }
-SycBrowseClassCommand >> defaultMenuIconName [
-	^#browse
+{ #category : 'execution' }
+SycBrowseClassCommand >> executeRefactoring [
+	targetClass browse
 ]
 
 { #category : 'accessing' }
-SycBrowseClassCommand >> defaultMenuItemName [
+SycBrowseClassCommand >> iconName [
+	^#browse
+]
+
+{ #category : 'testing' }
+SycBrowseClassCommand >> isAvailableInMenuOf: aToolContext [
+
+	^ aToolContext isSourceCodeContext
+]
+
+{ #category : 'accessing' }
+SycBrowseClassCommand >> name [
 	^'Browse'
 ]
 
 { #category : 'execution' }
-SycBrowseClassCommand >> execute [
-	targetClass browse
-]
-
-{ #category : 'execution' }
-SycBrowseClassCommand >> prepareFullExecutionInContext: aToolContext [
+SycBrowseClassCommand >> prepareFullExecution [
 
 	| scope |
 	scope := RBBrowserEnvironment new.
-	super prepareFullExecutionInContext: aToolContext.
-	targetClass := (scope at: aToolContext selectedSourceNode name) 
-		ifNil: [ aToolContext lastSelectedClass ]
+	targetClass := (scope at: self context selectedSourceNode name)
+		ifNil: [ self context lastSelectedClass ]
 ]

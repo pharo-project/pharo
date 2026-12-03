@@ -1,5 +1,5 @@
 "
-I'm a simple command to inspect any AST node.
+Inspects the selected AST node
 "
 Class {
 	#name : 'SycInspectNodeCommand',
@@ -8,23 +8,32 @@ Class {
 	#package : 'SystemCommands-SourceCodeCommands'
 }
 
-{ #category : 'execution' }
-SycInspectNodeCommand >> asRefactorings [
+{ #category : 'testing' }
+SycInspectNodeCommand >> canBeExecuted [
 
-	self error: 'Not a refactoring'
-]
-
-{ #category : 'execution' }
-SycInspectNodeCommand >> defaultMenuIconName [
-	^ #smallInspectIt
-]
-
-{ #category : 'execution' }
-SycInspectNodeCommand >> defaultMenuItemName [
-	^'Inspect AST Node ' , sourceNode class name
+	^ self context lastSelectedSourceNode isNotNil
 ]
 
 { #category : 'execution' }
 SycInspectNodeCommand >> execute [
-	sourceNode inspect
+
+	self context lastSelectedSourceNode inspect
+]
+
+{ #category : 'accessing' }
+SycInspectNodeCommand >> iconName [
+
+	^ #smallInspectIt
+]
+
+{ #category : 'accessing' }
+SycInspectNodeCommand >> name [
+
+	^ 'Inspect AST Node ', self context lastSelectedSourceNode class name
+]
+
+{ #category : 'accessing' }
+SycInspectNodeCommand >> order [
+
+	^ 1.4
 ]

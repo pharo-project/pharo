@@ -697,21 +697,6 @@ ZnClientTest >> testProgressNoIfFail [
 ]
 
 { #category : 'testing' }
-ZnClientTest >> testQueryGoogle [
-	| client |
-	(client := ZnClient new)
-		http;
-		host: 'www.google.com';
-		addPath: 'search';
-		queryAt: 'q' put: 'Pharo Smalltalk';
-		get.
-	self assert: client isSuccess.
-	self assert: (client response contentType matches: ZnMimeType textHtml).
-	self assert: (client contents includesSubstring: 'pharo.org').
-	client close
-]
-
-{ #category : 'testing' }
 ZnClientTest >> testRedirect [
 	| client response target |
 	target := 'http://zn.stfx.eu'.
@@ -729,7 +714,7 @@ ZnClientTest >> testRedirect [
 			beOneShot;
 			maxNumberOfRedirects: 0;
 			get: target;
-			response ] on: ZnTooManyRedirects do: [ :exception | exception resume ].
+			response ] on: ZnTooManyRedirects do: [ :exception | exception resume: #doNotRetry ].
 	self assert: response isRedirect
 ]
 

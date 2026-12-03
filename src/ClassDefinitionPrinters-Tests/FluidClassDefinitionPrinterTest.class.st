@@ -132,7 +132,7 @@ FluidClassDefinitionPrinterTest >> testExpandedOnClassWithoutTag [
 	sharedVariables: {};
 	sharedPools: {};
 	tag: '''';
-	package: ''Kernel-BytecodeEncoders'''
+	package: ''System-Interpreter'''
 ]
 
 { #category : 'tests - expanded' }

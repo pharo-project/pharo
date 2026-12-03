@@ -108,7 +108,9 @@ Symbol class >> intern: aStringOrSymbol [
 
 	SymbolTableSemaphore enabled ifFalse: [
 		^ self rawIntern: aStringOrSymbol ].
-	^ SymbolTableSemaphore singleInstance critical: [ self rawIntern: aStringOrSymbol ]
+	^ SymbolTableSemaphore singleInstance
+		critical: [ self rawIntern: aStringOrSymbol ]
+		ifError: [ :err | err signal ]
 ]
 
 { #category : 'instance creation' }
@@ -412,6 +414,7 @@ Symbol >> capitalized [
 { #category : 'copying' }
 Symbol >> copy [
 	"Answer with the receiver, because Symbols are unique."
+	^ self
 ]
 
 { #category : 'converting' }

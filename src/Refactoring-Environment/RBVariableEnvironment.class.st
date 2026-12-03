@@ -42,17 +42,17 @@ RBVariableEnvironment class >> on: anEnvironment readersOfInstanceVariable: aStr
 
 { #category : 'instance creation' }
 RBVariableEnvironment class >> on: anEnvironment referencesToClassVariable: aSymbol in: aClass [
+
 	| newEnv definingClass assoc |
 	newEnv := (self onEnvironment: anEnvironment)
-				label: 'References to ''' , aSymbol , ''' in ' , aClass name;
-				yourself.
+		          label: 'References to ''' , aSymbol , ''' in ' , aClass name;
+		          yourself.
 	definingClass := aClass whichClassDefinesClassVar: aSymbol.
 	assoc := definingClass bindingOf: aSymbol.
-	definingClass withAllSubclassesDo:
-			[:cls |
-			((cls whichSelectorsReferTo: assoc) notEmpty or:[ (cls classSide whichSelectorsReferTo: assoc) notEmpty])
-				ifTrue: [newEnv addClass: cls classVariable: aSymbol]].
-	^newEnv
+	definingClass withAllSubclassesDo: [ :cls |
+		((cls whichSelectorsReferTo: assoc) isNotEmpty or: [ (cls classSide whichSelectorsReferTo: assoc) isNotEmpty ]) ifTrue: [
+			newEnv addClass: cls classVariable: aSymbol ] ].
+	^ newEnv
 ]
 
 { #category : 'instance creation' }

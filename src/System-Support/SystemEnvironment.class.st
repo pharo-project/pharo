@@ -396,6 +396,15 @@ SystemEnvironment >> pseudoVariables [
 		  pseudoVariables := PseudoVariable lookupDictionary ]
 ]
 
+{ #category : 'selector table' }
+SystemEnvironment >> recordSelector: aSelector [
+	"We record all selectors that are used as method names.
+	The selector table is a weak table of selectors, used by tools.
+	Only done for non an"
+
+	Symbol recordSelector: aSelector
+]
+
 { #category : 'accessing - classes and traits' }
 SystemEnvironment >> removeClassNamed: aName [
 	"Invoked from fileouts: if there is currently a class in the system named aName, then remove it"
@@ -424,14 +433,23 @@ SystemEnvironment >> removeKey: key ifAbsent: aBlock [
 { #category : 'renaming' }
 SystemEnvironment >> renameClass: aClass from: oldName [
 
-	| oldref |
+	| oldref registeredMethods |
 	oldref := self associationAt: oldName.
 	self removeKey: oldName.
 	oldref key: aClass name.
 	self add: oldref. "Old association preserves old refs"
+	"Methods compiled while the new name was undeclared are recompiled to refer to the class, as at:put: does for a new global"
+	registeredMethods := #(  ).
+	(self undeclaredRegistry includesKey: aClass name) ifTrue: [
+		| undeclared |
+		undeclared := self undeclaredRegistry associationAt: aClass name.
+		undeclared class == UndeclaredVariable ifTrue: [
+			registeredMethods := undeclared removeProperty: #registeredMethods ifAbsent: [ #(  ) ] ].
+		self undeclaredRegistry removeKey: aClass name ].
 	self flushClassNameCache.
 	SourcesManager current writeClassRenamed: aClass oldName: oldName.
-	self class codeChangeAnnouncer announce: (ClassRenamed class: aClass oldName: oldName newName: aClass name)
+	self class codeChangeAnnouncer announce: (ClassRenamed class: aClass oldName: oldName newName: aClass name).
+	registeredMethods do: [ :aMethod | aMethod isInstalled ifTrue: [ aMethod recompile ] ]
 ]
 
 { #category : 'renaming' }

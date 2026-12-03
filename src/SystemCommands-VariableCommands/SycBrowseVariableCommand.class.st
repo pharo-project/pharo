@@ -5,23 +5,30 @@ For global variable I open browser of class of variable value
 "
 Class {
 	#name : 'SycBrowseVariableCommand',
-	#superclass : 'SycVariableCommand',
+	#superclass : 'SycVariableNavigationCommand',
 	#category : 'SystemCommands-VariableCommands',
 	#package : 'SystemCommands-VariableCommands'
 }
 
+{ #category : 'testing' }
+SycBrowseVariableCommand >> canBeExecuted [
+	"The full browser variables menu already has its own Browse entry."
+
+	^ self context isFullBrowserVariableContext not and: [ super canBeExecuted ]
+]
+
+{ #category : 'execution' }
+SycBrowseVariableCommand >> executeRefactoring [
+
+	variables last openBrowser
+]
+
 { #category : 'accessing' }
-SycBrowseVariableCommand >> defaultMenuIconName [
+SycBrowseVariableCommand >> iconName [
 	^#browse
 ]
 
 { #category : 'accessing' }
-SycBrowseVariableCommand >> defaultMenuItemName [
+SycBrowseVariableCommand >> name [
 	^'Browse'
-]
-
-{ #category : 'execution' }
-SycBrowseVariableCommand >> execute [
-
-	variables last openBrowser
 ]

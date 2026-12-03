@@ -10,20 +10,20 @@ def isWindows(){
 
 // Answers if we are in a development branch (we assume is a development branch if it starts with "Pharo")
 def isDevelopmentBranch() {
-	def branchName =  env.BRANCH_NAME 
+	def branchName =  env.BRANCH_NAME
 	def baseName = branchName.substring(0, 5)
-	
+
 	return baseName == "Pharo"
 }
 
 // Extracts Pharo version from the development branch (if it is "Pharo7.0" it will answer "7.0")
 def getPharoVersionFromBranch() {
-	def branchName =  env.BRANCH_NAME 
+	def branchName =  env.BRANCH_NAME
 	return branchName.substring(5)
 }
 
 def shell(params){
-    if(isWindows()) bat(params) 
+    if(isWindows()) bat(params)
     else sh(params)
 }
 
@@ -75,7 +75,7 @@ def shellOutput(params){
 def notifyBuild(status){
   node('unix'){ stage('notify'){
   try{
-  
+
   //If this is development, we send the email to the beta list
   def toMail = "log-ci-beta@lists.pharo.org"
   def buildKind = env.BRANCH_NAME
@@ -86,28 +86,28 @@ def notifyBuild(status){
     toMail = "log-ci@lists.pharo.org"
     buildKind = getPharoVersionFromBranch()
   }
-  
+
   //We checkout scm to have access to the log information
   checkout scm
   def owner = "pharo-project"
   def title = status
-  
+
   //Get the merge information from the last commit
   def logMessage = shellOutput('git log -1 --format="%B"')
   def logSHA = shellOutput('git log -1 --format="%p"')
-  
+
   def mailMessage = "Could not extract further issue information from commit message: ${logMessage}"
-  
+
   //If there is no pull request information, we will send a log with the last commit message only
-  def isPRMergeCommit = logMessage.startsWith("Merge pull request ")  
+  def isPRMergeCommit = logMessage.startsWith("Merge pull request ")
   if (isPRMergeCommit) {
     def pullRequestId = logMessage.split(' ')[3].substring(1)
     def githubPullRequestHttpRequest = "https://api.github.com/repos/${owner}/pharo/pulls/${pullRequestId}"
     def response = httpRequest githubPullRequestHttpRequest
-    if (response.status == 200) { 
+    if (response.status == 200) {
       def pullRequestJSON = readJSON text: response.content
       def pullRequestTitle = pullRequestJSON['title']
-      
+
       def pullRequestUrl = "https://github.com/${owner}/pharo/pull/${pullRequestId}"
       mailMessage = """The Pull Request #${pullRequestId} was integrated: \"${pullRequestTitle}\"
 Pull request url: ${pullRequestUrl}
@@ -115,7 +115,7 @@ Pull request url: ${pullRequestUrl}
       title = pullRequestTitle
       def issueNumber = pullRequestJSON['head']['ref'].split('-')[0]
       def issueUrl = "https://github.com/pharo-project/pharo/issues/${issueNumber}"
-      
+
       mailMessage += """
 Issue Url: ${issueUrl}"""
     } else {
@@ -123,9 +123,9 @@ Issue Url: ${issueUrl}"""
 No associated issue found"""
     }
   }
-  
+
   def body = """There is a new Pharo build available!
-  
+
 The status of the build #${env.BUILD_NUMBER} was: ${status}.
 
 ${mailMessage}
@@ -146,7 +146,7 @@ Build Url: ${env.BUILD_URL}
 def defineIsoTestStage(projectName, testPackages=""){
     stage("Tests-ISO-" + projectName) {
         def testGroup = "Tests"
-        timeout(2) {
+        timeout(5) {
             dir(env.STAGE_NAME){
                 def PHARO_MAJOR = shellOutput('git describe --tags --first-parent | cut -d\'-\' -f 1 | cut -c 2- | cut -d\'.\' -f 1-1')
                 def PHARO_MINOR = shellOutput('git describe --tags --first-parent | cut -d\'-\' -f 1 | cut -c 2- | cut -d\'.\' -f 2-2')
@@ -163,32 +163,94 @@ def defineIsoTestStage(projectName, testPackages=""){
                 In that case, take the packages specified by the user instead of the project packages.
                 */
                 def testPackageArguments = testPackages == "" ? "--project-name ${projectName}" : testPackages
-                shell "bash -c './pharo metacello.image test --junit-xml-output --stage-name ${env.STAGE_NAME} ${testPackageArguments}'"
+                // As runTests.sh does: tests know they run on the CI, and a deprecation they run is an error
+                shell "bash -c 'PHARO_CI_TESTING_ENVIRONMENT=1 ./pharo metacello.image test --junit-xml-output --deprecations-as-errors --stage-name ${env.STAGE_NAME} ${testPackageArguments}'"
                 junit allowEmptyResults: false, testResults: "${env.STAGE_NAME}*.xml"
             }
         }
     }
 }
 
+// The bootstrap cache holds the output of 3-prepare.sh (see bootstrap/scripts/bootstrap-cache.sh).
+// Development branch builds always bootstrap and archive it; pull request builds only read it.
+def bootstrapBundleDirectory() {
+    return "build/bootstrap-bundle"
+}
+
+// The full name of the multibranch job that holds this branch or pull request
+def multibranchJobName() {
+    return env.JOB_NAME.substring(0, env.JOB_NAME.lastIndexOf('/'))
+}
+
+// Answers whether the output of 3-prepare.sh was restored from the last successful build of the target branch
+def restoreBootstrapCache() {
+    if (isDevelopmentBranch() || env.CHANGE_TARGET == null) {
+        currentBuild.description = "Full bootstrap"
+        return false
+    }
+    try {
+        // lastSuccessful() also accepts unstable builds, such as builds with failing tests
+        copyArtifacts(
+            projectName: "${multibranchJobName()}/${env.CHANGE_TARGET}",
+            selector: lastSuccessful(),
+            filter: "${bootstrapBundleDirectory()}/*",
+            optional: true)
+        def force = params.FORCE_BOOTSTRAP ? 1 : 0
+        // bootstrap-cache.sh exits with 0 on a hit, 1 on a miss and anything else on an error
+        def status = sh(returnStatus: true, script: "BOOTSTRAP_ARCH=64 BOOTSTRAP_FORCE=${force} bash ./bootstrap/scripts/bootstrap-cache.sh restore ${bootstrapBundleDirectory()}")
+        currentBuild.description = status == 0 ? "Bootstrap cache hit" : (status == 1 ? "Bootstrap cache miss" : "Bootstrap cache error")
+        return status == 0
+    } catch (org.jenkinsci.plugins.workflow.steps.FlowInterruptedException e) {
+        // The build was aborted: stop
+        throw e
+    } catch (e) {
+        // The cache only saves time: when it fails, bootstrap as on a miss
+        echo "Bootstrap cache error, running the full bootstrap: ${e}"
+        currentBuild.description = "Bootstrap cache error"
+        return false
+    }
+}
+
+def saveBootstrapCache() {
+    shell "BUILD_NUMBER=${BUILD_NUMBER} BOOTSTRAP_ARCH=64 bash ./bootstrap/scripts/bootstrap-cache.sh save ${bootstrapBundleDirectory()}"
+    archiveArtifacts artifacts: "${bootstrapBundleDirectory()}/*", fingerprint: true
+}
+
 def bootstrapImage(){
     cleanWs()
     try {
-        stage ("Fetch Requirements") {  
+        def cacheHit = false
+        stage ("Fetch Requirements") {
             checkout scm
+            cacheHit = restoreBootstrapCache()
             // Stage 1 is to remove any artefacts, not required for Jenkins
-            shell "BUILD_NUMBER=${BUILD_NUMBER} BOOTSTRAP_ARCH=64 bash ./bootstrap/scripts/2-download.sh"
+            shell "BUILD_NUMBER=${BUILD_NUMBER} BOOTSTRAP_ARCH=64 BOOTSTRAP_CACHE_HIT=${cacheHit ? 1 : 0} bash ./bootstrap/scripts/2-download.sh"
         }
 
         stage ("Bootstrap") {
-            shell "BUILD_NUMBER=${BUILD_NUMBER} BOOTSTRAP_ARCH=64 bash ./bootstrap/scripts/3-prepare.sh"
+            if (cacheHit) {
+                echo "Bootstrap cache hit: skipping 3-prepare.sh"
+            } else {
+                shell "BUILD_NUMBER=${BUILD_NUMBER} BOOTSTRAP_ARCH=64 bash ./bootstrap/scripts/3-prepare.sh"
+                // Saved before 4-installMetacello.sh, which changes bootstrap.image in place
+                if (isDevelopmentBranch()) {
+                    saveBootstrapCache()
+                }
+            }
         }
 
         stage ("Metacello") {
-            shell "BUILD_NUMBER=${BUILD_NUMBER} BOOTSTRAP_ARCH=64 bash ./bootstrap/scripts/4-installMetacello.sh"
+            // A failing image can loop forever (e.g. recursing in the error reporter) and fill the log.
+            timeout(time: 5, unit: 'MINUTES') {
+                shell "BUILD_NUMBER=${BUILD_NUMBER} BOOTSTRAP_ARCH=64 bash ./bootstrap/scripts/4-installMetacello.sh"
+            }
             stash includes: "build/bootstrap-cache/*.zip,build/bootstrap-cache/*.sources,bootstrap/scripts/**,tests/**", name: "bootstrap64"
         }
-        
+
         def isoTesters = [:]
+        isoTesters['Beacon'] = { defineIsoTestStage("Beacon") }
+	      isoTesters['EnlumineurFormatter'] = { defineIsoTestStage("EnlumineurFormatter") }
+        isoTesters['ReferenceFinder'] = { defineIsoTestStage("ReferenceFinder") }
         isoTesters['SUnit'] = { defineIsoTestStage("SUnit") }
         isoTesters['Kernel'] = { defineIsoTestStage("Kernel", "\'Kernel-Tests\'  \'Kernel-CodeModel-Tests\'") }
         isoTesters['Compiler'] = { defineIsoTestStage("Compiler", "\'OpalCompiler-Tests\'  \'DebugInfo-Tests\' \'Kernel-Extended-Tests\' \'Kernel-Tests-WithCompiler\'") }
@@ -203,9 +265,24 @@ def bootstrapImage(){
         isoTesters['System-Finalization'] = { defineIsoTestStage("SystemFinalization") }
         isoTesters['System-Support'] = { defineIsoTestStage("SystemSupport") }
         isoTesters['System-Version'] = { defineIsoTestStage("SystemVersion") }
-        isoTesters['Collections'] = { defineIsoTestStage("Collections") }        
+        isoTesters['Collections'] = { defineIsoTestStage("Collections") }
         isoTesters['Refactoring'] = { defineIsoTestStage("Refactoring") }
         isoTesters['DebuggerCLI'] = { defineIsoTestStage("DebuggerCLI") }
+        isoTesters['Clap'] = { defineIsoTestStage("Clap") }
+        isoTesters['Regex'] = { defineIsoTestStage("Regex") }
+        isoTesters['Flashback'] = { defineIsoTestStage("Flashback") }
+        isoTesters['Fuel'] = { defineIsoTestStage("Fuel") }
+        isoTesters['ClassParser'] = { defineIsoTestStage("ClassParser") }
+        isoTesters['Display'] = { defineIsoTestStage("Display") }
+        isoTesters['Fonts'] = { defineIsoTestStage("Fonts") }
+        isoTesters['Keymapping'] = { defineIsoTestStage("Keymapping") }
+        isoTesters['MorphicCore'] = { defineIsoTestStage("MorphicCore") }
+        isoTesters['MorphicWidgets'] = { defineIsoTestStage("MorphicWidgets") }
+        isoTesters['Metacello'] = { defineIsoTestStage("Metacello") }
+        isoTesters['Hermes'] = { defineIsoTestStage("Hermes") }
+        isoTesters['Random'] = { defineIsoTestStage("Random") }
+        isoTesters['Compression'] = { defineIsoTestStage("Compression") }
+        isoTesters['Network'] = { defineIsoTestStage("Network") }
         parallel isoTesters
 
         stage ("Full Image") {
@@ -240,17 +317,17 @@ def bootstrapImage(){
 }
 
 def launchBenchmark(){
-    node('unix'){ 
+    node('unix'){
 		stage('launchBenchmark'){
 		  cleanWs()
-	
+
 			projectName = env.JOB_NAME
 		  //We checkout scm to have access to the log information
-		  checkout scm	
-	
+		  checkout scm
+
 		  if (env.CHANGE_ID != null) {
 				//If I am in a PR the head of the repository is a merge of the base commit (the development branch) and the PR commit.
-				//I take the first parent of this commit. It is the commit in the PR 
+				//I take the first parent of this commit. It is the commit in the PR
 				commit = shellOutput('git log HEAD^1 -1 --format="%H"')
 				isPR = true
 			} else {
@@ -258,14 +335,19 @@ def launchBenchmark(){
 				commit = shellOutput('git log -1 --format="%H"')
 				isPR = false
 			}
-	
+
 			build job: 'pharo-benchmarks', parameters: [text(name: 'originProjectName', value: projectName), booleanParam(name: 'isPR', value: isPR), text(name: 'commit', value: commit)], wait: false
 		}
 	}
 }
 
 try{
-  properties([disableConcurrentBuilds()])
+  properties([
+    disableConcurrentBuilds(),
+    parameters([booleanParam(name: 'FORCE_BOOTSTRAP', defaultValue: false, description: 'Run the bootstrap even if the bootstrap cache matches')]),
+    // Lets pull request builds copy the bootstrap cache from development branch builds
+    copyArtifactPermission("${multibranchJobName()}/*")
+  ])
 
   // We run the whole process in 64 bits all the time now
   def architectures = ['64']
@@ -289,7 +371,7 @@ try{
       // Disabling the test of 32bits
       if (arch != '32') {
         testers["${platform}-${architecture}"] = {
-          node(platform) { 
+          node(platform) {
             stage("Tests-${platform}-${architecture}") {
               timeout(35) {
                 runTests(architecture)

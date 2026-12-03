@@ -28,6 +28,8 @@ Horizontal scrolling being a new feature is not enabled by default. Use #newWith
 Class {
 	#name : 'FTTableMorph',
 	#superclass : 'Morph',
+	#traits : 'TMorphicWidget',
+	#classTraits : 'TMorphicWidget classTrait',
 	#instVars : [
 		'container',
 		'verticalScrollBar',
@@ -396,6 +398,12 @@ FTTableMorph >> firstVisibleRowIndex [
 ]
 
 { #category : 'event handling' }
+FTTableMorph >> function [
+
+	^ function
+]
+
+{ #category : 'event handling' }
 FTTableMorph >> handleMouseMove: anEvent [
 	"Reimplemented because we really want #mouseMove when a morph is dragged around"
 	anEvent wasHandled ifTrue:[^self]. "not interested"
@@ -440,7 +448,7 @@ FTTableMorph >> hasFilter [
 
 { #category : 'testing' }
 FTTableMorph >> hasHighlighted [
-	^ self highlightedIndexes notEmpty
+	^ self highlightedIndexes isNotEmpty
 ]
 
 { #category : 'testing' }

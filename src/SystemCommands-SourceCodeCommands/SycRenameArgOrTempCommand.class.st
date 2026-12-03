@@ -1,5 +1,5 @@
 "
-I am a command to rename temp variable in given method.
+Renames temp variable in given method.
  
 Internal Representation and Key Implementation Points.
 
@@ -10,57 +10,47 @@ Class {
 	#name : 'SycRenameArgOrTempCommand',
 	#superclass : 'SycSourceCodeRefactoringCommand',
 	#instVars : [
-		'newName',
-		'toolContext'
+		'newName'
 	],
 	#category : 'SystemCommands-SourceCodeCommands',
 	#package : 'SystemCommands-SourceCodeCommands'
 }
 
-{ #category : 'testing' }
-SycRenameArgOrTempCommand class >> canBeExecutedInContext: aSourceCodeContext [
+{ #category : 'execution' }
+SycRenameArgOrTempCommand >> applyCommandResult [
+	super applyCommandResult.
 
-	^ (super canBeExecutedInContext: aSourceCodeContext) and: [
-		  aSourceCodeContext isArgOrTempVariableSelected ]
+	self context showVariableNamed: newName
+]
+
+{ #category : 'testing' }
+SycRenameArgOrTempCommand >> canBeExecuted [
+
+	^ super canBeExecuted and: [ self context isArgOrTempVariableSelected ]
 ]
 
 { #category : 'execution' }
-SycRenameArgOrTempCommand >> applyResultInContext: aSourceCodeContext [
-	super applyResultInContext: aSourceCodeContext.
+SycRenameArgOrTempCommand >> executeRefactoring [
 
-	aSourceCodeContext showVariableNamed: newName
+	^ (ReRenameArgumentOrTemporaryDriver new
+		   sourceNode: self sourceNode;
+		   method: self method;
+		   scopes: refactoringScopes;
+		   yourself) runRefactoring
 ]
 
 { #category : 'accessing' }
-SycRenameArgOrTempCommand >> defaultMenuIconName [
+SycRenameArgOrTempCommand >> iconName [
 	^ #edit
 ]
 
 { #category : 'accessing' }
-SycRenameArgOrTempCommand >> defaultMenuItemName [
-	^'(R) Rename temp'
+SycRenameArgOrTempCommand >> name [
+	^' (Old refactor) rename temp'
 ]
 
 { #category : 'accessing' }
-SycRenameArgOrTempCommand >> description [
+SycRenameArgOrTempCommand >> order [
 
-	^ 'Renames temp variable in given method.'
-]
-
-{ #category : 'execution' }
-SycRenameArgOrTempCommand >> execute [
-
-	^ (ReRenameArgumentOrTemporaryDriver new
-		   sourceNode: sourceNode;
-		   method: method;
-		   scopes: toolContext refactoringScopes;
-		   yourself) runRefactoring
-]
-
-{ #category : 'execution' }
-SycRenameArgOrTempCommand >> prepareFullExecutionInContext: aToolContext [
-
-	super prepareFullExecutionInContext: aToolContext.
-
-	toolContext := aToolContext
+	^ 1.2
 ]

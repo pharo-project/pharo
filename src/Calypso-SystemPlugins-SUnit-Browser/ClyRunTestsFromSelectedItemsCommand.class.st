@@ -20,53 +20,19 @@ Class {
 }
 
 { #category : 'testing' }
-ClyRunTestsFromSelectedItemsCommand class >> canBeExecutedInContext: aToolContext [
-
-	^aToolContext selectedItems	anySatisfy: [ :each |
-			each hasProperty: ClyTestResultProperty ]
-]
-
-{ #category : 'activation' }
-ClyRunTestsFromSelectedItemsCommand class >> contextClass [
-	self subclassResponsibility
-]
-
-{ #category : 'activation' }
-ClyRunTestsFromSelectedItemsCommand class >> fullBrowserMenuActivation [
-	<classAnnotation>
-
-	^CmdContextMenuActivation byRootGroupItemFor: self contextClass
-]
-
-{ #category : 'activation' }
-ClyRunTestsFromSelectedItemsCommand class >> fullBrowserShortcutActivation [
-	<classAnnotation>
-
-	^CmdShortcutActivation by: $t meta for: self contextClass
-]
-
-{ #category : 'activation' }
-ClyRunTestsFromSelectedItemsCommand class >> fullBrowserTableIconActivation [
-	<classAnnotation>
-
-	^ClyTableIconCommandActivation priority: 1000 for: self contextClass
-]
-
-{ #category : 'testing' }
 ClyRunTestsFromSelectedItemsCommand class >> isAbstract [
 	^self = ClyRunTestsFromSelectedItemsCommand
 ]
 
-{ #category : 'accessing' }
-ClyRunTestsFromSelectedItemsCommand >> defaultMenuItemName [
-	^'Run tests'
+{ #category : 'testing' }
+ClyRunTestsFromSelectedItemsCommand >> canBeExecuted [
+
+	^ self context selectedItems anySatisfy: [ :each | each hasProperty: ClyTestResultProperty ]
 ]
 
-{ #category : 'execution' }
-ClyRunTestsFromSelectedItemsCommand >> readParametersFromContext: aToolContext [
-	super readParametersFromContext: aToolContext.
-	testItems := aToolContext selectedItems
-		select: [ :each | each hasProperty: ClyTestResultProperty ]
+{ #category : 'accessing' }
+ClyRunTestsFromSelectedItemsCommand >> name [
+	^'Run tests'
 ]
 
 { #category : 'execution' }
@@ -78,7 +44,7 @@ ClyRunTestsFromSelectedItemsCommand >> runTestCase: testCase results: testResult
 
 { #category : 'accessing' }
 ClyRunTestsFromSelectedItemsCommand >> testItems [
-	^ testItems
+	^ testItems ifNil: [ self context ifNotNil: [ :ctx | ctx selectedItems select: [ :each | each hasProperty: ClyTestResultProperty ] ] ]
 ]
 
 { #category : 'accessing' }
@@ -89,7 +55,7 @@ ClyRunTestsFromSelectedItemsCommand >> testItems: anObject [
 { #category : 'context menu support' }
 ClyRunTestsFromSelectedItemsCommand >> testResult [
 
-	^self testResultOf: testItems first
+	^self testResultOf: self testItems first
 ]
 
 { #category : 'context menu support' }

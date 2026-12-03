@@ -11,7 +11,7 @@ Internal Representation and Key Implementation Points.
 "
 Class {
 	#name : 'ClyCritiqueCommand',
-	#superclass : 'CmdCommand',
+	#superclass : 'ClyCommand',
 	#instVars : [
 		'critique',
 		'analyzedObject'
@@ -21,27 +21,13 @@ Class {
 }
 
 { #category : 'testing' }
-ClyCritiqueCommand class >> canBeExecutedInContext: aCriticContext [
-
-	^aCriticContext hasSelectedItems and: [
-		(aCriticContext lastSelectedItem isMarkedWith: ClyBackgroundProcessingTag) not]
-]
-
-{ #category : 'activation' }
-ClyCritiqueCommand class >> criticTableIconActivation [
-	<classAnnotation>
-
-	^ClyTableIconCommandActivation for: ReAbstractCritique asCalypsoItemContext
-]
-
-{ #category : 'testing' }
 ClyCritiqueCommand class >> isAbstract [
 	^self = ClyCritiqueCommand
 ]
 
 { #category : 'accessing' }
 ClyCritiqueCommand >> analyzedObject [
-	^ analyzedObject
+	^ analyzedObject ifNil: [ self context ifNotNil: [ :ctx | ctx analyzedObject ] ]
 ]
 
 { #category : 'accessing' }
@@ -49,9 +35,15 @@ ClyCritiqueCommand >> analyzedObject: anObject [
 	analyzedObject := anObject
 ]
 
+{ #category : 'testing' }
+ClyCritiqueCommand >> canBeExecuted [
+
+	^ self context hasSelectedItems and: [ (self context lastSelectedItem isMarkedWith: ClyBackgroundProcessingTag) not ]
+]
+
 { #category : 'accessing' }
 ClyCritiqueCommand >> critique [
-	^ critique
+	^ critique ifNil: [ self context ifNotNil: [ :ctx | ctx selectedCritique ] ]
 ]
 
 { #category : 'accessing' }
@@ -64,17 +56,4 @@ ClyCritiqueCommand >> decorateTableCell: anItemCellMorph with: aMorph [
 
 	aMorph setBalloonText: self description.
 	anItemCellMorph addExtraTool: aMorph
-]
-
-{ #category : 'table decoration' }
-ClyCritiqueCommand >> description [
-	^''
-]
-
-{ #category : 'execution' }
-ClyCritiqueCommand >> readParametersFromContext: aCriticContext [
-	super readParametersFromContext: aCriticContext.
-
-	critique := aCriticContext selectedCritique.
-	analyzedObject := aCriticContext analyzedObject
 ]

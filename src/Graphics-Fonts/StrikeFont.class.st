@@ -130,6 +130,19 @@ StrikeFont class >> initialize [
 	SessionManager default registerGuiClassNamed: self name
 ]
 
+{ #category : 'instance creation' }
+StrikeFont class >> installDefaultBitmapFontFrom: directoryReference [
+	"Install Bitmap DejaVu Sans, read from directoryReference, as the default text styles, like Morphic's initialization does. Keep a default text style already installed"
+
+	| dejaVu |
+	TextStyle default ifNotNil: [ ^ self ].
+	dejaVu := self loadBitmapFontFamily: 'Bitmap DejaVu Sans' sizes: #( 7 9 12 14 18 24 ) from: directoryReference.
+	TextSharedInformation at: #DefaultTextStyle put: dejaVu.
+	TextSharedInformation at: #'Bitmap DejaVu Sans' put: dejaVu.
+	TextSharedInformation at: #DefaultMultiStyle put: dejaVu.
+	TextSharedInformation at: #DefaultFixedTextStyle put: dejaVu
+]
+
 { #category : 'removing' }
 StrikeFont class >> limitTo16Bits [
 	"Limit glyph depth to 16 bits (it is usually 16 or 32).
@@ -138,6 +151,34 @@ StrikeFont class >> limitTo16Bits [
 	"
 	self registry do: [ :f | f
 		setGlyphsDepthAtMost: 16 ]
+]
+
+{ #category : 'instance creation' }
+StrikeFont class >> loadBitmapFontFamily: familyName sizes: pointSizes from: directoryReference [
+	"Answer a text style with the bitmap fonts of familyName, read from the .ston and .png files in directoryReference"
+
+	| fonts fileName |
+	fonts := pointSizes collect: [ :pointSize |
+		         | regular bold italic boldItalic |
+		         fileName := familyName , ' ' , pointSize asString.
+		         regular := STON fromStream: (directoryReference / (fileName , ' Regular.ston')) readStream.
+		         regular setGlyphs: (PNGReadWriter formFromFileNamed: (directoryReference / (fileName , ' Regular.png')) fullName).
+		         bold := STON fromStream: (directoryReference / (fileName , ' Bold.ston')) readStream.
+		         bold setGlyphs: (PNGReadWriter formFromFileNamed: (directoryReference / (fileName , ' Bold.png')) fullName).
+		         italic := STON fromStream: (directoryReference / (fileName , ' Italic.ston')) readStream.
+		         italic setGlyphs: (PNGReadWriter formFromFileNamed: (directoryReference / (fileName , ' Italic.png')) fullName).
+		         boldItalic := STON fromStream: (directoryReference / (fileName , ' Bold Italic.ston')) readStream.
+		         boldItalic setGlyphs:
+			         (PNGReadWriter formFromFileNamed: (directoryReference / (fileName , ' Bold Italic.png')) fullName).
+		         regular instVarNamed: #derivativeFonts put: {
+			         bold.
+			         italic.
+			         boldItalic } , (Array new: 29).
+		         bold instVarNamed: #derivativeFonts put: (Array new: 32).
+		         italic instVarNamed: #derivativeFonts put: (Array new: 32).
+		         boldItalic instVarNamed: #derivativeFonts put: (Array new: 32).
+		         regular ].
+	^ TextStyle fontArray: fonts
 ]
 
 { #category : 'font creation' }
@@ -519,12 +560,6 @@ StrikeFont >> createCharacterToGlyphMap [
 
         maxAscii < 256 ifTrue: [^ (1 to: 256) collect: [:i | i - 1]].
         ^ nil
-]
-
-{ #category : 'copying' }
-StrikeFont >> deepCopy [
- " there is a circular reference from the derivative fonts back to the receiver. It is therefore not possible to make a deep copy. We make a sahllow copy. The method postCopy can be used to modify the shallow copy. "
-  ^self copy
 ]
 
 { #category : 'emphasis' }
@@ -982,7 +1017,7 @@ StrikeFont >> makeBoldGlyphs [
 	"Make a bold set of glyphs with same widths by ORing 1 bit to the right
 		(requires at least 1 pixel of intercharacter space)"
 	| g bonkForm |
-	g := glyphs deepCopy.
+	g := glyphs copy.
 	bonkForm := (Form extent: 1 @ 16) fillBlack offset: -1 @ 0.
 	self
 		bonk: g
@@ -1031,8 +1066,9 @@ StrikeFont >> makeCarriageReturnsWhite [
 StrikeFont >> makeCondensedGlyphs [
 	"Make a condensed set of glyphs with same widths.
 	NOTE: this has been superceded by kerning -- should not get called"
+	
 	| g newXTable x x1 w |
-	g := glyphs deepCopy.
+	g := glyphs copy.
 	newXTable := Array new: xTable size.
 	newXTable
 		at: 1
@@ -1235,7 +1271,7 @@ StrikeFont >> makeReturnArrow [
 StrikeFont >> makeStruckOutGlyphs [
 	"Make a struck-out set of glyphs with same widths"
 	| g |
-	g := glyphs deepCopy.
+	g := glyphs copy.
 	g fillBlack: (0 @ (self ascent - (self ascent // 3)) extent: g width @ 1).
 	glyphs := g.
 	self isSynthetic: true.
@@ -1258,7 +1294,7 @@ StrikeFont >> makeTabVisible [
 StrikeFont >> makeUnderlinedGlyphs [
 	"Make an underlined set of glyphs with same widths"
 	| g |
-	g := glyphs deepCopy.
+	g := glyphs copy.
 	g fillBlack: (0 @ (self ascent + 1) extent: g width @ 1).
 	glyphs := g.
 	self isSynthetic: true.
@@ -1365,13 +1401,13 @@ StrikeFont >> pointSize: anInteger [
 
 { #category : 'copying' }
 StrikeFont >> postCopy [
- " the receiver is a just created shallow copy. This method gives it the final touch. "
+ 	
+	super postCopy.
+   glyphs := glyphs copy.
+   xTable := xTable copy.
+   characterToGlyphMap := characterToGlyphMap copy.
 
-    glyphs := glyphs copy.
-    xTable := xTable copy.
-    characterToGlyphMap := characterToGlyphMap copy.
-
-    self reset.  " takes care of the derivative fonts "
+   self reset.  " takes care of the derivative fonts "
 ]
 
 { #category : 'printing' }

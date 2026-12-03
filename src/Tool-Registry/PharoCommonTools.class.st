@@ -11,17 +11,16 @@ Class {
 
 { #category : 'settings' }
 PharoCommonTools class >> browsingSettingsOn: aBuilder [
-	<systemsettings>
-
 	"create empty #codeBrowsing and #qualityAssistant settings groups so the tools can use it"
 
+	<systemsettings>
 	(aBuilder group: #codeBrowsing)
 		label: 'Code Browsing';
 		description: 'All settings concerned with code browsing look''n feel'.
 
 	(aBuilder group: #qualityAssistant)
 		label: 'QualityAssistant';
-		parent: #codeBrowsing
+		parentName: #codeBrowsing
 ]
 
 { #category : 'class initialization' }
@@ -61,7 +60,7 @@ PharoCommonTools class >> menuRitaOn: aBuilder [
 		action: [
 				Metacello new
 					baseline: 'Rita';
-					repository: 'github://tinchodias/pharo-rita-history:Pharo14/src';
+					repository: 'github://pharo-vcs/Rita:Pharo15/src';
 					onConflictUseIncoming;
 					onWarningLog;
 					load ]

@@ -13,6 +13,18 @@ Class {
 	#package : 'System-Time-Tests'
 }
 
+{ #category : 'accessing' }
+DateTest >> aTime [
+
+	^ aTime
+]
+
+{ #category : 'accessing' }
+DateTest >> aTime: anObject [
+
+	aTime := anObject
+]
+
 { #category : 'coverage' }
 DateTest >> classToBeTested [
 
@@ -29,6 +41,30 @@ DateTest >> dateClass [
 DateTest >> epoch [
 
 	^ Date year: 1901 month: 1 day: 1
+]
+
+{ #category : 'accessing' }
+DateTest >> january23rd2004 [
+
+	^ january23rd2004
+]
+
+{ #category : 'accessing' }
+DateTest >> january23rd2004: anObject [
+
+	january23rd2004 := anObject
+]
+
+{ #category : 'accessing' }
+DateTest >> june2nd1973 [
+
+	^ june2nd1973
+]
+
+{ #category : 'accessing' }
+DateTest >> june2nd1973: anObject [
+
+	june2nd1973 := anObject
 ]
 
 { #category : 'helpers' }
@@ -590,7 +626,25 @@ DateTest >> testStarting [
 
 { #category : 'tests' }
 DateTest >> testStoreOn [
-	self assert: (String streamContents: [ :str | january23rd2004 storeOn: str ]) equals: '''23 January 2004'' asDate'
+
+	self
+		assert: (String streamContents: [ :str | january23rd2004 storeOn: str ])
+		equals: '(Date readFrom: ''2004-01-23'' pattern: ''yyyy-mm-dd'')'
+]
+
+{ #category : 'tests' }
+DateTest >> testStringAsDateReadsNumericForms [
+	"String>>#asDate is deprecated: run it without a deprecation reaching the test runner"
+
+	| read |
+	read := [ :aString |
+		        [ aString asDate ]
+			        on: Deprecation
+			        do: [ :deprecation | deprecation resume ] ].
+	#( '1982-04-15' '4/15/1982' '15/4/1982' '15.4.1982' '4/15/82' '15.4.82' ) do: [ :each |
+		self assert: (read value: each) equals: (Date year: 1982 month: 4 day: 15) ].
+	self assert: (read value: '1/2/18') equals: (Date year: 2018 month: 1 day: 2).
+	self should: [ read value: '15 April 1982' ] raise: DateError
 ]
 
 { #category : 'tests' }

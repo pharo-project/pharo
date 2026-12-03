@@ -83,7 +83,7 @@ ClapParameterized >> hasAlias: aString [
 { #category : 'testing' }
 ClapParameterized >> hasPositional [
 
-	^ self positionals notEmpty
+	^ self positionals isNotEmpty
 ]
 
 { #category : 'initialization' }

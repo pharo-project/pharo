@@ -1,5 +1,6 @@
 "
-I am a command that debug the setup method of the selected test, then I executed the selected test method.
+Debug the setup method of the selected test, then executes the selected test method.
+
 I install breakpoint to the start of method which opens debugger during following test run
 "
 Class {
@@ -10,32 +11,14 @@ Class {
 	#tag : 'Commands'
 }
 
-{ #category : 'activation' }
-ClyDebugTestSetupCommand class >> fullBrowserShortcutActivation [
-	<classAnnotation>
-
-	^CmdShortcutActivation by: $d shift meta for: self contextClass
-]
-
-{ #category : 'activation' }
-ClyDebugTestSetupCommand class >> fullBrowserTableIconActivation [
-	"It should not be as icon in table"
-]
-
-{ #category : 'execution' }
-ClyDebugTestSetupCommand >> defaultMenuIconName [
+{ #category : 'accessing' }
+ClyDebugTestSetupCommand >> iconName [
 	^ #smallDebug
 ]
 
 { #category : 'accessing' }
-ClyDebugTestSetupCommand >> defaultMenuItemName [
+ClyDebugTestSetupCommand >> name [
 	^'Debug test setup'
-]
-
-{ #category : 'accessing' }
-ClyDebugTestSetupCommand >> description [
-
-^ 'Debug the setup method of the selected test, then executes the selected test method.' 
 ]
 
 { #category : 'execution' }

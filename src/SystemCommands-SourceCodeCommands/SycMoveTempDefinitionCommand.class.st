@@ -1,5 +1,5 @@
 "
-I am a command to rename temp variable in given method.
+Moves the definition of the temporary variable closed to its user.
  
 Internal Representation and Key Implementation Points.
 
@@ -10,58 +10,49 @@ Class {
 	#name : 'SycMoveTempDefinitionCommand',
 	#superclass : 'SycSourceCodeRefactoringCommand',
 	#instVars : [
-		'newName',
-		'toolContext'
+		'newName'
 	],
 	#category : 'SystemCommands-SourceCodeCommands',
 	#package : 'SystemCommands-SourceCodeCommands'
 }
 
-{ #category : 'testing' }
-SycMoveTempDefinitionCommand class >> canBeExecutedInContext: aSourceCodeContext [
+{ #category : 'execution' }
+SycMoveTempDefinitionCommand >> applyCommandResult [
 
-	^ (super canBeExecutedInContext: aSourceCodeContext) and: [
-		  aSourceCodeContext isArgOrTempVariableSelected ]
+	super applyCommandResult.
+	self context showVariableNamed: newName
+]
+
+{ #category : 'testing' }
+SycMoveTempDefinitionCommand >> canBeExecuted [
+
+	^ super canBeExecuted and: [ self context isArgOrTempVariableSelected ]
 ]
 
 { #category : 'execution' }
-SycMoveTempDefinitionCommand >> applyResultInContext: aSourceCodeContext [
+SycMoveTempDefinitionCommand >> executeRefactoring [
 
-	super applyResultInContext: aSourceCodeContext.
-	aSourceCodeContext showVariableNamed: newName
+	^ (ReMoveTemporaryDefinitionDriver new
+		   sourceNode: self sourceNode;
+		   method: self method;
+		   scopes: refactoringScopes;
+		   yourself) runRefactoring
 ]
 
 { #category : 'accessing' }
-SycMoveTempDefinitionCommand >> defaultMenuIconName [
+SycMoveTempDefinitionCommand >> iconName [
 
 	^ #edit
 ]
 
 { #category : 'accessing' }
-SycMoveTempDefinitionCommand >> defaultMenuItemName [
+SycMoveTempDefinitionCommand >> name [
 
 	^'(R) Move temp. definition'
 ]
 
 { #category : 'accessing' }
-SycMoveTempDefinitionCommand >> description [
+SycMoveTempDefinitionCommand >> order [
 
-	^ 'Moves the definition of the temporary variable closed to its user.'
-]
-
-{ #category : 'execution' }
-SycMoveTempDefinitionCommand >> execute [
-
-	^ (ReMoveTemporaryDefinitionDriver new
-		   sourceNode: sourceNode;
-		   method: method;
-		   scopes: toolContext refactoringScopes;
-		   yourself) runRefactoring
-]
-
-{ #category : 'execution' }
-SycMoveTempDefinitionCommand >> prepareFullExecutionInContext: aToolContext [
-
-	super prepareFullExecutionInContext: aToolContext.
-	toolContext := aToolContext
+	^ 1.2
 ]

@@ -25,14 +25,9 @@ Class {
 }
 
 { #category : 'testing' }
-SycRefactorVariableCommand class >> canBeExecutedInContext: aToolContext [
-	^(super canBeExecutedInContext: aToolContext)
-		and: [ aToolContext isGlobalVariableSelected not ]
-]
+SycRefactorVariableCommand >> canBeExecuted [
 
-{ #category : 'testing' }
-SycRefactorVariableCommand class >> isAbstract [
-	^self = SycRefactorVariableCommand
+	^ super canBeExecuted and: [ self context isGlobalVariableSelected not ]
 ]
 
 { #category : 'execution' }
@@ -51,14 +46,9 @@ SycRefactorVariableCommand >> createRefactorings: variableRefactoringClass using
 ]
 
 { #category : 'execution' }
-SycRefactorVariableCommand >> execute [
+SycRefactorVariableCommand >> prepareFullExecution [
 
-	self executeRefactorings
-]
-
-{ #category : 'execution' }
-SycRefactorVariableCommand >> prepareFullExecutionInContext: aToolContext [
-
-	super prepareFullExecutionInContext: aToolContext.
-	refactoringScopes := toolContext refactoringScopes
+	variables := self context selectedVariables.
+	toolContext := self context.
+	refactoringScopes := self context refactoringScopes
 ]

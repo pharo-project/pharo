@@ -127,35 +127,31 @@ PharoBootstrapInitialization class >> initializeCommandLineHandlerAndErrorHandli
 
 	ErrorHandler default: NonInteractiveErrorHandler new.
 
-	InstructionStream initialize.
-
-	'Initializing Collections' traceCr.
+	'Initializing Collections' traceNewLine.
 	CollectionElement initialize.
 	ExternalSemaphoreTable initialize.
 
-	'Initializing code model' traceCr.
+	'Initializing code model' traceNewLine.
 	CompiledMethod initialize.
 	Slot initialize.
 	Behavior initialize.
 	Class initialize.
 	Package initialize.
 
-	'Initializing sources' traceCr.
+	'Initializing sources' traceNewLine.
 	SourcesManager initialize.
 
-	'Initializing Session Manager' traceCr.
+	'Initializing Session Manager' traceNewLine.
 	SessionManager initialize.
 	SessionManager initializeKernelRegistrations.
 
 
-	'Initializing basic command line behaviors' traceCr.
+	'Initializing basic command line behaviors' traceNewLine.
 	"Initialize basic command line behaviour"
 	NonInteractiveTranscript initialize.
 	PerformMessageCommandLineHandler registerAsCommandLinehandler.
 
-	self undeclaredRegistry ifNotEmpty: [
-			self error: 'There should be no undeclared variables after loading the BaselineOfKernel. List of undeclared: '
-				, self undeclaredRegistry keys printString ].
+	self undeclaredRegistry verifyEmpty.
 
 	Smalltalk snapshot: true andQuit: true.
 	Processor terminateActive

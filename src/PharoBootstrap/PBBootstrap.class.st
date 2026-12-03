@@ -1,3 +1,22 @@
+"
+I am the entry point of the bootstrap of a Pharo image. I run in the host image and I build, from the sources of a Pharo repository, the smallest image described by `BaselineOfPharoBootstrap`, together with the files needed to finish building the image (the Hermes binary packages, the Monticello packages and the list of the protocols of the kernel methods).
+
+The bootstrap happens in two phases:
+- `#prepareBootstrap` loads the baselines to bootstrap, exports the packages of the repository and builds a Ring model of the kernel
+- `#createImage` gives this model to an image builder (see `PBAbstractImageBuilder`) that creates the objects of the new image in a simulated VM and writes the image file
+
+Example:
+
+```
+(PBBootstrap for64Bits
+	versionInfo: ((PBVersionInfo fromLongGitDescribe: 'v15.0.0-21-g975b') buildNumber: 42; yourself);
+	repositoryLocation: 'path/to/pharo' asFileReference;
+	imageName: 'bootstrap.image';
+	yourself) bootstrap
+```
+
+`#fromCommandLine` builds an instance from the arguments given by the bootstrap scripts.
+"
 Class {
 	#name : 'PBBootstrap',
 	#superclass : 'Object',
@@ -75,15 +94,8 @@ PBBootstrap class >> new [
 { #category : 'instance creation' }
 PBBootstrap class >> repositoryLocation [
 	"Returns the location of the repository that we want to bootstrap, which is usually the working directory. Can be overridden if BOOTSTRAP_REPOSITORY is specified"
-	^ (Smalltalk os environment
-		at: 'BOOTSTRAP_REPOSITORY'
-		ifAbsent: [ '.' ]) asFileReference
-]
 
-{ #category : 'package-names' }
-PBBootstrap >> allPackagesForHermes [
-
-	^ #BaselineOfPharoBootstrap asClass allPackageNames
+	^ (OSEnvironment current at: 'BOOTSTRAP_REPOSITORY' ifAbsent: [ '.' ]) asFileReference
 ]
 
 { #category : 'accessing' }
@@ -111,9 +123,24 @@ PBBootstrap >> bootstrap [
 ]
 
 { #category : 'accessing' }
+PBBootstrap >> bootstrapBaseline [
+	"The baseline is looked up by name because #ensureBaselineOfPharoBootstrap reloads it from the repository to bootstrap."
+
+	^ self class environment at: #BaselineOfPharoBootstrap
+]
+
+{ #category : 'package-names' }
+PBBootstrap >> bootstrapBaselineNames [
+	"The baselines loaded into this image to compute the package lists of the bootstrap"
+
+	^ #( #BaselineOfKernel #BaselineOfCompiler #BaselineOfTraits #BaselineOfFileSystem #BaselineOfMonticello #BaselineOfPharoBootstrap
+	     #BaselineOfMetacello BaselineOfCompression BaselineOfZincHTTP BaselineOfZodiac )
+]
+
+{ #category : 'accessing' }
 PBBootstrap >> bootstrapCacheDirectory [
 
-	^ (Smalltalk os environment at: 'BOOTSTRAP_CACHE' ifAbsent: ['bootstrap-cache']) asFileReference ensureCreateDirectory
+	^ (OSEnvironment current at: 'BOOTSTRAP_CACHE' ifAbsent: [ 'bootstrap-cache' ]) asFileReference ensureCreateDirectory
 ]
 
 { #category : 'accessing' }
@@ -130,25 +157,16 @@ PBBootstrap >> buildNumber: aBuildNumber [
 
 { #category : 'preparation' }
 PBBootstrap >> createHermesPackageListFiles [
-	"In order to not duplicate the packages to load by hermes in the baselines and in the build.sh file, we export the list of packages to load in files."
-
-	| toExport |
+	"In order to not duplicate the packages to load by hermes in the baselines and in the build.sh file, we export the list of packages to load in files.
 	
-	logger log: '[+] Exporting Binary Packages'.
-	toExport := Dictionary newFrom: {
-			            ('hermesAdditionalKernelPackages.txt' -> BaselineOfKernel additionalPackagesPackageNames).
-			            ('hermesCompilerPackages.txt' -> BaselineOfCompiler corePackageNames).
-			            ('hermesFileSystemPackages.txt' -> BaselineOfFileSystem corePackageNames).
-			            ('hermesTraitsPackages.txt' -> BaselineOfTraits corePackageNames).
-			            ('hermesMonticelloPackages.txt' -> BaselineOfMonticello corePackageNames).
-			            ('hermesMetacelloPackages.txt' -> BaselineOfMetacello corePackageNames) }.
+	Files are exported on dependency order, to be loaded as is"
 
-	toExport keysAndValuesDo: [ :fileName :packageNames |
-			self bootstrapCacheDirectory / fileName writeStreamDo: [ :stream |
-					packageNames do: [ :package |
-							stream
-								nextPutAll: package;
-								nextPutAll: '.hermes ' ] ] ]
+	logger log: '[+] Exporting Binary Packages'.
+	self bootstrapCacheDirectory / 'hermesPackageList.txt' writeStreamDo: [ :stream |
+		self hermesPackageNames do: [ :package |
+			stream
+				nextPutAll: package;
+				nextPutAll: '.hermes ' ] ]
 ]
 
 { #category : 'bootstrapping' }
@@ -172,11 +190,11 @@ PBBootstrap >> ensureBaselineOfPharoBootstrap [
 	self updateMonticello.
 
 	logger log: '[+] Loading new Metacello'.
-	#( 'Metacello-Core' ) do: [ :p | self updateBootstrapPackage: p ].
+	self updatedMetacelloPackageNames do: [ :p |
+		self updateBootstrapPackage: p ].
 
 	logger log: '[+] Loading Baselines to Bootstrap'.
-	#( #BaselineOfKernel #BaselineOfCompiler #BaselineOfTraits #BaselineOfFileSystem #BaselineOfMonticello #BaselineOfPharoBootstrap
-	   #BaselineOfMetacello ) do: [ :baselineName | self updateBootstrapPackage: baselineName ]
+	self bootstrapBaselineNames do: [ :baselineName | self updateBootstrapPackage: baselineName ]
 ]
 
 { #category : 'preparation' }
@@ -227,6 +245,22 @@ PBBootstrap >> exportProtocolsFor: packageNames to: protocolsFile [
 ]
 
 { #category : 'preparation' }
+PBBootstrap >> exportSourcePackageNames [
+	"Exports the names of the source packages read by the bootstrap, one per line, for the key of the bootstrap cache"
+
+	| file |
+	logger log: '[+] Exporting the names of the source packages'.
+	file := self bootstrapCacheDirectory / 'bootstrapSourcePackages.txt'.
+	"writeStreamDo: does not truncate an existing file"
+	file ensureDelete.
+	file writeStreamDo: [ :stream |
+		self sourcePackageNames do: [ :name |
+			stream
+				nextPutAll: name;
+				lf ] ]
+]
+
+{ #category : 'preparation' }
 PBBootstrap >> generateHermesFiles [
 	| oldPackage hePackage writer |
 	self hermesPackageNames
@@ -244,7 +278,8 @@ PBBootstrap >> generateHermesFiles [
 { #category : 'package-names' }
 PBBootstrap >> hermesPackageNames [
 
-	^ #BaselineOfPharoBootstrap asClass packagesToExportWithHermes
+	^ (self packagesOfBaselineGroup: 'ToLoadByHermes')
+		difference: (self packagesOfBaselineGroup: 'Kernel-Core')
 ]
 
 { #category : 'accessing' }
@@ -267,7 +302,7 @@ PBBootstrap >> initializeImage [
 { #category : 'package-names' }
 PBBootstrap >> kernelPackageNames [
 
-	^ #BaselineOfPharoBootstrap asClass kernelPackageNames
+	^ self packagesOfBaselineGroup: 'Kernel-Core'
 ]
 
 { #category : 'accessing' }
@@ -288,9 +323,23 @@ PBBootstrap >> originRepository [
 ]
 
 { #category : 'package-names' }
+PBBootstrap >> packagesOfBaselineGroup: aGroupName [
+
+	| record |
+	record := Metacello new
+		baseline: 'PharoBootstrap';
+		repository: ('tonel://' , self originRepository directory fullName);
+		ignoreImage;
+		silently;
+		onConflictUseIncoming;
+		record: aGroupName.
+	^ record loadDirectives collect: [ :s | s packageName ]
+]
+
+{ #category : 'package-names' }
 PBBootstrap >> packagesToExportAsMCZ [
 
-	^ #BaselineOfPharoBootstrap asClass packagesToExportAsMCZ
+	^ self packagesOfBaselineGroup: 'ToExportAsMCZ'
 ]
 
 { #category : 'preparation' }
@@ -299,6 +348,7 @@ PBBootstrap >> prepareBootstrap [
 	self
 		ensureBaselineOfPharoBootstrap;
 		exportKernelProtocols;
+		exportSourcePackageNames;
 		exportAllPackagesIntoMcz;
 		createHermesPackageListFiles;
 		prepareEnvironmentForHermes;
@@ -308,32 +358,28 @@ PBBootstrap >> prepareBootstrap [
 
 { #category : 'preparation' }
 PBBootstrap >> prepareEnvironmentForExport [
+
 	| allPackages |
-
 	logger log: '[+] Cleaning bootstrap model'.
-	allPackages := ringEnvironment packages collect: #name.
+	allPackages := ringEnvironment ask packages collect: #name.
 
-	(allPackages reject: [ :x | #BaselineOfPharoBootstrap asClass kernelPackageNames includes: x ])
-		do: [ :x | 
+	(allPackages reject: [ :x | self kernelPackageNames includes: x ]) do: [ :x |
 			| p |
 			p := ringEnvironment ask packageNamed: x.
 			p extensionMethods do: [ :e | e methodClass removeLocalMethod: e ].
-			p definedBehaviors
-				do: [ :e | 
+			p definedBehaviors do: [ :e |
 					ringEnvironment removeBehavior: e.
-					ringEnvironment removeBehavior: e classSide
-					].
-			ringEnvironment removePackage: p].
+					ringEnvironment removeBehavior: e classSide ].
+			ringEnvironment removePackage: p ].
 
 	ringEnvironment cleanGlobalVariables.
-	ringEnvironment addGlobalsNamed: #(#Smalltalk #Transcript #Undeclared #TextConstants #Processor).
+	ringEnvironment addGlobalsNamed: #( #Smalltalk #Transcript #Undeclared #TextConstants #Processor ).
 	ringEnvironment clean
-
 ]
 
 { #category : 'preparation' }
 PBBootstrap >> prepareEnvironmentForHermes [
-	ringEnvironment := self originRepository asRing2EnvironmentWith: self allPackagesForHermes.
+	ringEnvironment := self originRepository asRing2EnvironmentWith: self packagesToExportAsMCZ.
 	ringEnvironment fixProtoObjectClassSuperclass.
 	ringEnvironment addGlobalsNamed: #(Smalltalk Transcript Processor Sensor Undeclared TextConstants).
 	ringEnvironment clean
@@ -351,7 +397,20 @@ PBBootstrap >> repositoryLocation: aFileReference [
 	repositoryLocation := aFileReference
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'package-names' }
+PBBootstrap >> sourcePackageNames [
+	"The packages of the repository read by the bootstrap: a change in any of them must change the key of the bootstrap cache (see bootstrap/scripts/bootstrap-cache.sh).
+	BaselineOfPharoBootstrapProcess and PharoBootstrap are the tools loaded by prepare_image.st."
+
+	^ (Set new
+		   addAll: #( 'BaselineOfPharoBootstrapProcess' 'PharoBootstrap' );
+		   addAll: self updatedMetacelloPackageNames;
+		   addAll: (self bootstrapBaselineNames collect: [ :each | each asString ]);
+			addAll: self packagesToExportAsMCZ;
+		   yourself) asSortedCollection asArray
+]
+
+{ #category : 'preparation' }
 PBBootstrap >> updateBootstrapPackage: packageName [
 	"Load the package named packageName of the bootstrapped version.
 	This is used to update bootstrap packages to newer versions of the system seamlessly."
@@ -389,6 +448,13 @@ PBBootstrap >> updateMonticello [
 	type = #DoubleWordLayout ifTrue: [ ^'' variableDoubleWordSubclass: '' ].
 	"To support user defined layouts (load them as normal classes), we just return the default"
 	^ '' subclass: '''
+]
+
+{ #category : 'package-names' }
+PBBootstrap >> updatedMetacelloPackageNames [
+	"The Metacello packages replaced in this image by their version in the repository"
+
+	^ #( 'Metacello-Core' )
 ]
 
 { #category : 'accessing' }

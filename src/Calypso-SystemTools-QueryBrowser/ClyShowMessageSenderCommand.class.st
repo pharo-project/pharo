@@ -1,12 +1,12 @@
 "
-I am a command to show all message senders.
+Show all message senders.
 
 To show senders I ask the browser to spawn new query browser.
 
 Internal Representation and Key Implementation Points.
 
     Instance Variables
-	browser:		<ClyBrowser>
+	browser:		<ClyBrowserMorph>
 "
 Class {
 	#name : 'ClyShowMessageSenderCommand',
@@ -23,34 +23,6 @@ Class {
 ClyShowMessageSenderCommand class >> forMethods: methods by: aBrowser [
 	^(self forMethods: methods)
 		browser: aBrowser
-]
-
-{ #category : 'activation' }
-ClyShowMessageSenderCommand class >> methodBrowserToolbarActivation [
-	<classAnnotation>
-
-	^ClyToolbarActivation byItemOf: ClyButtonToolbarGroup for: ClyMethod asCalypsoItemContext
-]
-
-{ #category : 'activation' }
-ClyShowMessageSenderCommand class >> methodMenuActivation [
-	<classAnnotation>
-
-	^CmdContextMenuActivation byItemOf: ClyQueryMenuGroup for: ClyMethod asCalypsoItemContext
-]
-
-{ #category : 'activation' }
-ClyShowMessageSenderCommand class >> methodShortcutActivation [
-	<classAnnotation>
-
-	^CmdShortcutActivation by: $n meta for: ClyMethod asCalypsoItemContext
-]
-
-{ #category : 'activation' }
-ClyShowMessageSenderCommand class >> sourceCodeMenuActivation [
-	<classAnnotation>
-
-	^SycSourceCodeMenuActivation byItemOf: ClyQueryMenuGroup for: ClySourceCodeContext
 ]
 
 { #category : 'activation' }
@@ -74,33 +46,25 @@ ClyShowMessageSenderCommand >> browser: anObject [
 	browser := anObject
 ]
 
+{ #category : 'execution' }
+ClyShowMessageSenderCommand >> executeRefactoring [
+
+	(Smalltalk tools toolNamed: #messageList) browseSendersOfAll: (messages collect: [ :message | message selector ])
+]
+
 { #category : 'accessing' }
-ClyShowMessageSenderCommand >> defaultMenuIconName [
+ClyShowMessageSenderCommand >> iconName [
 	^ #smallFind
 ]
 
 { #category : 'accessing' }
-ClyShowMessageSenderCommand >> defaultMenuItemName [
+ClyShowMessageSenderCommand >> name [
 	^'Senders'
 ]
 
-{ #category : 'accessing' }
-ClyShowMessageSenderCommand >> description [
-
-	^ 'Show all message senders.'
-]
-
 { #category : 'execution' }
-ClyShowMessageSenderCommand >> execute [
+ClyShowMessageSenderCommand >> prepareFullExecution [
 
-	| selectors |
-	selectors := messages collect: [ :each | each selector ].
-	(Smalltalk tools toolNamed: #messageList) browseSendersOfAll: selectors
-]
-
-{ #category : 'execution' }
-ClyShowMessageSenderCommand >> prepareFullExecutionInContext: aToolContext [
-	super prepareFullExecutionInContext: aToolContext.
-
-	browser := aToolContext browser
+	super prepareFullExecution.
+	browser := self context browser
 ]

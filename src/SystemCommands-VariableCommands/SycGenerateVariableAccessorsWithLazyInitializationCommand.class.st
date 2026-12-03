@@ -1,6 +1,9 @@
+"
+Generate accessors for the selected variable, where the getter lazily initializes the variable with a default value that you enter.
+"
 Class {
 	#name : 'SycGenerateVariableAccessorsWithLazyInitializationCommand',
-	#superclass : 'CmdCommand',
+	#superclass : 'SycRefactorVariableCommand',
 	#instVars : [
 		'variable',
 		'value'
@@ -8,21 +11,6 @@ Class {
 	#category : 'SystemCommands-VariableCommands',
 	#package : 'SystemCommands-VariableCommands'
 }
-
-{ #category : 'testing' }
-SycGenerateVariableAccessorsWithLazyInitializationCommand class >> canBeExecutedInContext: aToolContext [
-
-	^ (super canBeExecutedInContext: aToolContext) and: [
-		  aToolContext isVariableSelected and: [
-			  aToolContext isGlobalVariableSelected not ] ]
-]
-
-{ #category : 'activation' }
-SycGenerateVariableAccessorsWithLazyInitializationCommand class >> fullBrowserMenuActivation [
-	<classAnnotation>
-
-	^CmdContextMenuActivation byRootGroupItemOrder: 2 for: ClyFullBrowserVariableContext
-]
 
 { #category : 'converting' }
 SycGenerateVariableAccessorsWithLazyInitializationCommand >> asRefactorings [
@@ -34,16 +22,27 @@ SycGenerateVariableAccessorsWithLazyInitializationCommand >> asRefactorings [
 		defaultValue: value) }
 ]
 
-{ #category : 'accessing' }
-SycGenerateVariableAccessorsWithLazyInitializationCommand >> defaultMenuIconName [
-	^ #smallAdd
+{ #category : 'testing' }
+SycGenerateVariableAccessorsWithLazyInitializationCommand >> canBeExecuted [
+
+	^ super canBeExecuted and: [ self context isVariableSelected and: [ self context isGlobalVariableSelected not ] ]
 ]
 
 { #category : 'accessing' }
-SycGenerateVariableAccessorsWithLazyInitializationCommand >> defaultMenuItemName [
-	"Make sure that the user knows that this is a transformation by adding (T) in front of the menu item name."
+SycGenerateVariableAccessorsWithLazyInitializationCommand >> fullBrowserOrder [
 
-	^ self refactoringClass menuItemString
+	^ 2
+]
+
+{ #category : 'accessing' }
+SycGenerateVariableAccessorsWithLazyInitializationCommand >> iconName [
+	^ #smallAdd
+]
+
+{ #category : 'testing' }
+SycGenerateVariableAccessorsWithLazyInitializationCommand >> isAvailableInMenuOf: aToolContext [
+
+	^ aToolContext isFullBrowserVariableContext
 ]
 
 { #category : 'testing' }
@@ -51,16 +50,29 @@ SycGenerateVariableAccessorsWithLazyInitializationCommand >> isComplexRefactorin
 	^true
 ]
 
-{ #category : 'execution' }
-SycGenerateVariableAccessorsWithLazyInitializationCommand >> prepareFullExecutionInContext: aToolContext [
+{ #category : 'accessing' }
+SycGenerateVariableAccessorsWithLazyInitializationCommand >> name [
+	"Make sure that the user knows that this is a transformation by adding (T) in front of the menu item name."
 
-	super prepareFullExecutionInContext: aToolContext.
-	variable := aToolContext lastSelectedVariable. 
-	value := aToolContext tool morphicUIManager
-		           request: 'Default value of variable accessor'
-		           initialAnswer: 'nil'
-		           title: 'Default variable''s value'.
-	value isEmptyOrNil ifTrue: [ CmdCommandAborted signal ]
+	^ self refactoringClass menuItemString
+]
+
+{ #category : 'accessing' }
+SycGenerateVariableAccessorsWithLazyInitializationCommand >> order [
+
+	^ 2
+]
+
+{ #category : 'execution' }
+SycGenerateVariableAccessorsWithLazyInitializationCommand >> prepareFullExecution [
+
+	super prepareFullExecution.
+	variable := self context lastSelectedVariable.
+	value := self context tool morphicUIManager
+		request: 'Default value of variable accessor'
+		initialAnswer: 'nil'
+		title: 'Default variable''s value'.
+	value isEmptyOrNil ifTrue: [ CmCommandAborted signal ]
 ]
 
 { #category : 'factory method' }

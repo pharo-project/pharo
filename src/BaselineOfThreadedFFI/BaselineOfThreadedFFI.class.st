@@ -5,21 +5,20 @@ Class {
 	#package : 'BaselineOfThreadedFFI'
 }
 
-{ #category : 'accessing' }
-BaselineOfThreadedFFI class >> corePackageNames [
-
-	^ self packagesOfGroupNamed: #Core
-]
-
 { #category : 'baseline' }
 BaselineOfThreadedFFI >> baseline: spec [
 
 	<baseline>
+	| repository |
+	repository := self packageRepositoryURLForSpec: spec.
 	spec for: #common do: [
 			spec postLoadDoIt: #reset.
 
+			"ThreadedFFI extends Bitmap with tfPointerAddress"
+			spec baseline: 'Display' with: [ spec loads: #( 'Core' ) from: repository ].
+
 			spec
-				package: 'ThreadedFFI';
+				package: 'ThreadedFFI' with: [ spec requires: #( 'Display' ) ];
 				package: 'ThreadedFFI-UFFI' with: [ spec requires: #( 'ThreadedFFI' ) ];
 				package: 'ThreadedFFI-Tests' with: [ spec requires: #( 'ThreadedFFI' ) ];
 				package: 'ThreadedFFI-UFFI-Tests' with: [ "core" spec requires: #( 'ThreadedFFI-UFFI' ) ] ].
@@ -29,7 +28,7 @@ BaselineOfThreadedFFI >> baseline: spec [
 		group: 'Tests' with: #( 'ThreadedFFI-Tests' 'ThreadedFFI-UFFI-Tests' )
 ]
 
-{ #category : 'doits' }
+{ #category : 'do-its' }
 BaselineOfThreadedFFI >> reset [
 
 	self classNamed: #FFIMethodRegistry ifPresent: [ :class | class resetAll ].

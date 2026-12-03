@@ -184,8 +184,7 @@ Path class >> parents: anInteger [
 Path class >> removeRedundantSegments: segments [
 	"Remove redundant elements ('.' and '') from the supplied segments"
 
-	^segments select:
-		[ :segment | segment notEmpty and: [ segment ~= '.' ] ]
+	^ segments select: [ :segment | segment isNotEmpty and: [ segment ~= '.' ] ]
 ]
 
 { #category : 'instance creation' }

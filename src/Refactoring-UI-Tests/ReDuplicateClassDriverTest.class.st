@@ -45,7 +45,7 @@ ReDuplicateClassDriverTest >> setUpMocksOn: driver [
 { #category : 'running' }
 ReDuplicateClassDriverTest >> tearDown [ 
 
-	(testingEnvironment notNil and: [ testingEnvironment classNames includes: self newName ])
+	(testingEnvironment isNotNil and: [ testingEnvironment classNames includes: self newName ])
 		ifTrue: [ testingEnvironment removeClass: self newName ].
 	super tearDown.
 ]
@@ -124,4 +124,21 @@ ReDuplicateClassDriverTest >> testDuplicateClassWithTrait [
 	self
 		assert: classAddition traitComposition asString
 		equals: ReClassToBeDuplicatedWithTraits traitCompositionString
+]
+
+{ #category : 'tests' }
+ReDuplicateClassDriverTest >> testDuplicateClassWithoutTagDoesNotCrash [
+
+	| driver dialog |
+	testingEnvironment := RBClassEnvironment classes: {
+		                      ReChangeMock.
+		                      ReChangeMock superclass }.
+
+	driver := ReDuplicateClassDriver className: ReChangeMock name.
+	driver scopes: { testingEnvironment }.
+
+	self
+		shouldnt: [ dialog := driver newRequestClassDialog ]
+		raise: NotFound.
+	self assert: dialog isNotNil
 ]

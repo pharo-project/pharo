@@ -3,7 +3,7 @@ Requests to save a textual version of the selected class to a new file in chunk 
 "
 Class {
 	#name : 'SycFileOutMethodCommand',
-	#superclass : 'SycMethodExtraCmCommand',
+	#superclass : 'SycMethodCommand',
 	#category : 'SystemCommands-MethodCommands',
 	#package : 'SystemCommands-MethodCommands'
 }
@@ -18,24 +18,16 @@ SycFileOutMethodCommand >> defaultFileName [
 		ifFalse: [ 'methodsfileout' ]
 ]
 
-{ #category : 'accessing' }
-SycFileOutMethodCommand >> description [
+{ #category : 'execution' }
+SycFileOutMethodCommand >> execute [
 
-	^ 'Requests to save a textual version of the selected class to a new file in chunk format and .st extension. Instance and class side methods are both saved'
-]
-
-{ #category : 'executing' }
-SycFileOutMethodCommand >> executeRefactoring [
-	^ Fileouter
-		fileoutNamed: self defaultFileName
-		configureWith: [ :fileouter | 
-			self methods do: [ :each | fileouter addMethod: each ] ]
+	^ Fileouter fileoutNamed: self defaultFileName configureWith: [ :fileouter | self methods do: [ :method | fileouter addMethod: method ] ]
 ]
 
 { #category : 'accessing' }
-SycFileOutMethodCommand >> icon [
+SycFileOutMethodCommand >> iconName [
 
-	^ self iconNamed: #save
+	^ #save
 ]
 
 { #category : 'accessing' }

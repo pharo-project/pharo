@@ -1,6 +1,9 @@
 Class {
 	#name : 'MetacelloRepositoryCommonTest',
 	#superclass : 'AbstractEnvironmentTestCase',
+	#instVars : [
+		'previousPlatform'
+	],
 	#category : 'Metacello-Tests',
 	#package : 'Metacello-Tests'
 }
@@ -53,12 +56,16 @@ MetacelloRepositoryCommonTest >> setUp [
 	testingEnvironment := Smalltalk globals.
 	testingEnvironment at: #Metacello_Platform_Test_GlobalDictionary put: (MCDictionaryRepository new
 			 description: 'dictionary://Metacello_Platform_Test_GlobalDictionary';
-			 yourself)
+			 yourself).
+	"Run on Metacello's own platform, whatever the image installed (Iceberg replaces it with its own)"
+	previousPlatform := MetacelloPlatform current.
+	MetacelloPlatform current: MetacelloPlatform new
 ]
 
 { #category : 'running' }
 MetacelloRepositoryCommonTest >> tearDown [
 
+	MetacelloPlatform current: previousPlatform.
 	testingEnvironment removeKey: #Metacello_Platform_Test_GlobalDictionary ifAbsent: [  ].
 	super tearDown
 ]

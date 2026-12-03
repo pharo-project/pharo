@@ -52,24 +52,25 @@ GrowlMorph class >> growlPositionChoices [
 
 { #category : 'settings' }
 GrowlMorph class >> growlSettingsOn: aBuilder [
+
 	<systemsettings>
 	(aBuilder group: #growl)
 		label: 'Popup notification';
-		parent: #appearance;
+		parentName: #appearance;
 		description: 'All settings concerned with the notifications popup look''n feel';
 		with: [
-			(aBuilder pickOne: #type)
-				label: 'Popup notification type';
-				target: self;
-				default: #growl;
-				order: 1;
-				domainValues: self growlTypeChoices.
-			(aBuilder pickOne: #position)
-				label: 'Popup position';
-				target: self;
-				default: #bottomLeft;
-				order: 2;
-				domainValues: self growlPositionChoices.]
+				(aBuilder pickOne: #type)
+					label: 'Popup notification type';
+					target: self;
+					defaultValue: #growl;
+					order: 1;
+					domainValues: self growlTypeChoices.
+				(aBuilder pickOne: #position)
+					label: 'Popup position';
+					target: self;
+					defaultValue: #bottomLeft;
+					order: 2;
+					domainValues: self growlPositionChoices ]
 ]
 
 { #category : 'settings' }
@@ -155,25 +156,6 @@ GrowlMorph class >> possibleTypes [
 	^ #( growl window )
 ]
 
-{ #category : 'test-result' }
-GrowlMorph class >> showTestResult: testResult with: message [
-
-	| color |
-	color := Color gray.
-	testResult hasPassed ifTrue: [
-		color := TestResult defaultColorBackGroundForPassingTest ].
-	testResult hasFailures ifTrue: [
-		color := TestResult defaultColorBackGroundForFailureTest ].
-	testResult hasErrors ifTrue: [
-		color := TestResult defaultColorBackGroundForErrorTest ].
-
-	^ self
-		  openWithLabel: message
-		  contents: testResult printString
-		  backgroundColor: color
-		  labelColor: Color black
-]
-
 { #category : 'position' }
 GrowlMorph class >> type [
 
@@ -195,9 +177,9 @@ GrowlMorph >> actionBlock: aBlock [
 ]
 
 { #category : 'internal' }
-GrowlMorph >> activeGrowlMorphs [
+GrowlMorph >> activeGrowlMorphsIn: aWorld [
 
-	^self currentWorld submorphs select: [ :morph | morph isKindOf: GrowlMorph ]
+	^ aWorld submorphs select: [ :morph | morph isKindOf: GrowlMorph ]
 ]
 
 { #category : 'accessing' }
@@ -364,10 +346,10 @@ GrowlMorph >> nextColorStep: aColor [
 	^ aColor alpha: self alpha
 ]
 
-{ #category : 'opening' }
+{ #category : 'initialization' }
 GrowlMorph >> preOpenInWorld: aWorld [
 
-	self position: self unoccupiedPosition
+	self position: (self unoccupiedPositionIn: aWorld)
 ]
 
 { #category : 'internal' }
@@ -408,29 +390,14 @@ GrowlMorph >> streamDo: aBlock [
 ]
 
 { #category : 'position' }
-GrowlMorph >> unoccupiedPosition [
-
-	self class position = #bottomLeft
-		ifTrue: [ ^ self unoccupiedPositionBottomLeft ].
-	self class position = #topRight
-		ifTrue: [ ^ self unoccupiedPositionTopRight ].
-	self class position = #bottomRight
-		ifTrue: [ ^ self unoccupiedPositionBottomRight ].
-	self class position = #topLeft
-		ifTrue: [ ^ self unoccupiedPositionTopLeft ].
-	^ 0@0
-]
-
-{ #category : 'position' }
-GrowlMorph >> unoccupiedPositionBottomLeft [
+GrowlMorph >> unoccupiedPositionBottomLeftIn: aWorld [
 
 	| startPos area rect morphs |
-
 	startPos := 10 negated @ (self height + 10).
-	area := self currentWorld clearArea.
+	area := aWorld clearArea.
 	rect := (area bottomLeft - startPos) extent: self extent.
 
-	morphs := self activeGrowlMorphs.
+	morphs := self activeGrowlMorphsIn: aWorld.
 	[self is: rect saneWithRespectTo: morphs] whileFalse: [
 		rect := rect translateBy: 0@(-10).
 		rect top < 0 ifTrue: [^ area bottomLeft - startPos]
@@ -439,15 +406,14 @@ GrowlMorph >> unoccupiedPositionBottomLeft [
 ]
 
 { #category : 'position' }
-GrowlMorph >> unoccupiedPositionBottomRight [
+GrowlMorph >> unoccupiedPositionBottomRightIn: aWorld [
 
 	| startPos area rect morphs |
-
 	startPos := (self width + 10 ) @ (self height + 10).
-	area := self currentWorld clearArea.
+	area := aWorld clearArea.
 	rect := (area bottomRight - startPos) extent: self extent.
 
-	morphs := self activeGrowlMorphs.
+	morphs := self activeGrowlMorphsIn: aWorld.
 	[self is: rect saneWithRespectTo: morphs] whileFalse: [
 		rect := rect translateBy: 0@(-10).
 		rect top < 0 ifTrue: [^ area bottomRight - startPos ]
@@ -456,35 +422,48 @@ GrowlMorph >> unoccupiedPositionBottomRight [
 ]
 
 { #category : 'position' }
-GrowlMorph >> unoccupiedPositionTopLeft [
+GrowlMorph >> unoccupiedPositionIn: aWorld [
+
+	self class position = #bottomLeft
+		ifTrue: [ ^ self unoccupiedPositionBottomLeftIn: aWorld ].
+	self class position = #topRight
+		ifTrue: [ ^ self unoccupiedPositionTopRightIn: aWorld ].
+	self class position = #bottomRight
+		ifTrue: [ ^ self unoccupiedPositionBottomRightIn: aWorld ].
+	self class position = #topLeft
+		ifTrue: [ ^ self unoccupiedPositionTopLeftIn: aWorld ].
+	^ 0@0
+]
+
+{ #category : 'position' }
+GrowlMorph >> unoccupiedPositionTopLeftIn: aWorld [
 
 	| startPos area rect morphs |
 	startPos := 10 @ 10.
-	area := self currentWorld clearArea.
+	area := aWorld clearArea.
 	rect := area topLeft + startPos extent: self extent.
 
-	morphs := self activeGrowlMorphs.
-	[ self is: rect saneWithRespectTo: morphs ] whileFalse: [
-			rect := rect translateBy: 0 @ 10.
-			rect bottom > area height ifTrue: [ ^ area topLeft + startPos ] ].
+	morphs := self activeGrowlMorphsIn: aWorld.
+	[self is: rect saneWithRespectTo: morphs] whileFalse: [
+		rect := rect translateBy: 0 @ 10.
+		rect bottom > area height ifTrue: [ ^ area topLeft + startPos ]
+	].
 	^ rect origin
 ]
 
 { #category : 'position' }
-GrowlMorph >> unoccupiedPositionTopRight [
+GrowlMorph >> unoccupiedPositionTopRightIn: aWorld [
 
 	| startPos area rect morphs |
-
 	startPos := (self width + 10 @ 10 negated).
-	area := self currentWorld clearArea.
+	area := aWorld clearArea.
 	rect := (area topRight - startPos) extent: self extent.
 
-	morphs := self activeGrowlMorphs.
+	morphs := self activeGrowlMorphsIn: aWorld.
 	[self is: rect saneWithRespectTo: morphs] whileFalse: [
 		rect := rect translateBy: 0@10.
 		rect bottom > area height ifTrue: [^ (area topRight - startPos) ]
 	].
-
 	^ rect origin
 ]
 

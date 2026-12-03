@@ -8,7 +8,7 @@ Internal Representation and Key Implementation Points.
 "
 Class {
 	#name : 'SycPackageCommand',
-	#superclass : 'CmdCommand',
+	#superclass : 'ClyCommand',
 	#instVars : [
 		'packages'
 	],
@@ -17,13 +17,9 @@ Class {
 }
 
 { #category : 'testing' }
-SycPackageCommand class >> canBeExecutedInContext: aToolContext [
-	^aToolContext isPackageSelected
-]
+SycPackageCommand >> canBeExecuted [
 
-{ #category : 'testing' }
-SycPackageCommand class >> isAbstract [
-	^self = SycPackageCommand
+	^ self context isPackageSelected
 ]
 
 { #category : 'accessing' }
@@ -37,8 +33,7 @@ SycPackageCommand >> packages: anObject [
 ]
 
 { #category : 'execution' }
-SycPackageCommand >> prepareFullExecutionInContext: aToolContext [
-	super prepareFullExecutionInContext: aToolContext.
+SycPackageCommand >> prepareFullExecution [
 
-	packages := aToolContext selectedPackages
+	packages := self context selectedPackages
 ]
