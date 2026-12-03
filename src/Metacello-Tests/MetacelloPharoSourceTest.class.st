@@ -53,7 +53,7 @@ MetacelloPharoSourceTest >> testAScriptGivesThePharoSourceToItsEngine [
 
 	| engine |
 	engine := MetacelloScriptEngine new.
-	engine options at: #pharoSource put: (MetacelloPharoSource description: 'tonel://somewhere').
+	engine pharoSource: (MetacelloPharoSource description: 'tonel://somewhere').
 
 	self assert: engine pharoSource description equals: 'tonel://somewhere'
 ]
@@ -80,7 +80,7 @@ MetacelloPharoSourceTest >> testTheLoaderTakesTheResolverOfItsScript [
 	| engine resolver |
 	resolver := MetacelloInteractiveResolver new.
 	engine := MetacelloScriptEngine new.
-	engine options at: #resolver put: resolver.
+	engine resolver: resolver.
 
 	self assert: engine loader resolver identicalTo: resolver
 ]
@@ -110,9 +110,9 @@ MetacelloPharoSourceTest >> testTheResolverOfTheOptionsTakesThePharoSourceOfItsS
 	| engine resolver |
 	resolver := MetacelloInteractiveResolver new.
 	engine := MetacelloScriptEngine new.
-	engine options
-		at: #pharoSource put: (MetacelloPharoSource description: 'tonel://somewhere');
-		at: #resolver put: resolver.
+	engine
+		pharoSource: (MetacelloPharoSource description: 'tonel://somewhere');
+		resolver: resolver.
 
 	self assert: engine resolver identicalTo: resolver.
 	self assert: resolver pharoSource description equals: 'tonel://somewhere'
@@ -123,7 +123,7 @@ MetacelloPharoSourceTest >> testTheResolverTakesThePharoSourceOfItsScript [
 
 	| engine |
 	engine := MetacelloScriptEngine new.
-	engine options at: #pharoSource put: (MetacelloPharoSource description: 'tonel://somewhere').
+	engine pharoSource: (MetacelloPharoSource description: 'tonel://somewhere').
 
 	self assert: engine resolver pharoSource description equals: 'tonel://somewhere'
 ]

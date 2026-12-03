@@ -224,6 +224,13 @@ MetacelloScriptEngine >> pharoSource [
 	^ self options at: #pharoSource ifAbsent: [ MetacelloPharoSource image ]
 ]
 
+{ #category : 'accessing' }
+MetacelloScriptEngine >> pharoSource: aMetacelloPharoSource [
+	"Take the projects written pharo:// from aMetacelloPharoSource instead of the image's own (see #pharoSource)"
+
+	self options at: #pharoSource put: aMetacelloPharoSource
+]
+
 { #category : 'actions api' }
 MetacelloScriptEngine >> record [
 	"Record the directive loading the default root, resolving first if needed (see ensureRecorded), and answer it"
@@ -301,6 +308,13 @@ MetacelloScriptEngine >> resolver [
 	^ (self options at: #resolver ifAbsent: [ MetacelloInteractiveResolver new ])
 		  pharoSource: self pharoSource;
 		  yourself
+]
+
+{ #category : 'resolution' }
+MetacelloScriptEngine >> resolver: aMetacelloResolver [
+	"Choose the versions with aMetacelloResolver instead of the default (see #resolver)"
+
+	self options at: #resolver put: aMetacelloResolver
 ]
 
 { #category : 'accessing' }
