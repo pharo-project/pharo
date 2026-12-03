@@ -1,5 +1,22 @@
 "
-I'm the factory of all the changes, the idea is to have another version of the changes that can use the atomic class installer.
+I am the factory of the refactoring changes: I answer a new change for each elementary modification a refactoring can make (`addMethodSource:in:`, `addClassDefinition:`, `removeClassNamed:`, `renameClass:to:`, `addInstanceVariable:to:`, `renamePackage:to:`...) and the composites that group them (`compositeRefactoryChange`, `compositeRefactoryChangeNamed:`).
+
+## Examples
+
+```
+ReChangeFactory instanceDefault
+```
+
+## Design Rationale
+
+- Changes are created through me rather than by naming their classes, so that another kind of changes can be plugged in one place: the idea is to have another version of the changes that use the atomic class installer.
+- I hold no state: I only choose the classes of the changes and their creation messages.
+
+## Usage
+
+1. `ReChangeManager>>#initialize` creates me and keeps me; everybody else gets me from it (`ReChangeManager class>>#changeFactory`, `ReChangeFactory class>>#instance`).
+2. Changes and models keep me when they are created (`ReChange>>#initialize`, `RBEntity>>#initialize`): `ReCompositeChange` uses me in its `refactory - changes` methods and `RBNamespace` to create its composite of changes.
+3. Tools that build changes themselves ask me for a composite, e.g. `StChangesBrowserPresenter>>#updateChanges`.
 "
 Class {
 	#name : 'ReChangeFactory',
@@ -12,6 +29,14 @@ Class {
 ReChangeFactory class >> instance [
 
 	^ ReChangeManager instance changeFactory
+]
+
+{ #category : 'instances' }
+ReChangeFactory class >> instanceDefault [
+	"A change factory, as the change manager creates it."
+
+	<sampleInstance>
+	^ self new
 ]
 
 { #category : 'refactory changes - classes' }
