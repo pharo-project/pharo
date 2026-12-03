@@ -181,7 +181,8 @@ StringMorph >> contrastingBackgroundColor [
 
 { #category : 'initialization' }
 StringMorph >> defaultColor [
-	"answer the default color/fill style for the receiver"
+	"answer the default color/fill style for the receiver.
+	This is bad design: a core morph should not get its color from the theme. But widgets build their labels with string morphs and do not style those children with the theme. Until they do, string morphs take a default text color that the current theme sets."
 
 	^ self class defaultTextColor
 ]
