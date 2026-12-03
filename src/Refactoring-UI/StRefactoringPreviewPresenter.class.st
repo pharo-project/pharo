@@ -20,7 +20,8 @@ Class {
 		'buttonOk',
 		'buttonCancel',
 		'compositeChange',
-		'refactoring'
+		'refactoring',
+		'selectionCheckBox'
 	],
 	#category : 'Refactoring-UI-UI',
 	#package : 'Refactoring-UI',
@@ -74,6 +75,12 @@ StRefactoringPreviewPresenter >> changesFrom: aCompositeChange scopes: aCollecti
 	self changesFrom: aCompositeChange.
 ]
 
+{ #category : 'private' }
+StRefactoringPreviewPresenter >> childrenForChange: aChange [
+
+    ^ aChange dependentChanges
+]
+
 { #category : 'action' }
 StRefactoringPreviewPresenter >> closeWindow [
 
@@ -83,18 +90,29 @@ StRefactoringPreviewPresenter >> closeWindow [
 { #category : 'initialization' }
 StRefactoringPreviewPresenter >> connectPresenters [
 
-	table whenSelectionChangedDo: [ :selection |
-		selection selectedItem ifNotNil: [
-			self buildDiffFor: selection selectedItem ] ].
+    table whenSelectionChangedDo: [ :selection |
+        | change |
+        change := selection selectedItem.
+        self updateSelectionControlFor: change.
+        change ifNotNil: [
+            self buildDiffFor: change ] ].
 
-	scopeDropList whenSelectedItemChangedDo: [ :scope | 
-			self 
-				updateActiveScope; 
-				updateChanges; 
-				updateTablePresenter ].
+    selectionCheckBox whenActivatedDo: [
+        table selection selectedItem ifNotNil: [ :change |
+            self selectChange: change ] ].
 
-	buttonCancel action: [ self closeWindow ].
-	buttonOk action: [ self accept ]
+    selectionCheckBox whenDeactivatedDo: [
+        table selection selectedItem ifNotNil: [ :change |
+            self deselectChange: change ] ].
+
+    scopeDropList whenSelectedItemChangedDo: [ :scope |
+        self
+            updateActiveScope;
+            updateChanges;
+            updateTablePresenter ].
+
+    buttonCancel action: [ self closeWindow ].
+    buttonOk action: [ self accept ]
 ]
 
 { #category : 'api - focus' }
@@ -105,21 +123,30 @@ StRefactoringPreviewPresenter >> defaultKeyboardFocus [
 
 { #category : 'layout' }
 StRefactoringPreviewPresenter >> defaultLayout [
-	| scopesLayout |
-	
-	scopesLayout := SpBoxLayout newLeftToRight
-		vAlignCenter;
-		spacing: 5;
-		add: scopeLabel expand: false;
-		add: scopeDropList;
-		yourself.
-	
-	^ SpBoxLayout newTopToBottom
-		spacing: 5;
-		add: scopesLayout expand: false;
-		add: table;
-		add: diffPresenter;
-		yourself
+
+    | scopesLayout |
+
+    scopesLayout := SpBoxLayout newLeftToRight
+        vAlignCenter;
+        spacing: 5;
+        add: scopeLabel expand: false;
+        add: scopeDropList;
+        yourself.
+
+    ^ SpBoxLayout newTopToBottom
+        spacing: 5;
+        add: scopesLayout expand: false;
+        add: table;
+        add: selectionCheckBox expand: false;
+        add: diffPresenter;
+        yourself
+]
+
+{ #category : 'private' }
+StRefactoringPreviewPresenter >> deselectChange: aChange [
+
+    (self isSelectableChange: aChange) ifTrue: [
+        selectedChanges remove: aChange ifAbsent: [ ] ]
 ]
 
 { #category : 'accessing' }
@@ -143,30 +170,43 @@ StRefactoringPreviewPresenter >> initializeDialogWindow: aDialogWindowPresenter 
 { #category : 'initialization' }
 StRefactoringPreviewPresenter >> initializePresenters [
 
-	diffPresenter := self newDiff.
+    diffPresenter := self newDiff.
 
-	table := self newTable
-		hideColumnHeaders;
-		addColumn: (SpCompositeTableColumn new
-			addColumn: ((SpCheckBoxTableColumn evaluated: [ :change | selectedChanges includes: change ])
-				onActivation: [ :change | selectedChanges add: change ];
-				onDeactivation: [ :change | selectedChanges remove: change ];
-				beNotExpandable);
-			addColumn: (SpStringTableColumn evaluated: #name);
-			yourself);
-	yourself.
+    table := self newTreeTable
+        hideColumnHeaders;
+        children: [ :change | self childrenForChange: change ];
+        addColumn: (SpStringTableColumn evaluated: #name);
+        yourself.
 
-	scopeLabel := self newLabel label: 'Scope '.
-	scopeDropList := self newDropList.
-	scopeDropList display: [ :scope | scope description ].
-	
-	buttonOk := self newButton
-		label: 'Ok';
-		icon: (self iconNamed: #smallOk).
+    selectionCheckBox := self newCheckBox
+        label: 'Include selected change';
+        enabled: false;
+        yourself.
 
-	buttonCancel := self newButton
-		label: 'Cancel';
-		icon: (self iconNamed: #smallCancel)
+    scopeLabel := self newLabel label: 'Scope '.
+    scopeDropList := self newDropList.
+    scopeDropList display: [ :scope | scope description ].
+
+    buttonOk := self newButton
+        label: 'Ok';
+        icon: (self iconNamed: #smallOk).
+
+    buttonCancel := self newButton
+        label: 'Cancel';
+        icon: (self iconNamed: #smallCancel)
+]
+
+{ #category : 'testing' }
+StRefactoringPreviewPresenter >> isChangeSelected: aChange [
+
+    ^ selectedChanges includes: aChange
+]
+
+{ #category : 'testing' }
+StRefactoringPreviewPresenter >> isSelectableChange: aChange [
+
+    ^ changesInScope anySatisfy: [ :each |
+        each == aChange ]
 ]
 
 { #category : 'action' }
@@ -185,6 +225,14 @@ StRefactoringPreviewPresenter >> performChanges [
 { #category : 'accessing' }
 StRefactoringPreviewPresenter >> refactoring: aRBRemoveMethodDriver [ 
 	refactoring := aRBRemoveMethodDriver
+]
+
+{ #category : 'private' }
+StRefactoringPreviewPresenter >> selectChange: aChange [
+
+    (self isSelectableChange: aChange) ifTrue: [
+        (selectedChanges includes: aChange) ifFalse: [
+            selectedChanges add: aChange ] ]
 ]
 
 { #category : 'update' }
@@ -217,11 +265,26 @@ StRefactoringPreviewPresenter >> updateScopeList [
 		ifNil: [ scopeDropList selectFirst ]
 ]
 
+{ #category : 'private' }
+StRefactoringPreviewPresenter >> updateSelectionControlFor: aChange [
+
+    selectionCheckBox enabled: false.
+
+    aChange ifNil: [
+        selectionCheckBox state: false.
+        ^ self ].
+
+    selectionCheckBox state: (self isChangeSelected: aChange).
+    selectionCheckBox enabled: (self isSelectableChange: aChange)
+]
+
 { #category : 'update' }
 StRefactoringPreviewPresenter >> updateTablePresenter [
 
-	table items: changesInScope.
-	table items ifNotEmpty: [ table selectIndex: 1 ]
+    table roots: changesInScope.
+    table expandAll.
+    changesInScope ifNotEmpty: [
+        table selectItem: changesInScope first ]
 ]
 
 { #category : 'accessing' }

@@ -92,6 +92,13 @@ ReRenameVariableChange >> copyOldValuesToNewVariable [
 	self subclassResponsibility
 ]
 
+{ #category : 'accessing' }
+ReRenameVariableChange >> dependentChanges [
+
+    ^ self changes flatCollect: [ :each |
+        each changesToDisplayIn: nil ]
+]
+
 { #category : 'printing' }
 ReRenameVariableChange >> displayClassName [
 

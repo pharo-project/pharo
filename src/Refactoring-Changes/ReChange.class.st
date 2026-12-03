@@ -61,6 +61,12 @@ ReChange >> changesToDisplayIn: aChangeBrowser [
 	^ { self }
 ]
 
+{ #category : 'accessing' }
+ReChange >> dependentChanges [
+
+    ^ #()
+]
+
 { #category : 'displaying' }
 ReChange >> displayString [
 
