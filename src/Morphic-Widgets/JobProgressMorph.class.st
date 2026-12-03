@@ -225,7 +225,7 @@ JobProgressMorph >> refresh [
 { #category : 'accessing' }
 JobProgressMorph >> refreshDelay [
 
-	^ 60 "milliseconds  - roughly 16 times per second"
+	^ SystemProgressMorph refreshDelay
 ]
 
 { #category : 'private' }
