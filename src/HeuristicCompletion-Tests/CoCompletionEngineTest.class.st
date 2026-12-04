@@ -25,7 +25,7 @@ CoCompletionEngineTest >> testCmdCtrlLeft [
 	editor textArea openInWorld.
 	interactionEngine openMenu.
 	"Force the drawing of the menu, so the detail can get its position..."
-	WorldMorph doOneCycle.
+	MorphicRenderLoop new doOneCycle.
 
 	editor keyDown:
 		((self keyboardEventFor: Character arrowLeft) buttons:
@@ -50,7 +50,7 @@ CoCompletionEngineTest >> testCmdCtrlRight [
 	editor textArea openInWorld.
 	interactionEngine openMenu.
 	"Force the drawing of the menu, so the detail can get its position..."
-	WorldMorph doOneCycle.
+	MorphicRenderLoop new doOneCycle.
 
 	editor keyDown:
 		((self keyboardEventFor: Character arrowRight) buttons:

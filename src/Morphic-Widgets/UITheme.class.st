@@ -19,7 +19,6 @@ Class {
 	#instVars : [
 		'settings',
 		'formSets',
-		'focusIndicator',
 		'windowActiveDropShadowStyle',
 		'useScrollbarThumbShadow',
 		'colorPalette',
@@ -58,13 +57,6 @@ UITheme class >> builder [
 	^Builder ifNil: [Builder := self newBuilder. Builder]
 ]
 
-{ #category : 'cleanup' }
-UITheme class >> cleanUp [
-
-	"avoid old references to morphs that should be garbage-collected"
-	self current focusIndicator: nil
-]
-
 { #category : 'configuration' }
 UITheme class >> colorConfiguratorClass [
 
@@ -86,6 +78,7 @@ UITheme class >> current: aUITheme [
 	"Set the current ui theme."
 
 	Current := aUITheme.
+	aUITheme installCoreMorphDefaults.
 	SystemProgressMorph reset. "reset to use new fill styles"
 	ScrollBarMorph initializeImagesCache. "reset to use new arrows"
 
@@ -116,9 +109,11 @@ UITheme class >> currentSettings [
 
 { #category : 'class initialization' }
 UITheme class >> initialize [
-	"Drop a current theme that is a plain UITheme (now abstract); #current builds the default theme the first time it is asked for"
+	"Drop a current theme that is a plain UITheme (now abstract); #current builds the default theme the first time it is asked for.
+	Give the core morphs the defaults of the theme that is already current"
 
-	(Current isNotNil and: [ Current class = UITheme ]) ifTrue: [ Current := nil ]
+	(Current isNotNil and: [ Current class = UITheme ]) ifTrue: [ Current := nil ].
+	Current ifNotNil: [ :theme | theme installCoreMorphDefaults ]
 ]
 
 { #category : 'testing' }
@@ -1909,20 +1904,6 @@ UITheme >> flatMenu [
 	^ self settings flatMenu
 ]
 
-{ #category : 'accessing' }
-UITheme >> focusIndicator [
-	"Answer the value of focusIndicator"
-
-	^ focusIndicator
-]
-
-{ #category : 'accessing' }
-UITheme >> focusIndicator: anObject [
-	"Set the value of focusIndicator"
-
-	focusIndicator := anObject
-]
-
 { #category : 'defaults' }
 UITheme >> focusIndicatorCornerRadiusFor: aMorph [
 	"Answer the default corner radius preferred for the focus indicator
@@ -1931,19 +1912,6 @@ UITheme >> focusIndicatorCornerRadiusFor: aMorph [
 	^aMorph wantsRoundedCorners
 		ifTrue: [6 scaledByDisplayScaleFactor]
 		ifFalse: [2 scaledByDisplayScaleFactor]
-]
-
-{ #category : 'morph creation' }
-UITheme >> focusIndicatorMorphFor: aMorph [
-	"Answer a (cached) focus indicator for the given morph."
-
-	(self focusIndicator isNil or: [
-			self focusIndicator isMorph
-				ifTrue: [self focusIndicator ~~ aMorph]
-				ifFalse: [self focusIndicator key ~~ aMorph]])
-		ifTrue: [self focusIndicator: aMorph ->(self newFocusIndicatorMorphFor: aMorph)].
-	^self focusIndicator value
-		privateBounds: aMorph focusBounds
 ]
 
 { #category : 'services' }
@@ -2030,6 +1998,13 @@ UITheme >> initialize [
 UITheme >> initializeDefaultSettings [
 
 	settings := self defaultSettings
+]
+
+{ #category : 'initialization' }
+UITheme >> installCoreMorphDefaults [
+	"Morphic-Core asks no theme. Give its morphs my defaults: string morphs take my text color"
+
+	StringMorph defaultTextColor: self textColor
 ]
 
 { #category : 'accessing' }
@@ -2806,18 +2781,6 @@ UITheme >> newEmbeddedMenuIn: aThemedMorph for: aModel [
 	^EmbeddedMenuMorph new
 		defaultTarget: aModel;
 		color: (self menuColorFor: aThemedMorph)
-]
-
-{ #category : 'morph creation' }
-UITheme >> newFocusIndicatorMorphFor: aMorph [
-	"Answer a new focus indicator for the given morph."
-
-	^ BorderedMorph new
-		fillStyle: Color transparent;
-		borderStyle: (SimpleBorderStyle new
-			 width: 1 scaledByDisplayScaleFactor;
-			baseColor: (self baseSelectionColorFor: aMorph));
-		bounds: aMorph focusBounds
 ]
 
 { #category : 'private' }
