@@ -36,9 +36,9 @@ AbstractUnixPlatform >> environ [
 AbstractUnixPlatform >> environAt: index [
 	"Answer the entry at `index` of the environment, as a 'KEY=value' String, or nil past the last entry"
 
-	"`environ` is libc's global `char **environ`: a C array of pointers, one per variable, each to a NUL-terminated 'KEY=value' string.
+	"`environ` is libc's global `char **environ`: a C array of pointers, one per variable, each to a 'KEY=value' string ended by a zero byte.
 	The array has no size. A NULL pointer after the last entry marks its end, so a NULL entry means there are no more variables.
-	The strings are raw bytes in the environment's encoding: read them up to their NUL, then decode them."
+	The strings are raw bytes in the environment's encoding: read them up to their zero byte, then decode them."
 
 	| entry |
 	entry := self environ at: index.
