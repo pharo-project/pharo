@@ -776,7 +776,8 @@ TestCase >> nameForReport [
 { #category : 'CI support' }
 TestCase >> onPharoCITestingEnvironment [
 
-	^ (OSPlatform current rawEnvironmentVariableAt: 'PHARO_CI_TESTING_ENVIRONMENT' utf8Encoded) isNotNil
+	OSPlatform current environmentVariableNamed: 'PHARO_CI_TESTING_ENVIRONMENT' ifAbsent: [ ^ false ].
+	^ true
 ]
 
 { #category : 'running' }
