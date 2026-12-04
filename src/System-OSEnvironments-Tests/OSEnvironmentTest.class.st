@@ -99,19 +99,27 @@ OSEnvironmentTest >> testKeys [
 ]
 
 { #category : 'tests' }
-OSEnvironmentTest >> testRawEnvironmentVariableAtAnswersBytes [
+OSEnvironmentTest >> testRawEnvironmentVariableAtIfAbsentAnswersBytes [
 
+	| encoding |
+	encoding := OSPlatform current environmentVariableEncoding.
 	self instance at: self envNameForTest put: 'çōî€'.
 
-	self assert: (OSPlatform current rawEnvironmentVariableAt: self envNameForTest utf8Encoded) equals: 'çōî€' utf8Encoded
+	self
+		assert: (OSPlatform current rawEnvironmentVariableAt: (self envNameForTest encodeWith: encoding) ifAbsent: [ self fail ])
+		equals: ('çōî€' encodeWith: encoding)
 ]
 
 { #category : 'tests' }
-OSEnvironmentTest >> testRawEnvironmentVariableAtMissingKeyAnswersNil [
+OSEnvironmentTest >> testRawEnvironmentVariableAtIfAbsentOnMissingKey [
 
 	self instance removeKey: self envNameForTest.
 
-	self assert: (OSPlatform current rawEnvironmentVariableAt: self envNameForTest utf8Encoded) isNil
+	self
+		assert: (OSPlatform current
+			 rawEnvironmentVariableAt: (self envNameForTest encodeWith: OSPlatform current environmentVariableEncoding)
+			 ifAbsent: [ #absent ])
+		equals: #absent
 ]
 
 { #category : 'tests' }

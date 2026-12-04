@@ -70,6 +70,23 @@ OSPlatform >> basicGetEnvRaw: anEncodedKeyString [
 	^ self primitiveFailed
 ]
 
+{ #category : 'private' }
+OSPlatform >> basicRawEnvironmentVariableAt: anEncodedKey [
+	"PRIVATE: Use #rawEnvironmentVariableAt:ifAbsent:.
+	Answer the value of the environment variable called `anEncodedKey` as a ByteArray, or nil if there is no such variable.
+	The primitive takes one argument, so the absent case cannot be a block here.
+
+	VMs without #primitiveGetEnvironmentAsByteArray fall back to #primitiveGetenv, which on Windows only supports ASCII."
+
+	"COMPATIBILITY, to remove once every supported VM has #primitiveGetEnvironmentAsByteArray.
+	The old primitive wrongly takes and answers Strings instead of bytes.
+	#asString and #asByteArray do not encode or decode here: they only copy the already-encoded bytes into and out of a ByteString.
+	Never copy between Strings and ByteArrays like this elsewhere: encode and decode."
+
+	<primitive: 'primitiveGetEnvironmentAsByteArray' module: '' error: ec>
+	^ (self basicGetEnvRaw: anEncodedKey asString) ifNotNil: [ :value | value asByteArray ]
+]
+
 { #category : 'accessing' }
 OSPlatform >> current [
 	^ self
@@ -129,9 +146,7 @@ OSPlatform >> environmentVariableNamed: aKey ifAbsent: aBlock [
 
 	| encoding |
 	encoding := self environmentVariableEncoding.
-	^ (self rawEnvironmentVariableAt: (aKey encodeWith: encoding))
-		  ifNil: [ aBlock value ]
-		  ifNotNil: [ :value | value decodeWith: encoding ]
+	^ (self rawEnvironmentVariableAt: (aKey encodeWith: encoding) ifAbsent: [ ^ aBlock value ]) decodeWith: encoding
 ]
 
 { #category : 'accessing' }
@@ -221,20 +236,11 @@ OSPlatform >> platformName [
 ]
 
 { #category : 'environment' }
-OSPlatform >> rawEnvironmentVariableAt: anEncodedKey [
-	"Answer the value of the environment variable called `anEncodedKey` as a ByteArray, or nil if there is no such variable.
-	`anEncodedKey` is a ByteArray in #environmentVariableEncoding. The answer comes in the same encoding.
+OSPlatform >> rawEnvironmentVariableAt: anEncodedKey ifAbsent: aBlock [
+	"Answer the value of the environment variable called `anEncodedKey` as a ByteArray. Execute aBlock if there is no such variable.
+	`anEncodedKey` is a ByteArray in #environmentVariableEncoding. The answer comes in the same encoding."
 
-	The VM primitive works on raw bytes.
-	VMs without it fall back to #primitiveGetenv, which on Windows only supports ASCII."
-
-	"COMPATIBILITY, to remove once every supported VM has #primitiveGetEnvironmentAsByteArray.
-	The old primitive wrongly takes and answers Strings instead of bytes.
-	#asString and #asByteArray do not encode or decode here: they only copy the already-encoded bytes into and out of a ByteString.
-	Never copy between Strings and ByteArrays like this elsewhere: encode and decode."
-
-	<primitive: 'primitiveGetEnvironmentAsByteArray' module: '' error: ec>
-	^ (self basicGetEnvRaw: anEncodedKey asString) ifNotNil: [ :value | value asByteArray ]
+	^ (self basicRawEnvironmentVariableAt: anEncodedKey) ifNil: [ aBlock value ]
 ]
 
 { #category : 'accessing' }

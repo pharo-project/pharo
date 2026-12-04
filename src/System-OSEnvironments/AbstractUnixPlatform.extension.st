@@ -10,7 +10,7 @@ AbstractUnixPlatform >> at: aKey encoding: anEncoding ifAbsent: aBlock [
 	Rationale: In *nix systems (compared to windows systems) environment variables are stored as raw bytes and can be encoded in different forms."
 
 	| result |
-	result := self rawAt: (aKey encodeWith: anEncoding) ifAbsent: [ ^ aBlock value ].
+	result := self rawEnvironmentVariableAt: (aKey encodeWith: anEncoding) ifAbsent: [ ^ aBlock value ].
 	^ result decodeWith: anEncoding
 ]
 
@@ -64,17 +64,6 @@ AbstractUnixPlatform >> environmentVariablesDo: aBlock [
 	associationString ifNil: [ ^ self ].
 	self keysAndValuesDo: aBlock withAssociationString: associationString.
 	index := index + 1 ] repeat
-]
-
-{ #category : '*System-OSEnvironments' }
-AbstractUnixPlatform >> rawAt: anEncodedKey ifAbsent: aBlock [
-	"Gets the value of an environment variable called `anEncodedKey` that is already encoded (i.e., it is a byte array).
-	Execute aBlock if absent.
-
-	This is a *nix specific API.
-	Rationale: In *nix systems (compared to windows systems) environment variables are stored as raw bytes and can be encoded in different forms."
-
-	^ (self rawEnvironmentVariableAt: anEncodedKey) ifNil: [ aBlock value ]
 ]
 
 { #category : '*System-OSEnvironments' }
