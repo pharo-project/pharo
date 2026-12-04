@@ -97,13 +97,13 @@ MetacelloMVSGraph >> projectVersionFrom: aBaselineDefinitions of: aCandidate [
 ]
 
 { #category : 'reading' }
-MetacelloMVSGraph >> projectVersionOf: aCandidate baseline: aBlock [
-	"The project of aCandidate at its version, with what its baseline declares: given by hand for its repository at that version, or read once from the baseline definitions aBlock answers. Kept by where it is read from and by project: one repository can hold the baselines of several projects (Spec2 and SpecCore)"
+MetacelloMVSGraph >> projectVersionOf: aCandidate for: aResolver [
+	"The project of aCandidate at its version, with what its baseline declares: given by hand for its repository at that version, or read once from the baseline definitions aResolver reads for aCandidate. Kept by where it is read from and by project: one repository can hold the baselines of several projects (Spec2 and SpecCore)"
 
 	^ projectVersions at: aCandidate repositoryDescription -> aCandidate project ifAbsentPut: [
 		  givenProjectVersions
 			  at: aCandidate repositoryDescription
-			  ifAbsent: [ self projectVersionFrom: aBlock value of: aCandidate ] ]
+			  ifAbsent: [ self projectVersionFrom: (aResolver baselineOf: aCandidate) of: aCandidate ] ]
 ]
 
 { #category : 'reading' }

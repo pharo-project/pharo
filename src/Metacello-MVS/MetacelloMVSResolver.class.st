@@ -114,6 +114,13 @@ MetacelloMVSResolver >> ask: aProjectSpec [
 	^ asked size > size
 ]
 
+{ #category : 'reading' }
+MetacelloMVSResolver >> baselineOf: aCandidate [
+	"The baseline definitions my source reads for aCandidate's project, in its repository at its version"
+
+	^ source baselineOf: aCandidate project in: aCandidate repository at: aCandidate version
+]
+
 { #category : 'versions' }
 MetacelloMVSResolver >> candidateFor: aProjectSpec version: aVersion requiredBy: aRequester in: aRequirement [
 	"A candidate chosen for aRequirement: its request is the one of aRequirement"
@@ -367,9 +374,9 @@ MetacelloMVSResolver >> minimumOf: aProjectSpec [
 
 { #category : 'reading' }
 MetacelloMVSResolver >> projectVersionOf: aCandidate [
-	"The project of aCandidate at its version: the graph runs the baseline my source reads, once (see MetacelloMVSGraph>>projectVersionOf:baseline:)"
+	"The project of aCandidate at its version: the graph runs the baseline I read, once (see MetacelloMVSGraph>>projectVersionOf:for:)"
 
-	^ graph projectVersionOf: aCandidate baseline: [ source baselineOf: aCandidate project in: aCandidate repository at: aCandidate version ]
+	^ graph projectVersionOf: aCandidate for: self
 ]
 
 { #category : 'resolving' }
