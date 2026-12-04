@@ -70,7 +70,7 @@ AbstractUnixPlatform >> rawAt: anEncodedKey ifAbsent: aBlock [
 	This is a *nix specific API.
 	Rationale: In *nix systems (compared to windows systems) environment variables are stored as raw bytes and can be encoded in different forms."
 
-	^ (self rawEnvironmentVariableAt: anEncodedKey asByteArray) ifNil: [ aBlock value ]
+	^ (self rawEnvironmentVariableAt: anEncodedKey) ifNil: [ aBlock value ]
 ]
 
 { #category : '*System-OSEnvironments' }
@@ -81,7 +81,7 @@ AbstractUnixPlatform >> rawAt: anEncodedKey put: someBytes [
 	This is a *nix specific API.
 	Rationale: In *nix systems (compared to windows systems) environment variables are stored as raw bytes and can be encoded in different forms."
 
-	^ self rawSetEnv: anEncodedKey asByteArray , #[ 0 ] value: someBytes asByteArray , #[ 0 ]
+	^ self rawSetEnv: anEncodedKey , #[ 0 ] value: someBytes , #[ 0 ]
 ]
 
 { #category : '*System-OSEnvironments' }
@@ -91,7 +91,7 @@ AbstractUnixPlatform >> rawRemoveKey: anEncodedKey [
 	This is a *nix specific API.
 	Rationale: In *nix systems (compared to windows systems) environment variables are stored as raw bytes and can be encoded in different forms."
 
-	^ self rawUnsetEnv: anEncodedKey asByteArray , #[ 0 ]
+	^ self rawUnsetEnv: anEncodedKey , #[ 0 ]
 ]
 
 { #category : '*System-OSEnvironments' }
