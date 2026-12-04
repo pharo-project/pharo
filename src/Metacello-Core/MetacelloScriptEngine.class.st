@@ -179,7 +179,7 @@ MetacelloScriptEngine >> loader [
 	^ (self options
 		   at: #loader
 		   ifAbsentPut: [ MetacelloMonticelloLoader new ])
-		  engine: self;
+		  resolver: self resolver;
 		  yourself
 ]
 

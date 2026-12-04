@@ -9,13 +9,6 @@ Class {
 	#tag : 'Monticello'
 }
 
-{ #category : 'accessing' }
-MetacelloMonticelloLoader >> engine: aMetacelloScriptEngine [
-	"Take the resolver of the script: it creates the repositories I load from (see MetacelloResolver>>repositoryFor:)"
-
-	resolver := aMetacelloScriptEngine resolver
-]
-
 { #category : 'loading' }
 MetacelloMonticelloLoader >> fetchPackageDirective: aMetacelloPackageLoadDirective [
 
@@ -120,7 +113,14 @@ MetacelloMonticelloLoader >> resolveRepositorySpecs: aCollection [
 
 { #category : 'accessing' }
 MetacelloMonticelloLoader >> resolver [
-	"The resolver of the script, or a default one for a loader used without an engine"
+	"The resolver of the script"
 
-	^ resolver ifNil: [ resolver := MetacelloInteractiveResolver new ]
+	^ resolver
+]
+
+{ #category : 'accessing' }
+MetacelloMonticelloLoader >> resolver: aResolver [
+	"The resolver of the script: it creates the repositories I load from (see MetacelloResolver>>repositoryFor:)"
+
+	resolver := aResolver
 ]
