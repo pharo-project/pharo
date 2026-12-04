@@ -82,8 +82,6 @@ BaselineOfBasicTools >> baseline: spec [
 			spec package: 'Monticello-BackwardCompatibility'.
 			spec package: 'MonticelloFileServices'.
 
-			self specRefactoring: spec.
-
 			spec package: 'Tool-Diff'.
 			spec package: 'Tool-ImageCleaner'.
 			spec package: 'Tools' ]
@@ -253,17 +251,4 @@ BaselineOfBasicTools >> project [
 	^ super project
 		  loadType: #atomic;
 		  yourself
-]
-
-{ #category : 'dependencies' }
-BaselineOfBasicTools >> specRefactoring: spec [
-	
-	"Package used to rename #defaultSpec methods to #defaultLayout.
-	Should be removed once users of #defaultSpec are migrated."
-	
-	spec baseline: 'SpecRefactoring' with: [
-		spec 
-			repository: (self class environment at: #BaselineOfPharo) specRepository;
-			className: 'BaselineOfSpec2';
-			loads: #('Spec2-Transformations') ]
 ]

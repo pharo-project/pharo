@@ -862,7 +862,7 @@ MenuMorph >> invokeAt: aPoint in: aWorld allowKeyboard: aBoolean [
 	| originalFocusHolder |
 	originalFocusHolder := aWorld primaryHand keyboardFocus.
 	self popUpAt: aPoint forHand: aWorld primaryHand in: aWorld allowKeyboard: aBoolean.
-	MorphicRenderLoop new doOneCycleWhile: [ self isInWorld ].
+	(MorphicRenderLoop on: aWorld) doOneCycleWhile: [ self isInWorld ].
 	self delete.
 	self restoreFocus: originalFocusHolder in: aWorld.
 	^ selection ifNil: [ selectedItem ifNotNil: [selectedItem target] ]
