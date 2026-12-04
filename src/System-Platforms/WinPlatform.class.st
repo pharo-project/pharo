@@ -51,12 +51,6 @@ WinPlatform >> formatMessage: dwFlags _: lpSource _: dwMessageId _: dwLanguageId
                             void*  arguments))
 ]
 
-{ #category : 'environment-variables' }
-WinPlatform >> getEnvironmentVariable: lpName into: lpBuffer size: nSize [
-	"Primitive to obtain an environment variable using windows Wide Strings"
-	^ self ffiCall: #(ulong GetEnvironmentVariableW (Win32WideString lpName, Win32WideString  lpBuffer, ulong nSize))
-]
-
 { #category : 'file paths' }
 WinPlatform >> getTempPath: bufferLength buffer: buffer [
 

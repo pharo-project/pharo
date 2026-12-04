@@ -32,6 +32,18 @@ OSPlatform >> keysAndValuesDo: aBlock withAssociationString: associationString [
 ]
 
 { #category : '*System-OSEnvironments' }
+OSPlatform >> rawEnvironmentVariableAt: anEncodedKey [
+	"Answer the value of the environment variable called `anEncodedKey` as a ByteArray, or nil if there is no such variable.
+	`anEncodedKey` is a ByteArray: UTF-8 on Windows, the platform encoding elsewhere. The answer comes in the same encoding.
+
+	The VM primitive works on raw bytes.
+	VMs without it fall back to #primitiveGetenv, which works on Strings and on Windows only supports ASCII."
+
+	<primitive: 'primitiveGetEnvironmentAsByteArray' module: '' error: ec>
+	^ (Smalltalk vm readEnvironmentVariable: anEncodedKey asString) ifNotNil: [ :value | value asByteArray ]
+]
+
+{ #category : '*System-OSEnvironments' }
 OSPlatform >> removeEnvironmentVariableNamed: key [
 	"Do nothing"
 
