@@ -34,12 +34,16 @@ AbstractUnixPlatform >> environ [
 
 { #category : '*System-OSEnvironments' }
 AbstractUnixPlatform >> environAt: index [
-	"Answer the entry at `index` of the environment, decoded with the platform encoding, or nil past the last entry"
+	"Answer the entry at `index` of the environment, as a 'KEY=value' String, or nil past the last entry"
+
+	"`environ` is libc's global `char **environ`: a C array of pointers, one per variable, each to a NUL-terminated 'KEY=value' string.
+	The array has no size. A NULL pointer after the last entry marks its end, so a NULL entry means there are no more variables.
+	The strings are raw bytes in the environment's encoding: read them up to their NUL, then decode them."
 
 	| entry |
 	entry := self environ at: index.
 	entry isNull ifTrue: [ ^ nil ].
-	^ entry bytesFromCString decodeWith: self defaultEncoding
+	^ entry bytesFromCString decodeWith: self environmentVariableEncoding
 ]
 
 { #category : '*System-OSEnvironments' }
