@@ -164,6 +164,13 @@ MetacelloProjectSpec >> isDev [
 	^ isDev
 ]
 
+{ #category : 'testing' }
+MetacelloProjectSpec >> isFromPharoVersion [
+	"Whether I ask for the Pharo version: taken as it is, like a project in dev mode, at the commit of the image or the one the script gave (see MetacelloPharoVersion)"
+
+	^ self repositoryDescriptions first = MetacelloPharoVersion repositoryDescription
+]
+
 { #category : 'scripting' }
 MetacelloProjectSpec >> isLocked [
 
