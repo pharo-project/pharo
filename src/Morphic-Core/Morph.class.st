@@ -1544,14 +1544,6 @@ Morph >> drawErrorOn: aCanvas [
 ]
 
 { #category : 'drawing' }
-Morph >> drawKeyboardFocusOn: aCanvas [
-	"Draw the keyboard focus indication."
-
-	self focusIndicatorMorph
-		drawOn: aCanvas
-]
-
-{ #category : 'drawing' }
 Morph >> drawMouseDownHighlightOn: aCanvas [
 	self highlightedForMouseDown ifTrue: [
 		aCanvas frameRectangle: self fullBounds color: self color darker darker]
@@ -1816,32 +1808,6 @@ Morph >> focusBounds [
 	"Answer the bounds for drawing the focus indication."
 
 	^self bounds
-]
-
-{ #category : 'event handling' }
-Morph >> focusChanged [
-	"Report that the area occupied by the morph's focus indicator should be redrawn.
-	Optimized for border-only (no fill)."
-
-	|rects fm|
-	fm := self focusIndicatorMorph.
-	fm fillStyle isTransparent
-		ifTrue: [fm borderWidth > 0 ifTrue: [
-					rects := fm bounds areasOutside: (fm bounds insetBy: fm borderWidth).
-					rects do: [:r | self invalidRect: r]]]
-		ifFalse: [self invalidRect: fm bounds]
-]
-
-{ #category : 'drawing' }
-Morph >> focusIndicatorMorph [
-	"Answer the focus indicator morph for the receiver: a plain outline"
-
-	^ BorderedMorph new
-		  fillStyle: Color transparent;
-		  borderStyle: (SimpleBorderStyle new
-			   width: 1;
-			   baseColor: Color black);
-		  bounds: self focusBounds
 ]
 
 { #category : 'dropping/grabbing' }

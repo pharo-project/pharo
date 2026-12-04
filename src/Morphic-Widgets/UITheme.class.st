@@ -19,7 +19,6 @@ Class {
 	#instVars : [
 		'settings',
 		'formSets',
-		'focusIndicator',
 		'windowActiveDropShadowStyle',
 		'useScrollbarThumbShadow',
 		'colorPalette',
@@ -56,13 +55,6 @@ UITheme class >> builder [
 	"Answer a morph that has the TEasilyThemed trait."
 
 	^Builder ifNil: [Builder := self newBuilder. Builder]
-]
-
-{ #category : 'cleanup' }
-UITheme class >> cleanUp [
-
-	"avoid old references to morphs that should be garbage-collected"
-	self current focusIndicator: nil
 ]
 
 { #category : 'configuration' }
@@ -1912,20 +1904,6 @@ UITheme >> flatMenu [
 	^ self settings flatMenu
 ]
 
-{ #category : 'accessing' }
-UITheme >> focusIndicator [
-	"Answer the value of focusIndicator"
-
-	^ focusIndicator
-]
-
-{ #category : 'accessing' }
-UITheme >> focusIndicator: anObject [
-	"Set the value of focusIndicator"
-
-	focusIndicator := anObject
-]
-
 { #category : 'defaults' }
 UITheme >> focusIndicatorCornerRadiusFor: aMorph [
 	"Answer the default corner radius preferred for the focus indicator
@@ -1934,19 +1912,6 @@ UITheme >> focusIndicatorCornerRadiusFor: aMorph [
 	^aMorph wantsRoundedCorners
 		ifTrue: [6 scaledByDisplayScaleFactor]
 		ifFalse: [2 scaledByDisplayScaleFactor]
-]
-
-{ #category : 'morph creation' }
-UITheme >> focusIndicatorMorphFor: aMorph [
-	"Answer a (cached) focus indicator for the given morph."
-
-	(self focusIndicator isNil or: [
-			self focusIndicator isMorph
-				ifTrue: [self focusIndicator ~~ aMorph]
-				ifFalse: [self focusIndicator key ~~ aMorph]])
-		ifTrue: [self focusIndicator: aMorph ->(self newFocusIndicatorMorphFor: aMorph)].
-	^self focusIndicator value
-		privateBounds: aMorph focusBounds
 ]
 
 { #category : 'services' }
@@ -2816,18 +2781,6 @@ UITheme >> newEmbeddedMenuIn: aThemedMorph for: aModel [
 	^EmbeddedMenuMorph new
 		defaultTarget: aModel;
 		color: (self menuColorFor: aThemedMorph)
-]
-
-{ #category : 'morph creation' }
-UITheme >> newFocusIndicatorMorphFor: aMorph [
-	"Answer a new focus indicator for the given morph."
-
-	^ BorderedMorph new
-		fillStyle: Color transparent;
-		borderStyle: (SimpleBorderStyle new
-			 width: 1 scaledByDisplayScaleFactor;
-			baseColor: (self baseSelectionColorFor: aMorph));
-		bounds: aMorph focusBounds
 ]
 
 { #category : 'private' }
