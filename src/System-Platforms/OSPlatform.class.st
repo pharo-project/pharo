@@ -61,6 +61,15 @@ OSPlatform >> accept: aVisitor [
 	self subclassResponsibility
 ]
 
+{ #category : 'environment' }
+OSPlatform >> basicGetEnvRaw: anEncodedKeyString [
+	"PRIVATE: Fallback of #rawEnvironmentVariableAt: for VMs without #primitiveGetEnvironmentAsByteArray.
+	The primitive takes and answers ByteStrings holding the encoded bytes. Answer nil if there is no such variable."
+
+	<primitive: 'primitiveGetenv' module: '' error: ec>
+	^ self primitiveFailed
+]
+
 { #category : 'accessing' }
 OSPlatform >> current [
 	^ self
@@ -190,6 +199,18 @@ OSPlatform >> platformFamily [
 { #category : 'compatibility' }
 OSPlatform >> platformName [
 	^ self name
+]
+
+{ #category : 'environment' }
+OSPlatform >> rawEnvironmentVariableAt: anEncodedKey [
+	"Answer the value of the environment variable called `anEncodedKey` as a ByteArray, or nil if there is no such variable.
+	`anEncodedKey` is a ByteArray: UTF-8 on Windows, the platform encoding elsewhere. The answer comes in the same encoding.
+
+	The VM primitive works on raw bytes.
+	VMs without it fall back to #primitiveGetenv, which works on Strings and on Windows only supports ASCII."
+
+	<primitive: 'primitiveGetEnvironmentAsByteArray' module: '' error: ec>
+	^ (self basicGetEnvRaw: anEncodedKey asString) ifNotNil: [ :value | value asByteArray ]
 ]
 
 { #category : 'accessing' }
