@@ -145,8 +145,11 @@ StRefactoringPreviewPresenter >> defaultLayout [
 { #category : 'private' }
 StRefactoringPreviewPresenter >> deselectChange: aChange [
 
-    (self isSelectableChange: aChange) ifTrue: [
-        selectedChanges remove: aChange ifAbsent: [ ] ]
+    (self isSelectableChange: aChange)
+        ifFalse: [ ^ self ].
+
+    selectedChanges remove: aChange ifAbsent: [ ^ self ].
+    table refresh
 ]
 
 { #category : 'accessing' }
@@ -176,6 +179,8 @@ StRefactoringPreviewPresenter >> initializePresenters [
         hideColumnHeaders;
         children: [ :change | self childrenForChange: change ];
         addColumn: (SpStringTableColumn evaluated: #name);
+        addColumn: (SpStringTableColumn evaluated:
+            [ :change | self selectionStatusFor: change ]);
         yourself.
 
     selectionCheckBox := self newCheckBox
@@ -232,7 +237,19 @@ StRefactoringPreviewPresenter >> selectChange: aChange [
 
     (self isSelectableChange: aChange) ifTrue: [
         (selectedChanges includes: aChange) ifFalse: [
-            selectedChanges add: aChange ] ]
+            selectedChanges add: aChange.
+            table refresh ] ]
+]
+
+{ #category : 'private' }
+StRefactoringPreviewPresenter >> selectionStatusFor: aChange [
+
+    (self isSelectableChange: aChange)
+        ifFalse: [ ^ 'Dependent' ].
+
+    ^ (self isChangeSelected: aChange)
+        ifTrue: [ 'Included' ]
+        ifFalse: [ 'Excluded' ]
 ]
 
 { #category : 'update' }

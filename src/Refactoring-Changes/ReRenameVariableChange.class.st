@@ -80,10 +80,10 @@ ReRenameVariableChange >> changeString [
 	^ 'Rename ' , oldName , ' to ' , newName
 ]
 
-{ #category : 'accessing' }
+{ #category : 'refactory - changes' }
 ReRenameVariableChange >> changesToDisplayIn: aChangeBrowser [
 
-	^ { self }
+    ^ { self }
 ]
 
 { #category : 'private' }
@@ -163,14 +163,6 @@ ReRenameVariableChange >> oldName: aString [
 	oldName := aString
 ]
 
-{ #category : 'accessing' }
-ReRenameVariableChange >> oldVersionTextToDisplay [
-
-	^ String streamContents: [ :s |
-		self changes do: [ :c |
-			s << c oldVersionTextToDisplay; cr ] ]
-]
-
 { #category : 'printing' }
 ReRenameVariableChange >> printOn: aStream [
 
@@ -186,8 +178,5 @@ ReRenameVariableChange >> removeOldVariable [
 { #category : 'accessing' }
 ReRenameVariableChange >> textToDisplay [
 
-	^ String streamContents: [ :s |
-		s << self printString; cr.
-		self changes do: [ :c |
-			s << c textToDisplay; cr ] ]
+    ^ self printString
 ]
