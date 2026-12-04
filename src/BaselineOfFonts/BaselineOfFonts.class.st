@@ -37,8 +37,8 @@ BaselineOfFonts >> installDefaultFont: loader package: packageSpec [
 
 { #category : 'accessing' }
 BaselineOfFonts >> sourceDirectory [
-	"The folder this baseline was read from, such as the repository's src folder: the Tonel repository its project comes from. Metacello runs a baseline without installing it, so its class has no package to ask"
+	"The folder Graphics-Fonts was loaded from, such as the repository's src folder. Asked to the package StrikeFont is in, just loaded: Metacello runs a baseline without installing it, so this class has no package to ask"
 
-	^ ((self project repositoryDescription detect: [ :each | each beginsWith: 'tonel://' ]) allButFirst: 'tonel://' size)
-		  asFileReference
+	^ ((self class environment at: #StrikeFont) package mcWorkingCopy repositoryGroup repositories detect: [ :each |
+		   each ~= MCCacheRepository uniqueInstance and: [ each isKindOf: MCDirectoryRepository ] ]) directory asFileReference
 ]
