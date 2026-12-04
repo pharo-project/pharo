@@ -1,10 +1,15 @@
 "
-I represent the instance side of a class in a refactoring namespace. 
+I am the model of the instance side of a class in a refactoring model. On top of what `RBAbstractClass` provides, I hold what belongs to the instance side only: class variables, shared pools, comment, package and tag, and trait composition, each answered from the real class until a refactoring changes it.
 
-You can query methods and (instance) var names, poolDictionaries, class category and comment.
+## Examples
 
-I shouldn't be created directly, but always be part of a refactoring namespace.
-My  namespace usally knows me and my meta class.
+```
+RBClass instancePoint
+```
+
+## Usage
+
+`RBNamespace` creates me together with my `RBMetaclass` and answers me for `classNamed:` (see `RBEntity` and `RBAbstractClass`). My metaclass delegates to me what is shared by both sides, e.g. the class variables (`RBMetaclass>>#classVariableNames`).
 "
 Class {
 	#name : 'RBClass',
@@ -44,6 +49,14 @@ RBClass class >> existingNamed: aSymbol model: aRBNamespace [
 { #category : 'class initialization' }
 RBClass class >> initialize [
 	LookupComment := Object new
+]
+
+{ #category : 'instances' }
+RBClass class >> instancePoint [
+	"The model of the instance side of the existing class Point. A refactoring gets it from its model (classNamed:) instead."
+
+	<sampleInstance>
+	^ self existingNamed: #Point model: self modelOnWholeSystem
 ]
 
 { #category : 'instance creation' }
