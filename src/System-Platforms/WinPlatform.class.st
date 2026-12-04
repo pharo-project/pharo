@@ -28,6 +28,13 @@ WinPlatform >> defaultMaximumPathLength [
 	 ^ 260 * 2
 ]
 
+{ #category : 'environment' }
+WinPlatform >> environmentVariableEncoding [
+	"Windows stores environment variables as UTF-16. The VM always converts them to UTF-8, whatever #defaultEncoding says."
+
+	^ ZnCharacterEncoder utf8
+]
+
 { #category : 'accessing' }
 WinPlatform >> family [
 	^#Windows
@@ -49,12 +56,6 @@ WinPlatform >> formatMessage: dwFlags _: lpSource _: dwMessageId _: dwLanguageId
                             void*  lpBuffer,
                             long   nSize,
                             void*  arguments))
-]
-
-{ #category : 'environment-variables' }
-WinPlatform >> getEnvironmentVariable: lpName into: lpBuffer size: nSize [
-	"Primitive to obtain an environment variable using windows Wide Strings"
-	^ self ffiCall: #(ulong GetEnvironmentVariableW (Win32WideString lpName, Win32WideString  lpBuffer, ulong nSize))
 ]
 
 { #category : 'file paths' }
