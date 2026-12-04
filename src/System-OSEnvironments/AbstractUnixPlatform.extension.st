@@ -43,14 +43,6 @@ AbstractUnixPlatform >> environAt: index [
 ]
 
 { #category : '*System-OSEnvironments' }
-AbstractUnixPlatform >> environmentVariableNamed: aKey ifAbsent: aBlock [
-	"See super
-	Uses a single encoding determined dynamically"
-
-	^ self at: aKey encoding: self defaultEncoding ifAbsent: aBlock
-]
-
-{ #category : '*System-OSEnvironments' }
 AbstractUnixPlatform >> environmentVariableNamed: aKey put: aValue [
 	"See super
 	Uses a single encoding determined dynamically"

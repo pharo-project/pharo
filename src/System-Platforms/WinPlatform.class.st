@@ -28,6 +28,13 @@ WinPlatform >> defaultMaximumPathLength [
 	 ^ 260 * 2
 ]
 
+{ #category : 'environment' }
+WinPlatform >> environmentVariableEncoding [
+	"Windows stores environment variables as UTF-16. The VM always converts them to UTF-8, whatever #defaultEncoding says."
+
+	^ ZnCharacterEncoder utf8
+]
+
 { #category : 'accessing' }
 WinPlatform >> family [
 	^#Windows

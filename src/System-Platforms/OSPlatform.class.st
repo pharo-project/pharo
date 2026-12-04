@@ -115,6 +115,25 @@ OSPlatform >> defaultMaximumPathLength [
 	 ^self subclassResponsibility
 ]
 
+{ #category : 'environment' }
+OSPlatform >> environmentVariableEncoding [
+	"The encoding of the bytes the VM reads environment variables in"
+
+	^ self defaultEncoding
+]
+
+{ #category : 'environment' }
+OSPlatform >> environmentVariableNamed: aKey ifAbsent: aBlock [
+	"Gets the value of an environment variable called `aKey`. Execute aBlock if absent.
+	Keys and values travel as bytes in #environmentVariableEncoding."
+
+	| encoding |
+	encoding := self environmentVariableEncoding.
+	^ (self rawEnvironmentVariableAt: (aKey encodeWith: encoding))
+		  ifNil: [ aBlock value ]
+		  ifNotNil: [ :value | value decodeWith: encoding ]
+]
+
 { #category : 'accessing' }
 OSPlatform >> family [
 	"Returns a symbol specific to the platform family (MacOSX, Windows, Unix, RiscOS).

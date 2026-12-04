@@ -6,13 +6,6 @@ WinPlatform >> environmentStrings [
 ]
 
 { #category : '*System-OSEnvironments' }
-WinPlatform >> environmentVariableNamed: aKey ifAbsent: aBlock [
-	"Windows stores environment variables as UTF-16. The VM answers them encoded in UTF-8."
-
-	^ (self rawEnvironmentVariableAt: aKey utf8Encoded) ifNil: [ aBlock value ] ifNotNil: [ :value | value utf8Decoded ]
-]
-
-{ #category : '*System-OSEnvironments' }
 WinPlatform >> environmentVariableNamed: aKey put: aValue [
 	"The primitive on Windows currently uses the ascii version of the Windows API.
 	In such chase try to set the value of the environment variable using FFI."
