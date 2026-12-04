@@ -218,17 +218,17 @@ MetacelloScriptEngine >> options: aDictionary [
 ]
 
 { #category : 'accessing' }
-MetacelloScriptEngine >> pharoSource [
-	"Where this script takes the projects written pharo:// from: the Pharo source it was given (Metacello>>pharoSource:), or else the image's own (see MetacelloPharoSource)"
+MetacelloScriptEngine >> pharoVersion [
+	"Where this script takes the projects written pharo:// from: the Pharo version it was given (Metacello>>pharoVersion:), or else the image's own (see MetacelloPharoVersion)"
 
-	^ self options at: #pharoSource ifAbsent: [ MetacelloPharoSource image ]
+	^ self options at: #pharoVersion ifAbsent: [ MetacelloPharoVersion image ]
 ]
 
 { #category : 'accessing' }
-MetacelloScriptEngine >> pharoSource: aMetacelloPharoSource [
-	"Take the projects written pharo:// from aMetacelloPharoSource instead of the image's own (see #pharoSource)"
+MetacelloScriptEngine >> pharoVersion: aMetacelloPharoVersion [
+	"Take the projects written pharo:// from aMetacelloPharoVersion instead of the image's own (see #pharoVersion)"
 
-	self options at: #pharoSource put: aMetacelloPharoSource
+	self options at: #pharoVersion put: aMetacelloPharoVersion
 ]
 
 { #category : 'actions api' }
@@ -303,10 +303,10 @@ MetacelloScriptEngine >> resolvedProjectFor: aProjectSpec [
 
 { #category : 'resolution' }
 MetacelloScriptEngine >> resolver [
-	"The MetacelloResolver that chooses the version of each project, MetacelloInteractiveResolver unless the options name another. It is given the script's Pharo source, to create the pharo:// repositories from"
+	"The MetacelloResolver that chooses the version of each project, MetacelloInteractiveResolver unless the options name another. It is given the script's Pharo version, to create the pharo:// repositories from"
 
 	^ (self options at: #resolver ifAbsent: [ MetacelloInteractiveResolver new ])
-		  pharoSource: self pharoSource;
+		  pharoVersion: self pharoVersion;
 		  yourself
 ]
 

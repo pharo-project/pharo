@@ -18,12 +18,12 @@ ClapMetacello class >> commandSpecification [
 		        commandClass: self;
 		        addHelp;
 		        add: ClapCommandSpec forHelp;
-		        addPositional: #repository description: 'URL of the repository to load code from. Alone, the name of the project to load, found in the registry or else in the Pharo source';
+		        addPositional: #repository description: 'URL of the repository to load code from. Alone, the name of the project to load, found in the registry or else in the Pharo version';
 		        addPositional: #project description: 'Name of the project to load (i.e. the name coming after BaselineOf)';
 		        addFlagWithPositional: #groups description: 'Names of groups to load, comma-separated';
-		        addFlagWithPositional: #'pharo-source'
+		        addFlagWithPositional: #'pharo-version'
 		        description:
-			        'Repository of the Pharo source, where the projects named without a repository are found: a checkout of the Pharo repository, for instance. Default: the commit of this image on GitHub';
+			        'Repository of the Pharo version, where the projects named without a repository are found: a checkout of the Pharo repository, for instance. Default: the commit of this image on GitHub';
 		        addFlag: #strict
 		        description:
 			        'Perform a strict loading -- Avoid undeclared variables and syntax errors. Default: false, for compatibility';
@@ -59,10 +59,10 @@ ClapMetacello class >> commandSpecification [
 ]
 
 { #category : 'execution' }
-ClapMetacello >> addPharoSourceTo: aMetacello [
-	"Give aMetacello the Pharo source --pharo-source names, if any; without it, the commit of the image holds (see MetacelloPharoSource)"
+ClapMetacello >> addPharoVersionTo: aMetacello [
+	"Give aMetacello the Pharo version --pharo-version names, if any; without it, the commit of the image holds (see MetacelloPharoVersion)"
 
-	aMetacello pharoSource: (self pharoSourceIfAbsent: [ ^ self ])
+	aMetacello pharoVersion: (self pharoVersionIfAbsent: [ ^ self ])
 ]
 
 { #category : 'execution' }
@@ -95,7 +95,7 @@ ClapMetacello >> execute [
 		             silently;
 		             yourself.
 	self addProjectTo: metacello.
-	self addPharoSourceTo: metacello.
+	self addPharoVersionTo: metacello.
 	self usesMVS ifTrue: [ metacello mvs ].
 	self devs do: [ :each | metacello dev: each first repository: each second loads: each third ].
 	self shouldSignalErrorOnWarning ifTrue: [ metacello onWarning: [ :e | Error signal: e messageText in: e signalerContext ] ].
@@ -139,10 +139,10 @@ ClapMetacello >> namesRepository [
 ]
 
 { #category : 'accessing' }
-ClapMetacello >> pharoSourceIfAbsent: aBlock [
-	"The repository of the Pharo source --pharo-source gives; aBlock's value without it (see MetacelloPharoSource)"
+ClapMetacello >> pharoVersionIfAbsent: aBlock [
+	"The repository of the Pharo version --pharo-version gives; aBlock's value without it (see MetacelloPharoVersion)"
 
-	^ self positional: #'pharo-source' ifAbsent: aBlock
+	^ self positional: #'pharo-version' ifAbsent: aBlock
 ]
 
 { #category : 'printing' }

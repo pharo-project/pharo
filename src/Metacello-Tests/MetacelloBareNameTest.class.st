@@ -1,5 +1,5 @@
 "
-I test how Metacello's default resolver finds a project named without a repository, such as `TestToLock2` in `BaselineOfTestToLock1` or a root given by its name only. In order: the registry, then the repository of the baseline declaring it when that repository holds its baseline, then the Pharo source (`pharo://`).
+I test how Metacello's default resolver finds a project named without a repository, such as `TestToLock2` in `BaselineOfTestToLock1` or a root given by its name only. In order: the registry, then the repository of the baseline declaring it when that repository holds its baseline, then the Pharo version (`pharo://`).
 
 The repositories are Tonel directories on a memory file system, given to a `MetacelloTestPlatform`; the test baselines are in the image, so nothing is fetched.
 "
@@ -21,10 +21,10 @@ MetacelloBareNameTest >> lock2In: aResolution [
 ]
 
 { #category : 'private' }
-MetacelloBareNameTest >> pharoSource [
-	"The Pharo source every script of these tests is given: never the image's own, on GitHub"
+MetacelloBareNameTest >> pharoVersion [
+	"The Pharo version every script of these tests is given: never the image's own, on GitHub"
 
-	^ 'tonel://pharo-source'
+	^ 'tonel://pharo-version'
 ]
 
 { #category : 'private' }
@@ -41,7 +41,7 @@ MetacelloBareNameTest >> resolveLock1 [
 	^ Metacello new
 		  baseline: 'TestToLock1';
 		  repository: 'http://repo.com';
-		  pharoSource: self pharoSource;
+		  pharoVersion: self pharoVersion;
 		  resolve
 ]
 
@@ -51,7 +51,7 @@ MetacelloBareNameTest >> setUp [
 	super setUp.
 	platform := MetacelloTestPlatform new.
 	MetacelloPlatform current: platform.
-	self repository: self pharoSource holding: #( 'TestToLock2' )
+	self repository: self pharoVersion holding: #( 'TestToLock2' )
 ]
 
 { #category : 'tests' }
@@ -60,23 +60,23 @@ MetacelloBareNameTest >> testABareProjectNobodyHasIsAnError [
 	| resolution |
 	resolution := Metacello new
 		              baseline: 'NoSuchProject';
-		              pharoSource: self pharoSource;
+		              pharoVersion: self pharoVersion;
 		              resolve.
 
 	self
 		assert: (resolution errors collect: [ :each | each kind -> each text ]) asArray
-		equals: { (#unknownProject -> 'Unknown project NoSuchProject: neither the registry nor the Pharo source have it') }
+		equals: { (#unknownProject -> 'Unknown project NoSuchProject: neither the registry nor the Pharo version have it') }
 ]
 
 { #category : 'tests' }
-MetacelloBareNameTest >> testABareReferenceMissingFromTheDeclaringRepositoryTakesThePharoSource [
+MetacelloBareNameTest >> testABareReferenceMissingFromTheDeclaringRepositoryTakesThePharoVersion [
 
 	| lock2 |
 	self repository: 'http://repo.com' holding: #( 'TestToLock1' ).
 
 	lock2 := self lock2In: self resolveLock1.
 
-	self assert: lock2 projectSpec repositoryDescriptions asArray equals: { MetacelloPharoSource repositoryDescription }
+	self assert: lock2 projectSpec repositoryDescriptions asArray equals: { MetacelloPharoVersion repositoryDescription }
 ]
 
 { #category : 'tests' }
@@ -85,13 +85,13 @@ MetacelloBareNameTest >> testABareReferenceNobodyHasIsAnError [
 
 	| resolution |
 	self repository: 'http://repo.com' holding: #( 'TestToLock1' ).
-	self repository: self pharoSource holding: #(  ).
+	self repository: self pharoVersion holding: #(  ).
 
 	resolution := self resolveLock1.
 
 	self
 		assert: (resolution errors collect: [ :each | each kind -> each text ]) asArray
-		equals: { (#unknownProject -> 'Unknown project TestToLock2: neither the registry nor the Pharo source have it') }.
+		equals: { (#unknownProject -> 'Unknown project TestToLock2: neither the registry nor the Pharo version have it') }.
 	self assert: (resolution subjectOf: resolution errors first) name equals: 'TestToLock1'
 ]
 
@@ -122,17 +122,17 @@ MetacelloBareNameTest >> testABareReferenceTakesTheRegisteredProject [
 ]
 
 { #category : 'tests' }
-MetacelloBareNameTest >> testABareRootTakesThePharoSource [
+MetacelloBareNameTest >> testABareRootTakesThePharoVersion [
 
 	| resolution |
 	resolution := Metacello new
 		              baseline: 'TestToLock2';
-		              pharoSource: self pharoSource;
+		              pharoVersion: self pharoVersion;
 		              resolve.
 
 	self
 		assert: (self lock2In: resolution) projectSpec repositoryDescriptions asArray
-		equals: { MetacelloPharoSource repositoryDescription }
+		equals: { MetacelloPharoVersion repositoryDescription }
 ]
 
 { #category : 'tests' }
@@ -146,19 +146,19 @@ MetacelloBareNameTest >> testABareRootTakesTheRegisteredProject [
 
 	resolution := Metacello new
 		              baseline: 'TestToLock2';
-		              pharoSource: self pharoSource;
+		              pharoVersion: self pharoVersion;
 		              resolve.
 
 	self assert: (self lock2In: resolution) projectSpec repositoryDescriptions asArray equals: #( 'http://registered.com' )
 ]
 
 { #category : 'tests' }
-MetacelloBareNameTest >> testAProjectFromThePharoSourceIsRegisteredAsPharoSource [
-	"Even when the script gives a concrete Pharo source: a build path never reaches the registry"
+MetacelloBareNameTest >> testAProjectFromThePharoVersionIsRegisteredAsPharoVersion [
+	"Even when the script gives a concrete Pharo version: a build path never reaches the registry"
 
 	Metacello new
 		baseline: 'TestToLock2';
-		pharoSource: self pharoSource;
+		pharoVersion: self pharoVersion;
 		loader: MetacelloTestLoader new;
 		load.
 
@@ -167,5 +167,5 @@ MetacelloBareNameTest >> testAProjectFromThePharoSourceIsRegisteredAsPharoSource
 			 registrationNamed: 'BaselineOfTestToLock2'
 			 ifPresent: [ :registration | registration repositoryDescriptions asArray ]
 			 ifAbsent: [ #(  ) ])
-		equals: { MetacelloPharoSource repositoryDescription }
+		equals: { MetacelloPharoVersion repositoryDescription }
 ]

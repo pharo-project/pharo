@@ -1,7 +1,7 @@
 "
-I test how `MetacelloMVSResolver` finds a project named without a repository: `Foo` v1.0.0 asks for `Bar` by its name only. In order: the version the image has installed, then the repository of `Foo` at v1.0.0 when it holds `BaselineOfBar`, then the Pharo source (`pharo://`), taken as it is, like a project in dev mode.
+I test how `MetacelloMVSResolver` finds a project named without a repository: `Foo` v1.0.0 asks for `Bar` by its name only. In order: the version the image has installed, then the repository of `Foo` at v1.0.0 when it holds `BaselineOfBar`, then the Pharo version (`pharo://`), taken as it is, like a project in dev mode.
 
-The baselines are given to a `MetacelloMVSRecordedRepositorySource`, and the Pharo source is an empty repository given to the test platform, so nothing is fetched.
+The baselines are given to a `MetacelloMVSRecordedRepositorySource`, and the Pharo version is an empty repository given to the test platform, so nothing is fetched.
 "
 Class {
 	#name : 'MetacelloMVSBareNameTest',
@@ -24,18 +24,18 @@ MetacelloMVSBareNameTest >> barBaseline [
 
 { #category : 'helpers' }
 MetacelloMVSBareNameTest >> barIn: aResolution [
-	"Where Bar is selected from: its repository at its version, or the description of the Pharo source"
+	"Where Bar is selected from: its repository at its version, or the description of the Pharo version"
 
 	^ (aResolution buildList at: 'Bar') repositoryDescription
 ]
 
 { #category : 'helpers' }
-MetacelloMVSBareNameTest >> pharoSourceHoldsBar [
+MetacelloMVSBareNameTest >> pharoVersionHoldsBar [
 
-	source readFrom: MetacelloPharoSource repositoryDescription baseline: (MetacelloBaselineDefinitions
+	source readFrom: MetacelloPharoVersion repositoryDescription baseline: (MetacelloBaselineDefinitions
 		 baselineClassNamed: 'BaselineOfBar'
 		 method: self barBaseline
-		 repository: MetacelloPharoSource repositoryDescription)
+		 repository: MetacelloPharoVersion repositoryDescription)
 ]
 
 { #category : 'helpers' }
@@ -48,7 +48,7 @@ MetacelloMVSBareNameTest >> resolveFoo [
 MetacelloMVSBareNameTest >> resolverInstalling: someProjectSpecs resolve: aDescription [
 
 	^ (MetacelloMVSResolver on: graph source: source)
-		  pharoSource: (MetacelloPharoSource description: 'tonel://pharo-source');
+		  pharoVersion: (MetacelloPharoVersion description: 'tonel://pharo-version');
 		  registry: (self registryInstalling: someProjectSpecs);
 		  resolve: aDescription project: 'Foo'
 ]
@@ -57,7 +57,7 @@ MetacelloMVSBareNameTest >> resolverInstalling: someProjectSpecs resolve: aDescr
 MetacelloMVSBareNameTest >> setUp [
 
 	super setUp.
-	MetacelloPlatform current repository: 'tonel://pharo-source' is: MCDictionaryRepository new.
+	MetacelloPlatform current repository: 'tonel://pharo-version' is: MCDictionaryRepository new.
 	source := MetacelloMVSRecordedRepositorySource new.
 	source
 		repository: 'github://acme/Foo'
@@ -72,15 +72,15 @@ MetacelloMVSBareNameTest >> setUp [
 ]
 
 { #category : 'tests' }
-MetacelloMVSBareNameTest >> testABareNameMissingFromItsRequesterTakesThePharoSource [
+MetacelloMVSBareNameTest >> testABareNameMissingFromItsRequesterTakesThePharoVersion [
 
 	| resolution |
-	self pharoSourceHoldsBar.
+	self pharoVersionHoldsBar.
 
 	resolution := self resolveFoo.
 
 	self assert: resolution resolves.
-	self assert: (self barIn: resolution) equals: MetacelloPharoSource repositoryDescription
+	self assert: (self barIn: resolution) equals: MetacelloPharoVersion repositoryDescription
 ]
 
 { #category : 'tests' }
@@ -90,7 +90,7 @@ MetacelloMVSBareNameTest >> testABareNameNobodyHasIsAnError [
 	resolution := self resolveFoo.
 
 	self assert: (resolution errors collect: [ :each | each kind ]) asArray equals: #( #unknownProject ).
-	self assert: resolution errors first text equals: 'Unknown project Bar: neither the registry nor the Pharo source have it'
+	self assert: resolution errors first text equals: 'Unknown project Bar: neither the registry nor the Pharo version have it'
 ]
 
 { #category : 'tests' }
@@ -129,10 +129,10 @@ MetacelloMVSBareNameTest >> testABareNameTakesTheInstalledVersion [
 ]
 
 { #category : 'tests' }
-MetacelloMVSBareNameTest >> testABareRootTakesThePharoSource [
+MetacelloMVSBareNameTest >> testABareRootTakesThePharoVersion [
 
 	| resolution |
-	self pharoSourceHoldsBar.
+	self pharoVersionHoldsBar.
 
 	resolution := (MetacelloMVSResolver on: graph source: source)
 		              registry: MetacelloProjectRegistry new;
@@ -143,30 +143,30 @@ MetacelloMVSBareNameTest >> testABareRootTakesThePharoSource [
 			               yourself) }.
 
 	self assert: resolution resolves.
-	self assert: (self barIn: resolution) equals: MetacelloPharoSource repositoryDescription
+	self assert: (self barIn: resolution) equals: MetacelloPharoVersion repositoryDescription
 ]
 
 { #category : 'tests' }
-MetacelloMVSBareNameTest >> testAProjectInstalledFromThePharoSourceIsKept [
-	"Registered as coming from the Pharo source: it is the one asked for, nothing to compare"
+MetacelloMVSBareNameTest >> testAProjectInstalledFromThePharoVersionIsKept [
+	"Registered as coming from the Pharo version: it is the one asked for, nothing to compare"
 
 	| resolution |
-	self pharoSourceHoldsBar.
+	self pharoVersionHoldsBar.
 
 	resolution := self
 		              resolverInstalling:
-		              { (graph specFor: MetacelloPharoSource repositoryDescription project: 'Bar' loads: #(  )) }
+		              { (graph specFor: MetacelloPharoVersion repositoryDescription project: 'Bar' loads: #(  )) }
 		              resolve: 'github://acme/Foo:v1.0.0'.
 
 	self assert: resolution resolves.
-	self assert: (self barIn: resolution) equals: MetacelloPharoSource repositoryDescription
+	self assert: (self barIn: resolution) equals: MetacelloPharoVersion repositoryDescription
 ]
 
 { #category : 'tests' }
 MetacelloMVSBareNameTest >> testTheReportSaysWhichBareNameIsUnknown [
 
 	self assert:
-		(self resolveFoo verboseReport includesSubstring: 'Unknown project Bar: neither the registry nor the Pharo source have it')
+		(self resolveFoo verboseReport includesSubstring: 'Unknown project Bar: neither the registry nor the Pharo version have it')
 ]
 
 { #category : 'tests' }
@@ -176,7 +176,7 @@ MetacelloMVSBareNameTest >> testTheResolverCreatesRepositoriesThroughItsSource [
 	repository := MCDictionaryRepository new.
 	MetacelloPlatform current repository: 'tonel://elsewhere' is: repository.
 	resolver := MetacelloMVSResolver source: MetacelloRepositorySource new.
-	resolver pharoSource: (MetacelloPharoSource description: 'tonel://elsewhere').
+	resolver pharoVersion: (MetacelloPharoVersion description: 'tonel://elsewhere').
 
-	self assert: (resolver source repositoryAt: MetacelloPharoSource repositoryDescription) identicalTo: repository
+	self assert: (resolver source repositoryAt: MetacelloPharoVersion repositoryDescription) identicalTo: repository
 ]

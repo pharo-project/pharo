@@ -4,7 +4,7 @@ I decide which version of each project a load uses, before anything is recorded 
 The engine asks the resolver in its options (#resolver, set with `Metacello>>#resolver:`), `MetacelloInteractiveResolver` by default. A resolver answers its problems as findings of the resolution; the load goes ahead only when there are no errors.
 
 resolution: the `MetacelloResolution` being built. Findings are recorded once, about a subject (see record:kind:text:on:).
-source: the `MetacelloRepositorySource` I read repositories, versions and baselines through, the only reader. It creates every repository, the pharo:// ones from the script's Pharo source, given by the engine when it hands me out (see `MetacelloScriptEngine>>resolver`). The loader gets its repositories from me (see repositoryFor:).
+source: the `MetacelloRepositorySource` I read repositories, versions and baselines through, the only reader. It creates every repository, the pharo:// ones from the script's Pharo version, given by the engine when it hands me out (see `MetacelloScriptEngine>>resolver`). The loader gets its repositories from me (see repositoryFor:).
 registry: the `MetacelloProjectRegistry` of the projects the image has, the image's own unless one is given (registry:). It is the first place a project named without a repository is looked for (see locate:by:ifUnknown:).
 user: the `MetacelloUserRequest` asking for the roots, the requester of the roots and the subject of their findings (see locateRoots:ifUnknown:).
 "
@@ -67,15 +67,15 @@ MetacelloResolver >> locate: aProjectSpec by: aRequester ifUnknown: aBlock [
 	"1. The registry: the repository the project is installed, registered or locked from"
 	self registeredDescriptionOf: aProjectSpec ifFound: [ :description | ^ self spec: aProjectSpec in: description ].
 	"2. The repository aRequester comes from, when it holds the baseline: a sibling of aRequester"
-	aRequester repositoryDescriptionDo: [ :description | "A project of the Pharo source finds its siblings in the Pharo source, the next step anyway"
-		description = MetacelloPharoSource repositoryDescription ifFalse: [
+	aRequester repositoryDescriptionDo: [ :description | "A project of the Pharo version finds its siblings in the Pharo version, the next step anyway"
+		description = MetacelloPharoVersion repositoryDescription ifFalse: [
 			| siblingSpec |
 			siblingSpec := self spec: aProjectSpec in: description.
 			(self holdsBaselineOf: siblingSpec requestedBy: aRequester) ifTrue: [ ^ siblingSpec ] ] ].
-	"3. The Pharo source (see MetacelloPharoSource), when it holds the baseline"
-	pharoSpec := self spec: aProjectSpec in: MetacelloPharoSource repositoryDescription.
+	"3. The Pharo version (see MetacelloPharoVersion), when it holds the baseline"
+	pharoSpec := self spec: aProjectSpec in: MetacelloPharoVersion repositoryDescription.
 	(self holdsBaselineOf: pharoSpec requestedBy: aRequester) ifTrue: [ ^ pharoSpec ].
-	^ aBlock value: 'Unknown project ' , aProjectSpec name , ': neither the registry nor the Pharo source have it'
+	^ aBlock value: 'Unknown project ' , aProjectSpec name , ': neither the registry nor the Pharo version have it'
 ]
 
 { #category : 'locating' }
@@ -89,17 +89,17 @@ MetacelloResolver >> locateRoots: someProjectSpecs ifUnknown: aBlock [
 ]
 
 { #category : 'repositories' }
-MetacelloResolver >> pharoSource [
-	"The Pharo source of the script, kept by my source (see MetacelloRepositorySource>>pharoSource)"
+MetacelloResolver >> pharoVersion [
+	"The Pharo version of the script, kept by my source (see MetacelloRepositorySource>>pharoVersion)"
 
-	^ self source pharoSource
+	^ self source pharoVersion
 ]
 
 { #category : 'repositories' }
-MetacelloResolver >> pharoSource: aPharoSource [
-	"Read the projects written pharo:// from aPharoSource (see MetacelloPharoSource), given by the engine when it hands me out (see MetacelloScriptEngine>>resolver)"
+MetacelloResolver >> pharoVersion: aPharoVersion [
+	"Read the projects written pharo:// from aPharoVersion (see MetacelloPharoVersion), given by the engine when it hands me out (see MetacelloScriptEngine>>resolver)"
 
-	self source pharoSource: aPharoSource
+	self source pharoVersion: aPharoVersion
 ]
 
 { #category : 'findings' }

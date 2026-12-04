@@ -1,13 +1,13 @@
 "
-I am the Pharo source: the repository holding the code of Pharo. A project with no repository of its own, such as a bare `spec baseline: 'SUnit'`, is taken from me when nothing else has it.
+I am the Pharo version: the repository holding the code of Pharo. A project with no repository of its own, such as a bare `spec baseline: 'SUnit'`, is taken from me when nothing else has it.
 
 Projects taken from me are written `pharo://` in their specs and in the registry, never as my concrete repository. The repository source of the resolver creates every repository (`MetacelloRepositorySource>>repositoryFor:`): for `pharo://` it takes my `repository`, for anything else the platform's.
 
 ## Examples
 
 ```
-MetacelloPharoSource exampleImage
-MetacelloPharoSource exampleGiven
+MetacelloPharoVersion exampleImage
+MetacelloPharoVersion exampleGiven
 ```
 
 ## Design Rationale
@@ -15,18 +15,18 @@ MetacelloPharoSource exampleGiven
 - I am a plain argument, passed from the script to the resolver. No global, no binding: a build path never ships in a release image, and each script reads the source it was given.
 - Specs keep `pharo://`: one spec means the same in a script and in the registry. Only the repository source needs to know me.
 - The platform knows nothing of me: only the repository source creates `pharo://` repositories. A `pharo://` spec that reaches `MetacelloPlatform>>createRepository:` fails as an unknown repository type.
-- I hold one description, given or built from the image's commit (`github://pharo-project/pharo:<commit>/src`). An image without commit has no Pharo source: `image` is an error pointing to `--pharo-source`, never a guess at a branch. Such an image needs `--pharo-source` for every script, since every script asks for its source.
+- I hold one description, given or built from the image's commit (`github://pharo-project/pharo:<commit>/src`). An image without commit has no Pharo version: `image` is an error pointing to `--pharo-version`, never a guess at a branch. Such an image needs `--pharo-version` for every script, since every script asks for its source.
 - On GitHub I am always downloaded as a zip, cached per commit (see `repository`). A platform that clones github:// repositories, such as Iceberg's, would clone the whole Pharo repository instead.
 
 ## Life cycle
 
-1. `Metacello>>pharoSource:` (the `--pharo-source` option of the command line) puts me in the script's options. Without it, `MetacelloScriptEngine>>pharoSource` answers the image's own (`MetacelloPharoSource image`).
-2. The engine gives me to its resolver when it hands it out (`MetacelloScriptEngine>>resolver`), which keeps me in its repository source (`MetacelloResolver>>pharoSource:`).
+1. `Metacello>>pharoVersion:` (the `--pharo-version` option of the command line) puts me in the script's options. Without it, `MetacelloScriptEngine>>pharoVersion` answers the image's own (`MetacelloPharoVersion image`).
+2. The engine gives me to its resolver when it hands it out (`MetacelloScriptEngine>>resolver`), which keeps me in its repository source (`MetacelloResolver>>pharoVersion:`).
 3. The repository source creates every repository (`MetacelloRepositorySource>>repositoryFor:`), asking me my `repository` for `pharo://`. The resolvers read through it, and the loader (`MetacelloMonticelloLoader>>repositoryFor:`) asks the resolver.
 
 "
 Class {
-	#name : 'MetacelloPharoSource',
+	#name : 'MetacelloPharoVersion',
 	#superclass : 'Object',
 	#instVars : [
 		'description'
@@ -37,61 +37,61 @@ Class {
 }
 
 { #category : 'instance creation' }
-MetacelloPharoSource class >> description: aRepositoryDescription [
-	"The Pharo source a script gives: a checkout of the Pharo repository, for instance"
+MetacelloPharoVersion class >> description: aRepositoryDescription [
+	"The Pharo version a script gives: a checkout of the Pharo repository, for instance"
 
 	^ self new setDescription: aRepositoryDescription
 ]
 
 { #category : 'accessing' }
-MetacelloPharoSource class >> descriptionForVersion: aSystemVersion [
-	"The repository description of the Pharo source of an image of aSystemVersion: the commit it was built from, on GitHub"
+MetacelloPharoVersion class >> descriptionForVersion: aSystemVersion [
+	"The repository description of the Pharo version of an image of aSystemVersion: the commit it was built from, on GitHub"
 
 	aSystemVersion commitHash isEmptyOrNil ifTrue: [
 		MetacelloError signal:
-			'This image has no Pharo source: it records no commit. Give one with --pharo-source=<repository> (Metacello>>pharoSource:)' ].
+			'This image has no Pharo version: it records no commit. Give one with --pharo-version=<repository> (Metacello>>pharoVersion:)' ].
 	^ 'github://pharo-project/pharo:' , aSystemVersion commitHash , '/src'
 ]
 
 { #category : 'examples' }
-MetacelloPharoSource class >> exampleGiven [
-	"The Pharo source a script gives: a local checkout of the Pharo repository"
+MetacelloPharoVersion class >> exampleGiven [
+	"The Pharo version a script gives: a local checkout of the Pharo repository"
 
 	<example>
 	^ (self description: 'tonel:///path/to/pharo/src') inspect
 ]
 
 { #category : 'examples' }
-MetacelloPharoSource class >> exampleImage [
-	"The Pharo source of this image"
+MetacelloPharoVersion class >> exampleImage [
+	"The Pharo version of this image"
 
 	<example>
 	^ self image inspect
 ]
 
 { #category : 'instance creation' }
-MetacelloPharoSource class >> image [
-	"The Pharo source of this image: the commit it was built from, on GitHub. An image without commit has none (see descriptionForVersion:)"
+MetacelloPharoVersion class >> image [
+	"The Pharo version of this image: the commit it was built from, on GitHub. An image without commit has none (see descriptionForVersion:)"
 
 	^ self description: (self descriptionForVersion: SystemVersion current)
 ]
 
 { #category : 'accessing' }
-MetacelloPharoSource class >> repositoryDescription [
-	"How projects taken from the Pharo source write their repository, in specs and in the registry"
+MetacelloPharoVersion class >> repositoryDescription [
+	"How projects taken from the Pharo version write their repository, in specs and in the registry"
 
 	^ 'pharo://'
 ]
 
 { #category : 'accessing' }
-MetacelloPharoSource >> description [
-	"The description of the repository holding the Pharo source"
+MetacelloPharoVersion >> description [
+	"The description of the repository holding the Pharo version"
 
 	^ description
 ]
 
 { #category : 'printing' }
-MetacelloPharoSource >> printOn: aStream [
+MetacelloPharoVersion >> printOn: aStream [
 
 	super printOn: aStream.
 	aStream
@@ -100,8 +100,8 @@ MetacelloPharoSource >> printOn: aStream [
 ]
 
 { #category : 'repository creation' }
-MetacelloPharoSource >> repository [
-	"The repository holding the Pharo source. On GitHub it is always downloaded as a zip, cached per commit: a platform that clones github:// repositories, such as Iceberg's, would clone the whole Pharo repository instead"
+MetacelloPharoVersion >> repository [
+	"The repository holding the Pharo version. On GitHub it is always downloaded as a zip, cached per commit: a platform that clones github:// repositories, such as Iceberg's, would clone the whole Pharo repository instead"
 
 	| spec |
 	spec := MetacelloRepositorySpec description: self description.
@@ -110,7 +110,7 @@ MetacelloPharoSource >> repository [
 ]
 
 { #category : 'initialization' }
-MetacelloPharoSource >> setDescription: aRepositoryDescription [
+MetacelloPharoVersion >> setDescription: aRepositoryDescription [
 
 	description := aRepositoryDescription
 ]

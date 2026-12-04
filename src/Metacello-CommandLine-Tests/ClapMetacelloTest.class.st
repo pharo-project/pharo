@@ -121,14 +121,14 @@ ClapMetacelloTest >> testCanGetOneGroup [
 ]
 
 { #category : 'tests' }
-ClapMetacelloTest >> testCanGiveThePharoSource [
+ClapMetacelloTest >> testCanGiveThePharoVersion [
 
 	| command |
 	context := ClapMetacello commandSpecification activationWith:
-		           #( 'metacello' 'install' 'SUnit' '--pharo-source' 'filetree://../src' ).
+		           #( 'metacello' 'install' 'SUnit' '--pharo-version' 'filetree://../src' ).
 	command := context command.
 
-	self assert: (command pharoSourceIfAbsent: [ self fail ]) equals: 'filetree://../src'
+	self assert: (command pharoVersionIfAbsent: [ self fail ]) equals: 'filetree://../src'
 ]
 
 { #category : 'tests' }
@@ -267,7 +267,7 @@ ClapMetacelloTest >> testNoProjectIsInDevModeByDefault [
 
 { #category : 'tests' }
 ClapMetacelloTest >> testOnePositionalIsAProjectNamedOnly [
-	"Found where Metacello finds a project named without a repository: the registry, then the Pharo source"
+	"Found where Metacello finds a project named without a repository: the registry, then the Pharo version"
 
 	| command |
 	context := ClapMetacello commandSpecification activationWith: #( 'metacello' 'install' 'SUnit' '--groups' 'Core' ).
@@ -338,13 +338,13 @@ ClapMetacelloTest >> testTheLoadSaysWhatItLoadsBeforeLoadingIt [
 ]
 
 { #category : 'tests' }
-ClapMetacelloTest >> testThePharoSourceIsTheImageCommitByDefault [
+ClapMetacelloTest >> testThePharoVersionIsTheImageCommitByDefault [
 
 	| command |
 	context := ClapMetacello commandSpecification activationWith: #( 'metacello' 'install' 'SUnit' ).
 	command := context command.
 
-	self assert: (command pharoSourceIfAbsent: [ #none ]) equals: #none
+	self assert: (command pharoVersionIfAbsent: [ #none ]) equals: #none
 ]
 
 { #category : 'tests' }

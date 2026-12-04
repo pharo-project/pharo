@@ -1,13 +1,13 @@
 "
 I am the only reader of repositories, for both resolvers: I create each repository once (repositoryFor:, repositoryAt:), and answer the versions of a repository (each with a name and a date, like a git tag) and the definitions of a baseline (a `MetacelloBaselineDefinitions`). I answer data only: the resolvers run baselines (see `MetacelloMVSGraph`).
 
-I read real repositories: I ask the repository I create for a repository string (Iceberg's when it integrates, the Pharo source's for pharo://) for its versions (`MCRepository>>versions`) and for the baseline at a version (the version reads it, see `MetacelloSemanticVersionNumber>>baselineOf:in:from:`). I remember the versions I read, so a repository is asked once. Fetching, caching and reading files are the repository's.
+I read real repositories: I ask the repository I create for a repository string (Iceberg's when it integrates, the Pharo version's for pharo://) for its versions (`MCRepository>>versions`) and for the baseline at a version (the version reads it, see `MetacelloSemanticVersionNumber>>baselineOf:in:from:`). I remember the versions I read, so a repository is asked once. Fetching, caching and reading files are the repository's.
 
 `baselineOf:in:at:` takes a project name, a repository (type://owner/name) and a version. The version says how to read: at a tag (`MetacelloSemanticVersionNumber`) or as its description is written (`MetacelloDevVersion`). holdsBaselineOf: answers whether the repository a spec names holds its baseline, to find a project named without a repository (see `MetacelloResolver>>locate:by:ifUnknown:`).
 
 I never signal: the repository is not ours, so what it fails with becomes a problem of the definitions, or the value of the failure block for versions. Repositories that know no versions (Monticello's) answer none, so nothing of them is ever selected.
 
-pharoSource: the `MetacelloPharoSource` the pharo:// repositories are read from, given by the resolver (see `MetacelloScriptEngine>>resolver`), or the image's own.
+pharoVersion: the `MetacelloPharoVersion` the pharo:// repositories are read from, given by the resolver (see `MetacelloScriptEngine>>resolver`), or the image's own.
 repositories: description -> the repository created for it.
 versions: repository -> the versions it published, as read once.
 
@@ -17,9 +17,9 @@ Class {
 	#name : 'MetacelloRepositorySource',
 	#superclass : 'Object',
 	#instVars : [
-		'pharoSource',
 		'repositories',
-		'versions'
+		'versions',
+		'pharoVersion'
 	],
 	#category : 'Metacello-Core',
 	#package : 'Metacello-Core'
@@ -50,7 +50,7 @@ MetacelloRepositorySource >> baselineOf: aProjectName in: aRepository at: aVersi
 
 { #category : 'reading' }
 MetacelloRepositorySource >> holdsBaselineOf: aProjectSpec [
-	"Whether the repository aProjectSpec names holds its baseline, read as the description is written: at the version or ref it names, or the Pharo source for pharo://"
+	"Whether the repository aProjectSpec names holds its baseline, read as the description is written: at the version or ref it names, or the Pharo version for pharo://"
 
 	| description |
 	description := aProjectSpec repositoryDescriptions first.
@@ -61,16 +61,16 @@ MetacelloRepositorySource >> holdsBaselineOf: aProjectSpec [
 ]
 
 { #category : 'accessing' }
-MetacelloRepositorySource >> pharoSource [
-	"The Pharo source the pharo:// repositories are read from: the script's, given by its resolver, or the image's own"
+MetacelloRepositorySource >> pharoVersion [
+	"The Pharo version the pharo:// repositories are read from: the script's, given by its resolver, or the image's own"
 
-	^ pharoSource ifNil: [ pharoSource := MetacelloPharoSource image ]
+	^ pharoVersion ifNil: [ pharoVersion := MetacelloPharoVersion image ]
 ]
 
 { #category : 'accessing' }
-MetacelloRepositorySource >> pharoSource: aPharoSource [
+MetacelloRepositorySource >> pharoVersion: aPharoVersion [
 
-	pharoSource := aPharoSource
+	pharoVersion := aPharoVersion
 ]
 
 { #category : 'accessing' }
@@ -89,9 +89,9 @@ MetacelloRepositorySource >> repositoryAt: aDescription [
 
 { #category : 'repositories' }
 MetacelloRepositorySource >> repositoryFor: aRepositorySpec [
-	"The repository aRepositorySpec names, created anew: the one place Metacello creates repositories, to resolve and to load. pharo:// is the repository of my Pharo source (see MetacelloPharoSource); any other is the platform's"
+	"The repository aRepositorySpec names, created anew: the one place Metacello creates repositories, to resolve and to load. pharo:// is the repository of my Pharo version (see MetacelloPharoVersion); any other is the platform's"
 
-	aRepositorySpec type = 'pharo' ifTrue: [ ^ self pharoSource repository ].
+	aRepositorySpec type = 'pharo' ifTrue: [ ^ self pharoVersion repository ].
 	^ MetacelloPlatform current createRepository: aRepositorySpec
 ]
 

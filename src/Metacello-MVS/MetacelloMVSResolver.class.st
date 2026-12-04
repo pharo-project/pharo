@@ -58,9 +58,9 @@ MetacelloMVSResolver >> addProjectOf: aCandidate to: aResolution [
 
 { #category : 'resolving' }
 MetacelloMVSResolver >> addRoot: aRootSpec [
-	"Count the project of aRootSpec among the roots, once: it must be in dev mode, come from the Pharo source, or name a repository with versions"
+	"Count the project of aRootSpec among the roots, once: it must be in dev mode, come from the Pharo version, or name a repository with versions"
 
-	(aRootSpec isDev or: [ (self isFromPharoSource: aRootSpec) or: [ self hasVersions: aRootSpec ifFail: [ :text | ^ self error: #repositoryFailure text: text on: user ] ] ])
+	(aRootSpec isDev or: [ (self isFromPharoVersion: aRootSpec) or: [ self hasVersions: aRootSpec ifFail: [ :text | ^ self error: #repositoryFailure text: text on: user ] ] ])
 		ifTrue: [ (rootNames includes: (graph projectOf: aRootSpec)) ifFalse: [ rootNames add: (graph projectOf: aRootSpec) ] ]
 		ifFalse: [ self error: #invalidReference text: (self whyNoVersions: aRootSpec) on: user ]
 ]
@@ -289,10 +289,10 @@ MetacelloMVSResolver >> isFloating: aProjectSpec [
 ]
 
 { #category : 'bare names' }
-MetacelloMVSResolver >> isFromPharoSource: aProjectSpec [
-	"Whether aProjectSpec asks for the Pharo source: taken as it is, like a project in dev mode, at the commit of the image or the source the script gave"
+MetacelloMVSResolver >> isFromPharoVersion: aProjectSpec [
+	"Whether aProjectSpec asks for the Pharo version: taken as it is, like a project in dev mode, at the commit of the image or the source the script gave"
 
-	^ aProjectSpec repositoryDescriptions first = MetacelloPharoSource repositoryDescription
+	^ aProjectSpec repositoryDescriptions first = MetacelloPharoVersion repositoryDescription
 ]
 
 { #category : 'resolving' }
@@ -569,14 +569,14 @@ MetacelloMVSResolver >> repositoryUrlOf: aProjectSpec [
 
 { #category : 'resolving' }
 MetacelloMVSResolver >> require: aRequiredSpec by: aCandidate [
-	"Resolve one requirement, recorded as a MetacelloMVSRequirement and passed to what it calls, which attach their findings to it. aCandidate asked for it: a candidate version, or the user for a root. A project named without a repository is looked for first (see locate:by:ifUnknown:). A project in dev mode is taken at its dev version (see requireDev:by:in:), and so is one from the Pharo source. An error stops it there"
+	"Resolve one requirement, recorded as a MetacelloMVSRequirement and passed to what it calls, which attach their findings to it. aCandidate asked for it: a candidate version, or the user for a root. A project named without a repository is looked for first (see locate:by:ifUnknown:). A project in dev mode is taken at its dev version (see requireDev:by:in:), and so is one from the Pharo version. An error stops it there"
 
 	| requirement located replaced spec repository version grew |
 	requirement := resolution addRequirement: (MetacelloMVSRequirement from: aCandidate asked: aRequiredSpec).
 	located := self locate: aRequiredSpec by: aCandidate ifUnknown: [ :text | ^ self error: #unknownProject text: text about: aCandidate in: requirement ].
 	"replacements holds both the root's replaces (spec replace:with:, an exact version) and the projects in dev mode: what comes back is located when nothing replaces it, a replace, or a dev spec"
 	replaced := self replacementFor: located by: aCandidate in: requirement.
-	(replaced isDev or: [ self isFromPharoSource: replaced ]) ifTrue: [ ^ self requireDev: replaced by: aCandidate in: requirement ].
+	(replaced isDev or: [ self isFromPharoVersion: replaced ]) ifTrue: [ ^ self requireDev: replaced by: aCandidate in: requirement ].
 	(self hasVersions: replaced ifFail: [ :text | ^ self error: #repositoryFailure text: text about: aCandidate in: requirement ]) ifFalse: [
 			^ self
 				  error: #invalidReference

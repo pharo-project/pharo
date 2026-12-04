@@ -60,7 +60,7 @@ MetacelloPlatform >> extractTypeFromDescription: description [
 	(description beginsWith: 'github://') ifTrue: [ ^ 'github' ].
 	(description beginsWith: 'bitbucket://') ifTrue: [ ^ 'bitbucket' ].
 	(description beginsWith: 'ftp://') ifTrue: [ ^ 'ftp' ].
-	description = MetacelloPharoSource repositoryDescription ifTrue: [ ^ 'pharo' ].
+	description = MetacelloPharoVersion repositoryDescription ifTrue: [ ^ 'pharo' ].
 	^ 'http'
 ]
 

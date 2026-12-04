@@ -22,15 +22,15 @@ MetacelloMVSRecordingRepositorySource >> baselineOf: aProjectName in: aRepositor
 ]
 
 { #category : 'reading' }
-MetacelloMVSRecordingRepositorySource >> pharoSource [
+MetacelloMVSRecordingRepositorySource >> pharoVersion [
 
-	^ source pharoSource
+	^ source pharoVersion
 ]
 
 { #category : 'reading' }
-MetacelloMVSRecordingRepositorySource >> pharoSource: aPharoSource [
+MetacelloMVSRecordingRepositorySource >> pharoVersion: aPharoVersion [
 
-	source pharoSource: aPharoSource
+	source pharoVersion: aPharoVersion
 ]
 
 { #category : 'recording' }
