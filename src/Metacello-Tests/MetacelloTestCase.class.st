@@ -63,7 +63,7 @@ MetacelloTestCase >> testBaselineNames [
 	"The projects of the BaselineOf classes of these tests, which http://repo.com holds"
 
 	^ #( 'TestToLock1' 'TestToLock2' 'TestCycleA' 'TestCycleB' 'TestDiamond' 'TestDiamondLeft' 'TestDiamondRight' 'TestGroups' 'TestGroupsLate'
-	     'TestGroupsShared' 'TestNoHooks' 'TestNoHooksLate' 'TestNoHooksShared' )
+	     'TestGroupsShared' 'TestNoHooks' 'TestNoHooksLate' 'TestNoHooksShared' 'TestAtomic' )
 ]
 
 { #category : 'helpers' }

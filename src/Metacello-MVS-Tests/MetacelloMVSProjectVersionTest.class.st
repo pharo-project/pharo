@@ -229,6 +229,19 @@ MetacelloMVSProjectVersionTest >> testALockOfAnotherMajorIsAnError [
 		assert: (report errors anySatisfy: [ :each | (each kind = #majorConflict) and: [ each text includesSubstring: 'locked' ] ])
 ]
 
+{ #category : 'tests' }
+MetacelloMVSProjectVersionTest >> testANewProjectKeepsTheLoadTypeOfItsBaseline [
+	"BaselineOfTestAtomic overrides project to load atomically, as BaselineOfDisplay does for its cyclic packages: the project Metacello records from keeps it"
+
+	| version |
+	version := MetacelloMVSProjectVersion new
+		           baselineClass: BaselineOfTestAtomic;
+		           repositoryDescription: 'http://repo.com';
+		           yourself.
+
+	self assert: version newProject loadType equals: #atomic
+]
+
 { #category : 'tests - platform' }
 MetacelloMVSProjectVersionTest >> testAPharoBlockIsAWarning [
 

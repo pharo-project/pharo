@@ -81,8 +81,8 @@ MetacelloInteractiveResolver >> readBaselineOf: aProjectSpec about: aSubject ifF
 	engine ignoreImage ifFalse: [
 		aProjectSpec hasVersion ifTrue: [ ^ false ].
 		(self hasBaselineOf: aProjectSpec) ifTrue: [
-			aProjectSpec project: ((self class environment at: aProjectSpec className asSymbol) new initalizeProjectWithRepositoryDescription:
-					 aProjectSpec repositoryDescriptions).
+			aProjectSpec project: ((self class environment at: aProjectSpec className asSymbol) new projectFromRepositoryDescriptions:
+				 aProjectSpec repositoryDescriptions).
 			^ false ] ].
 	definitions := self source baselineOfSpec: aProjectSpec.
 	definitions problems do: [ :each |
@@ -94,7 +94,7 @@ MetacelloInteractiveResolver >> readBaselineOf: aProjectSpec about: aSubject ifF
 	definitions hasBaseline ifFalse: [ ^ aBlock value ].
 	sandbox := definitions sandbox.
 	"The baseline is third-party code: whatever it fails with is an error of the resolution"
-	project := [ sandbox baselineClass new initalizeProjectWithRepositoryDescription: { definitions repositoryDescription } ]
+	project := [ sandbox baselineClass new projectFromRepositoryDescriptions: { definitions repositoryDescription } ]
 		           on: Error
 		           do: [ :error |
 			           self error: #baselineFailure text: aProjectSpec name , ': ' , error description on: aSubject.

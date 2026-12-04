@@ -93,6 +93,19 @@ MetacelloInteractiveResolverTest >> testABareRootTakesTheProjectOfItsRegistry [
 ]
 
 { #category : 'tests' }
+MetacelloInteractiveResolverTest >> testABaselineKeepsTheLoadTypeOfItsProject [
+	"BaselineOfTestAtomic overrides project to load atomically, as BaselineOfDisplay does for its cyclic packages: the baseline read from the repository keeps it"
+
+	| resolution |
+	resolution := Metacello new
+		              baseline: 'TestAtomic';
+		              repository: 'http://repo.com';
+		              resolve.
+
+	self assert: resolution roots first projectSpec project loadType equals: #atomic
+]
+
+{ #category : 'tests' }
 MetacelloInteractiveResolverTest >> testABaselineTheImageHasFromAnotherRepositoryIsRead [
 	"The image has BaselineOfTestToLock2, but the registry has it from http://registered.com: the one asked, from http://repo.com, is read"
 
