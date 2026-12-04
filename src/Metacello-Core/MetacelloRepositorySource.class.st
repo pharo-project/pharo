@@ -3,7 +3,7 @@ I am the only reader of repositories, for both resolvers: I create each reposito
 
 I read real repositories: I ask the repository I create for a repository string (Iceberg's when it integrates, the Pharo version's for pharo://) for its versions (`MCRepository>>versions`) and for the baseline at a version (the version reads it, see `MetacelloSemanticVersionNumber>>baselineOf:in:from:`). I remember the versions I read, so a repository is asked once. Fetching, caching and reading files are the repository's.
 
-`baselineOf:in:at:` takes a project name, a repository (type://owner/name) and a version. The version says how to read: at a tag (`MetacelloSemanticVersionNumber`) or as its description is written (`MetacelloDevVersion`). holdsBaselineOf: answers whether the repository a spec names holds its baseline, to find a project named without a repository (see `MetacelloResolver>>locate:by:ifUnknown:`).
+`baselineOf:in:at:` takes a project name, a repository (type://owner/name) and a version. The version says how to read: at a tag (`MetacelloSemanticVersionNumber`) or as its description is written (`MetacelloDevVersion`). repositoryHoldsBaselineOf: answers whether the repository a spec names holds its baseline, to find a project named without a repository (see `MetacelloResolver>>locate:by:ifUnknown:`).
 
 I never signal: the repository is not ours, so what it fails with becomes a problem of the definitions, or the value of the failure block for versions. Repositories that know no versions (Monticello's) answer none, so nothing of them is ever selected.
 
@@ -48,18 +48,6 @@ MetacelloRepositorySource >> baselineOf: aProjectName in: aRepository at: aVersi
 		  yourself
 ]
 
-{ #category : 'reading' }
-MetacelloRepositorySource >> holdsBaselineOf: aProjectSpec [
-	"Whether the repository aProjectSpec names holds its baseline, read as the description is written: at the version or ref it names, or the Pharo version for pharo://"
-
-	| description |
-	description := aProjectSpec repositoryDescriptions first.
-	^ (self
-		   baselineOf: (aProjectSpec className allButFirst: 'BaselineOf' size)
-		   in: description
-		   at: (MetacelloDevVersion description: description)) hasBaseline
-]
-
 { #category : 'accessing' }
 MetacelloRepositorySource >> pharoVersion [
 	"The Pharo version the pharo:// repositories are read from: the script's, given by its resolver, or the image's own"
@@ -93,6 +81,18 @@ MetacelloRepositorySource >> repositoryFor: aRepositorySpec [
 
 	aRepositorySpec type = 'pharo' ifTrue: [ ^ self pharoVersion repository ].
 	^ MetacelloPlatform current createRepository: aRepositorySpec
+]
+
+{ #category : 'reading' }
+MetacelloRepositorySource >> repositoryHoldsBaselineOf: aProjectSpec [
+	"Whether the repository aProjectSpec names holds its baseline, read as the description is written: at the version or ref it names, or the Pharo version for pharo://"
+
+	| description |
+	description := aProjectSpec repositoryDescriptions first.
+	^ (self
+		   baselineOf: (aProjectSpec className allButFirst: 'BaselineOf' size)
+		   in: description
+		   at: (MetacelloDevVersion description: description)) hasBaseline
 ]
 
 { #category : 'repositories' }

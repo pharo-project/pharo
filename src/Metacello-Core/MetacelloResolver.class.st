@@ -44,13 +44,6 @@ MetacelloResolver >> hasBaselineOf: aProjectSpec [
 		  ifAbsent: [ false ]
 ]
 
-{ #category : 'locating' }
-MetacelloResolver >> holdsBaselineOf: aProjectSpec requestedBy: aRequester [
-	"Whether the repository aProjectSpec names holds its baseline, read as its description is written (see MetacelloRepositorySource>>holdsBaselineOf:)"
-
-	^ self source holdsBaselineOf: aProjectSpec
-]
-
 { #category : 'initialization' }
 MetacelloResolver >> initialize [
 
@@ -71,10 +64,10 @@ MetacelloResolver >> locate: aProjectSpec by: aRequester ifUnknown: aBlock [
 		description = MetacelloPharoVersion repositoryDescription ifFalse: [
 			| siblingSpec |
 			siblingSpec := self spec: aProjectSpec in: description.
-			(self holdsBaselineOf: siblingSpec requestedBy: aRequester) ifTrue: [ ^ siblingSpec ] ] ].
+			(self repositoryHoldsBaselineOf: siblingSpec) ifTrue: [ ^ siblingSpec ] ] ].
 	"3. The Pharo version (see MetacelloPharoVersion), when it holds the baseline"
 	pharoSpec := self spec: aProjectSpec in: MetacelloPharoVersion repositoryDescription.
-	(self holdsBaselineOf: pharoSpec requestedBy: aRequester) ifTrue: [ ^ pharoSpec ].
+	(self repositoryHoldsBaselineOf: pharoSpec) ifTrue: [ ^ pharoSpec ].
 	^ aBlock value: 'Unknown project ' , aProjectSpec name , ': neither the registry nor the Pharo version have it'
 ]
 
@@ -149,6 +142,13 @@ MetacelloResolver >> repositoryFor: aRepositorySpec [
 	"The repository aRepositorySpec names, created by my source (see MetacelloRepositorySource>>repositoryFor:)"
 
 	^ self source repositoryFor: aRepositorySpec
+]
+
+{ #category : 'locating' }
+MetacelloResolver >> repositoryHoldsBaselineOf: aProjectSpec [
+	"Whether the repository aProjectSpec names holds its baseline, read as its description is written (see MetacelloRepositorySource>>repositoryHoldsBaselineOf:)"
+
+	^ self source repositoryHoldsBaselineOf: aProjectSpec
 ]
 
 { #category : 'resolving' }
