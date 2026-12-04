@@ -33,15 +33,16 @@ MetacelloBaselineSandbox class >> onDefinitions: aCollection repository: aReposi
 
 { #category : 'reading' }
 MetacelloBaselineSandbox >> anonymousSubclassOf: aClass named: aSymbol with: aBlock [
-	"A subclass of aClass named aSymbol, installed nowhere. The class builder looks the name up in the environment it installs into, even for an anonymous class, and would update a class of that name in the image: it builds in an empty environment instead. The class then gets the image's environment back, so that its methods compile against the image's globals"
+	"A subclass of aClass named aSymbol, installed nowhere. The class builder looks the name up in the environment it installs into, even for an anonymous class, and would update a class of that name in the image: it builds in an empty environment instead. The class then gets the image's environment back, so that its methods compile against the image's globals.
+	Before Pharo 14 the builder has no installing environment. Only the bootstrap reads baselines in such an image, and that image is thrown away after the bootstrap, so a class of that name may be updated there"
 
 	| class |
 	class := Smalltalk anonymousClassInstaller make: [ :builder |
-			         builder
-				         installingEnvironment: SystemDictionary new;
-				         superclass: aClass;
-				         name: aSymbol.
-			         aBlock value: builder ].
+		         SystemVersion current major < 14 ifFalse: [ builder installingEnvironment: SystemDictionary new ].
+		         builder
+			         superclass: aClass;
+			         name: aSymbol.
+		         aBlock value: builder ].
 	class environment: Smalltalk globals.
 	^ class
 ]
