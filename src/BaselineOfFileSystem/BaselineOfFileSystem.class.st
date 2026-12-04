@@ -6,12 +6,6 @@ Class {
 }
 
 { #category : 'accessing' }
-BaselineOfFileSystem class >> corePackageNames [
-
-	^ self packagesOfGroupNamed: #Core
-]
-
-{ #category : 'accessing' }
 BaselineOfFileSystem class >> testsPackageNames [
 
 	^ self packagesOfGroupNamed: #Tests
@@ -22,11 +16,15 @@ BaselineOfFileSystem >> baseline: spec [
 
 	<baseline>
 	spec for: #common do: [
+			spec baseline: 'Random' with: [
+				spec
+					repository: (self packageRepositoryURLForSpec: spec);
+					loads: #( 'Core' ) ].
+
 			spec
-				package: 'FFI-Kernel';
 				package: 'FileSystem-Path';
 				package: 'FileSystem-Core' with: [ spec requires: #('FileSystem-Path')] ;
-				package: 'FileSystem-Disk' with: [ spec requires: #('FileSystem-Core' 'FileSystem-Path')];
+				package: 'FileSystem-Disk' with: [ spec requires: #('FileSystem-Core' 'FileSystem-Path' 'Random')];
 				package: 'FileSystem-Memory' with: [ spec requires: #('FileSystem-Core')];
 				package: 'System-Sources-Files';
 				
@@ -37,7 +35,7 @@ BaselineOfFileSystem >> baseline: spec [
 				package: 'FileSystem-PlatformSpecific-Tests' with: [ spec requires: #('FileSystem-Core')].
 
 			spec
-				group: 'Core' with: {'FFI-Kernel'. 'FileSystem-Path'. 'FileSystem-Core'. 'FileSystem-Disk'. 'System-Sources-Files'. 'FileSystem-Memory'};
+				group: 'Core' with: {'FileSystem-Path'. 'FileSystem-Core'. 'FileSystem-Disk'. 'System-Sources-Files'. 'FileSystem-Memory'};
 				"Basic Tests"
 				group: 'Tests' with: { 'FileSystem-Core-Tests'. 'FileSystem-Disk-Tests'. 'FileSystem-Tests-Attributes' };
 				"Tests depending on LibC/UFFI"

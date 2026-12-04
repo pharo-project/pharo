@@ -240,7 +240,10 @@ def bootstrapImage(){
         }
 
         stage ("Metacello") {
-            shell "BUILD_NUMBER=${BUILD_NUMBER} BOOTSTRAP_ARCH=64 bash ./bootstrap/scripts/4-installMetacello.sh"
+            // A failing image can loop forever (e.g. recursing in the error reporter) and fill the log.
+            timeout(time: 5, unit: 'MINUTES') {
+                shell "BUILD_NUMBER=${BUILD_NUMBER} BOOTSTRAP_ARCH=64 bash ./bootstrap/scripts/4-installMetacello.sh"
+            }
             stash includes: "build/bootstrap-cache/*.zip,build/bootstrap-cache/*.sources,bootstrap/scripts/**,tests/**", name: "bootstrap64"
         }
 
@@ -275,6 +278,13 @@ def bootstrapImage(){
         isoTesters['Keymapping'] = { defineIsoTestStage("Keymapping") }
         isoTesters['MorphicCore'] = { defineIsoTestStage("MorphicCore") }
         isoTesters['MorphicWidgets'] = { defineIsoTestStage("MorphicWidgets") }
+        isoTesters['Metacello'] = { defineIsoTestStage("Metacello") }
+        isoTesters['Hermes'] = { defineIsoTestStage("Hermes") }
+        isoTesters['Random'] = { defineIsoTestStage("Random") }
+        isoTesters['Compression'] = { defineIsoTestStage("Compression") }
+        isoTesters['Network'] = { defineIsoTestStage("Network") }
+        isoTesters['ZincHTTP'] = { defineIsoTestStage("ZincHTTP") }
+        isoTesters['ZincHTTPGraphics'] = { defineIsoTestStage("ZincHTTPGraphics") }
         parallel isoTesters
 
         stage ("Full Image") {

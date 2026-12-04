@@ -101,7 +101,7 @@ ClapContextTest >> testShouldValidationBeKoWhenMismatched [
 	
 	self assert: context isMismatch.
 	self deny: context isValid.
-	self assert: context leftovers notEmpty.
+	self assert: context leftovers isNotEmpty.
 	self assert: result class equals: ClapMismatch.
 ]
 

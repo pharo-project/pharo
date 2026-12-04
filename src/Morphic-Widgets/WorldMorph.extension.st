@@ -49,5 +49,5 @@ WorldMorph >> mouseDown: evt [
 WorldMorph >> notifyUser: aStringOrText [
 	"Tell the user aStringOrText, with a message dialog"
 
-	self theme messageIn: self text: aStringOrText title: 'Information' translated
+	self theme messageIn: self text: aStringOrText title: 'Information'
 ]

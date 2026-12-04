@@ -27,6 +27,7 @@ Class {
 		'backgroundColor'
 	],
 	#classVars : [
+		'DefaultTextColor',
 		'EditableStringMorph'
 	],
 	#category : 'Morphic-Core-Basic',
@@ -48,6 +49,20 @@ StringMorph class >> contents: aString font: aFont [
 { #category : 'instance creation' }
 StringMorph class >> contents: aString font: aFont emphasis: aCodeOrTextEmphasis [
 	^ self new initWithContents: aString font: aFont emphasis: aCodeOrTextEmphasis value
+]
+
+{ #category : 'setting' }
+StringMorph class >> defaultTextColor [
+	"Answer the color new string morphs take. Morphic-Core asks no theme: a theme sets it when it becomes current"
+
+	^ DefaultTextColor ifNil: [ Color black ]
+]
+
+{ #category : 'setting' }
+StringMorph class >> defaultTextColor: aColorOrNil [
+	"Set the color new string morphs take. Nil goes back to black"
+
+	DefaultTextColor := aColorOrNil
 ]
 
 { #category : 'setting' }
@@ -166,9 +181,10 @@ StringMorph >> contrastingBackgroundColor [
 
 { #category : 'initialization' }
 StringMorph >> defaultColor [
-	"answer the default color/fill style for the receiver"
+	"answer the default color/fill style for the receiver.
+	This is bad design: a core morph should not get its color from the theme. But widgets build their labels with string morphs and do not style those children with the theme. Until they do, string morphs take a default text color that the current theme sets."
 
-	^ Color black
+	^ self class defaultTextColor
 ]
 
 { #category : 'editing' }

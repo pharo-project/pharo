@@ -63,7 +63,7 @@ ZnLoggingTest >> testGet [
 			systemPolicy;
 			url: server localUrl / #small;
 			get ].
-	self assert: logEventCollection notEmpty
+	self assert: logEventCollection isNotEmpty
 ]
 
 { #category : 'tests' }

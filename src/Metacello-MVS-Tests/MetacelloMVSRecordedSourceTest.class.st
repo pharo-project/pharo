@@ -11,6 +11,16 @@ MetacelloMVSRecordedSourceTest class >> shouldInheritSelectors [
 	^ false
 ]
 
+{ #category : 'helpers' }
+MetacelloMVSRecordedSourceTest >> evaluate: aString [
+	"Evaluate aString with the core compiler only (OpalCompiler>>#evaluate: belongs to OpalCompiler-UI, not in Metacello's image)"
+
+	^ (self class compiler
+		   isScripting: true;
+		   source: aString;
+		   compileOrFail) valueWithReceiver: nil
+]
+
 { #category : 'tests' }
 MetacelloMVSRecordedSourceTest >> replayOf: aRootString [
 	"Resolve aRootString (github://acme/Name:version, whose project is Name) recording what the source written by hand answers, and answer the recorded source rebuilt from its code"
@@ -20,7 +30,7 @@ MetacelloMVSRecordedSourceTest >> replayOf: aRootString [
 	(MetacelloMVSResolver on: (MetacelloMVSGraph on: recording))
 		resolve: aRootString
 		project: ((aRootString copyAfterLast: $/) copyUpTo: $:).
-	^ self class compiler evaluate: recording recorded storeString
+	^ self evaluate: recording recorded storeString
 ]
 
 { #category : 'tests' }
@@ -85,7 +95,7 @@ MetacelloMVSRecordedSourceTest >> testStoresItsBaselines [
 		            problems: #( #( #writtenPath #warning 'writes the path src' ) );
 		            repository: 'github://acme/Baz' at: 'v1.0.0' unreadable: #( #( #missingBaseline #error 'no baseline' ) );
 		            yourself.
-	copy := Smalltalk compiler evaluate: recorded storeString.
+	copy := self evaluate: recorded storeString.
 	baseline := copy baselineOf: (self selectionOf: 'github://acme/Foo:v1.0.0' project: 'Foo').
 	self
 		assert: baseline repositoryDescription equals: 'github://acme/Foo:v1.0.0/src';
@@ -118,7 +128,7 @@ MetacelloMVSRecordedSourceTest >> testStoresOnlyTheMethodsOfTheBaselineClass [
 		            at: 'v1.0.0'
 		            baseline: (MetacelloMVSBaselineDefinitions definitions: definitions repository: 'github://acme/Foo:v1.0.0');
 		            yourself.
-	copy := Smalltalk compiler evaluate: recorded storeString.
+	copy := self evaluate: recorded storeString.
 	baseline := copy baselineOf: (self selectionOf: 'github://acme/Foo:v1.0.0' project: 'Foo').
 	self
 		assert: ((baseline definitions select: [ :each | each isMethodDefinition ]) collect: [ :each | each className ]) asArray

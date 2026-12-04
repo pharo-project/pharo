@@ -169,7 +169,7 @@ ZdcSecureSocketStream >> isConnected [
 	Has the SSL handshake been done successfully ?"
 
 	^ super isConnected
-		and: [ sslSession notNil and: [ connecting or: [ sslSession isConnected ] ] ]
+		and: [ sslSession isNotNil and: [ connecting or: [ sslSession isConnected ] ] ]
 ]
 
 { #category : 'testing' }

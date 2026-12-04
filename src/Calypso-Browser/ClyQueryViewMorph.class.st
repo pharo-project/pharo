@@ -302,7 +302,7 @@ ClyQueryViewMorph >> defaultColor [
 
 { #category : 'testing' }
 ClyQueryViewMorph >> definesTree [
-	^treeStructure notEmpty
+	^treeStructure isNotEmpty
 ]
 
 { #category : 'accessing' }

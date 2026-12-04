@@ -15,7 +15,7 @@ Class {
 { #category : 'testing' }
 SycMockMethodContext >> isClassSideMethodSelected [
 
-	^ self lastSelectedMessage notNil and: [ self lastSelectedMessage methodClass isMeta ]
+	^ self lastSelectedMessage isNotNil and: [ self lastSelectedMessage methodClass isMeta ]
 ]
 
 { #category : 'testing' }
@@ -27,7 +27,7 @@ SycMockMethodContext >> isExtensionMethodSelected [
 { #category : 'testing' }
 SycMockMethodContext >> isInstanceSideMethodSelected [
 
-	^ self lastSelectedMessage notNil and: [ self lastSelectedMessage methodClass isMeta not ]
+	^ self lastSelectedMessage isNotNil and: [ self lastSelectedMessage methodClass isMeta not ]
 ]
 
 { #category : 'testing' }

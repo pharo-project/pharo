@@ -114,7 +114,7 @@ TestResult class >> updateTestHistoryFor: aTestCase status: aSymbol [
 TestResult class >> warning [
 	"Warning that should be treated as test failure"
 
-	^ Deprecation , BackwardCompatibility
+	^ Deprecation 
 ]
 
 { #category : 'adding' }

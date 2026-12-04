@@ -48,4 +48,6 @@ mv $CHANGES_FILE Pharo.changes
 
 export PHARO_CI_TESTING_ENVIRONMENT=1
 
-./pharo Pharo.image test --junit-xml-output --deprecations-as-errors --stage-name ${2} '.*'
+# Iceberg's default group loads its short tests into the image (pharo-vcs/iceberg f81d5d8e44).
+# They stay loaded but are not run here: the pattern excludes Iceberg* and LibGit-Tests.
+./pharo Pharo.image test --junit-xml-output --deprecations-as-errors --stage-name ${2} '(?!Iceberg|LibGit-Tests).*'

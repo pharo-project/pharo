@@ -10,7 +10,7 @@ PasteUpMorph >> contentsMenu: aMenu [
 
 { #category : '*Morphic-Desktop' }
 PasteUpMorph >> contentsMenuTitle [
-	^ 'Contents' translated
+	^ 'Contents'
 ]
 
 { #category : '*Morphic-Desktop' }

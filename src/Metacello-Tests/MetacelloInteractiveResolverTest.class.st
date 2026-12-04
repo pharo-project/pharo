@@ -233,7 +233,7 @@ MetacelloInteractiveResolverTest >> testALoadWithResolutionErrorsLoadsNothing [
 		         on: MetacelloResolutionError
 		         do: [ :e | e ].
 
-	self assert: error notNil.
+	self assert: error isNotNil.
 	self assert: (error resolution errors collect: [ :each | each text ]) asArray equals: #( 'cannot resolve' ).
 	self assert: loader loaded isEmpty.
 	self assert: MetacelloProjectRegistry registry isEmpty
