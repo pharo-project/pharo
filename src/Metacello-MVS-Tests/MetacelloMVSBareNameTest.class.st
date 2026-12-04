@@ -1,7 +1,7 @@
 "
 I test how `MetacelloMVSResolver` finds a project named without a repository: `Foo` v1.0.0 asks for `Bar` by its name only. In order: the version the image has installed, then the repository of `Foo` at v1.0.0 when it holds `BaselineOfBar`, then the Pharo source (`pharo://`), taken as it is, like a project in dev mode.
 
-The baselines are given to a `MetacelloMVSRecordedSource`, and the Pharo source is an empty repository given to the test platform, so nothing is fetched.
+The baselines are given to a `MetacelloMVSRecordedRepositorySource`, and the Pharo source is an empty repository given to the test platform, so nothing is fetched.
 "
 Class {
 	#name : 'MetacelloMVSBareNameTest',
@@ -58,7 +58,7 @@ MetacelloMVSBareNameTest >> setUp [
 
 	super setUp.
 	MetacelloPlatform current repository: 'tonel://pharo-source' is: MCDictionaryRepository new.
-	source := MetacelloMVSRecordedSource new.
+	source := MetacelloMVSRecordedRepositorySource new.
 	source
 		repository: 'github://acme/Foo'
 		version: 'v1.0.0'

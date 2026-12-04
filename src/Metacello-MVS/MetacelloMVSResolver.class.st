@@ -3,7 +3,7 @@ I resolve with minimal version selection. In a baseline, a version is a minimum;
 
 I walk the requirements from a root as far as I can. Each version is read for the union of the groups asked of its repository, and read again when that union grows. I never signal: what I find becomes findings of the `MetacelloMVSResolution` I answer, and an error skips the requirement it is about.
 
-I ask my source (a `MetacelloVersionSource`) for versions, dates and baseline definitions, and my `MetacelloMVSGraph` runs the baselines (see projectVersionOf:). `MetacelloMVSResolver source:` gives me a graph of my own; on:source: takes a graph holding project versions given by hand.
+I ask my source (a `MetacelloRepositorySource`) for versions, dates and baseline definitions, and my `MetacelloMVSGraph` runs the baselines (see projectVersionOf:). `MetacelloMVSResolver source:` gives me a graph of my own; on:source: takes a graph holding project versions given by hand.
 
 I am also a `MetacelloResolver` (`Metacello new mvs` installs me): resolve:loads:engine: reads what is installed and locked from the registry, resolves, and answers a `MetacelloMVSResolution` whose projects Metacello records and loads.
 "
@@ -562,7 +562,7 @@ MetacelloMVSResolver >> reportUpgradesOf: aRequirement [
 
 { #category : 'reading' }
 MetacelloMVSResolver >> repositoryUrlOf: aProjectSpec [
-	"Where the project aProjectSpec asks for lives, without the version it names (see MetacelloVersionSource>>repositoryUrlOf:)"
+	"Where the project aProjectSpec asks for lives, without the version it names (see MetacelloRepositorySource>>repositoryUrlOf:)"
 
 	^ source repositoryUrlOf: (graph descriptionOf: aProjectSpec)
 ]
@@ -948,7 +948,7 @@ MetacelloMVSResolver >> versionFor: aProjectSpec requiredBy: aCandidate in: aReq
 
 { #category : 'reading' }
 MetacelloMVSResolver >> versionStringOf: aProjectSpec [
-	"The version aProjectSpec names after the repository, as written, or nil (see MetacelloVersionSource>>versionStringOf:)"
+	"The version aProjectSpec names after the repository, as written, or nil (see MetacelloRepositorySource>>versionStringOf:)"
 
 	^ source versionStringOf: (graph descriptionOf: aProjectSpec)
 ]

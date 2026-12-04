@@ -1,9 +1,9 @@
 "
-I am a version source that answers what another source answers, and records it as an MetacelloMVSRecordedSource (recorded), to keep as a fixture: tags, dates, failures to read tags, and the baseline definitions of each version read. Only what the resolution asks is recorded.
+I am a repository source that answers what another source answers, and records it as an MetacelloMVSRecordedRepositorySource (recorded), to keep as a fixture: tags, dates, failures to read tags, and the baseline definitions of each version read. Only what the resolution asks is recorded.
 "
 Class {
-	#name : 'MetacelloMVSRecordingSource',
-	#superclass : 'MetacelloVersionSource',
+	#name : 'MetacelloMVSRecordingRepositorySource',
+	#superclass : 'MetacelloRepositorySource',
 	#instVars : [
 		'source',
 		'recorded'
@@ -13,7 +13,7 @@ Class {
 }
 
 { #category : 'reading' }
-MetacelloMVSRecordingSource >> baselineOf: aProjectName in: aRepository at: aVersion [
+MetacelloMVSRecordingRepositorySource >> baselineOf: aProjectName in: aRepository at: aVersion [
 
 	| baseline |
 	baseline := source baselineOf: aProjectName in: aRepository at: aVersion.
@@ -22,47 +22,47 @@ MetacelloMVSRecordingSource >> baselineOf: aProjectName in: aRepository at: aVer
 ]
 
 { #category : 'reading' }
-MetacelloMVSRecordingSource >> pharoSource [
+MetacelloMVSRecordingRepositorySource >> pharoSource [
 
 	^ source pharoSource
 ]
 
 { #category : 'reading' }
-MetacelloMVSRecordingSource >> pharoSource: aPharoSource [
+MetacelloMVSRecordingRepositorySource >> pharoSource: aPharoSource [
 
 	source pharoSource: aPharoSource
 ]
 
 { #category : 'recording' }
-MetacelloMVSRecordingSource >> recorded [
-	"What the source answered so far, as an MetacelloMVSRecordedSource"
+MetacelloMVSRecordingRepositorySource >> recorded [
+	"What the source answered so far, as an MetacelloMVSRecordedRepositorySource"
 
 	^ recorded
 ]
 
 { #category : 'reading' }
-MetacelloMVSRecordingSource >> repositoryAt: aDescription [
+MetacelloMVSRecordingRepositorySource >> repositoryAt: aDescription [
 	"The repository of the source I record"
 
 	^ source repositoryAt: aDescription
 ]
 
 { #category : 'reading' }
-MetacelloMVSRecordingSource >> repositoryFor: aRepositorySpec [
+MetacelloMVSRecordingRepositorySource >> repositoryFor: aRepositorySpec [
 	"The repository of the source I record"
 
 	^ source repositoryFor: aRepositorySpec
 ]
 
 { #category : 'recording' }
-MetacelloMVSRecordingSource >> source: aVersionSource [
+MetacelloMVSRecordingRepositorySource >> source: aVersionSource [
 
 	source := aVersionSource.
-	recorded := MetacelloMVSRecordedSource new
+	recorded := MetacelloMVSRecordedRepositorySource new
 ]
 
 { #category : 'reading' }
-MetacelloMVSRecordingSource >> versionsOf: aRepository ifFail: aBlock [
+MetacelloMVSRecordingRepositorySource >> versionsOf: aRepository ifFail: aBlock [
 
 	| answer |
 	answer := source versionsOf: aRepository ifFail: [ :text |

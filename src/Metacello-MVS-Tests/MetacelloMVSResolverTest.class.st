@@ -147,7 +147,7 @@ MetacelloMVSResolverTest >> selected: aName in: aBuildList [
 MetacelloMVSResolverTest >> setUp [
 
 	super setUp.
-	source := MetacelloMVSRecordedSource new.
+	source := MetacelloMVSRecordedRepositorySource new.
 	graph := MetacelloMVSGraph new
 ]
 
