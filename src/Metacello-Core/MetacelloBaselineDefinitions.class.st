@@ -99,6 +99,13 @@ MetacelloBaselineDefinitions >> repositoryDescription [
 	^ repositoryDescription
 ]
 
+{ #category : 'running' }
+MetacelloBaselineDefinitions >> sandbox [
+	"A sandbox to run my baseline in, installed nowhere"
+
+	^ MetacelloBaselineSandbox onDefinitions: self definitions repository: self repositoryDescription
+]
+
 { #category : 'accessing' }
 MetacelloBaselineDefinitions >> setDefinitions: aCollection repository: aString [
 

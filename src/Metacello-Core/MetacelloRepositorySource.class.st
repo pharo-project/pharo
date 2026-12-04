@@ -48,6 +48,18 @@ MetacelloRepositorySource >> baselineOf: aProjectName in: aRepository at: aVersi
 		  yourself
 ]
 
+{ #category : 'reading' }
+MetacelloRepositorySource >> baselineOfSpec: aProjectSpec [
+	"The baseline definitions of aProjectSpec, in the repository it names, read as the description is written: at the version or ref it names, or the Pharo version for pharo://"
+
+	| description |
+	description := aProjectSpec repositoryDescriptions first.
+	^ self
+		  baselineOf: (aProjectSpec className allButFirst: 'BaselineOf' size)
+		  in: description
+		  at: (MetacelloDevVersion description: description)
+]
+
 { #category : 'accessing' }
 MetacelloRepositorySource >> pharoVersion [
 	"The Pharo version the pharo:// repositories are read from: the script's, given by its resolver, or the image's own"
@@ -85,14 +97,9 @@ MetacelloRepositorySource >> repositoryFor: aRepositorySpec [
 
 { #category : 'reading' }
 MetacelloRepositorySource >> repositoryHoldsBaselineOf: aProjectSpec [
-	"Whether the repository aProjectSpec names holds its baseline, read as the description is written: at the version or ref it names, or the Pharo version for pharo://"
+	"Whether the repository aProjectSpec names holds its baseline, read as the description is written (see baselineOfSpec:)"
 
-	| description |
-	description := aProjectSpec repositoryDescriptions first.
-	^ (self
-		   baselineOf: (aProjectSpec className allButFirst: 'BaselineOf' size)
-		   in: description
-		   at: (MetacelloDevVersion description: description)) hasBaseline
+	^ (self baselineOfSpec: aProjectSpec) hasBaseline
 ]
 
 { #category : 'repositories' }

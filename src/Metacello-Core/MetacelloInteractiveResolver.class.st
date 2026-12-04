@@ -77,18 +77,14 @@ MetacelloInteractiveResolver >> prepare: aProjectSpec registering: aRegistration
 MetacelloInteractiveResolver >> readBaselineOf: aProjectSpec about: aSubject ifFail: aBlock [
 	"Give aProjectSpec the project its baseline builds, and answer whether its BaselineOf is to be installed after the load (see MetacelloLoadTarget>>installResolvedBaselines). A spec with a version keeps it. The image's BaselineOf is used when my registry has it from the repository aProjectSpec names (see hasBaselineOf:). Otherwise the baseline is read through my source, as its description is written, and run in the sandbox, installed nowhere: ignoreImage always reads it. What reading finds becomes findings about aSubject; when there is no baseline, or it fails, aBlock answers"
 
-	| description definitions sandbox project |
+	| definitions sandbox project |
 	engine ignoreImage ifFalse: [
 		aProjectSpec hasVersion ifTrue: [ ^ false ].
 		(self hasBaselineOf: aProjectSpec) ifTrue: [
 			aProjectSpec project: ((self class environment at: aProjectSpec className asSymbol) new initalizeProjectWithRepositoryDescription:
 					 aProjectSpec repositoryDescriptions).
 			^ false ] ].
-	description := aProjectSpec repositoryDescriptions first.
-	definitions := self source
-		               baselineOf: (aProjectSpec className allButFirst: 'BaselineOf' size)
-		               in: description
-		               at: (MetacelloDevVersion description: description).
+	definitions := self source baselineOfSpec: aProjectSpec.
 	definitions problems do: [ :each |
 		self
 			record: each second
@@ -96,7 +92,7 @@ MetacelloInteractiveResolver >> readBaselineOf: aProjectSpec about: aSubject ifF
 			text: each third
 			on: aSubject ].
 	definitions hasBaseline ifFalse: [ ^ aBlock value ].
-	sandbox := MetacelloBaselineSandbox onDefinitions: definitions definitions repository: definitions repositoryDescription.
+	sandbox := definitions sandbox.
 	"The baseline is third-party code: whatever it fails with is an error of the resolution"
 	project := [ sandbox baselineClass new initalizeProjectWithRepositoryDescription: { definitions repositoryDescription } ]
 		           on: Error

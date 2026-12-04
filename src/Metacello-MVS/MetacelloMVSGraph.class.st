@@ -110,9 +110,7 @@ MetacelloMVSGraph >> projectVersionOf: aCandidate for: aResolver [
 MetacelloMVSGraph >> read: aBaselineDefinitions of: aCandidate into: aProjectVersion [
 
 	| sandbox |
-	sandbox := MetacelloBaselineSandbox
-		           onDefinitions: aBaselineDefinitions definitions
-		           repository: aBaselineDefinitions repositoryDescription.
+	sandbox := aBaselineDefinitions sandbox.
 	aProjectVersion repositoryDescription: aBaselineDefinitions repositoryDescription.
 	self checkPlatformOf: aCandidate in: sandbox into: aProjectVersion.
 	self warnAboutBaselineOf: aCandidate in: sandbox into: aProjectVersion.
