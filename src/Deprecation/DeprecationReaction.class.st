@@ -1,5 +1,5 @@
 "
-I decide how the system reacts when a deprecated method runs, besides recording it in the log that #deprecationsWhile: reads, which always happens. My subclasses are the choices of the Deprecation handling settings: ignore it, log it, warn, or signal an error.
+I decide how the system reacts when a deprecated method runs. My subclasses are the choices of the Deprecation handling settings: ignore it, log it, warn, or signal an error.
 
 The reaction is independent from rewriting the callers, which a DeprecationRewriting decides.
 "

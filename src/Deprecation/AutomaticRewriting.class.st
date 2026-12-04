@@ -10,7 +10,6 @@ Class {
 		'condition'
 	],
 	#classInstVars : [
-		'log',
 		'reaction',
 		'rewriting'
 	],
@@ -35,12 +34,6 @@ AutomaticRewriting class >> activateTransformations: aBoolean [
 		 ifFalse: [ NeverRewriteDeprecation ])
 ]
 
-{ #category : 'logging' }
-AutomaticRewriting class >> addLog: anElement [ 
-
-	self log add: anElement
-]
-
 { #category : 'settings' }
 AutomaticRewriting class >> defaultReaction [
 
@@ -56,12 +49,6 @@ AutomaticRewriting class >> defaultRewriting [
 { #category : 'class initialization' }
 AutomaticRewriting class >> initialize [
 	self reset
-]
-
-{ #category : 'class initialization' }
-AutomaticRewriting class >> log [ 
-
-	^ log ifNil: [ log := OrderedCollection new. log ]
 ]
 
 { #category : 'settings - deprecated' }
@@ -96,7 +83,6 @@ AutomaticRewriting class >> reaction: aDeprecationReactionClass [
 AutomaticRewriting class >> reset [
 
 	<script>
-	log := nil.
 	reaction := nil.
 	rewriting := nil
 ]
@@ -182,10 +168,9 @@ AutomaticRewriting >> date: aDate [
 
 { #category : 'handling' }
 AutomaticRewriting >> defaultAction [
-	"Record the deprecation in the log that #deprecationsWhile: reads, react as the settings say, and rewrite the caller if the settings say so."
+	"React as the settings say, and rewrite the caller if the settings say so."
 
 	RecursionStopper during: [
-		self class addLog: self.
 		self class reaction react: self.
 		self shouldTransform ifTrue: [ self transform ] ]
 ]
