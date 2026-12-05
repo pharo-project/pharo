@@ -84,6 +84,21 @@ ParametrizedTestCase class >> isAbstract [
 ]
 
 { #category : 'building suites' }
+ParametrizedTestCase class >> suiteForSelector: aSymbol [
+
+	| expandedMatrix suite |
+	expandedMatrix := self testParameters expandMatrix.
+	expandedMatrix ifEmpty: [ ^ super suiteForSelector: aSymbol ].
+
+	suite := self suiteClass named: aSymbol.
+	expandedMatrix do: [ :expandedParameters |
+		suite addTest: ((self selector: aSymbol)
+			 parametersToUse: expandedParameters;
+			 yourself) ].
+	^ suite
+]
+
+{ #category : 'building suites' }
 ParametrizedTestCase class >> testParameters [
 	"I'm the main hook to define configuration.
 	See addCase and forSelector:addOptions: on ParametrizedTestMatrix."
