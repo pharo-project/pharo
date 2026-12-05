@@ -1,5 +1,5 @@
 "
-I test MetacelloMVSResolver as a Metacello resolver: Metacello scripts resolve, record and load the versions it selects. Repositories are written by hand in a MetacelloMVSRecordedSource and loading goes through MetacelloTestLoader, so nothing is fetched.
+I test MetacelloMVSResolver as a Metacello resolver: Metacello scripts resolve, record and load the versions it selects. Repositories are written by hand in a MetacelloMVSRecordedRepositorySource and loading goes through MetacelloTestLoader, so nothing is fetched.
 "
 Class {
 	#name : 'MetacelloMVSScriptTest',
@@ -37,14 +37,14 @@ MetacelloMVSScriptTest >> fooScript [
 { #category : 'running' }
 MetacelloMVSScriptTest >> resolver [
 
-	^ MetacelloMVSResolver on: (MetacelloMVSGraph on: source)
+	^ MetacelloMVSResolver source: source
 ]
 
 { #category : 'running' }
 MetacelloMVSScriptTest >> setUp [
 
 	super setUp.
-	source := MetacelloMVSRecordedSource new.
+	source := MetacelloMVSRecordedRepositorySource new.
 	source
 		repository: 'github://acme/Foo'
 		version: 'v1.0.0'

@@ -13,8 +13,7 @@ BaselineOfSystemCommandLineHandler >> baseline: spec [
 		
 			spec baseline: 'ClapTests' with: [
             spec
-                repository: (self packageRepositoryURLForSpec: spec);
-					className: 'BaselineOfClap';
+                className: 'BaselineOfClap';
                 loads: #( 'Tests' ) ].
 
 			spec

@@ -19,15 +19,9 @@ BaselineOfAthens >> baseline: spec [
 		for: #common
 		do: [ "Inter packages dependencies are now added but it is missing some dependencies on other projects such as Morphic for Athens-Morphic""Dependencies"
 			spec
-				baseline: 'Display' with: [ spec repository: (self packageRepositoryURLForSpec: spec) ];
-				baseline: 'MorphicDesktop' with: [
-					spec
-						loads: 'Morphic-Desktop';
-						repository: (self packageRepositoryURLForSpec: spec) ];
-				baseline: 'UnifiedFFI' with: [
-					spec
-						loads: 'minimal';
-						repository: (self packageRepositoryURLForSpec: spec) ].
+				baseline: 'Display';
+				baseline: 'MorphicDesktop' with: [ spec loads: 'Morphic-Desktop' ];
+				baseline: 'UnifiedFFI' with: [ spec loads: 'minimal' ].
 
 			"Packages"
 			spec
