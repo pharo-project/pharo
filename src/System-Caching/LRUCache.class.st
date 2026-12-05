@@ -248,7 +248,7 @@ LRUCache >> removeKey: key ifAbsent: block [
 				value := link value value.
 				weight remove: value.
 				value ]
-			ifFalse: block ]
+			ifFalse: [ block value ] ]
 ]
 
 { #category : 'accessing - statistics' }
