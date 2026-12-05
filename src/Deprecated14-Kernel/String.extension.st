@@ -30,9 +30,8 @@ String >> trimmed [
 	"Trim separators from both sides of the receiving string."
 
 	self
-		backwardCompatible: 'Use trimBoth instead -> https://github.com/pharo-project/pharo/issues/18307'
-		on: '28 June 2025'
-		in: 'pharo14'
+		deprecated: 'Use trimBoth instead -> https://github.com/pharo-project/pharo/issues/18307'
+		in: #Pharo15
 		transformWith: '`@receiver trimmed' -> '`@receiver trimBoth'.
 
 

@@ -32,6 +32,7 @@ BaselineOfGeneralTests >> baseline: spec [
 					loads: #( 'Tests' ) ];
 			baseline: 'MorphicCore' with: [ spec loads: #Tests from: repository ];
 			baseline: 'Display' with: [ spec loads: #Tests from: repository ];
+			baseline: 'ZincHTTPGraphics' with: [ spec loads: #Tests from: repository ];
 			package: 'NumberParser-Tests';
 			package: 'Fuel-Core-Tests';
 			package: 'Collections-Arithmetic-Tests';

@@ -9,12 +9,23 @@ Class {
 	#tag : 'Widgets'
 }
 
+{ #category : 'helpers' }
+TMorphicWidgetTest >> keepingStringMorphDefaultTextColorDuring: aBlock [
+	"Run aBlock, then put back the default text color of string morphs, a global setting"
+
+	| saved |
+	saved := StringMorph defaultTextColor.
+	aBlock ensure: [ StringMorph defaultTextColor: saved ]
+]
+
 { #category : 'tests' }
 TMorphicWidgetTest >> testCoreMorphsAreNotStyled [
 
 	self deny: Morph new balloonHelpEnabled.
 	self assert: BorderedMorph new borderWidth equals: 1.
-	self assert: StringMorph new color equals: Color black.
+	self keepingStringMorphDefaultTextColorDuring: [
+		StringMorph defaultTextColor: nil.
+		self assert: StringMorph new color equals: Color black ].
 	self deny: Morph new tabAmongFields
 ]
 
@@ -48,6 +59,14 @@ TMorphicWidgetTest >> testMorphicCoreDefinesNoThemeAccess [
 ]
 
 { #category : 'tests' }
+TMorphicWidgetTest >> testStringMorphsTakeTheDefaultTextColor [
+
+	self keepingStringMorphDefaultTextColorDuring: [
+		StringMorph defaultTextColor: Color red.
+		self assert: StringMorph new color equals: Color red ]
+]
+
+{ #category : 'tests' }
 TMorphicWidgetTest >> testThemeComesFromOwner [
 
 	| theme owner widget |
@@ -63,6 +82,16 @@ TMorphicWidgetTest >> testThemeComesFromOwner [
 TMorphicWidgetTest >> testThemeDefaultsToCurrent [
 
 	self assert: LabelMorph new theme identicalTo: UITheme current
+]
+
+{ #category : 'tests' }
+TMorphicWidgetTest >> testThemeGivesStringMorphsItsTextColor [
+
+	| theme |
+	theme := PharoDarkTheme new.
+	self keepingStringMorphDefaultTextColorDuring: [
+		theme installCoreMorphDefaults.
+		self assert: StringMorph new color equals: theme textColor ]
 ]
 
 { #category : 'tests' }

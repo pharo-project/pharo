@@ -1,7 +1,23 @@
 "
-I am a change manager keeping track of all changes applied by the refactory manager. Typically there is only a single instance of me used in the system, so all changes can be globally added/inspected/ executed and undone/redone.
+I am the change manager of the refactorings: I execute the changes that refactorings produce and keep what is needed to undo and redo them. There is one instance for the image (`ReChangeManager instance`); `new` is forbidden.
 
-The size of my undo list is configurable in the settings browser.
+The key messages are `performCompositeChange:` and `performChanges:` to execute changes, `undoLastRefactoring` (also in the world menu, under Refactoring) to undo, and `changeFactory`, the `ReChangeFactory` that every change and model uses to create changes.
+
+## Design Rationale
+
+- Executing a change answers its undo change (see `ReChange`); I push it on my `undo` stack, so undo is executing what I kept. `undoPointers` records, for each refactoring, how many changes to undo so that `undoLastRefactoring` undoes a whole refactoring.
+- The undo list is bounded (`UndoSize`, 20 by default, configurable in the settings) and the oldest changes are dropped.
+- I listen to the code change announcements (`connectToChanges`): when the code changes by other means than a refactoring, the undo and redo lists no longer match the code, so I clear them (`update:`). While I execute changes, `ignoreChangesWhile:` keeps my own changes from clearing them.
+- I hold the change factory so that it can be replaced in one place (the idea is a factory whose changes use the atomic class installer).
+
+## Usage
+
+1. The class creates the unique instance lazily (`instance`), which subscribes to the code changes; `nuke` (called when the class is initialized or unloaded) releases it and unsubscribes it.
+2. Refactorings and tools send me their changes: `ReAbstractTransformation>>#performChanges:` sends `performCompositeChange:`, and the preview presenters (`StRefactoringPreviewPresenter`, `SycRefactoringPreviewPresenter`, `StChangesBrowserPresenter`, `StRewriteCritiqueChangesBrowserPresenter`...) and `MCPRewriteMethodsCommand` send `performChanges:` with the changes the user kept.
+3. Every change and model asks me for the factory: `ReChange>>#initialize`, `RBEntity>>#initialize`, `ReChangeFactory class>>#instance`.
+4. The user undoes the last refactoring from the world menu (`undoLastRefactoring`).
+
+My state is global to the image and is not meant to be used from several processes at the same time.
 "
 Class {
 	#name : 'ReChangeManager',
