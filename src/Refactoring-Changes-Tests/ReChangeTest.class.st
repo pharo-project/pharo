@@ -542,6 +542,7 @@ ReChangeTest >> testPerformRenameTypedInstanceVariable [
 			self assert: (define definedClass slotNamed: #slot2) class equals: ReChangeMockSlot.
 			self assert: (define definedClass slotNamed: #slot2) tag equals: 5 ].
 		self assert: (define definedClass slotNamed: #slot1) class equals: ReChangeMockSlot ]
+
 ]
 
 { #category : 'tests' }
