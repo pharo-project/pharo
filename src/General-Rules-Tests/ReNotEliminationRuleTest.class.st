@@ -21,6 +21,13 @@ ReNotEliminationRuleTest >> testRuleWithIfTrue [
 ]
 
 { #category : 'tests' }
+ReNotEliminationRuleTest >> testRuleWithIsNotEmpty [
+
+	self generateMethod: 'isNotEmpty ^ self isEmpty not'.
+	self assert: (self myCritiquesOnMethod: self class >> #isNotEmpty) size equals: 0
+]
+
+{ #category : 'tests' }
 ReNotEliminationRuleTest >> testRuleWithSelect [
 
 	self generateMethod: 'method: aCol aCol select: [ :elem | elem not] '.
