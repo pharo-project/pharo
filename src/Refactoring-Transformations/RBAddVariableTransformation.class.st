@@ -19,6 +19,9 @@ Preconditions:
 Class {
 	#name : 'RBAddVariableTransformation',
 	#superclass : 'RBVariableTransformation',
+	#instVars : [
+		'slot'
+	],
 	#category : 'Refactoring-Transformations-Model-Unused',
 	#package : 'Refactoring-Transformations',
 	#tag : 'Model-Unused'
@@ -57,5 +60,14 @@ RBAddVariableTransformation >> privateTransform [
 
 	isClassVariable
 		ifTrue: [ self definingClass instanceSide addClassVariable: variableName ]
-		ifFalse: [ self definingClass addInstanceVariable: variableName ]
+		ifFalse: [ slot
+			ifNil: [ self definingClass addInstanceVariable: variableName ]
+			ifNotNil: [ self definingClass addSlot: slot ] ]
+]
+
+{ #category : 'api' }
+RBAddVariableTransformation >> slot: aSlot [
+	"The slot to add for an instance variable, so the class gets its kind and arguments. Without one, a plain instance variable is added"
+
+	slot := aSlot
 ]
