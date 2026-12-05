@@ -250,7 +250,7 @@ TraitPureBehaviorTest >> testPropagationWhenTraitCompositionModifications [
 		aBuilder
 			name: #T5;
 			traitComposition: self t1 + self t2 - {#m21 . #m22};
-			package: self class category;
+			package: self packageNameForTests;
 			beTrait ].
 
 	self assert: self c2 methodDict size equals: 7.
@@ -260,7 +260,7 @@ TraitPureBehaviorTest >> testPropagationWhenTraitCompositionModifications [
 		aBuilder
 			name: #T2;
 			traitComposition: self t3;
-			package: self class category;
+			package: self packageNameForTests;
 			beTrait ].
 
 	self assert: self c2 methodDict size equals: 10.
