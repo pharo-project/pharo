@@ -563,6 +563,12 @@ RBAbstractClass >> methodFor: aSelector [
 ]
 
 { #category : 'accessing' }
+RBAbstractClass >> methods [
+
+	^ self allMethods asOrderedCollection 
+]
+
+{ #category : 'accessing' }
 RBAbstractClass >> model [
 	^model
 ]
