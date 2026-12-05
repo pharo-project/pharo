@@ -20,8 +20,7 @@ Class {
 		'buttonOk',
 		'buttonCancel',
 		'compositeChange',
-		'refactoring',
-		'selectionCheckBox'
+		'refactoring'
 	],
 	#category : 'Refactoring-UI-UI',
 	#package : 'Refactoring-UI',
@@ -91,19 +90,8 @@ StRefactoringPreviewPresenter >> closeWindow [
 StRefactoringPreviewPresenter >> connectPresenters [
 
     table whenSelectionChangedDo: [ :selection |
-        | change |
-        change := selection selectedItem.
-        self updateSelectionControlFor: change.
-        change ifNotNil: [
-            self buildDiffFor: change ] ].
-
-    selectionCheckBox whenActivatedDo: [
-        table selection selectedItem ifNotNil: [ :change |
-            self selectChange: change ] ].
-
-    selectionCheckBox whenDeactivatedDo: [
-        table selection selectedItem ifNotNil: [ :change |
-            self deselectChange: change ] ].
+        selection selectedItem ifNotNil: [
+            self buildDiffFor: selection selectedItem ] ].
 
     scopeDropList whenSelectedItemChangedDo: [ :scope |
         self
@@ -137,7 +125,6 @@ StRefactoringPreviewPresenter >> defaultLayout [
         spacing: 5;
         add: scopesLayout expand: false;
         add: table;
-        add: selectionCheckBox expand: false;
         add: diffPresenter;
         yourself
 ]
@@ -178,15 +165,19 @@ StRefactoringPreviewPresenter >> initializePresenters [
     table := self newTreeTable
         hideColumnHeaders;
         children: [ :change | self childrenForChange: change ];
-        addColumn: (SpStringTableColumn evaluated: #name);
-        addColumn: (SpStringTableColumn evaluated:
-            [ :change | self selectionStatusFor: change ]);
+        addColumn: (SpCompositeTableColumn new
+            addColumn: ((SpCheckBoxTableColumn
+                evaluated: [ :change | self isChangeChecked: change ])
+                onActivation: [ :change |
+                    self toggleChange: change included: true ];
+                onDeactivation: [ :change |
+                    self toggleChange: change included: false ];
+                beNotExpandable);
+            addColumn: (SpStringTableColumn evaluated: #name);
+            yourself);
         yourself.
 
-    selectionCheckBox := self newCheckBox
-        label: 'Include selected change';
-        enabled: false;
-        yourself.
+
 
     scopeLabel := self newLabel label: 'Scope '.
     scopeDropList := self newDropList.
@@ -199,6 +190,17 @@ StRefactoringPreviewPresenter >> initializePresenters [
     buttonCancel := self newButton
         label: 'Cancel';
         icon: (self iconNamed: #smallCancel)
+]
+
+{ #category : 'testing' }
+StRefactoringPreviewPresenter >> isChangeChecked: aChange [
+
+    (self isSelectableChange: aChange)
+        ifTrue: [ ^ self isChangeSelected: aChange ].
+
+    ^ selectedChanges anySatisfy: [ :parent |
+        (self childrenForChange: parent)
+            anySatisfy: [ :child | child == aChange ] ]
 ]
 
 { #category : 'testing' }
@@ -242,14 +244,16 @@ StRefactoringPreviewPresenter >> selectChange: aChange [
 ]
 
 { #category : 'private' }
-StRefactoringPreviewPresenter >> selectionStatusFor: aChange [
+StRefactoringPreviewPresenter >> toggleChange: aChange included: aBoolean [
 
     (self isSelectableChange: aChange)
-        ifFalse: [ ^ 'Dependent' ].
+        ifFalse: [
+            table refresh.
+            ^ self ].
 
-    ^ (self isChangeSelected: aChange)
-        ifTrue: [ 'Included' ]
-        ifFalse: [ 'Excluded' ]
+    aBoolean
+        ifTrue: [ self selectChange: aChange ]
+        ifFalse: [ self deselectChange: aChange ]
 ]
 
 { #category : 'update' }
@@ -280,19 +284,6 @@ StRefactoringPreviewPresenter >> updateScopeList [
 	self globalActiveScope 
 		ifNotNil: [ :scope | scopeDropList selectItem: scope ]
 		ifNil: [ scopeDropList selectFirst ]
-]
-
-{ #category : 'private' }
-StRefactoringPreviewPresenter >> updateSelectionControlFor: aChange [
-
-    selectionCheckBox enabled: false.
-
-    aChange ifNil: [
-        selectionCheckBox state: false.
-        ^ self ].
-
-    selectionCheckBox state: (self isChangeSelected: aChange).
-    selectionCheckBox enabled: (self isSelectableChange: aChange)
 ]
 
 { #category : 'update' }

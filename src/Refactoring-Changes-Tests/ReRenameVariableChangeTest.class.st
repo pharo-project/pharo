@@ -41,7 +41,7 @@ ReRenameVariableChangeTest >> testDependentMethodChangesRemainAccessible [
 { #category : 'tests' }
 ReRenameVariableChangeTest >> testDependentMethodsExecuteOnce [
 
-    | changes renameChange methodChanges count undo |
+    | changes renameChange methodChanges displayedChanges count |
 
     changes := ReChangeManager changeFactory
         compositeRefactoryChangeNamed: 'testing'.
@@ -60,17 +60,24 @@ ReRenameVariableChangeTest >> testDependentMethodsExecuteOnce [
 
     renameChange addChange: methodChanges.
 
+    displayedChanges := ReCompositeChange new.
+    displayedChanges onSystemEnvironment: changes onSystemEnvironment.
+    displayedChanges changes: (changes changesToDisplayIn: nil).
+
     count := 0.
 
-    undo := changes executeNotifying: [
-        count := count + 1 ].
+    self class codeChangeAnnouncer suspendAllWhile: [
+        | undo |
 
-    [
-        self assert: count equals: 2.
-        self assert: (ReChangeMock instVarNames includes: 'renamedVar').
-        self assert: (ReChangeMock includesSelector: #getValue).
-        self assert: (ReChangeMock includesSelector: #setValue:)
-    ] ensure: [ undo execute ].
+        undo := displayedChanges executeNotifying: [
+            count := count + 1 ].
+
+        [
+            self assert: count equals: 2.
+            self assert: (ReChangeMock instVarNames includes: 'renamedVar').
+            self assert: (ReChangeMock includesSelector: #getValue).
+            self assert: (ReChangeMock includesSelector: #setValue:)
+        ] ensure: [ undo execute ] ].
 
     self assert: (ReChangeMock instVarNames includes: 'instVar').
     self deny: (ReChangeMock instVarNames includes: 'renamedVar').

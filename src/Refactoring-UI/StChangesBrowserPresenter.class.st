@@ -115,10 +115,11 @@ StChangesBrowserPresenter >> initializePresenters [
         children: [ :node | self childrenForChange: node ];
         addColumn: (SpCompositeTableColumn
             with: ((SpCheckBoxTableColumn
-                evaluated: [ :item | selectedItems includes: item ])
-                onActivation: [ :item | selectedItems add: item ];
+                evaluated: [ :item | self isChangeChecked: item ])
+                onActivation: [ :item |
+                    self toggleChange: item included: true ];
                 onDeactivation: [ :item |
-                    selectedItems remove: item ifAbsent: [ ] ];
+                    self toggleChange: item included: false ];
                 yourself)
             with: (SpStringTableColumn
                 evaluated: [ :item | item nameToDisplay ]));
@@ -127,6 +128,17 @@ StChangesBrowserPresenter >> initializePresenters [
     self focusOrder
         add: changesTree;
         add: diffView
+]
+
+{ #category : 'testing' }
+StChangesBrowserPresenter >> isChangeChecked: aChange [
+
+    (changesTree roots includes: aChange)
+        ifTrue: [ ^ selectedItems includes: aChange ].
+
+    ^ selectedItems anySatisfy: [ :parent |
+        (self childrenForChange: parent)
+            anySatisfy: [ :child | child == aChange ] ]
 ]
 
 { #category : 'showing' }
@@ -144,6 +156,18 @@ StChangesBrowserPresenter >> pickedChanges [
 { #category : 'accessing' }
 StChangesBrowserPresenter >> textArea [
 	^ diffView
+]
+
+{ #category : 'private' }
+StChangesBrowserPresenter >> toggleChange: aChange included: aBoolean [
+
+    (changesTree roots includes: aChange) ifTrue: [
+        aBoolean
+            ifTrue: [ selectedItems add: aChange ]
+            ifFalse: [
+                selectedItems remove: aChange ifAbsent: [ ] ] ].
+
+    changesTree refresh
 ]
 
 { #category : 'private' }

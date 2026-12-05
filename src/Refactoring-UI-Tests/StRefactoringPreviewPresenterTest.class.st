@@ -12,7 +12,7 @@ Class {
 { #category : 'tests' }
 StRefactoringPreviewPresenterTest >> testVariableRenameDependentChangeCannotBeSelected [
 
-    | changes renameChange methodChanges methodChange scope presenter selected |
+    | changes renameChange methodChanges methodChange scope presenter |
 
     changes := ReChangeManager changeFactory
         compositeRefactoryChangeNamed: 'testing'.
@@ -37,16 +37,23 @@ StRefactoringPreviewPresenterTest >> testVariableRenameDependentChangeCannotBeSe
         withChanges: changes
         scopes: { scope }.
 
-    presenter selectChange: methodChange.
-    selected := presenter instVarNamed: 'selectedChanges'.
+    self assert: (presenter isChangeSelected: renameChange).
+    self assert: (presenter isChangeChecked: methodChange).
 
-    self assert: selected size equals: 1.
-    self assert: selected first identicalTo: renameChange.
-    self deny: (selected includes: methodChange).
+    presenter toggleChange: methodChange included: false.
+    self assert: (presenter isChangeChecked: methodChange).
+    self deny: (presenter isChangeSelected: methodChange).
 
-    presenter deselectChange: renameChange.
-    self assertEmpty: selected.
+    presenter toggleChange: renameChange included: false.
+    self deny: (presenter isChangeSelected: renameChange).
+    self deny: (presenter isChangeChecked: methodChange).
 
-    presenter selectChange: renameChange.
-    self assert: selected size equals: 1
+    presenter toggleChange: methodChange included: true.
+    self deny: (presenter isChangeSelected: methodChange).
+    self deny: (presenter isChangeChecked: methodChange).
+
+    presenter toggleChange: renameChange included: true.
+    self assert: (presenter isChangeSelected: renameChange).
+    self assert: (presenter isChangeChecked: methodChange).
+    self deny: (presenter isChangeSelected: methodChange)
 ]
