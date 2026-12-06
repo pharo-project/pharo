@@ -114,15 +114,6 @@ MetacelloProjectSpec >> currentlyLoadedClassesInVersion [
 	^ #(  )
 ]
 
-{ #category : 'loading' }
-MetacelloProjectSpec >> ensureProjectLoadedWithEngine: anEngine [
-	"Ensure that the MetacelloProject version is built (We downloaded the baseline and we executed it to build a MetacelloVersion"
-
-	(self hasVersion and: [ anEngine ignoreImage not ]) ifTrue: [ ^ self ].
-
-	project := anEngine loader loadProject: self engine: anEngine
-]
-
 { #category : 'accessing' }
 MetacelloProjectSpec >> getRepositories [
     "raw access to iv"
@@ -145,6 +136,13 @@ MetacelloProjectSpec >> hasNoLoadConflicts: aMetacelloProjectSpec [
 						  self repositories hasNoLoadConflicts: aMetacelloProjectSpec repositories ] ] ]
 ]
 
+{ #category : 'querying' }
+MetacelloProjectSpec >> hasRepository [
+	"Whether I name a repository: a project named only, such as a bare spec baseline: 'SUnit', names none"
+
+	^ self repositorySpecs isNotEmpty
+]
+
 { #category : 'testing' }
 MetacelloProjectSpec >> hasVersion [
 
@@ -164,6 +162,13 @@ MetacelloProjectSpec >> isDev [
 	"Whether my project is in dev mode (see beDev)"
 
 	^ isDev
+]
+
+{ #category : 'testing' }
+MetacelloProjectSpec >> isFromPharoVersion [
+	"Whether I ask for the Pharo version: taken as it is, like a project in dev mode, at the commit of the image or the one the script gave (see MetacelloPharoVersion)"
+
+	^ self repositoryDescriptions first = MetacelloPharoVersion repositoryDescription
 ]
 
 { #category : 'scripting' }

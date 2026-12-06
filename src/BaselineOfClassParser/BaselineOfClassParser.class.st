@@ -36,13 +36,10 @@ BaselineOfClassParser class >> instanceDefault [
 BaselineOfClassParser >> baseline: spec [
 
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
 	spec for: #common do: [
 		"The tests define classes using the traits of the collection tests"
 		spec baseline: 'CollectionsTests' with: [
 			spec
-				repository: repository;
 				className: 'BaselineOfCollections';
 				loads: #( 'Collections-Abstract-Tests' ) ].
 

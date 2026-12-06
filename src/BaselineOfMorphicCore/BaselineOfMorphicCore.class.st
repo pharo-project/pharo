@@ -21,16 +21,13 @@ Class {
 BaselineOfMorphicCore >> baseline: spec [
 
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
-
 	spec for: #common do: [
 			spec
-				baseline: 'Display' with: [ spec repository: repository ];
-				baseline: 'Fonts' with: [ spec loads: #Core from: repository ];
-				baseline: 'Keymapping' with: [ spec loads: #Core from: repository ];
-				baseline: 'UIManager' with: [ spec repository: repository ];
-				baseline: 'Compression' with: [ spec loads: #Core from: repository ].
+				baseline: 'Display';
+				baseline: 'Fonts' with: [ spec loads: #Core ];
+				baseline: 'Keymapping' with: [ spec loads: #Core ];
+				baseline: 'UIManager';
+				baseline: 'Compression' with: [ spec loads: #Core ].
 
 			spec package: 'System-Object Events'.
 			spec package: 'System-Caching'.

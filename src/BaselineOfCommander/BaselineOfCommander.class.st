@@ -9,15 +9,9 @@ Class {
 BaselineOfCommander >> baseline: spec [
 
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
-
 	spec for: #common do: [
 		spec
-			baseline: #ClassAnnotation with: [
-				spec
-					repository: repository;
-					loads: 'Core' ];
+			baseline: #ClassAnnotation with: [ spec loads: 'Core' ];
 			project: #ClassAnnotationTests
 			copyFrom: #ClassAnnotation
 			with: [ spec loads: 'Tests' ];
@@ -44,7 +38,7 @@ BaselineOfCommander >> baseline: spec [
 				   #'Commander-Activators-Mouse' ) ];
 			package: #'Commander-Spec2-Compatibility'
 			with: [ spec requires: #( #'Commander-Core' ) ];
-			baseline: #Calypso with: [ spec repository: repository ];
+			baseline: #Calypso;
 			package: #'Commander-Calypso-Compatibility'
 			with: [ spec requires: #( #Calypso #ClassAnnotation ) ];
 			package: #'Commander-Calypso-Compatibility-Tests'

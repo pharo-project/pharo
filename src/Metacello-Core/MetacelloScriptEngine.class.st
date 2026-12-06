@@ -179,7 +179,7 @@ MetacelloScriptEngine >> loader [
 	^ (self options
 		   at: #loader
 		   ifAbsentPut: [ MetacelloMonticelloLoader new ])
-		  engine: self;
+		  resolver: self resolver;
 		  yourself
 ]
 
@@ -207,12 +207,6 @@ MetacelloScriptEngine >> lock [
 ]
 
 { #category : 'accessing' }
-MetacelloScriptEngine >> lookupProjectClassNamed: aString [ 
-	
-	^ self loader lookupProjectClassNamed: aString 
-]
-
-{ #category : 'accessing' }
 MetacelloScriptEngine >> options [
     options ifNil: [ options := Dictionary new ].
     ^ options
@@ -221,6 +215,20 @@ MetacelloScriptEngine >> options [
 { #category : 'accessing' }
 MetacelloScriptEngine >> options: aDictionary [
     options := aDictionary
+]
+
+{ #category : 'accessing' }
+MetacelloScriptEngine >> pharoVersion [
+	"Where this script takes the projects written pharo:// from: the Pharo version it was given (Metacello>>pharoVersion:), or else the image's own (see MetacelloPharoVersion)"
+
+	^ self options at: #pharoVersion ifAbsent: [ MetacelloPharoVersion image ]
+]
+
+{ #category : 'accessing' }
+MetacelloScriptEngine >> pharoVersion: aMetacelloPharoVersion [
+	"Take the projects written pharo:// from aMetacelloPharoVersion instead of the image's own (see #pharoVersion)"
+
+	self options at: #pharoVersion put: aMetacelloPharoVersion
 ]
 
 { #category : 'actions api' }
@@ -295,9 +303,18 @@ MetacelloScriptEngine >> resolvedProjectFor: aProjectSpec [
 
 { #category : 'resolution' }
 MetacelloScriptEngine >> resolver [
-	"The MetacelloResolver that chooses the version of each project, MetacelloInteractiveResolver unless the options name another"
+	"The MetacelloResolver that chooses the version of each project, MetacelloInteractiveResolver unless the options name another. It is given the script's Pharo version, to create the pharo:// repositories from"
 
-	^ self options at: #resolver ifAbsent: [ MetacelloInteractiveResolver new ]
+	^ (self options at: #resolver ifAbsent: [ MetacelloInteractiveResolver new ])
+		  pharoVersion: self pharoVersion;
+		  yourself
+]
+
+{ #category : 'resolution' }
+MetacelloScriptEngine >> resolver: aMetacelloResolver [
+	"Choose the versions with aMetacelloResolver instead of the default (see #resolver)"
+
+	self options at: #resolver put: aMetacelloResolver
 ]
 
 { #category : 'accessing' }

@@ -3,6 +3,7 @@ I am what a resolver answers: every project a load needs, each at the version ch
 roots: the MetacelloResolvedProjects the load asked for, in order.
 projects: project class name -> MetacelloResolvedProject, the roots included.
 findings: errors and warnings, in the order found.
+subjects: finding -> what it was found about (a resolved project or candidate version, or the user), for its project and who required it. A finding is kept once per kind, text and project (see findingKind:severity:text:about:ifNone:).
 "
 Class {
 	#name : 'MetacelloResolution',
@@ -10,7 +11,8 @@ Class {
 	#instVars : [
 		'projects',
 		'findings',
-		'roots'
+		'roots',
+		'subjects'
 	],
 	#category : 'Metacello-Core-Resolution',
 	#package : 'Metacello-Core',
@@ -22,6 +24,15 @@ MetacelloResolution >> add: aResolvedProject [
 
 	projects at: aResolvedProject className put: aResolvedProject.
 	^ aResolvedProject
+]
+
+{ #category : 'findings' }
+MetacelloResolution >> add: aFinding about: aSubject [
+	"Keep aFinding, found about aSubject (the version that asked, or whose baseline was read, or the user), and answer it"
+
+	findings add: aFinding.
+	subjects at: aFinding put: aSubject.
+	^ aFinding
 ]
 
 { #category : 'findings' }
@@ -70,6 +81,17 @@ MetacelloResolution >> errors [
 ]
 
 { #category : 'findings' }
+MetacelloResolution >> findingKind: aKind severity: aSeverity text: aString about: aSubject ifNone: aBlock [
+	"The finding kept already with this kind, severity and text about the same repository, or the value of aBlock: each is reported once, with its first chain"
+
+	^ findings
+		  detect: [ :each |
+			  each kind = aKind and: [
+				  each severity = aSeverity and: [ each text = aString and: [ (self subjectOf: each) isAboutSameProjectAs: aSubject ] ] ] ]
+		  ifNone: aBlock
+]
+
+{ #category : 'findings' }
 MetacelloResolution >> findings [
 
 	^ findings
@@ -99,14 +121,18 @@ MetacelloResolution >> initialize [
 	super initialize.
 	projects := Dictionary new.
 	roots := OrderedCollection new.
-	findings := OrderedCollection new
+	findings := OrderedCollection new.
+	subjects := IdentityDictionary new
 ]
 
 { #category : 'report' }
 MetacelloResolution >> kindDescriptions [
-	"Kind -> what it means, for people. The default resolver finds nothing; resolvers that do describe their kinds"
+	"Kind -> what it means, for people. Resolvers finding more kinds add theirs"
 
 	^ Dictionary new
+		  at: #cycle put: 'Projects requiring each other';
+		  at: #unknownProject put: 'Project named only, found nowhere';
+		  yourself
 ]
 
 { #category : 'report' }
@@ -225,6 +251,13 @@ MetacelloResolution >> shortDescriptionOf: aFinding [
 	"What aFinding says, on one line, for the short report. Resolvers that know where it is say it"
 
 	^ aFinding text lines first
+]
+
+{ #category : 'findings' }
+MetacelloResolution >> subjectOf: aFinding [
+	"What aFinding was found about: the version that asked, or whose baseline was read, or the user for the load as a whole"
+
+	^ subjects at: aFinding
 ]
 
 { #category : 'report' }
