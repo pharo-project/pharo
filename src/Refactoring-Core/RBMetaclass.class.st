@@ -1,8 +1,15 @@
 "
-I represent the class side of a class in a refactoring namespace. 
+I am the model of the class side of a class in a refactoring model, see `RBAbstractClass`. I share the name of my instance side (I print as `Name class`) and I delegate to it what both sides share: class variables and shared pools.
 
-I shouldn't be created directly, but always be part of a refactoring namespace.
-My  namespace usally knows me and my non meta class.
+## Examples
+
+```
+RBMetaclass instancePointClass
+```
+
+## Usage
+
+`RBNamespace` creates me together with my `RBClass` and answers me for `metaclassNamed:` or for `classNamed:` with a name ending in ` class` (see `RBEntity`). Refactorings also reach me from my instance side (`classSide`).
 "
 Class {
 	#name : 'RBMetaclass',
@@ -25,6 +32,14 @@ RBMetaclass class >> existingNamed: aSymbol model: aRBNamespace [
 		model: aRBNamespace;
 		realName: aSymbol;
 		yourself
+]
+
+{ #category : 'instances' }
+RBMetaclass class >> instancePointClass [
+	"The model of the class side of the existing class Point. A refactoring gets it from its model (metaclassNamed:) instead."
+
+	<sampleInstance>
+	^ self existingNamed: #Point model: self modelOnWholeSystem
 ]
 
 { #category : 'instance creation' }

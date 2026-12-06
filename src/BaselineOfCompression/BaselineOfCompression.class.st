@@ -16,9 +16,10 @@ BaselineOfCompression >> baseline: spec [
 		spec
 			package: 'System-Hashing';
 			package: 'Compression' with: [ spec requires: #( 'System-Hashing' ) ];
-			package: 'Compression-Tests'.
+			package: 'FileSystem-Zip' with: [ spec requires: #( 'Compression' ) ];
+			package: 'Compression-Tests' with: [ spec requires: #( 'Compression' 'FileSystem-Zip' ) ].
 
 		spec
-			group: 'Core' with: #( 'Compression' );
+			group: 'Core' with: #( 'Compression' 'FileSystem-Zip' );
 			group: 'Tests' with: #( 'Compression-Tests' ) ]
 ]

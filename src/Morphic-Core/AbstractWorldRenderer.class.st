@@ -7,7 +7,7 @@ Class {
 	#superclass : 'Object',
 	#instVars : [
 		'world',
-		'alreadyActivated'
+		'activationSession'
 	],
 	#classVars : [
 		'IsLoggingRenderingProfileToFile',
@@ -32,7 +32,9 @@ AbstractWorldRenderer class >> closeRenderingProfileLogFile [
 AbstractWorldRenderer class >> detectCorrectOneForWorld: aWorld [
 
 	| aRenderer |
-	MainWorldRenderer ifNotNil: [ ^ MainWorldRenderer ].
+	MainWorldRenderer ifNotNil: [ :aCachedRenderer |
+		"A renderer activated by a previous session did not survive the snapshot: never reuse it"
+		aCachedRenderer isActivated ifTrue: [ ^ aCachedRenderer ] ].
 
 	(self allSubclasses sorted: [ :a :b | a priority > b priority ])
 		detect: [ :aClass | aClass isApplicableFor: aWorld ]
@@ -173,14 +175,15 @@ AbstractWorldRenderer class >> stopProfilingRenderingTime [
 
 { #category : 'activation' }
 AbstractWorldRenderer >> activateWhenImageStarting: isImageStarting [
-	"Activate me once. isImageStarting tells whether the image is starting from a snapshot"
+	"Activate me once per session. isImageStarting tells whether the image is starting from a snapshot.
+	A renderer activated by a previous session is not active: its window did not survive the snapshot"
 
-	alreadyActivated ifTrue: [
+	self isActivated ifTrue: [
 		"Maybe I need to change the title of the window after saving the image"
 		^ self updateWindowTitle ].
 
 	self doActivateWhenImageStarting: isImageStarting.
-	alreadyActivated := true
+	activationSession := self currentSession
 ]
 
 { #category : 'activation' }
@@ -199,6 +202,12 @@ AbstractWorldRenderer >> checkForNewScreenSize [
 AbstractWorldRenderer >> convertWindowMouseEventPosition: aPosition [
 
 	self subclassResponsibility
+]
+
+{ #category : 'accessing' }
+AbstractWorldRenderer >> currentSession [
+
+	^ Smalltalk session
 ]
 
 { #category : 'activation' }
@@ -288,16 +297,17 @@ AbstractWorldRenderer >> icon: aForm [
 	self subclassResponsibility
 ]
 
-{ #category : 'initialization' }
-AbstractWorldRenderer >> initialize [
-
-	alreadyActivated := false
-]
-
 { #category : 'rendering' }
 AbstractWorldRenderer >> invalidate [
 	"Invalidate the entire render"
 	"Each subclass should define me properly"
+]
+
+{ #category : 'activation' }
+AbstractWorldRenderer >> isActivated [
+	"Answer whether I was activated in the current session"
+
+	^ activationSession == self currentSession
 ]
 
 { #category : 'testing' }

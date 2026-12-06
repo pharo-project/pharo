@@ -33,6 +33,16 @@ CmUICommandTest >> setUp [
 ]
 
 { #category : 'tests' }
+CmUICommandTest >> testDynamicIcon [
+
+	self assert: command dynamicIcon isNil.
+
+	command iconName: #banana from: self.
+
+	self assert: command dynamicIcon equals: self banana
+]
+
+{ #category : 'tests' }
 CmUICommandTest >> testHasIcon [
 	self deny: command hasIcon.
 

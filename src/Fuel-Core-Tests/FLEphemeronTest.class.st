@@ -70,32 +70,33 @@ FLEphemeronTest >> testSupportForWeakKeyAssociation [
 { #category : 'tests' }
 FLEphemeronTest >> testWeakKeyAssociationMourningBeforeMaterialization [
 	"This tests serialization / materialization of WeakKeyAssociation, which is an ephemeron class.
-	When the key is not strongly referenced, which is the case here, the garbage collector
-	will send #mourn to the object to finalize it. This will cause the ephemeron to remove itself
-	from its container."
+	The key is strongly referenced until the dictionary is serialized, then released. The garbage collector then sends #mourn to the ephemeron, which removes itself from its container. The materialized copy is not finalized because its key is nil.
+	Without the strong reference, any garbage collection before the serialization, such as a scavenge triggered by the serializer's allocations, could mourn the ephemeron too early. #testWeakKeyAssociationWithoutStrongReference covers that case."
 
-	| dictionary ephemeron materializedDictionary |
+	| dictionary key ephemeron materializedDictionary |
 	dictionary := Dictionary new.
+	key := Object new.
 	ephemeron := WeakKeyAssociation new
-		key: Object new;
+		key: key;
 		value: 'value';
 		container: dictionary.
 	dictionary add: ephemeron.
 
-	self deny: dictionary isEmpty.
+	self denyEmpty: dictionary.
 	
 	self serialize: dictionary.
+	key := nil.
 	Smalltalk garbageCollect.
-	self assert: dictionary isEmpty.
+	self assertEmpty: dictionary.
 	
 	materializedDictionary := self materialized.
-	self deny: materializedDictionary isEmpty.
+	self denyEmpty: materializedDictionary.
 	self assert: materializedDictionary size equals: 1.
 	self assert: materializedDictionary associations first key isNil.
 	self assert: materializedDictionary associations first value equals: 'value'.
 	
 	Smalltalk garbageCollect.
-	self deny: materializedDictionary isEmpty
+	self denyEmpty: materializedDictionary
 ]
 
 { #category : 'tests' }
@@ -114,7 +115,7 @@ FLEphemeronTest >> testWeakKeyAssociationMourningBeforeSerialization [
 	dictionary add: ephemeron.
 
 	Smalltalk garbageCollect.
-	self assert: dictionary isEmpty
+	self assertEmpty: dictionary
 ]
 
 { #category : 'tests' }
@@ -132,20 +133,20 @@ FLEphemeronTest >> testWeakKeyAssociationWithStrongReference [
 		container: dictionary.
 	dictionary add: ephemeron.
 
-	self deny: dictionary isEmpty.
+	self denyEmpty: dictionary.
 	
 	self serialize: dictionary.
 	Smalltalk garbageCollect.
-	self deny: dictionary isEmpty.
+	self denyEmpty: dictionary.
 	
 	materializedDictionary := self materialized.
-	self deny: materializedDictionary isEmpty.
+	self denyEmpty: materializedDictionary.
 	self assert: materializedDictionary size equals: 1.
 	self assert: materializedDictionary associations first key isNil.
 	self assert: materializedDictionary associations first value equals: 'value'.
 	
 	Smalltalk garbageCollect.
-	self deny: materializedDictionary isEmpty
+	self denyEmpty: materializedDictionary
 ]
 
 { #category : 'tests' }
@@ -164,14 +165,14 @@ FLEphemeronTest >> testWeakKeyAssociationWithStrongReferenceInGraph [
 		container: dictionary.
 	dictionary add: ephemeron.
 
-	self deny: dictionary isEmpty.
+	self denyEmpty: dictionary.
 	
 	self serialize: {dictionary. ephemeron key}.
 	Smalltalk garbageCollect.
-	self deny: dictionary isEmpty.
+	self denyEmpty: dictionary.
 	
 	materializedDictionary := self materialized first.
-	self deny: materializedDictionary isEmpty.
+	self denyEmpty: materializedDictionary.
 	self assert: materializedDictionary size equals: 1.
 	self assert: materializedDictionary associations first key class identicalTo: Object.
 	self assert: materializedDictionary associations first value equals: 'value'.
@@ -179,5 +180,26 @@ FLEphemeronTest >> testWeakKeyAssociationWithStrongReferenceInGraph [
 	Smalltalk garbageCollect.
 	"As there's no strong reference to the materialized key, the ephemeron should
 	be finalized by the garbage collector and remove itself from its container."
-	self assert: materializedDictionary isEmpty
+	self assertEmpty: materializedDictionary
+]
+
+{ #category : 'tests' }
+FLEphemeronTest >> testWeakKeyAssociationWithoutStrongReference [
+	"This tests serialization / materialization of WeakKeyAssociation, which is an ephemeron class.
+	When the key is not strongly referenced, which is the case here, the garbage collector sends #mourn to the ephemeron, which removes itself from its container. Serializing the container afterwards gives an empty dictionary."
+
+	| dictionary ephemeron materializedDictionary |
+	dictionary := Dictionary new.
+	ephemeron := WeakKeyAssociation new
+		             key: Object new;
+		             value: 'value';
+		             container: dictionary.
+	dictionary add: ephemeron.
+
+	Smalltalk garbageCollect.
+	self assertEmpty: dictionary.
+
+	self serialize: dictionary.
+	materializedDictionary := self materialized.
+	self assertEmpty: materializedDictionary
 ]

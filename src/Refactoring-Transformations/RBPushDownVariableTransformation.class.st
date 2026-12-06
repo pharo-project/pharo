@@ -72,12 +72,6 @@ RBPushDownVariableTransformation >> buildTransformations [
 		yourself
 ]
 
-{ #category : 'preconditions' }
-RBPushDownVariableTransformation >> preconditions [
-
-	^ self applicabilityPreconditions
-]
-
 { #category : 'api' }
 RBPushDownVariableTransformation >> variable: aVariableName class: aClassName classVariable: aBoolean [
 

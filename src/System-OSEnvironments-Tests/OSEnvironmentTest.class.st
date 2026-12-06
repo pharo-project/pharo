@@ -41,6 +41,22 @@ OSEnvironmentTest >> testAssociations [
 ]
 
 { #category : 'tests' }
+OSEnvironmentTest >> testAssociationsWithNonAsciiValue [
+
+	self instance at: self envNameForTest put: 'çōî€'.
+
+	self assert: (self instance asDictionary at: self envNameForTest) equals: 'çōî€'
+]
+
+{ #category : 'tests' }
+OSEnvironmentTest >> testAtIfAbsentOnMissingKey [
+
+	self instance removeKey: self envNameForTest.
+
+	self assert: (self instance at: self envNameForTest ifAbsent: [ #absent ]) equals: #absent
+]
+
+{ #category : 'tests' }
 OSEnvironmentTest >> testAtPut [
 	| key value env |
 
@@ -56,6 +72,22 @@ OSEnvironmentTest >> testAtPut [
 ]
 
 { #category : 'tests' }
+OSEnvironmentTest >> testAtPutEmptyValue [
+
+	self instance at: self envNameForTest put: ''.
+
+	self assert: (self instance at: self envNameForTest) equals: ''
+]
+
+{ #category : 'tests' }
+OSEnvironmentTest >> testAtPutNonAsciiValue [
+
+	self instance at: self envNameForTest put: 'çōî€'.
+
+	self assert: (self instance at: self envNameForTest) equals: 'çōî€'
+]
+
+{ #category : 'tests' }
 OSEnvironmentTest >> testKeys [
 	| env keys |
 	env := self instance.
@@ -64,6 +96,30 @@ OSEnvironmentTest >> testKeys [
 	self denyEmpty: keys.
 	self assert: keys anyOne isString.
 	self assert: (env includesKey: keys anyOne)
+]
+
+{ #category : 'tests' }
+OSEnvironmentTest >> testRawEnvironmentVariableAtIfAbsentAnswersBytes [
+
+	| encoding |
+	encoding := OSPlatform current environmentVariableEncoding.
+	self instance at: self envNameForTest put: 'çōî€'.
+
+	self
+		assert: (OSPlatform current rawEnvironmentVariableAt: (self envNameForTest encodeWith: encoding) ifAbsent: [ self fail ])
+		equals: ('çōî€' encodeWith: encoding)
+]
+
+{ #category : 'tests' }
+OSEnvironmentTest >> testRawEnvironmentVariableAtIfAbsentOnMissingKey [
+
+	self instance removeKey: self envNameForTest.
+
+	self
+		assert: (OSPlatform current
+			 rawEnvironmentVariableAt: (self envNameForTest encodeWith: OSPlatform current environmentVariableEncoding)
+			 ifAbsent: [ #absent ])
+		equals: #absent
 ]
 
 { #category : 'tests' }

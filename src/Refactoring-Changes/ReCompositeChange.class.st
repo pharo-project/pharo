@@ -1,8 +1,30 @@
 "
-I am a composition of refactoring change objects. I hold a list of changes. 
-I implement many ""environment change"" operation like renameClass/removeClass/rename instance variable that are
-actually called on the name space by a refactoring operation and my responsibilty is to create a appropriate refactoring change and save it in my list of changes.
+I am a composition of refactoring changes: I hold an ordered list of changes (`changes`), which may be elementary changes or other composites, and I execute them in order.
 
+I am also the API refactorings use to record their changes: my `refactory - changes` methods (`compile:in:`, `compile:in:classified:`, `defineClass:`, `removeClass:`, `addInstanceVariable:to:`, `renameClass:to:`, `renameInstanceVariable:to:in:`, `comment:in:`, `addPackageNamed:`...) ask the change factory for the right change and add it to my list.
+
+`ReRenameClassChange` and `ReRenameVariableChange` are composites because a rename must run the changes that rewrite the references together with the rename itself (e.g. a variable rename adds the new variable, copies the values, runs the contained changes, then removes the old variable).
+
+## Examples
+
+```
+ReCompositeChange instanceAddingAVariableAndAMethod
+```
+
+## Design Rationale
+
+- I implement the operations of an environment (add, remove, rename...) by recording them, so that a refactoring changes a model (`RBNamespace`) and gets the list of changes to apply for free.
+- Executing me executes my changes in order and answers a copy of me holding their undo changes in reverse order, so that undoing me undoes the last change first.
+- `changeForClass:selector:` and `changeForMetaclass:selector:` search my changes from the last one, so that the latest change of a method wins.
+- `addProtocolNamed:in:`, `removeProtocolNamed:in:` and `selector:in:classified:` create their changes directly instead of going through the change factory (flagged `#todo`).
+
+## Usage
+
+1. `ReChangeFactory>>#compositeRefactoryChange` and `compositeRefactoryChangeNamed:` create me; `RBNamespace>>#initialize` keeps one as the `changes` of the model a refactoring works on; `ReChangeManager>>#performChanges:` wraps a list of changes in one.
+2. The refactoring adds changes to me through my `refactory - changes` API while it transforms the model; tools may remove some (`removeChange:`) after a preview.
+3. `ReChangeManager>>#performCompositeChange:` executes me and keeps my undo.
+
+See `ReChange` for the life cycle of changes.
 "
 Class {
 	#name : 'ReCompositeChange',
@@ -15,6 +37,17 @@ Class {
 	#category : 'Refactoring-Changes',
 	#package : 'Refactoring-Changes'
 }
+
+{ #category : 'instances' }
+ReCompositeChange class >> instanceAddingAVariableAndAMethod [
+	"A composite change, as a refactoring builds it, that would add an instance variable and a method using it to Object. Nothing happens until it is executed."
+
+	<sampleInstance>
+	^ (self named: 'Add counter')
+		  addInstanceVariable: 'counter' to: Object;
+		  compile: 'counter ^ counter' in: Object;
+		  yourself
+]
 
 { #category : 'instance creation' }
 ReCompositeChange class >> named: aString [

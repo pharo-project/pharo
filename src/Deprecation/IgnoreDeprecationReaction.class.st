@@ -14,7 +14,7 @@ IgnoreDeprecationReaction class >> label [
 
 { #category : 'reacting' }
 IgnoreDeprecationReaction class >> react: anAutomaticRewriting [
-	"Nothing: the deprecation is only recorded in the log."
+	"Nothing: ignore the deprecation."
 
 	
 ]

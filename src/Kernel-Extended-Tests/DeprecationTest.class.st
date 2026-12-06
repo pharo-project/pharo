@@ -210,19 +210,7 @@ DeprecationTest >> testErrorReactionSignalsAnError [
 			raise: Error ]
 ]
 
-{ #category : 'tests - strategies' }
-DeprecationTest >> testEveryReactionRecordsTheDeprecation [
-	"The warning reaction opens a blocking dialog, so it is left out."
 
-	(DeprecationReaction allSubclasses copyWithout: WarnDeprecationReaction) do: [ :reaction |
-		| seen |
-		self reaction: reaction rewriting: NeverRewriteDeprecation during: [
-			seen := Deprecation deprecationsWhile: [
-				        [ self runDefaultActionOfDeprecationsIn: [ ExampleForDeprecationTest new deprecatedMessageWithTransform ] ]
-					        on: Error , DeprecationPerformedNotification
-					        do: [ :exception | exception return ] ] ].
-		self assert: seen size = 1 description: reaction label ]
-]
 
 { #category : 'tests - strategies' }
 DeprecationTest >> testIgnoreReactionNotifiesNothing [

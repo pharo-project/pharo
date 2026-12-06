@@ -1,14 +1,21 @@
 "
-I represent a method for the refactoring framework.
+I am the model of a method in a refactoring model. I know my class model (`modelClass`), my `selector` and my `source`, and, when I model an existing method, its `compiledMethod`. I answer the queries refactorings make on methods (`ast`/`parseTree`, `refersToSymbol:`, `refersToVariable:`, `refersToClassNamed:`, `argumentNames`, `protocols`...).
 
-I am used by RBClass / RBMetaclass resp. RBAbstractClass for methods created or changed during a refactoring operation.
-I represent the method with a selector, source and if I am created from an existing method, its 
-CompiledMethod. 
-I know my method class (a RBClass or RBMetaclass). 
-You should not directly create instances of me but query or create a method from a RBClass.
+## Examples
 
-I only implement a small part of  CompiledMethod interface, that is used for refactoring operations, like querying symbols, literals or the whole method source.
+```
+RBMethod instancePointX
+```
 
+## Design Rationale
+
+- For an existing method, I read my source lazily from the real method, so that modeling a class does not load all its sources.
+- For a new or changed method, I only have the source given by the refactoring: there is no compiled method until the changes are executed, so every query works on the source and its parse tree.
+- I implement only the part of the `CompiledMethod` API used by the refactorings.
+
+## Usage
+
+My class model creates me (see `RBEntity`): `RBAbstractClass>>#methodFor:` for an existing method (`for:fromMethod:andSelector:`), `RBAbstractClass>>#compile:classified:` for a method added or changed by a refactoring (`for:source:selector:`). I am kept in the `newMethods` of my class when I am new or changed. A refactoring gets me from my class model, never by creating me.
 "
 Class {
 	#name : 'RBMethod',
@@ -42,6 +49,14 @@ RBMethod class >> for: aRBClass source: aString selector: aSelector [
 		selector: aSelector;
 		source: aString;
 		yourself
+]
+
+{ #category : 'instances' }
+RBMethod class >> instancePointX [
+	"The model of the existing method Point>>#x, in the model of the class Point."
+
+	<sampleInstance>
+	^ self for: RBClass instancePoint fromMethod: Point >> #x andSelector: #x
 ]
 
 { #category : 'accessing' }

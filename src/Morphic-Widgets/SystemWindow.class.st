@@ -83,7 +83,7 @@ SystemWindow class >> buildWindowBottomEdgeShortcutsOn: aBuilder [
 			| movement |
 			movement := 0@(target bounds height / 2).
 			target bounds: ((target bounds topLeft) corner: (target bounds bottomRight + movement))]
-		description: 'Move bottXX edge of the window up by half of the window extent'
+		description: 'Move bottom edge of the window down by half of the window extent'
 ]
 
 { #category : 'keymapping' }
@@ -161,7 +161,7 @@ SystemWindow class >> buildWindowRightEdgeShortcutsOn: aBuilder [
 			| movement |
 			movement := (target bounds width / 2) negated @0.
 			target bounds: ((target bounds topLeft) corner: (target bounds bottomRight + movement))]
-		description: 'Center the window with a default extent'.
+		description: 'Move right edge of the window left by half of the window extent'.
 
 	(aBuilder shortcut: #windowRightEdgeRight)
 		category: #WindowShortcuts
@@ -170,7 +170,7 @@ SystemWindow class >> buildWindowRightEdgeShortcutsOn: aBuilder [
 			| movement |
 			movement := (target bounds width / 2)@0.
 			target bounds: ((target bounds topLeft) corner: (target bounds bottomRight + movement))]
-		description: 'Center the window with a default extent'
+		description: 'Move right edge of the window right by half of the window extent'
 ]
 
 { #category : 'keymapping' }
@@ -235,7 +235,7 @@ SystemWindow class >> buildWindowTilingShortcutsOn: aBuilder [
 		category: #WindowShortcuts
 		default: PharoShortcuts current windowMinimizeShortcut
 		do: [ :target | target minimize]
-		description: 'Miminimze the window'.
+		description: 'Minimize the window'.
 
 	(aBuilder shortcut: #windowCenter)
 		category: #WindowShortcuts
