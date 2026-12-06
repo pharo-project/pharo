@@ -456,7 +456,11 @@ OSWindow >> stopTextInput [
 
 { #category : 'accessing' }
 OSWindow >> title [
-	^ initialAttributes title: (self validHandle title)
+
+	| title |
+	title := self validHandle title.
+	initialAttributes title: title.
+	^ title
 ]
 
 { #category : 'accessing' }
