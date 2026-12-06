@@ -33,3 +33,16 @@ RBMoveMethodToClassParametrizedTest >> testFailureMethodAlreadyDefined [
 	self assert: (targetClass methodFor: #foo) source equals: 'foo' , String cr , String tab , '^ foo'
 	
 ]
+
+{ #category : 'tests' }
+RBMoveMethodToClassParametrizedTest >> testMoveMethodCopiesSourceAndProtocol [
+
+	| method sourceClass targetClass |
+	sourceClass := model classNamed: #RBClassDataForRefactoringTest.
+	targetClass := model classNamed: #RBFooLintRuleTestData.
+	method := RBClassDataForRefactoringTest >> #threeElementPoint.
+	(self createRefactoringWithArguments: { model . method . targetClass }) generateChanges.
+	self deny: (sourceClass directlyDefinesMethod: #threeElementPoint).
+	self assert: (targetClass sourceCodeFor: #threeElementPoint) equals: method sourceCode.
+	self assert: (targetClass protocolsFor: #threeElementPoint) first equals: method protocolName
+]

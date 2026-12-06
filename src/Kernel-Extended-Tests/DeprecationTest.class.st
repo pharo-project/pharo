@@ -285,6 +285,23 @@ DeprecationTest >> testNoInfiniteLoopWhenShowWarningIsTrue [
 ]
 
 { #category : 'tests' }
+DeprecationTest >> testPerformOfDeprecatedMessageDoesNotTransform [
+	"perform: only makes sense with a computed selector, so automatic deprecation must not rewrite it"
+
+	self deny: (self callerIsTransformedWhenSending: 'perform: #deprecatedMessageWithTransform')
+]
+
+{ #category : 'tests' }
+DeprecationTest >> testSymbolAsBlockOfDeprecatedMessageDoesNotTransform [
+	"Symbol>>#value: uses perform:, so neither the caller nor Symbol>>#value: must be rewritten"
+
+	| valueSource |
+	valueSource := (Symbol >> #value:) sourceCode.
+	self deny: (self callerIsTransformedWhenSending: 'yourself in: #deprecatedMessageWithTransform').
+	self assert: (Symbol >> #value:) sourceCode equals: valueSource
+]
+
+{ #category : 'tests' }
 DeprecationTest >> testTransformingDeprecation [
 
 	self assert: (self callerIsTransformedWhenSending: #deprecatedMessageWithTransform)
