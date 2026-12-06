@@ -41,7 +41,9 @@ ClyRunTestsFromMethodsCommand >> iconName [
 ClyRunTestsFromMethodsCommand >> runTest: testSelector of: testClass [
 
 	| testResult |
-	testResult := testClass debug: testSelector.
+	testResult := testClass classForTestResult new.
+	[ (testClass suiteForSelector: testSelector) tests do: [ :each | each debug: testResult ] ]
+		ensure: [ testResult updateResultsInHistory ].
 
 	self
 		notifyUserAboutResults: testResult

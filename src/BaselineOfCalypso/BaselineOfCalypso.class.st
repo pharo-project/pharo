@@ -118,7 +118,8 @@ BaselineOfCalypso >> baseline: spec [
 			with: [ spec requires: #( #'Calypso-SystemQueries' ) ];
 			package: #'Calypso-SystemPlugins-SUnit-Queries-Tests' with: [
 				spec requires:
-						#( #'Calypso-SystemQueries-Tests' #'Calypso-SystemPlugins-SUnit-Queries' ) ];
+						#( #'Calypso-SystemQueries-Tests' #'Calypso-SystemPlugins-SUnit-Queries'
+						   #'Calypso-SystemPlugins-SUnit-Browser' ) ];
 			package: #'Calypso-SystemPlugins-Undeclared-Queries'
 			with: [ spec requires: #( #'Calypso-SystemQueries' ) ];
 			package: #'Calypso-SystemPlugins-Undeclared-Queries-Tests'

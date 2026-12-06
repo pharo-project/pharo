@@ -595,6 +595,14 @@ TestCase class >> suite [
 	^self buildSuite
 ]
 
+{ #category : 'building suites' }
+TestCase class >> suiteForSelector: aSymbol [
+
+	^ (self suiteClass named: aSymbol)
+		  addTest: (self selector: aSymbol);
+		  yourself
+]
+
 { #category : 'accessing' }
 TestCase class >> sunitVersion [
 	^'4.0'
