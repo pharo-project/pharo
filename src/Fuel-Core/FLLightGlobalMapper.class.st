@@ -14,6 +14,24 @@ Class {
 	#tag : 'Mappers'
 }
 
+{ #category : 'instances' }
+FLLightGlobalMapper class >> instanceFollowedByGeneralMapper [
+	"A global mapper followed by a general mapper, as a serialization chains them. Mappers read the analysis of the current Fuel context when they are created, so they are built inside one."
+
+	<sampleInstance>
+	| serializer mapper |
+	serializer := FLSerializer new
+		              onStream: ByteArray new writeStream;
+		              yourself.
+	mapper := nil.
+	serializer useDuring: [
+		FLAnalysis new.
+		mapper := self new
+			          next: FLLightGeneralMapper new;
+			          yourself ].
+	^ mapper
+]
+
 { #category : 'initialization' }
 FLLightGlobalMapper >> initialize [
 	super initialize.
