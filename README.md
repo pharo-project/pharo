@@ -86,7 +86,7 @@ This source code repository is exported in [Tonel format](https://github.com/pha
 
 ## How to contribute
 
-Pharo is an open source project very friendly to contributions of the users. See the document [CONTRIBUTING](CONTRIBUTING.md) how you can help to improve Pharo.
+Pharo is an open source project that welcomes contributions from its users. See [CONTRIBUTING](CONTRIBUTING.md) to learn how you can help improve Pharo.
 
 ## Pharo friendly links and organizations
 
