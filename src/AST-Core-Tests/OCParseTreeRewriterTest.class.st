@@ -217,6 +217,28 @@ OCParseTreeRewriterTest >> testPatternCascade [
 ]
 
 { #category : 'tests - ok' }
+OCParseTreeRewriterTest >> testPatternCascadeEndingWithUnaryListSelector [
+
+	rewriter replace: 'Object new x: `@a; `@b' with: 'Object new y: `@a; `@b'.
+	self
+		compare: (rewriter
+				 executeTree: (self parseExpression: 'Object new x: 1; yourself');
+				 tree)
+		to: (self parseExpression: 'Object new y: 1; yourself')
+]
+
+{ #category : 'tests - ok' }
+OCParseTreeRewriterTest >> testPatternUnaryListSelectorMatchesOnlyUnaryMessages [
+
+	rewriter replace: 'Object new `@b' with: 'Object basicNew `@b'.
+	self
+		compare: (rewriter
+				 executeTree: (self parseExpression: 'Object new yourself. Object new foo: 3');
+				 tree)
+		to: (self parseExpression: 'Object basicNew yourself. Object new foo: 3')
+]
+
+{ #category : 'tests - ok' }
 OCParseTreeRewriterTest >> testRewriteBinaryReceiverOfBinaryGetsNoParentheses [
 	"The rewritten message is still the receiver of the next one, where a binary message needs no parentheses."
 
