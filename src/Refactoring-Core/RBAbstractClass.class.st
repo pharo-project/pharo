@@ -80,6 +80,14 @@ RBAbstractClass >> addMethod: aRBMethod [
 		removedMethods remove: aRBMethod selector ifAbsent: [  ] ]
 ]
 
+{ #category : 'variable accessing' }
+RBAbstractClass >> addSlot: aSlot [
+	"Add the instance variable aSlot names; the change keeps aSlot's kind and arguments"
+
+	self privateInstanceVariableNames add: aSlot name asString.
+	model addSlot: aSlot to: self
+]
+
 { #category : 'private' }
 RBAbstractClass >> addSubclass: aRBClass [
 	self subclasses add: aRBClass

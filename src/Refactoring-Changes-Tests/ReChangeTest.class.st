@@ -178,6 +178,30 @@ ReChangeTest >> testAddPool [
 	self universalTestFor: change
 ]
 
+{ #category : 'tests' }
+ReChangeTest >> testAddSlot [
+
+	| change |
+	change := changes addSlot: (ReChangeMockSlot named: #foo tag: 5) to: self class.
+	self assert: change changeClass equals: self class.
+	self assert: change variable equals: 'foo'.
+	self assert: change slot tag equals: 5.
+	self assert: change printString equals: self class name , ' addSlot: (#foo => ReChangeMockSlot)'.
+	self universalTestFor: change
+]
+
+{ #category : 'tests' }
+ReChangeTest >> testAddSlotEquality [
+
+	| change |
+	change := changes addSlot: (ReChangeMockSlot named: #foo tag: 5) to: self class.
+	self assert: (changes addSlot: (ReChangeMockSlot named: #foo tag: 5) to: self class) equals: change.
+	self assert: (changes addSlot: (ReChangeMockSlot named: #foo tag: 5) to: self class) hash equals: change hash.
+	self deny: (changes addSlot: (ReChangeMockSlot named: #foo tag: 6) to: self class) equals: change.
+	self deny: (changes addInstanceVariable: 'foo' to: self class) equals: change.
+	self deny: change equals: (changes addInstanceVariable: 'foo' to: self class)
+]
+
 { #category : 'tests - pattern' }
 ReChangeTest >> testAddTraitPattern [
 	"Make sure that all trait definitions can be parsed."
@@ -435,6 +459,42 @@ ReChangeTest >> testPerformCompositeChange [
 ]
 
 { #category : 'tests - perform' }
+ReChangeTest >> testPerformRemoveTypedClassInstanceVariable [
+
+	| define |
+	define := changes defineClass: [ :aBuilder |
+		          aBuilder
+			          superclass: Object;
+			          name: self changeMockClass name , 'Temporary';
+			          classSlots: { (ReChangeMockSlot named: #slot1 tag: 5) };
+			          package: self class package name ].
+	self performAndUndoChange: define do: [
+		| remove |
+		remove := changes removeInstanceVariable: 'slot1' from: define definedClass class.
+		self performAndUndoChange: remove do: [ self deny: (define definedClass class hasSlotNamed: #slot1) ].
+		self assert: (define definedClass class slotNamed: #slot1) class equals: ReChangeMockSlot.
+		self assert: (define definedClass class slotNamed: #slot1) tag equals: 5 ]
+]
+
+{ #category : 'tests - perform' }
+ReChangeTest >> testPerformRemoveTypedInstanceVariable [
+
+	| define |
+	define := changes defineClass: [ :aBuilder |
+		          aBuilder
+			          superclass: Object;
+			          name: self changeMockClass name , 'Temporary';
+			          slots: { (ReChangeMockSlot named: #slot1 tag: 5) };
+			          package: self class package name ].
+	self performAndUndoChange: define do: [
+		| remove |
+		remove := changes removeInstanceVariable: 'slot1' from: define definedClass.
+		self performAndUndoChange: remove do: [ self deny: (define definedClass hasSlotNamed: #slot1) ].
+		self assert: (define definedClass slotNamed: #slot1) class equals: ReChangeMockSlot.
+		self assert: (define definedClass slotNamed: #slot1) tag equals: 5 ]
+]
+
+{ #category : 'tests - perform' }
 ReChangeTest >> testPerformRenameClass [
 
 	| change |
@@ -590,6 +650,29 @@ ReChangeTest >> testRemoveClassVariable [
 	self universalTestFor: change
 ]
 
+{ #category : 'tests - perform' }
+ReChangeTest >> testRemoveInheritedInstanceVariableUndoesByName [
+	"Only the class that defines a slot gives it to the undo"
+
+	| define |
+	define := changes defineClass: [ :aBuilder |
+		          aBuilder
+			          superclass: Object;
+			          name: self changeMockClass name , 'Temporary';
+			          slots: { (ReChangeMockSlot named: #slot1 tag: 5) };
+			          package: self class package name ].
+	self performAndUndoChange: define do: [
+		| subclass |
+		subclass := changes defineClass: [ :aBuilder |
+			            aBuilder
+				            superclass: define definedClass;
+				            name: self changeMockClass name , 'TemporarySubclass';
+				            package: self class package name ].
+		self
+			performAndUndoChange: subclass
+			do: [ self assert: (changes removeInstanceVariable: 'slot1' from: subclass definedClass) asUndoOperation slot isNil ] ]
+]
+
 { #category : 'tests' }
 ReChangeTest >> testRemoveInstanceVariable [
 
@@ -612,6 +695,14 @@ ReChangeTest >> testRemoveMethod [
 	self assert: change isMeta not.
 	self assert: change selector equals: #setUp.
 	self universalTestFor: change
+]
+
+{ #category : 'tests' }
+ReChangeTest >> testRemovePlainInstanceVariableUndoesByName [
+
+	self
+		assert: (changes removeInstanceVariable: 'changes' from: self class) asUndoOperation
+		equals: (changes addInstanceVariable: 'changes' to: self class)
 ]
 
 { #category : 'tests' }

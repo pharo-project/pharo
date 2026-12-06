@@ -16,11 +16,35 @@ RBPushDownInstanceVariableParametrizedTest class >> testParameters [
 		yourself
 ]
 
+{ #category : 'utilities' }
+RBPushDownInstanceVariableParametrizedTest >> movedSlotLeafOfRootDefining: aSlot through: aSelector [
+	"A subclass of a root class that defines aSlot, which the class builder gets through aSelector: #slots: for the instance side, #classSlots: for the class side"
+
+	| root |
+	root := self class classInstaller make: [ :aBuilder |
+		        aBuilder
+			        name: #RBMovedSlotRoot;
+			        perform: aSelector with: { aSlot };
+			        package: #RefactoringMovedSlotsForTest ].
+	^ self class classInstaller make: [ :aBuilder |
+		  aBuilder
+			  superclass: root;
+			  name: #RBMovedSlotLeaf;
+			  package: #RefactoringMovedSlotsForTest ]
+]
+
 { #category : 'running' }
 RBPushDownInstanceVariableParametrizedTest >> setUp [
 
 	super setUp.
 	model := self modelOnClasses: { RBBasicLintRuleTestData . RBLintRuleTestData }
+]
+
+{ #category : 'running' }
+RBPushDownInstanceVariableParametrizedTest >> tearDown [
+
+	self packageOrganizer removePackage: #RefactoringMovedSlotsForTest.
+	super tearDown
 ]
 
 { #category : 'failure tests' }
@@ -107,4 +131,30 @@ RBPushDownInstanceVariableParametrizedTest >> testPushDownInstanceVariable [
 	self executeRefactoring: refactoring.
 	(refactoring model classNamed: #RBLintRuleTestData) subclasses do:
 		[ :each | self assert: (each directlyDefinesInstanceVariable: 'foo1') ]
+]
+
+{ #category : 'tests' }
+RBPushDownInstanceVariableParametrizedTest >> testPushDownKeepsTheKindOfTheClassSideSlot [
+
+	| leaf |
+	leaf := self movedSlotLeafOfRootDefining: (ReChangeMockSlot named: #foo tag: 5) through: #classSlots:.
+
+	(self createRefactoringWithArguments: { 'foo'. #'RBMovedSlotRoot class' }) execute.
+
+	self deny: (leaf superclass class hasSlotNamed: #foo).
+	self assert: (leaf class slotNamed: #foo) class equals: ReChangeMockSlot.
+	self assert: (leaf class slotNamed: #foo) tag equals: 5
+]
+
+{ #category : 'tests' }
+RBPushDownInstanceVariableParametrizedTest >> testPushDownKeepsTheKindOfTheSlot [
+
+	| leaf |
+	leaf := self movedSlotLeafOfRootDefining: (ReChangeMockSlot named: #foo tag: 5) through: #slots:.
+
+	(self createRefactoringWithArguments: { 'foo'. #RBMovedSlotRoot }) execute.
+
+	self deny: (leaf superclass hasSlotNamed: #foo).
+	self assert: (leaf slotNamed: #foo) class equals: ReChangeMockSlot.
+	self assert: (leaf slotNamed: #foo) tag equals: 5
 ]
