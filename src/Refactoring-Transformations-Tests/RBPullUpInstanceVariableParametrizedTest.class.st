@@ -18,21 +18,21 @@ RBPullUpInstanceVariableParametrizedTest class >> testParameters [
 
 { #category : 'utilities' }
 RBPullUpInstanceVariableParametrizedTest >> movedSlotRootWithLeavesDefining: aCollectionOfSlotArrays through: aSelector [
-	"A root class with no slot, and a subclass for each array of aCollectionOfSlotArrays, which the class builder gets through aSelector: #slots: for the instance side, #classSlots: for the class side"
+	"A root class with no slot, and a subclass for each array of aCollectionOfSlotArrays, which the class builder gets through aSelector: #slots: for the instance side, #classSlots: for the class side. The classes exist only in the model"
 
-	| root |
-	root := self class classInstaller make: [ :aBuilder |
-		        aBuilder
-			        name: #RBMovedSlotRoot;
-			        package: #RefactoringMovedSlotsForTest ].
+	model defineClass: [ :aBuilder |
+		aBuilder
+			superclass: Object;
+			name: #RBMovedSlotRoot;
+			package: #'Refactory-Test data' ].
 	aCollectionOfSlotArrays doWithIndex: [ :slots :index |
-		self class classInstaller make: [ :aBuilder |
+		model defineClass: [ :aBuilder |
 			aBuilder
-				superclass: root;
+				superclassName: #RBMovedSlotRoot;
 				name: ('RBMovedSlotLeaf' , index printString) asSymbol;
 				perform: aSelector with: slots;
-				package: #RefactoringMovedSlotsForTest ] ].
-	^ root
+				package: #'Refactory-Test data' ] ].
+	^ model classNamed: #RBMovedSlotRoot
 ]
 
 { #category : 'running' }
@@ -40,13 +40,6 @@ RBPullUpInstanceVariableParametrizedTest >> setUp [
 
 	super setUp.
 	model := self modelOnClasses: { RBLintRuleTestData . RBBasicLintRuleTestData . RBFooLintRuleTestData }
-]
-
-{ #category : 'running' }
-RBPullUpInstanceVariableParametrizedTest >> tearDown [
-
-	self packageOrganizer removePackage: #RefactoringMovedSlotsForTest.
-	super tearDown
 ]
 
 { #category : 'failure tests' }
@@ -135,11 +128,11 @@ RBPullUpInstanceVariableParametrizedTest >> testPullUpKeepsTheKindOfTheClassSide
 			        { (ReChangeMockSlot named: #foo tag: 5) } }
 		        through: #classSlots:.
 
-	(self createRefactoringWithArguments: { 'foo'. #'RBMovedSlotRoot class' }) execute.
+	self executeRefactoring: (self createRefactoringWithModel: model andArguments: { 'foo'. #'RBMovedSlotRoot class' }).
 
-	self assert: (root class slotNamed: #foo) class equals: ReChangeMockSlot.
-	self assert: (root class slotNamed: #foo) tag equals: 5.
-	self deny: (root subclasses anySatisfy: [ :each | each class definesSlotNamed: #foo ])
+	self assert: root classSide localSlots first class equals: ReChangeMockSlot.
+	self assert: root classSide localSlots first tag equals: 5.
+	self deny: (root subclasses anySatisfy: [ :each | each classSide directlyDefinesInstanceVariable: #foo ])
 ]
 
 { #category : 'tests' }
@@ -155,11 +148,11 @@ RBPullUpInstanceVariableParametrizedTest >> testPullUpKeepsTheKindOfTheSlot [
 			        { (ReChangeMockSlot named: #foo tag: 5) } }
 		        through: #slots:.
 
-	(self createRefactoringWithArguments: { 'foo'. #RBMovedSlotRoot }) execute.
+	self executeRefactoring: (self createRefactoringWithModel: model andArguments: { 'foo'. #RBMovedSlotRoot }).
 
-	self assert: (root slotNamed: #foo) class equals: ReChangeMockSlot.
-	self assert: (root slotNamed: #foo) tag equals: 5.
-	self deny: (root subclasses anySatisfy: [ :each | each definesSlotNamed: #foo ])
+	self assert: root localSlots first class equals: ReChangeMockSlot.
+	self assert: root localSlots first tag equals: 5.
+	self deny: (root subclasses anySatisfy: [ :each | each directlyDefinesInstanceVariable: #foo ])
 ]
 
 { #category : 'tests' }
@@ -173,7 +166,7 @@ RBPullUpInstanceVariableParametrizedTest >> testPullUpOfDifferentSlotsAddsAnInst
 			        { (ReChangeMockSlot named: #foo tag: 6) } }
 		        through: #slots:.
 
-	(self createRefactoringWithArguments: { 'foo'. #RBMovedSlotRoot }) execute.
+	self executeRefactoring: (self createRefactoringWithModel: model andArguments: { 'foo'. #RBMovedSlotRoot }).
 
-	self assert: (root slotNamed: #foo) class equals: InstanceVariableSlot
+	self assert: root localSlots first class equals: InstanceVariableSlot
 ]

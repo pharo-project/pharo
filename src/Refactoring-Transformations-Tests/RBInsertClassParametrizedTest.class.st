@@ -192,3 +192,29 @@ RBInsertClassParametrizedTest >> testModelInsertClassFromBehaviorSuperclass [
 	self assert: subclass classSide superclass equals: insertedClass classSide.
 
 ]
+
+{ #category : 'tests' }
+RBInsertClassParametrizedTest >> testModelInsertClassKeepsTheKindsOfTheSubclassSlots [
+	"Inserting a class redefines each subclass, with the slots of both its sides"
+
+	| subclass |
+	model defineClass: [ :aBuilder |
+		aBuilder
+			superclassName: #Foo;
+			name: #RBReparentedClass;
+			slots: { (ReChangeMockSlot named: #foo tag: 5) };
+			classSlots: { (ReChangeMockSlot named: #bar tag: 6) };
+			package: #'Refactory-Test data' ].
+	subclass := model classNamed: #RBReparentedClass.
+
+	self executeRefactoring: ((rbClass model: model className: #InsertedClass)
+			 superclass: #Foo;
+			 subclasses: { subclass };
+			 packageName: #'Refactoring-Testing').
+
+	self assert: subclass superclass equals: (model classNamed: #InsertedClass).
+	self assert: subclass localSlots first class equals: ReChangeMockSlot.
+	self assert: subclass localSlots first tag equals: 5.
+	self assert: subclass classSide localSlots first class equals: ReChangeMockSlot.
+	self assert: subclass classSide localSlots first tag equals: 6
+]

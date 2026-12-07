@@ -10,7 +10,7 @@ RBMetaclass instancePointClass
 
 ## Design Rationale
 
-- I keep only the differences with the real class (`realClass`, nil for a new class): new or changed methods in `newMethods`, removed selectors in `removedMethods`, and my own `instanceVariableNames`, `superclass` and `subclasses` once they are changed. The rest is answered from the real class, converted into model objects of the same namespace (e.g. `superclass` answers `model classFor: realClass superclass`).
+- I keep only the differences with the real class (`realClass`, nil for a new class): new or changed methods in `newMethods`, removed selectors in `removedMethods`, and my own `superclass` and `subclasses` once they are changed. My `slots` are copies of the real class's, taken when first asked, so that the model changes them and never the class. The rest is answered from the real class, converted into model objects of the same namespace (e.g. `superclass` answers `model classFor: realClass superclass`).
 - `LookupSuperclass` is a marker meaning ""not changed, ask the real class"", because nil is a valid superclass.
 - Each change I make is also recorded by my model (`model compile:in:classified:`, `model removeMethod:from:`...), so the model changes stay in step with what I answer.
 - Two class models are equal when they have the same class, name and model.
@@ -30,12 +30,12 @@ Class {
 	#instVars : [
 		'name',
 		'newMethods',
-		'instanceVariableNames',
 		'model',
 		'superclass',
 		'subclasses',
 		'removedMethods',
-		'realClass'
+		'realClass',
+		'slots'
 	],
 	#classVars : [
 		'LookupSuperclass'
@@ -68,7 +68,7 @@ RBAbstractClass >> = aRBClass [
 
 { #category : 'variable accessing' }
 RBAbstractClass >> addInstanceVariable: aString [
-	self privateInstanceVariableNames add: aString.
+	self privateSlots add: (InstanceVariableSlot named: aString).
 	model addInstanceVariable: aString to: self
 ]
 
@@ -84,7 +84,7 @@ RBAbstractClass >> addMethod: aRBMethod [
 RBAbstractClass >> addSlot: aSlot [
 	"Add the instance variable aSlot names; the change keeps aSlot's kind and arguments"
 
-	self privateInstanceVariableNames add: aSlot name asString.
+	self privateSlots add: aSlot copy.
 	model addSlot: aSlot to: self
 ]
 
@@ -510,12 +510,14 @@ RBAbstractClass >> instanceSide [
 
 { #category : 'accessing' }
 RBAbstractClass >> instanceVariableNames [
-	^self privateInstanceVariableNames copy
+	^ self privateSlots collect: [ :each | each name ]
 ]
 
 { #category : 'accessing' }
 RBAbstractClass >> instanceVariableNames: aCollectionOfStrings [
-	instanceVariableNames := aCollectionOfStrings asOrderedCollection
+	"Plain instance variables of these names"
+
+	self slots: (aCollectionOfStrings asOrderedCollection collect: [ :each | InstanceVariableSlot named: each ])
 ]
 
 { #category : 'testing' }
@@ -554,6 +556,13 @@ RBAbstractClass >> localSelectors [
 			[selectors addAll: self realClass localSelectors.
 			removedMethods ifNotNil: [removedMethods do: [:each | selectors remove: each ifAbsent: []]]].
 	^selectors
+]
+
+{ #category : 'accessing' }
+RBAbstractClass >> localSlots [
+	"The slots I define myself, without those a trait gives me, as `ClassDescription>>#localSlots` answers them"
+
+	^ self privateSlots select: [ :each | each isDefinedByOwningClass ]
 ]
 
 { #category : 'method accessing' }
@@ -618,14 +627,13 @@ RBAbstractClass >> printOn: aStream [
 ]
 
 { #category : 'private' }
-RBAbstractClass >> privateInstanceVariableNames [
+RBAbstractClass >> privateSlots [
+	"For a class of the system, copies of its slots, so that a change in the model never touches the class"
 
-	instanceVariableNames
-		ifNil: [ self isDefined
-				ifTrue: [ self instanceVariableNames: self realClass instVarNames ]
-				ifFalse: [ instanceVariableNames := OrderedCollection new ]
-			].
-	^ instanceVariableNames
+	^ slots ifNil: [
+		  slots := self isDefined
+			           ifTrue: [ self realClass slots collect: [ :each | each copy ] as: OrderedCollection ]
+			           ifFalse: [ OrderedCollection new ] ]
 ]
 
 { #category : 'accessing' }
@@ -671,13 +679,15 @@ RBAbstractClass >> realName: aSymbol [
 
 { #category : 'variable accessing' }
 RBAbstractClass >> removeInstanceVariable: aString [
-	self privateInstanceVariableNames remove: aString.
-	model removeInstanceVariable: aString from: self
+	self removeInstanceVariable: aString ifAbsent: [ NotFound signalFor: aString ]
 ]
 
 { #category : 'variable accessing' }
 RBAbstractClass >> removeInstanceVariable: aString ifAbsent: aBlock [
-	self privateInstanceVariableNames remove: aString ifAbsent: aBlock.
+	self privateSlots
+		detect: [ :each | each name = aString asSymbol ]
+		ifFound: [ :slot | self privateSlots remove: slot ]
+		ifNone: aBlock.
 	model removeInstanceVariable: aString from: self
 ]
 
@@ -701,10 +711,13 @@ RBAbstractClass >> removedMethods [
 
 { #category : 'variable accessing' }
 RBAbstractClass >> renameInstanceVariable: oldName to: newName around: aBlock [
+	"The slot keeps its kind and arguments under its new name"
 
-	self privateInstanceVariableNames
-		at: (self privateInstanceVariableNames indexOf: oldName asString)
-		put: newName asString.
+	| index |
+	index := self privateSlots findFirst: [ :each | each name = oldName asSymbol ].
+	self privateSlots at: index put: ((self privateSlots at: index) copy
+			 name: newName;
+			 yourself).
 	^ self model
 		  addChange: (changeFactory
 				   renameInstanceVariable: oldName
@@ -739,6 +752,19 @@ RBAbstractClass >> setterMethodFor: aVariableName [
 			(self checkSelector: each using: matcher) isNotNil
 				and: [ (self subclassRedefines: each) not ] ]
 		ifNone: [ nil ]
+]
+
+{ #category : 'accessing' }
+RBAbstractClass >> slots [
+	"The slots of my instance variables, those a trait gives me included, as `ClassDescription>>#slots` answers them"
+
+	^ self privateSlots copy
+]
+
+{ #category : 'accessing' }
+RBAbstractClass >> slots: aCollection [
+
+	slots := aCollection asOrderedCollection
 ]
 
 { #category : 'accessing' }

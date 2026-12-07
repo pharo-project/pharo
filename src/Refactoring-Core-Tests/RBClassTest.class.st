@@ -249,6 +249,19 @@ RBClassTest >> testObjectIsNotAbstract [
 	self deny: objectClass classSide isAbstract
 ]
 
+{ #category : 'tests' }
+RBClassTest >> testRenameInstanceVariableLeavesTheRealSlotAlone [
+	"The model holds copies of the slots of the class it stands for"
+
+	| name |
+	name := ReAbstractTransformation instVarNames first.
+
+	abstractTransformationClass renameInstanceVariable: name to: #renamedInTheModel around: [  ].
+
+	self assert: (abstractTransformationClass directlyDefinesInstanceVariable: #renamedInTheModel).
+	self assert: (ReAbstractTransformation hasSlotNamed: name)
+]
+
 { #category : 'tests - defining methods' }
 RBClassTest >> testWhichClassIncludesSelectorDefinedInTheClass [
 
