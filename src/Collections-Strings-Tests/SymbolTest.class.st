@@ -598,6 +598,20 @@ SymbolTest >> testReadFrom [
 	self expectedBehavior do: [ :association | self assert: association key value identicalTo: association value ]
 ]
 
+{ #category : 'tests - equality' }
+SymbolTest >> testSameContentAs [
+	| aWideString |
+	self assert: (#abc sameContentAs: #abc).
+	self assert: (#abc sameContentAs: 'abc' copy).
+	self assert: (#abc sameContentAs: 'abc' asWideString).
+	self deny: (#abc sameContentAs: #abd).
+	self deny: (#abc sameContentAs: 'abd').
+	self deny: (#abc sameContentAs: nil).
+	aWideString := WideString with: (Character value: 300) with: $a.
+	self assert: (aWideString asSymbol sameContentAs: aWideString copy).
+	self assert: (aWideString sameContentAs: aWideString asSymbol)
+]
+
 { #category : 'tests' }
 SymbolTest >> testUncapitalized [
 	| uc lc |
