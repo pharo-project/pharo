@@ -9,6 +9,15 @@ Class {
 	#tag : 'Commands'
 }
 
+{ #category : 'helpers' }
+ClapTestRunnerTest >> sUnitPackageNames [
+	"Answer the names of the image packages matched by the regex 'SUnit.*', so the tests do not depend on how many SUnit packages are loaded"
+
+	| regex |
+	regex := 'SUnit.*' asRegex.
+	^ self packageOrganizer packageNames select: [ :packageName | regex matches: packageName ]
+]
+
 { #category : 'tests' }
 ClapTestRunnerTest >> testCanGetManyPackages [
 	| command |
@@ -22,14 +31,17 @@ ClapTestRunnerTest >> testCanGetManyPackages [
 
 { #category : 'tests' }
 ClapTestRunnerTest >> testCanGetMixedPackagesAndRegex [
+
 	| command packages |
-	context := ClapTestRunner commandSpecification activationWith: #('test' '--junit-xml-output' 'Kernel' 'SUnit.*').
+	context := ClapTestRunner commandSpecification activationWith: #( 'test' '--junit-xml-output' 'Kernel' 'SUnit.*' ).
 	command := context command.
-	
+
 	packages := command testPackages.
-	
+
 	self assert: (packages includes: 'Kernel').
-	self assert: packages size equals: 13 
+	self assert: packages asSet equals: (self sUnitPackageNames asSet
+			 add: 'Kernel';
+			 yourself)
 ]
 
 { #category : 'tests' }
@@ -64,15 +76,14 @@ ClapTestRunnerTest >> testCanGetPackagesFromName [
 
 { #category : 'tests' }
 ClapTestRunnerTest >> testCanGetPackagesFromRegex [
+
 	| command packages |
-	context := ClapTestRunner commandSpecification activationWith: #('test' '--junit-xml-output' 'SUnit.*').
+	context := ClapTestRunner commandSpecification activationWith: #( 'test' '--junit-xml-output' 'SUnit.*' ).
 	command := context command.
-	
+
 	packages := command testPackages.
-	
-	self
-		assert: packages size
-		equals: 12.
+
+	self assert: packages asSet equals: self sUnitPackageNames asSet.
 	self assert: (packages allSatisfy: [ :pkgName | pkgName beginsWith: 'SUnit' ])
 ]
 
