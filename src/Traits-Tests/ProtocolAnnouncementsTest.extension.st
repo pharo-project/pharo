@@ -17,7 +17,7 @@ ProtocolAnnouncementsTest >> testAddProtocolAnnouncedOnlyInTrait [
 
 	self when: ProtocolAdded do: [ :ann |
 		self assert: ann protocol name equals: #king.
-		self assert: ann classReorganized name equals: 'TraitForTest' ].
+		self assert: ann classReorganized name equals: #TraitForTest ].
 
 	trait addProtocol: #king.
 	self assert: numberOfAnnouncements equals: 1 ] ensure: [ self packageOrganizer removePackage: self packageNameForTests , '2' ]

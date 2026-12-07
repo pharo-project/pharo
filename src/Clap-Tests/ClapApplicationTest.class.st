@@ -33,7 +33,7 @@ ClapApplicationTest >> testCanGetFlags [
 
 	self 
 		assertCollection: command flags 
-		hasSameElements: #('shout' 'language')
+		hasSameElements: #(#shout #language)
 ]
 
 { #category : 'tests' }

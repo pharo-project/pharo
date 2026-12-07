@@ -232,7 +232,7 @@ EpApplyPreviewerTest >> testMethodAdditionWithMethodRemoved [
 	self assertOutputsAnEventWith: [:output |
 		self assert: output class equals: EpMethodAddition.
 		self assert: output methodAffectedSourceCode equals: 'fortyTwo ^42'.
-		self assert: output methodAffectedProtocol equals: 'number'.
+		self assert: output methodAffectedProtocol equals: #number.
 		]
 ]
 
@@ -248,9 +248,9 @@ EpApplyPreviewerTest >> testMethodAdditionWithProtocolChanged [
 	self assertOutputsAnEventWith: [:output |
 		self assert: output class equals: EpMethodModification.
 		self assert: output oldSourceCode equals: 'fortyTwo ^42'.
-		self assert: output oldProtocol equals: 'none'.
+		self assert: output oldProtocol equals: #none.
 		self assert: output newSourceCode equals: 'fortyTwo ^42'.
-		self assert: output newProtocol equals: 'number'.
+		self assert: output newProtocol equals: #number.
 		]
 ]
 
@@ -266,9 +266,9 @@ EpApplyPreviewerTest >> testMethodAdditionWithSourceCodeChanged [
 	self assertOutputsAnEventWith: [:output |
 		self assert: output class equals: EpMethodModification.
 		self assert: output oldSourceCode equals: 'fortyTwo ^nil'.
-		self assert: output oldProtocol equals: 'number'.
+		self assert: output oldProtocol equals: #number.
 		self assert: output newSourceCode equals: 'fortyTwo ^42'.
-		self assert: output newProtocol equals: 'number'.
+		self assert: output newProtocol equals: #number.
 		]
 ]
 
@@ -285,7 +285,7 @@ EpApplyPreviewerTest >> testMethodModificationWithMethodRemoved [
 	self assertOutputsAnEventWith: [:output |
 		self assert: output class equals: EpMethodAddition.
 		self assert: output methodAffectedSourceCode equals: 'fortyTwo ^nil'.
-		self assert: output methodAffectedProtocol equals: 'number'.
+		self assert: output methodAffectedProtocol equals: #number.
 		]
 ]
 
@@ -302,7 +302,7 @@ EpApplyPreviewerTest >> testMethodRemovalWithMethodAdded [
 	self assertOutputsAnEventWith: [:output |
 		self assert: output class equals: EpMethodRemoval.
 		self assert: output methodAffectedSourceCode equals: 'fortyTwo ^42'.
-		self assert: output methodAffectedProtocol equals: 'number'.
+		self assert: output methodAffectedProtocol equals: #number.
 		]
 ]
 
@@ -375,7 +375,7 @@ EpApplyPreviewerTest >> testProtocolAdditionWithProtocolRemoved [
 
 	self assertOutputsAnEventWith: [ :output |
 		self assert: output class equals: EpProtocolAddition.
-		self assert: output protocol equals: 'protocol' ]
+		self assert: output protocol equals: #protocol ]
 ]
 
 { #category : 'tests' }
@@ -390,7 +390,7 @@ EpApplyPreviewerTest >> testProtocolRemovalWithProtocolAdded [
 
 	self assertOutputsAnEventWith: [ :output |
 		self assert: output class equals: EpProtocolRemoval.
-		self assert: output protocol equals: 'protocol' ]
+		self assert: output protocol equals: #protocol ]
 ]
 
 { #category : 'tests' }

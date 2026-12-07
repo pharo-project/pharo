@@ -23,7 +23,7 @@ OCEnvironmentScopeTest >> testCompileWithEnvironment [
 					class: (environment at: #MyClass);
 					compile: 'tt ^MyClass'.
 	return := method valueWithReceiver: nil.
-	self assert: return name equals: 'Point'.
+	self assert: return name equals: #Point.
 	"I d not know about anything else"
 	method := OpalCompiler new
 					environment: environment;

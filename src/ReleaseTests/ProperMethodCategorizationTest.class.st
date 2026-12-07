@@ -170,8 +170,8 @@ ProperMethodCategorizationTest >> testNoUncategorizedMethods [
 			             protocol isUnclassifiedProtocol and: [ protocol methods anySatisfy: [ :method | method isFromTrait not ] ] ] ].
 
 
-	validExceptions := #( ClyClass2FromP1Mock #MCMock #'MCMock class' #'MCMockASubclass class' #'MCMockClassA class' #MCMockASubclass #MCMockClassD #'MCMockClassE class'
-	                      MFClassA MFClassB RBSmalllintTestObject 'RBTransformationRuleTestData1' StInspectorMockObjectSubclass ).
+	validExceptions := #( ClyClass2FromP1Mock #MCMock 'MCMock class' 'MCMockASubclass class' 'MCMockClassA class' #MCMockASubclass #MCMockClassD 'MCMockClassE class'
+	                      MFClassA MFClassB RBSmalllintTestObject #RBTransformationRuleTestData1 StInspectorMockObjectSubclass ).
 
 	remaining := violating asOrderedCollection reject: [ :each | validExceptions includes: each name ].
 

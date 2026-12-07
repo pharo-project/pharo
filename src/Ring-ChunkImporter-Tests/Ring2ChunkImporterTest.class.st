@@ -25,7 +25,7 @@ SomeClass superclass: nil!' readStream.
 	self assert: class isNotNil.
 	self assert: class instVarNames isEmpty.
 	self assert: class classVarNames isEmpty.
-	self assert: class package name equals: 'SomePackage'
+	self assert: class package name equals: #SomePackage
 ]
 
 { #category : 'tests' }
@@ -44,7 +44,7 @@ Ring2ChunkImporterTest >> testClassWithSimpleSlots [
 	self assert: class isNotNil.
 	self assert: class instVarNames asArray equals: #(#name #year #director #actors).
 	self assert: class classVarNames isEmpty.
-	self assert: class category equals: 'Slot-Tests-Associations'
+	self assert: class category equals: #'Slot-Tests-Associations'
 ]
 
 { #category : 'tests' }
@@ -64,7 +64,7 @@ Ring2ChunkImporterTest >> testClassWithUnknownSlots [
 	self assert: class isNotNil.
 	self assert: class instVarNames asArray equals: #(#name #year #director #actors).
 	self assert: class classVarNames isEmpty.
-	self assert: class category equals: 'Slot-Tests-Associations'.
+	self assert: class category equals: #'Slot-Tests-Associations'.
 	self assert: ((class slots last: 2) allSatisfy: [ :each | each isKindOf: RGUnknownSlot  ])
 ]
 
@@ -85,7 +85,7 @@ Ring2ChunkImporterTest >> testClassWithUnknownSlotsWithMessages [
 	self assert: class isNotNil.
 	self assert: class instVarNames asArray equals: #(#name #year #director #actors).
 	self assert: class classVarNames isEmpty.
-	self assert: class category equals: 'Slot-Tests-Associations'.
+	self assert: class category equals: #'Slot-Tests-Associations'.
 	self assert: ((class slots last: 2) allSatisfy: [ :each | each isKindOf: RGUnknownSlot  ])
 ]
 
@@ -130,7 +130,7 @@ Ring2ChunkImporterTest >> testMetaclassWithTrait [
 	self assert: (importer environment ask behaviorNamed: 'SomeTrait classTrait') isNotNil.
 	self assert: (importer environment ask behaviorNamed: 'SomeTrait') isNotNil.
 	self assert: class traitComposition transformations size equals: 1.
-	self assert: class traitComposition transformations first name equals: 'SomeTrait classTrait'.
+	self assert: class traitComposition transformations first name equals: #'SomeTrait classTrait'.
 	self assert: class traitComposition transformations first isTrait
 ]
 
@@ -260,7 +260,7 @@ ProtoObject superclass: nil!' readStream.
 	self assert: class superclass isNil.
 	self assert: class instVarNames isEmpty.
 	self assert: class classVarNames isEmpty.
-	self assert: class package name equals: 'Kernel-Objects'
+	self assert: class package name equals: #'Kernel-Objects'
 ]
 
 { #category : 'tests' }
@@ -453,7 +453,7 @@ Ring2ChunkImporterTest >> testStandardMetaclassMethod [
 	self assert: (method hasResolvedAll: #(name tags sourceCode author time)).
 
 	self assert: method name equals: #someMethod.
-	self assert: method protocol equals: 'some protocol'.
+	self assert: method protocol equals: #'some protocol'.
 	self assert: method author equals: 'GuillermoPolito'.
 	self assert: method time equals: ('2012-05-02T13:35' asDateAndTime).
 	self assert: method sourceCode equals: 'someMethod
@@ -489,7 +489,7 @@ Ring2ChunkImporterTest >> testStandardMetaclassTraitWithMultipleTraits [
 	self assert: trait traitComposition transformations notEmpty.
 	usedTraits := trait traitComposition transformations.
 	self assert: (usedTraits allSatisfy: [:each | each isTrait]).
-	self assert: (usedTraits collect: [:each | each name]) asArray equals: #('TIsEmpty classTrait' 'TComparable classTrait' 'TTransformationCompatibility classTrait')
+	self assert: (usedTraits collect: [:each | each name]) asArray equals: #(#'TIsEmpty classTrait' #'TComparable classTrait' #'TTransformationCompatibility classTrait')
 ]
 
 { #category : 'tests' }
@@ -531,7 +531,7 @@ Ring2ChunkImporterTest >> testStandardMethod [
 	self assert: (method hasResolvedAll: #(name sourceCode author time tags)).
 
 	self assert: method name equals: #someMethod.
-	self assert: method protocol equals: 'some protocol'.
+	self assert: method protocol equals: #'some protocol'.
 	self assert: method author equals: 'GuillermoPolito'.
 	self assert: method time equals: ('2012-05-02T13:35' asDateAndTime).
 	self assert: method sourceCode equals: 'someMethod
@@ -559,7 +559,7 @@ Ring2ChunkImporterTest >> testStandardMethodInExistingClass [
 	self assert: (method hasResolvedAll: #(name sourceCode author time tags)).
 
 	self assert: method name equals: #someMethod.
-	self assert: method protocol equals: 'some protocol'.
+	self assert: method protocol equals: #'some protocol'.
 	self assert: method author equals: 'GuillermoPolito'.
 	self assert: method time equals: ('2012-05-02T13:35' asDateAndTime).
 	self assert: method sourceCode equals: 'someMethod
@@ -588,7 +588,7 @@ Ring2ChunkImporterTest >> testStandardMethodInExistingMetaclassTrait [
 	self assert: (method hasResolvedAll: #(name sourceCode author time tags)).
 
 	self assert: method name equals: #someMethod.
-	self assert: method protocol equals: 'some protocol'.
+	self assert: method protocol equals: #'some protocol'.
 	self assert: method author equals: 'GuillermoPolito'.
 	self assert: method time equals: ('2012-05-02T13:35' asDateAndTime).
 	self assert: method sourceCode equals: 'someMethod
@@ -617,7 +617,7 @@ Ring2ChunkImporterTest >> testStandardMethodInExistingTrait [
 	self assert: (method hasResolvedAll: #(name sourceCode author time tags)).
 
 	self assert: method name equals: #someMethod.
-	self assert: method protocol equals: 'some protocol'.
+	self assert: method protocol equals: #'some protocol'.
 	self assert: method author equals: 'GuillermoPolito'.
 	self assert: method time equals: ('2012-05-02T13:35' asDateAndTime).
 	self assert: method sourceCode equals: 'someMethod
@@ -645,7 +645,7 @@ Ring2ChunkImporterTest >> testStandardMethodInNewMetaclass [
 	self assert: (method hasResolvedAll: #(name tags sourceCode author time)).
 
 	self assert: method name equals: #someMethod.
-	self assert: method protocol equals: 'some protocol'.
+	self assert: method protocol equals: #'some protocol'.
 	self assert: method author equals: 'GuillermoPolito'.
 	self assert: method time equals: ('2012-05-02T 13:35' asDateAndTime).
 	self assert: method sourceCode equals: 'someMethod
@@ -713,7 +713,7 @@ Ring2ChunkImporterTest >> testStandardTrait [
 	self assert: trait isNotNil.
 	self assert: (trait isTrait and: [trait isMetaclassTrait not]).
 	self assert: trait traitComposition transformations isEmpty.
-	self assert: trait package name equals: 'Traits-Kernel-Traits'
+	self assert: trait package name equals: #'Traits-Kernel-Traits'
 ]
 
 { #category : 'tests' }
@@ -731,10 +731,10 @@ Ring2ChunkImporterTest >> testStandardTraitWithExclusions [
 	self assert: trait traitComposition transformations notEmpty.
 	usedTraits := trait traitComposition transformations.
 	self assert: usedTraits size equals: 1.
-	self assert: usedTraits first subject name equals: 'TComparable'.
+	self assert: usedTraits first subject name equals: #TComparable.
 	self assert: usedTraits first removedSelectors asArray equals: #( #'<=' #> ).
 
-	self assert: trait category equals: 'Traits-Kernel'
+	self assert: trait category equals: #'Traits-Kernel'
 ]
 
 { #category : 'tests' }
@@ -752,7 +752,7 @@ Ring2ChunkImporterTest >> testStandardTraitWithMultipleTraits [
 	usedTraits := trait traitComposition transformations.
 	self assert: (usedTraits allSatisfy: [:each | each isTrait]).
 	self assert: (usedTraits collect: [:each | each name]) asArray equals: #(TComparable TIsEmpty TTransformationCompatibility).
-	self assert: trait category equals: 'Traits-Kernel'
+	self assert: trait category equals: #'Traits-Kernel'
 ]
 
 { #category : 'tests' }
@@ -772,7 +772,7 @@ Ring2ChunkImporterTest >> testStandardTraitWithSingleTrait [
 	usedTrait := trait traitComposition transformations first.
 	self assert: usedTrait name equals: #TIsEmpty.
 	self assert: (importer environment ask behaviorNamed: #TIsEmpty) isNotNil.
-	self assert: trait category equals: 'Traits-Kernel-Traits'
+	self assert: trait category equals: #'Traits-Kernel-Traits'
 ]
 
 { #category : 'tests' }
@@ -789,7 +789,7 @@ Ring2ChunkImporterTest >> testStandardTraitWithTraits [
 	trait := importer environment ask behaviorNamed: #TEmpty.
 	self assert: trait isNotNil.
 	self assert: trait traitComposition transformations isEmpty.
-	self assert: trait package name equals: 'Traits-Kernel-Traits'
+	self assert: trait package name equals: #'Traits-Kernel-Traits'
 ]
 
 { #category : 'private - utilities' }

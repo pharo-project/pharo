@@ -367,6 +367,17 @@ SymbolTest >> testEndsWithAColon [
 	self deny: #fred endsWithAColon
 ]
 
+{ #category : 'tests - set arithmetic' }
+SymbolTest >> testIntersectionEmpty [
+	"Symbol>>#species is String: the intersection of Symbols is a String"
+
+	| inter |
+	inter := self empty intersection: self empty.
+	self assertEmpty: inter.
+	inter := self empty intersection: self collection.
+	self assert: inter equals: self empty asString
+]
+
 { #category : 'tests' }
 SymbolTest >> testIsLiteralSymbol [
 

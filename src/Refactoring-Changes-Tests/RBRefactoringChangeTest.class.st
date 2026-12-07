@@ -108,11 +108,11 @@ RBRefactoringChangeTest >> testAddClassInteractively [
 	self assert: change changeClass equals: self class.
 	self assert: change isMeta not.
 	self assert: change instanceVariableNames size equals: 1.
-	self assert: change instanceVariableNames first equals: 'instVar'.
+	self assert: change instanceVariableNames first equals: #instVar.
 	self assert: change classVariableNames size equals: 1.
-	self assert: change classVariableNames first equals: 'ClassVar'.
+	self assert: change classVariableNames first equals: #ClassVar.
 	self assert: change sharedPoolNames size equals: 1.
-	self assert: change sharedPoolNames first equals: 'PoolDict'.
+	self assert: change sharedPoolNames first equals: #PoolDict.
 	self assert: change package equals: self class package name.
 	self assert: change tag equals: self class packageTag name.
 	self universalTestFor: change
@@ -299,8 +299,8 @@ RBRefactoringChangeTest >> testPerformAddRemoveClassInstanceVariable [
 
 	| change |
 	change := changes addInstanceVariable: 'foo' to: self changeMockClass class.
-	self performAndUndoChange: change do: [ self assert: (change changeClass instVarNames includes: 'foo') ].
-	self deny: (change changeClass instVarNames includes: 'foo')
+	self performAndUndoChange: change do: [ self assert: (change changeClass instVarNames includes: #foo) ].
+	self deny: (change changeClass instVarNames includes: #foo)
 ]
 
 { #category : 'tests - perform' }
@@ -335,8 +335,8 @@ RBRefactoringChangeTest >> testPerformAddRemoveClassVariable [
 
 	| change |
 	change := changes addClassVariable: 'Foo' to: self changeMockClass.
-	self performAndUndoChange: change do: [ self assert: (change changeClass classVarNames includes: 'Foo') ].
-	self deny: (change changeClass classVarNames includes: 'Foo')
+	self performAndUndoChange: change do: [ self assert: (change changeClass classVarNames includes: #Foo) ].
+	self deny: (change changeClass classVarNames includes: #Foo)
 ]
 
 { #category : 'tests - perform' }
@@ -344,8 +344,8 @@ RBRefactoringChangeTest >> testPerformAddRemoveInstanceVariable [
 
 	| change |
 	change := changes addInstanceVariable: 'foo' to: self changeMockClass.
-	self performAndUndoChange: change do: [ self assert: (change changeClass instVarNames includes: 'foo') ].
-	self deny: (change changeClass instVarNames includes: 'foo')
+	self performAndUndoChange: change do: [ self assert: (change changeClass instVarNames includes: #foo) ].
+	self deny: (change changeClass instVarNames includes: #foo)
 ]
 
 { #category : 'tests - perform' }
@@ -455,10 +455,10 @@ RBRefactoringChangeTest >> testPerformRenameClassInstanceVariable [
 	change := changes renameInstanceVariable: 'classInstVar' 
 		to: 'classInstVarPlus' in: self changeMockClass class.
 	self performAndUndoChange: change do: [
-		self deny: (change changeClass instVarNames includes: change oldName).
-		self assert: (change changeClass instVarNames includes: change newName) ].
-	self assert: (change changeClass instVarNames includes: change oldName).
-	self deny: (change changeClass instVarNames includes: change newName)
+		self deny: (change changeClass instVarNames includes: change oldName asSymbol).
+		self assert: (change changeClass instVarNames includes: change newName asSymbol) ].
+	self assert: (change changeClass instVarNames includes: change oldName asSymbol).
+	self deny: (change changeClass instVarNames includes: change newName asSymbol)
 ]
 
 { #category : 'tests - perform' }
@@ -470,10 +470,10 @@ RBRefactoringChangeTest >> testPerformRenameClassVariable [
 		to: 'SharedVarPlus' 
 		in: self changeMockClass.
 	self performAndUndoChange: change do: [
-		self deny: (change changeClass classVarNames includes: change oldName).
-		self assert: (change changeClass classVarNames includes: change newName) ].
-	self assert: (change changeClass classVarNames includes: change oldName).
-	self deny: (change changeClass classVarNames includes: change newName)
+		self deny: (change changeClass classVarNames includes: change oldName asSymbol).
+		self assert: (change changeClass classVarNames includes: change newName asSymbol) ].
+	self assert: (change changeClass classVarNames includes: change oldName asSymbol).
+	self deny: (change changeClass classVarNames includes: change newName asSymbol)
 ]
 
 { #category : 'tests - perform' }
@@ -481,10 +481,10 @@ RBRefactoringChangeTest >> testPerformRenameInstanceVariable [
 	| change |
 	change := changes renameInstanceVariable: 'instVar' to: 'instVarPlus' in: self changeMockClass.
 	self performAndUndoChange: change do: [
-		self deny: (change changeClass instVarNames includes: change oldName).
-		self assert: (change changeClass instVarNames includes: change newName) ].
-	self assert: (change changeClass instVarNames includes: change oldName).
-	self deny: (change changeClass instVarNames includes: change newName)
+		self deny: (change changeClass instVarNames includes: change oldName asSymbol).
+		self assert: (change changeClass instVarNames includes: change newName asSymbol) ].
+	self assert: (change changeClass instVarNames includes: change oldName asSymbol).
+	self deny: (change changeClass instVarNames includes: change newName asSymbol)
 ]
 
 { #category : 'tests' }

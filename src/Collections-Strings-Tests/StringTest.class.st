@@ -525,7 +525,7 @@ StringTest >> testAsString [
 
 { #category : 'tests' }
 StringTest >> testAsSymbol [
-	self assert: 'hel' , 'lo' asSymbol equals: #hello.
+	self assert: ('hel' , 'lo') asSymbol equals: #hello.
 	self assert: 'é è à ô ü' asSymbol equals: #'é è à ô ü'.
 	self assert: '' asSymbol equals: #''.
 	self assert: 'test' asSymbol identicalTo: #test
@@ -2012,10 +2012,10 @@ StringTest >> testUncapitalized [
 { #category : 'tests - converting' }
 StringTest >> testUpTo [
 
-	self assert: #up:to: keywords equals: #(up: to:).
-	self assert: #copy:from:to: keywords equals: #(copy: from: to:).
-	self assert: #up keywords equals: #(up).
-	self assert: #at: keywords equals: #(at:)
+	self assert: #up:to: keywords equals: #('up:' 'to:').
+	self assert: #copy:from:to: keywords equals: #('copy:' 'from:' 'to:').
+	self assert: #up keywords equals: #('up').
+	self assert: #at: keywords equals: #('at:')
 ]
 
 { #category : 'tests - converting' }

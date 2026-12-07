@@ -72,7 +72,7 @@ ClapContextTest >> testCommandMatchesWhenInvokedFromClapRoot [
 	self assert: context isValid.
 	self 
 		assertCollection: context command commandSpecIdentifiers 
-		hasSameElements: #('image' 'cleanup').
+		hasSameElements: #(#image #cleanup).
 ]
 
 { #category : 'tests' }

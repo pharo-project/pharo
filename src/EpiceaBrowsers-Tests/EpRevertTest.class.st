@@ -133,7 +133,7 @@ EpRevertTest >> testClassRemoval [
 	self assert: (self class environment hasClassNamed: className).
 	self assert: (self class environment classNamed: className) package name equals: package.
 	self assert: (self class environment classNamed: className) packageTag name equals: tag.
-	self assert: (self class environment classNamed: className) classSide instVarNames equals: #( 'hey' )
+	self assert: (self class environment classNamed: className) classSide instVarNames equals: #( #hey )
 ]
 
 { #category : 'tests' }
@@ -209,9 +209,9 @@ EpRevertTest >> testMethodModificationWithProtocolChanged [
 
 	(aClass>>#fortyTwo) protocol: 'three'.
 
-	self assert: (aClass>>#fortyTwo) protocolName equals: 'three'.
+	self assert: (aClass>>#fortyTwo) protocolName equals: #three.
 	self revertInputEntry.
-	self assert: (aClass>>#fortyTwo) protocolName equals: 'one'
+	self assert: (aClass>>#fortyTwo) protocolName equals: #one
 ]
 
 { #category : 'tests' }
@@ -228,7 +228,7 @@ EpRevertTest >> testMethodRemoval [
 	self revertInputEntry.
 	self assert: (aClass includesSelector: #fortyTwo).
 	self assert: (aClass>>#fortyTwo) sourceCode equals: 'fortyTwo ^42'.
-	self assert: (aClass>>#fortyTwo) protocolName equals: 'number'
+	self assert: (aClass>>#fortyTwo) protocolName equals: #number
 ]
 
 { #category : 'tests' }
@@ -247,7 +247,7 @@ EpRevertTest >> testMethodRemovalWithMethodAlreadyAdded [
 	self revertInputEntry.
 	self assert: (aClass includesSelector: #fortyTwo).
 	self assert: (aClass>>#fortyTwo) sourceCode equals: 'fortyTwo ^42'.
-	self assert: (aClass>>#fortyTwo) protocolName equals: 'number'
+	self assert: (aClass>>#fortyTwo) protocolName equals: #number
 ]
 
 { #category : 'tests' }

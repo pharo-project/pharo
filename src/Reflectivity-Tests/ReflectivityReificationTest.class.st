@@ -824,7 +824,7 @@ ReflectivityReificationTest >> testReifyIvarName [
 	self assert: tag isNil.
 	instance := ReflectivityExamples new.
 	self assert: instance exampleIvarRead equals: 33.
-	self assert: tag equals: 'ivar'
+	self assert: tag equals: #ivar
 ]
 
 { #category : 'tests - variablenodes' }
@@ -1918,7 +1918,7 @@ ReflectivityReificationTest >> testReifyTempName [
 	self assert: tag isNil.
 	instance := ReflectivityExamples new.
 	self assert: instance exampleAssignment equals: 3.
-	self assert: tag equals: 'temp'
+	self assert: tag equals: #temp
 ]
 
 { #category : 'tests - variablenodes' }

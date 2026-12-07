@@ -120,7 +120,7 @@ MCMethodDefinitionTest >> testPartiallyRevertOverrideMethod [
 	self assert: mockClassInstance override equals: 4.
 	definition unload.
 	self assert: mockClassInstance override equals: 2.
-	self assert: (mockClass >> #override) protocolName equals: '*' , self extensionPackageName
+	self assert: (mockClass >> #override) protocolName equals: ('*' , self extensionPackageName) asSymbol
 ]
 
 { #category : 'testing' }
@@ -151,5 +151,5 @@ MCMethodDefinitionTest >> testRevertOverrideMethod [
 	self assert: mockClassInstance override equals: 2.
 	definition unload.
 	self assert: mockClassInstance override equals: 1.
-	self assert: (RGMethodDefinition realClass: mockClass selector: #override) protocol equals: 'mocks'
+	self assert: (RGMethodDefinition realClass: mockClass selector: #override) protocol equals: #mocks
 ]

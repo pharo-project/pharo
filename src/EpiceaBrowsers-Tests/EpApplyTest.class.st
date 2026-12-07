@@ -176,7 +176,7 @@ EpApplyTest >> testMethodAdditionWithMethodRemoved [
 	self deny: (aClass includesSelector: #fortyTwo).
 	self applyInputEntry.
 	self assert: (aClass includesSelector: #fortyTwo).
-	self assert: (aClass>>#fortyTwo) protocolName equals: 'number'
+	self assert: (aClass>>#fortyTwo) protocolName equals: #number
 ]
 
 { #category : 'tests' }
@@ -189,9 +189,9 @@ EpApplyTest >> testMethodAdditionWithProtocolChanged [
 
 	aClass >> #fortyTwo protocol: 'none'.
 
-	self assert: (aClass >> #fortyTwo) protocolName equals: 'none'.
+	self assert: (aClass >> #fortyTwo) protocolName equals: #none.
 	self applyInputEntry.
-	self assert: (aClass >> #fortyTwo) protocolName equals: 'number'
+	self assert: (aClass >> #fortyTwo) protocolName equals: #number
 ]
 
 { #category : 'tests' }
@@ -224,7 +224,7 @@ EpApplyTest >> testMethodModificationWithMethodRemoved [
 	self deny: (aClass includesSelector: #fortyTwo).
 	self applyInputEntry.
 	self assert: (aClass includesSelector: #fortyTwo).
-	self assert: (aClass >> #fortyTwo) protocolName equals: 'number'
+	self assert: (aClass >> #fortyTwo) protocolName equals: #number
 ]
 
 { #category : 'tests' }
@@ -320,14 +320,14 @@ EpApplyTest >> testPackageRenameWithExtension [
 	self packageOrganizer renamePackage: classFactory packageName to: classFactory packageName , '2'.
 	self setHeadAsInputEntry.
 
-	self assert: (aClass >> #fortyTwo) protocolName equals: '*' , classFactory packageName , '2'.
+	self assert: (aClass >> #fortyTwo) protocolName equals: ('*' , classFactory packageName , '2') asSymbol.
 	"Rollback"
 	self packageOrganizer renamePackage: classFactory packageName , '2' to: classFactory packageName.
 
 	self assert: inputEntry content class equals: EpPackageRename.
-	self assert: (aClass >> #fortyTwo) protocolName equals: '*' , classFactory packageName.
+	self assert: (aClass >> #fortyTwo) protocolName equals: ('*' , classFactory packageName) asSymbol.
 	self applyInputEntry.
-	self assert: (aClass >> #fortyTwo) protocolName equals: '*' , classFactory packageName , '2'
+	self assert: (aClass >> #fortyTwo) protocolName equals: ('*' , classFactory packageName , '2') asSymbol
 ]
 
 { #category : 'tests' }

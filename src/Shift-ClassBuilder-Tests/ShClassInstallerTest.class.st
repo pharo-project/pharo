@@ -229,7 +229,7 @@ ShClassInstallerTest >> testCreatedClassWithAllElements [
 	self assert: newClass classVarNames equals: #( AAA ).
 	self assertCollection: newClass sharedPools hasSameElements: { TextConstants }.
 	self assert: newClass package name equals: self generatedClassesPackageName.
-	self assert: newClass packageTag name equals: 'boring'
+	self assert: newClass packageTag name equals: #boring
 ]
 
 { #category : 'tests' }

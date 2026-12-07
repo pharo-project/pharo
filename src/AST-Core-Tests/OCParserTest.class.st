@@ -1095,12 +1095,12 @@ OCParserTest >> testModifying [
 	self
 		assertEmpty:
 			(tree argumentNames asSet
-				removeAll: #('a' 'b');
+				removeAll: #(#a #b);
 				yourself).
 	self
 		assertEmpty:
 			(tree allDefinedVariables asSet
-				removeAll: #('a' 'b' 'd');
+				removeAll: #(#a #b #d);
 				yourself).
 	tree := self parserClass parseExpression: 'self foo: 0'.
 	tree selector: #+.
@@ -1786,11 +1786,11 @@ OCParserTest >> testQuerying [
 	self assert: (tree selfMessages collect: [ :each | each value ]) asSortedCollection asArray equals: #(#bar #foa1 #foo:).
 	self assert: (tree superMessages collect: [ :each | each value ]) asSortedCollection asArray equals: #(#foo:foo:foo: #test:).
 	aNode := tree whichNodeIsContainedBy: (112 to: 112).
-	self assert: aNode name equals: 'a'.
+	self assert: aNode name equals: #a.
 	bNode := tree whichNodeIsContainedBy: (119 to: 119).
-	self assert: bNode name equals: 'b'.
+	self assert: bNode name equals: #b.
 	arg1Node := tree whichNodeIsContainedBy: (102 to: 105).
-	self assert: arg1Node name equals: 'arg1'.
+	self assert: arg1Node name equals: #arg1.
 	self assert: (arg1Node statementNode isMessage and: [ arg1Node statementNode selector value = #+ ]).
 	self assert: (arg1Node statementNodeIn: arg1Node methodOrBlockNode) equals: arg1Node statementNode.
 	self assert: (arg1Node statementNodeIn: arg1Node methodOrBlockNode body) equals: arg1Node statementNode.
@@ -1803,11 +1803,11 @@ OCParserTest >> testQuerying [
 	self assert: (tree whichNodeIsContainedBy: (91 to: 119)) selector value equals: #foo:foo:foo:.
 	self assert: (tree whichNodeIsContainedBy: (69 to: 121)) isBlock.
 	self assert: (tree whichNodeIsContainedBy: (69 to: 118)) isNil.
-	self assert: aNode blockVariables asSortedCollection asArray equals: #('arg1').
-	self assert: aNode temporaryVariables asSortedCollection asArray equals: #('b').
-	self assert: tree allDefinedVariables asSortedCollection asArray equals: #('a' 'arg1' 'b').
-	self assert: tree allArgumentVariables asSortedCollection asArray equals: #('a' 'arg1').
-	self assert: tree allTemporaryVariables asSortedCollection asArray equals: #('b')
+	self assert: aNode blockVariables asSortedCollection asArray equals: #(#arg1).
+	self assert: aNode temporaryVariables asSortedCollection asArray equals: #(#b).
+	self assert: tree allDefinedVariables asSortedCollection asArray equals: #(#a #arg1 #b).
+	self assert: tree allArgumentVariables asSortedCollection asArray equals: #(#a #arg1).
+	self assert: tree allTemporaryVariables asSortedCollection asArray equals: #(#b)
 ]
 
 { #category : 'to be reworked' }

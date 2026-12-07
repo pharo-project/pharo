@@ -259,7 +259,7 @@ OCScannerTest >> testNextBinarySelectorCanBeMultipleBinaries [
 	scanner := self buildScannerForText: '+-=/'.
 	token := scanner next.
 	self assert: token isBinary.
-	self assert: token value equals: '+-=/'
+	self assert: token value equals: #'+-=/'
 ]
 
 { #category : 'tests - Start' }
@@ -267,7 +267,7 @@ OCScannerTest >> testNextBinarySelectorStartAtFirstLetter [
 	| scanner token |
 	scanner := self buildScannerForText: '+-=/'.
 	token := scanner next.
-	self assert: token value equals: '+-=/'.
+	self assert: token value equals: #'+-=/'.
 	self assert: token start equals: 1
 ]
 
@@ -276,7 +276,7 @@ OCScannerTest >> testNextBinarySelectorStopAtLastLetter [
 	| scanner token |
 	scanner := self buildScannerForText: '+-=/'.
 	token := scanner next.
-	self assert: token value equals: '+-=/'.
+	self assert: token value equals: #'+-=/'.
 	self assert: token stop equals: 4
 ]
 
@@ -286,22 +286,22 @@ OCScannerTest >> testNextBinarySelectorStopsAtNonBinary [
 	scanner := self buildScannerForText: '+a'.
 	token := scanner next.
 	self assert: token isBinary.
-	self assert: token value equals: '+'.
+	self assert: token value equals: #+.
 
 	scanner := self buildScannerForText: '+1'.
 	token := scanner next.
 	self assert: token isBinary.
-	self assert: token value equals: '+'.
+	self assert: token value equals: #+.
 
 	scanner := self buildScannerForText: '+('.
 	token := scanner next.
 	self assert: token isBinary.
-	self assert: token value equals: '+'.
+	self assert: token value equals: #+.
 
 	scanner := self buildScannerForText: '+`'.
 	token := scanner next.
 	self assert: token isBinary.
-	self assert: token value equals: '+'
+	self assert: token value equals: #+
 ]
 
 { #category : 'tests - BinarySelector' }
@@ -309,7 +309,7 @@ OCScannerTest >> testNextBinarySelectorValueIsBinary [
 	| scanner token |
 	scanner := self buildScannerForText: '+'.
 	token := scanner next.
-	self assert: token value equals: '+'
+	self assert: token value equals: #+
 ]
 
 { #category : 'tests - Comment' }
@@ -518,7 +518,7 @@ OCScannerTest >> testNextIdentifierCanNotBeginWithBinary [
 	scanner := self buildScannerForText: '+firstToken'.
 	token := scanner next.
 	self assert: token isBinary.
-	self assert: token value equals: '+'.
+	self assert: token value equals: #+.
 
 	"Scanner separate them into 2 tokens with the second corresponding to an Identifier."
 	token := scanner next.
@@ -554,7 +554,7 @@ OCScannerTest >> testNextIdentifierCanNotEndWithBinary [
 
 	token := scanner next.
 	self assert: token isBinary.
-	self assert: token value equals: '+'
+	self assert: token value equals: #+
 ]
 
 { #category : 'tests - Identifiers' }
@@ -568,7 +568,7 @@ OCScannerTest >> testNextIdentifierCanNotHaveBinary [
 
 	token := scanner next.
 	self assert: token isBinary.
-	self assert: token value equals: '+'.
+	self assert: token value equals: #+.
 
 	token := scanner next.
 	self assert: token isIdentifier.
@@ -623,7 +623,7 @@ OCScannerTest >> testNextKeywordBeginningWithSpecialCharacterIsNotKeyword [
 	scanner := self buildScannerForText: '\firstToken:'.
 	token := scanner next.
 	self assert: token isBinary.
-	self assert: token value equals: '\'.
+	self assert: token value equals: #\.
 
 	scanner := self buildScannerForText: '`firstToken:'.
 	token := scanner next.
@@ -658,7 +658,7 @@ OCScannerTest >> testNextKeywordCanNotBeFullBinary [
 	"The scanner doesn't understand it as a keyword."
 	token := scanner next.
 	self assert: token isBinary.
-	self assert: token value equals: '+-='.
+	self assert: token value equals: #'+-='.
 
 	"The colon is therefor identified as a special character as it stands alone."
 	token := scanner next.
@@ -689,7 +689,7 @@ OCScannerTest >> testNextKeywordCanNotBeginWithBinary [
 
 	token := scanner next.
 	self assert: token isBinary.
-	self assert: token value equals: '+'.
+	self assert: token value equals: #+.
 
 	token := scanner next.
 	self assert: token isKeyword.
@@ -799,7 +799,7 @@ OCScannerTest >> testNextLiteralBeginningWithApostropheThrowsError [
 	scanner := self buildScannerForText: '#'''.
 	token := scanner next.
 	self assert: token isError.
-	self assert: token value equals: #'#'''.
+	self assert: token value equals: '#'''.
 	self assert: token cause equals: 'Unmatched '' in string literal.'
 ]
 
@@ -989,7 +989,7 @@ OCScannerTest >> testNextLiteralWithMultipleHashtagTrimThem [
 	| scanner token |
 	scanner := self buildScannerForText: '########literal'.
 	token := scanner next.
-	self assert: token value equals: 'literal'
+	self assert: token value equals: #literal
 ]
 
 { #category : 'tests - Keyword' }
@@ -1041,7 +1041,7 @@ OCScannerTest >> testNextNegativeNumberCanNotHaveSpaces [
 
 	token := scanner next.
 	self assert: token isBinary.
-	self assert: token value equals: '-'.
+	self assert: token value equals: #-.
 
 	token := scanner next.
 	self assert: token isNumberLiteralToken.
@@ -1623,7 +1623,7 @@ OCScannerTest >> testScanTokenObjects1 [
 	 exp := {
 		        'Object'.
 		        'subclass:'.
-		        #NameOfSubclass asString }.
+		        #NameOfSubclass }.
 	 self
 		 assert:
 		 ((self scannerClass scanTokens: inp) collect: [ :each | each value ])
