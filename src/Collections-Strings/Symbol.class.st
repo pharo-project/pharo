@@ -606,6 +606,15 @@ Symbol >> replaceFrom: start to: stop with: replacement startingAt: repStart [
 	self errorNoModification
 ]
 
+{ #category : 'comparing' }
+Symbol >> sameContentAs: anObject [
+	"Answer whether anObject is a String or a Symbol with the same characters as the receiver, whatever their kinds. Symbols are unique, so two different Symbols of the same class have different characters."
+
+	self == anObject ifTrue: [ ^ true ].
+	self class == anObject class ifTrue: [ ^ false ].
+	^ super sameContentAs: anObject
+]
+
 { #category : 'converting' }
 Symbol >> separateKeywords [
 	"#'foo:zork:' separateKeywords -> 'foo:  zork:'"

@@ -1876,6 +1876,21 @@ StringTest >> testRomanNumber [
 	self assert: '-MDCCCXCV' romanNumber equals: -1895
 ]
 
+{ #category : 'tests - equality' }
+StringTest >> testSameContentAs [
+	self assert: ('abc' sameContentAs: 'abc' copy).
+	self assert: ('abc' sameContentAs: #abc).
+	self assert: ('abc' sameContentAs: 'abc' asWideString).
+	self assert: ('' sameContentAs: #'').
+	self deny: ('abc' sameContentAs: 'abd').
+	self deny: ('abc' sameContentAs: #abd).
+	self deny: ('abc' sameContentAs: 'abcd').
+	self deny: ('abc' sameContentAs: 'ABC').
+	self deny: ('abc' sameContentAs: #($a $b $c)).
+	self deny: ('abc' sameContentAs: nil).
+	self deny: ('3' sameContentAs: 3)
+]
+
 { #category : 'tests' }
 StringTest >> testSkipAnySubstringStartingAt [
 
