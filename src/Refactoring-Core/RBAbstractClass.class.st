@@ -1,22 +1,28 @@
 "
-I am the base class of RBClass and RBMetaclass implementing the common behavior for creating and accessing class and metaclass elements in a refactoring namespace. 
+I am the common part of the models of a class (`RBClass`, `RBTrait`) and of a metaclass (`RBMetaclass`, `RBTraitedMetaclass`) in a refactoring model. I answer the questions refactorings ask a class (`selectors`, `methodFor:`, `superclass`, `subclasses`, `instanceVariableNames`, `whichSelectorsReferToInstanceVariable:`, `definesMethod:`, `whoDefinesMethod:`...) as the class is after the changes recorded so far, and I change it through my model (`compile:classified:`, `removeMethod:`, `addInstanceVariable:`, `renameInstanceVariable:to:around:`...).
 
-My subclass instances are created in a refactoring namespace when querying the environment for existing 
-classes (or metaclasses) and when creating or changing classes during refactoring operations.
+## Examples
 
-RBClass and RBMetaclass are used to model existing, changed or newly added classes before actually applying the refactoring change to the system. 
-You can query the class name,  defined methods and  variables. 
-They provide a similar interface like the real classes, but only the part that is necessary  for the 
-refactoring framework.
+```
+RBClass instancePoint
+RBMetaclass instancePointClass
+```
 
-They shouldn't be directly used and always be a part of a refacotoring namespace - the model.
+## Design Rationale
 
-Likewise this classes, my methods aren't real methods but models (RBMethod) that representing a real methods.
+- I keep only the differences with the real class (`realClass`, nil for a new class): new or changed methods in `newMethods`, removed selectors in `removedMethods`, and my own `instanceVariableNames`, `superclass` and `subclasses` once they are changed. The rest is answered from the real class, converted into model objects of the same namespace (e.g. `superclass` answers `model classFor: realClass superclass`).
+- `LookupSuperclass` is a marker meaning ""not changed, ask the real class"", because nil is a valid superclass.
+- Each change I make is also recorded by my model (`model compile:in:classified:`, `model removeMethod:from:`...), so the model changes stay in step with what I answer.
+- Two class models are equal when they have the same class, name and model.
 
-Changes for my methods during refactoring are stored in a list of
-newMethods and removedMethods.
-Like a real class I referre to my superclass and subclass, which again are actually RBClasses.
+## Usage
 
+My instances are created by `RBNamespace` (see `RBEntity`): `RBNamespace>>#createNewClassFor:` for existing classes (`existingNamed:model:`), `RBNamespace>>#defineClass:` for new ones (`named:`). A refactoring gets them from the model (`classNamed:`, `metaclassNamed:`, `classFor:`) and never creates them itself. They live as long as their model.
+
+## Invariants and Assumptions
+
+- I always belong to a model (`model`), and the classes I answer (`superclass`, `subclasses`) are models of the same namespace.
+- `isDefined` answers whether I model a class that exists in the system (`realClass` is set).
 "
 Class {
 	#name : 'RBAbstractClass',

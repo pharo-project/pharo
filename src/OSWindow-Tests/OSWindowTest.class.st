@@ -47,6 +47,17 @@ OSWindowTest >> testSettingUpWindow [
 ]
 
 { #category : 'tests' }
+OSWindowTest >> testTitle [
+
+	| window |
+	window := OSWindow createWithAttributes: (OSWindowAttributes newWithNullDriver
+			           title: 'my title';
+			           yourself).
+
+	[ self assert: window title equals: 'my title' ] ensure: [ window destroy ]
+]
+
+{ #category : 'tests' }
 OSWindowTest >> testTraceEvents [
 	"We do not trace events by default"
 
