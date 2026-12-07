@@ -214,7 +214,7 @@ BaselineOfIDE >> loadIceberg [
 				               yourself.
 
 			(self classNamed: #IceCredentialStore) current storeCredential: credentials forHostname: 'github.com'.
-			'Using authentification for Github API' traceCr ].
+			'Using authentification for Github API' traceNewLine ].
 
 	IcebergSystemProjectRecorder register
 ]
