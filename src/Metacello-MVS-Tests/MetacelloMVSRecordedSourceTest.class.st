@@ -99,7 +99,7 @@ MetacelloMVSRecordedSourceTest >> testStoresItsBaselines [
 	baseline := copy baselineOf: (self selectionOf: 'github://acme/Foo:v1.0.0' project: 'Foo').
 	self
 		assert: baseline repositoryDescription equals: 'github://acme/Foo:v1.0.0/src';
-		assert: (baseline definitions detect: [ :each | each isClassDefinition ]) classVarNames asArray equals: #( #Version );
+		assert: (baseline definitions detect: [ :each | each isClassDefinition ]) classVarNames asArray equals: #( 'Version' );
 		assert: baseline problems first equals: #( #writtenPath #warning 'writes the path src' );
 		assert: (copy versionsOf: 'github://acme/Bar' ifFail: [ :text | text ]) equals: 'no network';
 		deny: (copy baselineOf: (self selectionOf: 'github://acme/Baz:v1.0.0' project: 'Baz')) hasBaseline.
@@ -132,5 +132,5 @@ MetacelloMVSRecordedSourceTest >> testStoresOnlyTheMethodsOfTheBaselineClass [
 	baseline := copy baselineOf: (self selectionOf: 'github://acme/Foo:v1.0.0' project: 'Foo').
 	self
 		assert: ((baseline definitions select: [ :each | each isMethodDefinition ]) collect: [ :each | each className ]) asArray
-		equals: #( 'BaselineOfFoo' )
+		equals: #( #BaselineOfFoo )
 ]

@@ -262,7 +262,7 @@ SystemEnvironmentTest >> testPrintOn [
 
 	self assertCollection: splittedString hasSameElements: {
 			self prefix.
-			self nonEmpty class name.
+			self nonEmpty class name asString.
 			'lots'.
 			'of'.
 			'globals' }

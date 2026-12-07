@@ -66,7 +66,7 @@ PackageAndClassesTest >> testAddNewProtocolNameIsTrimmedByBothSides [
 	class := self newClassNamed: 'NewClass' in: xPackage.
 	self createMethodNamed: 'newMethod' inClass: class asExtensionOf: xPackage.
 	class classify: #newMethod under: ' accessing '.
-	self assert: (class >> #newMethod) protocolName equals: 'accessing'
+	self assert: (class >> #newMethod) protocolName equals: #accessing
 ]
 
 { #category : 'tests' }

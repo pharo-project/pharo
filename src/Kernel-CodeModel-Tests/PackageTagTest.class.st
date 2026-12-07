@@ -135,7 +135,7 @@ PackageTagTest >> testIncludesClass [
 
 	self assert: (package includesClass: class).
 	self assert: (package hasTag: tag).
-	self assert: tag name equals: 'TAG'.
+	self assert: tag name equals: #TAG.
 
 	self assert: (tag includesClass: class).
 	self assert: (tag includesClass: class class). "We want it to work with class side too"

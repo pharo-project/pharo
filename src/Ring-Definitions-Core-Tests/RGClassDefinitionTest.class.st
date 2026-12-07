@@ -71,7 +71,7 @@ RGClassDefinitionTest >> testAsClassDefinition2 [
 	self assert: newClass isRingObject.
 	self assert: newClass isClass.
 	self assert: newClass name identicalTo: #MOPTestClassC.
-	self assert: newClass package name equals: 'Traits-Tests'.
+	self assert: newClass package name equals: #'Traits-Tests'.
 	self assert: newClass packageTag equals: #MOP.
 	self assert: newClass superclassName isNotNil.
 	self assert: newClass traitCompositionSource equals: 'Trait2'.
@@ -119,7 +119,7 @@ RGClassDefinitionTest >> testExistingClass [
 	self assert: newClass hasMetaclass.
 	metaClass := newClass classSide.
 	self assert: metaClass isMeta.
-	self assert: metaClass name equals: 'OrderedCollection class'.
+	self assert: metaClass name equals: #'OrderedCollection class'.
 	self assert: metaClass instanceSide equals: newClass.
 	self assert: metaClass realClass equals: OrderedCollection class
 ]

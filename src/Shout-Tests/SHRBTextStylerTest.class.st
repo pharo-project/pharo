@@ -48,8 +48,8 @@ SHRBTextStylerTest >> testStyleTableSelector [
 			self assert: SHRBTextStyler styleTableSelector equals: eachPair first.
 			"check comment (as an example) has same attributes" 
 			self 
-				assert: ((SHRBTextStyler initialTextAttributes) at: #comment) first color
-				equals: ((SHRBTextStyler newAttributesForStyleTableNamed: eachPair second) at: #comment) first color ] ]
+				assert: ((SHRBTextStyler initialTextAttributes) at: 'comment') first color
+				equals: ((SHRBTextStyler newAttributesForStyleTableNamed: eachPair second) at: 'comment') first color ] ]
 	ensure: [
 		"restore active style"
 		SHRBTextStyler styleTableSelector: oldSelector ]

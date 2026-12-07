@@ -35,9 +35,10 @@ Some classes are violating this convention:
 { #category : 'asserting' }
 ProtocolConventionsTest >> assertProtocolName: aProtocolName notAcceptingProtocolNamesLike: aCollectionOfSelectors notMoreViolationsThan: aCount [
 
-	| violations |
+	| protocolNames violations |
+	protocolNames := aCollectionOfSelectors collect: [ :each | each asSymbol ].
 	violations := self class environment allClassesAndTraits select: [ :behavior |
-		              (behavior protocolNames includesAny: aCollectionOfSelectors) or: [ behavior class protocolNames includesAny: aCollectionOfSelectors ] ].
+		              (behavior protocolNames includesAny: protocolNames) or: [ behavior class protocolNames includesAny: protocolNames ] ].
 	self assert: violations size <= aCount description: [
 		'In the default Pharo images, the protocol #{1} should be used instead of {2}.
 Some classes are violating this convention:

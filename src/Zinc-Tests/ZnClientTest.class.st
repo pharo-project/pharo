@@ -459,7 +459,7 @@ ZnClientTest >> testJsonRESTGet [
 			forJsonREST;
 			get: server localUrl.
 		self assert: client isSuccess.
-		self assert: (client contents at: #name) equals: 'pi'.
+		self assert: (client contents at: 'name') equals: 'pi'.
 		client close ]
 ]
 
@@ -478,7 +478,7 @@ ZnClientTest >> testJsonRESTPost [
 			forJsonREST;
 			post: server localUrl contents: { #foo->1. #bar->'Test' } asDictionary.
 		self assert: client isSuccess.
-		self assert: (client contents at: #foo) equals: 1.
+		self assert: (client contents at: 'foo') equals: 1.
 		client close ]
 ]
 

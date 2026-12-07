@@ -1107,12 +1107,12 @@ OCParserTest >> testModifying [
 	self
 		assertEmpty:
 			(tree argumentNames asSet
-				removeAll: #('a' 'b');
+				removeAll: #(#a #b);
 				yourself).
 	self
 		assertEmpty:
 			(tree allDefinedVariables asSet
-				removeAll: #('a' 'b' 'd');
+				removeAll: #(#a #b #d);
 				yourself).
 	tree := self parserClass parseExpression: 'self foo: 0'.
 	tree selector: (OCSelectorNode value: #+).
@@ -2073,11 +2073,11 @@ OCParserTest >> testVariableCollections [
 	| tree aNode |
 	tree := self parsedTestMethod.
 	aNode := tree whichNodeIsContainedBy: (112 to: 112).
-	self assert: aNode blockVariables asSortedCollection asArray equals: #('arg1').
-	self assert: aNode temporaryVariables asSortedCollection asArray equals: #('b').
-	self assert: tree allDefinedVariables asSortedCollection asArray equals: #('a' 'arg1' 'b').
-	self assert: tree allArgumentVariables asSortedCollection asArray equals: #('a' 'arg1').
-	self assert: tree allTemporaryVariables asSortedCollection asArray equals: #('b').
+	self assert: aNode blockVariables asSortedCollection asArray equals: #(#arg1).
+	self assert: aNode temporaryVariables asSortedCollection asArray equals: #(#b).
+	self assert: tree allDefinedVariables asSortedCollection asArray equals: #(#a #arg1 #b).
+	self assert: tree allArgumentVariables asSortedCollection asArray equals: #(#a #arg1).
+	self assert: tree allTemporaryVariables asSortedCollection asArray equals: #(#b).
 ]
 
 { #category : 'tests' }
@@ -2085,11 +2085,11 @@ OCParserTest >> testWhichNodeIsContainedByReturnsCorrectVariableNodes [
 	| tree aNode bNode arg1Node |
 	tree := self parsedTestMethod.
 	aNode := tree whichNodeIsContainedBy: (112 to: 112).
-	self assert: aNode name equals: 'a'.
+	self assert: aNode name equals: #a.
 	bNode := tree whichNodeIsContainedBy: (119 to: 119).
-	self assert: bNode name equals: 'b'.
+	self assert: bNode name equals: #b.
 	arg1Node := tree whichNodeIsContainedBy: (102 to: 105).
-	self assert: arg1Node name equals: 'arg1'.
+	self assert: arg1Node name equals: #arg1.
 ]
 
 { #category : 'tests' }
