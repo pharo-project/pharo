@@ -51,12 +51,26 @@ RBPullUpVariableTransformation >> buildTransformations [
 				variable: variableName
 				class: each
 				classVariable: isClassVariable ]);
-		add: (RBAddVariableTransformation
+		add: ((RBAddVariableTransformation
 				model: self model
 				variable: variableName
 				class: className
-				classVariable: isClassVariable);
+				classVariable: isClassVariable)
+					slot: self pulledUpSlot;
+					yourself);
 		yourself
+]
+
+{ #category : 'private' }
+RBPullUpVariableTransformation >> pulledUpSlot [
+	"The slot the subclasses defining my variable agree on, kind and arguments, wherever each places it. When they disagree, or one is known only to the model, there is none: a plain instance variable is pulled up"
+
+	| slots |
+	slots := self variableDefinitionsInHierarchy collect: [ :each | self slotIn: each ].
+	(slots isEmpty or: [ slots includes: nil ]) ifTrue: [ ^ nil ].
+	^ (slots allSatisfy: [ :each | each hasSameDefinitionAs: slots first ])
+		  ifTrue: [ slots first ]
+		  ifFalse: [ nil ]
 ]
 
 { #category : 'api' }
