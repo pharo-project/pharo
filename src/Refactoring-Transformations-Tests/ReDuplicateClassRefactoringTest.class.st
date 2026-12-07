@@ -33,7 +33,7 @@ ReDuplicateClassRefactoringTest >> testDuplicateClassKeepsItsDefinition [
 			layout: VariableLayout;
 			slots: { (ReChangeMockSlot named: #foo tag: 5) };
 			classSlots: { (ReChangeMockSlot named: #bar tag: 6) };
-			sharedVariables: #( #Shared );
+			sharedVariables: { (ReChangeMockClassVariable named: #Shared tag: 7) };
 			package: #'Refactoring-Transformations-Tests' ].
 	(ReDuplicateClassRefactoring
 		model: model
@@ -47,7 +47,8 @@ ReDuplicateClassRefactoringTest >> testDuplicateClassKeepsItsDefinition [
 	self assert: copy localSlots first tag equals: 5.
 	self assert: copy classSide localSlots first class equals: ReChangeMockSlot.
 	self assert: copy classSide localSlots first tag equals: 6.
-	self assert: (copy directlyDefinesClassVariable: #Shared)
+	self assert: copy classVariables first class equals: ReChangeMockClassVariable.
+	self assert: copy classVariables first tag equals: 7
 ]
 
 { #category : 'tests' }

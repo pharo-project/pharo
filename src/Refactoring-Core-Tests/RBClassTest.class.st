@@ -72,6 +72,26 @@ RBClassTest >> testClassSide [
 	self deny: abstractTransformationClass isMeta.
 ]
 
+{ #category : 'tests' }
+RBClassTest >> testClassVariablesHoldNoValue [
+	"The model holds the definitions of the class variables. Their values stay with the variables it copied, even with a weak one, whose copies share its storage"
+
+	| value variable |
+	value := Object new.
+	variable := WeakClassVariable named: #Cache.
+	variable installingIn: nil.
+	variable write: value.
+	rbNamespace defineClass: [ :aBuilder |
+		aBuilder
+			name: #RBClassWithAValuedVariable;
+			superclass: Object;
+			sharedVariables: { variable };
+			package: #'Refactory-Testing' ].
+
+	self assert: (rbNamespace classNamed: #RBClassWithAValuedVariable) classVariables first value isNil.
+	self assert: variable read identicalTo: value
+]
+
 { #category : 'tests - definition' }
 RBClassTest >> testDefinesClassVariable [
 
@@ -247,6 +267,26 @@ RBClassTest >> testIsMeta [
 RBClassTest >> testObjectIsNotAbstract [
 	self deny: objectClass isAbstract.
 	self deny: objectClass classSide isAbstract
+]
+
+{ #category : 'tests' }
+RBClassTest >> testRenameClassVariableKeepsItsKind [
+
+	| class variable |
+	rbNamespace defineClass: [ :aBuilder |
+		aBuilder
+			name: #RBClassWithAKindOfVariable;
+			superclass: Object;
+			sharedVariables: { (ReChangeMockClassVariable named: #Foo tag: 5) };
+			package: #'Refactory-Testing' ].
+	class := rbNamespace classNamed: #RBClassWithAKindOfVariable.
+
+	class renameClassVariable: #Foo to: #Bar around: [  ].
+
+	variable := class classVariables first.
+	self assert: variable name equals: #Bar.
+	self assert: variable class equals: ReChangeMockClassVariable.
+	self assert: variable tag equals: 5
 ]
 
 { #category : 'tests - defining methods' }

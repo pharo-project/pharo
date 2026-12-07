@@ -125,7 +125,7 @@ ReDuplicateClassRefactoring >> copyClassDefinition [
 			layout: aClass layoutClass;
 			slots: aClass localSlots;
 			classSlots: aClass classSide localSlots;
-			sharedVariables: aClass classVariableNames;
+			sharedVariables: aClass classVariables;
 			sharedPools: aClass sharedPoolNames;
 			traitComposition: aClass traitComposition;
 			package: self packageName;
