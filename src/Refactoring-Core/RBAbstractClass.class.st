@@ -35,7 +35,8 @@ Class {
 		'subclasses',
 		'removedMethods',
 		'realClass',
-		'slots'
+		'slots',
+		'layoutClass'
 	],
 	#classVars : [
 		'LookupSuperclass'
@@ -536,6 +537,22 @@ RBAbstractClass >> isDefined [
 { #category : 'testing' }
 RBAbstractClass >> isMeta [
 	self subclassResponsibility
+]
+
+{ #category : 'accessing' }
+RBAbstractClass >> layoutClass [
+	"The class of the layout my definition asks for: the real class's layout until the model defines me, then the definition's. The class builder may still make me variable, as a subclass of a variable class"
+
+	^ layoutClass ifNil: [
+		  self isDefined
+			  ifTrue: [ self realClass classLayout class ]
+			  ifFalse: [ FixedLayout ] ]
+]
+
+{ #category : 'accessing' }
+RBAbstractClass >> layoutClass: aLayoutClass [
+
+	layoutClass := aLayoutClass
 ]
 
 { #category : 'accessing' }

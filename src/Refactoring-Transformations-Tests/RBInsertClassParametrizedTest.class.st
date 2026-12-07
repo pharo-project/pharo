@@ -113,6 +113,20 @@ RBInsertClassParametrizedTest >> testFailureSuperclassIsMetaclass [
 ]
 
 { #category : 'tests' }
+RBInsertClassParametrizedTest >> testInsertClassKeepsTheLayoutOfTheSubclass [
+
+	| refactoring arrayDefinition |
+	refactoring := (rbClass className: #InsertedClass)
+		               superclass: #ArrayedCollection;
+		               subclasses: { Array };
+		               packageName: #'Refactoring-Testing'.
+	self executeRefactoring: refactoring.
+
+	arrayDefinition := refactoring changes changes detect: [ :each | each changeClassName = #Array ].
+	self assert: arrayDefinition builder layoutClass equals: VariableLayout
+]
+
+{ #category : 'tests' }
 RBInsertClassParametrizedTest >> testInsertClassKeepsTheVariablesOfTheSubclassTraits [
 	"A class definition lists only the class's own slots: the model keeps those its traits give it"
 
