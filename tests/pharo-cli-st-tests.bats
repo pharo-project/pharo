@@ -26,7 +26,7 @@ teardown() {
 # }
 
 @test "st can load a valid st file and quit" {
-  echo 'Transcript show: 3 + 5; cr' > "$WORKDIR/test-code.st"
+  echo 'Transcript show: 3 + 5; newLine' > "$WORKDIR/test-code.st"
   run_pharo st "$WORKDIR/test-code.st" --quit
   assert_success
   assert_output "8"
@@ -64,7 +64,7 @@ teardown() {
   run_pharo st --quit "$WORKDIR/define-global.st"
   assert_success
 
-  echo "Transcript show: (Smalltalk at: #CommandLineHandler) printString; cr." > "$WORKDIR/check-global.st"
+  echo "Transcript show: (Smalltalk at: #CommandLineHandler) printString; newLine." > "$WORKDIR/check-global.st"
   run_pharo st --quit "$WORKDIR/check-global.st"
   assert_success
   refute_line "123"
@@ -77,7 +77,7 @@ teardown() {
   assert_success
 
   # Check that the evaluation of the previous script has been persisted
-  echo "Transcript show: (Smalltalk at: #MyGlobal) printString; cr." > "$WORKDIR/check-global.st"
+  echo "Transcript show: (Smalltalk at: #MyGlobal) printString; newLine." > "$WORKDIR/check-global.st"
   run_pharo st "$WORKDIR/check-global.st" --quit
   assert_success
   assert_line "123"
