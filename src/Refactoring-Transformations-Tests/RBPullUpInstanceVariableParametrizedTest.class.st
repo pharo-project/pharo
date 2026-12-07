@@ -18,21 +18,21 @@ RBPullUpInstanceVariableParametrizedTest class >> testParameters [
 
 { #category : 'utilities' }
 RBPullUpInstanceVariableParametrizedTest >> movedSlotRootWithLeavesDefining: aCollectionOfSlotArrays through: aSelector [
-	"A root class with no slot, and a subclass for each array of aCollectionOfSlotArrays, which the class builder gets through aSelector: #slots: for the instance side, #classSlots: for the class side. The classes exist only in the model"
+	"A root class with no slot, and a subclass for each array of aCollectionOfSlotArrays, which the class builder gets through aSelector: #slots: for the instance side, #classSlots: for the class side"
 
-	model defineClass: [ :aBuilder |
-		aBuilder
-			superclass: Object;
-			name: #RBMovedSlotRoot;
-			package: #'Refactory-Test data' ].
+	| root |
+	root := self class classInstaller make: [ :aBuilder |
+		        aBuilder
+			        name: #RBMovedSlotRoot;
+			        package: #RefactoringMovedSlotsForTest ].
 	aCollectionOfSlotArrays doWithIndex: [ :slots :index |
-		model defineClass: [ :aBuilder |
+		self class classInstaller make: [ :aBuilder |
 			aBuilder
-				superclassName: #RBMovedSlotRoot;
+				superclass: root;
 				name: ('RBMovedSlotLeaf' , index printString) asSymbol;
 				perform: aSelector with: slots;
-				package: #'Refactory-Test data' ] ].
-	^ model classNamed: #RBMovedSlotRoot
+				package: #RefactoringMovedSlotsForTest ] ].
+	^ root
 ]
 
 { #category : 'running' }
@@ -42,11 +42,44 @@ RBPullUpInstanceVariableParametrizedTest >> setUp [
 	model := self modelOnClasses: { RBLintRuleTestData . RBBasicLintRuleTestData . RBFooLintRuleTestData }
 ]
 
+{ #category : 'running' }
+RBPullUpInstanceVariableParametrizedTest >> tearDown [
+
+	self packageOrganizer removePackage: #RefactoringMovedSlotsForTest.
+	super tearDown
+]
+
 { #category : 'failure tests' }
 RBPullUpInstanceVariableParametrizedTest >> testFailurePullUpVariableNotDefined [
 
 	self shouldFail: (self createRefactoringWithModel: model andArguments:
 			 { 'notDefinedVariable'. #RBLintRuleTestData })
+]
+
+{ #category : 'tests' }
+RBPullUpInstanceVariableParametrizedTest >> testModelPullUpKeepsTheKindOfTheClassSideSlot [
+	"The classes exist only in the model, so the model alone knows the slots"
+
+	| root |
+	model defineClass: [ :aBuilder |
+		aBuilder
+			superclass: Object;
+			name: #RBModelSlotRoot;
+			package: #'Refactory-Test data' ].
+	#( #RBModelSlotLeaf1 #RBModelSlotLeaf2 ) do: [ :leafName |
+		model defineClass: [ :aBuilder |
+			aBuilder
+				superclassName: #RBModelSlotRoot;
+				name: leafName;
+				classSlots: { (ReChangeMockSlot named: #foo tag: 5) };
+				package: #'Refactory-Test data' ] ].
+	root := model classNamed: #RBModelSlotRoot.
+
+	self executeRefactoring: (self createRefactoringWithModel: model andArguments: { 'foo'. #'RBModelSlotRoot class' }).
+
+	self assert: root classSide localSlots first class equals: ReChangeMockSlot.
+	self assert: root classSide localSlots first tag equals: 5.
+	self deny: ((model classNamed: #RBModelSlotLeaf1) classSide directlyDefinesInstanceVariable: #foo)
 ]
 
 { #category : 'tests' }
@@ -128,11 +161,11 @@ RBPullUpInstanceVariableParametrizedTest >> testPullUpKeepsTheKindOfTheClassSide
 			        { (ReChangeMockSlot named: #foo tag: 5) } }
 		        through: #classSlots:.
 
-	self executeRefactoring: (self createRefactoringWithModel: model andArguments: { 'foo'. #'RBMovedSlotRoot class' }).
+	(self createRefactoringWithArguments: { 'foo'. #'RBMovedSlotRoot class' }) execute.
 
-	self assert: root classSide localSlots first class equals: ReChangeMockSlot.
-	self assert: root classSide localSlots first tag equals: 5.
-	self deny: (root subclasses anySatisfy: [ :each | each classSide directlyDefinesInstanceVariable: #foo ])
+	self assert: (root class slotNamed: #foo) class equals: ReChangeMockSlot.
+	self assert: (root class slotNamed: #foo) tag equals: 5.
+	self deny: (root subclasses anySatisfy: [ :each | each class definesSlotNamed: #foo ])
 ]
 
 { #category : 'tests' }
@@ -148,11 +181,11 @@ RBPullUpInstanceVariableParametrizedTest >> testPullUpKeepsTheKindOfTheSlot [
 			        { (ReChangeMockSlot named: #foo tag: 5) } }
 		        through: #slots:.
 
-	self executeRefactoring: (self createRefactoringWithModel: model andArguments: { 'foo'. #RBMovedSlotRoot }).
+	(self createRefactoringWithArguments: { 'foo'. #RBMovedSlotRoot }) execute.
 
-	self assert: root localSlots first class equals: ReChangeMockSlot.
-	self assert: root localSlots first tag equals: 5.
-	self deny: (root subclasses anySatisfy: [ :each | each directlyDefinesInstanceVariable: #foo ])
+	self assert: (root slotNamed: #foo) class equals: ReChangeMockSlot.
+	self assert: (root slotNamed: #foo) tag equals: 5.
+	self deny: (root subclasses anySatisfy: [ :each | each definesSlotNamed: #foo ])
 ]
 
 { #category : 'tests' }
@@ -166,7 +199,7 @@ RBPullUpInstanceVariableParametrizedTest >> testPullUpOfDifferentSlotsAddsAnInst
 			        { (ReChangeMockSlot named: #foo tag: 6) } }
 		        through: #slots:.
 
-	self executeRefactoring: (self createRefactoringWithModel: model andArguments: { 'foo'. #RBMovedSlotRoot }).
+	(self createRefactoringWithArguments: { 'foo'. #RBMovedSlotRoot }) execute.
 
-	self assert: root localSlots first class equals: InstanceVariableSlot
+	self assert: (root slotNamed: #foo) class equals: InstanceVariableSlot
 ]

@@ -10,7 +10,7 @@ RBMetaclass instancePointClass
 
 ## Design Rationale
 
-- I keep only the differences with the real class (`realClass`, nil for a new class): new or changed methods in `newMethods`, removed selectors in `removedMethods`, and my own `superclass` and `subclasses` once they are changed. My `slots` are copies of the real class's, taken when first asked, so that the model changes them and never the class. The rest is answered from the real class, converted into model objects of the same namespace (e.g. `superclass` answers `model classFor: realClass superclass`).
+- I keep only the differences with the real class (`realClass`, nil for a new class): new or changed methods in `newMethods`, removed selectors in `removedMethods`, and my own `superclass` and `subclasses` once they are changed. My slots are copies of the real class's, taken when first asked (`privateSlots`), so that the model changes them and never the class. The rest is answered from the real class, converted into model objects of the same namespace (e.g. `superclass` answers `model classFor: realClass superclass`).
 - `LookupSuperclass` is a marker meaning ""not changed, ask the real class"", because nil is a valid superclass.
 - Each change I make is also recorded by my model (`model compile:in:classified:`, `model removeMethod:from:`...), so the model changes stay in step with what I answer.
 - Two class models are equal when they have the same class, name and model.
@@ -517,7 +517,7 @@ RBAbstractClass >> instanceVariableNames [
 RBAbstractClass >> instanceVariableNames: aCollectionOfStrings [
 	"Plain instance variables of these names"
 
-	self slots: (aCollectionOfStrings asOrderedCollection collect: [ :each | InstanceVariableSlot named: each ])
+	slots := aCollectionOfStrings asOrderedCollection collect: [ :each | InstanceVariableSlot named: each ]
 ]
 
 { #category : 'testing' }
@@ -560,9 +560,18 @@ RBAbstractClass >> localSelectors [
 
 { #category : 'accessing' }
 RBAbstractClass >> localSlots [
-	"The slots I define myself, without those a trait gives me, as `ClassDescription>>#localSlots` answers them"
+	"Copies of the slots I define myself, without those a trait gives me, as `ClassDescription>>#localSlots` answers them"
 
-	^ self privateSlots select: [ :each | each isDefinedByOwningClass ]
+	^ self privateSlots select: [ :each | each isDefinedByOwningClass ] thenCollect: [ :each | each copy ]
+]
+
+{ #category : 'accessing' }
+RBAbstractClass >> localSlots: aCollection [
+	"Copies of aCollection become the slots I define myself. I keep those my traits give me, which a class definition does not list"
+
+	slots := (aCollection collect: [ :each | each copy ] as: OrderedCollection)
+		         addAll: (self privateSlots reject: [ :each | each isDefinedByOwningClass ]);
+		         yourself
 ]
 
 { #category : 'method accessing' }
@@ -752,19 +761,6 @@ RBAbstractClass >> setterMethodFor: aVariableName [
 			(self checkSelector: each using: matcher) isNotNil
 				and: [ (self subclassRedefines: each) not ] ]
 		ifNone: [ nil ]
-]
-
-{ #category : 'accessing' }
-RBAbstractClass >> slots [
-	"The slots of my instance variables, those a trait gives me included, as `ClassDescription>>#slots` answers them"
-
-	^ self privateSlots copy
-]
-
-{ #category : 'accessing' }
-RBAbstractClass >> slots: aCollection [
-
-	slots := aCollection asOrderedCollection
 ]
 
 { #category : 'accessing' }

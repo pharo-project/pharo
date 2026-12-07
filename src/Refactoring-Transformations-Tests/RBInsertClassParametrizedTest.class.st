@@ -113,6 +113,23 @@ RBInsertClassParametrizedTest >> testFailureSuperclassIsMetaclass [
 ]
 
 { #category : 'tests' }
+RBInsertClassParametrizedTest >> testInsertClassKeepsTheVariablesOfTheSubclassTraits [
+	"A class definition lists only the class's own slots: the model keeps those its traits give it"
+
+	| refactoring subclass |
+	refactoring := (rbClass className: #InsertedClass)
+		               superclass: #Object;
+		               subclasses: { RBClassUsingSharedPoolForTestData };
+		               packageName: #'Refactoring-Testing'.
+	self executeRefactoring: refactoring.
+
+	subclass := refactoring model classNamed: #RBClassUsingSharedPoolForTestData.
+	self assert: subclass superclass name equals: #InsertedClass.
+	self assert: (subclass directlyDefinesInstanceVariable: #var1).
+	self assertEmpty: subclass localSlots
+]
+
+{ #category : 'tests' }
 RBInsertClassParametrizedTest >> testInsertClassWithinExistingHiearchy [
 
 	| refactoring insertedClass parentOfInsertedClass childOfInsertedClass |

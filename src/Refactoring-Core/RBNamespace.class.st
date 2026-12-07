@@ -385,8 +385,8 @@ RBNamespace >> defineClass: aBlock [
 					self rootClasses add: newClass.
 					newClass classSide superclass: (self classFor: Object class superclass) ]
 				ifNotNil: [ newClass classSide superclass: newClass superclass classSide ] ].
-	newClass slots: (change builder slots collect: [ :each | each copy ]).
-	newClass classSide slots: (change builder classSlots collect: [ :each | each copy ]).
+	newClass localSlots: change builder slots.
+	newClass classSide localSlots: change builder classSlots.
 	newClass classVariableNames: (change classVariableNames ifNil: [ '' ]).
 	newClass poolDictionaryNames: (change sharedPoolNames ifNil: [ '' ]).
 	newClass traitComposition: change traitComposition.
