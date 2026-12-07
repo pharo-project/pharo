@@ -81,6 +81,7 @@ ReDuplicateClassRefactoring >> applicabilityPreconditions [
 		  (RBCondition isValidClassName: className).
 		  (RBCondition isGlobal: className in: self model) not.
 		  ((RBCondition withBlock: [ self packageName isNotEmpty ]) errorMacro: 'Invalid package name') }
+	  , self newSuperclassPreconditions
 ]
 
 { #category : 'transforming' }
@@ -116,7 +117,7 @@ ReDuplicateClassRefactoring >> copyClassDefinition [
 	"The copy has the definition of the class, its layout and slots included, so that its slots keep their kinds"
 
 	| superclass |
-	superclass := aClass superclass ifNil: [
+	superclass := self newSuperclass ifNil: [
 		              self refactoringError: 'The new class'' superclass is missing from the model' ].
 	self model defineClass: [ :builder |
 		builder
@@ -188,6 +189,55 @@ ReDuplicateClassRefactoring >> instanceMethods: anObject [
 	instanceMethods := anObject
 ]
 
+{ #category : 'preconditions' }
+ReDuplicateClassRefactoring >> layoutFitsUnder: aSuperclass [
+	"Whether the class builder can give the copy its layout under aSuperclass. Only an installed superclass, with the layout the model gives it, has a layout to ask"
+
+	| superclassLayout |
+	(aSuperclass isDefined and: [ aSuperclass layoutClass = aSuperclass realClass classLayout class ]) ifFalse: [ ^ true ].
+	aSuperclass realClass isImmediateClass ifTrue: [ ^ false ].
+	superclassLayout := aSuperclass realClass classLayout.
+	^ [
+	  aClass layoutClass extending: superclassLayout scope: superclassLayout slotScope host: nil.
+	  true ]
+		  on: IncompatibleLayoutConflict
+		  do: [ false ]
+]
+
+{ #category : 'preconditions' }
+ReDuplicateClassRefactoring >> methods: methods use: variableNames missingFrom: aBehavior [
+	"None of methods may use a variable of variableNames, which aBehavior does not define"
+
+	^ variableNames asSet sorted collect: [ :name |
+		  RBCondition
+			  withBlock: [ methods noneSatisfy: [ :each | each refersToVariable: name ] ]
+			  errorString: 'A copied method uses ' , name , ', which ' , aBehavior name , ' does not define' ]
+]
+
+{ #category : 'accessing' }
+ReDuplicateClassRefactoring >> newSuperclass [
+	"The superclass of the copy: the one chosen for it, else the class's, looked up in the model of the class as its own superclass is"
+
+	^ superclassName
+		  ifNil: [ aClass superclass ]
+		  ifNotNil: [ :name | aClass model classNamed: name asSymbol ]
+]
+
+{ #category : 'preconditions' }
+ReDuplicateClassRefactoring >> newSuperclassPreconditions [
+	"The superclass chosen for the copy must be a class that can take its layout, must not define a variable the copy defines, and must define those the copied methods take from the superclass of the class"
+
+	| superclass |
+	(superclassName isNil or: [ aClass isTrait ]) ifTrue: [ ^ #(  ) ].
+	superclass := self newSuperclass ifNil: [ ^ #(  ) ].
+	(superclass isMeta or: [ superclass isTrait ]) ifTrue: [
+		^ { (RBCondition withBlock: [ false ] errorString: superclass name , ' cannot be the superclass of a class') } ].
+	^ { (RBCondition
+		   withBlock: [ self layoutFitsUnder: superclass ]
+		   errorString: 'The ' , aClass layoutClass name , ' of the copy cannot extend the layout of ' , superclass name) }
+	  , (self variablesDefinedPreconditionsUnder: superclass) , (self variablesUsedPreconditionsUnder: superclass)
+]
+
 { #category : 'accessing' }
 ReDuplicateClassRefactoring >> packageName [
 
@@ -229,4 +279,27 @@ ReDuplicateClassRefactoring >> sourceClass: classToCopy [
 ReDuplicateClassRefactoring >> superclassName: aClassName [ 
 
 	superclassName := aClassName
+]
+
+{ #category : 'preconditions' }
+ReDuplicateClassRefactoring >> variablesDefinedPreconditionsUnder: aSuperclass [
+	"aSuperclass must not define a variable the copy defines"
+
+	^ (aClass localSlots collect: [ :each | (RBCondition definesInstanceVariable: each name in: aSuperclass) not ] as: Array)
+	  , (aClass classSide localSlots collect: [ :each | (RBCondition definesInstanceVariable: each name in: aSuperclass classSide) not ] as: Array)
+	  , (aClass classVariableNames collect: [ :each | (RBCondition definesClassVariable: each in: aSuperclass) not ] as: Array)
+]
+
+{ #category : 'preconditions' }
+ReDuplicateClassRefactoring >> variablesUsedPreconditionsUnder: aSuperclass [
+	"The copied methods must find under aSuperclass the variables they use from the superclass of the class: they would not compile without them"
+
+	| oldSuperclass lostPools |
+	oldSuperclass := aClass superclass ifNil: [ ^ #(  ) ].
+	lostPools := oldSuperclass allPoolDictionaryNames reject: [ :each |
+		             (aSuperclass definesPoolDictionary: each) or: [ aClass directlyDefinesPoolDictionary: each ] ].
+	^ (self methods: self instanceMethods use: (oldSuperclass allInstanceVariableNames reject: [ :each | aSuperclass definesInstanceVariable: each ]) missingFrom: aSuperclass)
+	  , (self methods: self classMethods use: (oldSuperclass classSide allInstanceVariableNames reject: [ :each | aSuperclass classSide definesInstanceVariable: each ]) missingFrom: aSuperclass classSide)
+	  , (self methods: self instanceMethods , self classMethods use: (oldSuperclass allClassVariableNames reject: [ :each | aSuperclass definesClassVariable: each ]) missingFrom: aSuperclass)
+	  , (self methods: self instanceMethods , self classMethods use: (lostPools flatCollect: [ :each | (aClass model classNamed: each) ifNil: [ #(  ) ] ifNotNil: [ :pool | pool classVariableNames ] ]) missingFrom: aSuperclass)
 ]

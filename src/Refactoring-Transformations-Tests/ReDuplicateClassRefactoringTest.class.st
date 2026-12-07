@@ -69,6 +69,33 @@ ReDuplicateClassRefactoringTest >> testDuplicateClassLeavesTheVariablesOfItsTrai
 ]
 
 { #category : 'tests' }
+ReDuplicateClassRefactoringTest >> testDuplicateClassUnderTheChosenSuperclass [
+
+	model defineClass: [ :builder |
+		builder
+			superclassName: #Object;
+			name: #RBModelOnlySuperclass;
+			package: #'Refactoring-Transformations-Tests' ].
+	model defineClass: [ :builder |
+		builder
+			superclassName: #Object;
+			name: #RBModelOnlyClass;
+			slots: { #foo };
+			package: #'Refactoring-Transformations-Tests' ].
+	(model classNamed: #RBModelOnlyClass) compile: 'foo ^ foo' classified: #( #accessing ).
+	(ReDuplicateClassRefactoring
+		model: model
+		copyClass: #RBModelOnlyClass
+		withName: #RBModelOnlyClassCopy
+		in: #'Refactoring-Transformations-Tests')
+		superclassName: #RBModelOnlySuperclass;
+		generateChanges.
+
+	self assert: (model classNamed: #RBModelOnlyClassCopy) superclass equals: (model classNamed: #RBModelOnlySuperclass).
+	self assert: ((model classNamed: #RBModelOnlyClassCopy) directlyDefinesMethod: #foo)
+]
+
+{ #category : 'tests' }
 ReDuplicateClassRefactoringTest >> testDuplicateTrait [
 
 	| refactoring duplicate addition |
@@ -106,4 +133,87 @@ ReDuplicateClassRefactoringTest >> testDuplicateTraitKeepsItsSlots [
 	self assert: copy localSlots first tag equals: 5.
 	self assert: copy classSide localSlots first class equals: ReChangeMockSlot.
 	self assert: copy classSide localSlots first tag equals: 6
+]
+
+{ #category : 'tests' }
+ReDuplicateClassRefactoringTest >> testFailureDuplicateClassUnderASuperclassDefiningItsVariables [
+	"The chosen superclass already defines a variable of the class: the copy could not define it again"
+
+	model defineClass: [ :builder |
+		builder
+			superclassName: #Object;
+			name: #RBModelOnlySuperclass;
+			slots: { #foo };
+			classSlots: { #bar };
+			sharedVariables: { #Shared };
+			package: #'Refactoring-Transformations-Tests' ].
+	{
+		[ :builder | builder slots: { #foo } ].
+		[ :builder | builder classSlots: { #bar } ].
+		[ :builder | builder sharedVariables: { #Shared } ] } do: [ :variables |
+		model defineClass: [ :builder |
+			builder
+				superclassName: #Object;
+				name: #RBModelOnlyClass;
+				package: #'Refactoring-Transformations-Tests'.
+			variables value: builder ].
+		self shouldFail: ((ReDuplicateClassRefactoring
+				  model: model
+				  copyClass: #RBModelOnlyClass
+				  withName: #RBModelOnlyClassCopy
+				  in: #'Refactoring-Transformations-Tests')
+				 superclassName: #RBModelOnlySuperclass;
+				 yourself) ]
+]
+
+{ #category : 'tests' }
+ReDuplicateClassRefactoringTest >> testFailureDuplicateClassUnderASuperclassLackingTheVariablesItsMethodsUse [
+	"A copied method would not compile without a variable the class gets from its superclass"
+
+	model defineClass: [ :builder |
+		builder
+			superclassName: #Object;
+			name: #RBModelOnlySuperclass;
+			package: #'Refactoring-Transformations-Tests' ].
+	model defineClass: [ :builder |
+		builder
+			superclassName: #Object;
+			name: #RBModelOnlyBase;
+			slots: { #inherited };
+			sharedVariables: { #Inherited };
+			package: #'Refactoring-Transformations-Tests' ].
+	#( 'useInherited ^ inherited' 'useInherited ^ Inherited' ) do: [ :source |
+		model defineClass: [ :builder |
+			builder
+				superclassName: #RBModelOnlyBase;
+				name: #RBModelOnlyClass;
+				package: #'Refactoring-Transformations-Tests' ].
+		(model classNamed: #RBModelOnlyClass) compile: source classified: #( #accessing ).
+		self shouldFail: ((ReDuplicateClassRefactoring
+				  model: model
+				  copyClass: #RBModelOnlyClass
+				  withName: #RBModelOnlyClassCopy
+				  in: #'Refactoring-Transformations-Tests')
+				 superclassName: #RBModelOnlySuperclass;
+				 yourself) ]
+]
+
+{ #category : 'tests' }
+ReDuplicateClassRefactoringTest >> testFailureDuplicateClassUnderASuperclassThatCannotTakeIt [
+	"A byte class cannot have a subclass with slots, and a metaclass or a trait cannot be the superclass of a class"
+
+	model defineClass: [ :builder |
+		builder
+			superclassName: #Object;
+			name: #RBModelOnlyClass;
+			slots: { #foo };
+			package: #'Refactoring-Transformations-Tests' ].
+	#( #ByteArray #'Object class' #TComparable ) do: [ :superclassName |
+		self shouldFail: ((ReDuplicateClassRefactoring
+				  model: model
+				  copyClass: #RBModelOnlyClass
+				  withName: #RBModelOnlyClassCopy
+				  in: #'Refactoring-Transformations-Tests')
+				 superclassName: superclassName;
+				 yourself) ]
 ]
