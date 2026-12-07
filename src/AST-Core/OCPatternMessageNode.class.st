@@ -72,8 +72,10 @@ OCPatternMessageNode >> match: aNode inContext: aDictionary [
 		ifTrue:
 			[^(aDictionary at: self selectorParts first ifAbsentPut: [aNode selector])
 				== aNode selector and:
-						[(aDictionary at: arguments first ifAbsentPut: [aNode arguments])
-							= aNode arguments]].
+						[arguments isEmpty
+							ifTrue: [aNode arguments isEmpty]
+							ifFalse: [(aDictionary at: arguments first ifAbsentPut: [aNode arguments])
+								= aNode arguments]]].
 	^self matchArgumentsAgainst: aNode inContext: aDictionary
 ]
 
