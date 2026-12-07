@@ -15,7 +15,7 @@ ClapCommandTest >> testShouldArgumentsBeOkWhenMatched [
 	context := ClapCommandLineExamples hello activateWith: #('hello' 'world' '--help').
 	command := context command.
 	
-	self assertCollection: command commandSpecIdentifiers hasSameElements: #('hello').
+	self assertCollection: command commandSpecIdentifiers hasSameElements: #(#hello).
 	self assert: (command hasFlag: 'help').
 	self assertCollection: (command positional: #who) hasSameElements: #('world').
 ]
@@ -95,7 +95,7 @@ ClapCommandTest >> testShouldGetDefaultValueWhenAskingForAMissingNestedPositiona
 	
 	self 
 		assert: (command positional: #language)
-		equals: #fr
+		equals: 'fr'
 ]
 
 { #category : 'tests' }
@@ -125,8 +125,7 @@ ClapCommandTest >> testShouldGetFlagPositionalValueWhenAskingForAFlagHavingPosit
 	
 	self 
 		assert: (command positional: #language)
-		equals: #fr
-
+		equals: 'fr'
 ]
 
 { #category : 'tests' }
@@ -174,7 +173,7 @@ ClapCommandTest >> testShouldSubCommandsBeOkWhenMatched [
 	
 	self 
 		assertCollection: command commandSpecIdentifiers 
-		hasSameElements: #('git' 'status').
+		hasSameElements: #(#git #status).
 ]
 
 { #category : 'tests' }
@@ -213,6 +212,6 @@ ClapCommandTest >> testShouldValidationFailWhenAskingForAPositionalWithMissingVa
 	self assert: problem class equals: ClapNestedPositionalValidation.
 	self 
 		assertCollection: (validationReport problems flatCollect: [:pb | pb validation missingValueIdentifiers])
-		hasSameElements: #('foo-value' 'bar-value').
+		hasSameElements: #(#'foo-value' #'bar-value').
 	
 ]

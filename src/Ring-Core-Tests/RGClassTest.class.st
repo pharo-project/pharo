@@ -166,7 +166,7 @@ RGClassTest >> testPrinting [
 
 	aClass := RGClass named: 'Object'.
 
-	self assert: aClass printString equals: #Object
+	self assert: aClass printString equals: 'Object'
 ]
 
 { #category : 'tests' }

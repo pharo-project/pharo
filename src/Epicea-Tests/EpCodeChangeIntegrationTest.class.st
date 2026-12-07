@@ -213,8 +213,8 @@ EpCodeChangeIntegrationTest >> testMethodModificationOfProtocol [
 	events := self allLogEventsWith: EpMethodModification.
 	self assert: events size equals: 1.
 	event := events anyOne.
-	self assert: event oldMethod protocol equals: 'old'.
-	self assert: event newMethod protocol equals: 'new'
+	self assert: event oldMethod protocol equals: #old.
+	self assert: event newMethod protocol equals: #new
 ]
 
 { #category : 'tests' }
@@ -298,7 +298,7 @@ EpCodeChangeIntegrationTest >> testPackageTagAddition [
 
 	self assert: (self countLogEventsWith: EpPackageTagAddition) equals: 1.
 	self assert: (self allLogEventsWith: EpPackageTagAddition) first packageName equals: self packageNameForTesting.
-	self assert: (self allLogEventsWith: EpPackageTagAddition) first tagName equals: self packageTagNameForTesting
+	self assert: (self allLogEventsWith: EpPackageTagAddition) first tagName equals: self packageTagNameForTesting asSymbol
 ]
 
 { #category : 'tests' }
@@ -312,7 +312,7 @@ EpCodeChangeIntegrationTest >> testPackageTagRemoval [
 
 	self assert: (self countLogEventsWith: EpPackageTagRemoval) equals: 1.
 	self assert: (self allLogEventsWith: EpPackageTagRemoval) first packageName equals: self packageNameForTesting.
-	self assert: (self allLogEventsWith: EpPackageTagRemoval) first tagName equals: self packageTagNameForTesting
+	self assert: (self allLogEventsWith: EpPackageTagRemoval) first tagName equals: self packageTagNameForTesting asSymbol
 ]
 
 { #category : 'tests' }

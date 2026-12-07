@@ -99,15 +99,15 @@ RGReadOnlyImageBackendTest >> testClassTrait [
 	classTrait := RGTestTrait classTrait asRingMinimalDefinitionIn: env.
 	self assert: classTrait isTrait.
 	self assert: classTrait isMeta.
-	self assert: classTrait name equals: 'RGTestTrait classTrait'.
-	self assert: classTrait baseTrait name equals: 'RGTestTrait'.
-	self assert: classTrait category equals: 'Ring-Core-Tests'.
+	self assert: classTrait name equals: #'RGTestTrait classTrait'.
+	self assert: classTrait baseTrait name equals: #RGTestTrait.
+	self assert: classTrait category equals: #'Ring-Core-Tests'.
 	self assert: classTrait superclass name equals: #Trait.
 	self assert: classTrait comment content equals: RGTestTrait comment.
 	self assert: classTrait localMethods size equals: RGTestTrait classTrait localMethods size.
 	self assert: classTrait protocols asSortedCollection equals: RGTestTrait classTrait protocolNames asSortedCollection.
 	self assert: classTrait metaclass name equals: #MetaclassForTraits.
-	self assert: classTrait package name equals: 'Ring-Core-Tests'
+	self assert: classTrait package name equals: #'Ring-Core-Tests'
 ]
 
 { #category : 'tests' }
@@ -223,7 +223,7 @@ RGReadOnlyImageBackendTest >> testMethod [
 	self assert: (method time <= DateAndTime now).
 	self assert: method selector equals: #x.
 	self assert: (method package isRGObject and: [ method package isPackage ]).
-	self assert: method package name equals: 'Kernel'.
+	self assert: method package name equals: #Kernel.
 	self assert: method package identicalTo: method parent package.
 	self assert: method sourceCode equals: (Point >> #x) sourceCode.
 	self assert: method ast equals: (Point >> #x) ast
@@ -238,7 +238,7 @@ RGReadOnlyImageBackendTest >> testProtocols [
 
 	point := Point asRingMinimalDefinitionIn: env1.
 	self assert: point protocols notEmpty.
-	protocol := point protocols detect: [ :each | each = 'accessing' ].
+	protocol := point protocols detect: [ :each | each = #accessing ].
 	self assert: protocol isSymbol.
 
 	method := Point >> #x asRingMinimalDefinitionIn: env1.
@@ -248,7 +248,7 @@ RGReadOnlyImageBackendTest >> testProtocols [
 
 	self assert: protocol identicalTo: protocol2.
 	self assert: protocol isSymbol.
-	self assert: protocol equals: 'accessing'.
+	self assert: protocol equals: #accessing.
 
 	self
 		should: [
@@ -283,15 +283,15 @@ RGReadOnlyImageBackendTest >> testTrait [
 	self assert: trait isTrait.
 	self assert: trait isMeta not.
 	self assert: trait name equals: #RGTestTrait.
-	self assert: trait classTrait name equals: 'RGTestTrait classTrait'.
-	self assert: trait category equals: 'Ring-Core-Tests'.
+	self assert: trait classTrait name equals: #'RGTestTrait classTrait'.
+	self assert: trait category equals: #'Ring-Core-Tests'.
 	self assert: trait superclass identicalTo: trait.	"cycle, nil in reality"
 	self assert: trait comment content equals: RGTestTrait comment.
 	self assert: trait localMethods size equals: RGTestTrait localMethods size.
 	self assert: trait protocols asSortedCollection equals: RGTestTrait protocolNames asSortedCollection.
-	self assert: trait metaclass name equals: 'RGTestTrait classTrait'.
-	self assert: trait metaclass superclass name equals: 'Trait'.
-	self assert: trait package name equals: 'Ring-Core-Tests'
+	self assert: trait metaclass name equals: #'RGTestTrait classTrait'.
+	self assert: trait metaclass superclass name equals: #Trait.
+	self assert: trait package name equals: #'Ring-Core-Tests'
 ]
 
 { #category : 'tests' }

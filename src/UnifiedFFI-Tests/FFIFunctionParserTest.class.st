@@ -34,7 +34,7 @@ FFIFunctionParserTest >> assertIsNil: anArgument [
 { #category : 'asserting' }
 FFIFunctionParserTest >> assertIsSelf: anArgument [
 
-	self assert: anArgument value equals: 'self'
+	self assert: anArgument value equals: #self
 ]
 
 { #category : 'asserting' }
@@ -152,7 +152,7 @@ FFIFunctionParserTest >> testParseAnonymousFunction [
 
 		self assert: parser isAnonymous.
 		self assert: parser functionName isNil.
-		self assert: parser returnType asOldArraySpec equals: #('int' 2).
+		self assert: parser returnType asOldArraySpec equals: #(#int 2).
 
 		args := parser arguments.
 		self assert: args size equals: 8.
@@ -161,10 +161,10 @@ FFIFunctionParserTest >> testParseAnonymousFunction [
 		self assert: (args at: 2) asOldArraySpec equals: #(nil nil 'nil' 0).
 		self assert: (args at: 3) asOldArraySpec equals: #(nil nil -10 0).
 		self assert: (args at: 4) asOldArraySpec equals: #(nil nil 'FOO_BAR' 0).
-		self assert: (args at: 5) asOldArraySpec equals: #('a' nil 'int' 0).
-		self assert: (args at: 6) asOldArraySpec equals: #('_b' nil 'int' 1).
-		self assert: (args at: 7) asOldArraySpec equals: #('c' nil 'char' 2).
-		self assert: (args at: 8) asOldArraySpec equals: #('d_' nil 'void' 3 ) ]
+		self assert: (args at: 5) asOldArraySpec equals: #(#a nil #int 0).
+		self assert: (args at: 6) asOldArraySpec equals: #(#_b nil #int 1).
+		self assert: (args at: 7) asOldArraySpec equals: #(#c nil #char 2).
+		self assert: (args at: 8) asOldArraySpec equals: #(#d_ nil #void 3 ) ]
 ]
 
 { #category : 'tests' }
@@ -178,7 +178,7 @@ FFIFunctionParserTest >> testParseAnonymousFunctionNoArguments [
 
 		self assert: parser isAnonymous.
 		self assert: parser functionName isNil.
-		self assert: parser returnType asOldArraySpec equals: #('int' 2).
+		self assert: parser returnType asOldArraySpec equals: #(#int 2).
 
 		args := parser arguments.
 		self assert: args size equals: 0 ]
@@ -193,8 +193,8 @@ FFIFunctionParserTest >> testParseFunction [
 	do: [:spec |
 		parser := self newParser parseNamedFunction: spec.
 
-		self assert: parser functionName equals: 'function_n$a$m$e'.
-		self assert: parser returnType asOldArraySpec equals: #('int' 2).
+		self assert: parser functionName equals: #'function_n$a$m$e'.
+		self assert: parser returnType asOldArraySpec equals: #(#int 2).
 
 		args := parser arguments.
 		self assert: args size equals: 8.
@@ -203,10 +203,10 @@ FFIFunctionParserTest >> testParseFunction [
 		self assert: (args at: 2) asOldArraySpec equals: #(nil nil 'nil' 0).
 		self assert: (args at: 3) asOldArraySpec equals: #(nil nil -10 0).
 		self assert: (args at: 4) asOldArraySpec equals: #(nil nil 'FOO_BAR' 0).
-		self assert: (args at: 5) asOldArraySpec equals: #('a' nil 'int' 0).
-		self assert: (args at: 6) asOldArraySpec equals: #('_b' nil 'int' 1).
-		self assert: (args at: 7) asOldArraySpec equals: #('c' nil 'char' 2).
-		self assert: (args at: 8) asOldArraySpec equals: #('d_' nil 'void' 3 )
+		self assert: (args at: 5) asOldArraySpec equals: #(#a nil #int 0).
+		self assert: (args at: 6) asOldArraySpec equals: #(#_b nil #int 1).
+		self assert: (args at: 7) asOldArraySpec equals: #(#c nil #char 2).
+		self assert: (args at: 8) asOldArraySpec equals: #(#d_ nil #void 3 )
 	]
 ]
 
@@ -236,7 +236,7 @@ FFIFunctionParserTest >> testParseFunctionArrayHasFunctionName [
 
 	| spec |
 	spec := self newParser parseNamedFunction: #( type f ( void ) ).
-	self assert: spec functionName equals: 'f'
+	self assert: spec functionName equals: #f
 ]
 
 { #category : 'tests' }
@@ -244,7 +244,7 @@ FFIFunctionParserTest >> testParseFunctionArrayWithPointerReturnTypeHasFunctionN
 
 	| spec |
 	spec := self newParser parseNamedFunction: #( type * f ( void ) ).
-	self assert: spec functionName equals: 'f'
+	self assert: spec functionName equals: #f
 ]
 
 { #category : 'tests' }
@@ -256,8 +256,8 @@ FFIFunctionParserTest >> testParseFunctionNoArguments [
 	do: [:spec |
 		parser := self newParser parseNamedFunction: spec.
 
-		self assert: parser functionName equals: 'function_name'.
-		self assert: parser returnType asOldArraySpec equals: #('int' 2).
+		self assert: parser functionName equals: #function_name.
+		self assert: parser returnType asOldArraySpec equals: #(#int 2).
 
 		args := parser arguments.
 		self assert: args size equals: 0 ]
@@ -274,7 +274,7 @@ FFIFunctionParserTest >> testTypedConstantIntegerArgumentHasConstantValue [
 FFIFunctionParserTest >> testTypedConstantIntegerArgumentHasDefinedType [
 	| argument |
 	argument := self parseArgument: 'int 1'.
-	self assertType: argument named: 'int'
+	self assertType: argument named: #int
 ]
 
 { #category : 'tests' }
@@ -295,21 +295,21 @@ FFIFunctionParserTest >> testTypedDoublePointerVariableArgumentHasArity [
 FFIFunctionParserTest >> testTypedDoublePointerVariableArgumentHasName [
 	| argument |
 	argument := self parseArgument: 'arbitrary** a'.
-	self assertIsVariable: argument named: 'a'
+	self assertIsVariable: argument named: #a
 ]
 
 { #category : 'tests' }
 FFIFunctionParserTest >> testTypedDoublePointerVariableArgumentHasType [
 	| argument |
 	argument := self parseArgument: 'arbitrary** a'.
-	self assertType: argument named: 'arbitrary'
+	self assertType: argument named: #arbitrary
 ]
 
 { #category : 'tests' }
 FFIFunctionParserTest >> testTypedFalseArgumentHasDefinedType [
 	| argument |
 	argument := self parseArgument: 'int64 false'.
-	self assertType: argument named: 'int64'
+	self assertType: argument named: #int64
 ]
 
 { #category : 'tests' }
@@ -323,7 +323,7 @@ FFIFunctionParserTest >> testTypedFalseArgumentIsFalse [
 FFIFunctionParserTest >> testTypedFloatArgumentHasDefinedType [
 	| argument |
 	argument := self parseArgument: 'int64 1.32'.
-	self assertType: argument named: 'int64'
+	self assertType: argument named: #int64
 ]
 
 { #category : 'tests' }
@@ -344,21 +344,21 @@ FFIFunctionParserTest >> testTypedPointerVariableArgumentHasArity [
 FFIFunctionParserTest >> testTypedPointerVariableArgumentHasName [
 	| argument |
 	argument := self parseArgument: 'arbitrary* a'.
-	self assertIsVariable: argument named: 'a'
+	self assertIsVariable: argument named: #a
 ]
 
 { #category : 'tests' }
 FFIFunctionParserTest >> testTypedPointerVariableArgumentHasType [
 	| argument |
 	argument := self parseArgument: 'arbitrary* a'.
-	self assertType: argument named: 'arbitrary'
+	self assertType: argument named: #arbitrary
 ]
 
 { #category : 'tests' }
 FFIFunctionParserTest >> testTypedStringArgumentHasDefinedType [
 	| argument |
 	argument := self parseArgument: 'stringy ''a string'''.
-	self assertType: argument named: 'stringy'
+	self assertType: argument named: #stringy
 ]
 
 { #category : 'tests' }
@@ -372,7 +372,7 @@ FFIFunctionParserTest >> testTypedStringArgumentIsString [
 FFIFunctionParserTest >> testTypedStringSelfArgumentHasDefinedType [
 	| argument |
 	argument := self parseArgument: 'stringy ''self'''.
-	self assertType: argument named: 'stringy'
+	self assertType: argument named: #stringy
 ]
 
 { #category : 'tests' }
@@ -386,7 +386,7 @@ FFIFunctionParserTest >> testTypedStringSelfArgumentIsString [
 FFIFunctionParserTest >> testTypedTrueArgumentHasDefinedType [
 	| argument |
 	argument := self parseArgument: 'int64 true'.
-	self assertType: argument named: 'int64'
+	self assertType: argument named: #int64
 ]
 
 { #category : 'tests' }
@@ -400,14 +400,14 @@ FFIFunctionParserTest >> testTypedTrueArgumentIsTrue [
 FFIFunctionParserTest >> testTypedVariableArgumentHasName [
 	| argument |
 	argument := self parseArgument: 'arbitrary a'.
-	self assertIsVariable: argument named: 'a'
+	self assertIsVariable: argument named: #a
 ]
 
 { #category : 'tests' }
 FFIFunctionParserTest >> testTypedVariableArgumentHasType [
 	| argument |
 	argument := self parseArgument: 'arbitrary a'.
-	self assertType: argument named: 'arbitrary'
+	self assertType: argument named: #arbitrary
 ]
 
 { #category : 'tests' }

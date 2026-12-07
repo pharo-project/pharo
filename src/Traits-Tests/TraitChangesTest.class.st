@@ -63,6 +63,6 @@ TraitChangesTest >> testconfigureBuilderWithNameTraitCompositionInstanceVariable
 		           package: self packageNameForTests.
 
 	self assert: builder slots size equals: 2.
-	self assert: builder slots first name equals: 'a'.
-	self assert: builder slots second name equals: 'b'
+	self assert: builder slots first name equals: #a.
+	self assert: builder slots second name equals: #b
 ]

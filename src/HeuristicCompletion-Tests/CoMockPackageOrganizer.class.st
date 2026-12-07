@@ -25,7 +25,7 @@ CoMockPackageOrganizer >> initialize [
 { #category : 'initialization' }
 CoMockPackageOrganizer >> packageNamed: aSymbol ifAbsent: errorBlock [
 
-	^ packages detect: [ :each | each name asSymbol = aSymbol ]
+	^ packages detect: [ :each | each name asSymbol = aSymbol asSymbol ]
 ]
 
 { #category : 'initialization' }

@@ -170,7 +170,7 @@ ShiftTraitBuilderTest >> testTraitNoSlotsNoUse [
 	trait := builder build.
 
 	self assert: trait name equals: #TPoint3.
-	self assert: trait package name equals: '_UnpackagedPackage'
+	self assert: trait package name equals: #_UnpackagedPackage
 ]
 
 { #category : 'tests' }
@@ -184,5 +184,5 @@ ShiftTraitBuilderTest >> testTraitUse [
 
 	self assert: trait name equals: #TPoint3.
 	self assert: trait traitComposition innerClass equals: TViewModelMock.
-	self assert: trait package name equals: '_UnpackagedPackage'
+	self assert: trait package name equals: #_UnpackagedPackage
 ]

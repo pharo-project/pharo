@@ -96,7 +96,7 @@ MCClassDefinitionTest >> testCreation [
 	self assert: d className equals: #MCMockClassA.
 	self assert: d superclassName equals: #MCMock.
 	self assert: d type equals: #normal.
-	self assert: d category equals: self mockCategoryName.
+	self assert: d category equals: self mockCategoryName asSymbol.
 	self assert: d instVarNames asArray equals: #('ivar').
 	self assert: d classVarNames asArray equals: #('CVar' 'InitializationOrder').
 	self assert: d classInstVarNames asArray equals: #().
@@ -227,7 +227,7 @@ MCClassDefinitionTest >> testLoadAndUnload [
 	self assertEmpty: c instVarNames.
 	self assertEmpty: c classVarNames.
 	self assertEmpty: c sharedPools.
-	self assert: c category equals: self packageForTestName.
+	self assert: c category equals: self packageForTestName asSymbol.
 	self assert: c comment equals: (self commentForClass: 'MCMockClassC').
 	self
 		assert: c commentStamp
