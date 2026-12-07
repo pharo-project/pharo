@@ -1640,6 +1640,13 @@ Object >> retryWithGC: execBlock until: testBlock [
 	^execBlock value
 ]
 
+{ #category : 'comparing' }
+Object >> sameContentAs: anObject [
+	"Answer whether the receiver and anObject have the same content. By default this is #=; Strings and Symbols compare their characters, whatever their kinds."
+
+	^ self = anObject
+]
+
 { #category : 'write barrier' }
 Object >> setIsReadOnlyObject: aBoolean [
 	"If the VM supports read-only objects it will not write to read-only objects.
