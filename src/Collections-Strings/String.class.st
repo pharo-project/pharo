@@ -2426,9 +2426,9 @@ String >> sameAs: aString [
 String >> sameContentAs: anObject [
 	"Answer whether anObject is a String or a Symbol with the same characters as the receiver, whatever their kinds. The comparison is case-sensitive (see #sameAs:)."
 
-	" 'abc' sameContentAs: #abc >>> true"
-	" #abc sameContentAs: 'abc' >>> true"
-	" 'abc' sameContentAs: 'abd' >>> false"
+	" ('abc' sameContentAs: #abc) >>> true"
+	" (#abc sameContentAs: 'abc') >>> true"
+	" ('abc' sameContentAs: 'abd') >>> false"
 
 	(anObject isString and: [ self size = anObject size ]) ifFalse: [ ^ false ].
 	^ (self compare: self with: anObject) = 0
