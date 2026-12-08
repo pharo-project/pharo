@@ -1176,7 +1176,7 @@ Object >> longPrintStringLimitedTo: aLimitValue [
 	str := String streamContents: [ :aStream | self longPrintOn: aStream limitedTo: aLimitValue indent: 0 ].
 
 	"Objects without inst vars should return something"
-	^ str ifEmpty: [ self printString , String cr ]
+	^ str ifEmpty: [ self printString , String newLine ]
 ]
 
 { #category : 'testing' }
