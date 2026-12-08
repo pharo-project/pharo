@@ -86,6 +86,28 @@ DebugPointObserverTest >> testNotifyDebugPointRemoved [
 ]
 
 { #category : 'tests' }
+DebugPointObserverTest >> testNotifyDisabledDebugPointNotHit [
+
+	self class codeSupportAnnouncer when: DebugPointHit send: #update: to: observer.
+	dp := DebugPointManager installNew: DebugPoint on: node.
+
+	dp disable.
+
+	DummyTestClass new id: 2.
+
+	self assert: observer tag isNil.
+
+	"Reenabling the DebugPoint counts it again"
+	dp enable.
+
+	DummyTestClass new id: 2.	
+
+	self assert: observer tag class equals: DebugPointHit.
+	self assert: observer tag debugPoint identicalTo: dp.
+	self assertCollection: (Set withAll: observer tag nodes) equals: { (DummyTestClass >> #id:) ast } asSet
+]
+
+{ #category : 'tests' }
 DebugPointObserverTest >> testNotifyVariableDebugPointHit [
 
 	| obj |

@@ -16,6 +16,7 @@ Class {
 ClyBrowseCoveringTestCaseCommand >> canBeExecuted [
 
 	super canBeExecuted ifFalse: [ ^ false ].
+	self context hasSelectedItems ifFalse: [ ^ false ].
 
 	^ self context lastSelectedItem hasProperty: ClyTestedClassProperty
 ]
