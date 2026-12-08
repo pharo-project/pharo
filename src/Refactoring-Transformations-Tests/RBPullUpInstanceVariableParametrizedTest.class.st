@@ -57,6 +57,32 @@ RBPullUpInstanceVariableParametrizedTest >> testFailurePullUpVariableNotDefined 
 ]
 
 { #category : 'tests' }
+RBPullUpInstanceVariableParametrizedTest >> testModelPullUpKeepsTheKindOfTheClassSideSlot [
+	"The classes exist only in the model, so the model alone knows the slots"
+
+	| root |
+	model defineClass: [ :aBuilder |
+		aBuilder
+			superclass: Object;
+			name: #RBModelSlotRoot;
+			package: #'Refactory-Test data' ].
+	#( #RBModelSlotLeaf1 #RBModelSlotLeaf2 ) do: [ :leafName |
+		model defineClass: [ :aBuilder |
+			aBuilder
+				superclassName: #RBModelSlotRoot;
+				name: leafName;
+				classSlots: { (ReChangeMockSlot named: #foo tag: 5) };
+				package: #'Refactory-Test data' ] ].
+	root := model classNamed: #RBModelSlotRoot.
+
+	self executeRefactoring: (self createRefactoringWithModel: model andArguments: { 'foo'. #'RBModelSlotRoot class' }).
+
+	self assert: root classSide localSlots first class equals: ReChangeMockSlot.
+	self assert: root classSide localSlots first tag equals: 5.
+	self deny: ((model classNamed: #RBModelSlotLeaf1) classSide directlyDefinesInstanceVariable: #foo)
+]
+
+{ #category : 'tests' }
 RBPullUpInstanceVariableParametrizedTest >> testPullUpInstVar [
 	| refactoring root firstChild secondChild |
 	model

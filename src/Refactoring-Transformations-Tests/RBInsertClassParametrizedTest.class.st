@@ -113,6 +113,23 @@ RBInsertClassParametrizedTest >> testFailureSuperclassIsMetaclass [
 ]
 
 { #category : 'tests' }
+RBInsertClassParametrizedTest >> testInsertClassKeepsTheVariablesOfTheSubclassTraits [
+	"A class definition lists only the class's own slots: the model keeps those its traits give it"
+
+	| refactoring subclass |
+	refactoring := (rbClass className: #InsertedClass)
+		               superclass: #Object;
+		               subclasses: { RBClassUsingSharedPoolForTestData };
+		               packageName: #'Refactoring-Testing'.
+	self executeRefactoring: refactoring.
+
+	subclass := refactoring model classNamed: #RBClassUsingSharedPoolForTestData.
+	self assert: subclass superclass name equals: #InsertedClass.
+	self assert: (subclass directlyDefinesInstanceVariable: #var1).
+	self assertEmpty: subclass localSlots
+]
+
+{ #category : 'tests' }
 RBInsertClassParametrizedTest >> testInsertClassWithinExistingHiearchy [
 
 	| refactoring insertedClass parentOfInsertedClass childOfInsertedClass |
@@ -191,4 +208,30 @@ RBInsertClassParametrizedTest >> testModelInsertClassFromBehaviorSuperclass [
 	self assert: subclass superclass equals: insertedClass.
 	self assert: subclass classSide superclass equals: insertedClass classSide.
 
+]
+
+{ #category : 'tests' }
+RBInsertClassParametrizedTest >> testModelInsertClassKeepsTheKindsOfTheSubclassSlots [
+	"Inserting a class redefines each subclass, with the slots of both its sides"
+
+	| subclass |
+	model defineClass: [ :aBuilder |
+		aBuilder
+			superclassName: #Foo;
+			name: #RBReparentedClass;
+			slots: { (ReChangeMockSlot named: #foo tag: 5) };
+			classSlots: { (ReChangeMockSlot named: #bar tag: 6) };
+			package: #'Refactory-Test data' ].
+	subclass := model classNamed: #RBReparentedClass.
+
+	self executeRefactoring: ((rbClass model: model className: #InsertedClass)
+			 superclass: #Foo;
+			 subclasses: { subclass };
+			 packageName: #'Refactoring-Testing').
+
+	self assert: subclass superclass equals: (model classNamed: #InsertedClass).
+	self assert: subclass localSlots first class equals: ReChangeMockSlot.
+	self assert: subclass localSlots first tag equals: 5.
+	self assert: subclass classSide localSlots first class equals: ReChangeMockSlot.
+	self assert: subclass classSide localSlots first tag equals: 6
 ]

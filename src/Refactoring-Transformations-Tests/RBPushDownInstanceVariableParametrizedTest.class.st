@@ -55,6 +55,33 @@ RBPushDownInstanceVariableParametrizedTest >> testFailureNonExistantName [
 ]
 
 { #category : 'tests' }
+RBPushDownInstanceVariableParametrizedTest >> testModelPushDownKeepsTheKindOfTheSlot [
+	"The classes exist only in the model, so the model alone knows the slot"
+
+	| root leaf |
+	model
+		defineClass: [ :aBuilder |
+			aBuilder
+				superclass: Object;
+				name: #RBModelSlotRoot;
+				slots: { (ReChangeMockSlot named: #foo tag: 5) };
+				package: #'Refactory-Test data' ];
+		defineClass: [ :aBuilder |
+			aBuilder
+				superclassName: #RBModelSlotRoot;
+				name: #RBModelSlotLeaf;
+				package: #'Refactory-Test data' ].
+	root := model classNamed: #RBModelSlotRoot.
+	leaf := model classNamed: #RBModelSlotLeaf.
+
+	self executeRefactoring: (self createRefactoringWithModel: model andArguments: { 'foo'. #RBModelSlotRoot }).
+
+	self deny: (root directlyDefinesInstanceVariable: #foo).
+	self assert: leaf localSlots first class equals: ReChangeMockSlot.
+	self assert: leaf localSlots first tag equals: 5
+]
+
+{ #category : 'tests' }
 RBPushDownInstanceVariableParametrizedTest >> testModelPushDownOnMetaclassSide [
 
 	model defineClass: [ :aBuilder |
