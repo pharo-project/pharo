@@ -189,8 +189,11 @@ DebugPoint >> hitWithContext: aContext [
 	"executes side effect behaviors if and only if this debug point is enabled and if all check behaviors return true"
 
 	<debuggerCompleteToSender>
-	DebugPointManager notifyDebugPointHit: self inContext: aContext.
+
 	self enabled ifFalse: [ ^ false ].
+
+	DebugPointManager notifyDebugPointHit: self inContext: aContext.
+
 	self saveContext: aContext.
 	(self checkBehaviors allSatisfy: [ :behavior | behavior execute ])
 		ifFalse: [ ^ false ].
