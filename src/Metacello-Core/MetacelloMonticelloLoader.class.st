@@ -2,7 +2,8 @@ Class {
 	#name : 'MetacelloMonticelloLoader',
 	#superclass : 'Object',
 	#instVars : [
-		'resolver'
+		'resolver',
+		'projectCache'
 	],
 	#category : 'Metacello-Core-Monticello',
 	#package : 'Metacello-Core',
@@ -17,6 +18,13 @@ MetacelloMonticelloLoader >> fetchPackageDirective: aMetacelloPackageLoadDirecti
 		              aMetacelloPackageLoadDirective repositorySpecs.
 	allResolvedReferences := repository fetchPackageNamed:
 		                         aMetacelloPackageLoadDirective spec name
+]
+
+{ #category : 'initialization' }
+MetacelloMonticelloLoader >> initialize [
+
+	super initialize.
+	projectCache := Dictionary new
 ]
 
 { #category : 'loading' }
@@ -79,6 +87,41 @@ MetacelloMonticelloLoader >> loadAtomicPackageDirectives: packageDirectives engi
 			MetacelloNotification
 				signal: 'Atomic Loading finished'
 				milliSeconds: (Time millisecondClockValue - startTime)]
+]
+
+{ #category : 'loading' }
+MetacelloMonticelloLoader >> loadProject: aMetacelloProjectSpec engine: anEngine [
+	"Loads the project BaselineOf and creates a project from it 
+	 There is no need at loading a project twice as long as it has the same version.
+	 But if ignoreImage is true, then we want to load it anyway."
+	| projectClass project |
+	
+	anEngine ignoreImage ifFalse: [ 
+		projectCache 
+			at: aMetacelloProjectSpec className 
+			ifPresent: [ :found | ^ found ] ].
+
+	(anEngine ignoreImage 
+		or: [ (self lookupProjectClassNamed: aMetacelloProjectSpec className) isNil ]) 
+		ifTrue: [
+			self
+				loadAtomicPackageDirectives: { (MetacelloPackageLoadDirective spec: aMetacelloProjectSpec projectPackage) }
+				engine: anEngine ].
+
+	projectClass := self lookupProjectClassNamed: aMetacelloProjectSpec className asSymbol.
+	"Subclasses typically change the load type of the project to #atomic"
+	project := projectClass new projectFromRepositoryDescriptions: aMetacelloProjectSpec repositoryDescriptions.
+	
+	projectCache 
+		at: aMetacelloProjectSpec className 
+		put: project.
+	^ project
+]
+
+{ #category : 'accessing' }
+MetacelloMonticelloLoader >> lookupProjectClassNamed: aString [
+
+	^ Smalltalk at: aString asSymbol ifAbsent: [ nil ]
 ]
 
 { #category : 'repository-resolution' }

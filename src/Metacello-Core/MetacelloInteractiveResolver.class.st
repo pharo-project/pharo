@@ -1,7 +1,7 @@
 "
 I am Metacello's default resolver: a project takes the version its dependents declare, and whenever that conflicts with what is already registered (an upgrade, a downgrade, a conflict, a lock), I ask: I signal a notification that the script's handlers (onUpgrade:, onDowngrade:, onConflict:, onLock:) or the user answer. I read the baseline of each project I choose, and register it.
 
-I read baselines as `MetacelloMVSResolver` does, through my source and installed nowhere (see readBaselineOf:about:ifFail:): the load installs them after the packages. The image's BaselineOf is used instead when my registry has it from the repository asked (see `MetacelloResolver>>hasBaselineOf:`); ignoreImage always reads it. A baseline missing or failing is an error of the resolution.
+I load each baseline into the image as I read it, through the loader (see readBaselineOf:about:ifFail:): a baseline may use the other classes of its package, such as BaselineOfPharo's PharoExternalProject. Only `MetacelloMVSResolver` reads baselines in a sandbox, installed nowhere. A baseline missing or failing is an error of the resolution.
 
 engine: the MetacelloScriptEngine resolving, for its loader, options and handlers.
 requester: the MetacelloResolvedProject whose references I am visiting.
@@ -75,32 +75,16 @@ MetacelloInteractiveResolver >> prepare: aProjectSpec registering: aRegistration
 
 { #category : 'baselines' }
 MetacelloInteractiveResolver >> readBaselineOf: aProjectSpec about: aSubject ifFail: aBlock [
-	"Give aProjectSpec the project its baseline builds, and answer whether its BaselineOf is to be installed after the load (see MetacelloLoadTarget>>installResolvedBaselines). A spec with a version keeps it. The image's BaselineOf is used when my registry has it from the repository aProjectSpec names (see hasBaselineOf:). Otherwise the baseline is read through my source, as its description is written, and run in the sandbox, installed nowhere: ignoreImage always reads it. What reading finds becomes findings about aSubject; when there is no baseline, or it fails, aBlock answers"
+	"Give aProjectSpec the project its baseline builds, loading its BaselineOf into the image as it is read (see MetacelloProjectSpec>>ensureProjectLoadedWithEngine:): a baseline may use the other classes of its package. Answer whether its BaselineOf is to be installed after the load: never, it is installed already. Only MetacelloMVSResolver reads baselines in a sandbox, installed nowhere. Whatever reading fails with is an error about aSubject, and aBlock answers"
 
-	| definitions sandbox project |
-	engine ignoreImage ifFalse: [
-		aProjectSpec hasVersion ifTrue: [ ^ false ].
-		(self hasBaselineOf: aProjectSpec) ifTrue: [
-			aProjectSpec project: ((self class environment at: aProjectSpec className asSymbol) new projectFromRepositoryDescriptions:
-				 aProjectSpec repositoryDescriptions).
-			^ false ] ].
-	definitions := self source baselineOfSpec: aProjectSpec.
-	definitions problems do: [ :each |
-		self
-			record: each second
-			kind: each first
-			text: each third
-			on: aSubject ].
-	definitions hasBaseline ifFalse: [ ^ aBlock value ].
-	sandbox := definitions sandbox.
 	"The baseline is third-party code: whatever it fails with is an error of the resolution"
-	project := [ sandbox baselineClass new projectFromRepositoryDescriptions: { definitions repositoryDescription } ]
-		           on: Error
-		           do: [ :error |
-			           self error: #baselineFailure text: aProjectSpec name , ': ' , error description on: aSubject.
-			           ^ aBlock value ].
-	aProjectSpec project: project.
-	^ true
+
+	[ aProjectSpec ensureProjectLoadedWithEngine: engine ]
+		on: Error
+		do: [ :error |
+			self error: #baselineFailure text: aProjectSpec name , ': ' , error description on: aSubject.
+			^ aBlock value ].
+	^ false
 ]
 
 { #category : 'private' }
