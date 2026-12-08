@@ -29,7 +29,7 @@ ClyClassTableDecorator class >> decorateTableCell: anItemCellMorph of: aDataSour
 		ifNotEmpty: [ | lines |
 				lines := cmt lines. 
 				cmt := lines first: (lines size min: 3).
-				cmt := String cr join: cmt. ].
+				cmt := String newLine join: cmt. ].
 	labelMorphExtension balloonText: cmt 
 		
 		

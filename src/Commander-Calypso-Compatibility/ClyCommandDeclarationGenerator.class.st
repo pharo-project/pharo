@@ -112,7 +112,7 @@ ClyCommandDeclarationGenerator >> compileDeclaration: aSource on: anAnchorClass 
 		            ifFalse: [ '*' , aPackageName ].
 	selector := anAnchorClass classSide compile: aSource classified: protocol.
 	method := anAnchorClass classSide >> selector.
-	anAnchorClass classSide compile: (method ast formattedCode copyReplaceAll: String lf with: String cr) classified: protocol.
+	anAnchorClass classSide compile: method ast formattedCode withInternalLineEndings classified: protocol.
 	method := anAnchorClass classSide >> selector.
 	generatedMethods ifNil: [ generatedMethods := OrderedCollection new ].
 	generatedMethods add: method.

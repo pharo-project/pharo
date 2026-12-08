@@ -82,8 +82,8 @@ DTTestCoverageResult >> summarizeInfo [
 			  s
 				  << (percent * 100 printShowingDecimalPlaces: 2);
 				  << ' % Code Coverage';
-				  << String cr;
+				  << String newLine;
 				  << 'Uncovered methods:';
-				  << String cr;
+				  << String newLine;
 				  print: self methodList size ]
 ]
