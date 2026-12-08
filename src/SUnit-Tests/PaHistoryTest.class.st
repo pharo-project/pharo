@@ -72,10 +72,13 @@ PaHistoryTest >> testMethodPassesOnceTheFailedCasePasses [
 PaHistoryTest >> testRemovingACaseForgetsTheOldStatuses [
 	"The matrix had three cases and now has two: the failure of the third one must not stay"
 
+	| firstCaseOfTwo |
 	self recordCase: 3 as: #failures.
-	PaHistoryMockTest
-		recordStatus: #passed
-		of: ((PaHistoryMockTest selector: #someTest) parametersToUse: { #number -> 1 } caseIndex: 1 of: 2; yourself).
+
+	firstCaseOfTwo := PaHistoryMockTest selector: #someTest.
+	firstCaseOfTwo parametersToUse: { #number -> 1 } caseIndex: 1 of: 2.
+	PaHistoryMockTest recordStatus: #passed of: firstCaseOfTwo.
+
 	self assert: (PaHistoryMockTest caseStatusesOf: #someTest) equals: #( #passed #notRun ).
 	self assert: (PaHistoryMockTest methodPassed: #someTest)
 ]
@@ -134,10 +137,12 @@ PaHistoryTest >> testRunningTheWholeClass [
 
 { #category : 'tests' }
 PaHistoryTest >> testTestWithoutParametersHasNoCases [
-	"PaSuiteTest is a parametrized test with an empty matrix"
+	"PaSuiteTest is a parametrized test class that does not define testParameters, so its matrix is empty. Its tests run once, without parameters, as normal tests."
 
+	| testWithoutParameters |
+	testWithoutParameters := (PaSuiteTest suiteForSelector: #someTest) tests first.
 	[
-	PaSuiteTest recordStatus: #passed of: (PaSuiteTest suiteForSelector: #someTest) tests first.
+	PaSuiteTest recordStatus: #passed of: testWithoutParameters.
 	self assert: (PaSuiteTest methodPassed: #someTest).
 	self assertEmpty: (PaSuiteTest caseStatusesOf: #someTest) ] ensure: [ PaSuiteTest forgetStatusOf: #someTest ]
 ]

@@ -57,3 +57,14 @@ TestResultTest >> testMergeWithKeepsTheExpectedFailures [
 	self assert: result hasPassed.
 	self assert: result expectedDefectCount equals: 1
 ]
+
+{ #category : 'tests' }
+TestResultTest >> testMergeWithKeepsTheUnexpectedPasses [
+	"A test that passes but was expected to fail is a failure, also after merging its result"
+
+	| result |
+	result := TestResult new.
+	result mergeWith: (SUnitTest selector: #expectedFailurePasses) run.
+	self assert: result failureCount equals: 1.
+	self assert: result unexpectedPassCount equals: 1
+]

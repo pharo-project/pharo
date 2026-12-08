@@ -299,7 +299,8 @@ TestResult >> isPassedFor: class selector: selector [
 
 { #category : 'combining' }
 TestResult >> mergeWith: aTestResult [
-	"merge the given test result with the receiver"
+	"Merge the given test result with the receiver.
+	My variables keep what happened when the test ran, and not if it was expected: a test with <expectedFailure> that passes is kept in passed. The methods failures and passed then look at what was expected, so failures answers it."
 
 	timeStamp := DateAndTime now.
 	failures

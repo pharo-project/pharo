@@ -13,14 +13,15 @@ ClyRunTestsFromMethodsCommandTest >> tearDown [
 ]
 
 { #category : 'tests' }
-ClyRunTestsFromMethodsCommandTest >> testDebugsTheChosenCaseAfterShowingTheResults [
+ClyRunTestsFromMethodsCommandTest >> testDebugsTheChosenCase [
+	"Debugging a test does not catch its failure: this is what opens a debugger"
 
-	| command |
+	| command failingCase |
 	command := ClyRunTestsFromMethodsCommandStub new.
-	self should: [ command runTest: #numberIsOne of: ClyParametrizedMockTest ] raise: TestFailure.
-	self assert: command notifiedResults size equals: 1.
-	self assert: command notifiedResults first passedCount equals: 1.
-	self assert: command notifiedResults first failureCount equals: 1
+	command runTest: #numberIsOne of: ClyParametrizedMockTest.
+
+	failingCase := command proposedCases first.
+	self should: [ command chooseCase: failingCase ] raise: TestFailure
 ]
 
 { #category : 'tests' }
@@ -30,6 +31,21 @@ ClyRunTestsFromMethodsCommandTest >> testKeepsTheResultsOfOtherTests [
 	ClyRunTestsFromMethodsCommandStub new runTest: #testNumberIsSet of: ClyParametrizedMockTest.
 	self assertCollection: (ClyParametrizedMockTest history at: #passed) hasSameElements: #( #testNumberIsPositive
 	   #testNumberIsSet )
+]
+
+{ #category : 'tests' }
+ClyRunTestsFromMethodsCommandTest >> testProposesTheFailingCasesAfterRunningThemAll [
+	"numberIsOne has two cases: it passes when number is 1 and fails when number is 2"
+
+	| command result |
+	command := ClyRunTestsFromMethodsCommandStub new.
+	command runTest: #numberIsOne of: ClyParametrizedMockTest.
+
+	result := command notifiedResults first.
+	self assert: result passedCount equals: 1.
+	self assert: result failureCount equals: 1.
+	self assert: command proposedCases size equals: 1.
+	self assert: command proposedCases first caseIndex equals: 2
 ]
 
 { #category : 'tests' }

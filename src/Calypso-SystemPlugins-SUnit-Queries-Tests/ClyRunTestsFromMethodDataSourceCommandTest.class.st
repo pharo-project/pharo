@@ -20,9 +20,12 @@ ClyRunTestsFromMethodDataSourceCommandTest >> testRunAllHasEveryCaseOfAParametri
 
 { #category : 'tests' }
 ClyRunTestsFromMethodDataSourceCommandTest >> testRunFailedHasEveryCaseOfAParametrizedTest [
+	"Only the first case failed, but the method failed, so all its cases run again"
 
-	ClyParametrizedMockTest
-		recordStatus: #failures
-		of: (ClyParametrizedMockTest suiteForSelector: #testNumberIsSet) tests first.
-	self assert: ClyRunFailedTestsFromMethodDataSourceCommandStub new buildTestSuite tests size equals: 2
+	| firstCase suite |
+	firstCase := (ClyParametrizedMockTest suiteForSelector: #testNumberIsSet) tests first.
+	ClyParametrizedMockTest recordStatus: #failures of: firstCase.
+
+	suite := ClyRunFailedTestsFromMethodDataSourceCommandStub new buildTestSuite.
+	self assert: suite tests size equals: 2
 ]

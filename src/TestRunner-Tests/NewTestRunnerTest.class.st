@@ -40,8 +40,12 @@ NewTestRunnerTest >> testDebugCaseLetsTheFailureOpenADebugger [
 { #category : 'tests' }
 NewTestRunnerTest >> testDebugSuiteForgetsTheCasesOfThePreviousSuite [
 
+	| suiteWithOnePassingTest |
 	runner debugSuite: RedTest suite.
-	runner debugSuite: (YellowTest suiteForSelector: #testPass).
+	self assert: runner casesToDebug size equals: 2.
+
+	suiteWithOnePassingTest := YellowTest suiteForSelector: #testPass.
+	runner debugSuite: suiteWithOnePassingTest.
 	self assert: runner runCount equals: 1.
 	self assertEmpty: runner casesToDebug
 ]
@@ -58,20 +62,18 @@ NewTestRunnerTest >> testDebugSuiteWithOneTestDebugsIt [
 NewTestRunnerTest >> testDebugSuiteWithSeveralTestsRunsThemAll [
 
 	runner debugSuite: RedTest suite.
-	self
-		assert: runner runCount equals: 3;
-		assert: runner casesToDebug size equals: 2;
-		assert: runner casesToDebug asSet equals: runner result defects asSet
+	self assert: runner runCount equals: 3.
+	self assert: runner casesToDebug size equals: 2.
+	self assert: runner casesToDebug asSet equals: runner result defects asSet
 ]
 
 { #category : 'tests' }
 NewTestRunnerTest >> testDebugSuiteWithSeveralTestsUpdatesTheHistory [
 
 	runner debugSuite: RedTest suite.
-	self
-		assert: RedTest hasPassedTest;
-		assert: RedTest hasFailedTest;
-		assert: RedTest hasErrorTest
+	self assert: RedTest hasPassedTest.
+	self assert: RedTest hasFailedTest.
+	self assert: RedTest hasErrorTest
 ]
 
 { #category : 'tests' }
@@ -117,6 +119,12 @@ NewTestRunnerTest >> testNewCreatedRunnerHasAnyTestsToRun [
 	"
 
 	self deny: runner hasTestsToRun
+]
+
+{ #category : 'tests' }
+NewTestRunnerTest >> testNewRunnerHasNoCasesToDebug [
+
+	self assertEmpty: runner casesToDebug
 ]
 
 { #category : 'tests' }

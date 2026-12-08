@@ -134,7 +134,7 @@ ParametrizedTestCase class >> isAbstract [
 
 { #category : 'history' }
 ParametrizedTestCase class >> recordStatus: aSymbol of: aTestCase [
-	"Without parameters, aTestCase is a normal test: it has no cases."
+	"If my matrix is empty (see testParameters), aTestCase has no parameters and runs once, as a normal test: there are no cases to remember."
 
 	aTestCase parametersToUse ifEmpty: [ ^ super recordStatus: aSymbol of: aTestCase ].
 	self rememberStatus: aSymbol ofCase: aTestCase.

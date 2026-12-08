@@ -151,7 +151,7 @@ NewTestRunner >> addToSuite: aTestSuite [
 NewTestRunner >> casesToDebug [
 	"The tests of the last debugSuite: that did not pass and were not debugged, for the user to choose which ones to debug (see debugCase:)."
 
-	^ casesToDebug ifNil: [ #(  ) ]
+	^ casesToDebug
 ]
 
 { #category : 'private' }
@@ -172,7 +172,7 @@ NewTestRunner >> debugSuite: aTestSuite [
 	"Run the suite to debug it, without opening one debugger for each failure: debug a single test directly, but run several tests first and keep the ones that did not pass in casesToDebug."
 
 	self shouldAccumulate ifFalse: [ self resetResult ].
-	casesToDebug := #(  ).
+	casesToDebug := OrderedCollection new.
 	aTestSuite tests size = 1 ifTrue: [ ^ self updateResultWith: (self debugCase: aTestSuite tests first) ].
 
 	self runSuite: aTestSuite.
@@ -226,6 +226,13 @@ NewTestRunner >> hasTestsToRun [
 	If any test has not been collected, there nothing to run"
 
 	^ self suite tests isNotEmpty
+]
+
+{ #category : 'initialization' }
+NewTestRunner >> initialize [
+
+	super initialize.
+	casesToDebug := OrderedCollection new
 ]
 
 { #category : 'accessing' }
