@@ -49,7 +49,7 @@ ReMethodProtocolChange >> oldVersionTextToDisplay [
 		nextPutAll: '"protocol: ';
 		nextPutAll: self oldProtocol;
 		nextPutAll: '"';
-		nextPutAll: String cr;
+		newLine;
 		nextPutAll: super oldVersionTextToDisplay ]
 ]
 
@@ -74,6 +74,6 @@ ReMethodProtocolChange >> textToDisplay [
 		nextPutAll: '"protocol: ';
 		nextPutAll: self protocol;
 		nextPutAll: '"';
-		nextPutAll: String cr;
+		newLine;
 		nextPutAll: super textToDisplay ]
 ]

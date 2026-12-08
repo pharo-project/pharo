@@ -59,5 +59,5 @@ ReRenameArgumentOrTemporaryDriver2Test >> testRenameTemporaryToInstanceVariableN
 	message := driver checkBehaviorPreservingPreconditions.
 	
 	self assert: message 
-		  equals: 'The variable "instVar" is already defined as a class/instance variable in the given context', 	         		String cr
+		  equals: 'The variable "instVar" is already defined as a class/instance variable in the given context', 	         		String newLine
 ]

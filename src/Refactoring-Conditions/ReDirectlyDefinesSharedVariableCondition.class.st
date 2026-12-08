@@ -41,5 +41,5 @@ ReDirectlyDefinesSharedVariableCondition >> violationMessageOn: aStream [
 			nextPutAll: 
 				('The shared variable {1} is not directly defined in the class {2}' 
 					format: { violator. className });
-			nextPut: Character cr ]
+			newLine ]
 ]

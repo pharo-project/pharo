@@ -96,5 +96,5 @@ ReLocalNameConflictConditionTest >> testViolationMessageOn [
 
     self assert: stream contents equals:
         ('The variable name "temp" is already defined in the current scope.'
-            , String cr).
+            , String newLine).
 ]
