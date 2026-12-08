@@ -73,13 +73,10 @@ MetacelloMVSProjectSpecTest >> testAVersionIsItsMinimum [
 { #category : 'tests' }
 MetacelloMVSProjectSpecTest >> testOnlyRepositoriesThatPublishVersionsHaveVersions [
 
-	| source |
-	source := MetacelloMVSRecordedRepositorySource new.
 	source
 		repository: 'github://o/n' versions: #( 'v1.6.0' );
 		repository: 'github://o/m' versions: #(  );
 		repository: (self directory: '/tmp/n') versions: #(  ).
-	resolver := MetacelloMVSResolver source: source.
 	self
 		assert: (resolver hasVersions: (self spec: 'github://o/n:v1.6.0/src') ifFail: [ :why | self fail: why ]);
 		deny: (resolver hasVersions: (self spec: 'github://o/m:v1.6.0/src') ifFail: [ :why | self fail: why ]);

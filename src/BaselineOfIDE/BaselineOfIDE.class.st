@@ -27,9 +27,6 @@ Installs:
 Class {
 	#name : 'BaselineOfIDE',
 	#superclass : 'BaselineOf',
-	#instVars : [
-		'repository'
-	],
 	#classVars : [
 		'Initialized'
 	],
