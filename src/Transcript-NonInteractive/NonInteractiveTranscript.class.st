@@ -116,23 +116,6 @@ NonInteractiveTranscript >> close [
 ]
 
 { #category : 'streaming' }
-NonInteractiveTranscript >> cr [
-	"Output a cr on the receiver, buffered and not yet shown"
-
-	self newLine
-]
-
-{ #category : 'streaming' }
-NonInteractiveTranscript >> crShow: anObject [
-	"To deprecate in favor of #newLineShow:"
-
-	self critical: [
-			self
-				cr;
-				show: anObject ]
-]
-
-{ #category : 'streaming' }
 NonInteractiveTranscript >> critical: block [
 	"Execute block making sure only one thread accesses the receiver"
 
