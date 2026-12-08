@@ -13,6 +13,17 @@ ClyRunTestsFromMethodsCommandTest >> tearDown [
 ]
 
 { #category : 'tests' }
+ClyRunTestsFromMethodsCommandTest >> testDebugsTheChosenCaseAfterShowingTheResults [
+
+	| command |
+	command := ClyRunTestsFromMethodsCommandStub new.
+	self should: [ command runTest: #numberIsOne of: ClyParametrizedMockTest ] raise: TestFailure.
+	self assert: command notifiedResults size equals: 1.
+	self assert: command notifiedResults first passedCount equals: 1.
+	self assert: command notifiedResults first failureCount equals: 1
+]
+
+{ #category : 'tests' }
 ClyRunTestsFromMethodsCommandTest >> testKeepsTheResultsOfOtherTests [
 
 	ClyRunTestsFromMethodsCommandStub new runTest: #testNumberIsPositive of: ClyParametrizedMockTest.

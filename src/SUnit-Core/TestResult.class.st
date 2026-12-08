@@ -35,19 +35,6 @@ TestResult class >> failure [
 ]
 
 { #category : 'history' }
-TestResult class >> historyAt: aTestCaseClass [
-"I will return the last test dictionary for aTestCaseClass. If none found, I will create a new empty one and link it in the history."
-
-	^ aTestCaseClass history
-]
-
-{ #category : 'history' }
-TestResult class >> historyAt: aTestCaseClass put: aDictionary [
-	aTestCaseClass history: aDictionary
-	"^ self history at: aTestCaseClass put: aDictionary "
-]
-
-{ #category : 'history' }
 TestResult class >> historyFor: aTestCaseClass [
 	"I return the last test dictionary for aTestCaseClass.
 	If none found, I return an empty dictionary but will not link it to the class in the history."
@@ -70,16 +57,6 @@ TestResult class >> newTestDictionary [
 		yourself
 ]
 
-{ #category : 'history' }
-TestResult class >> removeFromTestHistory: aSelector in: aTestCaseClass [
-
-	| lastRun |
-	lastRun := self historyFor: aTestCaseClass.
-
-	#( #passed #failures #errors ) do: [ :set | (lastRun at: set) remove: aSelector ifAbsent: [ ] ].
-	aTestCaseClass historyAnnouncer announce: (TestSuiteEnded result: aTestCaseClass)
-]
-
 { #category : 'exceptions' }
 TestResult class >> resumableFailure [
 	^ResumableTestFailure
@@ -98,16 +75,6 @@ TestResult class >> signalFailureWith: aString [
 { #category : 'exceptions' }
 TestResult class >> skip [
 	^ TestSkipped
-]
-
-{ #category : 'history' }
-TestResult class >> updateTestHistoryFor: aTestCase status: aSymbol [
-	| cls sel |
-
-	cls := aTestCase class.
-	sel := aTestCase selector.
-	self removeFromTestHistory: sel in: cls.
-	((self historyAt: cls) at: aSymbol ) add: sel
 ]
 
 { #category : 'exceptions' }
@@ -180,12 +147,10 @@ TestResult >> diff: aTestResult [
 
 { #category : 'history' }
 TestResult >> dispatchResultsIntoHistory [
+	"Replace the history of the classes I tested with my results"
 
-	self classesTested do:
-		[ :testClass |
-		self class
-			historyAt: testClass
-			put: (self selectResultsForTestCase: testClass) ]
+	self classesTested do: [ :each | each resetHistory ].
+	self updateResultsInHistory
 ]
 
 { #category : 'accessing' }
@@ -337,9 +302,11 @@ TestResult >> mergeWith: aTestResult [
 	"merge the given test result with the receiver"
 
 	timeStamp := DateAndTime now.
-	failures addAll: (aTestResult failures difference: failures).
-	errors addAll: (aTestResult errors difference: errors).
-	passed addAll: (aTestResult passed difference: passed).
+	failures
+		addAll: aTestResult unexpectedFailures;
+		addAll: aTestResult expectedDefects.
+	errors addAll: (aTestResult unexpectedErrors difference: errors).
+	passed addAll: (aTestResult expectedPasses , aTestResult unexpectedPasses difference: passed).
 	skipped addAll: (aTestResult skipped difference: skipped)
 ]
 
@@ -438,23 +405,6 @@ TestResult >> runCount [
 	^self passedCount + self failureCount + self errorCount
 ]
 
-{ #category : 'history' }
-TestResult >> selectResultsForTestCase: aTestCaseClass [
-	| passedSelectors errorsSelectors failuresSelectors |
-	passedSelectors := self passed
-						select: [:testCase | testCase class == aTestCaseClass ] thenCollect: [:testCase | testCase selector].
-	errorsSelectors := self errors
-						select: [:testCase | testCase class == aTestCaseClass ] thenCollect:  [:testCase | testCase selector].
-	failuresSelectors := self failures
-						select: [:testCase | testCase class == aTestCaseClass ] thenCollect:  [:testCase | testCase selector].
-
-	^ self class newTestDictionary
-		at: #passed put: passedSelectors asSet;
-		at: #failures put: failuresSelectors asSet;
-		at: #errors put: errorsSelectors asSet;
-		yourself
-]
-
 { #category : 'accessing' }
 TestResult >> skipped [
 	^ skipped
@@ -529,12 +479,10 @@ TestResult >> unexpectedPasses [
 
 { #category : 'history' }
 TestResult >> updateResultsInHistory [
-	|classesToNotify|
-	classesToNotify:= Set new.
-	#(#passed #failures #errors) do: [ :status |
-		(self perform: status) do: [ :testCase |
-			classesToNotify add:testCase class.
-			self class updateTestHistoryFor: testCase status: status ] ].
-	classesToNotify do:[:cl |
-		cl historyAnnouncer announce: (TestSuiteEnded result: cl)]
+	"Write the status of my tests in the history of their classes. The announcement updates the test icons."
+
+	self passed do: [ :each | each class recordStatus: #passed of: each ].
+	self failures do: [ :each | each class recordStatus: #failures of: each ].
+	self errors do: [ :each | each class recordStatus: #errors of: each ].
+	self classesTested do: [ :each | each historyAnnouncer announce: (TestSuiteEnded result: each) ]
 ]

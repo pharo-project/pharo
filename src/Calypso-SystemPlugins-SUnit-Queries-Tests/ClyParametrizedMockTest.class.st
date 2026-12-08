@@ -25,6 +25,13 @@ ClyParametrizedMockTest >> number: anInteger [
 	number := anInteger
 ]
 
+{ #category : 'mocked tests' }
+ClyParametrizedMockTest >> numberIsOne [
+	"I fail for the second case. My name does not start with test, so that only ClyRunTestsFromMethodsCommandTest runs me."
+
+	self assert: number equals: 1
+]
+
 { #category : 'tests' }
 ClyParametrizedMockTest >> testNumberIsPositive [
 

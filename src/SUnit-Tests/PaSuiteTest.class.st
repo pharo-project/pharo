@@ -10,6 +10,17 @@ Class {
 }
 
 { #category : 'tests' }
+PaSuiteTest >> testAddToSuiteFromSelectorsHasOneTestPerCase [
+
+	| suite |
+	suite := PaCasesMatrixTest addToSuiteFromSelectors: TestSuite new.
+	suite tests do: [ :each | each setUp ].
+	self
+		assertCollection: (suite tests collect: [ :each | { each option1. each option2 } ])
+		hasSameElements: { { 'a'. 1 }. { 'b'. 2 }. { 'c'. 3 } }
+]
+
+{ #category : 'tests' }
 PaSuiteTest >> testCasesHasTheCorrectNumberOfTests [
 
 	| suite |

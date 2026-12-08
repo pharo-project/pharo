@@ -11,6 +11,13 @@ Class {
 	#package : 'Calypso-SystemPlugins-SUnit-Queries-Tests'
 }
 
+{ #category : 'execution' }
+ClyRunTestsFromMethodsCommandStub >> chooseCaseFrom: testCases thenDo: aBlock [
+	"Choose the first one instead of opening a dialog"
+
+	aBlock value: testCases first
+]
+
 { #category : 'accessing' }
 ClyRunTestsFromMethodsCommandStub >> notifiedResults [
 

@@ -15,7 +15,11 @@ BaselineOfCalypso >> baseline: spec [
 	spec for: #common do: [
 		spec
 			baseline: 'SystemCommands' with: [ spec repository: repository ];
-			baseline: 'CalypsoNavigationModel' with: [ spec repository: repository ].
+			baseline: 'CalypsoNavigationModel' with: [ spec repository: repository ];
+			baseline: 'TestRunner' with: [
+				spec
+					repository: repository;
+					loads: 'Core' ].
 
 		spec
 			package: #'Calypso-SystemQueries' with: [ spec requires: #( 'CalypsoNavigationModel' ) ];
@@ -113,7 +117,7 @@ BaselineOfCalypso >> baseline: spec [
 						#( #'Calypso-SystemQueries-Tests' #'Calypso-SystemPlugins-Reflectivity-Queries' ) ];
 			package: #'Calypso-SystemPlugins-SUnit-Browser' with: [
 				spec requires: #( #'Calypso-SystemPlugins-SUnit-Queries'
-						   #'Calypso-SystemTools-QueryBrowser' ) ];
+						   #'Calypso-SystemTools-QueryBrowser' 'TestRunner' ) ];
 			package: #'Calypso-SystemPlugins-SUnit-Queries'
 			with: [ spec requires: #( #'Calypso-SystemQueries' ) ];
 			package: #'Calypso-SystemPlugins-SUnit-Queries-Tests' with: [

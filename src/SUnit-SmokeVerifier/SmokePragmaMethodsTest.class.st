@@ -41,7 +41,7 @@ Instance side:
 
 ### Implementation Points
 
-- When there is no method to check, `testParameters` answers an empty matrix: `ParametrizedTestCase` then makes a single test, which fails in `setUp` instead of erring on a matrix without options.
+- When there is no method to check, the matrix of `testParameters` is empty: `ParametrizedTestCase` then makes a single test, which fails in `setUp`.
 - I, `SmokeScriptMethodsShouldNotBreakTest` and `SmokeSampleInstanceMethodsReturnInstanceTest` are abstract (`isAbstract`); a project subclass is concrete.
 "
 Class {
@@ -104,13 +104,10 @@ SmokePragmaMethodsTest class >> pragmaSelectors [
 
 { #category : 'building suites' }
 SmokePragmaMethodsTest class >> testParameters [
-	"Answer one option per method to check, or an empty matrix when there is none: ParametrizedTestCase>>#setUp cannot use a matrix without options."
+	"Answer one option per method to check. Without methods, the matrix is empty."
 
-	| methods |
-	methods := self methodsToCheck.
-	methods ifEmpty: [ ^ ParametrizedTestMatrix new ].
 	^ ParametrizedTestMatrix new
-		forSelector: #method addOptions: methods;
+		forSelector: #method addOptions: self methodsToCheck;
 		yourself
 ]
 

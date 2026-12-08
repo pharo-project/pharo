@@ -27,7 +27,51 @@ NewTestRunnerTest >> setUp [
 NewTestRunnerTest >> tearDown [
 
 	MockTest ignore.
-	super tearDown 
+	{ RedTest. YellowTest } do: [ :each | each resetHistory ].
+	super tearDown
+]
+
+{ #category : 'tests' }
+NewTestRunnerTest >> testDebugCaseLetsTheFailureOpenADebugger [
+
+	self should: [ runner debugCase: (YellowTest selector: #testFail) ] raise: TestFailure
+]
+
+{ #category : 'tests' }
+NewTestRunnerTest >> testDebugSuiteForgetsTheCasesOfThePreviousSuite [
+
+	runner debugSuite: RedTest suite.
+	runner debugSuite: (YellowTest suiteForSelector: #testPass).
+	self assert: runner runCount equals: 1.
+	self assertEmpty: runner casesToDebug
+]
+
+{ #category : 'tests' }
+NewTestRunnerTest >> testDebugSuiteWithOneTestDebugsIt [
+
+	self should: [ runner debugSuite: (YellowTest suiteForSelector: #testFail) ] raise: TestFailure.
+	self assertEmpty: runner casesToDebug.
+	self assert: (YellowTest methodFailed: #testFail)
+]
+
+{ #category : 'tests' }
+NewTestRunnerTest >> testDebugSuiteWithSeveralTestsRunsThemAll [
+
+	runner debugSuite: RedTest suite.
+	self
+		assert: runner runCount equals: 3;
+		assert: runner casesToDebug size equals: 2;
+		assert: runner casesToDebug asSet equals: runner result defects asSet
+]
+
+{ #category : 'tests' }
+NewTestRunnerTest >> testDebugSuiteWithSeveralTestsUpdatesTheHistory [
+
+	runner debugSuite: RedTest suite.
+	self
+		assert: RedTest hasPassedTest;
+		assert: RedTest hasFailedTest;
+		assert: RedTest hasErrorTest
 ]
 
 { #category : 'tests' }

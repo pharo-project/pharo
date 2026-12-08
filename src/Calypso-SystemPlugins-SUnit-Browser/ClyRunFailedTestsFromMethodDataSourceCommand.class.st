@@ -17,7 +17,7 @@ ClyRunFailedTestsFromMethodDataSourceCommand >> buildTestSuite [
 
 	self testMethodsDo: [ :eachMethod |
 		eachMethod isFailedTest | eachMethod isErrorTest ifTrue: [
-			suite addTest: (eachMethod methodClass selector: eachMethod selector)]].
+			suite addTests: (eachMethod methodClass suiteForSelector: eachMethod selector) tests]].
 
 	^suite
 ]

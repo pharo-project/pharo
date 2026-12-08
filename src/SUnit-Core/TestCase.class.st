@@ -116,7 +116,7 @@ TestCase class >> addTestsFor: classNameString toSuite: suite [
 { #category : 'building suites' }
 TestCase class >> addToSuite: suite fromMethods: testMethods [
 	testMethods do:  [ :selector |
-			suite addTest: (self selector: selector) ].
+			suite addTests: (self suiteForSelector: selector) tests ].
 	^suite
 ]
 
@@ -180,7 +180,7 @@ TestCase class >> buildSuiteFromMethods: testMethods [
 		inject: (self suiteClass named: self name asString)
 		into: [:suite :selector |
 			suite
-				addTest: (self selector: selector);
+				addTests: (self suiteForSelector: selector) tests;
 				yourself]
 ]
 
@@ -249,8 +249,14 @@ TestCase class >> coveragePercentage [
 
 { #category : 'instance creation' }
 TestCase class >> debug: aSymbol [
+	"Like run:, but a failure opens the debugger.
+	A normal test has one instance, a parametrized test has one instance per case.
+	I run the instances and not their suite, because running a suite forgets the results of the other methods of the class."
 
-	^(self selector: aSymbol) debug
+	| result |
+	result := self classForTestResult new.
+	(self suiteForSelector: aSymbol) tests do: [ :each | result mergeWith: each debug ].
+	^ result
 ]
 
 { #category : 'accessing' }
@@ -271,6 +277,14 @@ TestCase class >> defaultTimeLimitSecs [
 { #category : 'settings' }
 TestCase class >> defaultTimeLimitSecs: aNumber [
 	self defaultTimeLimit: aNumber seconds
+]
+
+{ #category : 'history' }
+TestCase class >> forgetStatusOf: aSelector [
+	"Forget the last status of aSelector, for example because the method changed. The announcement updates the test icons."
+
+	self removeFromHistory: aSelector.
+	self historyAnnouncer announce: (TestSuiteEnded result: self)
 ]
 
 { #category : 'history' }
@@ -332,13 +346,6 @@ TestCase class >> hasTestSelectors [
 { #category : 'history' }
 TestCase class >> history [
 	^ history ifNil: [ history := self newTestDictionary ]
-]
-
-{ #category : 'history' }
-TestCase class >> history: aDictionary [
-
-	history := aDictionary.
-	self historyAnnouncer announce: (TestSuiteEnded result: self)
 ]
 
 { #category : 'accessing' }
@@ -461,7 +468,7 @@ TestCase class >> methodChanged: anEvent [
 	"Remove the changed method from the known test results."
 
 	anEvent method isTestMethod ifFalse: [ ^ self ].
-	self classForTestResult removeFromTestHistory: anEvent selector in: anEvent methodClass
+	anEvent methodClass forgetStatusOf: anEvent selector
 ]
 
 { #category : 'testing' }
@@ -500,6 +507,20 @@ TestCase class >> newTestDictionary [
 		yourself
 ]
 
+{ #category : 'history' }
+TestCase class >> recordStatus: aSymbol of: aTestCase [
+	"aTestCase ended with aSymbol: #passed, #failures or #errors. Put its method in that set of my history, and only there."
+
+	self removeFromHistory: aTestCase selector.
+	(self history at: aSymbol) add: aTestCase selector
+]
+
+{ #category : 'history' }
+TestCase class >> removeFromHistory: aSelector [
+
+	#( #passed #failures #errors ) do: [ :set | (self history at: set) remove: aSelector ifAbsent: [ ] ]
+]
+
 { #category : 'events' }
 TestCase class >> removeSubscription: aSubscriber [
 
@@ -529,9 +550,14 @@ TestCase class >> resources [
 
 { #category : 'instance creation' }
 TestCase class >> run: aSymbol [
-	"Execute a testcase name, aSymbol, and return a test result."
+	"Execute a testcase name, aSymbol, and return a test result.
+	A normal test has one instance, a parametrized test has one instance per case.
+	I run the instances and not their suite, because running a suite forgets the results of the other methods of the class."
 
-	^(self selector: aSymbol) run
+	| result |
+	result := self classForTestResult new.
+	(self suiteForSelector: aSymbol) tests do: [ :each | result mergeWith: each run ].
+	^ result
 ]
 
 { #category : 'utilities' }
@@ -597,6 +623,7 @@ TestCase class >> suite [
 
 { #category : 'building suites' }
 TestCase class >> suiteForSelector: aSymbol [
+	"Answer a suite to run one of my test methods. It has one test, or one test per case if I am parametrized."
 
 	^ (self suiteClass named: aSymbol)
 		  addTest: (self selector: aSymbol);
