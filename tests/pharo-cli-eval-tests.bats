@@ -32,7 +32,7 @@ teardown() {
 }
 
 @test "eval can evaluate a valid Smalltalk expression from a file and quit" {
-  echo "Transcript show: 'Hello World!'; cr" > "$WORKDIR/test-code.st"
+  echo "Transcript show: 'Hello World!'; newLine" > "$WORKDIR/test-code.st"
   run_pharo eval "$WORKDIR/test-code.st"
   assert_success
   assert_line "Hello World!"
