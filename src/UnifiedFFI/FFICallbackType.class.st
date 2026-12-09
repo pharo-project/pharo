@@ -62,7 +62,7 @@ FFICallbackType >> offsetReadFieldAt: offsetVariableName [
 { #category : 'emitting code' }
 FFICallbackType >> offsetWriteFieldAt: offsetVariableName with: valueName [
 	| cr tab |
-	cr := String cr.
+	cr := String newLine.
 	tab := String tab.
 	^ String streamContents: [ :stream |
 		stream

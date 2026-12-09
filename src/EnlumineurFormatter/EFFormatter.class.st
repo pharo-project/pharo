@@ -1607,7 +1607,7 @@ EFFormatter >> isLineTooLongWithNode: aNode [
 EFFormatter >> isLineTooLongWithString: aString [
 	"Is the length of the current line + the length of the first fragment of code until a new line is >= the max line length"
 	
-	^ self currentLineLength + (aString indexOf: Character cr ifAbsent: [ aString size ])
+	^ self currentLineLength + (aString indexOfAnyOf: CharacterSet crlf ifAbsent: [ aString size ])
 		>= self maxLineLength
 ]
 
@@ -1842,7 +1842,7 @@ EFFormatter >> newLines: anInteger [
 	"Add a number of new lines and in addition store the position of the latest new lines in the stream so that latter we can compute the current line length."
 
 	anInteger > 0 ifTrue: [ self cleanSpacesAtTheEnd ].
-	anInteger timesRepeat: [ codeStream cr ].
+	anInteger timesRepeat: [ codeStream newLine ].
 	lineStart := codeStream position.
 	lineIndent := self indent.
 	self indentTimesRepeat: self indent
@@ -2078,10 +2078,10 @@ EFFormatter >> resizeCommentFor: aComment startingAt: anIndex [
 EFFormatter >> resizeStringDependingOnWindowSizeFor: aComment [
 	| resizedComment |
 	resizedComment := (aComment contents escapeCharacter: $") withNoLineLongerThan: self maxLineLength.
-	resizedComment do: [ :each | 
-		codeStream nextPut: each.
-		each = Character cr
-			ifTrue: [ self indentTimesRepeat: self indent  ] ]
+	resizedComment lineIndicesDo: [ :start :endWithoutDelimiters :end |
+		codeStream nextPutAll: (resizedComment copyFrom: start to: end).
+		end > endWithoutDelimiters
+			ifTrue: [ self indentTimesRepeat: self indent ] ]
 ]
 
 { #category : 'accessing' }
@@ -2368,7 +2368,7 @@ EFFormatter >> visitVariableNode: aVariableNode [
 
 { #category : 'private' }
 EFFormatter >> willBeMultiline: aNode [
-  ^(self formattedSourceFor: aNode) includes: Character cr
+  ^(self formattedSourceFor: aNode) includesAny: CharacterSet crlf
 ]
 
 { #category : 'utilities' }
@@ -2385,7 +2385,7 @@ EFFormatter >> with: firstCollection and: secondCollection do: aBlock separatedB
 EFFormatter >> writeString: aString [
 	"Write the argument in the code stream and in addition maintent the line start position so that we can later compute the current line length."
 	| index |
-	index := aString lastIndexOf: Character cr ifAbsent: [ 0 ].
+	index := aString lastIndexOfAnyOf: CharacterSet crlf startingAt: aString size ifAbsent: [ 0 ].
 	codeStream nextPutAll: aString.
 	index > 0
 		ifTrue: [ lineStart := codeStream position - (aString size - index) ]

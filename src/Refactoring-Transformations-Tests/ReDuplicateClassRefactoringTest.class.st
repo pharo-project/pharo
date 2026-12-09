@@ -22,7 +22,6 @@ ReDuplicateClassRefactoringTest >> testDuplicateClassDefinedOnlyInModel [
 	self assert: (model includesClassNamed: #RBModelOnlyClassCopy)
 ]
 
-
 { #category : 'tests' }
 ReDuplicateClassRefactoringTest >> testDuplicateTrait [
 

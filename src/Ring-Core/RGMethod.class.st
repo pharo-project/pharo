@@ -575,13 +575,13 @@ RGMethod >> sourceCode: anObject [
 { #category : 'accessing' }
 RGMethod >> sourceCodeForNoSelector [
 
-	^ 'unresolvedMessage', String cr, String tab, '"source code for the method model not set"'
+	^ 'unresolvedMessage', String newLine, String tab, '"source code for the method model not set"'
 ]
 
 { #category : 'accessing' }
 RGMethod >> sourceCodeForNoSource [
 
-	^ self selector asMethodSignature, String cr, String tab, '"source code for the method model not set"'
+	^ self selector asMethodSignature, String newLine, String tab, '"source code for the method model not set"'
 ]
 
 { #category : 'accessing - backend' }

@@ -297,7 +297,7 @@ UnifiedDiffChangesMorph >> newStringOfDifference [
 
 	unifiedText := String streamContents: [ :s |
 		               s nextPutAll: ((self difference collect: #value) joinUsing:
-			               String cr) ].
+			               String newLine) ].
 	copyDstMorph := self newCopyMorph.
 	self destTextModel setText: unifiedText
 ]

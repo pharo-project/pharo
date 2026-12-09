@@ -341,7 +341,7 @@ OCSimpleFormatter >> newLines: anInteger [
 			[ codeStream space ].
 	anInteger
 		timesRepeat:
-			[ codeStream cr ].
+			[ codeStream newLine ].
 	lineStart := codeStream position.
 	self
 		indent
@@ -560,7 +560,7 @@ OCSimpleFormatter >> with: firstCollection and: secondCollection do: aBlock sepa
 { #category : 'private' }
 OCSimpleFormatter >> writeString: aString [
 	| index |
-	index := aString lastIndexOf: Character cr ifAbsent: [ 0 ].
+	index := aString lastIndexOfAnyOf: CharacterSet crlf startingAt: aString size ifAbsent: [ 0 ].
 	 codeStream nextPutAll: aString .
 	index > 0
 		ifTrue: [ lineStart := codeStream position - (aString size - index) ]
