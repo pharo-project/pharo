@@ -43,7 +43,7 @@ CoResultSetAdditionalTest >> tearDown [
 	super tearDown.
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoResultSetAdditionalTest >> testExactAndFuzzyMatchesOrder [
 	"Exact Matches should Appear before Fuzzy Matches"
 
@@ -59,7 +59,7 @@ CoResultSetAdditionalTest >> testExactAndFuzzyMatchesOrder [
 	self assert: (candidates collect: [:e | e contents]) equals: #('SpPresenter' 'SpPresenterBuilder') asOrderedCollection.
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoResultSetAdditionalTest >> testFuzzyMatchesOrder [
 	"Exact Matches should Appear before Fuzzy Matches"
 

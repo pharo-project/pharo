@@ -14,7 +14,7 @@ OCClassBuilderTest >> buildClassFromDefinition: aString [
 		  build
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 OCClassBuilderTest >> testCreateEphemeronClassNamed [
 
 	| class |
@@ -24,7 +24,7 @@ OCClassBuilderTest >> testCreateEphemeronClassNamed [
 	self assert: class name equals: #TestSubClass
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 OCClassBuilderTest >> testCreateEphemeronClassWithAll [
 
 	| class |
@@ -42,7 +42,7 @@ OCClassBuilderTest >> testCreateEphemeronClassWithAll [
 	self assert: class classVarNames equals: #( #classVar #pouet #var )
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 OCClassBuilderTest >> testCreateImmediateClassNamed [
 
 	| class |
@@ -52,7 +52,7 @@ OCClassBuilderTest >> testCreateImmediateClassNamed [
 	self assert: class name equals: #TestSubClass
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 OCClassBuilderTest >> testCreateImmediateClassWithAll [
 
 	| class |
@@ -70,7 +70,7 @@ OCClassBuilderTest >> testCreateImmediateClassWithAll [
 	self assert: class classVarNames equals: #( #classVar #pouet #var )
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 OCClassBuilderTest >> testCreateNilSubclass [
 
 	| class |
@@ -169,7 +169,7 @@ OCClassBuilderTest >> testCreateTraitWithoutOtherTraits [
 	self assertEmpty: class traits
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 OCClassBuilderTest >> testCreateVariableByteClassNamed [
 
 	| class |
@@ -178,7 +178,7 @@ OCClassBuilderTest >> testCreateVariableByteClassNamed [
 	self assert: class name equals: #TestSubClass
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 OCClassBuilderTest >> testCreateVariableByteClassWithAll [
 
 	| class |
@@ -195,7 +195,7 @@ OCClassBuilderTest >> testCreateVariableByteClassWithAll [
 	self assert: class classVarNames equals: #( #classVar #pouet #var )
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 OCClassBuilderTest >> testCreateVariableClassNamed [
 
 	| class |
@@ -204,7 +204,7 @@ OCClassBuilderTest >> testCreateVariableClassNamed [
 	self assert: class name equals: #TestSubClass
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 OCClassBuilderTest >> testCreateVariableClassWithAll [
 
 	| class |
@@ -222,7 +222,7 @@ OCClassBuilderTest >> testCreateVariableClassWithAll [
 	self assert: class classVarNames equals: #( #classVar #pouet #var )
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 OCClassBuilderTest >> testCreateVariableWordClassNamed [
 
 	| class |
@@ -232,7 +232,7 @@ OCClassBuilderTest >> testCreateVariableWordClassNamed [
 	self assert: class name equals: #TestSubClass
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 OCClassBuilderTest >> testCreateVariableWordClassWithAll [
 
 	| class |
@@ -250,7 +250,7 @@ OCClassBuilderTest >> testCreateVariableWordClassWithAll [
 	self assert: class classLayout class equals: WordLayout
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 OCClassBuilderTest >> testCreateWeakClassNamed [
 
 	| class |
@@ -260,7 +260,7 @@ OCClassBuilderTest >> testCreateWeakClassNamed [
 	self assert: class name equals: #TestSubClass
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 OCClassBuilderTest >> testCreateWeakClassWithAll [
 
 	| class |

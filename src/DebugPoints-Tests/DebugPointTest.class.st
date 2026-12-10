@@ -939,7 +939,7 @@ DebugPointTest >> testTwoDebugPointsOnSameTargetBothActivate [
 	self assertCollection: dp2 history equals: his
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 DebugPointTest >> testUpdateNodesForVariableDebugPointAfterRecompilingMethod [
 
 	| ast |

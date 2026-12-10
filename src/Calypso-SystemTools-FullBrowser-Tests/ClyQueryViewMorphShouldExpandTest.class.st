@@ -8,7 +8,7 @@ Class {
 	#package : 'Calypso-SystemTools-FullBrowser-Tests'
 }
 
-{ #category : 'test-init' }
+{ #category : 'tests' }
 ClyQueryViewMorphShouldExpandTest >> testFirstDragEventShouldNotBeReadyToExpand [
 
 	| view item1 |

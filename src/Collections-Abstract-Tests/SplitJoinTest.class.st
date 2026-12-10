@@ -124,55 +124,55 @@ SplitJoinTest class >> packageNamesUnderTest [
 	^ #('SplitJoin')
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 SplitJoinTest >> testJoinArrayUsingArray [
 	self assert: ((1 to: 4) joinUsing: #(8 9))
 		equals: #(1 8 9 2 8 9 3 8 9 4)
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 SplitJoinTest >> testJoinArrayUsingChar [
 	self assert: ((1 to: 4) joinUsing: $:)
 		equals:  '1:2:3:4'
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 SplitJoinTest >> testJoinArrayUsingObject [
 	self assert: ((1 to: 4) joinUsing: 0)
 		equals: #(1 0 2 0 3 0 4)
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 SplitJoinTest >> testJoinArrayUsingOrderedCollection [
 	self assert: ((1 to: 4) joinUsing: #(8 9) asOrderedCollection)
 		equals: #(1 8 9 2 8 9 3 8 9 4) asOrderedCollection
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 SplitJoinTest >> testJoinArrayUsingSortedCollection [
 	self assert: ((1 to: 4) joinUsing: #(8 9) asSortedCollection)
 		equals: #(1 8 9 2 8 9 3 8 9 4) asOrderedCollection
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 SplitJoinTest >> testJoinArrayUsingString [
 	self assert: ((1 to: 4) joinUsing: '--')
 		equals: '1--2--3--4'
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 SplitJoinTest >> testJoinStringUsingChar [
 	self assert: ('splitjoin' joinUsing: $-)
 		equals: 's-p-l-i-t-j-o-i-n'
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 SplitJoinTest >> testJoinStringUsingString [
 	self assert: ('bda' joinUsing: 'an')
 		equals: 'bandana'
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 SplitJoinTest >> testJoinUsingLastOnArray [
 
 	{	{  1. 2. 3 } 	-> '1, 2 and 3' .
@@ -185,32 +185,32 @@ SplitJoinTest >> testJoinUsingLastOnArray [
 		]
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 SplitJoinTest >> testJoinUsingLastOnArrayOfStrings [
 	self
 		assert: (#('Pharo is modern' 'open source' 'highly portable' 'fast' 'full-featured' ) joinUsing: ', ' last: ' and ')
 		equals: 'Pharo is modern, open source, highly portable, fast and full-featured'
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 SplitJoinTest >> testSplitArrayOnBlock [
 	self assert: ((1 to: 10) asArray splitOn: [:n| n even])
 		equals: #(#(1) #(3) #(5) #(7) #(9) #()) asOrderedCollection
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 SplitJoinTest >> testSplitArrayOnElement [
 	self assert: ((1 to: 10) asArray splitOn: 4)
 		equals: #(#(1 2 3) #(5 6 7 8 9 10)) asOrderedCollection
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 SplitJoinTest >> testSplitArrayOnSequence [
 	self assert: ((1 to: 10) asArray splitOn: (4 to: 5))
 		equals: #(#(1 2 3) #(6 7 8 9 10)) asOrderedCollection
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 SplitJoinTest >> testSplitJoinBoundaryCases [
 	"Empty splitter, joiner or sequence."
 	self assert: (#() join: (#() split: #())) equals: #().
@@ -223,7 +223,7 @@ SplitJoinTest >> testSplitJoinBoundaryCases [
 	self assert: ('ana' join: ('ana' split: 'banana')) equals: 'banana'
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 SplitJoinTest >> testSplitJoinIdentity [
 	| array string |
 	array := #(5 1 4 1 3 1 2 1).
@@ -234,67 +234,67 @@ SplitJoinTest >> testSplitJoinIdentity [
 	self assert: ('ow' join: ('ow' split: string)) equals: string
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 SplitJoinTest >> testSplitJoinOnElement [
 	self assert: (0 join: (3 split: #(1 2 3 4 5)))
 		equals: #(1 2 0 4 5)
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 SplitJoinTest >> testSplitJoinOnSequence [
 	self assert: (#(6 6 6) join: (#(3 4) split: #(1 2 3 4 5)))
 		equals: #(1 2 6 6 6 5)
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 SplitJoinTest >> testSplitJoinStringOnChar [
 	self assert: ($: join: (Character space split: 'how now brown cow?'))
 		equals: 'how:now:brown:cow?'
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 SplitJoinTest >> testSplitJoinStringOnString [
 	self assert: ('oo' join: ('ow' split: 'how now brown cow?'))
 		equals: 'hoo noo broon coo?'
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 SplitJoinTest >> testSplitOrderedCollectionOnElement [
 	self assert: (((1 to: 10) asOrderedCollection) splitOn: 4)
 		equals: {(1 to: 3) asOrderedCollection . (5 to: 10) asOrderedCollection} asOrderedCollection
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 SplitJoinTest >> testSplitOrderedCollectionOnOrderedCollection [
 	self assert: (((1 to: 10) asOrderedCollection) splitOn: ((4 to: 5) asOrderedCollection))
 		equals: {(1 to: 3) asOrderedCollection . (6 to: 10) asOrderedCollection} asOrderedCollection
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 SplitJoinTest >> testSplitSortedCollectionOnElement [
 	self assert: (((1 to: 10) asSortedCollection) splitOn: 4)
 		equals: {(1 to: 3) asSortedCollection . (5 to: 10) asSortedCollection} asOrderedCollection
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 SplitJoinTest >> testSplitSortedCollectionOnSortedCollection [
 	self assert: (((1 to: 10) asSortedCollection) splitOn: ((4 to: 5) asSortedCollection))
 		equals: {(1 to: 3) asSortedCollection . (6 to: 10) asSortedCollection} asOrderedCollection
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 SplitJoinTest >> testSplitStringOnBlock [
 	self assert: ('foobar' splitOn: [:ch | 'aeiou' includes: ch])
 		equals: #('f' '' 'b' 'r') asOrderedCollection
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 SplitJoinTest >> testSplitStringOnChar [
 	self assert: ('does eat oats and lambs eat oats' splitOn: Character space)
 		equals: #('does' 'eat' 'oats' 'and' 'lambs' 'eat' 'oats') asOrderedCollection
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 SplitJoinTest >> testSplitStringOnSubstring [
 	self assert: ('the banana man can can bananas' splitOn: 'an')
 		equals: #('the b' '' 'a m' ' c' ' c' ' b' '' 'as') asOrderedCollection
