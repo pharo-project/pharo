@@ -29,7 +29,7 @@ SDL_CommonEvent >> accept: aVisitor [
 	^ aVisitor visitCommonEvent: self
 ]
 
-{ #category : 'accessing - structure variables' }
+{ #category : 'printing' }
 SDL_CommonEvent >> printOn: aStream [
 
 	super printOn: aStream.

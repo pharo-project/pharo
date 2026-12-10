@@ -159,7 +159,7 @@ MetacelloMVSCandidateVersion >> mustReplace [
 	^ requiredBy appliesReplaces
 ]
 
-{ #category : 'accessing' }
+{ #category : 'printing' }
 MetacelloMVSCandidateVersion >> printOn: aStream [
 
 	aStream

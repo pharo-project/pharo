@@ -18,7 +18,7 @@ Class {
 	#tag : 'Model'
 }
 
-{ #category : 'utils' }
+{ #category : 'utilities' }
 DebugPointTest >> compileTestClass [
 
 	testClass := ((DummyTestClass << #DummyTestSubclass)

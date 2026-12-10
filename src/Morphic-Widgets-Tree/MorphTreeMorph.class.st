@@ -498,7 +498,7 @@ MorphTreeMorph >> changeSelectionRequest: anAnnounce [
 	self updateSelectionFromModel
 ]
 
-{ #category : 'enumeration' }
+{ #category : 'enumerating' }
 MorphTreeMorph >> childrenDo: aBlock [
 	self roots do: aBlock
 ]

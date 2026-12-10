@@ -94,7 +94,7 @@ MethodDictionary >> associationAt: key ifAbsent: aBlock [
                ifNotNil: [ :value | key -> value ]
 ]
 
-{ #category : 'enumeration' }
+{ #category : 'enumerating' }
 MethodDictionary >> associationsDo: aBlock [
 
 	tally = 0 ifTrue: [^ self].
@@ -220,7 +220,7 @@ MethodDictionary >> keyAtValue: value ifAbsent: exceptionBlock [
 	^ exceptionBlock value
 ]
 
-{ #category : 'enumeration' }
+{ #category : 'enumerating' }
 MethodDictionary >> keysAndValuesDo: aBlock [
 	"Enumerate the receiver with all the keys and values passed to the block"
 	tally = 0 ifTrue: [^ self].
@@ -230,7 +230,7 @@ MethodDictionary >> keysAndValuesDo: aBlock [
 		]
 ]
 
-{ #category : 'enumeration' }
+{ #category : 'enumerating' }
 MethodDictionary >> keysDo: aBlock [
 	tally = 0 ifTrue: [^ self].
 	1 to: self basicSize do:
@@ -326,7 +326,7 @@ MethodDictionary >> swap: oneIndex with: otherIndex [
 	array swap: oneIndex with: otherIndex
 ]
 
-{ #category : 'enumeration' }
+{ #category : 'enumerating' }
 MethodDictionary >> valuesDo: aBlock [
 	tally = 0 ifTrue: [^ self].
 	1 to: self basicSize do:

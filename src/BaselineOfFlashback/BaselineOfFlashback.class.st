@@ -11,7 +11,7 @@ Class {
 	#package : 'BaselineOfFlashback'
 }
 
-{ #category : 'baseline' }
+{ #category : 'baselines' }
 BaselineOfFlashback >> baseline: spec [
 	<baseline>
 	| repository |

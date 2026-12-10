@@ -96,7 +96,7 @@ IndentingListItemMorph >> children [
 	^children
 ]
 
-{ #category : 'enumeration' }
+{ #category : 'enumerating' }
 IndentingListItemMorph >> childrenDo: aBlock [
 
 	firstChild ifNotNil: [

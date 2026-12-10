@@ -11,7 +11,7 @@ Class {
 	#package : 'BaselineOfAthens'
 }
 
-{ #category : 'baseline' }
+{ #category : 'baselines' }
 BaselineOfAthens >> baseline: spec [
 
 	<baseline>

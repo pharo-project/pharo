@@ -89,7 +89,7 @@ MetacelloResolutionFinding >> kind [
 	^ kind
 ]
 
-{ #category : 'accessing' }
+{ #category : 'printing' }
 MetacelloResolutionFinding >> printOn: aStream [
 
 	aStream

@@ -17,7 +17,7 @@ Class {
 	#package : 'BaselineOfDisplay'
 }
 
-{ #category : 'baseline' }
+{ #category : 'baselines' }
 BaselineOfDisplay >> baseline: spec [
 
 	<baseline>
