@@ -15,7 +15,7 @@ ZnUserAgentSessionTest >> dummyCredential [
 		yourself
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnUserAgentSessionTest >> testAccessors [
 	| session |
 	session := ZnUserAgentSession new.
@@ -23,7 +23,7 @@ ZnUserAgentSessionTest >> testAccessors [
 	self assert: (session credentials isNotNil)
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnUserAgentSessionTest >> testAddCredential [
 	| session count |
 	session := ZnUserAgentSession new.
@@ -32,7 +32,7 @@ ZnUserAgentSessionTest >> testAddCredential [
 	self assert: session credentials size equals: count + 1
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnUserAgentSessionTest >> testWithCookieJar [
 	self assert: ((ZnUserAgentSession withCookieJar: ZnCookieJar new) isNotNil)
 ]

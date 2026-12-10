@@ -15,7 +15,7 @@ TTLCacheTest >> newCache [
 	^ TTLCache new
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 TTLCacheTest >> testExpiring [
 	| cache didComputeValue |
 	cache := self newCache.
@@ -34,7 +34,7 @@ TTLCacheTest >> testExpiring [
 	cache validateInvariantWith: self
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 TTLCacheTest >> testRemoveStaleValues [
 	| cache keys |
 	cache := self newCache.

@@ -6,7 +6,7 @@ Class {
 	#tag : 'Collections'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 FLSimpleStackTest >> testCapacity [
 	| stack |
 	stack := FLSimpleStack new: 3.
@@ -25,12 +25,12 @@ FLSimpleStackTest >> testGrow [
 	self assert: 1 < stack capacity
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 FLSimpleStackTest >> testIsEmpty [
 	self assert: FLSimpleStack new isEmpty
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 FLSimpleStackTest >> testPop [
 	| stack |
 	stack := FLSimpleStack new.
@@ -39,7 +39,7 @@ FLSimpleStackTest >> testPop [
 	self assert: stack isEmpty
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 FLSimpleStackTest >> testPush [
 
 	| stack |

@@ -5,7 +5,7 @@ Class {
 	#package : 'Zinc-Resource-Meta-Tests'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEncoderFromUrlTest >> testByteEncoderFromUrl [
 	| encoderFromUrl iso88592 bytes characters |
 	encoderFromUrl := ZnByteEncoder newFromUrl: 'http://files.pharo.org/extra/unicode/8859-2.TXT'.

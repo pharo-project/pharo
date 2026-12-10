@@ -9,7 +9,7 @@ Class {
 	#tag : 'Base'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 WindowsStoreTest >> testAbsoluteFullName [
 	| filesystem |
 	filesystem := FileSystem store: WindowsStore new.
@@ -22,14 +22,14 @@ WindowsStoreTest >> testAbsoluteFullName [
 		do: [ :pathString | self assert: (filesystem referenceTo: pathString) fullName equals: pathString ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 WindowsStoreTest >> testAbsolutePath [
 
 	#('c:\' 'C:\temp' 'A:\temp\test' '\test\bar' '\') do: [:each |
 		self assert: (WindowsStore current pathFromString: each) isAbsolute ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 WindowsStoreTest >> testNetworkPathFullName [
 	| filesystem |
 	filesystem := FileSystem store: WindowsStore new.
@@ -42,14 +42,14 @@ WindowsStoreTest >> testNetworkPathFullName [
 		do: [ :pathString | self assert: (filesystem referenceTo: pathString) fullName equals: pathString ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 WindowsStoreTest >> testNetworkPathIsAbsolute [
 
 		#( '\\MachineName.x.y.z\directory\file' '\\MachineName.x.y.z\directory' '\\MachineName.x.y.z' )  do: [:each |
 		self assert: (WindowsStore new pathFromString: each) isAbsolute ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 WindowsStoreTest >> testPrintString [
 	| filesystem |
 	filesystem := FileSystem store: WindowsStore new.
@@ -71,7 +71,7 @@ WindowsStoreTest >> testPrintString [
 	self assert: (filesystem referenceTo: '.\') printString equals: 'File @ .'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 WindowsStoreTest >> testRelativeFullName [
 
 	"FIleSystem currently does not support MS Windows concept of each drive having its own working directory.
@@ -84,7 +84,7 @@ WindowsStoreTest >> testRelativeFullName [
 	self assert: (filesystem referenceTo: 'C:tmp') fullName equals: (filesystem referenceTo: 'tmp') fullName
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 WindowsStoreTest >> testRelativePath [
 
 	#('a' 'bin\foo' 'temp\test' 'C:temp\test') do: [:each |

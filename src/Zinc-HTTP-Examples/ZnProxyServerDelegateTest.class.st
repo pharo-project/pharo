@@ -5,7 +5,7 @@ Class {
 	#package : 'Zinc-HTTP-Examples'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnProxyServerDelegateTest >> testEcho [
 	| proxiedServer proxyServer proxyDelegate client  |
 	proxiedServer := ZnServer startOn: 8080.

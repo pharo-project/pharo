@@ -5,7 +5,7 @@ Class {
 	#package : 'Zinc-Tests'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEntityWriterTest >> testChunkedOnly [
 	| entity headers writer output reader result |
 	entity := 	ZnEntity text: (String streamContents: [ :out |
@@ -29,7 +29,7 @@ ZnEntityWriterTest >> testChunkedOnly [
 	self assert: result contents equals: entity contents
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEntityWriterTest >> testGzippedAndChunked [
 	| entity headers writer output reader result |
 	entity := 	ZnEntity text: (String streamContents: [ :out |
@@ -54,7 +54,7 @@ ZnEntityWriterTest >> testGzippedAndChunked [
 	self assert: result contents equals: entity contents
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEntityWriterTest >> testPlain [
 	| entity writer output |
 	entity := ZnEntity text: 'Foo bar!'.
@@ -67,7 +67,7 @@ ZnEntityWriterTest >> testPlain [
 	self assert: output equals: 'Foo bar!' asByteArray
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEntityWriterTest >> testPlainUsingReader [
 	| entity headers writer output reader result |
 	entity := ZnEntity text: 'Foo bar!'.

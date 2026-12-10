@@ -28,7 +28,7 @@ QuotedPrintableMimeConverterTest >> setUp [
 	coder := QuotedPrintableMimeConverter
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 QuotedPrintableMimeConverterTest >> testDecodeCRLF [
 
 	self
@@ -37,7 +37,7 @@ QuotedPrintableMimeConverterTest >> testDecodeCRLF [
  and this is the second'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 QuotedPrintableMimeConverterTest >> testDecodeCustomNewline [
 	| decoder output |
 	decoder := coder new.
@@ -52,7 +52,7 @@ QuotedPrintableMimeConverterTest >> testDecodeCustomNewline [
 		equals: 'foo', String lf, 'bar'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 QuotedPrintableMimeConverterTest >> testDecodeDecodedStrings [
 
 	self
@@ -60,7 +60,7 @@ QuotedPrintableMimeConverterTest >> testDecodeDecodedStrings [
 		equals: 'Hätten Hüte ein ß im Namen, wären sie möglicherweise keine Hüte mehr'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 QuotedPrintableMimeConverterTest >> testDecodeSimpleStrings [
 
 	self
@@ -71,7 +71,7 @@ QuotedPrintableMimeConverterTest >> testDecodeSimpleStrings [
 		equals: 'Hätten Hüte ein ß im Namen, wären sie möglicherweise keine Hüte mehr'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 QuotedPrintableMimeConverterTest >> testDecodeSoftLinebreak [
 
 	self
@@ -80,7 +80,7 @@ QuotedPrintableMimeConverterTest >> testDecodeSoftLinebreak [
 		equals: 'This is text may not be decoded as two lines'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 QuotedPrintableMimeConverterTest >> testDecodeSoftLinebreakCR [
 
 	self
@@ -88,7 +88,7 @@ QuotedPrintableMimeConverterTest >> testDecodeSoftLinebreakCR [
 		equals: 'This is text may not be decoded as two lines'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 QuotedPrintableMimeConverterTest >> testDecodeSoftLinebreakCRLF [
 
 	self
@@ -96,7 +96,7 @@ QuotedPrintableMimeConverterTest >> testDecodeSoftLinebreakCRLF [
 		equals: 'This is text may not be decoded as two lines'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 QuotedPrintableMimeConverterTest >> testDecodeSoftLinebreakLF [
 
 	self
@@ -104,7 +104,7 @@ QuotedPrintableMimeConverterTest >> testDecodeSoftLinebreakLF [
 		equals: 'This is text may not be decoded as two lines'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 QuotedPrintableMimeConverterTest >> testEncodeCR [
 
 	self
@@ -112,7 +112,7 @@ QuotedPrintableMimeConverterTest >> testEncodeCR [
 		equals: 'This is the first line=0D=0Aand this is the second'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 QuotedPrintableMimeConverterTest >> testEncodeCRLF [
 
 	self
@@ -120,7 +120,7 @@ QuotedPrintableMimeConverterTest >> testEncodeCRLF [
 		equals: 'This is the first line=0D=0Aand this is the second'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 QuotedPrintableMimeConverterTest >> testEncodeEncodedStrings [
 
 	"An = becomes =3D and is then not decodable any more (only if you know you have to do it twice ;-) )"
@@ -129,7 +129,7 @@ QuotedPrintableMimeConverterTest >> testEncodeEncodedStrings [
 		equals: 'Z=3DFCrich'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 QuotedPrintableMimeConverterTest >> testEncodeLF [
 
 	self
@@ -137,7 +137,7 @@ QuotedPrintableMimeConverterTest >> testEncodeLF [
 		equals: 'This is the first line=0D=0Aand this is the second'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 QuotedPrintableMimeConverterTest >> testEncodeLongLine [
 	| input output |
 
@@ -151,7 +151,7 @@ QuotedPrintableMimeConverterTest >> testEncodeLongLine [
 		equals: output
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 QuotedPrintableMimeConverterTest >> testEncodeSimpleStrings [
 
 	self
@@ -162,7 +162,7 @@ QuotedPrintableMimeConverterTest >> testEncodeSimpleStrings [
 		equals: '=DCber die F=E4hrverbindungen nach F=F6hr w=FC=DFte ich nicht viel'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 QuotedPrintableMimeConverterTest >> testEncodeSoftLinebreak [
 
 	| original encoded |
@@ -187,7 +187,7 @@ d, will come when it will come'.
 	self assert: (self decode: encoded) equals: original
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 QuotedPrintableMimeConverterTest >> testLongLine [
 	| input output |
 

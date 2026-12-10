@@ -25,7 +25,7 @@ ZnLogEventTest >> serverId [
 	^ 'server-1'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnLogEventTest >> testClientTransactionEvent [
 	| event |
 	(event := ZnClientTransactionEvent new)
@@ -46,7 +46,7 @@ ZnLogEventTest >> testClientTransactionEvent [
 	^ event
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnLogEventTest >> testServerTransactionEvent [
 	| event |
 	(event := ZnServerTransactionEvent new)
@@ -66,7 +66,7 @@ ZnLogEventTest >> testServerTransactionEvent [
 	^ event
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnLogEventTest >> testSimplifiedClientTransactionEvent [
 	| event |
 	(event := ZnSimplifiedClientTransactionEvent new)
@@ -88,7 +88,7 @@ ZnLogEventTest >> testSimplifiedClientTransactionEvent [
 	^ event
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnLogEventTest >> testSimplifiedServerTransactionEvent [
 	| event |
 	(event := ZnSimplifiedServerTransactionEvent new)

@@ -47,7 +47,7 @@ WideStringTest >> testAsInteger [
 	self assert: 'foo-bar-92' asWideString asUnsignedInteger equals: 92
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 WideStringTest >> testAtPut [
 
 	| w1 |
@@ -189,7 +189,7 @@ WideStringTest >> testFindSubstring [
 	self assert: ('abc' findString: ws2 startingAt: 1 caseSensitive: false) equals: 0
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 WideStringTest >> testIsAsciiString [
 
 	self assert: '' asWideString isAsciiString equals: true.

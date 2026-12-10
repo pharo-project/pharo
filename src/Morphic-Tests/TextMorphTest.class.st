@@ -12,7 +12,7 @@ TextMorphTest >> classToBeTested [
 	^ TextMorph
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 TextMorphTest >> testInitialize [
 	"For now, just make sure initialization doesn't throw exception"
 

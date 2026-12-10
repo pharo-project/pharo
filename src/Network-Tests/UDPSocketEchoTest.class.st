@@ -69,7 +69,7 @@ UDPSocketEchoTest >> runServer [
 	^ self withUDPEchoServer: [ :process | process ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 UDPSocketEchoTest >> testEcho [
 	| socket message result |
 

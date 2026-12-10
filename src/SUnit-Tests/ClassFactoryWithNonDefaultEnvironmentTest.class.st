@@ -20,21 +20,21 @@ ClassFactoryWithNonDefaultEnvironmentTest >> environment [
 	^ factory environment
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ClassFactoryWithNonDefaultEnvironmentTest >> testClassCreationInDifferentTags [
 
 	super testClassCreationInDifferentTags.
 	factory createdClasses do: [ :aClass | self assertEnvironmentOf: aClass ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ClassFactoryWithNonDefaultEnvironmentTest >> testMultipleClassCreation [
 
 	super testMultipleClassCreation.
 	factory createdClasses do: [ :aClass | self assertEnvironmentOf: aClass ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ClassFactoryWithNonDefaultEnvironmentTest >> testSingleClassCreation [
 
 	super testSingleClassCreation.
