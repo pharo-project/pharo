@@ -10,11 +10,6 @@ ZnClientTest >> smallHtmlUrl [
 	^ 'http://zn.stfx.eu/zn/small.html' asZnUrl
 ]
 
-{ #category : 'accessing' }
-ZnClientTest >> t3EasyGeoIPUrl [
-	^ 'http://easy.t3-platform.net/rest/geo-ip' asZnUrl
-]
-
 { #category : 'testing' }
 ZnClientTest >> testConnectionClose [
 	self withServerDo: [ :server | | client |
@@ -64,6 +59,20 @@ ZnClientTest >> testConstruction [
 	self assert: client request url port equals: 8080.
 	self assert: client request url pathQueryFragmentPrintString equals: '/foo/a%20space/file.txt?key=123456'.
 	self assert: (client request headers at: 'X-token') equals: 'ABCDEF'
+]
+
+{ #category : 'testing' }
+ZnClientTest >> testContentReader [
+
+	| client result |
+	self withServerDo: [ :server |
+		server onRequestRespond: [ :request | ZnResponse ok: (ZnEntity text: 'BE') ].
+		result := (client := ZnClient new)
+			          url: server localUrl;
+			          contentReader: [ :entity | entity contents reversed ];
+			          get.
+		self assert: result equals: 'EB'.
+		client close ]
 ]
 
 { #category : 'testing' }
@@ -207,26 +216,6 @@ ZnClientTest >> testGetForm [
 		self assert: client isSuccess.
 		self assert: (client contents includesSubstring: 'john').
 		self assert: (client contents includesSubstring: 'secret') ]
-]
-
-{ #category : 'testing' }
-ZnClientTest >> testGetGeoIP [
-	| result client |
-	result := (client := ZnClient new)
-		systemPolicy;
-		url: self t3EasyGeoIPUrl;
-		queryAt: 'address' put: '81.83.7.35';
-		accept: ZnMimeType applicationJson;
-		contentReader: [ :entity |
-					self class environment
-						at: #NeoJSONReader
-						ifPresent: [ :parserClass | parserClass fromString: entity contents ]
-						ifAbsent: [ ^ self ] ];
-		ifFail: [ ^ self fail ];
-		get.
-	self assert: result isDictionary.
-	self assert: (result at: #country) equals: 'BE'.
-	client close
 ]
 
 { #category : 'testing' }
@@ -694,21 +683,6 @@ ZnClientTest >> testProgressNoIfFail [
 				ifFail: [ self fail ];
 				get: self smallHtmlUrl ]
 		raise: HTTPProgress
-]
-
-{ #category : 'testing' }
-ZnClientTest >> testQueryGoogle [
-	| client |
-	(client := ZnClient new)
-		http;
-		host: 'www.google.com';
-		addPath: 'search';
-		queryAt: 'q' put: 'Pharo Smalltalk';
-		get.
-	self assert: client isSuccess.
-	self assert: (client response contentType matches: ZnMimeType textHtml).
-	self assert: (client contents includesSubstring: 'pharo.org').
-	client close
 ]
 
 { #category : 'testing' }

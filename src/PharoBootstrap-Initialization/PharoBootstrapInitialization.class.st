@@ -127,8 +127,6 @@ PharoBootstrapInitialization class >> initializeCommandLineHandlerAndErrorHandli
 
 	ErrorHandler default: NonInteractiveErrorHandler new.
 
-	InstructionStream initialize.
-
 	'Initializing Collections' traceNewLine.
 	CollectionElement initialize.
 	ExternalSemaphoreTable initialize.

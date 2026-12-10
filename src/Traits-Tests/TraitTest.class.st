@@ -557,6 +557,19 @@ TraitTest >> testRemoveFromSystem [
 ]
 
 { #category : 'tests' }
+TraitTest >> testRemoveFromSystemWhenUsedInSumWithExclusion [
+
+	| aClass removedTrait keptTrait |
+	removedTrait := self newTrait: #T1.
+	keptTrait := self newTrait: #T2.
+	aClass := self newClass: #AClassForTests traits: removedTrait + keptTrait - { #foo }.
+
+	removedTrait removeFromSystem: false.
+
+	self assert: aClass traits asArray equals: { keptTrait }
+]
+
+{ #category : 'tests' }
 TraitTest >> testRemovingTraitsDoesNotModifiyTraitedSubclasses [
 
 	| t1 t2 c2 c1 |

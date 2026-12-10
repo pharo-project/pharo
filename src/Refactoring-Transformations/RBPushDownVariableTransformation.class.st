@@ -52,6 +52,8 @@ RBPushDownVariableTransformation >> applicabilityPreconditionsForInstanceVariabl
 { #category : 'executing' }
 RBPushDownVariableTransformation >> buildTransformations [
 
+	| slot |
+	slot := self slotIn: self definingClass.
 	^ OrderedCollection new
 		add: (RBRemoveVariableTransformation
 				model: self model
@@ -60,18 +62,14 @@ RBPushDownVariableTransformation >> buildTransformations [
 				classVariable: isClassVariable);
 		addAll: (self variableDefinitionsInHierarchy
 			collect: [ :each |
-				RBAddVariableTransformation
+				(RBAddVariableTransformation
 				model: self model
 				variable: variableName
 				class: each
-				classVariable: isClassVariable ]);
+				classVariable: isClassVariable)
+					slot: slot;
+					yourself ]);
 		yourself
-]
-
-{ #category : 'preconditions' }
-RBPushDownVariableTransformation >> preconditions [
-
-	^ self applicabilityPreconditions
 ]
 
 { #category : 'api' }

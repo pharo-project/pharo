@@ -309,12 +309,11 @@ Behavior >> allSuperclasses [
 	ancestor's superclasses. The first element is the receiver's immediate
 	superclass, followed by its superclass; the last element is Object."
 	<reflection: 'Class structural inspection - Iterating and querying hierarchy'>
-	| temp |
-	^ self superclass == nil
-		ifTrue: [ OrderedCollection new]
-		ifFalse: [temp := self superclass allSuperclasses.
-			temp addFirst: self superclass.
-			temp]
+	^ superclass
+		ifNil: [ OrderedCollection new]
+		ifNotNil: [superclass allSuperclasses 
+				addFirst: superclass; 
+				yourself]
 ]
 
 { #category : 'enumerating' }
@@ -913,7 +912,7 @@ Behavior >> hasMethodAccessingVariable: aVariable [
 Behavior >> hasMethods [
 	"Answer whether the receiver has any methods in its method dictionary."
 	<reflection: 'Class structural inspection - Selectors and methods inspection'>
-	^ self methodDict notEmpty
+	^ self methodDict isNotEmpty
 ]
 
 { #category : 'accessing - properties' }

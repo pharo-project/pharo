@@ -16,7 +16,7 @@ ClyRunAllTestsFromMethodDataSourceCommand >> buildTestSuite [
 	suite := TestSuite new.
 
 	self testMethodsDo: [ :eachMethod |
-			suite addTest: (eachMethod methodClass selector: eachMethod selector)].
+			suite addTests: (eachMethod methodClass suiteForSelector: eachMethod selector) tests].
 
 	^suite
 ]

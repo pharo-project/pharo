@@ -266,7 +266,7 @@ StRenameTempOrArgPreviewPresenter >> globalActiveScope [
 { #category : 'accessing' }
 StRenameTempOrArgPreviewPresenter >> hasWarning [
 
-	^ driver notNil and: [ driver hasFailedBehaviorPreservingPreconditions ]
+	^ driver isNotNil and: [ driver hasFailedBehaviorPreservingPreconditions ]
 ]
 
 { #category : 'accessing' }
@@ -331,7 +331,7 @@ StRenameTempOrArgPreviewPresenter >> initializePresenters [
 		                   yourself.
 
 	behaviorWarningTitle := self newLabel label: 'Behavior-preserving warnings'.
-	behaviorWarningIcon := self newImage image: (self iconNamed: #warningIcon).
+	behaviorWarningIcon := self newImage image: (self iconNamed: #warning).
 
 	behaviorMessageLabel := self newLabel label: ''.
 	behaviorPanel := SpPresenter new.

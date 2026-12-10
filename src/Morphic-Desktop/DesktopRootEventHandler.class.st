@@ -10,6 +10,17 @@ Class {
 	#package : 'Morphic-Desktop'
 }
 
+{ #category : 'private' }
+DesktopRootEventHandler >> closePopUpMenusOf: aWorld by: evt [
+	"Close the pop-up menus open in aWorld, so that the click that closes them does not open another menu. Answer whether there were any.
+	Close all of them, not only the first: an open submenu is another menu in aWorld."
+
+	| menus |
+	menus := aWorld submorphs select: [ :each | (each isKindOf: MenuMorph) and: [ each stayUp not ] ].
+	menus do: [ :each | each deleteIfPopUp: evt ].
+	^ menus isNotEmpty
+]
+
 { #category : 'clicking' }
 DesktopRootEventHandler >> contentsMenuClick: evt [
 	"Sent by the hand when the click on the background turned out to be a click"
@@ -103,6 +114,7 @@ DesktopRootEventHandler >> takeMouseDown: evt in: aWorld [
 	"A menu click opens the contents menu. A click opens the world menu, a drag draws a selection rectangle"
 
 	(self isBackground: evt position of: aWorld) ifFalse: [ ^ false ].
+	(self closePopUpMenusOf: aWorld by: evt) ifTrue: [ ^ true ].
 	(aWorld class isMenuOpenByLeftClick
 		 ifTrue: [ evt yellowButtonPressed ]
 		 ifFalse: [ evt redButtonPressed ]) ifTrue: [

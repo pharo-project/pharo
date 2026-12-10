@@ -67,7 +67,7 @@ Extension >> extendedClass: anObject [
 { #category : 'initialization' }
 Extension >> hasUserPackages [
 
-	^ userPackages isNotNil and: [ userPackages notEmpty ]
+	^ userPackages isNotNil and: [ userPackages isNotEmpty ]
 ]
 
 { #category : 'testing - method dictionary' }

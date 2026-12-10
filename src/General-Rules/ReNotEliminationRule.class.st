@@ -53,6 +53,18 @@ ReNotEliminationRule class >> uniqueIdentifierName [
 	^'NotEliminationRule'
 ]
 
+{ #category : 'hooks' }
+ReNotEliminationRule >> afterCheck: aNode mappings: mappingDict [
+	| methodNode |
+	methodNode := aNode methodNode.
+	(methodNode notNil and: [ methodNode selector = #isNotEmpty ]) ifTrue: [
+		(aNode isMessage and: [
+			aNode selector = #not and: [
+				aNode receiver isMessage and: [ aNode receiver selector = #isEmpty ] ] ])
+			ifTrue: [ ^ false ] ].
+	^ true
+]
+
 { #category : 'initialization' }
 ReNotEliminationRule >> initialize [
 	super initialize.

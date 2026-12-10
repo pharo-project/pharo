@@ -30,13 +30,11 @@ This repository contains only sources of the Pharo image. The virtual machine so
 
 This repository is being built on a [Jenkins server](https://ci.inria.fr/pharo-ci-jenkins2) and uploaded to [files.pharo.org](https://files.pharo.org).
 
-- [Latest build - 64bit](http://files.pharo.org/image/120/latest-64.zip)
-- [Latest build - 32bit](http://files.pharo.org/image/120/latest.zip)
+- [Latest build - 64bit](http://files.pharo.org/image/150/latest-64.zip)
 
 The minimal image contains the basic Pharo packages without the graphical user interface. It is useful as a base for server-side applications deployment.
 
-- [Minimal image latest build - 64bit](http://files.pharo.org/image/120/latest-minimal-64.zip)
-- [Minimal image latest build - 32bit](http://files.pharo.org/image/120/latest-minimal-32.zip)
+- [Minimal image latest build - 64bit](http://files.pharo.org/image/150/latest-minimal-64.zip)
 
 
 ## Bootstrapping Pharo from sources
@@ -49,13 +47,13 @@ The bootstrapping can be done on a properly-named branch using the following scr
 ./bootstrap/scripts/bootstrap.sh
 ```
 
-This will generate and archive images at various stages of the bootstrap process up to the full image in `Pharo12.0-64bit-hhhhhhh.zip` where hhhhhhh is the hash of the current checkout. The stages of the bootstrap are described in the [bootstrap documentation](bootstrap/README.md), and how to snapshot during the process in the comments of bootstrap.sh.
+This will generate and archive images at various stages of the bootstrap process up to the full image in `Pharo15.0-64bit-hhhhhhh.zip` where hhhhhhh is the hash of the current checkout. The stages of the bootstrap are described in the [bootstrap documentation](bootstrap/README.md), and how to snapshot during the process in the comments of bootstrap.sh.
 
-* You can set the `BUILD_NUMBER` environment variable to a unique integer (this is typically used only for the [official builds](https://files.pharo.org/image/120/) and will default to `0` if not specified).
+* You can set the `BUILD_NUMBER` environment variable to a unique integer (this is typically used only for the [official builds](https://files.pharo.org/image/150/) and will default to `0` if not specified).
 * You can set the `BOOTSTRAP_ARCH` environment variable to either `64` (the default) or `32`.
 * You can set the `BOOTSTRAP_REPOSITORY` and `BOOTSTRAP_CACHE` environment variables to do the bootstrap outside of the source repository.
 * You can set the `BOOTSTRAP_VMTARGET` environment variable to make the bootstrap use a virtual machine already present in your system (otherwise it will download it).
-* If you are on a branch that doesn't follow the expected naming convention ('`PharoX.Y`'), then the script will pick an appropriate default (such as `Pharo12.0`). To build Pharo12.0 from a custom branch, you need to set `BRANCH_NAME=Pharo12` before the bootstrap script is run.
+* If you are on a branch that doesn't follow the expected naming convention ('`PharoX.Y`'), then the script will pick an appropriate default (such as `Pharo15.0`). To build Pharo15.0 from a custom branch, you need to set `BRANCH_NAME=Pharo15` before the bootstrap script is run.
 
 ### Bootstrapping with Docker
 
@@ -88,11 +86,11 @@ This source code repository is exported in [Tonel format](https://github.com/pha
 
 ## How to contribute
 
-Pharo is an open source project very friendly to contributions of the users. See the document [CONTRIBUTING](CONTRIBUTING.md) how you can help to improve Pharo.
+Pharo is an open source project that welcomes contributions from its users. See [CONTRIBUTING](CONTRIBUTING.md) to learn how you can help improve Pharo.
 
 ## Pharo friendly links and organizations
 
 [http://github.com/Pharo-project/PharoMap](http://github.com/Pharo-project/PharoMap)
 
 ## Stargazers over time
-[![Stargazers over time](https://starchart.cc/pharo-project/pharo.svg?background=%23FFFFFF&axis=%23333333&line=%232f81f7)](https://starchart.cc/pharo-project/pharo)
+[![Stargazers over time](https://api.star-history.com/svg?repos=pharo-project/pharo&type=Date)](https://star-history.com/#pharo-project/pharo&Date)

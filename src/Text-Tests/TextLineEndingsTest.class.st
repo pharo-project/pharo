@@ -108,7 +108,7 @@ TextLineEndingsTest >> testStringConversionJustLF [
 TextLineEndingsTest >> testStringConversionNoLF [
 
 	| string newString |
-	string := 'This is a test', String cr, 'of the conversion'.
+	string := 'This is a test', String newLine, 'of the conversion'.
 	newString := string withInternalLineEndings.
 	self assert: string equals: newString
 ]

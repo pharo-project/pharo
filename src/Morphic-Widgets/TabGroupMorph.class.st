@@ -25,7 +25,7 @@ TabGroupMorph class >> example [
 	page1 := (builder
 		newStack:
 		{((builder
-		newAlphaImage: (self iconNamed: #warningIcon)
+		newAlphaImage: (self iconNamed: #warning)
 		help: nil) alpha: 0.5).
 	(CircleMorph new
 		hResizing: #spaceFill;

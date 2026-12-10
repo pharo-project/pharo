@@ -448,7 +448,7 @@ FTTableMorph >> hasFilter [
 
 { #category : 'testing' }
 FTTableMorph >> hasHighlighted [
-	^ self highlightedIndexes notEmpty
+	^ self highlightedIndexes isNotEmpty
 ]
 
 { #category : 'testing' }

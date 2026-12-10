@@ -51,10 +51,39 @@ TMorphicWidget >> defaultBorderWidth [
 ]
 
 { #category : 'focus' }
+TMorphicWidget >> drawKeyboardFocusOn: aCanvas [
+	"Draw the keyboard focus indication."
+
+	self focusIndicatorMorph
+		drawOn: aCanvas
+]
+
+{ #category : 'focus' }
+TMorphicWidget >> focusChanged [
+	"Report that the area occupied by the morph's focus indicator should be redrawn.
+	Optimized for border-only (no fill)."
+
+	|rects fm|
+	fm := self focusIndicatorMorph.
+	fm fillStyle isTransparent
+		ifTrue: [fm borderWidth > 0 ifTrue: [
+					rects := fm bounds areasOutside: (fm bounds insetBy: fm borderWidth).
+					rects do: [:r | self invalidRect: r]]]
+		ifFalse: [self invalidRect: fm bounds]
+]
+
+{ #category : 'focus' }
 TMorphicWidget >> focusIndicatorMorph [
 	"Answer the focus indicator morph for the receiver."
 
-	^ self theme focusIndicatorMorphFor: self
+	^ BorderedMorph new
+		  fillStyle: Color transparent;
+		  borderStyle: (SimpleBorderStyle new
+			   width: 1 scaledByDisplayScaleFactor;
+			   baseColor: (self theme baseSelectionColorFor: self));
+		  bounds: self focusBounds;
+		  privateBounds: self focusBounds;
+		  yourself
 ]
 
 { #category : 'balloon help' }

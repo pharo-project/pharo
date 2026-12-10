@@ -168,7 +168,7 @@ String class >> empty [
 String class >> expandMacro: macroType argument: argument withExpansions: expansions [
 	macroType = $s ifTrue: [^expansions at: argument].
 	macroType = $p ifTrue: [^(expansions at: argument) printString].
-	macroType = $n ifTrue: [^String cr].
+	macroType = $n ifTrue: [^String newLine].
 	macroType = $t ifTrue: [^String tab].
 	self error: 'unknown expansion type'
 ]
@@ -1225,7 +1225,7 @@ String >> endsWithAColon [
 	"'displayStringOn:' endsWithAColon >>> true"
 	"'displayStringOn:foo' endsWithAColon >>> false"
 
-	^ self notEmpty and: [ self last == $: ]
+	^ self isNotEmpty and: [ self last == $: ]
 ]
 
 { #category : 'testing' }
@@ -1235,7 +1235,7 @@ String >> endsWithDigit [
 	"'foo10foo' endsWithDigit >>> false"
 	"'foo1' endsWithDigit >>> true"
 
-	^ self notEmpty and: [self last isDigit]
+	^ self isNotEmpty and: [self last isDigit]
 ]
 
 { #category : 'converting' }
@@ -2836,9 +2836,9 @@ String >> withCRs [
 
 { #category : 'platform conventions' }
 String >> withInternalLineEndings [
-	"Answer a new instance where all occurrences of CRLF and LF are substituted with CR. Pharo internally uses CR for carriage return."
+	"Answer a new instance where all occurrences of CRLF, LF and CR are substituted with the line ending Pharo uses internally (see String class>>#newLine)."
 
-	^ self withLineEndings: String cr
+	^ self withLineEndings: String newLine
 ]
 
 { #category : 'platform conventions' }

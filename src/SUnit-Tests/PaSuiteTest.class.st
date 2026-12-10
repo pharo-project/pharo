@@ -10,6 +10,17 @@ Class {
 }
 
 { #category : 'tests' }
+PaSuiteTest >> testAddToSuiteFromSelectorsHasOneTestPerCase [
+
+	| suite |
+	suite := PaCasesMatrixTest addToSuiteFromSelectors: TestSuite new.
+	suite tests do: [ :each | each setUp ].
+	self
+		assertCollection: (suite tests collect: [ :each | { each option1. each option2 } ])
+		hasSameElements: { { 'a'. 1 }. { 'b'. 2 }. { 'c'. 3 } }
+]
+
+{ #category : 'tests' }
 PaSuiteTest >> testCasesHasTheCorrectNumberOfTests [
 
 	| suite |
@@ -164,4 +175,30 @@ PaSuiteTest >> testMultiplyMatrixWithOptionsMultiplyCases [
 		{ #option1 -> #b. #option2 -> #a }.
 		{ #option1 -> #b. #option2 -> #b }.
 	} asTestMatrix
+]
+
+{ #category : 'tests' }
+PaSuiteTest >> testSuiteForSelectorHasOneTestPerCase [
+
+	| suite |
+	suite := PaCasesMatrixTest suiteForSelector: #testParametersHaveValue.
+	suite tests do: [ :each | each setUp ].
+	self
+		assertCollection: (suite tests collect: [ :each |
+			 {
+				 each selector.
+				 each option1.
+				 each option2 } ])
+		hasSameElements: {
+			{ #testParametersHaveValue. 'a'. 1 }.
+			{ #testParametersHaveValue. 'b'. 2 }.
+			{ #testParametersHaveValue. 'c'. 3 } }
+]
+
+{ #category : 'tests' }
+PaSuiteTest >> testSuiteForSelectorWithoutParametersHasOneTest [
+
+	| suite |
+	suite := self class suiteForSelector: #testCasesHasTheCorrectNumberOfTests.
+	self assert: (suite tests collect: [ :each | each selector ] as: Array) equals: #( #testCasesHasTheCorrectNumberOfTests )
 ]

@@ -79,7 +79,8 @@ ReDuplicateClassRefactoring >> applicabilityPreconditions [
 
 	^ {
 		  (RBCondition isValidClassName: className).
-		  (RBCondition isGlobal: className in: self model) not }
+		  (RBCondition isGlobal: className in: self model) not.
+		  ((RBCondition withBlock: [ self packageName isNotEmpty ]) errorMacro: 'Invalid package name') }
 ]
 
 { #category : 'transforming' }
@@ -103,36 +104,33 @@ ReDuplicateClassRefactoring >> copyClass [
 		ifFalse: [ self copyClassDefinition ]
 ]
 
-{ #category : 'transforming' }
-ReDuplicateClassRefactoring >> copyClassDefinition [
-
-	self generateChangesFor:
-		((RBInsertNewClassRefactoring model: self model className: className)
-			 superclass: aClass superclass;
-			 traitComposition: aClass traitComposition;
-			 packageName: self packageName;
-			 comment: aClass comment;
-			 tagName: self packageTagName;
-			 yourself)
-]
-
-{ #category : 'transforming' }
-ReDuplicateClassRefactoring >> copyTraitDefinition [
-
-	self model defineTrait: [ :builder |
-		builder
-			name: className;
-			traitComposition: aClass traitComposition;
-			package: self packageName;
-			tag: self packageTagName;
-			comment: aClass comment ]
-]
-
 { #category : 'initialization' }
 ReDuplicateClassRefactoring >> copyClass: cls withName: aName [
 
 	self className: aName.
 	aClass := self classObjectFor: cls
+]
+
+{ #category : 'transforming' }
+ReDuplicateClassRefactoring >> copyClassDefinition [
+	"The copy has the definition of the class, its layout and slots included, so that its slots keep their kinds"
+
+	| superclass |
+	superclass := aClass superclass ifNil: [
+		              self refactoringError: 'The new class'' superclass is missing from the model' ].
+	self model defineClass: [ :builder |
+		builder
+			superclassName: superclass name;
+			name: className;
+			layout: aClass layoutClass;
+			slots: aClass localSlots;
+			classSlots: aClass classSide localSlots;
+			sharedVariables: aClass classVariableNames;
+			sharedPools: aClass sharedPoolNames;
+			traitComposition: aClass traitComposition;
+			package: self packageName;
+			tag: self packageTagName;
+			comment: aClass comment ]
 ]
 
 { #category : 'transforming' }
@@ -158,18 +156,17 @@ ReDuplicateClassRefactoring >> copySelectedMethods [
 ]
 
 { #category : 'transforming' }
-ReDuplicateClassRefactoring >> copyVariables [
-	aClass instanceVariableNames do: [ :varName |
-		self generateChangesFor: (RBAddInstanceVariableRefactoring
-		model: self model
-		variable: varName
-		class: className) ].
+ReDuplicateClassRefactoring >> copyTraitDefinition [
 
-	aClass classVariableNames do: [ :varName |
-		self generateChangesFor: (RBAddClassVariableRefactoring
-		model: self model
-		variable: varName
-		class: className) ]
+	self model defineTrait: [ :builder |
+		builder
+			name: className;
+			slots: aClass localSlots;
+			classSlots: aClass classSide localSlots;
+			traitComposition: aClass traitComposition;
+			package: self packageName;
+			tag: self packageTagName;
+			comment: aClass comment ]
 ]
 
 { #category : 'initialization' }
@@ -219,9 +216,7 @@ ReDuplicateClassRefactoring >> packageTagName: aString [
 ReDuplicateClassRefactoring >> privateTransform [
 
 	self copyClass.
-	self copyVariables.
-	self copySelectedMethods.
-
+	self copySelectedMethods
 ]
 
 { #category : 'initialization' }

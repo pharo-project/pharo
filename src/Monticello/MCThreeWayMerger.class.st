@@ -91,7 +91,7 @@ MCThreeWayMerger >> conflicts [
 
 { #category : 'testing' }
 MCThreeWayMerger >> hasConflicts [
-	^ self conflicts notEmpty
+	^ self conflicts isNotEmpty
 ]
 
 { #category : 'initialization' }

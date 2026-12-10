@@ -36,6 +36,7 @@ ReClassesHaveNoReferencesCondition >> violationMessageOn: aStream [
 
 { #category : 'accessing' }
 ReClassesHaveNoReferencesCondition >> violators [
+	"A metaclass of the model answers the name and the binding of its class, so the methods referring to a class are all those that refer to its class side too."
 
 	^ violators ifNil: [
 			  violators := Set new.
@@ -43,7 +44,7 @@ ReClassesHaveNoReferencesCondition >> violators [
 
 			  classes do: [ :aClass |
 					  | referrers |
-					  referrers := (model methodsReferencingClass: aClass) , (model methodsReferencingClass: aClass classSide) reject: [ :each |
+					  referrers := (model methodsReferencingClass: aClass) reject: [ :each |
 						               (classes includes: each methodClass instanceSide) or: [ each methodClass isManifest ] ].
 					  referrers ifNotEmpty: [
 							  referencingClassesDictionary at: aClass put: referrers.

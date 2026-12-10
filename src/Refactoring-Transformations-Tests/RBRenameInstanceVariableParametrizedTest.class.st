@@ -105,6 +105,26 @@ RBRenameInstanceVariableParametrizedTest >> testRenameInstVarFromTrait [
 ]
 
 { #category : 'tests' }
+RBRenameInstanceVariableParametrizedTest >> testRenameInstVarKeepsTheKindOfTheSlot [
+	"The class exists only in the model, so the model alone knows the slot"
+
+	| slot |
+	model defineClass: [ :aBuilder |
+		aBuilder
+			superclass: Object;
+			name: #RBRenamedSlotClass;
+			slots: { (ReChangeMockSlot named: #foo tag: 5) };
+			package: #'Refactory-Test data' ].
+
+	self executeRefactoring: (self createRefactoringWithModel: model andArguments: { 'foo'. 'bar'. #RBRenamedSlotClass } , extraArgument).
+
+	slot := (model classNamed: #RBRenamedSlotClass) localSlots first.
+	self assert: slot name equals: #bar.
+	self assert: slot class equals: ReChangeMockSlot.
+	self assert: slot tag equals: 5
+]
+
+{ #category : 'tests' }
 RBRenameInstanceVariableParametrizedTest >> testRenameInstVarNotAccessors [
 	| refactoring class |
 	refactoring := self createRefactoringWithArguments:

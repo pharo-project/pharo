@@ -78,7 +78,7 @@ PharoSourcesCondenser >> shouldCondenseMethod: aCompiledMethod [
 { #category : 'writing' }
 PharoSourcesCondenser >> shouldWriteClassComment: commentRemoteString [
 
-	^ commentRemoteString notNil
+	^ commentRemoteString isNotNil
 ]
 
 { #category : 'accessing' }
