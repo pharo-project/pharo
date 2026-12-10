@@ -23,41 +23,49 @@ ProcessSpecificTest >> checkLocal: value [
 { #category : 'testing' }
 ProcessSpecificTest >> testDynamicVariable [
 
-	| s1 s2 p1stopped p2stopped |
+	| s1 s2 p1ToP2 p2ToP1 p1stopped p2stopped |
 	s1 := Semaphore new.
 	s2 := Semaphore new.
+	p1ToP2 := Semaphore new.
+	p2ToP1 := Semaphore new.
 	p1stopped := p2stopped := false.
 	[
-		TestDynamicVariable value: 1 during:[
-			self checkDynamic: 1.
-			(Delay forMilliseconds: 30) wait.
-			self checkDynamic: 1.
-			TestDynamicVariable value: 3 during:[
-				(Delay forMilliseconds: 30) wait.
-				self checkDynamic: 3
-			].
-			self checkDynamic: 1.
-		].
-		self checkDynamic: nil.
-		p1stopped := true.
-		s1 signal.
-	] fork.
+		[
+			TestDynamicVariable value: 1 during: [
+				self checkDynamic: 1.
+				p1ToP2 signal.
+				self deny: (p2ToP1 waitTimeoutSeconds: 5).
+				self checkDynamic: 1.
+				TestDynamicVariable value: 3 during: [
+					p1ToP2 signal.
+					self deny: (p2ToP1 waitTimeoutSeconds: 5).
+					self checkDynamic: 3 ].
+				self checkDynamic: 1 ].
+			self checkDynamic: nil.
+			p1stopped := true ] ensure: [
+			p1ToP2 signal.
+			s1 signal ] ] fork.
 
 	[
-		TestDynamicVariable value: 2 during:[
-			self checkDynamic: 2.
-			(Delay forMilliseconds: 30) wait.
-			self checkDynamic: 2.
-		].
-		self checkDynamic: nil.
-		p2stopped := true.
-		s2 signal.
-	] fork.
+		[
+			TestDynamicVariable value: 2 during: [
+				self checkDynamic: 2.
+				self deny: (p1ToP2 waitTimeoutSeconds: 5).
+				p2ToP1 signal.
+				self checkDynamic: 2.
+				self deny: (p1ToP2 waitTimeoutSeconds: 5).
+				self checkDynamic: 2.
+				p2ToP1 signal ].
+			self checkDynamic: nil.
+			p2stopped := true ] ensure: [
+			p2ToP1 signal.
+			s2 signal ] ] fork.
 
-	"Set a maximum wait timeout so that the test case will complete
-	 even if the processes fail to signal us."
-	s1 waitTimeoutSeconds: 10.
-	s2 waitTimeoutSeconds: 10.
+	"Set a maximum wait timeout shorter than the default SUnit time limit
+	 so that the test case will complete with an assertion failure instead of
+	 TestTookTooMuchTime if a process fails to signal us."
+	s1 waitTimeoutSeconds: 5.
+	s2 waitTimeoutSeconds: 5.
 	self assert: p1stopped.
 	self assert: p2stopped
 ]
@@ -141,39 +149,47 @@ ProcessSpecificTest >> testInheritingExecutionEnvironment [
 { #category : 'testing' }
 ProcessSpecificTest >> testLocalVariable [
 
-	| s1 s2 p1stopped p2stopped |
+	| s1 s2 p1ToP2 p2ToP1 p1stopped p2stopped |
 	s1 := Semaphore new.
 	s2 := Semaphore new.
+	p1ToP2 := Semaphore new.
+	p2ToP1 := Semaphore new.
 	p1stopped := p2stopped := false.
 	[
-		self checkLocal: 0.
-		TestLocalVariable value: 1.
-		self checkLocal: 1.
-		(Delay forMilliseconds: 30) wait.
-		self checkLocal: 1.
-		TestLocalVariable value: 2.
-		self checkLocal: 2.
-		p1stopped := true.
-		s1 signal.
-	] fork.
+		[
+			self checkLocal: 0.
+			TestLocalVariable value: 1.
+			self checkLocal: 1.
+			p1ToP2 signal.
+			self deny: (p2ToP1 waitTimeoutSeconds: 5).
+			self checkLocal: 1.
+			TestLocalVariable value: 2.
+			self checkLocal: 2.
+			p1ToP2 signal.
+			p1stopped := true ] ensure: [
+			p1ToP2 signal.
+			s1 signal ] ] fork.
 
 	[
-		(Delay forMilliseconds: 30) wait.
-		self checkLocal: 0.
-		TestLocalVariable value: 3.
-		self checkLocal: 3.
-		(Delay forMilliseconds: 30) wait.
-		self checkLocal: 3.
-		TestLocalVariable value: 4.
-		self checkLocal: 4.
-		p2stopped := true.
-		s2 signal.
-	] fork.
+		[
+			self deny: (p1ToP2 waitTimeoutSeconds: 5).
+			self checkLocal: 0.
+			TestLocalVariable value: 3.
+			self checkLocal: 3.
+			p2ToP1 signal.
+			self deny: (p1ToP2 waitTimeoutSeconds: 5).
+			self checkLocal: 3.
+			TestLocalVariable value: 4.
+			self checkLocal: 4.
+			p2stopped := true ] ensure: [
+			p2ToP1 signal.
+			s2 signal ] ] fork.
 
-	"Set a maximum wait timeout so that the test case will complete
-	 even if the processes fail to signal us."
-	s1 waitTimeoutMilliseconds: 5000.
-	s2 waitTimeoutMilliseconds: 5000.
+	"Set a maximum wait timeout shorter than the default SUnit time limit
+	 so that the test case will complete with an assertion failure instead of
+	 TestTookTooMuchTime if a process fails to signal us."
+	s1 waitTimeoutSeconds: 5.
+	s2 waitTimeoutSeconds: 5.
 	self assert: p1stopped.
 	self assert: p2stopped
 ]
