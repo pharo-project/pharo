@@ -22,10 +22,10 @@ CoCompletionEngineTest >> testCmdCtrlLeft [
 
 	self setEditorTextWithCaret: 'self asOrder|ed'.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 	"Force the drawing of the menu, so the detail can get its position..."
-	MorphicRenderLoop new doOneCycle.
+	self drawWorld.
 
 	editor keyDown:
 		((self keyboardEventFor: Character arrowLeft) buttons:
@@ -47,10 +47,10 @@ CoCompletionEngineTest >> testCmdCtrlRight [
 
 	self setEditorTextWithCaret: 'self asOrder|ed trac'.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 	"Force the drawing of the menu, so the detail can get its position..."
-	MorphicRenderLoop new doOneCycle.
+	self drawWorld.
 
 	editor keyDown:
 		((self keyboardEventFor: Character arrowRight) buttons:
@@ -155,7 +155,7 @@ CoCompletionEngineTest >> testEndClosesCompletionContext [
 		setEditorText: text;
 		selectAt: text size - 5.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 
 	editor keystroke: (self keyboardEventFor: Character end).
@@ -172,7 +172,7 @@ CoCompletionEngineTest >> testEndGoesToEndOfLine [
 		setEditorText: text;
 		selectAt: text size - 5.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 
 	editor keyDown: (self keyboardEventFor: Character end).
@@ -185,7 +185,7 @@ CoCompletionEngineTest >> testExitingWordClosesCompletionContext [
 
 	self setEditorTextWithCaret: 'self mEthOdThatDoesNotExis|t toto'.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 
 	self assert: interactionEngine hasCompletionContext.
@@ -225,7 +225,7 @@ CoCompletionEngineTest >> testHomeClosesCompletionContext [
 		setEditorText: text;
 		selectAt: text size - 5.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 
 	editor keystroke: (self keyboardEventFor: Character home).
@@ -242,7 +242,7 @@ CoCompletionEngineTest >> testHomeGoesToStartOfLine [
 		setEditorText: text;
 		selectAt: text size - 5.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 
 	editor keyDown: (self keyboardEventFor: Character home).
@@ -273,7 +273,7 @@ CoCompletionEngineTest >> testLeftWithoutResultsBroadensSelection [
 		setEditorText: text;
 		selectAt: text size + 1.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 
 	editor keyDown: (self keyboardEventFor: Character arrowLeft).
@@ -290,7 +290,7 @@ CoCompletionEngineTest >> testLeftWithoutResultsDoesNotCloseContext [
 		setEditorText: text;
 		selectAt: text size + 1.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 	firstContext := interactionEngine context.
 
@@ -308,7 +308,7 @@ CoCompletionEngineTest >> testOpenMenuCreatesCompletionContext [
 		setEditorText: text;
 		selectAt: text size + 1.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 
 	self assert: interactionEngine hasCompletionContext
@@ -323,7 +323,7 @@ CoCompletionEngineTest >> testTypeCharacterWithoutResultsDoesNotCloseContext [
 		setEditorText: text;
 		selectAt: text size + 1.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 	firstContext := interactionEngine context.
 
@@ -341,7 +341,7 @@ CoCompletionEngineTest >> testTypeCharacterWithoutResultsNarrowsSelection [
 		setEditorText: text;
 		selectAt: text size + 1.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 
 	editor keystroke: (self keyboardEventFor: $a).
