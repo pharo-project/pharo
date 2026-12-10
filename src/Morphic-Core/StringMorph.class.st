@@ -206,6 +206,12 @@ StringMorph >> drawOn: aCanvas [
 ]
 
 { #category : 'accessing' }
+StringMorph >> emphasis [
+
+	^ emphasis
+]
+
+{ #category : 'accessing' }
 StringMorph >> emphasis: aCodeOrTextEmphasis [
 	"Set my emphasis to aCodeOrTextEmphasis, which is either a TextEmphasis object,
 	or a numeric code that is treated as a bitmask.   In the case of a TextEmphasis,
