@@ -36,7 +36,7 @@ TextKern >> = other [
 		and: [other kern = kern]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 TextKern >> dominatedByCmd0 [
 	"Cmd-0 should turn off kerning"
 	^ true

@@ -261,7 +261,7 @@ GrowlMorph >> defaultVanishDelay [
 	^ Duration seconds: 1
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 GrowlMorph >> enabled [
 
 	^ false

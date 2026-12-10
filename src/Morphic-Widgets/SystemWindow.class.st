@@ -2277,7 +2277,7 @@ SystemWindow >> modalUnlockFrom: aSystemWindow [
 	self activate
 ]
 
-{ #category : 'accessing' }
+{ #category : 'initialization' }
 SystemWindow >> model: anObject [
 	"Set the model."
 

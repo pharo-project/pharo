@@ -233,7 +233,7 @@ MemoryStore >> isReadable: aPath [
 	^self exists: aPath
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MemoryStore >> isRegular: aPath [
 	"Answer a boolean indicating whether the entry at aPath is writable.
 	Memory store only supports regular files."

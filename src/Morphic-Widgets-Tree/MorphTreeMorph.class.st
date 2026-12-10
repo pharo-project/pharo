@@ -1184,7 +1184,7 @@ MorphTreeMorph >> minResizerX [
 	^ scroller left + self minResizerOffset
 ]
 
-{ #category : 'accessing' }
+{ #category : 'initialization' }
 MorphTreeMorph >> model: aTreeModel [
 	self model ifNotNil: [self model announcer unsubscribe: self].
 	super model: aTreeModel.

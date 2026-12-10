@@ -43,7 +43,7 @@ PluggableTreeItemNode >> icon [
 	^model iconOfNode: self
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 PluggableTreeItemNode >> wantsDroppedObject: anotherItem [
 	^model wantsDroppedNode: anotherItem on: self
 ]

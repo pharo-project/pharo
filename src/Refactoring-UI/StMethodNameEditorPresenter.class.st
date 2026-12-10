@@ -152,7 +152,7 @@ StMethodNameEditorPresenter >> computePermutation [
 		args indexOf: e name ifAbsent: [ index := index -1. index ] ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'initialization' }
 StMethodNameEditorPresenter >> connectPresenters [
 
 	selectorInput
