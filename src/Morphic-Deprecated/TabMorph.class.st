@@ -288,7 +288,7 @@ TabMorph >> defaultBounds [
 
 { #category : 'private - icons' }
 TabMorph >> defaultIcon [
-	^ self iconNamed: #blankIcon
+	^ self iconNamed: #blank
 ]
 
 { #category : 'protocol' }

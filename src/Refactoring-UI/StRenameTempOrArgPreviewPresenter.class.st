@@ -331,7 +331,7 @@ StRenameTempOrArgPreviewPresenter >> initializePresenters [
 		                   yourself.
 
 	behaviorWarningTitle := self newLabel label: 'Behavior-preserving warnings'.
-	behaviorWarningIcon := self newImage image: (self iconNamed: #warningIcon).
+	behaviorWarningIcon := self newImage image: (self iconNamed: #warning).
 
 	behaviorMessageLabel := self newLabel label: ''.
 	behaviorPanel := SpPresenter new.

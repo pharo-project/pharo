@@ -36,7 +36,7 @@ TabExample >> blueMorphTab [
 	| tab |
 	tab := TabMorph
 		label: 'Blue Morph'
-		icon: (self iconNamed: #smallBackIcon)
+		icon: (self iconNamed: #smallBack)
 		morph: Morph new.
 	tab
 		actions:
@@ -97,7 +97,7 @@ TabExample >> open [
 TabExample >> redMorphTab [
 	^ (LockableTabMorph
 		label: 'Red Morph'
-		icon: (self iconNamed: #smallBackIcon)
+		icon: (self iconNamed: #smallBack)
 		morph:
 		(Morph new
 		color: Color red;

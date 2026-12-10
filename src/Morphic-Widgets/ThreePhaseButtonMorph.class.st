@@ -38,9 +38,9 @@ ThreePhaseButtonMorph class >> checkBox [
 
 	| f |
 	^ self new
-		onImage: (f := self iconNamed: #checkBoxOnIcon);
-		pressedImage: (self iconNamed: #checkBoxPressedIcon);
-		offImage: (self iconNamed: #checkBoxOffIcon);
+		onImage: (f := self iconNamed: #checkBoxOn);
+		pressedImage: (self iconNamed: #checkBoxPressed);
+		offImage: (self iconNamed: #checkBoxOff);
 		extent: f extent + (2 @ 0);
 		yourself
 ]
@@ -51,9 +51,9 @@ ThreePhaseButtonMorph class >> radioButton [
 
 	| f |
 	^ self new
-		onImage: (f := self iconNamed: #radioButtonOnIcon);
-		pressedImage: (self iconNamed: #radioButtonPressedIcon);
-		offImage: (self iconNamed: #radioButtonOffIcon);
+		onImage: (f := self iconNamed: #radioButtonOn);
+		pressedImage: (self iconNamed: #radioButtonPressed);
+		offImage: (self iconNamed: #radioButtonOff);
 		extent: f extent + (2 @ 0);
 		yourself
 ]
