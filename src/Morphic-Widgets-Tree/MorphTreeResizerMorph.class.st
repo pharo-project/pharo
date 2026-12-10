@@ -24,7 +24,7 @@ MorphTreeResizerMorph class >> fastSplitterResize [
 	^ true
 ]
 
-{ #category : 'Polymorph-Widgets' }
+{ #category : 'actions' }
 MorphTreeResizerMorph >> adoptPaneColor: paneColor [
 	"Change our color too."
 	super adoptPaneColor: paneColor.
@@ -119,7 +119,7 @@ MorphTreeResizerMorph >> mouseMove: anEvent [
 		ifFalse: [self updateFromEvent: anEvent]
 ]
 
-{ #category : 'Polymorph-Widgets' }
+{ #category : 'event handling' }
 MorphTreeResizerMorph >> mouseUp: anEvent [
 	"Change the cursor back to normal if necessary and change the color back to normal."
 
@@ -175,7 +175,7 @@ MorphTreeResizerMorph >> setGrabbedColor [
 	self fillStyle: self pressedFillStyle
 ]
 
-{ #category : 'Polymorph-Widgets' }
+{ #category : 'testing' }
 MorphTreeResizerMorph >> shouldDraw [
 	^ true
 ]
@@ -185,7 +185,7 @@ MorphTreeResizerMorph >> splitsTopAndBottom [
 	^ false
 ]
 
-{ #category : 'Polymorph-Widgets' }
+{ #category : 'theme' }
 MorphTreeResizerMorph >> themeChanged [
 	"Update the fill style."
 	self fillStyle: self normalFillStyle.

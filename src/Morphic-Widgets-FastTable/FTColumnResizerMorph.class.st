@@ -101,7 +101,7 @@ FTColumnResizerMorph >> mouseMove: anEvent [
 	traceMorph position: (anEvent cursorPoint x - lastMouse second x) @ traceMorph position y
 ]
 
-{ #category : 'Polymorph-Widgets' }
+{ #category : 'event handling' }
 FTColumnResizerMorph >> mouseUp: anEvent [
 	"Change the cursor back to normal if necessary and change the color back to normal."
 
@@ -145,7 +145,7 @@ FTColumnResizerMorph >> setGrabbedColor [
 	self fillStyle: self theme fastTableColumnSplitterSelectedColor
 ]
 
-{ #category : 'Polymorph-Widgets' }
+{ #category : 'testing' }
 FTColumnResizerMorph >> shouldDraw [
 	^ true
 ]
@@ -155,7 +155,7 @@ FTColumnResizerMorph >> splitsTopAndBottom [
 	^ false
 ]
 
-{ #category : 'Polymorph-Widgets' }
+{ #category : 'theme' }
 FTColumnResizerMorph >> themeChanged [
 	"Update the fill style."
 	self fillStyle: self normalFillStyle.

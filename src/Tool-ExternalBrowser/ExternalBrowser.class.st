@@ -75,7 +75,7 @@ ExternalBrowser class >> example [
 	self openOn: Smalltalk image
 ]
 
-{ #category : 'System-FileRegistry' }
+{ #category : 'file service' }
 ExternalBrowser class >> fileReaderServicesForFile: fullName suffix: suffix [
 	<fileService>
 
@@ -93,7 +93,7 @@ ExternalBrowser class >> openOn: model [
 		open
 ]
 
-{ #category : 'System-FileRegistry' }
+{ #category : 'file service' }
 ExternalBrowser class >> serviceBrowseCode [
 	"Answer the service of opening a file-contents browser"
 
@@ -106,14 +106,14 @@ ExternalBrowser class >> serviceBrowseCode [
 		argumentGetter: [ :file| file readStream]
 ]
 
-{ #category : 'System-FileRegistry' }
+{ #category : 'file service' }
 ExternalBrowser class >> services [
 	"Answer potential file services associated with this class"
 
 	^ {self serviceBrowseCode}
 ]
 
-{ #category : 'System-FileRegistry' }
+{ #category : 'file service' }
 ExternalBrowser class >> sourceFileSuffixes [
 
 	^#('st' 'cs')
