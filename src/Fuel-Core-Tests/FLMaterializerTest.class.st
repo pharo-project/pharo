@@ -14,7 +14,7 @@ FLMaterializerTest >> testDisableMethodChangedWarning [
 	self assert: self materializer isMethodChangedWarningDisabled
 ]
 
-{ #category : 'tests-running' }
+{ #category : 'tests - running' }
 FLMaterializerTest >> testMaterialize [
 	| object materialized |
 	object := FLPair new
@@ -33,7 +33,7 @@ FLMaterializerTest >> testMaterialize [
 	self assert: 1 equals: materialized roots size
 ]
 
-{ #category : 'tests-running' }
+{ #category : 'tests - running' }
 FLMaterializerTest >> testMaterializeHeader [
 	| object materialized |
 	object := FLPair new
@@ -49,7 +49,7 @@ FLMaterializerTest >> testMaterializeHeader [
 	self assert: 'simpson' equals: (materialized additionalObjectAt: #homer)
 ]
 
-{ #category : 'tests-running' }
+{ #category : 'tests - running' }
 FLMaterializerTest >> testMaterializeObjectCollection [
 	| object1 object2 materialized |
 	object1 := FLPair new
@@ -73,7 +73,7 @@ FLMaterializerTest >> testMaterializeObjectCollection [
 	self assert: object2 equals: materialized roots second
 ]
 
-{ #category : 'tests-running' }
+{ #category : 'tests - running' }
 FLMaterializerTest >> testMaterializeRoot [
 	| object materialized |
 	object := FLPair new

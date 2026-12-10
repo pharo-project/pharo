@@ -179,7 +179,7 @@ FFICalloutAPITest >> testCallWithConstParameter [
 	self assert: (buffer first: result) asString equals: '65, 65 and 1'
 ]
 
-{ #category : 'tests object' }
+{ #category : 'tests - object' }
 FFICalloutAPITest >> testCallWithObjectCreation [
 	"Test a call of the form:
 
@@ -199,7 +199,7 @@ FFICalloutAPITest >> testCallWithObjectCreation [
 		object ifNotNil: [ object free ] ]
 ]
 
-{ #category : 'tests object' }
+{ #category : 'tests - object' }
 FFICalloutAPITest >> testCallWithObjectParameter [
 	"Test a call of the form:
 
@@ -220,7 +220,7 @@ FFICalloutAPITest >> testCallWithObjectParameter [
 	self assert: object handle asString equals: (text copyWith: (Character value: 0))
 ]
 
-{ #category : 'tests object' }
+{ #category : 'tests - object' }
 FFICalloutAPITest >> testCallWithSelfParameter [
 	"Test a call of the form:
 

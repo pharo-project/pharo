@@ -42,7 +42,7 @@ OupsDebuggerSelectorTest >> testDebuggers [
 		equals: debuggers
 ]
 
-{ #category : 'tests -  algorithm' }
+{ #category : 'tests - algorithm' }
 OupsDebuggerSelectorTest >> testFirstUsableDebuggerForSession [
 
 	debuggerSelector debuggers first beUnusable.
@@ -69,7 +69,7 @@ OupsDebuggerSelectorTest >> testNextDebugger [
 		do: [ :dbg | self assert: debuggerSelector nextDebugger identicalTo: dbg ]
 ]
 
-{ #category : 'tests -  algorithm' }
+{ #category : 'tests - algorithm' }
 OupsDebuggerSelectorTest >> testNextDebuggerForDebuggerFailure [
 	"Upon a debugger failure, we call the nextDebuggerForSession: interface to get the next debugger"
 	|session|
@@ -80,7 +80,7 @@ OupsDebuggerSelectorTest >> testNextDebuggerForDebuggerFailure [
 		identicalTo: debuggers second
 ]
 
-{ #category : 'tests -  algorithm' }
+{ #category : 'tests - algorithm' }
 OupsDebuggerSelectorTest >> testNextDebuggerForSession [
 	"Upon a debugger failure, we call the nextDebuggerForSession: interface to get the next debugger"
 
@@ -101,7 +101,7 @@ OupsDebuggerSelectorTest >> testNextDebuggerForSession [
 		raise: CollectionIsEmpty
 ]
 
-{ #category : 'tests -  algorithm' }
+{ #category : 'tests - algorithm' }
 OupsDebuggerSelectorTest >> testNoDebuggerForSession [
 	debuggerSelector debuggers: #().
 	self
@@ -118,7 +118,7 @@ OupsDebuggerSelectorTest >> testNoNextDebugger [
 		raise: CollectionIsEmpty
 ]
 
-{ #category : 'tests -  algorithm' }
+{ #category : 'tests - algorithm' }
 OupsDebuggerSelectorTest >> testOpenDebuggerError [
 	| session |
 	session := self session.
@@ -139,7 +139,7 @@ OupsDebuggerSelectorTest >> testOpenDebuggerError [
 	self assert: debuggerSelector handled
 ]
 
-{ #category : 'tests -  algorithm' }
+{ #category : 'tests - algorithm' }
 OupsDebuggerSelectorTest >> testOpenDebuggerForSession [
 	| session |
 	session := self session.
@@ -148,7 +148,7 @@ OupsDebuggerSelectorTest >> testOpenDebuggerForSession [
 	self assert: debuggerSelector handled
 ]
 
-{ #category : 'tests -  algorithm' }
+{ #category : 'tests - algorithm' }
 OupsDebuggerSelectorTest >> testOpenDebuggerWithErrorForSession [
 	| session |
 	session := self session.
@@ -164,7 +164,7 @@ OupsDebuggerSelectorTest >> testOpenDebuggerWithErrorForSession [
 	self assert: debuggerSelector error class identicalTo: Error
 ]
 
-{ #category : 'tests -  algorithm' }
+{ #category : 'tests - algorithm' }
 OupsDebuggerSelectorTest >> testTryOpenWith [
 	| session |
 	session := self session.
@@ -175,7 +175,7 @@ OupsDebuggerSelectorTest >> testTryOpenWith [
 	self assert: debuggerSelector handled
 ]
 
-{ #category : 'tests -  algorithm' }
+{ #category : 'tests - algorithm' }
 OupsDebuggerSelectorTest >> testTryOpenWithSignalsError [
 	| session |
 	session := self session.

@@ -27,7 +27,7 @@ SmallIntegerTest >> testAbs [
 		equals: SmallInteger minVal negated
 ]
 
-{ #category : 'tests - Class Methods' }
+{ #category : 'tests - class methods' }
 SmallIntegerTest >> testBasicNew [
 
 	self should: [SmallInteger basicNew] raise: self defaultTestError
@@ -81,7 +81,7 @@ SmallIntegerTest >> testBitXOr [
 	self assert: (onezero bitXor: 0)       equals: onezero
 ]
 
-{ #category : 'tests - Class Methods' }
+{ #category : 'tests - class methods' }
 SmallIntegerTest >> testByteAt [
 
 	| number |
@@ -166,19 +166,19 @@ SmallIntegerTest >> testIsNotAbstract [
 	self deny: SmallInteger isAbstract
 ]
 
-{ #category : 'tests - Class Methods' }
+{ #category : 'tests - class methods' }
 SmallIntegerTest >> testMaxVal [
 	Smalltalk vm wordSize = 4 ifTrue: [ self assert: SmallInteger maxVal equals: 16r3FFFFFFF ].
 	Smalltalk vm wordSize = 8 ifTrue: [ self assert: SmallInteger maxVal equals: 16rFFFFFFFFFFFFFFF ]
 ]
 
-{ #category : 'tests - Class Methods' }
+{ #category : 'tests - class methods' }
 SmallIntegerTest >> testMinVal [
 	Smalltalk vm wordSize = 4 ifTrue: [ self assert: SmallInteger minVal equals: -16r40000000 ].
 	Smalltalk vm wordSize = 8 ifTrue: [ self assert: SmallInteger minVal equals: -16r1000000000000000 ]
 ]
 
-{ #category : 'tests - Class Methods' }
+{ #category : 'tests - class methods' }
 SmallIntegerTest >> testNew [
 
 	self should: [SmallInteger new] raise: self defaultTestError

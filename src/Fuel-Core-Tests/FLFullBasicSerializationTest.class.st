@@ -89,7 +89,7 @@ FLFullBasicSerializationTest >> testConsiderGlobalAnObject [
 	self testConsiderGlobal: FLPerson new.
 ]
 
-{ #category : 'tests-bugs' }
+{ #category : 'tests - bugs' }
 FLFullBasicSerializationTest >> testCreateClassWithChangedSuperclassFormat [
 	"Tests issue #221"
 

@@ -16,7 +16,7 @@ Class {
 	#tag : 'Compiler'
 }
 
-{ #category : 'system annoucements' }
+{ #category : 'system announcements' }
 RFReflectivityASTCacheStrategy class >> handleMethodModified: aMethodModified [
 
 	"A method has been modified.
@@ -34,7 +34,7 @@ RFReflectivityASTCacheStrategy class >> initialize [
 	self subscribeToMethodModified
 ]
 
-{ #category : 'system annoucements' }
+{ #category : 'system announcements' }
 RFReflectivityASTCacheStrategy class >> subscribeToMethodModified [
 
 	<script>

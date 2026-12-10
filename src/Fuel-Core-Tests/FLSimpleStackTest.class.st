@@ -16,7 +16,7 @@ FLSimpleStackTest >> testCapacity [
 	self assert: 5 equals: stack capacity
 ]
 
-{ #category : 'tests-adding' }
+{ #category : 'tests - adding' }
 FLSimpleStackTest >> testGrow [
 	| stack |
 	stack := FLSimpleStack new: 1.

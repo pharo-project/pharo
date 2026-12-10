@@ -655,7 +655,7 @@ Morph >> assureExtension [
 	^ extension ifNil: [extension := MorphExtension new]
 ]
 
-{ #category : 'layout-properties' }
+{ #category : 'layout - properties' }
 Morph >> assureLayoutProperties [
 	| props |
 	props := self layoutProperties.
@@ -666,7 +666,7 @@ Morph >> assureLayoutProperties [
 	^props
 ]
 
-{ #category : 'layout-properties' }
+{ #category : 'layout - properties' }
 Morph >> assureTableProperties [
 	| props |
 	props := self layoutProperties.

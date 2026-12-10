@@ -106,7 +106,7 @@ array would"
 	self deny: nonArrayNode isDynamicArray
 ]
 
-{ #category : 'tests - Array' }
+{ #category : 'tests - array' }
 OCParserTest >> testArrayNodesContainRightAmountOfStatementsAndPeriods [
 	"1. The array to be parsed into an array node.
 	 2. The number of statements in the array node.
@@ -485,7 +485,7 @@ OCParserTest >> testCreationVariableNodeWithExpression [
 		  to: (OCVariableNode named: #variable start: 1)
 ]
 
-{ #category : 'tests - Array' }
+{ #category : 'tests - array' }
 OCParserTest >> testDelimitationsOfArrayNodesAreBrackets [
 	| tree |
 	#('{}' '{.}' '{..}' '{foo. bar}' '{foo. bar.}' '{foo. bar. .}' '{. foo. bar}' '{foo.. bar}')
@@ -854,7 +854,7 @@ OCParserTest >> testGeneralMethodIntervalsReturn [
 	self assert: ((tree body statements at: 8) stop) equals: ((tree source findString: str) + (str size - 1))
 ]
 
-{ #category : 'tests - Pragma' }
+{ #category : 'tests - pragma' }
 OCParserTest >> testIdentificationOfPrimitiveMethods [
 	"Verify if there is the pragma primitive in the parsed method."
 	"The string is the element to be parsed.
@@ -986,7 +986,7 @@ OCParserTest >> testLiteralArray [
 		self assert: node value equals: value ]
 ]
 
-{ #category : 'tests - Array' }
+{ #category : 'tests - array' }
 OCParserTest >> testLiteralArrayContainsLiteralValues [
 	"Test the good parsing of the elements of a literal array which means treating each as a literal."
 	| tree collection |
@@ -1349,7 +1349,7 @@ OCParserTest >> testParseGivesMethod [
 	self assert: tree isMethod
 ]
 
-{ #category : 'tests - Pragma' }
+{ #category : 'tests - pragma' }
 OCParserTest >> testParseIsPrimitive [
 
 	| aRBMethod |
@@ -1397,7 +1397,7 @@ OCParserTest >> testParseLiterals [
 		raise: OCCodeError
 ]
 
-{ #category : 'tests - Pattern' }
+{ #category : 'tests - pattern' }
 OCParserTest >> testParseMethodPatternGivesSelector [
 	#(#('+ a ^self + a' 				#+)
 	  #('foo ^self foo' 				#foo)
@@ -1550,7 +1550,7 @@ OCParserTest >> testParserErrorsWithErrorBlock [
 				self assert: errorCount equals: each last ]
 ]
 
-{ #category : 'tests - Array' }
+{ #category : 'tests - array' }
 OCParserTest >> testParsingArrayGivesArrayNode [
 	| tree |
 	#('{}' '{foo}' '{foo. bar.}')
@@ -1571,7 +1571,7 @@ OCParserTest >> testParsingLiteralMessages [
 	self assert: (self parserClass parseMethod: 'false') isMethod
 ]
 
-{ #category : 'tests - Pragma' }
+{ #category : 'tests - pragma' }
 OCParserTest >> testParsingPragmaRecogniseAndStorePragmas [
 	"Tests that the pragmas are correctly interpreted.
 	 1. The string to be parsed.
@@ -1600,7 +1600,7 @@ OCParserTest >> testParsingPragmaRecogniseAndStorePragmas [
 	self assert: (self parserClass parseMethod: 'foo |t| <pragma1> <pragma2>') pragmas size equals: 2
 ]
 
-{ #category : 'tests - Pragma' }
+{ #category : 'tests - pragma' }
 OCParserTest >> testParsingPragmaRecogniseArguments [
 	"Tests that the pragmas are correctly interpreted.
 	 1. The string to be parsed.
@@ -1631,7 +1631,7 @@ OCParserTest >> testParsingPragmaRecogniseArguments [
 			self assert: (node arguments at: i) value equals: (each last at: i) ].]
 ]
 
-{ #category : 'tests - Pragma' }
+{ #category : 'tests - pragma' }
 OCParserTest >> testParsingPragmaRecogniseSelector [
 	"Tests that the pragmas are correctly interpreted.
 	 1. The string to be parsed.

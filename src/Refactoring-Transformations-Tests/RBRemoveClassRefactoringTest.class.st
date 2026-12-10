@@ -35,7 +35,7 @@ RBRemoveClassRefactoringTest >> testCanRemoveAReferencedClassNotHavingReferenceI
 		(refactoring model classNamed: #RBTransformationDummyRuleTest1) isNil
 ]
 
-{ #category : 'tests environment' }
+{ #category : 'tests - environment' }
 RBRemoveClassRefactoringTest >> testCanRemoveUnreferencedClassUsingLimitedEnvironmentButReferencedElsewhere [
 
 	| refactoring package |
@@ -55,7 +55,7 @@ RBRemoveClassRefactoringTest >> testCanRemoveUnreferencedClassUsingLimitedEnviro
 		(refactoring model classNamed: #RBTransformationDummyRuleTest1) isNil
 ]
 
-{ #category : 'tests environment' }
+{ #category : 'tests - environment' }
 RBRemoveClassRefactoringTest >> testCanRemoveUnreferencedClassWithFullEnvironment [
 
 	| refactoring |
@@ -138,7 +138,7 @@ RBRemoveClassRefactoringTest >> testRemoveAClassAndTheirSubclass [
 	self deny: (model includesClassNamed: #RBSharedPoolForTestData1)
 ]
 
-{ #category : 'tests environment' }
+{ #category : 'tests - environment' }
 RBRemoveClassRefactoringTest >> testRemoveAClassAndTheirSubclass2UsingAlimitedEnvironment [
 	"This test verifies that the preconditions do not escape the metamodel."
 

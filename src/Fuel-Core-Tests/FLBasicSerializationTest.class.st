@@ -563,7 +563,7 @@ FLBasicSerializationTest >> testPoint [
 	self assertSerializationEqualityOf: 1.1@ -2.2.
 ]
 
-{ #category : 'tests-streams' }
+{ #category : 'tests - streams' }
 FLBasicSerializationTest >> testReadStream [
 	| aReadStream materialized |
 	aReadStream := ReadStream on: 'A'.
@@ -831,7 +831,7 @@ FLBasicSerializationTest >> testWordArray [
 	self assertSerializationEqualityOf: (WordArray with: 10 with: 20)
 ]
 
-{ #category : 'tests-streams' }
+{ #category : 'tests - streams' }
 FLBasicSerializationTest >> testWriteStream [
 	| aWriteStream materialized |
 	aWriteStream := WriteStream on: (ByteArray new: 1).
