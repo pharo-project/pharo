@@ -23,13 +23,13 @@ ProcessSpecificTest >> checkLocal: value [
 { #category : 'testing' }
 ProcessSpecificTest >> testDynamicVariable [
 
-	| s1 s2 p1ToP2 p2ToP1 p1stopped p2stopped |
+	| s1 s2 p1ToP2 p2ToP1 p1stopped p2stopped p1 p2 |
 	s1 := Semaphore new.
 	s2 := Semaphore new.
 	p1ToP2 := Semaphore new.
 	p2ToP1 := Semaphore new.
 	p1stopped := p2stopped := false.
-	[
+	p1 := [
 		[
 			TestDynamicVariable value: 1 during: [
 				self checkDynamic: 1.
@@ -46,7 +46,7 @@ ProcessSpecificTest >> testDynamicVariable [
 			p1ToP2 signal.
 			s1 signal ] ] fork.
 
-	[
+	p2 := [
 		[
 			TestDynamicVariable value: 2 during: [
 				self checkDynamic: 2.
@@ -64,20 +64,29 @@ ProcessSpecificTest >> testDynamicVariable [
 	"Use short wait timeouts (4s combined, well below SUnit's 10s default time limit)
 	 so that if a forked process is suspended on failure instead of unwinding,
 	 the test finishes promptly instead of hitting TestTookTooMuchTime."
-	self deny: (s1 waitTimeoutSeconds: 2).
-	self deny: (s2 waitTimeoutSeconds: 2).
+	[
+		self deny: (s1 waitTimeoutSeconds: 2).
+		self deny: (s2 waitTimeoutSeconds: 2) ] ensure: [
+		p1 terminate.
+		p2 terminate ].
 	self assert: p1stopped.
 	self assert: p2stopped
 ]
 
 { #category : 'testing' }
 ProcessSpecificTest >> testDynamicVariableAccessFromDifferentProcess [
-	| process sem result |
+	| process ready sem result |
+	ready := Semaphore new.
 	sem := Semaphore new.
-	process := [ TestDynamicVariable value: 123 during: [ sem wait ] ] fork.
-	Processor yield.
-	Processor activeProcess evaluate: [ result := TestDynamicVariable value ] onBehalfOf: process.
-	sem signal.
+	process := [
+		TestDynamicVariable value: 123 during: [
+			ready signal.
+			sem wait ] ] fork.
+	[
+		self deny: (ready waitTimeoutSeconds: 2).
+		Processor activeProcess evaluate: [ result := TestDynamicVariable value ] onBehalfOf: process ] ensure: [
+		sem signal.
+		process terminate ].
 	self assert: result equals: 123
 ]
 
@@ -149,13 +158,13 @@ ProcessSpecificTest >> testInheritingExecutionEnvironment [
 { #category : 'testing' }
 ProcessSpecificTest >> testLocalVariable [
 
-	| s1 s2 p1ToP2 p2ToP1 p1stopped p2stopped |
+	| s1 s2 p1ToP2 p2ToP1 p1stopped p2stopped p1 p2 |
 	s1 := Semaphore new.
 	s2 := Semaphore new.
 	p1ToP2 := Semaphore new.
 	p2ToP1 := Semaphore new.
 	p1stopped := p2stopped := false.
-	[
+	p1 := [
 		[
 			self checkLocal: 0.
 			TestLocalVariable value: 1.
@@ -170,7 +179,7 @@ ProcessSpecificTest >> testLocalVariable [
 			p1ToP2 signal.
 			s1 signal ] ] fork.
 
-	[
+	p2 := [
 		[
 			self deny: (p1ToP2 waitTimeoutSeconds: 2).
 			self checkLocal: 0.
@@ -188,8 +197,11 @@ ProcessSpecificTest >> testLocalVariable [
 	"Use short wait timeouts (4s combined, well below SUnit's 10s default time limit)
 	 so that if a forked process is suspended on failure instead of unwinding,
 	 the test finishes promptly instead of hitting TestTookTooMuchTime."
-	self deny: (s1 waitTimeoutSeconds: 2).
-	self deny: (s2 waitTimeoutSeconds: 2).
+	[
+		self deny: (s1 waitTimeoutSeconds: 2).
+		self deny: (s2 waitTimeoutSeconds: 2) ] ensure: [
+		p1 terminate.
+		p2 terminate ].
 	self assert: p1stopped.
 	self assert: p2stopped
 ]
