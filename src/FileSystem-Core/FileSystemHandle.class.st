@@ -23,7 +23,7 @@ FileSystemHandle class >> open: aReference writable: aBoolean [
 	^ (self on: aReference writable: aBoolean) open
 ]
 
-{ #category : 'public' }
+{ #category : 'accessing' }
 FileSystemHandle >> at: index [
 	| buffer |
 	buffer := ByteArray new: 1.
@@ -31,7 +31,7 @@ FileSystemHandle >> at: index [
 	^ buffer at: 1
 ]
 
-{ #category : 'public' }
+{ #category : 'accessing' }
 FileSystemHandle >> at: index put: anObject [
 	| buffer |
 	buffer := ByteArray with: (anObject isCharacter

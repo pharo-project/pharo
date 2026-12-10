@@ -84,7 +84,7 @@ TabLabelItemMorph >> tab: anObject [
 	tab := anObject
 ]
 
-{ #category : 'accessing' }
+{ #category : 'theme' }
 TabLabelItemMorph >> themeChanged [
 	super themeChanged.
 	morph color: morph defaultColor.

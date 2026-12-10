@@ -30,7 +30,7 @@ TickSelectionListMorph >> indentingItemClass [
 	^ TickSelectionListNodeMorph
 ]
 
-{ #category : 'accessing' }
+{ #category : 'event handling' }
 TickSelectionListMorph >> mouseUp: event [
 
 	self storeValue: nil.

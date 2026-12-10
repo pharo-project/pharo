@@ -29,7 +29,7 @@ AthensBorderStrokePaint >> asStrokePaintOn: aCanvas [
 	^ self
 ]
 
-{ #category : 'drawing' }
+{ #category : 'rendering' }
 AthensBorderStrokePaint >> athensFillRectangle: aRect on: anAthensCanvas [
 	"This is a terminal method in rendering dispatch scheme
 	canvas->shape->paint. See AthensCanvas>>fillShape: "

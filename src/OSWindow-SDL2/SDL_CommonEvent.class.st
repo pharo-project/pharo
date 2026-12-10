@@ -13,7 +13,7 @@ Class {
 	#tag : 'Bindings'
 }
 
-{ #category : 'fields description' }
+{ #category : 'field definition' }
 SDL_CommonEvent class >> fieldsDesc [
 	"
 	self initializeAccessors

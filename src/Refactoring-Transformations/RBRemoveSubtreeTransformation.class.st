@@ -78,7 +78,7 @@ RBRemoveSubtreeTransformation >> checkPreconditions [
 	self eagerlyCheckApplicabilityPreconditions 
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 RBRemoveSubtreeTransformation >> privateTransform [
 
 	| parseTree |

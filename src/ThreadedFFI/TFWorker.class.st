@@ -33,7 +33,7 @@ TFWorker class >> default [
 	^ Default ifNil: [ Default := self named: 'default' ]
 ]
 
-{ #category : 'private' }
+{ #category : 'finalization' }
 TFWorker class >> finalizeResourceData: anArray [
 
 	| handle semaphorePool |

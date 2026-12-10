@@ -130,7 +130,7 @@ MissionControlMorph >> drawOn: canvas [
 		fillStyle: (SolidFillStyle color: (Color black alpha: MissionControlSettings overlayOpacity))
 ]
 
-{ #category : 'event handling' }
+{ #category : 'events - processing' }
 MissionControlMorph >> handleMouseDown: event [
 	
 	| clicked |

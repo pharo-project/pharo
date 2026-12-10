@@ -33,7 +33,7 @@ ReImplementedNotSentRule class >> allMessages [
 		  allMessages ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReImplementedNotSentRule class >> checksMethod [
 	^ true
 ]
@@ -116,7 +116,7 @@ ReImplementedNotSentRule class >> subscribe [
 		when: MethodModified send: #methodModified: to: self
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReImplementedNotSentRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

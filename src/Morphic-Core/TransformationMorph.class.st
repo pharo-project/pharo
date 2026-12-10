@@ -67,7 +67,7 @@ TransformationMorph >> chooseSmoothing [
 		ifFalse: [1]
 ]
 
-{ #category : 'geometry' }
+{ #category : 'layout' }
 TransformationMorph >> computeBounds [
 	self hasSubmorphs ifTrue:
 		[bounds := (transform localBoundsToGlobal:

@@ -413,7 +413,7 @@ FileLocator >> copyWithPath: newPath [
 	^ self class origin: origin path: newPath
 ]
 
-{ #category : 'error handling' }
+{ #category : 'reflective operations' }
 FileLocator >> doesNotUnderstand: aMessage [
 	"Redirect message to the resolved version of this FileLocator.
 	If FileReference won't understand the message send a normal DNU."

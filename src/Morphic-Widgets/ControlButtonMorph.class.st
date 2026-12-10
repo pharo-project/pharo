@@ -31,7 +31,7 @@ ControlButtonMorph >> initialize [
 	self layoutInset: (self theme controlButtonLabelInsetFor: self)
 ]
 
-{ #category : 'accessing' }
+{ #category : 'layout' }
 ControlButtonMorph >> minWidth [
 	"Consult the theme also."
 

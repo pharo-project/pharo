@@ -121,7 +121,7 @@ MenubarMorph >> defaultBorderWidth [
 	^ self theme menubarBorderWidthFor: self
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 MenubarMorph >> defaultColor [
 	^ self theme menubarFillStyleFor: self
 ]

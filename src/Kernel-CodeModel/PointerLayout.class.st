@@ -192,7 +192,7 @@ PointerLayout >> resolveSlot: aName ifFound: foundBlock ifNone: noneBlock [
 	^ slotScope resolveSlot: aName ifFound: foundBlock ifNone: noneBlock
 ]
 
-{ #category : 'testing' }
+{ #category : 'accessing' }
 PointerLayout >> size [
 	^ slotScope fieldSize
 ]

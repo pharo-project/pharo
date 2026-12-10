@@ -107,7 +107,7 @@ RBInsertNewClassTransformation >> prepareForExecution [
 	self checkSuperclass
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 RBInsertNewClassTransformation >> privateTransform [
 
 	self model

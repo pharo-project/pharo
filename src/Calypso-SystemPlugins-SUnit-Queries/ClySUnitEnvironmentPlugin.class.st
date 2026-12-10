@@ -33,7 +33,7 @@ ClySUnitEnvironmentPlugin >> collectMetadataOfMethods: aQueryResult [
 	property allCount > 0 ifTrue: [ aQueryResult addMetaProperty: property ]
 ]
 
-{ #category : 'method groups' }
+{ #category : 'groups collecting' }
 ClySUnitEnvironmentPlugin >> collectMethodGroupProviders [
 
 	^{ClyFailedTestGroupProvider new. ClyExpectedFailureMethodGroupProvider new}

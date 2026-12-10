@@ -295,7 +295,7 @@ ClyQueryViewMorph >> decorateTableCell: anItemCellMorph of: aDataSourceItem [
 			decorator decorateTableCell: anItemCellMorph inContext: context ]
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 ClyQueryViewMorph >> defaultColor [
 	^Color transparent
 ]
@@ -839,7 +839,7 @@ ClyQueryViewMorph >> table [
 	^table
 ]
 
-{ #category : 'controlling' }
+{ #category : 'event handling' }
 ClyQueryViewMorph >> takeKeyboardFocus [
 	table takeKeyboardFocus
 ]

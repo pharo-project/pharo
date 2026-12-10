@@ -111,7 +111,7 @@ RubParagraphDecorator >> disableDrawingWhile: aBlock [
 	^self paragraph disableDrawingWhile: aBlock
 ]
 
-{ #category : 'error handling' }
+{ #category : 'reflective operations' }
 RubParagraphDecorator >> doesNotUnderstand: aMessage [
 	^ [ aMessage sendTo: next ]
 		on: MessageNotUnderstood

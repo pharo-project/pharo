@@ -15,7 +15,7 @@ DTPackagesSelectAllCommand class >> defaultName [
 	^ 'Select all'
 ]
 
-{ #category : 'hooks' }
+{ #category : 'executing' }
 DTPackagesSelectAllCommand >> execute [
 
 	self context selectAllInPackageList

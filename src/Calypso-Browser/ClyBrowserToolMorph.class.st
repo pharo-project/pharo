@@ -322,7 +322,7 @@ ClyBrowserToolMorph >> defaultBorderWidth [
 	^0
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 ClyBrowserToolMorph >> defaultColor [
 	^Color transparent
 ]

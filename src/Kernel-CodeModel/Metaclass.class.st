@@ -223,7 +223,7 @@ Metaclass >> isReferenced [
 	^false
 ]
 
-{ #category : 'testing' }
+{ #category : 'self evaluating' }
 Metaclass >> isSelfEvaluating [
 	^self isObsolete not
 ]

@@ -83,7 +83,7 @@ ClyInheritanceAnalysisEnvironmentPlugin >> checkClassIsAbstract: aClass [
 	^false
 ]
 
-{ #category : 'method groups' }
+{ #category : 'groups collecting' }
 ClyInheritanceAnalysisEnvironmentPlugin >> collectMethodGroupProviders [
 	^{ClyAbstractMethodGroupProvider. ClyOverridingMethodGroupProvider. ClyOverriddenMethodGroupProvider. ClyRequiredMethodGroupProvider}
 		collect: [ :each | each new ]

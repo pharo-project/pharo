@@ -70,7 +70,7 @@ RBMoveClassTransformation >> checkPreconditions [
 	self eagerlyCheckApplicabilityPreconditions 
 ]
 
-{ #category : 'preconditions' }
+{ #category : 'condition definitions' }
 RBMoveClassTransformation >> classExist [
 
 	^ RBCondition
@@ -91,7 +91,7 @@ RBMoveClassTransformation >> packageName: anObject [
 	packageName := anObject
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 RBMoveClassTransformation >> privateTransform [
 
 	self definingClass

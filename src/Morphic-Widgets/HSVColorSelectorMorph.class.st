@@ -26,7 +26,7 @@ HSVColorSelectorMorph >> colorSelected: aColor [
 	colorSelectedAction value: aColor
 ]
 
-{ #category : 'accessing' }
+{ #category : 'accessing - defaults' }
 HSVColorSelectorMorph >> defaultColor [
 	"Answer the default color/fill style for the receiver."
 

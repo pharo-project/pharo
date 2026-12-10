@@ -229,7 +229,7 @@ PluggableTreeMorph >> setSelectedSelector: aSymbol [
 	setSelectionSelector := aSymbol
 ]
 
-{ #category : 'morphic' }
+{ #category : 'event handling' }
 PluggableTreeMorph >> startDrag: anEvent [
 	| aTransferMorph itemMorph passenger |
 

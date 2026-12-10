@@ -9,7 +9,7 @@ Class {
 	#package : 'Calypso-SystemPlugins-Deprecation-Queries'
 }
 
-{ #category : 'method groups' }
+{ #category : 'groups collecting' }
 ClyDeprecationEnvironmentPlugin >> collectMethodGroupProviders [
 	^{ClyDeprecatedMethodGroupProvider new}
 ]

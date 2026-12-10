@@ -313,7 +313,7 @@ SourceFileBufferedReadWriteStream >> setToEnd [
 	nextPosition := (streamSize max: (bufferOffset + bufferLength)) + 1
 ]
 
-{ #category : 'querying' }
+{ #category : 'accessing' }
 SourceFileBufferedReadWriteStream >> size [
 
 	^ streamSize max: (bufferOffset + bufferLength)

@@ -6,7 +6,7 @@ Class {
 	#tag : 'Parametrized'
 }
 
-{ #category : 'tests' }
+{ #category : 'building suites' }
 RBRemoveClassParametrizedTest class >> testParameters [
 
 	^ ParametrizedTestMatrix new

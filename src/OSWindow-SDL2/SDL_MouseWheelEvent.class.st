@@ -25,7 +25,7 @@ SDL_MouseWheelEvent class >> eventType [
 	^ SDL_MOUSEWHEEL
 ]
 
-{ #category : 'fields description' }
+{ #category : 'field definition' }
 SDL_MouseWheelEvent class >> fieldsDesc [
 	"
 	self rebuildFieldAccessors

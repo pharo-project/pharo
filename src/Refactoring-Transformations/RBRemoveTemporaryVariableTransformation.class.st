@@ -80,7 +80,7 @@ RBRemoveTemporaryVariableTransformation >> checkPreconditions [
 	self eagerlyCheckApplicabilityPreconditions 
 ]
 
-{ #category : 'preconditions' }
+{ #category : 'condition definitions' }
 RBRemoveTemporaryVariableTransformation >> classExist [
 
 	^ RBCondition

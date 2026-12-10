@@ -11,7 +11,7 @@ Class {
 	#tag : 'Kernel'
 }
 
-{ #category : 'private - backend access' }
+{ #category : 'visiting' }
 RGTraitStrategy >> acceptVisitor: aVisitor [
 
 	^ aVisitor visitTrait: self owner
@@ -56,7 +56,7 @@ RGTraitStrategy >> category: aString [
 	self announcer behaviorRecategorized: self."
 ]
 
-{ #category : 'testing' }
+{ #category : 'accessing' }
 RGTraitStrategy >> classSide [
 
 	^ self classTrait
@@ -74,13 +74,13 @@ RGTraitStrategy >> classTrait: anRGMetatraitDefinition [
 	self backend forBehavior setClassTraitFor: self owner to: anRGMetatraitDefinition
 ]
 
-{ #category : 'testing' }
+{ #category : 'private - backend access' }
 RGTraitStrategy >> comment [
 
 	^ self backend forBehavior traitCommentFor: self owner
 ]
 
-{ #category : 'testing' }
+{ #category : 'private - backend access' }
 RGTraitStrategy >> comment: anRGComment [
 
 	self backend forBehavior setTraitCommentFor: self owner to: anRGComment.
@@ -147,7 +147,7 @@ RGTraitStrategy >> initialize [
 	package := self unresolvedValue: self defaultPackage
 ]
 
-{ #category : 'testing' }
+{ #category : 'initialization' }
 RGTraitStrategy >> initializeUnresolved [
 
 	super initializeUnresolved.
@@ -157,7 +157,7 @@ RGTraitStrategy >> initializeUnresolved [
 	package := self unresolvedValue: self defaultPackage
 ]
 
-{ #category : 'testing' }
+{ #category : 'accessing - parallel hierarchy' }
 RGTraitStrategy >> instanceSide [
 	^ self baseTrait
 ]
@@ -168,7 +168,7 @@ RGTraitStrategy >> isTraitStrategy [
 	^ true
 ]
 
-{ #category : 'accessing' }
+{ #category : 'private - backend access' }
 RGTraitStrategy >> makeResolved [
 
 
@@ -240,7 +240,7 @@ RGTraitStrategy >> pvtPackage: anRGPackage [
 	^ package := anRGPackage
 ]
 
-{ #category : 'accessing' }
+{ #category : 'utilities' }
 RGTraitStrategy >> pvtResolvableProperties [
 
 	^ super pvtResolvableProperties, {
@@ -250,7 +250,7 @@ RGTraitStrategy >> pvtResolvableProperties [
    	}
 ]
 
-{ #category : 'accessing' }
+{ #category : 'private - backend access' }
 RGTraitStrategy >> referencedBehaviors [
 
 	^ super referencedBehaviors, {self classTrait}
@@ -262,13 +262,13 @@ RGTraitStrategy >> referencedPackages [
 	^ Array with: package
 ]
 
-{ #category : 'accessing' }
+{ #category : 'utilities' }
 RGTraitStrategy >> sibling [
 
 	^ self classTrait
 ]
 
-{ #category : 'testing' }
+{ #category : 'utilities' }
 RGTraitStrategy >> storeName [
 
 	^ 'RGTrait'

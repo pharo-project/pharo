@@ -179,7 +179,7 @@ StringMorph >> contrastingBackgroundColor [
 	backgroundColor := self color contrastingBlackAndWhiteColor
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 StringMorph >> defaultColor [
 	"answer the default color/fill style for the receiver.
 	This is bad design: a core morph should not get its color from the theme. But widgets build their labels with string morphs and do not style those children with the theme. Until they do, string morphs take a default text color that the current theme sets."
@@ -387,7 +387,7 @@ StringMorph >> measureContents [
 	^((((f widthOfString: contents) max: self minimumWidth)  @ f height) + (self layoutInset * 2)) ceiling
 ]
 
-{ #category : 'accessing' }
+{ #category : 'layout' }
 StringMorph >> minHeight [
 	"Answer the minimum height of the receiver."
 
@@ -462,7 +462,7 @@ StringMorph >> stringColor [
 	^ self color
 ]
 
-{ #category : 'initialization' }
+{ #category : 'theme' }
 StringMorph >> themeChanged [
 	self color: self defaultColor.
 	super themeChanged

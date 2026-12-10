@@ -489,7 +489,7 @@ TextMorph >> debugDrawLineRectsOn: aCanvas [
 		[:line | aCanvas frameRectangle: line rectangle color: Color brown]
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 TextMorph >> defaultColor [
 
 	^ defaultColor ifNil: [ self theme textColor ]
@@ -1303,7 +1303,7 @@ TextMorph >> predecessorChanged [
 			]
 ]
 
-{ #category : 'editing' }
+{ #category : 'event handling' }
 TextMorph >> preferredKeyboardPosition [
 
 	| default rects |

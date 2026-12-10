@@ -71,7 +71,7 @@ TransformMorph >> containsPoint: aPoint [
 		ifFalse: [ true ]
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 TransformMorph >> defaultColor [
 	"answer the default color/fill style for the receiver"
 	^ Color lightGreen
@@ -87,7 +87,7 @@ TransformMorph >> drawSubmorphsOn: aCanvas [
 		smoothing: smoothing
 ]
 
-{ #category : 'accessing' }
+{ #category : 'geometry' }
 TransformMorph >> extent: aPoint [
 	"Changed to not cause layoutChanged on the receiver."
 

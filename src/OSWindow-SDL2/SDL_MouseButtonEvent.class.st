@@ -21,7 +21,7 @@ Class {
 	#tag : 'Bindings'
 }
 
-{ #category : 'fields description' }
+{ #category : 'field definition' }
 SDL_MouseButtonEvent class >> fieldsDesc [
 	"
 	self initializeAccessors

@@ -20,7 +20,7 @@ RGTraitV2DescriptionStrategy >> allSlots [
 	^ (superclassSlots, self layout allSlots) asArray
 ]
 
-{ #category : 'initialization' }
+{ #category : 'private - backend access' }
 RGTraitV2DescriptionStrategy >> classVariablesString [
 	"Answer a string of my class variable names separated by spaces."
 
@@ -61,18 +61,18 @@ RGTraitV2DescriptionStrategy >> initializeUnresolved [
 	layout := self unresolvedValue: self defaultLayout
 ]
 
-{ #category : 'initialization' }
+{ #category : 'utilities' }
 RGTraitV2DescriptionStrategy >> instSize [
 
 	^ self owner allInstVarNames size
 ]
 
-{ #category : 'initialization' }
+{ #category : 'utilities' }
 RGTraitV2DescriptionStrategy >> instVarNames [
 	^ self layout instVarNames
 ]
 
-{ #category : 'accessing' }
+{ #category : 'private - backend access' }
 RGTraitV2DescriptionStrategy >> instanceVariables: aCollectionOfSymbols [
 
 	"specify instance variable names"
@@ -89,7 +89,7 @@ RGTraitV2DescriptionStrategy >> instanceVariables: aCollectionOfSymbols [
 		layout addSlot: (RGInstanceVariableSlot named: instVarName asSymbol parent: self)]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'private - backend access' }
 RGTraitV2DescriptionStrategy >> instanceVariablesString [
 	"Answer a string of my instance variable names separated by spaces."
 
@@ -105,7 +105,7 @@ RGTraitV2DescriptionStrategy >> isTrait [
 	^true
 ]
 
-{ #category : 'private - backend interface' }
+{ #category : 'private - backend access' }
 RGTraitV2DescriptionStrategy >> makeResolved [
 
 	super makeResolved.
@@ -127,7 +127,7 @@ RGTraitV2DescriptionStrategy >> pvtLayout: anRGLayout [
 	^ layout := anRGLayout
 ]
 
-{ #category : 'private - backend interface' }
+{ #category : 'utilities' }
 RGTraitV2DescriptionStrategy >> pvtResolvableProperties [
 
 	^ super pvtResolvableProperties, {

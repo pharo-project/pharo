@@ -411,7 +411,7 @@ IndentingListItemMorph >> measureContents [
 		@ ((contents heightToDisplayInTree: self) max: f height) + (self layoutInset * 2)) ceiling
 ]
 
-{ #category : 'accessing' }
+{ #category : 'layout' }
 IndentingListItemMorph >> minHeight [
 	"Answer the minimum height of the receiver."
 
@@ -422,7 +422,7 @@ IndentingListItemMorph >> minHeight [
 	^(( self contents heightToDisplayInTree: self) max: iconHeight) max: super minHeight
 ]
 
-{ #category : 'accessing' }
+{ #category : 'layout' }
 IndentingListItemMorph >> minWidth [
 	"Fixed to work such that guessed width is unnecessary in
 	#adjustSubmorphPositions."

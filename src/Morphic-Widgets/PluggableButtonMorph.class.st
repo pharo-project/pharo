@@ -226,7 +226,7 @@ PluggableButtonMorph >> adoptColor: aColor [
 	self paneColorChanged
 ]
 
-{ #category : 'updating' }
+{ #category : 'accessing' }
 PluggableButtonMorph >> adoptPaneColor: aColor [
 
 	super adoptPaneColor: aColor.
@@ -390,7 +390,7 @@ PluggableButtonMorph >> cornerStyle: aSymbol [
 	self layoutInset: (self theme buttonLabelInsetFor: self)
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 PluggableButtonMorph >> defaultColor [
 	"answer the default color/fill style for the receiver"
 	^ self containingWindow ifNil: [Color lightGreen] ifNotNil: [:w | w defaultBackgroundColor]
@@ -744,7 +744,7 @@ PluggableButtonMorph >> isDefault: aBoolean [
 	self changed
 ]
 
-{ #category : 'keyboard' }
+{ #category : 'event handling' }
 PluggableButtonMorph >> keyDown: event [
 	"Process spacebar for action and tab keys for navigation."
 
@@ -753,7 +753,7 @@ PluggableButtonMorph >> keyDown: event [
 		ifTrue: [self performAction]
 ]
 
-{ #category : 'keyboard' }
+{ #category : 'event handling' }
 PluggableButtonMorph >> keyStroke: event [
 	"Process spacebar for action and tab keys for navigation."
 
@@ -761,7 +761,7 @@ PluggableButtonMorph >> keyStroke: event [
 		ifTrue: [self performAction]
 ]
 
-{ #category : 'keyboard' }
+{ #category : 'event handling' }
 PluggableButtonMorph >> keyboardFocusChange: aBoolean [
 	"The message is sent to a morph when its keyboard focus changes.
 	Update for focus feedback."
@@ -841,14 +841,14 @@ PluggableButtonMorph >> lastState: anObject [
 	lastState := anObject
 ]
 
-{ #category : 'accessing' }
+{ #category : 'layout' }
 PluggableButtonMorph >> minHeight [
 	"Consult the theme also."
 
 	^super minHeight max: self theme buttonMinHeight
 ]
 
-{ #category : 'accessing' }
+{ #category : 'layout' }
 PluggableButtonMorph >> minWidth [
 	"Consult the theme also."
 
@@ -1185,7 +1185,7 @@ PluggableButtonMorph >> showSelectionFeedback: aBoolean [
 	showSelectionFeedback := aBoolean
 ]
 
-{ #category : 'keyboard' }
+{ #category : 'event handling' }
 PluggableButtonMorph >> takesKeyboardFocus [
 	"Answer whether the receiver can normally take keyboard focus."
 
@@ -1197,7 +1197,7 @@ PluggableButtonMorph >> target [
 	^model
 ]
 
-{ #category : 'updating' }
+{ #category : 'theme' }
 PluggableButtonMorph >> themeChanged [
 
 	self
@@ -1307,7 +1307,7 @@ argumentsProvider := argumentsProvider veryDeepCopyWith: deepCopier.
 argumentsSelector := argumentsSelector.  " a Symbol"
 ]
 
-{ #category : 'keyboard' }
+{ #category : 'event handling' }
 PluggableButtonMorph >> wantsKeyboardFocusNavigation [
 	"Answer whether the receiver would like keyboard focus
 	when navigated to by keyboard."

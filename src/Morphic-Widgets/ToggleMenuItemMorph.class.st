@@ -240,7 +240,7 @@ ToggleMenuItemMorph >> minWidth [
 	^w
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 ToggleMenuItemMorph >> mouseEnter: evt [
 	"The mouse entered the receiver.
 	Handle the case when in an EmbeddedMenuMorph."
@@ -251,7 +251,7 @@ ToggleMenuItemMorph >> mouseEnter: evt [
 			ifTrue: [owner selectItem: self event: evt]]
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 ToggleMenuItemMorph >> mouseLeave: evt [
 	"The mouse left the receiver.
 	Handle the case when in an EmbeddedMenuMorph."

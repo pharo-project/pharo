@@ -647,7 +647,7 @@ MorphTreeMorph >> disable [
 	self enabled: false
 ]
 
-{ #category : 'events - processing' }
+{ #category : 'event handling' }
 MorphTreeMorph >> doubleClick: anEvent [
 	| targetMorph |
 	targetMorph := self scrollerSubMorphFromPoint: anEvent position.
@@ -1079,7 +1079,7 @@ MorphTreeMorph >> itemStringGetter: aValuable [
 	self columns first itemStringGetter: aValuable
 ]
 
-{ #category : 'events - processing' }
+{ #category : 'event handling' }
 MorphTreeMorph >> keyDown: event [
 	"Process potential command keys."
 	(self navigationKey: event) ifTrue: [^true].
@@ -1191,7 +1191,7 @@ MorphTreeMorph >> model: aTreeModel [
 	self registerRequestHandlers
 ]
 
-{ #category : 'events - processing' }
+{ #category : 'event handling' }
 MorphTreeMorph >> mouseDown: event [
 	"Changed to take keybaord focus."
 	| targetMorph selectors |
@@ -1242,7 +1242,7 @@ MorphTreeMorph >> mouseDownHighlightColor [
 		ifFalse: [Color white]
 ]
 
-{ #category : 'events - processing' }
+{ #category : 'event handling' }
 MorphTreeMorph >> mouseEnter: event [
 	"Changed to take keyboardFocusOnMouseDown preference into account."
 
@@ -1251,7 +1251,7 @@ MorphTreeMorph >> mouseEnter: event [
 	self keyboardFocusOnMouseDown ifFalse: [self takeKeyboardFocus]
 ]
 
-{ #category : 'events - processing' }
+{ #category : 'event handling' }
 MorphTreeMorph >> mouseEnterDragging: evt [
 	| aMorph |
 	(evt hand hasSubmorphs and: [self dropEnabled])
@@ -1264,7 +1264,7 @@ MorphTreeMorph >> mouseEnterDragging: evt [
 			"above is ugly but necessary for now"]
 ]
 
-{ #category : 'events - processing' }
+{ #category : 'event handling' }
 MorphTreeMorph >> mouseLeaveDragging: anEvent [
 	(self dropEnabled and:[anEvent hand hasSubmorphs]) ifFalse: ["no d&d"
 		^ super mouseLeaveDragging: anEvent].
@@ -1273,7 +1273,7 @@ MorphTreeMorph >> mouseLeaveDragging: anEvent [
 	"above is ugly but necessary for now"
 ]
 
-{ #category : 'events - processing' }
+{ #category : 'event handling' }
 MorphTreeMorph >> mouseMove: evt [
 
 	| targetMorph |
@@ -1302,7 +1302,7 @@ MorphTreeMorph >> mouseOverAllowed [
 	^ mouseOverAllowed ifNil: [mouseOverAllowed := false]
 ]
 
-{ #category : 'events - processing' }
+{ #category : 'event handling' }
 MorphTreeMorph >> mouseStillDown: anEvent [
 	(anEvent hand position y > self innerBounds bottom)
 		ifTrue: [self listManager selectMoreAtBottom]
@@ -1312,13 +1312,13 @@ MorphTreeMorph >> mouseStillDown: anEvent [
 				ifFalse: [super mouseStillDown: anEvent]]
 ]
 
-{ #category : 'events - processing' }
+{ #category : 'event handling' }
 MorphTreeMorph >> mouseStillDownStepRate [
 	"At what rate do I want to receive #mouseStillDown: notifications?"
 	^10
 ]
 
-{ #category : 'events - processing' }
+{ #category : 'event handling' }
 MorphTreeMorph >> mouseUp: event [
 	"Fixed up highlight problems."
 
@@ -1704,7 +1704,7 @@ MorphTreeMorph >> setSelectedMorph: aNodeMorph [
 	self listManager setSelectedMorph: aNodeMorph
 ]
 
-{ #category : 'events - processing' }
+{ #category : 'event handling' }
 MorphTreeMorph >> startDrag: anEvent [
 	| aTransferMorph itemMorph passenger |
 	self dragEnabled
@@ -1747,14 +1747,14 @@ MorphTreeMorph >> swapColumnAt: oneIndex withColumnAt: anotherIndex [
 	self columnResizersToFront
 ]
 
-{ #category : 'events - processing' }
+{ #category : 'event handling' }
 MorphTreeMorph >> takesKeyboardFocus [
 	"Answer whether the receiver can normally take keyboard focus."
 
 	^ self enabled
 ]
 
-{ #category : 'updating' }
+{ #category : 'theme' }
 MorphTreeMorph >> themeChanged [
 
 	rowColors at: 1 put: (

@@ -32,7 +32,7 @@ ReSearchingLiteralRule class >> ruleName [
 	^ 'Uses or instead of a searching literal'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReSearchingLiteralRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

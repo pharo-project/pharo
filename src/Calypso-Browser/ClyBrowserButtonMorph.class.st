@@ -25,7 +25,7 @@ ClyBrowserButtonMorph >> executeCommand [
 	[ super executeCommand ]	on: Exception fork: [:exc | exc pass ]
 ]
 
-{ #category : 'installing' }
+{ #category : 'event handling' }
 ClyBrowserButtonMorph >> handlesMouseOver: evt [
 	^true
 ]
@@ -37,13 +37,13 @@ ClyBrowserButtonMorph >> initialize [
 		layoutInset: (4@0) scaledByDisplayScaleFactor
 ]
 
-{ #category : 'installing' }
+{ #category : 'event handling' }
 ClyBrowserButtonMorph >> mouseEnter: evt [
 	super mouseEnter: evt.
 	self currentHand showTemporaryCursor: Cursor webLink
 ]
 
-{ #category : 'installing' }
+{ #category : 'event handling' }
 ClyBrowserButtonMorph >> mouseLeave: evt [
 	super mouseLeave: evt.
 	self currentHand showTemporaryCursor: nil

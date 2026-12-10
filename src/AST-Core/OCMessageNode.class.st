@@ -188,7 +188,7 @@ OCMessageNode >> isContainmentReplacement: aNode [
 		or: [self arguments anySatisfy: [:each | (self mappingFor: each) = aNode]]
 ]
 
-{ #category : 'errors' }
+{ #category : 'notice' }
 OCMessageNode >> isFaulty [
 	self isError ifTrue: [ ^ true ].
 	^self receiver isFaulty or: [self arguments anySatisfy: [:each | each isFaulty]]

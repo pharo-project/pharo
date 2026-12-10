@@ -111,7 +111,7 @@ OCAssignmentNode >> isAssignment [
 	^true
 ]
 
-{ #category : 'errors' }
+{ #category : 'notice' }
 OCAssignmentNode >> isFaulty [
 	self isError ifTrue: [ ^ true ].
 	^self variable isFaulty or: [ self value isFaulty ]

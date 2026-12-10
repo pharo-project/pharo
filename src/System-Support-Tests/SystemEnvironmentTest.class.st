@@ -12,7 +12,7 @@ Class {
 	#tag : 'Utilities'
 }
 
-{ #category : 'building suites' }
+{ #category : 'testing' }
 SystemEnvironmentTest class >> shouldInheritSelectors [
 
 	^ true

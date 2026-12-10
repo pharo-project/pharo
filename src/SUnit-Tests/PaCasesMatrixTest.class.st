@@ -9,7 +9,7 @@ Class {
 	#tag : 'Parametrized'
 }
 
-{ #category : 'private' }
+{ #category : 'building suites' }
 PaCasesMatrixTest class >> testParameters [
 
 	^ ParametrizedTestMatrix new

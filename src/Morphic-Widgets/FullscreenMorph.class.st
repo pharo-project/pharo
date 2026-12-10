@@ -18,7 +18,7 @@ FullscreenMorph >> contentMorph [
 	^self submorphs first
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 FullscreenMorph >> defaultColor [
 	"Return the receiver's default color."
 

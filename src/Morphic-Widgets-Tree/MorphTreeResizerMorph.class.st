@@ -24,7 +24,7 @@ MorphTreeResizerMorph class >> fastSplitterResize [
 	^ true
 ]
 
-{ #category : 'actions' }
+{ #category : 'accessing' }
 MorphTreeResizerMorph >> adoptPaneColor: paneColor [
 	"Change our color too."
 	super adoptPaneColor: paneColor.
@@ -47,7 +47,7 @@ MorphTreeResizerMorph >> container: aTreeMorph index: anInteger [
 	index := anInteger
 ]
 
-{ #category : 'dependents access' }
+{ #category : 'submorphs - add/remove' }
 MorphTreeResizerMorph >> delete [
 	super delete.
 	self release

@@ -44,13 +44,13 @@ CircleMorph >> bounds: aRectangle [
 		(Rectangle origin: aRectangle origin extent: size @ size)
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 CircleMorph >> defaultBounds [
 
 	^0@0 extent: 40@40
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 CircleMorph >> defaultColor [
 
 	^Color green lighter

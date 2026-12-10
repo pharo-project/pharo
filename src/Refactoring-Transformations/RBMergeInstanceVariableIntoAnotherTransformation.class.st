@@ -35,7 +35,7 @@ RBMergeInstanceVariableIntoAnotherTransformation >> applicabilityPreconditions [
 				  (RBCondition definesInstanceVariable: variableName in: class) } ]
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 RBMergeInstanceVariableIntoAnotherTransformation >> privateTransform [
 
 	self renameReferences.

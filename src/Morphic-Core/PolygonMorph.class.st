@@ -531,7 +531,7 @@ PolygonMorph >> computeArrowFormAt: endPoint from: priorPoint [
 	^arrowForm offset: box topLeft
 ]
 
-{ #category : 'private' }
+{ #category : 'layout' }
 PolygonMorph >> computeBounds [
 	| oldBounds delta excludeHandles |
 	vertices ifNil: [^ self].
@@ -570,7 +570,7 @@ PolygonMorph >> computeNextToEndPoints [
 	curveState at: 3 put: pointBeforeLast
 ]
 
-{ #category : 'testing' }
+{ #category : 'geometry - testing' }
 PolygonMorph >> containsPoint: aPoint [
 	(super containsPoint: aPoint) ifFalse: [^ false].
 
@@ -675,7 +675,7 @@ PolygonMorph >> defaultAttachmentPointSpecs [
 		}
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 PolygonMorph >> defaultBorderColor [
 	"answer the default border color/fill style for the receiver"
 	^ Color
@@ -684,7 +684,7 @@ PolygonMorph >> defaultBorderColor [
 		b: 0.935
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 PolygonMorph >> defaultColor [
 	"answer the default color/fill style for the receiver"
 	^ Color orange

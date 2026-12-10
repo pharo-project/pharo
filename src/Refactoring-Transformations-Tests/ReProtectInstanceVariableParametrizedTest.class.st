@@ -6,7 +6,7 @@ Class {
 	#tag : 'SingleParametrized'
 }
 
-{ #category : 'tests' }
+{ #category : 'building suites' }
 ReProtectInstanceVariableParametrizedTest class >> testParameters [
 
 	^ ParametrizedTestMatrix new

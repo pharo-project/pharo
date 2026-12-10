@@ -217,7 +217,7 @@ PasteUpMorph >> currentWindow [
 	^ self class environment at: #SystemWindow ifPresent: [:systemWindow | systemWindow topWindow]
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 PasteUpMorph >> defaultBorderColor [
 	"answer the default border color/fill style for the receiver"
 	^ Color
@@ -226,7 +226,7 @@ PasteUpMorph >> defaultBorderColor [
 		b: 0.722
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 PasteUpMorph >> defaultColor [
 	"answer the default color/fill style for the receiver"
 	^ Color
@@ -523,7 +523,7 @@ PasteUpMorph >> morphsInFrontOf: someMorph overlapping: aRectangle do: aBlock [
 	^super morphsInFrontOf: someMorph overlapping: aRectangle do: aBlock
 ]
 
-{ #category : 'dropping/grabbing' }
+{ #category : 'event handling' }
 PasteUpMorph >> mouseDown: evt [
 	"Handle a mouse down event."
 
