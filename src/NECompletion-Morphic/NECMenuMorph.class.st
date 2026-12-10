@@ -418,7 +418,7 @@ NECMenuMorph >> engine: aCompletionEngine position: aPoint [
 	self position: aPoint - (20 @ 0).
 	self refreshSelection.
 	self createTitle.
-	self openInWorld
+	self openInWorld: (engine editor textArea world ifNil: [ self currentWorld ])
 ]
 
 { #category : 'private' }
