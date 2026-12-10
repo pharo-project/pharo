@@ -300,7 +300,7 @@ StRenameClassPreviewPresenter >> initializePresenters [
 		addStyle: 'dim';
 		yourself.
 
-	behaviorWarningIcon := self newImage image: (self iconNamed: #warningIcon) .
+	behaviorWarningIcon := self newImage image: (self iconNamed: #warning) .
 	behaviorWarningTitle := self newLabel label: 'Behavior-preserving warnings' .
 	behaviorMessageLabel := self newLabel label: ''.
 	behaviorPanel := SpPresenter new .

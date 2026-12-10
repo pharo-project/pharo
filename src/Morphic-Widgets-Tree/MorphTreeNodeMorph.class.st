@@ -838,10 +838,10 @@ MorphTreeNodeMorph >> recursiveDelete [
 { #category : 'private' }
 MorphTreeNodeMorph >> retrieveCheckIcon [
 	^ self selected
-		ifTrue: [ self iconNamed: #checkedBoxIcon ]
+		ifTrue: [ self iconNamed: #checkedBox ]
 		ifFalse: [ self isPartialMatch
-				ifTrue: [ self iconNamed: #partialCheckedBoxIcon ]
-				ifFalse: [ self iconNamed: #uncheckedBoxIcon ] ]
+				ifTrue: [ self iconNamed: #partialCheckedBox ]
+				ifFalse: [ self iconNamed: #uncheckedBox ] ]
 ]
 
 { #category : 'accessing' }
