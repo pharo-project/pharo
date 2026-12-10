@@ -66,6 +66,7 @@ same simple interface as streams.
 - continue:	<MethodContext>	The continuation to return to.
 - home:		<MethodContext>	The home (root) context of the activated block
 - next:		<Object>		The next object to return from the Generator.
+- runningProcess:	<Process>	The process running the block, while it runs. Nil otherwise.
 
 "
 Class {
@@ -75,7 +76,8 @@ Class {
 		'block',
 		'next',
 		'continue',
-		'home'
+		'home',
+		'runningProcess'
 	],
 	#category : 'Collections-Streams-Base',
 	#package : 'Collections-Streams',
@@ -121,7 +123,7 @@ Generator >> close [
 	"Close the receiving generator and unwind its ensure-blocks."
 
 	continue ifNotNil:[continue unwindTo: home].
-	continue := block := next := nil
+	continue := block := next := runningProcess := nil
 ]
 
 { #category : 'accessing' }
@@ -136,10 +138,18 @@ Generator >> contents [
 ]
 
 { #category : 'private' }
+Generator >> ensureNotRunning [
+	"The generator remembers a single caller to return to. A second caller, such as another process, would take the place of the first one, and each would go on with the stack of the other."
+
+	runningProcess ifNotNil: [ self error: 'This generator is already running its block in ' , runningProcess name ]
+]
+
+{ #category : 'private' }
 Generator >> fork [
 	| result |
 	home := thisContext.
 	block reentrant value: self.
+	runningProcess := nil.
 	thisContext swapSender: continue.
 	result := next.
 	continue := next := home := nil.
@@ -157,6 +167,8 @@ Generator >> next [
 	"Generate and answer the next object in the receiver."
 
 	^ self atEnd ifFalse: [
+		self ensureNotRunning.
+		runningProcess := Processor activeProcess.
 		home swapSender: thisContext sender.
 		continue := thisContext swapSender: continue
 	]
@@ -169,6 +181,7 @@ Generator >> nextPut: anObject [
 	| previous |
 	previous := next.
 	next := anObject.
+	runningProcess := nil.
 	continue := thisContext swapSender: continue.
 	^ previous
 ]
@@ -191,6 +204,7 @@ Generator >> reset [
 	continue ifNotNil:[continue unwindTo: home].
 	next := nil.
 	continue := thisContext.
+	runningProcess := Processor activeProcess.
 	self fork
 ]
 
