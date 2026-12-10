@@ -74,11 +74,11 @@ RBClassTest >> testClassSide [
 
 { #category : 'tests' }
 RBClassTest >> testClassVariablesHoldNoValue [
-	"The model holds the definitions of the class variables. Their values stay with the variables it copied, even with a weak one, whose copies share its storage"
+	"The model holds the definitions of the class variables. Their values stay with the variables it copied, even with a variable whose copies share its storage, as the copies of a weak one do"
 
 	| value variable |
 	value := Object new.
-	variable := WeakClassVariable named: #Cache.
+	variable := ReChangeMockIndirectClassVariable named: #Cache.
 	variable installingIn: nil.
 	variable write: value.
 	rbNamespace defineClass: [ :aBuilder |
