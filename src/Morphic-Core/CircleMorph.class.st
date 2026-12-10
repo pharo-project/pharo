@@ -156,7 +156,7 @@ CircleMorph >> rotationDegrees: degrees [
 	self changed
 ]
 
-{ #category : 'menus' }
+{ #category : 'menu' }
 CircleMorph >> setRotationCenterFrom: aPoint [
 	"Called by halo rotation code.
 	Circles store their referencePosition."

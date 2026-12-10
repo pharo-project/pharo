@@ -129,7 +129,7 @@ ClySelectionContextDeclaration class >> resetIfDeclares: aCompiledMethod [
 	((aCompiledMethod hasPragmaNamed: self pragmaName) or: [ aCompiledMethod hasPragmaNamed: #classAnnotation ]) ifTrue: [ self reset ]
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 ClySelectionContextDeclaration class >> selectContextOf: aSelection for: aBrowser [
 	"The context of the selected items of a browser, created by the first declaration which applies."
 
@@ -139,7 +139,7 @@ ClySelectionContextDeclaration class >> selectContextOf: aSelection for: aBrowse
 	^ ClyUnknownBrowserContext for: aBrowser
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 ClySelectionContextDeclaration class >> selectContextOfSingleItem: aDataSourceItem for: aBrowser [
 	"The context of one item of a browser, to decorate its cell."
 

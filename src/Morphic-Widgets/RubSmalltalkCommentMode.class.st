@@ -32,7 +32,7 @@ RubSmalltalkCommentMode class >> menuOn: aBuilder [
 	RubSmalltalkCodeMode menuOn: aBuilder
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 RubSmalltalkCommentMode >> formatMethodCode [
 	"do nothing for code comments"
 ]

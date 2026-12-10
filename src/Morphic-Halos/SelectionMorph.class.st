@@ -456,7 +456,7 @@ SelectionMorph >> justDroppedInto: newOwner event: evt [
 	evt wasHandled: true
 ]
 
-{ #category : 'menus' }
+{ #category : 'menu' }
 SelectionMorph >> maybeAddCollapseItemTo: aMenu [
 	"... don't "
 ]

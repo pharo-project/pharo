@@ -37,7 +37,7 @@ Class {
 	#tag : 'Tree'
 }
 
-{ #category : 'action' }
+{ #category : 'actions' }
 FTVisibleItemsStrategy >> filter [
 	| items |
 	items := OrderedCollection new.
@@ -51,7 +51,7 @@ FTVisibleItemsStrategy >> filter [
 		children: dataSource childrenBlock
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 FTVisibleItemsStrategy >> matchingFilter: anItem [
 	anItem isExpanded
 		ifTrue:
@@ -68,7 +68,7 @@ FTVisibleItemsStrategy >> matchingFilter: anItem [
 		ifEmpty: [ nil ]
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 FTVisibleItemsStrategy >> newStaticItemFrom: anItem [
 	^ FTStaticBasicItem new
 		data: anItem data;
@@ -77,7 +77,7 @@ FTVisibleItemsStrategy >> newStaticItemFrom: anItem [
 		yourself
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 FTVisibleItemsStrategy >> realSearch [
 	| result cpt |
 	result := OrderedCollection new.

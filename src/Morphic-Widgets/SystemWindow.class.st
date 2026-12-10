@@ -481,7 +481,7 @@ SystemWindow class >> useHideForClose [
 	^ UseHideForClose ifNil: [ UseHideForClose := false ]
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 SystemWindow class >> useHideForClose: aBoolean [
 
 	UseHideForClose := aBoolean 
@@ -979,13 +979,13 @@ SystemWindow >> amendSteppingStatus [
 			[self stopStepping]
 ]
 
-{ #category : 'announcement' }
+{ #category : 'announcements' }
 SystemWindow >> announce: anAnnouncement [
 	"announcer is lazy initialized. If announcer is not set, this means that there is no listener, no need to propagate the announcement therefore"
 	self doAnnounce: anAnnouncement
 ]
 
-{ #category : 'announcement' }
+{ #category : 'announcements' }
 SystemWindow >> announceActivated [
 
 	self announce: (
@@ -995,7 +995,7 @@ SystemWindow >> announceActivated [
 	)
 ]
 
-{ #category : 'announcement' }
+{ #category : 'announcements' }
 SystemWindow >> announceDeActivated [
 
 	self announce: (
@@ -1005,7 +1005,7 @@ SystemWindow >> announceDeActivated [
 	)
 ]
 
-{ #category : 'announcement' }
+{ #category : 'announcements' }
 SystemWindow >> announceOpened [
 
 	super announceOpened.

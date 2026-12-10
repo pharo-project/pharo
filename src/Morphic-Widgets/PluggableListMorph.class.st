@@ -288,7 +288,7 @@ PluggableListMorph >> commandKeyTypedIntoMenu: evt [
 	^ self modifierKeyPressed: evt
 ]
 
-{ #category : 'menus' }
+{ #category : 'menu' }
 PluggableListMorph >> copyListToClipboard [
 	"Copy my items to the clipboard as a multi-line string"
 
@@ -298,7 +298,7 @@ PluggableListMorph >> copyListToClipboard [
 	Clipboard clipboardText: stream contents
 ]
 
-{ #category : 'menus' }
+{ #category : 'menu' }
 PluggableListMorph >> copySelectionToClipboard [
 	"Copy my selected item to the clipboard as a string"
 

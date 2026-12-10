@@ -54,7 +54,7 @@ StRenameTempOrArgPreviewPresenter class >> withChanges: changes scopes: scopes [
 		  yourself
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 StRenameTempOrArgPreviewPresenter >> accept [
 
 	(self okToChange not or: [ selectedChanges isEmptyOrNil ]) ifTrue: [
@@ -152,7 +152,7 @@ StRenameTempOrArgPreviewPresenter >> changesFrom: aCompositeChange scopes: aColl
 	self changesFrom: aCompositeChange.
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 StRenameTempOrArgPreviewPresenter >> closeWindow [
 
 	self withWindowDo: [ :window | window close ]
@@ -363,7 +363,7 @@ StRenameTempOrArgPreviewPresenter >> newNameInput [
     ^ newNameInput
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 StRenameTempOrArgPreviewPresenter >> performChanges [
 	"the following behavior should not be kept in the UI. 
 	It should be moved to the driver or the refactoring itself because the driver is a model of interaction.

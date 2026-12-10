@@ -257,7 +257,7 @@ RBNamespaceTest >> testModelImplementorsSenders [
 	self assert: found
 ]
 
-{ #category : 'tests - class' }
+{ #category : 'tests - classes' }
 RBNamespaceTest >> testPopulateModel [
 
 	| newModel |
@@ -383,7 +383,7 @@ RBNamespaceTest >> testReparentSuperclassChange [
 	subclasses do: [:each | self assert: each superclass equals: superclass]
 ]
 
-{ #category : 'tests - class' }
+{ #category : 'tests - classes' }
 RBNamespaceTest >> testRoots [
 
 	self

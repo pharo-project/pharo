@@ -15,7 +15,7 @@ Class {
 	#package : 'Morphic-Deprecated'
 }
 
-{ #category : 'event' }
+{ #category : 'events' }
 TickSelectionListMorph >> basicKeyPressed: aCharacter [
 
 	aCharacter == Character space

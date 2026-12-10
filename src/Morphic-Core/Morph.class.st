@@ -4668,12 +4668,12 @@ Morph >> setProperty: aSymbol toValue: anObject [
 	self assureExtension setProperty: aSymbol toValue: anObject
 ]
 
-{ #category : 'menus' }
+{ #category : 'menu' }
 Morph >> setRotationCenterFrom: aPoint [
 	self rotationCenter: (aPoint - self bounds origin) / self bounds extent asFloatPoint
 ]
 
-{ #category : 'menus' }
+{ #category : 'menu' }
 Morph >> setToAdhereToEdge: anEdge [
 	anEdge ifNil: [^ self].
 	anEdge == #none ifTrue: [^ self removeProperty: #edgeToAdhereTo].
@@ -5355,7 +5355,7 @@ Morph >> topRight: aPoint [
 	self position: ((aPoint x - bounds width) @ (aPoint y))
 ]
 
-{ #category : 'menus' }
+{ #category : 'menu' }
 Morph >> transferStateToRenderer: aRenderer [
 	"Transfer knownName, and visible over to aRenderer, which is being imposed above me as a transformation shell"
 

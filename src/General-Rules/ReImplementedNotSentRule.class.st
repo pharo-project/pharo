@@ -106,7 +106,7 @@ ReImplementedNotSentRule class >> shutDown [
 	self reset
 ]
 
-{ #category : 'announcement' }
+{ #category : 'announcements' }
 ReImplementedNotSentRule class >> subscribe [
 
 	self unsubscribe.
@@ -123,7 +123,7 @@ ReImplementedNotSentRule class >> uniqueIdentifierName [
 	^'ImplementedNotSentRule'
 ]
 
-{ #category : 'announcement' }
+{ #category : 'announcements' }
 ReImplementedNotSentRule class >> unsubscribe [
 
 	self codeChangeAnnouncer unsubscribe: self

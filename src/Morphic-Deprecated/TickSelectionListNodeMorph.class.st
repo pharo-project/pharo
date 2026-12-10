@@ -24,7 +24,7 @@ TickSelectionListNodeMorph >> drawMouseDownHighlightOn: aCanvas [
 				dashes: #(1 1)]
 ]
 
-{ #category : 'event' }
+{ #category : 'events' }
 TickSelectionListNodeMorph >> pressed: anIndex [
 
 	self complexContents pressed: anIndex

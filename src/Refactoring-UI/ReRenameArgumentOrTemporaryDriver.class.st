@@ -44,7 +44,7 @@ ReRenameArgumentOrTemporaryDriver >> breakingChoices [
 	^ choices
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 ReRenameArgumentOrTemporaryDriver >> convertTemporaryToExistingVariable [
 
 	| transformation |

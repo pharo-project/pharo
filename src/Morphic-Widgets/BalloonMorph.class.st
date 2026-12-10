@@ -144,7 +144,7 @@ BalloonMorph class >> string: str for: morph corner: cornerName [
 		  yourself
 ]
 
-{ #category : 'menus' }
+{ #category : 'geometry' }
 BalloonMorph >> adjustedCenter [
 	"Return the center of the original textMorph box within the balloon."
 

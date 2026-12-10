@@ -22,7 +22,7 @@ ClyContextSelectionStrategyAnnotation class >> for: aBrowserClass selectionType:
 		targetItemType: aScopeClass
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 ClyContextSelectionStrategyAnnotation class >> selectContextOf: aSelection for: aBrowser [
 
 	self activeInstancesInContext: aBrowser do: [ :strategy |
@@ -32,7 +32,7 @@ ClyContextSelectionStrategyAnnotation class >> selectContextOf: aSelection for: 
 	^ClyUnknownBrowserContext for: aBrowser
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 ClyContextSelectionStrategyAnnotation class >> selectContextOfSingleItem: aDataSourceItem for: aBrowser [
 
 	self activeInstancesInContext: aBrowser do: [ :strategy |

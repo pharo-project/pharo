@@ -37,7 +37,7 @@ Class {
 	#tag : 'Tree'
 }
 
-{ #category : 'action' }
+{ #category : 'actions' }
 FTRootItemsStrategy >> filter [
 	^ dataSource class
 		root:
@@ -47,7 +47,7 @@ FTRootItemsStrategy >> filter [
 		children: dataSource childrenBlock
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 FTRootItemsStrategy >> realSearch [
 	| result index |
 	result := OrderedCollection new.

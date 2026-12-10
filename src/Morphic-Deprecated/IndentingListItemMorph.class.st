@@ -572,7 +572,7 @@ IndentingListItemMorph >> toggleExpandedState [
 	self refreshExpandedState
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 IndentingListItemMorph >> toggleRectangle [
 
 	| h |

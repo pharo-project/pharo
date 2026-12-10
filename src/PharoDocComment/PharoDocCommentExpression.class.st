@@ -14,7 +14,7 @@ Class {
 	#tag : 'Base'
 }
 
-{ #category : 'operation' }
+{ #category : 'operations' }
 PharoDocCommentExpression >> evaluate [
 	"Note: it seems there is no easy way here to reuse in Opal the parsed AST and just compile&evaluate it."
 
@@ -80,12 +80,12 @@ PharoDocCommentExpression >> isWellFormed [
 	^self isNotWellFormed not
 ]
 
-{ #category : 'operation' }
+{ #category : 'operations' }
 PharoDocCommentExpression >> methodClass [
 	^ node sourceNode methodNode methodClass
 ]
 
-{ #category : 'operation' }
+{ #category : 'operations' }
 PharoDocCommentExpression >> methodSelector [
 
 	^ node sourceNode methodNode selector

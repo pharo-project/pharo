@@ -368,7 +368,7 @@ MCGitBasedNetworkRepository >> canUpgradeTo: anMCGitBasedRepository [
 			  self projectVersion = anMCGitBasedRepository projectVersion ] ]
 ]
 
-{ #category : 'descriptions' }
+{ #category : 'accessing' }
 MCGitBasedNetworkRepository >> description [
   | desc |
   desc := self class description , self projectPath , ':'

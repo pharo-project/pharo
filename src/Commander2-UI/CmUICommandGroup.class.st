@@ -19,13 +19,13 @@ Class {
 	#tag : 'Core'
 }
 
-{ #category : 'default' }
+{ #category : 'defaults' }
 CmUICommandGroup class >> defaultDisplayStrategy [
 
 	^ CmUIDisplayAsSubMenu new
 ]
 
-{ #category : 'default' }
+{ #category : 'defaults' }
 CmUICommandGroup class >> defaultIconName [
 	^ #blank
 ]

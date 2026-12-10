@@ -37,7 +37,7 @@ OupsDebuggerSelectionStrategy class >> defaultDebuggerSelectionStrategy [
 	^OupsDebuggerSelector
 ]
 
-{ #category : 'instance' }
+{ #category : 'instance creation' }
 OupsDebuggerSelectionStrategy class >> with: aCollection [
 	^ self new
 		debuggers: aCollection;

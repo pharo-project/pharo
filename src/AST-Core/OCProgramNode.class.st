@@ -1093,7 +1093,7 @@ OCProgramNode >> parent: aProgramNode [
 	parent := aProgramNode
 ]
 
-{ #category : 'hook' }
+{ #category : 'hooks' }
 OCProgramNode >> parserClass [
 	^ OCParser
 ]

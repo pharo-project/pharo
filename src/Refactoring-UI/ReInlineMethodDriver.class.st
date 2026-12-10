@@ -74,7 +74,7 @@ ReInlineMethodDriver >> hasFailedBehaviorPreservingPreconditions [
 	^ refactoring failedBreakingChangePreconditions isNotEmpty
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 ReInlineMethodDriver >> inlineAndRemoveMethod [
 
 	| removeRefactoring |
@@ -85,7 +85,7 @@ ReInlineMethodDriver >> inlineAndRemoveMethod [
 	self openPreviewWithChanges: refactoring changes
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 ReInlineMethodDriver >> inlineMethod [
 
 	refactoring privateTransform.

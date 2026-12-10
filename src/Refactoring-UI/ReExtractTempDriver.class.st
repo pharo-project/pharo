@@ -32,7 +32,7 @@ ReExtractTempDriver >> breakingChoices [
 	^ choices
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 ReExtractTempDriver >> convertTemporaryToExistingVariable [
 
 	| transformation |

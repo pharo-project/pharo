@@ -53,7 +53,7 @@ MenubarMorph class >> install [
 	self codeChangeAnnouncer weak when: MethodAnnouncement send: #methodAnnouncementReceived: to: self
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 MenubarMorph class >> menubarSettingOn: aBuilder [
 
 	<systemsettings>

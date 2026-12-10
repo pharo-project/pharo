@@ -6,22 +6,22 @@ Class {
 	#tag : 'Core'
 }
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepIntoTest >> callQuickMethodWithoutReturningItsResult [
 	self quickMethod
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepIntoTest >> quickMethod [
 	^1
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepIntoTest >> returnQuickMethodResult [
 	^ self quickMethod
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepIntoTest >> stepA1 [
 	^42
 ]

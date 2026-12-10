@@ -10,7 +10,7 @@ Class {
 	#tag : 'Tests - strategies'
 }
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 OupsDebuggerSelectorTest >> session [
 	^OupsDummyDebugger dummySession
 ]

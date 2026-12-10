@@ -10,7 +10,7 @@ Class {
 	#tag : 'Charset'
 }
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 AsciiCharsetTest >> classUnderTest [
 	^ AsciiCharset
 ]

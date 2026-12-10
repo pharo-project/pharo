@@ -253,7 +253,7 @@ StartupPreferencesLoader class >> startupLoaderMenuOn: aBuilder [
 	aBuilder withSeparatorAfter
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 StartupPreferencesLoader class >> startupPreferencesSettingsOn: aBuilder [
 
 	<systemsettings>
