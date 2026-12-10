@@ -184,7 +184,7 @@ Morph >> aboutToBeGrabbedBy: aHand [
 	^self "Grab me"
 ]
 
-{ #category : 'layout' }
+{ #category : 'dropping/grabbing' }
 Morph >> acceptDroppingMorph: aMorph event: evt [
 	"This message is sent when a morph is dropped onto a morph that has agreed to accept the dropped morph by responding 'true' to the wantsDroppedMorph:Event: message. This default implementation just adds the given morph to the receiver."
 	| layout |
@@ -592,14 +592,14 @@ Morph >> areasRemainingToFill: aRectangle [
 				ifFalse: [ aRectangle areasOutside: self bounds ] ]
 ]
 
-{ #category : 'stepping and presenter' }
+{ #category : 'stepping' }
 Morph >> arrangeToStartStepping [
 	"Arrange to start getting sent the 'step' message, but don't do that initial #step call that startStepping does"
 
 	self arrangeToStartSteppingIn: self world
 ]
 
-{ #category : 'stepping and presenter' }
+{ #category : 'stepping' }
 Morph >> arrangeToStartSteppingIn: aWorld [
 	"Start getting sent the 'step' message in aWorld.  Like startSteppingIn:, but without the initial one to get started'"
 
@@ -1012,7 +1012,7 @@ Morph >> changeTableLayout [
 	self layoutChanged
 ]
 
-{ #category : 'recategorized' }
+{ #category : 'updating' }
 Morph >> changed [
 	"Report that the area occupied by this morph should be redrawn.
 	Fixed to include submorphs outside the outerBounds."
@@ -2258,7 +2258,7 @@ Morph >> handlerForYellowButtonDown: anEvent [
 		ifTrue: [self]
 ]
 
-{ #category : 'recategorized' }
+{ #category : 'dropping/grabbing' }
 Morph >> handlesDropShadowInHand [
 	"Answer whether the receiver will handle drop shadow drawing when picked up in the hand."
 
@@ -2766,7 +2766,7 @@ Morph >> isRenderer [
 	^ false
 ]
 
-{ #category : 'stepping and presenter' }
+{ #category : 'stepping' }
 Morph >> isStepping [
 	"Return true if the receiver is currently stepping in its world"
 	| aWorld |
@@ -2775,7 +2775,7 @@ Morph >> isStepping [
 		ifNotNil:	[aWorld isStepping: self]
 ]
 
-{ #category : 'stepping and presenter' }
+{ #category : 'stepping' }
 Morph >> isSteppingSelector: aSelector [
 	"Return true if the receiver is currently stepping in its world"
 	| aWorld |
@@ -2887,7 +2887,7 @@ Morph >> layoutBounds: aRectangle [
 				aRectangle corner + (outer corner - inner corner)
 ]
 
-{ #category : 'recategorized' }
+{ #category : 'layout' }
 Morph >> layoutChanged [
 	"Fixed to always flush layout cache - finally tracked down
 	layout anomalies due to cached extents in layout
@@ -4077,7 +4077,7 @@ Morph >> privateInvalidateMorph: aMorph [
 	aMorph changed
 ]
 
-{ #category : 'recategorized' }
+{ #category : 'private' }
 Morph >> privateMoveBy: delta [
 	"Private! Use 'position:' instead."
 	| fill border|
@@ -4214,7 +4214,7 @@ Morph >> rejectDropMorphEvent: evt [
 	"Hook for subclasses"
 ]
 
-{ #category : 'recategorized' }
+{ #category : 'events - processing' }
 Morph >> rejectsEvent: anEvent [
 	"Return true to reject the given event.
 	Rejecting an event means neither the receiver nor any of it's submorphs will be given any chance to handle it.
@@ -4950,7 +4950,7 @@ Morph >> spaceFillWeight: aNumber [
 	self layoutChanged
 ]
 
-{ #category : 'stepping and presenter' }
+{ #category : 'stepping' }
 Morph >> start [
 	"Start running my script. For ordinary morphs, this means start stepping."
 
@@ -4970,13 +4970,13 @@ Morph >> startDrag: anItem with: anObject [
 	self currentHand attachMorph: anObject
 ]
 
-{ #category : 'stepping and presenter' }
+{ #category : 'stepping' }
 Morph >> startStepping [
 	"Start getting sent the 'step' message."
 	self startStepping: #stepAt: at: Time millisecondClockValue arguments: nil stepTime: nil
 ]
 
-{ #category : 'stepping and presenter' }
+{ #category : 'stepping' }
 Morph >> startStepping: aSelector at: scheduledTime arguments: args stepTime: stepTime [
 	"Start stepping the receiver"
 	| w |
@@ -4986,13 +4986,13 @@ Morph >> startStepping: aSelector at: scheduledTime arguments: args stepTime: st
 		self changed]
 ]
 
-{ #category : 'stepping and presenter' }
+{ #category : 'stepping' }
 Morph >> startSteppingSelector: aSelector [
 	"Start getting sent the 'step' message."
 	self startStepping: aSelector at: Time millisecondClockValue arguments: nil stepTime: nil
 ]
 
-{ #category : 'stepping and presenter' }
+{ #category : 'stepping' }
 Morph >> startSteppingSubmorphs [
 	"Ensure that all submorphs of the given morph that want to be stepped are added to the step list.   Typically used after adding a morph to the world."
 
@@ -5001,12 +5001,12 @@ Morph >> startSteppingSubmorphs [
 	]
 ]
 
-{ #category : 'stepping and presenter' }
+{ #category : 'stepping' }
 Morph >> step [
 	"Do some periodic activity. Use startStepping/stopStepping to start and stop getting sent this message. The time between steps is specified by this morph's answer to the stepTime message.  The generic version dispatches control to the player, if any.  The nasty circumlocation about owner's transformation is necessitated by the flexing problem that the player remains in the properties dictionary both of the flex and the real morph.  In the current architecture, only the top renderer's pointer to the player should actually be honored for the purpose of firing."
 ]
 
-{ #category : 'stepping and presenter' }
+{ #category : 'stepping' }
 Morph >> stepAt: millisecondClockValue [
 	"Do some periodic activity. Use startStepping/stopStepping to start and stop getting sent this message. The time between steps is specified by this morph's answer to the stepTime message.
 	The millisecondClockValue parameter gives the value of the millisecond clock at the moment of dispatch.
@@ -5015,7 +5015,7 @@ Morph >> stepAt: millisecondClockValue [
 	self step
 ]
 
-{ #category : 'stepping and presenter' }
+{ #category : 'stepping' }
 Morph >> stepTime [
 
 	^ 1000 "milliseconds -- default backstop for objects serving as models of system windows"
@@ -5027,14 +5027,14 @@ Morph >> sticky: aBoolean [
 	extension sticky: aBoolean
 ]
 
-{ #category : 'stepping and presenter' }
+{ #category : 'stepping' }
 Morph >> stop [
 	"Stop running my script. For ordinary morphs, this means stop stepping."
 
 	self stopStepping
 ]
 
-{ #category : 'stepping and presenter' }
+{ #category : 'stepping' }
 Morph >> stopStepping [
 	"Stop getting sent the 'step' message."
 
@@ -5043,7 +5043,7 @@ Morph >> stopStepping [
 	w ifNotNil: [w stopStepping: self]
 ]
 
-{ #category : 'stepping and presenter' }
+{ #category : 'stepping' }
 Morph >> stopSteppingSelector: aSelector [
 	"Stop getting sent the given message."
 	| w |
@@ -5051,7 +5051,7 @@ Morph >> stopSteppingSelector: aSelector [
 	w ifNotNil: [w stopStepping: self selector: aSelector]
 ]
 
-{ #category : 'stepping and presenter' }
+{ #category : 'stepping' }
 Morph >> stopSteppingSelfAndSubmorphs [
 	self allMorphsDo: [:m | m stopStepping]
 ]
@@ -5206,7 +5206,7 @@ Morph >> takesKeyboardFocus [
 	^ false
 ]
 
-{ #category : 'accessing - backstop' }
+{ #category : 'accessing' }
 Morph >> target: aMorph [
 "Morphs with targets will override. This backstop does nothing."
 "This is here because targeting meta-actions are taken at morph level.
@@ -5636,7 +5636,7 @@ Morph >> wantsRoundedCorners [
 	^ self cornerStyle == #rounded
 ]
 
-{ #category : 'stepping and presenter' }
+{ #category : 'stepping' }
 Morph >> wantsSteps [
 	"Return true if the receiver overrides the default Morph step method."
 	"Details: Find first class in superclass chain that implements #step and return true if it isn't class Morph."

@@ -380,7 +380,7 @@ MultistateButtonMorph >> passiveEnabledOverUpFillStyle: aFillStyle [
 	self changed
 ]
 
-{ #category : 'recategorized' }
+{ #category : 'private' }
 MultistateButtonMorph >> privateMoveBy: delta [
 	"Adjust all the fill styles"
 

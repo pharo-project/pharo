@@ -63,7 +63,7 @@ ReInlineMethodDriver >> defaultSelectDialog [
 		  yourself
 ]
 
-{ #category : 'initialization' }
+{ #category : 'testing' }
 ReInlineMethodDriver >> hasFailedBehaviorPreservingPreconditions [
 
 	noOverridden := refactoring preconditionIsMethodOverridden.

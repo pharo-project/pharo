@@ -86,7 +86,7 @@ TextBackgroundColor >> color: aColor [
 	color := aColor
 ]
 
-{ #category : 'scanning' }
+{ #category : 'testing' }
 TextBackgroundColor >> dominates: other [
 "Only one background color attribute on a same portion of text."
 	^ other class == self class

@@ -47,7 +47,7 @@ TextIndent >> amount: anInteger [
 	amount := anInteger
 ]
 
-{ #category : 'condensing' }
+{ #category : 'testing' }
 TextIndent >> dominates: anAttribute [
 	^(self class == anAttribute class)
 ]

@@ -496,7 +496,7 @@ RubAbstractTextArea >> acceptContents [
 	self changed
 ]
 
-{ #category : 'layout' }
+{ #category : 'dropping/grabbing' }
 RubAbstractTextArea >> acceptDroppingMorph: aMorph event: evt [
 	"This message is sent when a morph is dropped onto me."
 	self addMorphFront: aMorph fromWorldPosition: aMorph position.
@@ -1681,7 +1681,7 @@ RubAbstractTextArea >> primarySelectionColor [
 	^ self primarySelection ifNil: [ Color transparent] ifNotNil: [:ps | ps color ]
 ]
 
-{ #category : 'geometry' }
+{ #category : 'private' }
 RubAbstractTextArea >> privateMoveBy: delta [
 	self
 		handleBoundsChange: [

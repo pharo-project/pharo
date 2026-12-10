@@ -18,7 +18,7 @@ Class {
 	#tag : 'Windows'
 }
 
-{ #category : 'layout' }
+{ #category : 'dropping/grabbing' }
 GroupWindowMorph >> acceptDroppingMorph: aSystemWindow event: evt [
 	"Add the window."
 

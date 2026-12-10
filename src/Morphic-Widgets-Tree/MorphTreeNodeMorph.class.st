@@ -23,7 +23,7 @@ Class {
 	#package : 'Morphic-Widgets-Tree'
 }
 
-{ #category : 'drag and drop' }
+{ #category : 'dropping/grabbing' }
 MorphTreeNodeMorph >> acceptDroppingMorph: toDrop event: evt [
 	complexContents acceptDroppingObject: toDrop complexContents.
 	toDrop delete.

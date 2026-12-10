@@ -47,7 +47,7 @@ MessageNotUnderstood >> initialize [
 	hasToResend := false
 ]
 
-{ #category : 'private - testing' }
+{ #category : 'testing' }
 MessageNotUnderstood >> isResumable [
 	"Determine whether an exception is resumable."
 

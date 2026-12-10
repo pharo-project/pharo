@@ -65,7 +65,7 @@ Timespan >> - operand [
 	 	ifFalse: [ self + operand negated ]
 ]
 
-{ #category : 'arithmetic' }
+{ #category : 'comparing' }
 Timespan >> < comparand [
 
 	^ self start < comparand

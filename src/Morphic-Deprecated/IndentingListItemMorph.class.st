@@ -36,7 +36,7 @@ Class {
 	#package : 'Morphic-Deprecated'
 }
 
-{ #category : 'drag and drop' }
+{ #category : 'dropping/grabbing' }
 IndentingListItemMorph >> acceptDroppingMorph: toDrop event: evt [
 	complexContents acceptDroppingObject: toDrop complexContents.
 	toDrop delete.
@@ -79,7 +79,7 @@ IndentingListItemMorph >> canExpand [
 	^complexContents hasContents
 ]
 
-{ #category : 'polymorphism' }
+{ #category : 'updating' }
 IndentingListItemMorph >> changed [
 	"Need to invalidate the selection frame."
 

@@ -1412,7 +1412,7 @@ MenuMorph >> takesKeyboardFocus [
 	^true
 ]
 
-{ #category : 'menu' }
+{ #category : 'accessing' }
 MenuMorph >> target: aMorph [
 "Set defaultTarget since thats what we got.
 For the sake of targetSighting which assumes #target is a word we know."

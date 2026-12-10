@@ -134,7 +134,7 @@ FTColumnResizerMorph >> release [
 	container := nil
 ]
 
-{ #category : 'actions' }
+{ #category : 'accessing' }
 FTColumnResizerMorph >> resizeCursor [
 	^ Cursor resizeForEdge: #left
 ]

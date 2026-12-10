@@ -42,7 +42,7 @@ TextKern >> dominatedByCmd0 [
 	^ true
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 TextKern >> dominates: other [
 	"NOTE: The use of active in this code is specific to its use in the method
 		Text class addAttribute: att toArray: others"

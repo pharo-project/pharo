@@ -87,7 +87,7 @@ PasteUpMorph class >> shouldSwapMenuOpenerButtonsSetting: aBuilder [
 		defaultValue: false
 ]
 
-{ #category : 'event handling' }
+{ #category : 'dropping/grabbing' }
 PasteUpMorph >> acceptDroppingMorph: dropped event: evt [
 	"The supplied morph, known to be acceptable to the receiver, is now to be assimilated; the precipitating event is supplied"
 

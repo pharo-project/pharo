@@ -235,7 +235,7 @@ ReInteractionDriver >> hasFailedApplicabilityPreconditions [
 	^ false
 ]
 
-{ #category : 'private exe' }
+{ #category : 'testing' }
 ReInteractionDriver >> hasFailedBehaviorPreservingPreconditions [
 
 	^ refactoring failedBreakingChangePreconditions isNotEmpty

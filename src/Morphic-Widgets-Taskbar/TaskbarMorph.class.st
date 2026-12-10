@@ -327,7 +327,7 @@ TaskbarMorph >> ownerChanged [
 	super ownerChanged
 ]
 
-{ #category : 'recategorized' }
+{ #category : 'events - processing' }
 TaskbarMorph >> rejectsEvent: anEvent [
 	(anEvent isMouse and: [ anEvent isMouseDown ]) ifTrue: [ ^ (self submorphs anySatisfy: [ :each | each containsPoint: anEvent cursorPoint ]) not ].
 

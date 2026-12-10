@@ -42,7 +42,7 @@ FullscreenMorph >> initialize [
 		beSticky
 ]
 
-{ #category : 'private - layout' }
+{ #category : 'layout' }
 FullscreenMorph >> layoutChanged [
 	"Don't pass to owner, since the receiver doesn't care! Improves frame rate."
 

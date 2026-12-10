@@ -632,7 +632,7 @@ DateAndTime >> - operand [
 		  ifFalse: [ self + operand negated ]"
 ]
 
-{ #category : 'arithmetic' }
+{ #category : 'comparing' }
 DateAndTime >> < comparand [
 	"comparand conforms to protocol DateAndTime,
 	or can be converted into something that conforms."

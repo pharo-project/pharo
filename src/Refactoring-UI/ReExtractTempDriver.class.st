@@ -93,7 +93,7 @@ ReExtractTempDriver >> getVariableName: initialAnswer errorMessage: message [
 		  openModal
 ]
 
-{ #category : 'initialization' }
+{ #category : 'testing' }
 ReExtractTempDriver >> hasFailedBehaviorPreservingPreconditions [
 
 	notCheckVarName := refactoring preconditionCheckVariableName.

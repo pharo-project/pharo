@@ -79,7 +79,7 @@ ReConvertTemporaryToInstanceVariableDriver >> defaultSelectDialog [
 		  yourself
 ]
 
-{ #category : 'initialization' }
+{ #category : 'testing' }
 ReConvertTemporaryToInstanceVariableDriver >> hasFailedBehaviorPreservingPreconditions [
 
 	notMultipleTempOccurences := refactoring preconditionNoMultipleTempOccurences.

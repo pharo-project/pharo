@@ -70,7 +70,7 @@ TextMorph >> acceptContents [
 	self updateFromParagraph
 ]
 
-{ #category : 'layout' }
+{ #category : 'dropping/grabbing' }
 TextMorph >> acceptDroppingMorph: aMorph event: evt [
 	"This message is sent when a morph is dropped onto me."
 
@@ -1314,7 +1314,7 @@ TextMorph >> preferredKeyboardPosition [
 	^ rects first topLeft
 ]
 
-{ #category : 'geometry' }
+{ #category : 'private' }
 TextMorph >> privateMoveBy: delta [
 	super privateMoveBy: delta.
 	editor ifNil: [paragraph ifNotNil: [paragraph moveBy: delta]]

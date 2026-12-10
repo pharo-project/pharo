@@ -163,7 +163,7 @@ MorphTreeResizerMorph >> release [
 	container := nil
 ]
 
-{ #category : 'instance creation' }
+{ #category : 'accessing' }
 MorphTreeResizerMorph >> resizeCursor [
 	^ Cursor resizeForEdge: #left
 ]

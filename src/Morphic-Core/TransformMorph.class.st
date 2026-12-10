@@ -132,7 +132,7 @@ TransformMorph >> invalidRect: damageRect from: aMorph [
 		ifFalse:[super invalidRect: (((transform localBoundsToGlobal: damageRect) intersect: bounds ifNone: [ ^ self ] ) expandBy: 1) from: self]
 ]
 
-{ #category : 'geometry' }
+{ #category : 'layout' }
 TransformMorph >> layoutChanged [
 
 	"A submorph could have moved, thus changing my localBounds. Invalidate the cache."

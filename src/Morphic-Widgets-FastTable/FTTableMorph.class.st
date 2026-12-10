@@ -109,7 +109,7 @@ FTTableMorph class >> newWithHorizontalScrollBar [
 	^self basicNew initializeWithHorizontalScrollBar
 ]
 
-{ #category : 'drag and drop' }
+{ #category : 'dropping/grabbing' }
 FTTableMorph >> acceptDroppingMorph: aMorph event: event [
 	self dataSource dropElements: aMorph passenger index: ((self container rowIndexContainingPoint: event position) ifNil: [ 0 ]).
 	self basicHighlightIndexes: #().

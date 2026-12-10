@@ -76,7 +76,7 @@ ReRenameArgumentOrTemporaryDriver2 >> hasFailedApplicabilityPreconditions [
 	^ false
 ]
 
-{ #category : 'initialization' }
+{ #category : 'testing' }
 ReRenameArgumentOrTemporaryDriver2 >> hasFailedBehaviorPreservingPreconditions [
 
 	notCheckVarName := refactoring preconditionCheckVariableName.		

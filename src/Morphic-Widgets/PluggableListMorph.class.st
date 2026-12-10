@@ -116,7 +116,7 @@ PluggableListMorph class >> on: anObject list: getListSel selected: getSelection
 		keystroke: keyActionSel
 ]
 
-{ #category : 'drag and drop' }
+{ #category : 'dropping/grabbing' }
 PluggableListMorph >> acceptDroppingMorph: aMorph event: evt [
 	"This message is sent when a morph is dropped onto a morph that has
 	agreed to accept the dropped morph by responding 'true' to the

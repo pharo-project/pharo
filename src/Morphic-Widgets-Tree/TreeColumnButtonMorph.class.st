@@ -12,7 +12,7 @@ Class {
 	#package : 'Morphic-Widgets-Tree'
 }
 
-{ #category : 'accessing' }
+{ #category : 'dropping/grabbing' }
 TreeColumnButtonMorph >> acceptDroppingMorph: aMorph event: evt [
 	self model container swapColumn: self model withColumn: aMorph passenger.
 	evt hand releaseMouseFocus: self.

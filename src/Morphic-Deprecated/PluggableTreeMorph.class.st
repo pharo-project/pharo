@@ -22,7 +22,7 @@ Class {
 	#package : 'Morphic-Deprecated'
 }
 
-{ #category : 'morphic' }
+{ #category : 'dropping/grabbing' }
 PluggableTreeMorph >> acceptDroppingMorph: aMorph event: evt [
 	| item dropTarget |
 

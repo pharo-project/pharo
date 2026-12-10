@@ -256,7 +256,7 @@ TransformationMorph >> setDirectionFrom: aPoint [
 	self forwardDirection: (degrees \\ 360) rounded
 ]
 
-{ #category : 'testing' }
+{ #category : 'stepping' }
 TransformationMorph >> stepTime [
 	"Answer the stepTime of my rendered morph if posible"
 

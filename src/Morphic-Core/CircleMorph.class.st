@@ -99,7 +99,7 @@ CircleMorph >> prepareForScaling [
 	^ self
 ]
 
-{ #category : 'rotate scale and flex' }
+{ #category : 'private' }
 CircleMorph >> privateMoveBy: delta [
 
 	referencePosition := referencePosition + delta.

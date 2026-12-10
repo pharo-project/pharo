@@ -96,7 +96,7 @@ AbstractResizerMorph >> mouseUp: anEvent [
 			changed]
 ]
 
-{ #category : 'actions' }
+{ #category : 'accessing' }
 AbstractResizerMorph >> resizeCursor [
 
 	self subclassResponsibility
