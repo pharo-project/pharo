@@ -12,7 +12,7 @@ UITheme >> newBasicTaskbarButtonIn: aTaskbar for: aMorph [
 	aMorph taskbarButtonIsActive ifTrue: [ lab emphasis: 1 ].
 
 	lm := self newRowIn: aTaskbar for: {
-			      (self taskbarIcon ifNil: [ ^ nil ]) asMorph.
+			      (aMorph taskbarIcon ifNil: [ ^ nil ]) asMorph.
 			      lab }.
 
 	lm cellInset: 2 scaledByDisplayScaleFactor.

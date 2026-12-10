@@ -446,9 +446,7 @@ TaskbarMorph >> updateTasks [
 	| wm deadTasks newTasks taskbarTasksFromWorldMorph |
 	wm := self windows.
 	taskbarTasksFromWorldMorph := (wm collect: [ :m | m taskbarTask ])
-		                              reject: [ :task |
-			                              task isNil or: [
-				                              task morph hasProperty: #isClosed] ] .
+		                              reject: [ :task | task isNil ].
 
 	self tasks: taskbarTasksFromWorldMorph.
 	deadTasks := self orderedTasks difference: self tasks.
@@ -480,7 +478,7 @@ TaskbarMorph >> wantsToBeTopmost [
 { #category : 'taskbar' }
 TaskbarMorph >> windows [
 
-	^ self worldMorphs asOrderedCollection
+	^ (self worldMorphs reject: [ :morph | morph hasProperty: #isClosed ]) asOrderedCollection
 ]
 
 { #category : 'taskbar' }
