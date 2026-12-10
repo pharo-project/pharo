@@ -40,7 +40,7 @@ ReRemoveMethodDriver >> breakingChoices [
 ReRemoveMethodDriver >> browseSenders [
 
 	(Smalltalk tools toolNamed: #messageList)
-		browseImplementorsOfAll: (haveNoSenders violators collect: [ :each | each value selector ])
+		browseSendersOfAll: (methods collect: [ :each | each selector ])
 ]
 
 { #category : 'execution' }
