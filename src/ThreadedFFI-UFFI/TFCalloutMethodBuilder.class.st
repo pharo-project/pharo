@@ -36,7 +36,7 @@ TFCalloutMethodBuilder class >> abiConstantMapping [
 	^ ABI_MAPPING ifNil: [ self initializeABIMapping ]
 ]
 
-{ #category : 'initialization - private' }
+{ #category : 'private - initialization' }
 TFCalloutMethodBuilder class >> initializeABIMapping [
 
 	"self initializeABIMapping"

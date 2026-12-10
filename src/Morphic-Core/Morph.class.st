@@ -3455,14 +3455,14 @@ Morph >> moveOrResizeFromKeystroke: anEvent [
 			ifFalse: [ self position: self position + dir ] ]
 ]
 
-{ #category : 'dependents-private' }
+{ #category : 'private - dependents' }
 Morph >> myDependents [
 	"Improved performance dependents."
 
 	^ (self valueOfProperty: #myDependents) ifNil: [ #() ]
 ]
 
-{ #category : 'dependents-private' }
+{ #category : 'private - dependents' }
 Morph >> myDependents: aCollectionOrNil [
 	"Improved performance dependents."
 
