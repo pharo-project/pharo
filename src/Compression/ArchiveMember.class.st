@@ -46,7 +46,7 @@ ArchiveMember >> initialize [
 	isCorrupt := false
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ArchiveMember >> isCorrupt [
 	^isCorrupt ifNil: [ isCorrupt := false ]
 ]

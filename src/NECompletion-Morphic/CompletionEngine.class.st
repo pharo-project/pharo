@@ -45,7 +45,7 @@ CompletionEngine class >> contextClass: aClass [
 	ContextClass := aClass
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 CompletionEngine class >> isCompletionEnabled [
 
 	^ NECPreferences enabled

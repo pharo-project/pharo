@@ -326,7 +326,7 @@ MorphTreeListManager >> initialize [
 	removeOnlyLastSelected := false
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MorphTreeListManager >> isCheckList [
 	^ isCheckList ifNil: [isCheckList := false]
 ]
@@ -336,7 +336,7 @@ MorphTreeListManager >> isCheckList: aBoolean [
 	isCheckList := aBoolean
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MorphTreeListManager >> isMultiple [
 	^ multipleSelection ifNil: [ multipleSelection := false ]
 ]

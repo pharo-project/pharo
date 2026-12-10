@@ -13,7 +13,7 @@ PluggableTreeItemNode >> acceptDroppingObject: anotherItem [
 	^model dropNode: anotherItem on: self
 ]
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 PluggableTreeItemNode >> asString [
 	^model printNode: self
 ]
@@ -23,7 +23,7 @@ PluggableTreeItemNode >> balloonText [
 	^model balloonTextForNode: self
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 PluggableTreeItemNode >> canBeDragged [
 	^model isDraggableNode: self
 ]
@@ -33,7 +33,7 @@ PluggableTreeItemNode >> contents [
 	^model contentsOfNode: self
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 PluggableTreeItemNode >> hasContents [
 	^model hasNodeContents: self
 ]

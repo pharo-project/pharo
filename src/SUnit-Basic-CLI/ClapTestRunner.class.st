@@ -93,7 +93,7 @@ ClapTestRunner >> execute [
 	self runPackages
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ClapTestRunner >> hasProjectName [
 	"Return True if the project-name flag is set"
 

@@ -64,7 +64,7 @@ MetacelloMVSProjectVersion >> findings [
 	^ findings
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MetacelloMVSProjectVersion >> hasErrors [
 
 	^ findings anySatisfy: [ :each | each isError ]

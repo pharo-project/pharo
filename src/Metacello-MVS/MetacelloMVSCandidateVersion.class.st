@@ -107,7 +107,7 @@ MetacelloMVSCandidateVersion >> isInstalled [
 	^ requiredBy requiresInstalledVersions
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MetacelloMVSCandidateVersion >> isLocked [
 
 	^ resolvedProject isLocked

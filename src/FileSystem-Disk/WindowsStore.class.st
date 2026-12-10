@@ -17,7 +17,7 @@ WindowsStore class >> delimiter [
 	^ $\
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 WindowsStore class >> isCaseSensitive [
 	^ false
 ]

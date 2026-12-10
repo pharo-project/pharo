@@ -38,7 +38,7 @@ BehaviorOwnedChunk >> existsBehavior [
 	^ self class environment includesKey: behaviorName
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 BehaviorOwnedChunk >> isMeta [
 
 	^ isMeta

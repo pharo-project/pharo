@@ -64,19 +64,19 @@ MetacelloResolutionFinding class >> warning: aKind text: aString request: aReque
 		  request: aRequest
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MetacelloResolutionFinding >> isError [
 
 	^ severity = #error
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MetacelloResolutionFinding >> isInfo [
 
 	^ severity = #info
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MetacelloResolutionFinding >> isWarning [
 
 	^ severity = #warning

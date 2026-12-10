@@ -957,13 +957,13 @@ MorphTreeMorph >> handlesMouseStillDown: anEvent [
 	^ (self innerBounds containsPoint: anEvent position) not
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MorphTreeMorph >> hasIconBlock [
 
 	^ iconBlock isNotNil
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MorphTreeMorph >> hasToggleAtRoot [
 	^ hasToggleAtRoot ifNil: [hasToggleAtRoot := self roots anySatisfy: [:s | s hasToggle]]
 ]

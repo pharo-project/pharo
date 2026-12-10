@@ -263,7 +263,7 @@ StRenameTempOrArgPreviewPresenter >> globalActiveScope [
 	^ ScopesManager activeScope
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 StRenameTempOrArgPreviewPresenter >> hasWarning [
 
 	^ driver isNotNil and: [ driver hasFailedBehaviorPreservingPreconditions ]

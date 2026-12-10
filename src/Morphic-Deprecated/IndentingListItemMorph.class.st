@@ -73,7 +73,7 @@ IndentingListItemMorph >> boundsForBalloon [
 	^self boundsInWorld intersect: container boundsInWorld ifNone: [self boundsInWorld ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 IndentingListItemMorph >> canExpand [
 
 	^complexContents hasContents
@@ -303,7 +303,7 @@ IndentingListItemMorph >> firstChild [
 	^firstChild
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 IndentingListItemMorph >> hasIcon [
 	"Answer whether the receiver has an icon."
 	^ icon isNotNil
@@ -364,7 +364,7 @@ IndentingListItemMorph >> initialize [
 	isExpanded := false
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 IndentingListItemMorph >> isExpanded [
 
 	^isExpanded
@@ -376,14 +376,14 @@ IndentingListItemMorph >> isExpanded: aBoolean [
 	isExpanded := aBoolean
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 IndentingListItemMorph >> isFirstItem [
 	"I have no idea why the owner of the list can get nil but it happens when the packages are published with the Monticello Browser."
 
 	^ owner isNotNil and: [owner submorphs first == self]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 IndentingListItemMorph >> isSoleItem [
 	^self isFirstItem and: [ owner submorphs size = 1 ]
 ]

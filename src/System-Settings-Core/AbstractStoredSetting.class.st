@@ -41,7 +41,7 @@ AbstractStoredSetting >> = aStoredSetting [
 		self settingNodeIdentifier = aStoredSetting settingNodeIdentifier ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 AbstractStoredSetting >> hasDefaultValue [
 	^ hasDefaultValue ifNil: [ ^ false ]
 ]

@@ -2745,7 +2745,7 @@ Morph >> isLineMorph [
 	^false
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 Morph >> isLocked [
 	"answer whether the receiver is Locked"
 

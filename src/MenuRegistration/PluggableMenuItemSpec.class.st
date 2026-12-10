@@ -73,7 +73,7 @@ PluggableMenuItemSpec >> enabledBlock: aBlock [
 	enabledBlock := aBlock
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 PluggableMenuItemSpec >> hasCheckBox [
 
 	^ checked isNotNil

@@ -34,7 +34,7 @@ MessageNotUnderstood >> description [
 	  , ' did not understand ' , message selector printString
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MessageNotUnderstood >> hasToResend [
 
 	^ hasToResend 

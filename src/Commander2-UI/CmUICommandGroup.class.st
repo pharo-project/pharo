@@ -82,7 +82,7 @@ CmUICommandGroup >> initialize [
 	self isRoot: false
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 CmUICommandGroup >> isRoot [
 	^ isRoot
 ]

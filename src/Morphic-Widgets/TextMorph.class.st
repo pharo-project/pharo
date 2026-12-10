@@ -165,7 +165,7 @@ TextMorph >> asReadOnlyMorph [
 	^ StringMorph contents: self text
 ]
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 TextMorph >> asText [
 	^ text
 ]

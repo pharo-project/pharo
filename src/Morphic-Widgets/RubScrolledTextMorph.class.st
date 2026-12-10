@@ -630,7 +630,7 @@ RubScrolledTextMorph >> hasEditingConflicts: aBoolean [
 	hasEditingConflicts := aBoolean
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 RubScrolledTextMorph >> hasKeyboardFocus [
 	^ (self scrollPane ifNil: [ ^false ]) hasKeyboardFocus
 ]

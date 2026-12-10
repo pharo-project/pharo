@@ -101,7 +101,7 @@ RBMethod >> compiledMethod: aCompiledMethod [
 	self isFromTrait: compiledMethod isFromTrait
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 RBMethod >> isFromTrait [
 	"Returns whether the receiver, a Method, is defined in a trait."
 	

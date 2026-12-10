@@ -92,7 +92,7 @@ ReRenameArgumentOrTemporaryDriver2 >> instantiateRefactoring [
 		  selector: method selector
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ReRenameArgumentOrTemporaryDriver2 >> isTemp [ 
 
 	^ sourceNode isTempVariable

@@ -92,7 +92,7 @@ StMethodNameEditorPresenter >> argumentsListActions [
 		yourself
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 StMethodNameEditorPresenter >> canAddArgs [
 	^ canAddArgs ifNil: [ canAddArgs := false ]
 ]
@@ -103,7 +103,7 @@ StMethodNameEditorPresenter >> canAddArgs: aBoolean [
 	addButton enabled: canAddArgs
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 StMethodNameEditorPresenter >> canEditName [
 	^ canEditName ifNil: [ canEditName := true ]
 ]

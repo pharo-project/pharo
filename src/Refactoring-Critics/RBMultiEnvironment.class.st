@@ -21,7 +21,7 @@ RBMultiEnvironment >> addClass: aClass selector: aSymbol into: aValue [
 		selector: aSymbol
 ]
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 RBMultiEnvironment >> asSelectorEnvironment [
 	| s |
 	s := RBSelectorEnvironment new.

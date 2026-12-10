@@ -164,7 +164,7 @@ MissionControlMorph >> handlesMouseDown: event [
 	^ true
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MissionControlMorph >> isActive [
 
 	^ isActive

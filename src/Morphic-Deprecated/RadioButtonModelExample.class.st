@@ -41,21 +41,21 @@ RadioButtonModelExample >> initialize [
 		option: #left
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 RadioButtonModelExample >> isCenter [
 	"Answer whether the option if #center."
 
 	^self option == #center
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 RadioButtonModelExample >> isLeft [
 	"Answer whether the option if #left."
 
 	^self option == #left
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 RadioButtonModelExample >> isRight [
 	"Answer whether the option if #right."
 

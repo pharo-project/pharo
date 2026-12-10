@@ -727,7 +727,7 @@ PluggableButtonMorph >> invokeMenu: evt [
 	menu ifNotNil: [menu popUpEvent: evt in: self world]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 PluggableButtonMorph >> isDefault [
 	"Answer whether the button is considered to be a default one."
 

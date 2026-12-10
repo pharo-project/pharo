@@ -350,25 +350,25 @@ MenuItemMorph >> handlesMouseOverDragging: evt [
 	^true
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MenuItemMorph >> hasIcon [
 	"Answer whether the receiver has an icon."
 	^ iconFormSet isNotNil
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MenuItemMorph >> hasIconOrMarker [
 	"Answer whether the receiver has an icon or a marker."
 	^ self hasIcon or: [ self hasMarker ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MenuItemMorph >> hasMarker [
 	"Answer whether the receiver has a marker morph."
 	^self hasSubmorphs
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MenuItemMorph >> hasSubMenu [
 	"Return true if the receiver has a submenu"
 	^subMenu isNotNil
@@ -447,7 +447,7 @@ MenuItemMorph >> invokeWithEvent: evt [
 		self changed]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MenuItemMorph >> isEnabled [
 
 	^ isEnabled
@@ -478,7 +478,7 @@ MenuItemMorph >> isSelected: aBoolean [
 	self changed
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MenuItemMorph >> isStayUpItem [
 
 	^selector == #toggleStayUp:

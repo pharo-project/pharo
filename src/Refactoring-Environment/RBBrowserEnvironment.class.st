@@ -154,7 +154,7 @@ RBBrowserEnvironment >> asRBEnvironment [
 	^ self
 ]
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 RBBrowserEnvironment >> asSelectorEnvironment [
 	^(RBClassEnvironment onEnvironment: self classes: self classes) asSelectorEnvironment
 ]

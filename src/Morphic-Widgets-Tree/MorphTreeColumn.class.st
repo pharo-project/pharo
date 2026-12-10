@@ -18,7 +18,7 @@ Class {
 	#package : 'Morphic-Widgets-Tree'
 }
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 MorphTreeColumn >> asDraggableMorph [
 	^ self thumbnailOfSize: self header fullBounds extent
 ]

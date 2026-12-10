@@ -417,7 +417,7 @@ ClyBrowserToolMorph >> isExtraSelectionRequested [
 		and: [lastEvent metaKeyPressed ]]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ClyBrowserToolMorph >> isManagedByUser [
 	^ isManagedByUser
 ]

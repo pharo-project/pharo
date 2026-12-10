@@ -245,7 +245,7 @@ CheckboxButtonMorph >> initialize [
 		borderStyle: self borderStyleToUse
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 CheckboxButtonMorph >> isRadioButton [
 	"Answer the value of isRadioButton"
 

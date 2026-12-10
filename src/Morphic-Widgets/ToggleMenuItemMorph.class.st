@@ -196,7 +196,7 @@ ToggleMenuItemMorph >> iconFormSet [
 	^super iconFormSet
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ToggleMenuItemMorph >> isEnabled [
 	"Answer whether the item is enabled."
 

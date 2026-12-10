@@ -171,7 +171,7 @@ RubTextScrollPane >> handleWrappingPolicyChange: aBlock [
 			self updateScrollbars ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 RubTextScrollPane >> hasKeyboardFocus [
 	"Answer whether the receiver has keyboard focus."
 

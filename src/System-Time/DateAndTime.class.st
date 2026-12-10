@@ -920,7 +920,7 @@ DateAndTime >> hours [
  	^ self hour
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 DateAndTime >> isLeapYear [
 
 	^ Year isLeapYear: self year

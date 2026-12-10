@@ -127,7 +127,7 @@ TransformationMorph >> grabTransform [
 	^owner ifNil:[self transform] ifNotNil:[owner grabTransform composedWithLocal: self transform]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 TransformationMorph >> hasNoScaleOrRotation [
 
 	^ transform isPureTranslation

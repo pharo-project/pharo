@@ -133,12 +133,12 @@ SUnitTest >> hangedTestDueToFailedChildProcess [
 	150 milliSeconds wait
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 SUnitTest >> hasRun [
 	^hasRun
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 SUnitTest >> hasSetup [
 	^hasSetup
 ]

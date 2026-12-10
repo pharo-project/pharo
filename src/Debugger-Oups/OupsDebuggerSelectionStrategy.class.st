@@ -64,7 +64,7 @@ OupsDebuggerSelectionStrategy >> handled [
 	^handled ifNil:[handled := false]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 OupsDebuggerSelectionStrategy >> hasErrors [
 
 	^ error isNotNil
