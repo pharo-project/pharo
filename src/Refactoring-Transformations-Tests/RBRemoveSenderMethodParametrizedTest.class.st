@@ -15,7 +15,7 @@ RBRemoveSenderMethodParametrizedTest >> setUp [
 	index := 1
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveSenderMethodParametrizedTest >> testFailureClassDoesNotExist [
 	model := self modelOnClasses: {  }.
 	self shouldFail: (self createRefactoringWithArguments: {
@@ -26,7 +26,7 @@ RBRemoveSenderMethodParametrizedTest >> testFailureClassDoesNotExist [
 				 #RBMessageSendTransformationTest })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveSenderMethodParametrizedTest >> testFailureIsDirectlyUsed [
 
 	| refactoring |
@@ -41,7 +41,7 @@ RBRemoveSenderMethodParametrizedTest >> testFailureIsDirectlyUsed [
 	self shouldFail: refactoring
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveSenderMethodParametrizedTest >> testFailureIsDirectlyUsed2 [
 
 	| refactoring |
@@ -56,7 +56,7 @@ RBRemoveSenderMethodParametrizedTest >> testFailureIsDirectlyUsed2 [
 	self shouldFail: refactoring
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveSenderMethodParametrizedTest >> testFailureMethodDoesNotExist [
 	model := self modelOnClasses: { RBClassDataForRefactoringTest }.
 	self shouldFail: (self createRefactoringWithModel: model andArguments: {
@@ -67,7 +67,7 @@ RBRemoveSenderMethodParametrizedTest >> testFailureMethodDoesNotExist [
 				 #RBClassDataForRefactoringTest })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveSenderMethodParametrizedTest >> testFailureNonExistantSelector [
 	model := self modelOnClasses: { RBClassDataForRefactoringTest }.
 	self shouldFail: (self createRefactoringWithModel: model andArguments:

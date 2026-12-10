@@ -19,7 +19,7 @@ RBMoveMethodToClassSideParametrizedTest >> constructor [
 	^ #method:class:
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBMoveMethodToClassSideParametrizedTest >> testFailureClassIsNotMeta [
 
 	| method someClass className refactoring |

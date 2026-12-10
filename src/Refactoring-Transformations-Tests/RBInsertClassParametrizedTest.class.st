@@ -28,7 +28,7 @@ RBInsertClassParametrizedTest >> setUp [
 	model := self rbModelForVariableTest
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBInsertClassParametrizedTest >> testFailureEmptyPackage [
 
 	self shouldFail: ((rbClass className: #FooTest)
@@ -37,7 +37,7 @@ RBInsertClassParametrizedTest >> testFailureEmptyPackage [
 			 packageName: #'')
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBInsertClassParametrizedTest >> testFailureExistingClassName [
 
 	self shouldFail: ((rbClass className: #Object)
@@ -45,7 +45,7 @@ RBInsertClassParametrizedTest >> testFailureExistingClassName [
 			 packageName: #'Refactoring-Testing')
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBInsertClassParametrizedTest >> testFailureModelExistingClassName [
 
 	self shouldFail: ((rbClass model: model className: #Foo)
@@ -53,7 +53,7 @@ RBInsertClassParametrizedTest >> testFailureModelExistingClassName [
 			 packageName: #'Refactoring-Testing')
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBInsertClassParametrizedTest >> testFailureModelInvalidSubclass [
 
 	self shouldFail: ((rbClass model: model className: #Foo2)
@@ -62,7 +62,7 @@ RBInsertClassParametrizedTest >> testFailureModelInvalidSubclass [
 			 packageName: #'Refactoring-Testing')
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBInsertClassParametrizedTest >> testFailureModelIsEmtpy [
 	| environment |
 	environment := RBClassEnvironment onEnvironment: RBBrowserEnvironment new
@@ -75,7 +75,7 @@ RBInsertClassParametrizedTest >> testFailureModelIsEmtpy [
 			 packageName: #'Refactoring-Testing')
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBInsertClassParametrizedTest >> testFailureModelMissingSuperclass [
 
 	model := self modelWithoutRealClasses: #( Object ).
@@ -86,7 +86,7 @@ RBInsertClassParametrizedTest >> testFailureModelMissingSuperclass [
 			 packageName: #'Refactoring-Testing')
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBInsertClassParametrizedTest >> testFailureNonImmediateSubclassOfSuperclass [
 
 	self shouldFail: ((rbClass className: #Foo)
@@ -95,7 +95,7 @@ RBInsertClassParametrizedTest >> testFailureNonImmediateSubclassOfSuperclass [
 			 packageName: #'Refactoring-Testing')
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBInsertClassParametrizedTest >> testFailureSubclassIsMetaslass [
 
 	self shouldFail: ((rbClass className: #Foo)
@@ -104,7 +104,7 @@ RBInsertClassParametrizedTest >> testFailureSubclassIsMetaslass [
 			 packageName: #'Refactoring-Testing')
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBInsertClassParametrizedTest >> testFailureSuperclassIsMetaclass [
 
 	self shouldFail: ((rbClass className: #Foo)

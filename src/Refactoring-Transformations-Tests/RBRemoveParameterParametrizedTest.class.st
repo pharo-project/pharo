@@ -20,7 +20,7 @@ RBRemoveParameterParametrizedTest >> constructor [
 	^ #removeParameter:in:selector:
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveParameterParametrizedTest >> testFailureNonExistantName [
 
 	self shouldFail: (self createRefactoringWithArguments: {
@@ -33,7 +33,7 @@ RBRemoveParameterParametrizedTest >> testFailureNonExistantName [
 				 #checkClass1: })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveParameterParametrizedTest >> testFailurePrimitiveMethods [
 
 	| refactoring |
@@ -49,7 +49,7 @@ RBRemoveParameterParametrizedTest >> testFailurePrimitiveMethods [
 	self shouldFail: refactoring
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveParameterParametrizedTest >> testFailureReferenceArgument [
 
 	| refactoring |

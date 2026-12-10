@@ -11,13 +11,13 @@ Class {
 	#package : 'FileSystem-PlatformSpecific-Tests'
 }
 
-{ #category : 'compatibility tests' }
+{ #category : 'tests - compatibility' }
 FileLocatorTest >> testAsAbsolute [
 	locator := FileLocator image.
 	self assert: locator asAbsolute equals: locator
 ]
 
-{ #category : 'compatibility tests' }
+{ #category : 'tests - compatibility' }
 FileLocatorTest >> testBasename [
 	locator := FileLocator image / 'griffle'.
 	self assert: locator basename equals: 'griffle'
@@ -31,7 +31,7 @@ FileLocatorTest >> testCPath [
 	self assert: ref path equals: (Path / 'C:' / 'WINDOWS')
 ]
 
-{ #category : 'creation tests' }
+{ #category : 'tests - creation' }
 FileLocatorTest >> testCanCreateLocatorFromStringWhenDeepChild [
 	| path |
 	path := (FileLocator home / 'foo' / 'bar' / 'bee' / 'see') fullName.
@@ -46,7 +46,7 @@ FileLocatorTest >> testCanCreateLocatorFromStringWhenDeepChild [
 		equals: path
 ]
 
-{ #category : 'creation tests' }
+{ #category : 'tests - creation' }
 FileLocatorTest >> testCanCreateLocatorFromStringWhenDirectChild [
 	| path |
 	path := (FileLocator home / 'foo') fullName.
@@ -61,7 +61,7 @@ FileLocatorTest >> testCanCreateLocatorFromStringWhenDirectChild [
 		equals: path
 ]
 
-{ #category : 'creation tests' }
+{ #category : 'tests - creation' }
 FileLocatorTest >> testCanCreateLocatorFromStringWhenSamePath [
 	| path |
 	path := FileLocator home fullName.
@@ -76,7 +76,7 @@ FileLocatorTest >> testCanCreateLocatorFromStringWhenSamePath [
 		equals: path
 ]
 
-{ #category : 'creation tests' }
+{ #category : 'tests - creation' }
 FileLocatorTest >> testCananonicalize [
 	| fl canonicalized |
 
@@ -89,42 +89,42 @@ FileLocatorTest >> testCananonicalize [
 	self assert: canonicalized path size equals: 2
 ]
 
-{ #category : 'compatibility tests' }
+{ #category : 'tests - compatibility' }
 FileLocatorTest >> testCommaAddsExtension [
 
 	locator := FileLocator image / 'griffle'.
 	self assert: (locator , 'plonk') basename equals: 'griffle.plonk'
 ]
 
-{ #category : 'compatibility tests' }
+{ #category : 'tests - compatibility' }
 FileLocatorTest >> testCommaAddsExtensionAgain [
 
 	locator := FileLocator image / 'griffle.plonk'.
 	self assert: (locator , 'nurp') basename equals: 'griffle.plonk.nurp'
 ]
 
-{ #category : 'compatibility tests' }
+{ #category : 'tests - compatibility' }
 FileLocatorTest >> testContainsLocator [
 
 	locator := FileLocator image.
 	self assert: (locator contains: locator / 'griffle')
 ]
 
-{ #category : 'compatibility tests' }
+{ #category : 'tests - compatibility' }
 FileLocatorTest >> testContainsPath [
 
 	locator := FileLocator image.
 	self assert: (locator contains: (locator resolve / 'griffle') path)
 ]
 
-{ #category : 'compatibility tests' }
+{ #category : 'tests - compatibility' }
 FileLocatorTest >> testContainsReference [
 
 	locator := FileLocator image.
 	self assert: (locator contains: (locator resolve / 'griffle'))
 ]
 
-{ #category : 'compatibility tests' }
+{ #category : 'tests - compatibility' }
 FileLocatorTest >> testEqual [
 	| a b |
 	a := FileLocator image.
@@ -133,19 +133,19 @@ FileLocatorTest >> testEqual [
 	self assert: a equals: b
 ]
 
-{ #category : 'compatibility tests' }
+{ #category : 'tests - compatibility' }
 FileLocatorTest >> testExtension [
 	locator := FileLocator image, 'bak'.
 	self assert: (locator basename endsWith: '.bak')
 ]
 
-{ #category : 'compatibility tests' }
+{ #category : 'tests - compatibility' }
 FileLocatorTest >> testFileSystem [
 	locator := FileLocator image.
 	self assert: (locator fileSystem isKindOf: FileSystem)
 ]
 
-{ #category : 'creation tests' }
+{ #category : 'tests - creation' }
 FileLocatorTest >> testFromPathReturnsBlockValueIfPathNotPartOfAnOrigin [
 	| path |
 	path := '/foo' asFileReference path.
@@ -157,7 +157,7 @@ FileLocatorTest >> testFromPathReturnsBlockValueIfPathNotPartOfAnOrigin [
 		equals: nil
 ]
 
-{ #category : 'creation tests' }
+{ #category : 'tests - creation' }
 FileLocatorTest >> testGetRightLocatorWhenCreatingFromString [
 	| path |
 	path := (FileLocator documents / 'foo') fullName.
@@ -205,51 +205,51 @@ FileLocatorTest >> testIfExistsIfAbsent [
 		ensure: [ reference ensureDelete ]
 ]
 
-{ #category : 'resolution tests' }
+{ #category : 'tests - resolution' }
 FileLocatorTest >> testImageDirectory [
 	locator := FileLocator image.
 	self assert: locator resolve equals: FileLocator image resolve
 ]
 
-{ #category : 'compatibility tests' }
+{ #category : 'tests - compatibility' }
 FileLocatorTest >> testIsAbsolute [
 	locator := FileLocator image.
 	self assert: locator isAbsolute
 ]
 
-{ #category : 'compatibility tests' }
+{ #category : 'tests - compatibility' }
 FileLocatorTest >> testIsHidden [
 
 	locator := FileLocator image.
 	self deny: locator isHidden
 ]
 
-{ #category : 'compatibility tests' }
+{ #category : 'tests - compatibility' }
 FileLocatorTest >> testIsNotRoot [
 	locator := FileLocator image.
 	self deny: locator isRoot
 ]
 
-{ #category : 'compatibility tests' }
+{ #category : 'tests - compatibility' }
 FileLocatorTest >> testIsRelative [
 	locator := FileLocator image.
 	self deny: locator isRelative
 ]
 
-{ #category : 'compatibility tests' }
+{ #category : 'tests - compatibility' }
 FileLocatorTest >> testIsRoot [
 	locator := FileLocator image.
 	(locator resolve path size) timesRepeat: [ locator := locator / '..' ].
 	self assert: locator resolve canonicalize isRoot
 ]
 
-{ #category : 'resolution tests' }
+{ #category : 'tests - resolution' }
 FileLocatorTest >> testLocalDirectory [
 	locator := FileLocator localDirectory.
 	self assert: locator resolve fullName equals: (FileLocator imageDirectory resolve / (SystemResolver defaultLocalDirectoryName)) fullName
 ]
 
-{ #category : 'compatibility tests' }
+{ #category : 'tests - compatibility' }
 FileLocatorTest >> testMoveTo [
 	| old new |
 	[
@@ -267,19 +267,19 @@ FileLocatorTest >> testMoveTo [
 	]
 ]
 
-{ #category : 'compatibility tests' }
+{ #category : 'tests - compatibility' }
 FileLocatorTest >> testOriginBasename [
 	locator := FileLocator image.
 	self assert: locator basename equals: FileLocator image resolve basename
 ]
 
-{ #category : 'compatibility tests' }
+{ #category : 'tests - compatibility' }
 FileLocatorTest >> testParent [
 	locator := FileLocator image.
 	self assert: locator parent resolve equals: FileLocator imageDirectory resolve
 ]
 
-{ #category : 'resolution tests' }
+{ #category : 'tests - resolution' }
 FileLocatorTest >> testResolveAbsoluteReference [
 	| result reference |
 	locator := FileLocator image / 'plonk'.
@@ -288,7 +288,7 @@ FileLocatorTest >> testResolveAbsoluteReference [
 	self assert: result identicalTo: reference
 ]
 
-{ #category : 'resolution tests' }
+{ #category : 'tests - resolution' }
 FileLocatorTest >> testResolveCompoundString [
 	| result compound |
 	locator := FileLocator image / 'plonk'.
@@ -299,7 +299,7 @@ FileLocatorTest >> testResolveCompoundString [
 	self assert: result path equals: ((Path * 'plonk') / 'griffle' / 'nurp')
 ]
 
-{ #category : 'resolution tests' }
+{ #category : 'tests - resolution' }
 FileLocatorTest >> testResolvePath [
 	| result path |
 	locator := FileLocator image / 'plonk'.
@@ -310,7 +310,7 @@ FileLocatorTest >> testResolvePath [
 	self assert: result path equals: path
 ]
 
-{ #category : 'resolution tests' }
+{ #category : 'tests - resolution' }
 FileLocatorTest >> testResolveRelativeReference [
 	| result reference |
 	locator := FileLocator image / 'plonk'.
@@ -322,7 +322,7 @@ FileLocatorTest >> testResolveRelativeReference [
 	self assert: result path equals: reference path
 ]
 
-{ #category : 'resolution tests' }
+{ #category : 'tests - resolution' }
 FileLocatorTest >> testResolveString [
 	| result path |
 	locator := FileLocator image / 'plonk'.
@@ -333,19 +333,19 @@ FileLocatorTest >> testResolveString [
 	self assert: result path equals: path
 ]
 
-{ #category : 'compatibility tests' }
+{ #category : 'tests - compatibility' }
 FileLocatorTest >> testSlash [
 	locator := FileLocator image / 'griffle'.
 	self assert: locator equals: (FileLocator image / 'griffle')
 ]
 
-{ #category : 'compatibility tests' }
+{ #category : 'tests - compatibility' }
 FileLocatorTest >> testWithExtensionAddsExtension [
 	locator := FileLocator image / 'griffle'.
 	self assert: (locator withExtension: 'plonk') basename equals: 'griffle.plonk'
 ]
 
-{ #category : 'compatibility tests' }
+{ #category : 'tests - compatibility' }
 FileLocatorTest >> testWithExtensionReplacesExtension [
 	locator := FileLocator image / 'griffle.nurp'.
 	self assert: (locator withExtension: 'plonk') basename equals: 'griffle.plonk'

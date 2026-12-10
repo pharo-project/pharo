@@ -18,7 +18,7 @@ RBInlineAllMethodParametrizedTest >> constructor [
 	^ #sendersOf:in:
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBInlineAllMethodParametrizedTest >> testFailureInlineMethodCanNotUnderstandSelectorInClass [
 
 	| refactoring |

@@ -226,7 +226,7 @@ ReInlineMethodParametrizedTest >> rbModelForInliningMethodTest [
 	^ newModel
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 ReInlineMethodParametrizedTest >> testFailureBadInterval [
 	self shouldFail:
 		(self createRefactoringWithArguments: { (13 to: 23) . #testMethod . RBClassDataForRefactoringTest }).
@@ -238,7 +238,7 @@ ReInlineMethodParametrizedTest >> testFailureBadInterval [
 		(self createRefactoringWithArguments: { (1 to: 30) . #testMethod . RBClassDataForRefactoringTest })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 ReInlineMethodParametrizedTest >> testFailureInlineMethodForSuperSendThatAlsoSendsSuper [
 
 	| refactoring |
@@ -250,13 +250,13 @@ ReInlineMethodParametrizedTest >> testFailureInlineMethodForSuperSendThatAlsoSen
 	self shouldFail: refactoring
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 ReInlineMethodParametrizedTest >> testFailureNonExistantSelector [
 	self shouldFail: (self createRefactoringWithArguments:
 		{ (14 to: 17) . #checkClass1: . RBClassDataForRefactoringTest }) 
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 ReInlineMethodParametrizedTest >> testFailureOverriden [
 
 	self shouldWarn: (self createRefactoringWithArguments: {
@@ -265,7 +265,7 @@ ReInlineMethodParametrizedTest >> testFailureOverriden [
 				 RBLintRuleTestData })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 ReInlineMethodParametrizedTest >> testFailurePrimitive [
 
 	self shouldFail: (self createRefactoringWithArguments: {
@@ -274,7 +274,7 @@ ReInlineMethodParametrizedTest >> testFailurePrimitive [
 				 RBClassDataForRefactoringTest })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 ReInlineMethodParametrizedTest >> testFailureReturn [
 
 	self shouldFail: (self createRefactoringWithArguments: {

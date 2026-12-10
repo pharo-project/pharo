@@ -130,7 +130,7 @@ FFICalloutAPITest >> tearDown [
 	super tearDown
 ]
 
-{ #category : 'tests pointer' }
+{ #category : 'tests - pointer' }
 FFICalloutAPITest >> testByteArrayToExternalAddress [
 	| result dest |
 
@@ -143,7 +143,7 @@ FFICalloutAPITest >> testByteArrayToExternalAddress [
 	self assert: (dest copyFrom: 1 to: 12) asString equals: 'Hello, World'
 ]
 
-{ #category : 'tests constant' }
+{ #category : 'tests - constant' }
 FFICalloutAPITest >> testCallWithAllConstParameter [
 	"Tests a function in the form:
 
@@ -161,7 +161,7 @@ FFICalloutAPITest >> testCallWithAllConstParameter [
 	self assert: (buffer first: result) asString equals: '65, 65 and 1'
 ]
 
-{ #category : 'tests constant' }
+{ #category : 'tests - constant' }
 FFICalloutAPITest >> testCallWithConstParameter [
 	"Tests a function in the form:
 
@@ -238,7 +238,7 @@ FFICalloutAPITest >> testCallWithSelfParameter [
 	self assert: object handle asString equals: ('Hello, World' copyWith: (Character value: 0))
 ]
 
-{ #category : 'tests atomic' }
+{ #category : 'tests - atomic' }
 FFICalloutAPITest >> testCharCall [
 	"Test using generic FFI spec"
 	| result  |
@@ -256,7 +256,7 @@ FFICalloutAPITest >> testCharCall [
 	self assert: result equals: (Character value: 1)
 ]
 
-{ #category : 'tests pointer' }
+{ #category : 'tests - pointer' }
 FFICalloutAPITest >> testCharPointer [
 	| result buffer |
 
@@ -270,7 +270,7 @@ FFICalloutAPITest >> testCharPointer [
 	self assert: result equals: 'Hello, World'
 ]
 
-{ #category : 'tests pointer' }
+{ #category : 'tests - pointer' }
 FFICalloutAPITest >> testForwardedObjects [
 	| result dest |
 	dest := ByteArray new: 12.
@@ -287,7 +287,7 @@ FFICalloutAPITest >> testForwardedObjects [
 	self assert: dest asString equals: 'Hello, World'
 ]
 
-{ #category : 'tests atomic' }
+{ #category : 'tests - atomic' }
 FFICalloutAPITest >> testIntCall [
 	"Test using generic FFI spec"
 	| result |
@@ -305,7 +305,7 @@ FFICalloutAPITest >> testIntCall [
 	self assert: result equals: 1
 ]
 
-{ #category : 'tests atomic' }
+{ #category : 'tests - atomic' }
 FFICalloutAPITest >> testLongLongs [
 	"Test passing and returning longlongs"
 	| long1 long2 result  |
@@ -324,7 +324,7 @@ FFICalloutAPITest >> testLongLongs [
 	self assert: result equals: long2 abs
 ]
 
-{ #category : 'tests atomic' }
+{ #category : 'tests - atomic' }
 FFICalloutAPITest >> testPrintString [
 	"Test using generic FFI spec"
 	| result buffer |
@@ -337,7 +337,7 @@ FFICalloutAPITest >> testPrintString [
 	self assert: buffer asString equals: 'Hello World!'
 ]
 
-{ #category : 'tests context' }
+{ #category : 'tests - context' }
 FFICalloutAPITest >> testSenderLookupsMethodInSenderChain [
 	| api |
 
@@ -345,7 +345,7 @@ FFICalloutAPITest >> testSenderLookupsMethodInSenderChain [
 	self assert: api senderContext equals: senderCtx
 ]
 
-{ #category : 'tests context' }
+{ #category : 'tests - context' }
 FFICalloutAPITest >> testSenderLookupsMethodInSenderChainWithManyUFFIMethods [
 	| api |
 
@@ -354,7 +354,7 @@ FFICalloutAPITest >> testSenderLookupsMethodInSenderChainWithManyUFFIMethods [
 	self assert: api senderContext equals: senderCtx
 ]
 
-{ #category : 'tests pointer' }
+{ #category : 'tests - pointer' }
 FFICalloutAPITest >> testVoidPointer [
 	| result dest |
 
@@ -367,7 +367,7 @@ FFICalloutAPITest >> testVoidPointer [
 	self assert: dest asString equals: 'Hello, World'
 ]
 
-{ #category : 'tests context' }
+{ #category : 'tests - context' }
 FFICalloutAPITest >> testuFFIMethodSelectorInNonMarkedContextDoesNotFindAMethodEnterSelector [
 	| api selector |
 
@@ -377,7 +377,7 @@ FFICalloutAPITest >> testuFFIMethodSelectorInNonMarkedContextDoesNotFindAMethodE
 	self assert: selector equals: nil
 ]
 
-{ #category : 'tests context' }
+{ #category : 'tests - context' }
 FFICalloutAPITest >> testuFFIMethodSelectorLookupsFirstMethodInSenderChain [
 	| api selector |
 
@@ -387,7 +387,7 @@ FFICalloutAPITest >> testuFFIMethodSelectorLookupsFirstMethodInSenderChain [
 	self assert: selector equals: uffiCtx method selector
 ]
 
-{ #category : 'tests context' }
+{ #category : 'tests - context' }
 FFICalloutAPITest >> testuFFIMethodSelectorLookupsMethodInSenderChain [
 	| api selector |
 

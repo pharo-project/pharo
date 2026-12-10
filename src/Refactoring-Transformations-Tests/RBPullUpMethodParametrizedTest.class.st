@@ -44,7 +44,7 @@ RBPullUpMethodParametrizedTest >> constructor [
 	^ #pullUp:from:
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBPullUpMethodParametrizedTest >> testFailurePullUpWhenSuperClassDoesNotDirectlyImplement [
 
 	| classEnvironment classes refactoring |
@@ -86,7 +86,7 @@ RBPullUpMethodParametrizedTest >> testFailurePullUpWhenSuperClassDoesNotDirectly
 		ifFalse: [ self shouldntWarn: refactoring ]
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBPullUpMethodParametrizedTest >> testFailurePullUpWithSuperSendThatCannotBeCopiedDown [
 
 	| class refactoring |

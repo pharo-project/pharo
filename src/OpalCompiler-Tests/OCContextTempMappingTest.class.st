@@ -50,7 +50,7 @@ OCContextTempMappingTest >> testAccessingArgOfOuterBlockFromAnotherDeepBlock [
 	self assert: actual equals: #outerValue
 ]
 
-{ #category : 'test - block arguments' }
+{ #category : 'tests - block arguments' }
 OCContextTempMappingTest >> testAccessingBlockArgumentNoneOptimizedBlock [
 	" the #in: call is not optimized, the block argument 'x' is a real block local temporary (argument).
 (OCContextTempMappingTest>>#testAccessingBlockArgumentNoneOptimizedBlock) numTemps -> 2"
@@ -65,7 +65,7 @@ OCContextTempMappingTest >> testAccessingBlockArgumentNoneOptimizedBlock [
 	self assert: b equals:#(a b x)
 ]
 
-{ #category : 'test - block arguments' }
+{ #category : 'tests - block arguments' }
 OCContextTempMappingTest >> testAccessingBlockArgumentOptimizedBlock [
 	" the #ifNotNil: call is an optimized block, the block argument 'x' actually a method temporary.
 (OCContextTempMappingTest>>#testAccessingBlockArgumentOptimizedBlock) numTemps -> 3"

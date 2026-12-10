@@ -19,7 +19,7 @@ RBPushDownMethodParametrizedTest >> constructor [
 	^ #pushDown:from:
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBPushDownMethodParametrizedTest >> testFailurePushDownNonExistantMenu [
 
 	| refactoring |

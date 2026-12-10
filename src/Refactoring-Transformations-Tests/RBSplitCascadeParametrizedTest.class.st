@@ -25,13 +25,13 @@ RBSplitCascadeParametrizedTest >> methodWithCascades [
 	^ a
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBSplitCascadeParametrizedTest >> testFailureMethodWithoutCascade [
 	self shouldFail: (self createRefactoringWithArguments:
 		{ (54 to: 55) . ('an', 'InstVar:') asSymbol . RBBasicLintRuleTestData })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBSplitCascadeParametrizedTest >> testFailureNonExistantSelectorName [
 	self shouldFail: (self createRefactoringWithArguments:
 		{ (54 to: 55) . #foo . self class })

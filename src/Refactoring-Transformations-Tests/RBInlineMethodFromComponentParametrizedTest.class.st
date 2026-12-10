@@ -18,7 +18,7 @@ RBInlineMethodFromComponentParametrizedTest >> constructor [
 	^ #inline:inMethod:forClass:
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBInlineMethodFromComponentParametrizedTest >> testFailureInlineMethodFromComponentFailure [
 
 	self shouldFail: (self createRefactoringWithArguments: {

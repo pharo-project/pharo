@@ -25,7 +25,7 @@ RBPullUpMethodRefactoringTest >> testPullUpMethod [
 	self deny: (class directlyDefinesMethod: #someMethod)
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBPullUpMethodRefactoringTest >> testWarnDoesntPullUpReferencesInstVar [
 
 	| refactoring class |
@@ -38,7 +38,7 @@ RBPullUpMethodRefactoringTest >> testWarnDoesntPullUpReferencesInstVar [
 	self shouldWarn: refactoring
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBPullUpMethodRefactoringTest >> testWarnPullUpWithInvalidSuperSend [
 
 	| class |
@@ -53,7 +53,7 @@ RBPullUpMethodRefactoringTest >> testWarnPullUpWithInvalidSuperSend [
 		(RePullUpMethodRefactoring model: model pullUp: { #yourself } from: class)
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBPullUpMethodRefactoringTest >> testWarnWhenPullUpWillOverrideMethodFromSuperclass [
 
 	model defineClass: [ :aBuilder |
@@ -67,7 +67,7 @@ RBPullUpMethodRefactoringTest >> testWarnWhenPullUpWillOverrideMethodFromSupercl
 	self shouldWarn: (RePullUpMethodRefactoring model: model pullUp: #( #yourself ) from: (model classNamed: #SomeClass))
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBPullUpMethodRefactoringTest >> testWarnWhenPulledMethodRefersToLocalSharedVar [
 
 	| class |

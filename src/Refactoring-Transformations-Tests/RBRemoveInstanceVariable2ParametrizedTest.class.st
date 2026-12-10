@@ -23,7 +23,7 @@ RBRemoveInstanceVariable2ParametrizedTest >> setUp [
 	model := self modelOnClasses: { RBLintRuleTestData }
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveInstanceVariable2ParametrizedTest >> testFailureNonExistantName [
 
 	self shouldFail:

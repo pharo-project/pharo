@@ -25,7 +25,7 @@ RGMethodDefinitionTest >> tearDown [
 	super tearDown
 ]
 
-{ #category : 'test - accessing source' }
+{ #category : 'tests - accessing source' }
 RGMethodDefinitionTest >> testASTExistingMethod [
 	"accessing ring methods ast from active method"
 
@@ -35,7 +35,7 @@ RGMethodDefinitionTest >> testASTExistingMethod [
 	self assert: method ast equals: method compiledMethod ast
 ]
 
-{ #category : 'test - accessing source' }
+{ #category : 'tests - accessing source' }
 RGMethodDefinitionTest >> testASTNonExistingMethodWithNoSource [
 	"accessing ring methods ast for passive ring definition with no source"
 
@@ -46,7 +46,7 @@ RGMethodDefinitionTest >> testASTNonExistingMethodWithNoSource [
 	self assert: newMethod ast isNil
 ]
 
-{ #category : 'test - accessing source' }
+{ #category : 'tests - accessing source' }
 RGMethodDefinitionTest >> testASTNonExistingMethodWithSource [
 	"accessing ring methods ast for passive ring definition created with source"
 
@@ -60,7 +60,7 @@ RGMethodDefinitionTest >> testASTNonExistingMethodWithSource [
 	self assert: newMethod ast equals: (OCParser parseMethod: source)
 ]
 
-{ #category : 'test - accessing source' }
+{ #category : 'tests - accessing source' }
 RGMethodDefinitionTest >> testArgumentNamesExistingMethod [
 	"accessing ring methods arguments from active method"
 
@@ -70,7 +70,7 @@ RGMethodDefinitionTest >> testArgumentNamesExistingMethod [
 	self assertCollection: method argumentNames  hasSameElements: #(#aRGBehaviorDefinition #aString)
 ]
 
-{ #category : 'test - accessing source' }
+{ #category : 'tests - accessing source' }
 RGMethodDefinitionTest >> testArgumentNamesNonExistingMethodWithNoSource [
 	"accessing ring methods arguments for passive ring definition created with source"
 
@@ -81,7 +81,7 @@ RGMethodDefinitionTest >> testArgumentNamesNonExistingMethodWithNoSource [
 	self assert: newMethod argumentNames isNil
 ]
 
-{ #category : 'test - accessing source' }
+{ #category : 'tests - accessing source' }
 RGMethodDefinitionTest >> testArgumentNamesNonExistingMethodWithSource [
 	"accessing ring methods arguments for passive ring definition created with source"
 
@@ -322,7 +322,7 @@ RGMethodDefinitionTest >> testExtensionMethod [
 	self assert: (newMethod isExtension)
 ]
 
-{ #category : 'test - accessing source' }
+{ #category : 'tests - accessing source' }
 RGMethodDefinitionTest >> testIsAbstractExistingMethod [
 	"testing existing ring method isAbstract"
 
@@ -332,7 +332,7 @@ RGMethodDefinitionTest >> testIsAbstractExistingMethod [
 	self deny: method isAbstract
 ]
 
-{ #category : 'test - accessing source' }
+{ #category : 'tests - accessing source' }
 RGMethodDefinitionTest >> testIsAbstractNonExistingMethod [
 	"testing non existing ring method isAbstract"
 
@@ -343,7 +343,7 @@ RGMethodDefinitionTest >> testIsAbstractNonExistingMethod [
 	self deny: newMethod isAbstract
 ]
 
-{ #category : 'test - accessing source' }
+{ #category : 'tests - accessing source' }
 RGMethodDefinitionTest >> testIsDeprecatedExistingMethod [
 
 	| method |
@@ -352,7 +352,7 @@ RGMethodDefinitionTest >> testIsDeprecatedExistingMethod [
 
 ]
 
-{ #category : 'test - accessing source' }
+{ #category : 'tests - accessing source' }
 RGMethodDefinitionTest >> testMessagesExistingMethod [
 	"accessing ring sent messages for active method"
 
@@ -362,7 +362,7 @@ RGMethodDefinitionTest >> testMessagesExistingMethod [
 	self assert: method messages equals: method compiledMethod messages
 ]
 
-{ #category : 'test - accessing source' }
+{ #category : 'tests - accessing source' }
 RGMethodDefinitionTest >> testMessagesNonExistingMethodWithNoSource [
 	"accessing ring sent messages for passive method with no source"
 
@@ -373,7 +373,7 @@ RGMethodDefinitionTest >> testMessagesNonExistingMethodWithNoSource [
 	self assert: newMethod messages equals: #()
 ]
 
-{ #category : 'test - accessing source' }
+{ #category : 'tests - accessing source' }
 RGMethodDefinitionTest >> testMessagesNonExistingMethodWithSource [
 	"accessing ring sent messages for passive method created with source"
 

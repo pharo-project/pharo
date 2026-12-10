@@ -18,14 +18,14 @@ RBRenameInstanceVariableParametrizedTest class >> testParameters [
 		yourself
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRenameInstanceVariableParametrizedTest >> testFailureAlreadyExistingName [
 
 	self shouldFail: (self createRefactoringWithArguments:
 			 { 'classBlock'. 'name'. #RBBasicLintRuleTestData })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRenameInstanceVariableParametrizedTest >> testFailureMetaclassFailure [
 
 	self shouldFail: (self createRefactoringWithArguments: {
@@ -34,7 +34,7 @@ RBRenameInstanceVariableParametrizedTest >> testFailureMetaclassFailure [
 				 RBTransformationRuleTestData class name })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRenameInstanceVariableParametrizedTest >> testFailureNonExistantName [
 
 	self shouldFail: (self createRefactoringWithArguments:

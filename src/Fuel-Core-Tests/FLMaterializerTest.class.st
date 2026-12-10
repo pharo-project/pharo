@@ -6,7 +6,7 @@ Class {
 	#tag : 'Configuration'
 }
 
-{ #category : 'tests-configuring' }
+{ #category : 'tests - configuring' }
 FLMaterializerTest >> testDisableMethodChangedWarning [
 	self deny: self materializer isMethodChangedWarningDisabled.
 	
@@ -88,7 +88,7 @@ FLMaterializerTest >> testMaterializeRoot [
 	self assert: object equals: materialized
 ]
 
-{ #category : 'tests-configuring-migrations' }
+{ #category : 'tests - configuring - migrations' }
 FLMaterializerTest >> testMigrateClassNamedToClass [
 	| migration |
 	self assert: self materializer migrations isEmpty.
@@ -104,7 +104,7 @@ FLMaterializerTest >> testMigrateClassNamedToClass [
 	self assert: migration targetClass identicalTo: Object
 ]
 
-{ #category : 'tests-configuring-migrations' }
+{ #category : 'tests - configuring - migrations' }
 FLMaterializerTest >> testMigrateClassNamedToClassMustBeSymbolAndClassOrSymbol [
 	{
 		Object new -> Object.
@@ -154,7 +154,7 @@ FLMaterializerTest >> testMigrateClassNamedToClassMustBeSymbolAndClassOrSymbol [
 			raise: FLConfigurationError ]
 ]
 
-{ #category : 'tests-configuring-migrations' }
+{ #category : 'tests - configuring - migrations' }
 FLMaterializerTest >> testMigrateClassNamedToClassMustHaveUniqueSource [
 	self materializer
 		migrateClassNamed: #Object
@@ -168,7 +168,7 @@ FLMaterializerTest >> testMigrateClassNamedToClassMustHaveUniqueSource [
 		raise: FLConfigurationError
 ]
 
-{ #category : 'tests-configuring-migrations' }
+{ #category : 'tests - configuring - migrations' }
 FLMaterializerTest >> testMigrateClassNamedToClassSourceAndTargetCanBeTheSame [
 	self
 		shouldnt: [
@@ -178,7 +178,7 @@ FLMaterializerTest >> testMigrateClassNamedToClassSourceAndTargetCanBeTheSame [
 		raise: FLConfigurationError
 ]
 
-{ #category : 'tests-configuring-migrations' }
+{ #category : 'tests - configuring - migrations' }
 FLMaterializerTest >> testMigrateClassNamedToClassVariables [
 	| migration |
 	self assert: self materializer migrations isEmpty.
@@ -195,7 +195,7 @@ FLMaterializerTest >> testMigrateClassNamedToClassVariables [
 	self assert: migration targetClass identicalTo: Object
 ]
 
-{ #category : 'tests-configuring-migrations' }
+{ #category : 'tests - configuring - migrations' }
 FLMaterializerTest >> testMigrateClassNamedVariables [
 	| migration |
 	self assert: self materializer migrations isEmpty.
@@ -211,7 +211,7 @@ FLMaterializerTest >> testMigrateClassNamedVariables [
 	self assert: migration targetClass identicalTo: FLPair
 ]
 
-{ #category : 'tests-configuring-migrations' }
+{ #category : 'tests - configuring - migrations' }
 FLMaterializerTest >> testMigrateClassNamedVariablesMustBeSymbolAndDictionary [
 	{
 		Object new -> Dictionary new.

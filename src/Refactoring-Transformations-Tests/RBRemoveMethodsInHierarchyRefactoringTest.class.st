@@ -6,7 +6,7 @@ Class {
 	#tag : 'Test'
 }
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveMethodsInHierarchyRefactoringTest >> testFailureRemoveNonExistantMethod [
 
 	self shouldFail: (ReRemoveMethodsInHierarchyRefactoring
@@ -14,7 +14,7 @@ RBRemoveMethodsInHierarchyRefactoringTest >> testFailureRemoveNonExistantMethod 
 			 from: RBBasicLintRuleTestData)
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveMethodsInHierarchyRefactoringTest >> testFailureRemoveReferenced [
 
 	self shouldWarn: (ReRemoveMethodsInHierarchyRefactoring

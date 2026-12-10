@@ -19,7 +19,7 @@ RBMoveMethodToClassParametrizedTest >> constructor [
 	^ #model:method:class:
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBMoveMethodToClassParametrizedTest >> testFailureMethodAlreadyDefined [
 
 	| method targetClass sourceClass |

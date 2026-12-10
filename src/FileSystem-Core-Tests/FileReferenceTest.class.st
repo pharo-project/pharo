@@ -786,7 +786,7 @@ FileReferenceTest >> testReadStreamDo [
 		ensure: [ ref delete ]
 ]
 
-{ #category : 'tests stream' }
+{ #category : 'tests - stream' }
 FileReferenceTest >> testReadStreamDoNotFound [
 	| ref |
 	ref := filesystem / 'plonk'.

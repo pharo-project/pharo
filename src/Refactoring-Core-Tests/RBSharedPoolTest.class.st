@@ -44,13 +44,13 @@ RBSharedPoolTest >> setUp [
 	userOf := rbNamespace classNamed: #DateAndTime
 ]
 
-{ #category : 'method tests' }
+{ #category : 'tests - methods' }
 RBSharedPoolTest >> testDefinesClassVariable [
 
 	self assert: (defineOf definesClassVariable: #DayNames)
 ]
 
-{ #category : 'method tests' }
+{ #category : 'tests - methods' }
 RBSharedPoolTest >> testDefinesPoolDictionary [
 	"Pay attention that definesPoolDictionary: is badly named, because in fact
 	it checks whether a class uses a sharedPool!!!!"
@@ -58,19 +58,19 @@ RBSharedPoolTest >> testDefinesPoolDictionary [
 	self assert: (userOf definesPoolDictionary: #ChronologyConstants)
 ]
 
-{ #category : 'method tests' }
+{ #category : 'tests - methods' }
 RBSharedPoolTest >> testIsNotSharedPool [
 
 	self deny: objectClass isSharedPool
 ]
 
-{ #category : 'method tests' }
+{ #category : 'tests - methods' }
 RBSharedPoolTest >> testIsSharedPool [
 
 	self assert: defineOf isSharedPool
 ]
 
-{ #category : 'method tests' }
+{ #category : 'tests - methods' }
 RBSharedPoolTest >> testRemovePoolDictionary [
 	"Pay attention that definesPoolDictionary: is badly named, because in fact
 	it checks whether a class uses a sharedPool!!!!"

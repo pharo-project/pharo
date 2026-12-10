@@ -18,7 +18,7 @@ RBInlineParameterParametrizedTest >> constructor [
 	^ #inlineParameter:in:selector:
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBInlineParameterParametrizedTest >> testFailureInlineArgsWhitoutSameLiteral [
 
 	self shouldFail: (self createRefactoringWithArguments: {
@@ -27,7 +27,7 @@ RBInlineParameterParametrizedTest >> testFailureInlineArgsWhitoutSameLiteral [
 				 ('inline' , 'Bar:') asSymbol })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBInlineParameterParametrizedTest >> testFailureInlineBlockFailure [
 
 	self shouldFail: (self createRefactoringWithArguments: {

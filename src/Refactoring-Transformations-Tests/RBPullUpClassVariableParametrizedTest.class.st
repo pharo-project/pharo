@@ -27,14 +27,14 @@ RBPullUpClassVariableParametrizedTest >> setUp [
 	model := self modelOnClasses: classesInModel
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBPullUpClassVariableParametrizedTest >> testFailureMetaClassFailure [
 
 	self shouldFail: (self createRefactoringWithModel: model andArguments:
 			 { #RecursiveSelfRule. #'RBLintRuleTestData class' })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBPullUpClassVariableParametrizedTest >> testFailureNonExistantName [
 
 	self shouldFail:

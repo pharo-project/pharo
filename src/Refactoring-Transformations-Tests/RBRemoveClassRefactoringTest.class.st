@@ -72,7 +72,7 @@ RBRemoveClassRefactoringTest >> testCanRemoveUnreferencedClassWithFullEnvironmen
 	self assert: (refactoring model classNamed: 'RBUnusedRootClass' asSymbol) isNil
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveClassRefactoringTest >> testFailureRaisesRBRefactoringErrorWhenRemovingNonEmptySuperclass [
 
 	| class |
@@ -81,7 +81,7 @@ RBRemoveClassRefactoringTest >> testFailureRaisesRBRefactoringErrorWhenRemovingN
 		(ReRemoveClassRefactoring model: model classNames: { class })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveClassRefactoringTest >> testFailureRemoveClassWithBadNameRaisesRBRefactoringError [
 
 	self shouldFail: (ReRemoveClassRefactoring
@@ -89,7 +89,7 @@ RBRemoveClassRefactoringTest >> testFailureRemoveClassWithBadNameRaisesRBRefacto
 			 classNames: { #NonExistantClassName })
 ]
 
-{ #category : 'tests preconditions' }
+{ #category : 'tests - preconditions' }
 RBRemoveClassRefactoringTest >> testPreconditionHasNoReferencesWithClassesWithReferencesBetweenThem [
 
 	| refact classes |
@@ -235,7 +235,7 @@ RBRemoveClassRefactoringTest >> testRemovingAnNonEmptyLeafClassIsAllowed [
 		(refactoring model includesClassNamed: 'MyClassNonEmptyLeafUnused' asSymbol) 
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveClassRefactoringTest >> testShouldWarnWhenRemovingClassWithReferences [
 
 	self shouldWarn: 

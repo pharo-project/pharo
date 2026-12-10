@@ -28,7 +28,7 @@ RBRemoveClassParametrizedTest >> setUp [
 			package: #'Refactory-Test data' ]
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveClassParametrizedTest >> testApplicabilityPreconditionsExposeMissingClass [
 
 	| refactoring failedPreconditions |
@@ -46,7 +46,7 @@ RBRemoveClassParametrizedTest >> testApplicabilityPreconditionsExposeMissingClas
 		(failedPreconditions first isKindOf: ReClassesExistCondition)
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveClassParametrizedTest >> testFailureNonExistentClass [
 
 	self shouldFail: (self createRefactoringWithModel: model andArguments:

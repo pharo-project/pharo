@@ -23,7 +23,7 @@ RBRemoveMethodParametrizedTest >> createRefactoringWithModel: rbNamespace andArg
 		  withArguments: { rbNamespace } , aParameterCollection
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveMethodParametrizedTest >> testFailureRemoveNonExistingMethod [
 
 	self shouldFail: (self

@@ -49,7 +49,7 @@ RBPullUpInstanceVariableParametrizedTest >> tearDown [
 	super tearDown
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBPullUpInstanceVariableParametrizedTest >> testFailurePullUpVariableNotDefined [
 
 	self shouldFail: (self createRefactoringWithModel: model andArguments:

@@ -27,13 +27,13 @@ RBRenamePackageParametrizedTest >> testFailPackageMissing [
         	{ #'Refactoring-Core-DoesNotExist'. #'Refactoring-Core-Renamed'})
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRenamePackageParametrizedTest >> testFailureExistingPackage [
 
 	self shouldFail: (self createRefactoringWithArguments: { #'Refactoring-Core-Tests'. #'Refactoring-Changes-Tests' })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRenamePackageParametrizedTest >> testFailureSameName [
 
 	self shouldFail: (self createRefactoringWithArguments: { #'Refactoring-Core-Tests'. #'Refactoring-Core-Tests' })

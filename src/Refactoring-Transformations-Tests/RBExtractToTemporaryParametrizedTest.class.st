@@ -93,7 +93,7 @@ RBExtractToTemporaryParametrizedTest >> testExtractToTemporaryWithDuplicatesInOt
 		(i + 1) even ifTrue: [ (i + 1) doSomethingElse ] ]')
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBExtractToTemporaryParametrizedTest >> testFailureBadInterval [
 	self shouldFail:
 		(self createRefactoringWithArguments:
@@ -106,14 +106,14 @@ RBExtractToTemporaryParametrizedTest >> testFailureBadInterval [
 			{ (61 to: 101) . 'asdf' . #noMoveDefinition . RBClassDataForRefactoringTest })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBExtractToTemporaryParametrizedTest >> testFailureBadName [
 	self shouldFail:
 		(self createRefactoringWithArguments:
 			{ (14 to: 23) . 'a sdf' . #testMethod . RBClassDataForRefactoringTest })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBExtractToTemporaryParametrizedTest >> testFailureNoValidNameOfTemp [
 
 	self shouldFail: (self createRefactoringWithArguments: {
@@ -123,7 +123,7 @@ RBExtractToTemporaryParametrizedTest >> testFailureNoValidNameOfTemp [
 				 RBClassDataForRefactoringTest })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBExtractToTemporaryParametrizedTest >> testFailureNonExistantSelector [
 	self shouldFail:
 		( self createRefactoringWithArguments:

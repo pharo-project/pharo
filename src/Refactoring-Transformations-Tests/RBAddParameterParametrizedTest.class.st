@@ -238,7 +238,7 @@ RBAddParameterParametrizedTest >> testAddTwoParameters [
 	self deny: (class directlyDefinesMethod: oldSelector)
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAddParameterParametrizedTest >> testFailureBadDefaultValueForNewArgument [
 
 	| newArg |
@@ -259,7 +259,7 @@ RBAddParameterParametrizedTest >> testFailureBadDefaultValueForNewArgument [
 				 { newArg } })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAddParameterParametrizedTest >> testFailureInvalidNumArgsOfNewSelector [
 
 	| newArg |
@@ -272,7 +272,7 @@ RBAddParameterParametrizedTest >> testFailureInvalidNumArgsOfNewSelector [
 				 { newArg } })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAddParameterParametrizedTest >> testFailureInvalidNumOfPermutations [
 
 	| newArg |
@@ -285,7 +285,7 @@ RBAddParameterParametrizedTest >> testFailureInvalidNumOfPermutations [
 				 { newArg } })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAddParameterParametrizedTest >> testFailureModelBadInitializationCode [
 
 	| refactoring newArg |
@@ -304,7 +304,7 @@ RBAddParameterParametrizedTest >> testFailureModelBadInitializationCode [
 	self shouldFail: refactoring
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAddParameterParametrizedTest >> testFailureModelNonExistantName [
 
 	| refactoring newArg |
@@ -321,7 +321,7 @@ RBAddParameterParametrizedTest >> testFailureModelNonExistantName [
 	self shouldFail: refactoring
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAddParameterParametrizedTest >> testFailureNonExistantName [
 
 	| newArg |
@@ -334,7 +334,7 @@ RBAddParameterParametrizedTest >> testFailureNonExistantName [
 				 { newArg } })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAddParameterParametrizedTest >> testFailurePrimitiveMethods [
 
 	| refactoring newArg |

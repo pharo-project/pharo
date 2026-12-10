@@ -47,7 +47,7 @@ RBPushDownInstanceVariableParametrizedTest >> tearDown [
 	super tearDown
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBPushDownInstanceVariableParametrizedTest >> testFailureNonExistantName [
 
 	self shouldFail: (self createRefactoringWithModel: model andArguments:
