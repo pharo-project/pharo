@@ -34,11 +34,11 @@ ProcessSpecificTest >> testDynamicVariable [
 			TestDynamicVariable value: 1 during: [
 				self checkDynamic: 1.
 				p1ToP2 signal.
-				self deny: (p2ToP1 waitTimeoutSeconds: 5).
+				self deny: (p2ToP1 waitTimeoutSeconds: 2).
 				self checkDynamic: 1.
 				TestDynamicVariable value: 3 during: [
 					p1ToP2 signal.
-					self deny: (p2ToP1 waitTimeoutSeconds: 5).
+					self deny: (p2ToP1 waitTimeoutSeconds: 2).
 					self checkDynamic: 3 ].
 				self checkDynamic: 1 ].
 			self checkDynamic: nil.
@@ -50,10 +50,10 @@ ProcessSpecificTest >> testDynamicVariable [
 		[
 			TestDynamicVariable value: 2 during: [
 				self checkDynamic: 2.
-				self deny: (p1ToP2 waitTimeoutSeconds: 5).
+				self deny: (p1ToP2 waitTimeoutSeconds: 2).
 				p2ToP1 signal.
 				self checkDynamic: 2.
-				self deny: (p1ToP2 waitTimeoutSeconds: 5).
+				self deny: (p1ToP2 waitTimeoutSeconds: 2).
 				self checkDynamic: 2.
 				p2ToP1 signal ].
 			self checkDynamic: nil.
@@ -61,11 +61,11 @@ ProcessSpecificTest >> testDynamicVariable [
 			p2ToP1 signal.
 			s2 signal ] ] fork.
 
-	"Set a maximum wait timeout shorter than the default SUnit time limit
-	 so that the test case will complete with an assertion failure instead of
-	 TestTookTooMuchTime if a process fails to signal us."
-	s1 waitTimeoutSeconds: 5.
-	s2 waitTimeoutSeconds: 5.
+	"Use short wait timeouts (4s combined, well below SUnit's 10s default time limit)
+	 so that if a forked process is suspended on failure instead of unwinding,
+	 the test finishes promptly instead of hitting TestTookTooMuchTime."
+	self deny: (s1 waitTimeoutSeconds: 2).
+	self deny: (s2 waitTimeoutSeconds: 2).
 	self assert: p1stopped.
 	self assert: p2stopped
 ]
@@ -161,7 +161,7 @@ ProcessSpecificTest >> testLocalVariable [
 			TestLocalVariable value: 1.
 			self checkLocal: 1.
 			p1ToP2 signal.
-			self deny: (p2ToP1 waitTimeoutSeconds: 5).
+			self deny: (p2ToP1 waitTimeoutSeconds: 2).
 			self checkLocal: 1.
 			TestLocalVariable value: 2.
 			self checkLocal: 2.
@@ -172,12 +172,12 @@ ProcessSpecificTest >> testLocalVariable [
 
 	[
 		[
-			self deny: (p1ToP2 waitTimeoutSeconds: 5).
+			self deny: (p1ToP2 waitTimeoutSeconds: 2).
 			self checkLocal: 0.
 			TestLocalVariable value: 3.
 			self checkLocal: 3.
 			p2ToP1 signal.
-			self deny: (p1ToP2 waitTimeoutSeconds: 5).
+			self deny: (p1ToP2 waitTimeoutSeconds: 2).
 			self checkLocal: 3.
 			TestLocalVariable value: 4.
 			self checkLocal: 4.
@@ -185,11 +185,11 @@ ProcessSpecificTest >> testLocalVariable [
 			p2ToP1 signal.
 			s2 signal ] ] fork.
 
-	"Set a maximum wait timeout shorter than the default SUnit time limit
-	 so that the test case will complete with an assertion failure instead of
-	 TestTookTooMuchTime if a process fails to signal us."
-	s1 waitTimeoutSeconds: 5.
-	s2 waitTimeoutSeconds: 5.
+	"Use short wait timeouts (4s combined, well below SUnit's 10s default time limit)
+	 so that if a forked process is suspended on failure instead of unwinding,
+	 the test finishes promptly instead of hitting TestTookTooMuchTime."
+	self deny: (s1 waitTimeoutSeconds: 2).
+	self deny: (s2 waitTimeoutSeconds: 2).
 	self assert: p1stopped.
 	self assert: p2stopped
 ]
