@@ -12,7 +12,7 @@ Class {
 DeprecationSettingsTest >> assertSetting: aName changes: aSelector to: aStrategy [
 
 	| setting old |
-	setting := SettingsManager forSystemSettings settingNamed: aName.
+	setting := (SettingTree new acceptableKeywords: #( #systemsettings )) nodeNamed: aName.
 	old := Deprecation perform: aSelector.
 	[
 		self assert: setting realValue identicalTo: old.

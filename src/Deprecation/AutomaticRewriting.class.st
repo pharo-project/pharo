@@ -22,14 +22,14 @@ Class {
 { #category : 'settings - deprecated' }
 AutomaticRewriting class >> activateTransformations [
 
-	self deprecated: 'Use #rewriting, a DeprecationRewriting subclass' in: #Pharo15.
+	self deprecated: 'Use #rewriting, a DeprecationRewriting subclass' in: #Pharo14.
 	^ self rewriting ~~ NeverRewriteDeprecation
 ]
 
 { #category : 'settings - deprecated' }
 AutomaticRewriting class >> activateTransformations: aBoolean [
 
-	self deprecated: 'Use #rewriting: with a DeprecationRewriting subclass' in: #Pharo15.
+	self deprecated: 'Use #rewriting: with a DeprecationRewriting subclass' in: #Pharo14.
 	self rewriting: (aBoolean
 		 ifTrue: [ self defaultRewriting ]
 		 ifFalse: [ NeverRewriteDeprecation ])
@@ -67,14 +67,14 @@ AutomaticRewriting class >> log [
 { #category : 'settings - deprecated' }
 AutomaticRewriting class >> raiseWarning [
 
-	self deprecated: 'Use #reaction, a DeprecationReaction subclass' in: #Pharo15.
+	self deprecated: 'Use #reaction, a DeprecationReaction subclass' in: #Pharo14.
 	^ self reaction == WarnDeprecationReaction
 ]
 
 { #category : 'settings - deprecated' }
 AutomaticRewriting class >> raiseWarning: aBoolean [
 
-	self deprecated: 'Use #reaction: with a DeprecationReaction subclass' in: #Pharo15.
+	self deprecated: 'Use #reaction: with a DeprecationReaction subclass' in: #Pharo14.
 	aBoolean ifTrue: [ ^ self reaction: WarnDeprecationReaction ].
 	self reaction == WarnDeprecationReaction ifTrue: [ self reaction: LogDeprecationReaction ]
 ]
@@ -117,14 +117,14 @@ AutomaticRewriting class >> rewriting: aDeprecationRewritingClass [
 { #category : 'settings - deprecated' }
 AutomaticRewriting class >> showWarning [
 
-	self deprecated: 'Use #reaction, a DeprecationReaction subclass' in: #Pharo15.
+	self deprecated: 'Use #reaction, a DeprecationReaction subclass' in: #Pharo14.
 	^ self reaction == LogDeprecationReaction or: [ self reaction == WarnDeprecationReaction ]
 ]
 
 { #category : 'settings - deprecated' }
 AutomaticRewriting class >> showWarning: aBoolean [
 
-	self deprecated: 'Use #reaction: with a DeprecationReaction subclass' in: #Pharo15.
+	self deprecated: 'Use #reaction: with a DeprecationReaction subclass' in: #Pharo14.
 	aBoolean ifTrue: [
 		self reaction == IgnoreDeprecationReaction ifTrue: [ self reaction: LogDeprecationReaction ].
 		^ self ].
