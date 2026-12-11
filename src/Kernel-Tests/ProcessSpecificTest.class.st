@@ -23,53 +23,70 @@ ProcessSpecificTest >> checkLocal: value [
 { #category : 'testing' }
 ProcessSpecificTest >> testDynamicVariable [
 
-	| s1 s2 p1stopped p2stopped |
+	| s1 s2 p1ToP2 p2ToP1 p1stopped p2stopped p1 p2 |
 	s1 := Semaphore new.
 	s2 := Semaphore new.
+	p1ToP2 := Semaphore new.
+	p2ToP1 := Semaphore new.
 	p1stopped := p2stopped := false.
-	[
-		TestDynamicVariable value: 1 during:[
-			self checkDynamic: 1.
-			(Delay forMilliseconds: 30) wait.
-			self checkDynamic: 1.
-			TestDynamicVariable value: 3 during:[
-				(Delay forMilliseconds: 30) wait.
-				self checkDynamic: 3
-			].
-			self checkDynamic: 1.
-		].
-		self checkDynamic: nil.
-		p1stopped := true.
-		s1 signal.
-	] fork.
+	p1 := [
+		[
+			TestDynamicVariable value: 1 during: [
+				self checkDynamic: 1.
+				p1ToP2 signal.
+				self deny: (p2ToP1 waitTimeoutSeconds: 2).
+				self checkDynamic: 1.
+				TestDynamicVariable value: 3 during: [
+					p1ToP2 signal.
+					self deny: (p2ToP1 waitTimeoutSeconds: 2).
+					self checkDynamic: 3 ].
+				self checkDynamic: 1 ].
+			self checkDynamic: nil.
+			p1stopped := true ] ensure: [
+			p1ToP2 signal.
+			s1 signal ] ] fork.
 
-	[
-		TestDynamicVariable value: 2 during:[
-			self checkDynamic: 2.
-			(Delay forMilliseconds: 30) wait.
-			self checkDynamic: 2.
-		].
-		self checkDynamic: nil.
-		p2stopped := true.
-		s2 signal.
-	] fork.
+	p2 := [
+		[
+			TestDynamicVariable value: 2 during: [
+				self checkDynamic: 2.
+				self deny: (p1ToP2 waitTimeoutSeconds: 2).
+				p2ToP1 signal.
+				self checkDynamic: 2.
+				self deny: (p1ToP2 waitTimeoutSeconds: 2).
+				self checkDynamic: 2.
+				p2ToP1 signal ].
+			self checkDynamic: nil.
+			p2stopped := true ] ensure: [
+			p2ToP1 signal.
+			s2 signal ] ] fork.
 
-	"Set a maximum wait timeout so that the test case will complete
-	 even if the processes fail to signal us."
-	s1 waitTimeoutSeconds: 10.
-	s2 waitTimeoutSeconds: 10.
+	"Use short wait timeouts (4s combined, well below SUnit's 10s default time limit)
+	 so that if a forked process is suspended on failure instead of unwinding,
+	 the test finishes promptly instead of hitting TestTookTooMuchTime."
+	[
+		self deny: (s1 waitTimeoutSeconds: 2).
+		self deny: (s2 waitTimeoutSeconds: 2) ] ensure: [
+		p1 terminate.
+		p2 terminate ].
 	self assert: p1stopped.
 	self assert: p2stopped
 ]
 
 { #category : 'testing' }
 ProcessSpecificTest >> testDynamicVariableAccessFromDifferentProcess [
-	| process sem result |
+	| process ready sem result |
+	ready := Semaphore new.
 	sem := Semaphore new.
-	process := [ TestDynamicVariable value: 123 during: [ sem wait ] ] fork.
-	Processor yield.
-	Processor activeProcess evaluate: [ result := TestDynamicVariable value ] onBehalfOf: process.
-	sem signal.
+	process := [
+		TestDynamicVariable value: 123 during: [
+			ready signal.
+			sem wait ] ] fork.
+	[
+		self deny: (ready waitTimeoutSeconds: 2).
+		Processor activeProcess evaluate: [ result := TestDynamicVariable value ] onBehalfOf: process ] ensure: [
+		sem signal.
+		process terminate ].
 	self assert: result equals: 123
 ]
 
@@ -141,39 +158,50 @@ ProcessSpecificTest >> testInheritingExecutionEnvironment [
 { #category : 'testing' }
 ProcessSpecificTest >> testLocalVariable [
 
-	| s1 s2 p1stopped p2stopped |
+	| s1 s2 p1ToP2 p2ToP1 p1stopped p2stopped p1 p2 |
 	s1 := Semaphore new.
 	s2 := Semaphore new.
+	p1ToP2 := Semaphore new.
+	p2ToP1 := Semaphore new.
 	p1stopped := p2stopped := false.
-	[
-		self checkLocal: 0.
-		TestLocalVariable value: 1.
-		self checkLocal: 1.
-		(Delay forMilliseconds: 30) wait.
-		self checkLocal: 1.
-		TestLocalVariable value: 2.
-		self checkLocal: 2.
-		p1stopped := true.
-		s1 signal.
-	] fork.
+	p1 := [
+		[
+			self checkLocal: 0.
+			TestLocalVariable value: 1.
+			self checkLocal: 1.
+			p1ToP2 signal.
+			self deny: (p2ToP1 waitTimeoutSeconds: 2).
+			self checkLocal: 1.
+			TestLocalVariable value: 2.
+			self checkLocal: 2.
+			p1ToP2 signal.
+			p1stopped := true ] ensure: [
+			p1ToP2 signal.
+			s1 signal ] ] fork.
 
-	[
-		(Delay forMilliseconds: 30) wait.
-		self checkLocal: 0.
-		TestLocalVariable value: 3.
-		self checkLocal: 3.
-		(Delay forMilliseconds: 30) wait.
-		self checkLocal: 3.
-		TestLocalVariable value: 4.
-		self checkLocal: 4.
-		p2stopped := true.
-		s2 signal.
-	] fork.
+	p2 := [
+		[
+			self deny: (p1ToP2 waitTimeoutSeconds: 2).
+			self checkLocal: 0.
+			TestLocalVariable value: 3.
+			self checkLocal: 3.
+			p2ToP1 signal.
+			self deny: (p1ToP2 waitTimeoutSeconds: 2).
+			self checkLocal: 3.
+			TestLocalVariable value: 4.
+			self checkLocal: 4.
+			p2stopped := true ] ensure: [
+			p2ToP1 signal.
+			s2 signal ] ] fork.
 
-	"Set a maximum wait timeout so that the test case will complete
-	 even if the processes fail to signal us."
-	s1 waitTimeoutMilliseconds: 5000.
-	s2 waitTimeoutMilliseconds: 5000.
+	"Use short wait timeouts (4s combined, well below SUnit's 10s default time limit)
+	 so that if a forked process is suspended on failure instead of unwinding,
+	 the test finishes promptly instead of hitting TestTookTooMuchTime."
+	[
+		self deny: (s1 waitTimeoutSeconds: 2).
+		self deny: (s2 waitTimeoutSeconds: 2) ] ensure: [
+		p1 terminate.
+		p2 terminate ].
 	self assert: p1stopped.
 	self assert: p2stopped
 ]
