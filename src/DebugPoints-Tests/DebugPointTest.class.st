@@ -942,6 +942,7 @@ DebugPointTest >> testTwoDebugPointsOnSameTargetBothActivate [
 { #category : 'tests' }
 DebugPointTest >> testUpdateNodesForVariableDebugPointAfterRecompilingMethod [
 
+	<ignoreNotImplementedSelectors: #( accessingId )>
 	| ast |
 	self compileTestClass.
 	"We get the variable node one which the variable breakpoint will be installed"
