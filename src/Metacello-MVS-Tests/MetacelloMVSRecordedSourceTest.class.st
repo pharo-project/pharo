@@ -41,7 +41,7 @@ MetacelloMVSRecordedSourceTest >> testReplaysAFailingBaseline [
 	source
 		repository: 'github://acme/Foo'
 		at: 'v1.0.0'
-		baseline: (MetacelloMVSBaselineDefinitions error: #missingBaseline text: 'github://acme/Foo v1.0.0 has no BaselineOfFoo').
+		baseline: (MetacelloBaselineDefinitions error: #missingBaseline text: 'github://acme/Foo v1.0.0 has no BaselineOfFoo').
 	replayed := self replayOf: 'github://acme/Foo:v1.0.0'.
 	projectVersion := (MetacelloMVSGraph on: replayed) projectVersionOf: (self selectionOf: 'github://acme/Foo:v1.0.0' project: 'Foo').
 	self assert: (projectVersion findings anySatisfy: [ :each | each isError and: [ each kind = #missingBaseline ] ])
@@ -112,7 +112,7 @@ MetacelloMVSRecordedSourceTest >> testStoresOnlyTheMethodsOfTheBaselineClass [
 	"Like PCRE2: its baseline package also holds a formatter, which the reading of the baseline never compiles"
 
 	| recorded definitions copy baseline |
-	definitions := (MetacelloMVSBaselineDefinitions
+	definitions := (MetacelloBaselineDefinitions
 		                baselineClassNamed: 'BaselineOfFoo'
 		                method: (self baselineRequiring: {  })
 		                repository: 'github://acme/Foo:v1.0.0') definitions asOrderedCollection.
@@ -126,7 +126,7 @@ MetacelloMVSRecordedSourceTest >> testStoresOnlyTheMethodsOfTheBaselineClass [
 	recorded := MetacelloMVSRecordedSource new
 		            repository: 'github://acme/Foo'
 		            at: 'v1.0.0'
-		            baseline: (MetacelloMVSBaselineDefinitions definitions: definitions repository: 'github://acme/Foo:v1.0.0');
+		            baseline: (MetacelloBaselineDefinitions definitions: definitions repository: 'github://acme/Foo:v1.0.0');
 		            yourself.
 	copy := self evaluate: recorded storeString.
 	baseline := copy baselineOf: (self selectionOf: 'github://acme/Foo:v1.0.0' project: 'Foo').

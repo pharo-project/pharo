@@ -28,7 +28,7 @@ MetacelloMVSRepositorySourceTest >> candidateFor: aRepositoryString [
 { #category : 'tests' }
 MetacelloMVSRepositorySourceTest >> fooBaseline [
 
-	^ (MetacelloMVSBaselineDefinitions
+	^ (MetacelloBaselineDefinitions
 		   baselineClassNamed: 'BaselineOfFoo'
 		   method: 'baseline: spec
 	<baseline>

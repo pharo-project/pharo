@@ -1,5 +1,5 @@
 "
-I am where mvs learns about repositories: their versions (each with a name and a date, like a git tag), and, for a version, the definitions of its baseline (an MetacelloMVSBaselineDefinitions). I answer data only: MetacelloMVSGraph runs baselines in the sandbox.
+I am where mvs learns about repositories: their versions (each with a name and a date, like a git tag), and, for a version, the definitions of its baseline (an MetacelloBaselineDefinitions). I answer data only: MetacelloMVSGraph runs baselines in the sandbox.
 
 Subclasses: MetacelloMVSRepositorySource (asks the repositories Metacello creates; what mvs uses), MetacelloMVSRecordedSource (versions and baselines given up front: replayed from a recording, or written by hand in tests), MetacelloMVSRecordingSource (records another source).
 "
@@ -12,7 +12,7 @@ Class {
 
 { #category : 'versions' }
 MetacelloMVSVersionSource >> baselineOf: aCandidate [
-	"The MetacelloMVSBaselineDefinitions of the baseline of the version of aCandidate. Never signals: what cannot be read becomes a problem of the answer"
+	"The MetacelloBaselineDefinitions of the baseline of the version of aCandidate. Never signals: what cannot be read becomes a problem of the answer"
 
 	^ self subclassResponsibility
 ]

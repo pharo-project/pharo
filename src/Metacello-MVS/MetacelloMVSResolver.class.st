@@ -670,7 +670,7 @@ MetacelloMVSResolver >> requireDev: aDevSpec by: aRequester in: aRequirement [
 	self
 		select: (self
 				 candidateFor: aDevSpec
-				 version: (MetacelloMVSDevVersion description: (graph descriptionOf: aDevSpec))
+				 version: (MetacelloDevVersion description: (graph descriptionOf: aDevSpec))
 				 requiredBy: aRequester
 				 in: aRequirement)
 		in: aRequirement.

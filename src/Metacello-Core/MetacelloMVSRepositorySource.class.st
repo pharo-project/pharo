@@ -18,7 +18,7 @@ MetacelloMVSRepositorySource >> baselineOf: aCandidate [
 	"The baseline of the version of aCandidate, as its repository reads it, with a warning when its packages are in FileTree format. Never signals: what cannot be read becomes a problem"
 
 	| findings definitions format |
-	findings := MetacelloMVSBaselineDefinitions none.
+	findings := MetacelloBaselineDefinitions none.
 	[
 		definitions := aCandidate baselineFrom: self.
 		format := aCandidate fileFormatFrom: self ]

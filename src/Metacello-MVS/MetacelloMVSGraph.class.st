@@ -1,7 +1,7 @@
 "
 I am the facts resolution works on: the versions and dates of each repository, and the reading of the baseline of each version. What I was told (tests) is kept; anything else I ask my source (a MetacelloMVSVersionSource) once, and cache.
 
-The source answers baseline definitions; I run them in a MetacelloMVSBaselineSandbox, checking the minimum Pharo against pharoMajor (this image's unless told), and keep the MetacelloMVSBaselineReading. I never signal: the baseline is third-party code, so whatever it fails with becomes a finding, and a repository whose versions cannot be read has no versions and a failure (failureOf:).
+The source answers baseline definitions; I run them in a MetacelloBaselineSandbox, checking the minimum Pharo against pharoMajor (this image's unless told), and keep the MetacelloMVSBaselineReading. I never signal: the baseline is third-party code, so whatever it fails with becomes a finding, and a repository whose versions cannot be read has no versions and a failure (failureOf:).
 "
 Class {
 	#name : 'MetacelloMVSGraph',
@@ -147,7 +147,7 @@ MetacelloMVSGraph >> projectVersionOf: aCandidate [
 MetacelloMVSGraph >> read: aBaselineDefinitions of: aCandidate into: aProjectVersion [
 
 	| sandbox |
-	sandbox := MetacelloMVSBaselineSandbox
+	sandbox := MetacelloBaselineSandbox
 		           onDefinitions: aBaselineDefinitions definitions
 		           repository: aBaselineDefinitions repositoryDescription.
 	aProjectVersion repositoryDescription: aBaselineDefinitions repositoryDescription.
