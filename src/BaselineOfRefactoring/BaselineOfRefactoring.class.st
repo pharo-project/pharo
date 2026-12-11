@@ -9,10 +9,7 @@ Class {
 BaselineOfRefactoring >> baseline: spec [
 
 	<baseline>
-	spec baseline: 'Regex' with: [
-		spec
-			repository: (self packageRepositoryURLForSpec: spec);
-			loads: #( 'Core' ) ].
+	spec baseline: 'Regex' with: [ spec loads: #( 'Core' ) ].
 	spec
 		package: 'AST-Core-Tests';
 		package: 'Refactoring-Environment';

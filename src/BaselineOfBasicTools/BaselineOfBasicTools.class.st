@@ -33,31 +33,23 @@ Class {
 BaselineOfBasicTools >> baseline: spec [
 
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
 	spec for: #common do: [
 			spec postLoadDoIt: #postload:package:.
 
 			spec
-				baseline: 'Traits' with: [ spec loads: 'core-traits' from: repository ];
-				baseline: 'SUnit' with: [ spec loads: 'Core' from: repository ];
-				baseline: 'Debugging' with: [ spec loads: 'Core' from: repository ];
-				baseline: 'UnifiedFFI' with: [ spec repository: repository ];
-				baseline: 'ThreadedFFI' with: [ spec repository: repository ];
-				baseline: 'UIInfrastructure' with: [ spec repository: repository ];
-				baseline: 'UI' with: [ spec repository: repository ];
-				baseline: 'Reflectivity' with: [ spec repository: repository ];
-				baseline: 'DebugPoints' with: [ spec repository: repository ];
-				baseline: 'DebuggerCLI' with: [ spec loads: #('Core' 'Tests') from: repository ];
-				baseline: 'Athens' with: [
-						spec
-							loads: 'Cairo-core';
-							repository: repository ].
+				baseline: 'Traits' with: [ spec loads: 'core-traits' ];
+				baseline: 'SUnit' with: [ spec loads: 'Core' ];
+				baseline: 'Debugging' with: [ spec loads: 'Core' ];
+				baseline: 'UnifiedFFI';
+				baseline: 'ThreadedFFI';
+				baseline: 'UIInfrastructure';
+				baseline: 'UI';
+				baseline: 'Reflectivity';
+				baseline: 'DebugPoints';
+				baseline: 'DebuggerCLI' with: [ spec loads: #('Core' 'Tests') ];
+				baseline: 'Athens' with: [ spec loads: 'Cairo-core' ].
 			spec package: 'Tool-ExternalBrowser'.
-			spec baseline: 'EnlumineurFormatter' with: [
-					spec
-						loads: 'Core';
-						repository: repository ].
+			spec baseline: 'EnlumineurFormatter' with: [ spec loads: 'Core' ].
 			spec package: 'System-Changes'.
 			spec package: 'Tool-Profilers'.
 			spec package: 'NECompletion'.
@@ -69,15 +61,9 @@ BaselineOfBasicTools >> baseline: spec [
 			spec package: 'ClassDefinitionPrinters-Tests'.
 			spec package: 'Network-Mail'.
 			spec package: 'Network-Mail-Tests'.
-			spec baseline: 'Refactoring' with: [
-					spec
-						repository: repository;
-						loads: #( 'Core' 'Refactoring-CompilerSupport' 'Refactoring-CompilerSupport-Tests' ) ].
+			spec baseline: 'Refactoring' with: [ spec loads: #( 'Core' 'Refactoring-CompilerSupport' 'Refactoring-CompilerSupport-Tests' ) ].
 					
-			spec baseline: 'RefactoringUI' with: [
-					spec
-						repository: repository;
-						loads: #( 'Core' 'Tests' ) ].		
+			spec baseline: 'RefactoringUI' with: [ spec loads: #( 'Core' 'Tests' ) ].		
 
 			spec package: 'Monticello-BackwardCompatibility'.
 			spec package: 'MonticelloFileServices'.

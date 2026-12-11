@@ -14,12 +14,9 @@ Class {
 BaselineOfMorphic >> baseline: spec [
 
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
-
 	spec for: #common do: [
-		spec baseline: 'MorphicWidgets' with: [ spec repository: repository ].
-		spec baseline: 'MorphicDesktop' with: [ spec repository: repository ] ]
+		spec baseline: 'MorphicWidgets'.
+		spec baseline: 'MorphicDesktop' ]
 ]
 
 { #category : 'accessing' }

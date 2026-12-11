@@ -10,37 +10,32 @@ BaselineOfGeneralTests >> baseline: spec [
 	"Needs to be re-sorted"
 
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
 	spec for: #common do: [
 		spec
-			baseline: 'Debugging' with: [ spec loads: #Tests from: repository ];
+			baseline: 'Debugging' with: [ spec loads: #Tests ];
 			baseline: 'SessionManagerTests' with: [
 				spec
 					className: 'BaselineOfSystemSessionManager';
-					repository: repository;
 					loads: #( 'Tests' ) ];
 			baseline: 'System-CommandLineHandler-Tests' with: [
 				spec
 					className: 'BaselineOfSystemCommandLineHandler';
-					repository: repository;
 					loads: #( 'Tests' ) ];
 			baseline: 'System-Support-Tests' with: [
 				spec
 					className: 'BaselineOfSystemSupport';
-					repository: repository;
 					loads: #( 'Tests' ) ];
-			baseline: 'MorphicCore' with: [ spec loads: #Tests from: repository ];
-			baseline: 'Display' with: [ spec loads: #Tests from: repository ];
-			baseline: 'ZincHTTPGraphics' with: [ spec loads: #Tests from: repository ];
+			baseline: 'MorphicCore' with: [ spec loads: #Tests ];
+			baseline: 'Display' with: [ spec loads: #Tests ];
+			baseline: 'ZincHTTPGraphics' with: [ spec loads: #Tests ];
 			package: 'NumberParser-Tests';
 			package: 'Fuel-Core-Tests';
 			package: 'Collections-Arithmetic-Tests';
 			package: 'Metacello-CommandLine-Tests';
-			baseline: 'Epicea' with: [ spec loads: #Tests from: repository ];
-			baseline: 'Fonts' with: [ spec loads: #Tests from: repository ];
-			baseline: 'FreeType' with: [ spec loads: #Tests from: repository ];
-			baseline: 'Keymapping' with: [ spec loads: #Tests from: repository ];
+			baseline: 'Epicea' with: [ spec loads: #Tests ];
+			baseline: 'Fonts' with: [ spec loads: #Tests ];
+			baseline: 'FreeType' with: [ spec loads: #Tests ];
+			baseline: 'Keymapping' with: [ spec loads: #Tests ];
 			"The image file format tests draw with FormCanvas and read the logo from the settings"
 			package: 'Graphics-Files-Tests';
 			"Keymapping driven by morphs: Morph's keymapping methods live in Morphic-Widgets"
