@@ -2,17 +2,13 @@ Class {
 	#name : 'MetacelloMonticelloLoader',
 	#superclass : 'Object',
 	#instVars : [
+		'resolver',
 		'projectCache'
 	],
 	#category : 'Metacello-Core-Monticello',
 	#package : 'Metacello-Core',
 	#tag : 'Monticello'
 }
-
-{ #category : 'accessing' }
-MetacelloMonticelloLoader >> engine: aMetacelloScriptEngine [ 
-	"Nothing"
-]
 
 { #category : 'loading' }
 MetacelloMonticelloLoader >> fetchPackageDirective: aMetacelloPackageLoadDirective [
@@ -135,11 +131,17 @@ MetacelloMonticelloLoader >> lookupProjectClassNamed: aString [
 MetacelloMonticelloLoader >> repositoriesFrom: aMetacelloMVRepositorySpecs [
 
 	aMetacelloMVRepositorySpecs size = 1 ifTrue: [
-		^ aMetacelloMVRepositorySpecs first createRepository ].
+		^ self repositoryFor: aMetacelloMVRepositorySpecs first ].
 
 	^ MetacelloRepositoryGroup onRepositories:
-		  (aMetacelloMVRepositorySpecs collect: [ :aSpec |
-			   aSpec createRepository ])
+		  (aMetacelloMVRepositorySpecs collect: [ :aSpec | self repositoryFor: aSpec ])
+]
+
+{ #category : 'repository-resolution' }
+MetacelloMonticelloLoader >> repositoryFor: aRepositorySpec [
+	"The repository aRepositorySpec names, created by the resolver and added to Monticello's default group"
+
+	^ aRepositorySpec addedToGroup: [ self resolver repositoryFor: aRepositorySpec ]
 ]
 
 { #category : 'repository-resolution' }
@@ -153,4 +155,18 @@ MetacelloMonticelloLoader >> resolveRepositorySpecs: aCollection [
 		repository repositoryDescription , '('
 		, repository repositoryVersionString , ')'.
 	^ aCollection
+]
+
+{ #category : 'accessing' }
+MetacelloMonticelloLoader >> resolver [
+	"The resolver of the script"
+
+	^ resolver
+]
+
+{ #category : 'accessing' }
+MetacelloMonticelloLoader >> resolver: aResolver [
+	"The resolver of the script: it creates the repositories I load from (see MetacelloResolver>>repositoryFor:)"
+
+	resolver := aResolver
 ]

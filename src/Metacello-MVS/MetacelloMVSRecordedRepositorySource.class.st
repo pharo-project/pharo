@@ -7,10 +7,10 @@ Class {
 	#instVars : [
 		'dates',
 		'baselines',
-		'versions',
 		'versionFailures',
 		'redirects',
-		'unreadable'
+		'unreadable',
+		'versionNames'
 	],
 	#category : 'Metacello-MVS',
 	#package : 'Metacello-MVS'
@@ -23,22 +23,24 @@ MetacelloMVSRecordedRepositorySource >> addAll: aRecordedSource [
 	self recordings with: aRecordedSource recordings do: [ :mine :theirs | mine addAll: theirs ]
 ]
 
-{ #category : 'versions' }
-MetacelloMVSRecordedRepositorySource >> baselineOf: aCandidate [
-	"What the baseline of the project of aCandidate was when it was recorded, where it is read from (its repository at its version, or the description of its dev root); what made its repository unreadable there; or that it was not recorded"
+{ #category : 'reading' }
+MetacelloMVSRecordedRepositorySource >> baselineOf: aProjectName in: aRepository at: aVersion [
+	"What the baseline was when it was recorded, where it is read from (aRepository at aVersion, or the description of a dev version); what made its repository unreadable there; or that it was not recorded"
 
-	^ baselines at: aCandidate repositoryDescription -> ('BaselineOf' , aCandidate project) ifAbsent: [
+	| description |
+	description := aVersion descriptionIn: aRepository.
+	^ baselines at: description -> ('BaselineOf' , aProjectName) ifAbsent: [
 			  unreadable
-				  at: aCandidate repositoryDescription
+				  at: description
 				  ifAbsent: [
-				  MetacelloBaselineDefinitions error: #repositoryFailure text: 'Not recorded: the baseline of ' , aCandidate printString ] ]
+				  MetacelloBaselineDefinitions error: #repositoryFailure text: 'Not recorded: the baseline of ' , aRepository , ' ' , aVersion printString ] ]
 ]
 
 { #category : 'initialization' }
 MetacelloMVSRecordedRepositorySource >> initialize [
 
 	super initialize.
-	versions := Dictionary new.
+	versionNames := Dictionary new.
 	versionFailures := Dictionary new.
 	dates := Dictionary new.
 	baselines := Dictionary new.
@@ -69,7 +71,7 @@ MetacelloMVSRecordedRepositorySource >> readFrom: aRepositoryDescription baselin
 MetacelloMVSRecordedRepositorySource >> recordings [
 
 	^ {
-		  versions.
+		  versionNames.
 		  versionFailures.
 		  dates.
 		  baselines.
@@ -158,17 +160,17 @@ MetacelloMVSRecordedRepositorySource >> repository: aRepository failsWith: aStri
 MetacelloMVSRecordedRepositorySource >> repository: aRepository version: aVersion project: aProjectName baseline: aMethodSource [
 	"aVersion of aRepository, whose BaselineOf<aProjectName> has the baseline: method aMethodSource. For tests written by hand"
 
-	versions at: aRepository put: ((versions at: aRepository ifAbsent: [ #(  ) ]) copyWith: aVersion).
+	versionNames at: aRepository put: ((versionNames at: aRepository ifAbsent: [ #(  ) ]) copyWith: aVersion).
 	self repository: aRepository at: aVersion baseline: (MetacelloBaselineDefinitions
-			 baselineClassNamed: 'BaselineOf' , aProjectName
-			 method: aMethodSource
-			 repository: aRepository , ':' , aVersion)
+		 baselineClassNamed: 'BaselineOf' , aProjectName
+		 method: aMethodSource
+		 repository: aRepository , ':' , aVersion)
 ]
 
 { #category : 'building' }
 MetacelloMVSRecordedRepositorySource >> repository: aRepository versions: aCollection [
 
-	versions at: aRepository put: aCollection asArray
+	versionNames at: aRepository put: aCollection asArray
 ]
 
 { #category : 'printing' }
@@ -218,67 +220,68 @@ MetacelloMVSRecordedRepositorySource >> storeOn: aStream [
 	"Smalltalk code that builds this source again, to keep as a fixture"
 
 	aStream nextPutAll: '(MetacelloMVSRecordedRepositorySource new'.
-	(versions keys sort: [ :a :b | a <= b ]) do: [ :repository |
+	(versionNames keys sort: [ :a :b | a <= b ]) do: [ :repository |
+		aStream
+			crtab;
+			nextPutAll: 'repository: ';
+			print: repository;
+			nextPutAll: ' versions: ';
+			print: ((versionNames at: repository) sort: [ :a :b | a <= b ]);
+			nextPut: $;.
+		(dates at: repository ifAbsent: [ nil ]) ifNotNil: [ :each |
 			aStream
 				crtab;
 				nextPutAll: 'repository: ';
 				print: repository;
-				nextPutAll: ' versions: ';
-				print: ((versions at: repository) sort: [ :a :b | a <= b ]);
-				nextPut: $;.
-			(dates at: repository ifAbsent: [ nil ]) ifNotNil: [ :each |
-					aStream
-						crtab;
-						nextPutAll: 'repository: ';
-						print: repository;
-						nextPutAll: ' dates: {'.
-					(each keys sort: [ :a :b | a <= b ]) do: [ :version |
-							aStream
-								print: version;
-								nextPutAll: ' -> (DateAndTime fromString: ';
-								print: (each at: version) printString;
-								nextPutAll: '). ' ].
-					aStream nextPutAll: '} asDictionary;' ] ].
+				nextPutAll: ' dates: {'.
+			(each keys sort: [ :a :b | a <= b ]) do: [ :version |
+				aStream
+					print: version;
+					nextPutAll: ' -> (DateAndTime fromString: ';
+					print: (each at: version) printString;
+					nextPutAll: '). ' ].
+			aStream nextPutAll: '} asDictionary;' ] ].
 	(versionFailures keys sort: [ :a :b | a <= b ]) do: [ :repository |
-			aStream
-				crtab;
-				nextPutAll: 'repository: ';
-				print: repository;
-				nextPutAll: ' failsWith: ';
-				print: (versionFailures at: repository);
-				nextPut: $; ].
+		aStream
+			crtab;
+			nextPutAll: 'repository: ';
+			print: repository;
+			nextPutAll: ' failsWith: ';
+			print: (versionFailures at: repository);
+			nextPut: $; ].
 	(redirects keys sort: [ :a :b | a <= b ]) do: [ :written |
-			aStream
-				crtab;
-				nextPutAll: 'redirect: ';
-				print: written;
-				nextPutAll: ' to: ';
-				print: (redirects at: written);
-				nextPut: $; ].
+		aStream
+			crtab;
+			nextPutAll: 'redirect: ';
+			print: written;
+			nextPutAll: ' to: ';
+			print: (redirects at: written);
+			nextPut: $; ].
 	"Baselines are kept by where they are read from, repository:version, and by class"
 	(baselines keys sort: [ :a :b | a printString <= b printString ]) do: [ :key |
-			self
-				storeBaseline: (baselines at: key)
-				of: (key key copyUpToLast: $:)
-				at: (key key copyAfterLast: $:)
-				on: aStream ].
+		self
+			storeBaseline: (baselines at: key)
+			of: (key key copyUpToLast: $:)
+			at: (key key copyAfterLast: $:)
+			on: aStream ].
 	(unreadable keys sort: [ :a :b | a <= b ]) do: [ :key |
-			self
-				storeBaseline: (unreadable at: key)
-				of: (key copyUpToLast: $:)
-				at: (key copyAfterLast: $:)
-				on: aStream ].
+		self
+			storeBaseline: (unreadable at: key)
+			of: (key copyUpToLast: $:)
+			at: (key copyAfterLast: $:)
+			on: aStream ].
 	aStream
 		crtab;
 		nextPutAll: 'yourself)'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'reading' }
 MetacelloMVSRecordedRepositorySource >> versionsOf: aRepository ifFail: aBlock [
+	"The versions recorded for aRepository"
 
 	| names known |
 	versionFailures at: aRepository ifPresent: [ :text | ^ aBlock value: text ].
-	names := versions at: aRepository ifAbsent: [ ^ aBlock value: 'Not recorded: the versions of ' , aRepository ].
+	names := versionNames at: aRepository ifAbsent: [ ^ aBlock value: 'Not recorded: the versions of ' , aRepository ].
 	known := dates at: aRepository ifAbsent: [ Dictionary new ].
 	^ names collect: [ :each | MetacelloProjectVersion name: each date: (known at: each ifAbsent: [ nil ]) ]
 ]

@@ -13,16 +13,11 @@ Class {
 	#package : 'Metacello-MVS-Tests'
 }
 
-{ #category : 'tests' }
-MetacelloMVSRepositorySourceTest >> candidateFor: aRepositoryString [
-	"The candidate for aRepositoryString at its minimum, for the project Foo"
+{ #category : 'helpers' }
+MetacelloMVSRepositorySourceTest >> fooAt: aVersionString [
+	"The baseline of Foo the source reads in github://acme/Foo at aVersionString"
 
-	| graph spec resolver user |
-	graph := MetacelloMVSGraph on: MetacelloMVSRecordedRepositorySource new.
-	resolver := MetacelloMVSResolver on: graph.
-	user := MetacelloUserRequest new.
-	spec := graph specFor: aRepositoryString project: 'Foo' loads: #(  ).
-	^ resolver candidateFor: spec version: (resolver minimumOf: spec) requiredBy: user in: (MetacelloMVSRequirement from: user asked: spec)
+	^ source baselineOf: 'Foo' in: 'github://acme/Foo' at: (MetacelloSemanticVersionNumber fromVersionString: aVersionString)
 ]
 
 { #category : 'tests' }
@@ -59,7 +54,7 @@ MetacelloMVSRepositorySourceTest >> testAVersionInFileTreeFormatIsAWarning [
 	repository
 		version: 'v1.0.0' baseline: self fooBaseline;
 		fileFormat: #filetree.
-	self assert: ((source baselineOf: (self candidateFor: 'github://acme/Foo:v1.0.0')) problems anySatisfy: [ :each |
+	self assert: ((self fooAt: 'v1.0.0') problems anySatisfy: [ :each |
 			 each first = #fileTreeFormat ])
 ]
 
@@ -67,14 +62,14 @@ MetacelloMVSRepositorySourceTest >> testAVersionInFileTreeFormatIsAWarning [
 MetacelloMVSRepositorySourceTest >> testAVersionInTonelFormatHasNoWarning [
 
 	repository version: 'v1.0.0' baseline: self fooBaseline.
-	self assert: (source baselineOf: (self candidateFor: 'github://acme/Foo:v1.0.0')) problems isEmpty
+	self assert: (self fooAt: 'v1.0.0') problems isEmpty
 ]
 
 { #category : 'tests' }
 MetacelloMVSRepositorySourceTest >> testAVersionWithoutBaselineIsAnError [
 
 	repository version: 'v1.0.0' baseline: nil.
-	self assert: ((source baselineOf: (self candidateFor: 'github://acme/Foo:v1.0.0')) problems anySatisfy: [ :each |
+	self assert: ((self fooAt: 'v1.0.0') problems anySatisfy: [ :each |
 			 each first = #missingBaseline ])
 ]
 
@@ -92,7 +87,7 @@ MetacelloMVSRepositorySourceTest >> testReadsTheBaselineFromTheRepository [
 
 	| baseline |
 	repository version: 'v1.0.0' baseline: self fooBaseline.
-	baseline := source baselineOf: (self candidateFor: 'github://acme/Foo:v1.0.0').
+	baseline := self fooAt: 'v1.0.0'.
 	self
 		assert: baseline hasBaseline;
 		assert: baseline repositoryDescription equals: 'github://acme/Foo:v1.0.0';

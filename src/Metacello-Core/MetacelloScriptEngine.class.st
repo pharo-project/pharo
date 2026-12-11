@@ -179,7 +179,7 @@ MetacelloScriptEngine >> loader [
 	^ (self options
 		   at: #loader
 		   ifAbsentPut: [ MetacelloMonticelloLoader new ])
-		  engine: self;
+		  resolver: self resolver;
 		  yourself
 ]
 
@@ -204,12 +204,6 @@ MetacelloScriptEngine >> lock [
 										  registerProject ].
 						  spec ] ]
 		  commitIfSuccess: true
-]
-
-{ #category : 'accessing' }
-MetacelloScriptEngine >> lookupProjectClassNamed: aString [ 
-	
-	^ self loader lookupProjectClassNamed: aString 
 ]
 
 { #category : 'accessing' }
@@ -298,6 +292,13 @@ MetacelloScriptEngine >> resolver [
 	"The MetacelloResolver that chooses the version of each project, MetacelloInteractiveResolver unless the options name another"
 
 	^ self options at: #resolver ifAbsent: [ MetacelloInteractiveResolver new ]
+]
+
+{ #category : 'resolution' }
+MetacelloScriptEngine >> resolver: aMetacelloResolver [
+	"Choose the versions with aMetacelloResolver instead of the default (see #resolver)"
+
+	self options at: #resolver put: aMetacelloResolver
 ]
 
 { #category : 'accessing' }

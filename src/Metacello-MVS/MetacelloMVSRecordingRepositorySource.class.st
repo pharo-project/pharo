@@ -12,12 +12,12 @@ Class {
 	#package : 'Metacello-MVS'
 }
 
-{ #category : 'recording' }
-MetacelloMVSRecordingRepositorySource >> baselineOf: aCandidate [
+{ #category : 'reading' }
+MetacelloMVSRecordingRepositorySource >> baselineOf: aProjectName in: aRepository at: aVersion [
 
 	| baseline |
-	baseline := source baselineOf: aCandidate.
-	recorded readFrom: aCandidate repositoryDescription baseline: baseline.
+	baseline := source baselineOf: aProjectName in: aRepository at: aVersion.
+	recorded readFrom: (aVersion descriptionIn: aRepository) baseline: baseline.
 	^ baseline
 ]
 
@@ -28,6 +28,20 @@ MetacelloMVSRecordingRepositorySource >> recorded [
 	^ recorded
 ]
 
+{ #category : 'reading' }
+MetacelloMVSRecordingRepositorySource >> repositoryAt: aDescription [
+	"The repository of the source I record"
+
+	^ source repositoryAt: aDescription
+]
+
+{ #category : 'reading' }
+MetacelloMVSRecordingRepositorySource >> repositoryFor: aRepositorySpec [
+	"The repository of the source I record"
+
+	^ source repositoryFor: aRepositorySpec
+]
+
 { #category : 'recording' }
 MetacelloMVSRecordingRepositorySource >> source: aVersionSource [
 
@@ -35,13 +49,13 @@ MetacelloMVSRecordingRepositorySource >> source: aVersionSource [
 	recorded := MetacelloMVSRecordedRepositorySource new
 ]
 
-{ #category : 'accessing' }
+{ #category : 'reading' }
 MetacelloMVSRecordingRepositorySource >> versionsOf: aRepository ifFail: aBlock [
 
 	| answer |
 	answer := source versionsOf: aRepository ifFail: [ :text |
-			          recorded repository: aRepository failsWith: text.
-			          ^ aBlock value: text ].
+		          recorded repository: aRepository failsWith: text.
+		          ^ aBlock value: text ].
 	recorded
 		repository: aRepository versions: (answer collect: [ :each | each name ]);
 		repository: aRepository

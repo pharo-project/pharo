@@ -1,9 +1,11 @@
 "
-I resolve with minimal version selection, over a MetacelloMVSGraph. In a baseline, a version is a minimum; for each repository I keep the highest minimum anyone asks, and two majors of one repository are an error. What the image has installed counts as a requirement, so nothing is downgraded; a version locked in the registry is never changed.
+I resolve with minimal version selection. In a baseline, a version is a minimum; for each repository I keep the highest minimum anyone asks, and two majors of one repository are an error. What the image has installed counts as a requirement, so nothing is downgraded; a version locked in the registry is never changed.
 
-I walk the requirements from a root as far as I can. Each version is read for the union of the groups asked of its repository, and read again when that union grows. I never signal: what I find becomes findings of the MetacelloMVSResolution I answer, and an error skips the requirement it is about.
+I walk the requirements from a root as far as I can. Each version is read for the union of the groups asked of its repository, and read again when that union grows. I never signal: what I find becomes findings of the `MetacelloMVSResolution` I answer, and an error skips the requirement it is about.
 
-I am also a MetacelloResolver (Metacello new mvs installs me): resolve:loads:engine: reads what is installed and locked from the registry, resolves, and answers a MetacelloMVSResolution whose projects Metacello records and loads.
+I ask my source (a `MetacelloRepositorySource`) for versions, dates and baseline definitions, and my `MetacelloMVSGraph` runs the baselines (see projectVersionOf:). `MetacelloMVSResolver source:` gives me a graph of my own; on:source: takes a graph holding project versions given by hand.
+
+I am also a `MetacelloResolver` (`Metacello new mvs` installs me): resolve:loads:engine: reads what is installed and locked from the registry, resolves, and answers a `MetacelloMVSResolution` whose projects Metacello records and loads.
 "
 Class {
 	#name : 'MetacelloMVSResolver',
@@ -22,9 +24,7 @@ Class {
 		'requiredFrom',
 		'locked',
 		'assumedInstalled',
-		'resolution',
 		'dropsUnused',
-		'user',
 		'devUses',
 		'rootNames',
 		'siblings'
@@ -34,9 +34,20 @@ Class {
 }
 
 { #category : 'instance creation' }
-MetacelloMVSResolver class >> on: aGraph [
+MetacelloMVSResolver class >> on: aGraph source: aVersionSource [
+	"A resolver reading through aVersionSource, running baselines with aGraph, which may hold project versions given by hand"
 
-	^ self new setGraph: aGraph
+	^ self new
+		  setGraph: aGraph;
+		  source: aVersionSource;
+		  yourself
+]
+
+{ #category : 'instance creation' }
+MetacelloMVSResolver class >> source: aVersionSource [
+	"A resolver reading through aVersionSource, with a graph of its own"
+
+	^ self on: MetacelloMVSGraph new source: aVersionSource
 ]
 
 { #category : 'metacello' }
@@ -49,7 +60,7 @@ MetacelloMVSResolver >> addProjectOf: aCandidate to: aResolution [
 MetacelloMVSResolver >> addRoot: aRootSpec [
 	"Count the project of aRootSpec among the roots, once: it must be in dev mode or name a repository with versions"
 
-	(aRootSpec isDev or: [ graph hasVersions: aRootSpec ifFail: [ :text | ^ self error: #repositoryFailure text: text on: user ] ])
+	(aRootSpec isDev or: [ self hasVersions: aRootSpec ifFail: [ :text | ^ self error: #repositoryFailure text: text on: user ] ])
 		ifTrue: [ (rootNames includes: (graph projectOf: aRootSpec)) ifFalse: [ rootNames add: (graph projectOf: aRootSpec) ] ]
 		ifFalse: [ self error: #invalidReference text: (self whyNoVersions: aRootSpec) on: user ]
 ]
@@ -103,11 +114,11 @@ MetacelloMVSResolver >> ask: aProjectSpec [
 	^ asked size > size
 ]
 
-{ #category : 'resolving' }
-MetacelloMVSResolver >> assumedInstalled: aCollectionOfProjectNames [
-	"The projects installed only by the legacy rule: their version is the registration's, unchecked"
+{ #category : 'reading' }
+MetacelloMVSResolver >> baselineOf: aCandidate [
+	"The baseline definitions my source reads for aCandidate's project, in its repository at its version"
 
-	assumedInstalled := aCollectionOfProjectNames asSet
+	^ source baselineOf: aCandidate project in: aCandidate repository at: aCandidate version
 ]
 
 { #category : 'versions' }
@@ -116,7 +127,7 @@ MetacelloMVSResolver >> candidateFor: aProjectSpec version: aVersion requiredBy:
 
 	^ (MetacelloMVSCandidateVersion
 		   resolvedProject: (MetacelloResolvedProject projectSpec: aProjectSpec)
-		   repository: (graph repositoryUrlOf: aProjectSpec))
+		   repository: (self repositoryUrlOf: aProjectSpec))
 		  version: aVersion;
 		  requiredBy: aRequester;
 		  request: aRequirement request;
@@ -130,8 +141,8 @@ MetacelloMVSResolver >> checkChronologyOf: aRepository about: aCandidate in: aRe
 	| dates versions |
 	(chronologyChecked includes: aRepository) ifTrue: [ ^ self ].
 	chronologyChecked add: aRepository.
-	dates := graph datesOf: aRepository.
-	versions := ((graph versionsOf: aRepository ifFail: [ ^ self ]) select: [ :each | (MetacelloSemanticVersionNumber isSemanticVersion: each) and: [ dates includesKey: each ] ]) collect: [
+	dates := self datesOf: aRepository.
+	versions := ((self versionsOf: aRepository ifFail: [ ^ self ]) select: [ :each | (MetacelloSemanticVersionNumber isSemanticVersion: each) and: [ dates includesKey: each ] ]) collect: [
 		            :each | MetacelloSemanticVersionNumber fromVersionString: each ].
 	(versions groupedBy: [ :each | each major -> each minor ]) valuesDo: [ :series |
 			| sorted |
@@ -195,6 +206,15 @@ MetacelloMVSResolver >> checkProjectOf: aCandidate in: aRequirement [
 	^ true
 ]
 
+{ #category : 'reading' }
+MetacelloMVSResolver >> datesOf: aRepository [
+	"Version name -> DateAndTime of each version of aRepository whose date is known, as my source reads them"
+
+	^ ((source versionsOf: aRepository ifFail: [ ^ Dictionary new ])
+		   select: [ :each | each date isNotNil ]
+		   thenCollect: [ :each | each name -> each date ]) asDictionary
+]
+
 { #category : 'initialization' }
 MetacelloMVSResolver >> dropUnused: aBoolean [
 	"Whether the resolution ends by dropping the projects that only versions not selected asked for (true by default). Go keeps them"
@@ -214,33 +234,17 @@ MetacelloMVSResolver >> error: aKind text: aString about: aCandidate in: aRequir
 		in: aRequirement
 ]
 
-{ #category : 'findings' }
-MetacelloMVSResolver >> error: aKind text: aString on: aSubject [
-	"Record an error of aKind about aSubject, found outside any requirement"
+{ #category : 'reading' }
+MetacelloMVSResolver >> hasVersions: aProjectSpec ifFail: aBlock [
+	"Whether aProjectSpec names one repository, and that repository has versions (see versionsOf:ifFail:). When the repository cannot be created or its versions cannot be read, aBlock is given why"
 
-	self
-		record: #error
-		kind: aKind
-		text: aString
-		on: aSubject
-]
-
-{ #category : 'metacello' }
-MetacelloMVSResolver >> hasBaselineOf: aProjectSpec [
-	"The image has the BaselineOf of aProjectSpec from the repository it names"
-
-	(Smalltalk globals includesKey: aProjectSpec className asSymbol) ifFalse: [ ^ false ].
-	^ MetacelloProjectRegistry
-		  registrationNamed: aProjectSpec className
-		  ifPresent: [ :registration | registration repositoryDescriptions includesAll: aProjectSpec repositoryDescriptions ]
-		  ifAbsent: [ false ]
-]
-
-{ #category : 'metacello' }
-MetacelloMVSResolver >> installed: aDictionary [
-	"Project name -> the project spec the image loaded it from"
-
-	installed := aDictionary
+	| repository |
+	aProjectSpec repositoryDescriptions size = 1 ifFalse: [ ^ false ].
+	"The repository is not ours, and creating it fails in ways with no common class: Monticello signals a plain Error for an unknown type, Iceberg its own errors when it cannot clone, the file system its own for a missing directory. Each becomes a finding instead of stopping the resolution, as reading its versions does (see MetacelloRepositorySource>>versionsOf:ifFail:)"
+	repository := [ self repositoryUrlOf: aProjectSpec ]
+		              on: Error
+		              do: [ :error | ^ aBlock value: (graph descriptionOf: aProjectSpec) , ': ' , error description ].
+	^ (self versionsOf: repository ifFail: aBlock) isNotEmpty
 ]
 
 { #category : 'resolving' }
@@ -249,7 +253,7 @@ MetacelloMVSResolver >> installedCandidateFrom: aProjectSpec for: aCandidate in:
 
 	^ (self
 		   candidateFor: aProjectSpec
-		   version: (MetacelloSemanticVersionNumber fromVersionString: (graph versionStringOf: aProjectSpec))
+		   version: (MetacelloSemanticVersionNumber fromVersionString: (self versionStringOf: aProjectSpec))
 		   requiredBy: MetacelloImageRequest new
 		   in: aRequirement)
 		  in: [ :candidate | (self isLocked: candidate project) ifTrue: [ candidate beLocked ] ];
@@ -260,22 +264,15 @@ MetacelloMVSResolver >> installedCandidateFrom: aProjectSpec for: aCandidate in:
 MetacelloMVSResolver >> installedFromRegistry [
 	"What the registry says the image has: project name -> the project spec each installed project was loaded from, the projects locked, and those installed only by the legacy rule. A project loaded from a directory counts too: it is installed at no version"
 
-	| found locks assumed |
-	found := Dictionary new.
-	locks := Set new.
-	assumed := Set new.
-	MetacelloProjectRegistry registry registrations do: [ :registration |
+	self registry registrations do: [ :registration |
 			registration isInstalled ifTrue: [
 					registration repositoryDescriptions do: [ :description |
 							| spec name |
 							spec := graph specFor: description project: registration projectName loads: #(  ).
 							name := graph projectOf: spec.
-							found at: name put: spec.
-							registration locked ifTrue: [ locks add: name ].
-							registration isInstalledByLegacyRule ifTrue: [ assumed add: name ] ] ] ].
-	self installed: found.
-	self locked: locks.
-	self assumedInstalled: assumed
+							installed at: name put: spec.
+							registration locked ifTrue: [ locked add: name ].
+							registration isInstalledByLegacyRule ifTrue: [ assumedInstalled add: name ] ] ] ]
 ]
 
 { #category : 'dev mode' }
@@ -288,7 +285,7 @@ MetacelloMVSResolver >> installedOf: aProjectName ifFound: aBlock [
 { #category : 'versions' }
 MetacelloMVSResolver >> isFloating: aProjectSpec [
 
-	^ (graph versionStringOf: aProjectSpec) ifNil: [ false ] ifNotNil: [ :ref | MetacelloSemanticVersionNumber isSeries: ref ]
+	^ (self versionStringOf: aProjectSpec) ifNil: [ false ] ifNotNil: [ :ref | MetacelloSemanticVersionNumber isSeries: ref ]
 ]
 
 { #category : 'resolving' }
@@ -297,8 +294,8 @@ MetacelloMVSResolver >> isInstalledAtAVersion: aProjectSpec [
 
 	"Only a repository with versions answers the version its description names (a git one): a directory names none"
 
-	(graph hasVersions: aProjectSpec ifFail: [ :why | false ]) ifFalse: [ ^ false ].
-	^ (graph versionStringOf: aProjectSpec)
+	(self hasVersions: aProjectSpec ifFail: [ :why | false ]) ifFalse: [ ^ false ].
+	^ (self versionStringOf: aProjectSpec)
 		  ifNil: [ false ]
 		  ifNotNil: [ :ref | MetacelloSemanticVersionNumber isSemanticVersion: ref ]
 ]
@@ -321,7 +318,7 @@ MetacelloMVSResolver >> isVersioned: aProjectSpec [
 	"Whether aProjectSpec names a minimum: a version string, or a floating version (vX.Y.x, vX.x.x) which moves with each release and counts as the first version of its series, to deprecate"
 
 	| ref |
-	ref := graph versionStringOf: aProjectSpec.
+	ref := self versionStringOf: aProjectSpec.
 	ref ifNil: [ ^ false ].
 	^ (MetacelloSemanticVersionNumber isSemanticVersion: ref) or: [ MetacelloSemanticVersionNumber isSeries: ref ]
 ]
@@ -336,13 +333,6 @@ MetacelloMVSResolver >> keep: aFinding about: aCandidate [
 		text: aFinding text
 		about: aCandidate
 		ifNone: [ resolution add: aFinding about: aCandidate ]
-]
-
-{ #category : 'resolving' }
-MetacelloMVSResolver >> locked: aCollectionOfProjectNames [
-	"The projects whose installed version the registry locks"
-
-	locked := aCollectionOfProjectNames asSet
 ]
 
 { #category : 'resolving' }
@@ -370,9 +360,16 @@ MetacelloMVSResolver >> minimumOf: aProjectSpec [
 
 	| ref |
 	(self isVersioned: aProjectSpec) ifFalse: [ ^ self error: (graph descriptionOf: aProjectSpec) , ' names no version' ].
-	ref := graph versionStringOf: aProjectSpec.
+	ref := self versionStringOf: aProjectSpec.
 	(MetacelloSemanticVersionNumber isSeries: ref) ifTrue: [ ^ MetacelloSemanticVersionNumber fromSeries: ref ].
 	^ MetacelloSemanticVersionNumber fromVersionString: ref
+]
+
+{ #category : 'reading' }
+MetacelloMVSResolver >> projectVersionOf: aCandidate [
+	"The project of aCandidate at its version: the graph runs the baseline I read, once (see MetacelloMVSGraph>>projectVersionOf:for:)"
+
+	^ graph projectVersionOf: aCandidate for: self
 ]
 
 { #category : 'resolving' }
@@ -417,30 +414,11 @@ MetacelloMVSResolver >> record: aSeverity kind: aKind text: aString about: aCand
 	aRequirement findings add: finding
 ]
 
-{ #category : 'findings' }
-MetacelloMVSResolver >> record: aSeverity kind: aKind text: aString on: aSubject [
-	"Keep a problem once, about the request of aSubject: found outside any requirement"
-
-	resolution
-		findingKind: aKind
-		severity: aSeverity
-		text: aString
-		about: aSubject
-		ifNone: [
-				resolution
-					add: (MetacelloResolutionFinding
-							 severity: aSeverity
-							 kind: aKind
-							 text: aString
-							 request: aSubject request)
-					about: aSubject ]
-]
-
 { #category : 'upgrades' }
 MetacelloMVSResolver >> releasesOf: aRepository [
 	"The versions of aRepository a baseline can ask as a minimum: no prereleases, tolerated spellings included. None when its versions cannot be read: that was reported already"
 
-	^ (((graph versionsOf: aRepository ifFail: [ :why | ^ #(  ) ]) select: [ :each |
+	^ (((self versionsOf: aRepository ifFail: [ :why | ^ #(  ) ]) select: [ :each |
 		    MetacelloSemanticVersionNumber isSemanticVersion: each ]) collect: [ :each |
 		   MetacelloSemanticVersionNumber fromVersionString: each ]) reject: [ :each | each isPrerelease ]
 ]
@@ -459,7 +437,7 @@ MetacelloMVSResolver >> replace: aName by: aRepositoryString about: aRootCandida
 	| spec |
 	spec := graph specFor: aRepositoryString project: aName loads: #(  ).
 	(replacements at: aName ifAbsent: [ spec ]) isDev ifTrue: [ ^ self ].
-	(graph hasVersions: spec ifFail: [ :text | ^ self error: #repositoryFailure text: text on: aRootCandidate ])
+	(self hasVersions: spec ifFail: [ :text | ^ self error: #repositoryFailure text: text on: aRootCandidate ])
 		ifTrue: [
 				replacements at: aName put: spec.
 				self warning: #replaced text: aName , ' is replaced by ' , aRepositoryString on: aRootCandidate ]
@@ -551,7 +529,7 @@ MetacelloMVSResolver >> reportUpgradesOf: aRequirement [
 			self
 				upgrade: #raisedByOthers
 				to: aRequirement resolved version
-				asked: (graph versionStringOf: aRequirement reference)
+				asked: (self versionStringOf: aRequirement reference)
 				text:
 				asked , '; already selected at ' , aRequirement resolved version string , ' by '
 				, aRequirement resolved requiredBy displayName
@@ -561,16 +539,23 @@ MetacelloMVSResolver >> reportUpgradesOf: aRequirement [
 			self
 				upgrade: #newerInMajor
 				to: latestInMajor
-				asked: (graph versionStringOf: aRequirement reference)
+				asked: (self versionStringOf: aRequirement reference)
 				text: asked , '; can ask for :' , latestInMajor string
 				about: aRequirement ].
 	newest major > aRequirement minimum major ifTrue: [
 			self
 				upgrade: #newerMajor
 				to: newest
-				asked: (graph versionStringOf: aRequirement reference)
+				asked: (self versionStringOf: aRequirement reference)
 				text: asked , '; a newer major exists: ' , newest string
 				about: aRequirement ]
+]
+
+{ #category : 'reading' }
+MetacelloMVSResolver >> repositoryUrlOf: aProjectSpec [
+	"Where the project aProjectSpec asks for lives, without the version it names (see MetacelloRepositorySource>>repositoryUrlOf:)"
+
+	^ source repositoryUrlOf: (graph descriptionOf: aProjectSpec)
 ]
 
 { #category : 'resolving' }
@@ -582,14 +567,14 @@ MetacelloMVSResolver >> require: aRequiredSpec by: aCandidate [
 	"replacements holds both the root's replaces (spec replace:with:, an exact version) and the projects in dev mode: what comes back is aRequiredSpec when nothing replaces it, a replace, or a dev spec"
 	replaced := self replacementFor: aRequiredSpec by: aCandidate in: requirement.
 	replaced isDev ifTrue: [ ^ self requireDev: replaced by: aCandidate in: requirement ].
-	(graph hasVersions: replaced ifFail: [ :text | ^ self error: #repositoryFailure text: text about: aCandidate in: requirement ]) ifFalse: [
+	(self hasVersions: replaced ifFail: [ :text | ^ self error: #repositoryFailure text: text about: aCandidate in: requirement ]) ifFalse: [
 			^ self
 				  error: #invalidReference
 				  text: (self whyNoVersions: replaced)
 				  about: aCandidate
 				  in: requirement ].
 	spec := self spell: replaced by: aCandidate in: requirement.
-	repository := graph repositoryUrlOf: spec.
+	repository := self repositoryUrlOf: spec.
 	requirement
 		reference: spec;
 		repository: repository;
@@ -615,14 +600,14 @@ MetacelloMVSResolver >> require: aRequiredSpec by: aCandidate [
 		ifTrue: [
 				self
 					warning: #floatingVersion
-					text: (graph projectOf: spec) , ' ' , (graph versionStringOf: spec) , ', taken as ' , (self minimumOf: spec) string
+					text: (graph projectOf: spec) , ' ' , (self versionStringOf: spec) , ', taken as ' , (self minimumOf: spec) string
 					about: aCandidate
 					in: requirement ]
 		ifFalse: [
-				(MetacelloSemanticVersionNumber isCanonical: (graph versionStringOf: spec)) ifFalse: [
+				(MetacelloSemanticVersionNumber isCanonical: (self versionStringOf: spec)) ifFalse: [
 						self
 							warning: #nonCanonicalVersion
-							text: (graph projectOf: spec) , ' ' , (graph versionStringOf: spec)
+							text: (graph projectOf: spec) , ' ' , (self versionStringOf: spec)
 							about: aCandidate
 							in: requirement ] ].
 	requirement minimum: (self minimumOf: spec).
@@ -631,7 +616,7 @@ MetacelloMVSResolver >> require: aRequiredSpec by: aCandidate [
 		           requiredBy: aCandidate
 		           in: requirement
 		           ifNone: [ ^ self ].
-	(version isCanonical or: [ version string = (graph versionStringOf: spec) ]) ifFalse: [
+	(version isCanonical or: [ version string = (self versionStringOf: spec) ]) ifFalse: [
 			self
 				warning: #nonCanonicalVersion
 				text: (graph projectOf: spec) , ' ' , version string , ', selected'
@@ -655,7 +640,7 @@ MetacelloMVSResolver >> requireDev: aDevSpec by: aRequester in: aRequirement [
 	name := graph projectOf: aDevSpec.
 	aRequirement
 		reference: aDevSpec;
-		repository: (graph repositoryUrlOf: aDevSpec);
+		repository: (self repositoryUrlOf: aDevSpec);
 		project: name.
 	self installedOf: name ifFound: [ :installedOne |
 			(graph descriptionOf: installedOne) = (graph descriptionOf: aDevSpec) ifFalse: [
@@ -736,8 +721,9 @@ MetacelloMVSResolver >> resolve: aRepositoryString project: aProjectName loads: 
 
 { #category : 'resolving' }
 MetacelloMVSResolver >> resolveRoots: aCollectionOfProjectSpecs [
-	"Walk the requirements from each root aCollectionOfProjectSpecs names, in order, as far as possible and answer the MetacelloMVSResolution: the build list, the requirements met and the findings. The user requires the roots. A root marked dev replaces its project (see MetacelloProjectSpec>>beDev). Each project is read for the union of the groups its dependents ask. At the end, the projects nobody selected uses are dropped (see dropUnused:), what dev mode did is said (see reportDevs), and the newer versions the baselines could ask for are reported as infos (see reportUpgrades)"
+	"Walk the requirements from each root aCollectionOfProjectSpecs names, in order, counting what the registry says is installed (see installedFromRegistry), as far as possible and answer the MetacelloMVSResolution: the build list, the requirements met and the findings. The user requires the roots. A root marked dev replaces its project (see MetacelloProjectSpec>>beDev). Each project is read for the union of the groups its dependents ask. At the end, the projects nobody selected uses are dropped (see dropUnused:), what dev mode did is said (see reportDevs), and the newer versions the baselines could ask for are reported as infos (see reportUpgrades)"
 
+	self installedFromRegistry.
 	aCollectionOfProjectSpecs ifEmpty: [
 			self error: #invalidReference text: 'Nothing to load: no root' on: user.
 			^ resolution ].
@@ -757,8 +743,8 @@ MetacelloMVSResolver >> resolveRoots: aCollectionOfProjectSpecs [
 
 { #category : 'metacello' }
 MetacelloMVSResolver >> resolveRoots: someProjectSpecs engine: anEngine [
-	"As a Metacello resolver: resolve the roots someProjectSpecs name, in order, each loading what its spec loads, counting what the registry says is installed (and locked), and answer a MetacelloMVSResolution"
-	self installedFromRegistry.
+	"As a Metacello resolver: resolve the roots someProjectSpecs name, in order, each loading what its spec loads, counting what the registry says is installed (and locked); answer a MetacelloMVSResolution"
+
 	^ self resolutionOf: (self resolveRoots: someProjectSpecs)
 ]
 
@@ -767,7 +753,7 @@ MetacelloMVSResolver >> resolvedProjectOf: aCandidate into: aResolution ifNone: 
 	"The resolved project of aCandidate, given its spec at its version, its project built from the baseline read in the sandbox, so that Metacello records it without loading its BaselineOf. Its BaselineOf is installed after the load, unless the image has it from there or it is pinned. When the baseline fails, the error is recorded and aBlock answers"
 
 	| projectVersion project spec resolved |
-	projectVersion := graph projectVersionOf: aCandidate.
+	projectVersion := self projectVersionOf: aCandidate.
 	project := [ projectVersion newProject ]
 		           on: Error
 		           do: [ :error |
@@ -824,7 +810,7 @@ MetacelloMVSResolver >> select: aCandidate in: aRequirement [
 
 { #category : 'initialization' }
 MetacelloMVSResolver >> setGraph: aGraph [
-	"A resolver resolves once: make another one to resolve again"
+	"A resolver resolves once: make another one to resolve again. aGraph runs the baselines my source reads (see projectVersionOf:)"
 
 	graph := aGraph.
 	installed := Dictionary new.
@@ -843,7 +829,6 @@ MetacelloMVSResolver >> setGraph: aGraph [
 	devUses := OrderedDictionary new.
 	siblings := Dictionary new.
 	rootNames := OrderedCollection new.
-	user := MetacelloUserRequest new.
 	resolution := MetacelloMVSResolution new
 ]
 
@@ -852,7 +837,7 @@ MetacelloMVSResolver >> spell: aProjectSpec by: aCandidate in: aRequirement [
 	"Repositories are told apart ignoring case: the first spelling seen stands for them all, and another spelling is a warning"
 
 	| repository first |
-	repository := graph repositoryUrlOf: aProjectSpec.
+	repository := self repositoryUrlOf: aProjectSpec.
 	first := spellings at: repository asLowercase ifAbsentPut: [ repository ].
 	first = repository ifTrue: [ ^ aProjectSpec ].
 	self
@@ -873,7 +858,7 @@ MetacelloMVSResolver >> textOfDev: aName at: aRepositoryString replacing: someUs
 	replaced := someUses collect: [ :each |
 			            String streamContents: [ :stream | "A request that writes no ref after its repository names no version"
 					            stream
-						            nextPutAll: ((graph versionStringOf: each key) ifNil: [ 'no version' ]);
+						            nextPutAll: ((self versionStringOf: each key) ifNil: [ 'no version' ]);
 						            nextPutAll: ' in ';
 						            nextPutAll: each value displayName ] ].
 	replaced := replaced asSet asSortedCollection asArray.
@@ -924,9 +909,9 @@ MetacelloMVSResolver >> versionFor: aProjectSpec requiredBy: aCandidate in: aReq
 	"The lowest version at least the minimum, in its major. A prerelease only when it is the minimum itself. Between two spellings of one version (v1.2 and v1.2.0), the canonical one. When there is none, the error is recorded and aBlock answers"
 
 	| repository minimum candidates lowest |
-	repository := graph repositoryUrlOf: aProjectSpec.
+	repository := self repositoryUrlOf: aProjectSpec.
 	minimum := self minimumOf: aProjectSpec.
-	candidates := ((graph versionsOf: repository ifFail: [ :text |
+	candidates := ((self versionsOf: repository ifFail: [ :text |
 			   self error: #repositoryFailure text: text about: aCandidate in: aRequirement.
 			   ^ aBlock value ]) select: [ :each | MetacelloSemanticVersionNumber isSemanticVersion: each ]) collect: [ :each |
 		              MetacelloSemanticVersionNumber fromVersionString: each ].
@@ -943,12 +928,26 @@ MetacelloMVSResolver >> versionFor: aProjectSpec requiredBy: aCandidate in: aReq
 	^ (candidates select: [ :each | each = lowest ]) detect: [ :each | each isCanonical ] ifNone: [ lowest ]
 ]
 
+{ #category : 'reading' }
+MetacelloMVSResolver >> versionStringOf: aProjectSpec [
+	"The version aProjectSpec names after the repository, as written, or nil (see MetacelloRepositorySource>>versionStringOf:)"
+
+	^ source versionStringOf: (graph descriptionOf: aProjectSpec)
+]
+
+{ #category : 'reading' }
+MetacelloMVSResolver >> versionsOf: aRepository ifFail: aBlock [
+	"The version names of aRepository, as my source reads them. When they cannot be read, aBlock is given why"
+
+	^ (source versionsOf: aRepository ifFail: [ :text | ^ aBlock value: text ]) collect: [ :each | each name ]
+]
+
 { #category : 'resolving' }
 MetacelloMVSResolver >> visit: aCandidate [
 	"Read the baseline of the version of aCandidate for the groups asked of its project: its problems become findings of the resolution, the root's replaces apply, and each project spec it requires is required, once per version"
 
 	| projectVersion found specs already |
-	projectVersion := graph projectVersionOf: aCandidate.
+	projectVersion := self projectVersionOf: aCandidate.
 	found := MetacelloMVSProjectVersion new
 		         request: aCandidate request;
 		         yourself.
@@ -985,17 +984,6 @@ MetacelloMVSResolver >> warning: aKind text: aString about: aCandidate in: aRequ
 		text: aString
 		about: aCandidate
 		in: aRequirement
-]
-
-{ #category : 'findings' }
-MetacelloMVSResolver >> warning: aKind text: aString on: aSubject [
-	"Record a warning of aKind about aSubject, found outside any requirement: accepted, but to deprecate"
-
-	self
-		record: #warning
-		kind: aKind
-		text: aString
-		on: aSubject
 ]
 
 { #category : 'resolving' }

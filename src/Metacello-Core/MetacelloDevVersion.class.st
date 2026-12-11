@@ -32,10 +32,10 @@ MetacelloDevVersion >> = anObject [
 ]
 
 { #category : 'accessing' }
-MetacelloDevVersion >> baselineOf: aCandidate from: aSource [
-	"The Monticello definitions of the baseline of aCandidate, from its repository as my description names it: at the ref it writes"
+MetacelloDevVersion >> baselineOf: aProjectName in: aRepository from: aSource [
+	"The Monticello definitions of BaselineOf<aProjectName>, from the repository as my description names it: at the ref it writes"
 
-	^ (MetacelloPlatform current createRepository: (MetacelloRepositorySpec description: description)) baselineOf: aCandidate project
+	^ (aSource repositoryAt: description) baselineOf: aProjectName
 ]
 
 { #category : 'accessing' }
@@ -45,17 +45,24 @@ MetacelloDevVersion >> description [
 ]
 
 { #category : 'accessing' }
-MetacelloDevVersion >> descriptionOf: aCandidate [
-	"The description to load aCandidate from: its dev root's, as written"
+MetacelloDevVersion >> descriptionIn: aRepository [
+	"The description to read from: mine, as written"
 
 	^ description
 ]
 
 { #category : 'accessing' }
-MetacelloDevVersion >> fileFormatOf: aCandidate from: aSource [
-	"The format of the packages of aCandidate, from its repository as my description names it"
+MetacelloDevVersion >> descriptionOf: aCandidate [
+	"The description to load aCandidate from: its dev root's, as written"
 
-	^ (MetacelloPlatform current createRepository: (MetacelloRepositorySpec description: description)) fileFormat
+	^ self descriptionIn: aCandidate repository
+]
+
+{ #category : 'accessing' }
+MetacelloDevVersion >> fileFormatIn: aRepository from: aSource [
+	"The format of the packages of the repository as my description names it"
+
+	^ (aSource repositoryAt: description) fileFormat
 ]
 
 { #category : 'accessing' }

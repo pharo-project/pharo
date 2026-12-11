@@ -2,7 +2,6 @@
 I am Metacello's default resolver: a project takes the version its dependents declare, and whenever that conflicts with what is already registered (an upgrade, a downgrade, a conflict, a lock), I ask: I signal a notification that the script's handlers (onUpgrade:, onDowngrade:, onConflict:, onLock:) or the user answer. I load the baseline of each project I choose, and register it.
 
 engine: the MetacelloScriptEngine resolving, for its loader, options and handlers.
-resolution: the MetacelloResolution being built.
 requester: the name of the project whose references I am visiting.
 path: the projects whose references I am visiting, the outermost first: a project reached again on it is a dependency cycle.
 "
@@ -11,7 +10,6 @@ Class {
 	#superclass : 'MetacelloResolver',
 	#instVars : [
 		'engine',
-		'resolution',
 		'requester',
 		'path'
 	],
@@ -74,7 +72,7 @@ MetacelloInteractiveResolver >> prepare: aProjectSpec registering: aRegistration
 MetacelloInteractiveResolver >> registrationFor: aProjectSpec [
 	"A project already registered is reconciled with aProjectSpec (locks, upgrades, downgrades and conflicts, answered by the engine's handlers); any other is taken as declared"
 
-	^ MetacelloProjectRegistry
+	^ self registry
 		  registrationNamed: aProjectSpec className
 		  ifPresent: [ :existing | engine resolvePresentProject: existing new: aProjectSpec asProjectRegistration ]
 		  ifAbsent: [ aProjectSpec asProjectRegistration ]
@@ -82,14 +80,11 @@ MetacelloInteractiveResolver >> registrationFor: aProjectSpec [
 
 { #category : 'private' }
 MetacelloInteractiveResolver >> reportCycleAt: aResolvedProject [
-	"aResolvedProject requires itself through the projects after it on the path: report the cycle on its last request"
+	"aResolvedProject requires itself through the projects after it on the path: report the cycle about it"
 
 	| cycle |
 	cycle := (path copyFrom: (path indexOf: aResolvedProject) to: path size) copyWith: aResolvedProject.
-	resolution addFinding: (MetacelloResolutionFinding
-			 error: #cycle
-			 text: 'Dependency cycle: ' , (' -> ' join: (cycle collect: [ :each | each name ]))
-			 request: aResolvedProject requests last)
+	self error: #cycle text: 'Dependency cycle: ' , (' -> ' join: (cycle collect: [ :each | each name ])) on: aResolvedProject
 ]
 
 { #category : 'resolving' }
