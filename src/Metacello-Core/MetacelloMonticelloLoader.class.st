@@ -94,7 +94,7 @@ MetacelloMonticelloLoader >> loadProject: aMetacelloProjectSpec engine: anEngine
 	"Loads the project BaselineOf and creates a project from it 
 	 There is no need at loading a project twice as long as it has the same version.
 	 But if ignoreImage is true, then we want to load it anyway."
-	| projectClass projectClassInstance project |
+	| projectClass project |
 	
 	anEngine ignoreImage ifFalse: [ 
 		projectCache 
@@ -109,11 +109,8 @@ MetacelloMonticelloLoader >> loadProject: aMetacelloProjectSpec engine: anEngine
 				engine: anEngine ].
 
 	projectClass := self lookupProjectClassNamed: aMetacelloProjectSpec className asSymbol.
-	
-	projectClassInstance := projectClass new. 
 	"Subclasses typically change the load type of the project to #atomic"
-	projectClassInstance initalizeProjectWithRepositoryDescription: aMetacelloProjectSpec repositoryDescriptions.
-	project := projectClassInstance project.
+	project := projectClass new projectFromRepositoryDescriptions: aMetacelloProjectSpec repositoryDescriptions.
 	
 	projectCache 
 		at: aMetacelloProjectSpec className 

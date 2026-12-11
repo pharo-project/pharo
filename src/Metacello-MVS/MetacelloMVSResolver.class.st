@@ -58,9 +58,9 @@ MetacelloMVSResolver >> addProjectOf: aCandidate to: aResolution [
 
 { #category : 'resolving' }
 MetacelloMVSResolver >> addRoot: aRootSpec [
-	"Count the project of aRootSpec among the roots, once: it must be in dev mode or name a repository with versions"
+	"Count the project of aRootSpec among the roots, once: it must be in dev mode, come from the Pharo version, or name a repository with versions"
 
-	(aRootSpec isDev or: [ self hasVersions: aRootSpec ifFail: [ :text | ^ self error: #repositoryFailure text: text on: user ] ])
+	(aRootSpec isDev or: [ aRootSpec isFromPharoVersion or: [ self hasVersions: aRootSpec ifFail: [ :text | ^ self error: #repositoryFailure text: text on: user ] ] ])
 		ifTrue: [ (rootNames includes: (graph projectOf: aRootSpec)) ifFalse: [ rootNames add: (graph projectOf: aRootSpec) ] ]
 		ifFalse: [ self error: #invalidReference text: (self whyNoVersions: aRootSpec) on: user ]
 ]
@@ -509,6 +509,8 @@ MetacelloMVSResolver >> reportUpgradesOf: aRequirement [
 	| releases asked latestInMajor newest |
 	"A requirement that stopped before its reference was read (no versions) has no repository"
 	aRequirement repository ifNil: [ ^ self ].
+	"A project named without a repository asks for no version: there is nothing to ask instead"
+	aRequirement asked hasRepository ifFalse: [ ^ self ].
 	releases := self releasesOf: aRequirement repository.
 	releases ifEmpty: [ ^ self ].
 	newest := releases max.
@@ -560,13 +562,14 @@ MetacelloMVSResolver >> repositoryUrlOf: aProjectSpec [
 
 { #category : 'resolving' }
 MetacelloMVSResolver >> require: aRequiredSpec by: aCandidate [
-	"Resolve one requirement, recorded as a MetacelloMVSRequirement and passed to what it calls, which attach their findings to it. aCandidate asked for it: a candidate version, or the user for a root. A project in dev mode is taken at its dev version (see requireDev:by:in:). An error stops it there"
+	"Resolve one requirement, recorded as a MetacelloMVSRequirement and passed to what it calls, which attach their findings to it. aCandidate asked for it: a candidate version, or the user for a root. A project named without a repository is looked for first (see locate:by:ifUnknown:). A project in dev mode is taken at its dev version (see requireDev:by:in:), and so is one from the Pharo version. An error stops it there"
 
-	| requirement replaced spec repository version grew |
+	| requirement located replaced spec repository version grew |
 	requirement := resolution addRequirement: (MetacelloMVSRequirement from: aCandidate asked: aRequiredSpec).
-	"replacements holds both the root's replaces (spec replace:with:, an exact version) and the projects in dev mode: what comes back is aRequiredSpec when nothing replaces it, a replace, or a dev spec"
-	replaced := self replacementFor: aRequiredSpec by: aCandidate in: requirement.
-	replaced isDev ifTrue: [ ^ self requireDev: replaced by: aCandidate in: requirement ].
+	located := self locate: aRequiredSpec by: aCandidate ifUnknown: [ :text | ^ self error: #unknownProject text: text about: aCandidate in: requirement ].
+	"replacements holds both the root's replaces (spec replace:with:, an exact version) and the projects in dev mode: what comes back is located when nothing replaces it, a replace, or a dev spec"
+	replaced := self replacementFor: located by: aCandidate in: requirement.
+	(replaced isDev or: [ replaced isFromPharoVersion ]) ifTrue: [ ^ self requireDev: replaced by: aCandidate in: requirement ].
 	(self hasVersions: replaced ifFail: [ :text | ^ self error: #repositoryFailure text: text about: aCandidate in: requirement ]) ifFalse: [
 			^ self
 				  error: #invalidReference
@@ -721,17 +724,19 @@ MetacelloMVSResolver >> resolve: aRepositoryString project: aProjectName loads: 
 
 { #category : 'resolving' }
 MetacelloMVSResolver >> resolveRoots: aCollectionOfProjectSpecs [
-	"Walk the requirements from each root aCollectionOfProjectSpecs names, in order, counting what the registry says is installed (see installedFromRegistry), as far as possible and answer the MetacelloMVSResolution: the build list, the requirements met and the findings. The user requires the roots. A root marked dev replaces its project (see MetacelloProjectSpec>>beDev). Each project is read for the union of the groups its dependents ask. At the end, the projects nobody selected uses are dropped (see dropUnused:), what dev mode did is said (see reportDevs), and the newer versions the baselines could ask for are reported as infos (see reportUpgrades)"
+	"Walk the requirements from each root aCollectionOfProjectSpecs names, in order, counting what the registry says is installed (see installedFromRegistry), as far as possible and answer the MetacelloMVSResolution: the build list, the requirements met and the findings. The user requires the roots. A root named without a repository is looked for first (see locate:by:ifUnknown:). A root marked dev replaces its project (see MetacelloProjectSpec>>beDev). Each project is read for the union of the groups its dependents ask. At the end, the projects nobody selected uses are dropped (see dropUnused:), what dev mode did is said (see reportDevs), and the newer versions the baselines could ask for are reported as infos (see reportUpgrades)"
 
+	| roots |
 	self installedFromRegistry.
 	aCollectionOfProjectSpecs ifEmpty: [
 			self error: #invalidReference text: 'Nothing to load: no root' on: user.
 			^ resolution ].
-	aCollectionOfProjectSpecs do: [ :spec | spec isDev ifTrue: [ self replaceByDev: spec ] ].
-	aCollectionOfProjectSpecs do: [ :spec | self addRoot: (replacements at: (graph projectOf: spec) ifAbsent: [ spec ]) ].
+	roots := self locateRoots: aCollectionOfProjectSpecs ifUnknown: [ ^ resolution ].
+	roots do: [ :spec | spec isDev ifTrue: [ self replaceByDev: spec ] ].
+	roots do: [ :spec | self addRoot: (replacements at: (graph projectOf: spec) ifAbsent: [ spec ]) ].
 	resolution hasErrors ifTrue: [ ^ resolution ].
 	resolution rootNames: rootNames.
-	aCollectionOfProjectSpecs do: [ :spec | self require: spec by: user ].
+	roots do: [ :spec | self require: spec by: user ].
 	[ pending isEmpty ] whileFalse: [ self visit: pending removeFirst ].
 	resolution buildList: (dropsUnused
 			 ifTrue: [ self usedIn: selected ]
@@ -830,6 +835,12 @@ MetacelloMVSResolver >> setGraph: aGraph [
 	siblings := Dictionary new.
 	rootNames := OrderedCollection new.
 	resolution := MetacelloMVSResolution new
+]
+
+{ #category : 'locating' }
+MetacelloMVSResolver >> spec: aProjectSpec in: aDescription [
+
+	^ graph specFor: aDescription project: (graph projectOf: aProjectSpec) loads: aProjectSpec loads
 ]
 
 { #category : 'resolving' }
