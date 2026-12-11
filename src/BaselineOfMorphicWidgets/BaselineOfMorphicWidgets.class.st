@@ -14,27 +14,15 @@ Class {
 BaselineOfMorphicWidgets >> baseline: spec [
 
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
-
 	spec for: #common do: [ "Plain morphs, events, layouts and worlds. The widgets build on them"
-		spec baseline: 'MorphicCore' with: [ spec repository: repository ].
+		spec baseline: 'MorphicCore'.
 		"Menus are built from pragmas and menu specs"
-		spec baseline: 'MenuRegistration' with: [ spec repository: repository ].
+		spec baseline: 'MenuRegistration'.
 		"Rubric's debug it submits an Oups debug request"
-		spec baseline: 'Debugging' with: [
-			spec
-				repository: repository;
-				loads: #( 'Core' ) ].
+		spec baseline: 'Debugging' with: [ spec loads: #( 'Core' ) ].
 		"Tables sort with sort functions"
-		spec baseline: 'SortFunctions' with: [
-			spec
-				repository: repository;
-				loads: #( 'Core' ) ].
-		spec baseline: 'Regex' with: [
-			spec
-				repository: repository;
-				loads: #( 'Core' ) ].
+		spec baseline: 'SortFunctions' with: [ spec loads: #( 'Core' ) ].
+		spec baseline: 'Regex' with: [ spec loads: #( 'Core' ) ].
 
 		spec package: 'System-Localization'.
 		spec package: 'Graphics-Shapes'.

@@ -14,11 +14,9 @@ Class {
 { #category : 'baselines' }
 BaselineOfMenuRegistration >> baseline: spec [ 
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
 	spec for: #common do: [
 		"Menu item icons are form sets"
-		spec baseline: 'Display' with: [ spec loads: #Core from: repository ].
+		spec baseline: 'Display' with: [ spec loads: #Core ].
 		spec package: 'MenuRegistration' with: [ spec requires: #( 'Display' ) ].
 	].
 ]

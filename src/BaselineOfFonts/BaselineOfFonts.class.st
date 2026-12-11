@@ -9,10 +9,8 @@ Class {
 BaselineOfFonts >> baseline: spec [
 
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
 	spec for: #common do: [ "Fonts draw on forms"
-		spec baseline: 'Display' with: [ spec repository: repository ].
+		spec baseline: 'Display'.
 
 		spec
 			package: 'Fonts-Abstract';
@@ -39,8 +37,8 @@ BaselineOfFonts >> installDefaultFont: loader package: packageSpec [
 
 { #category : 'accessing' }
 BaselineOfFonts >> sourceDirectory [
-	"The folder this baseline was loaded from, such as the repository's src folder"
+	"The folder Graphics-Fonts was loaded from, such as the repository's src folder. Asked to the package StrikeFont is in, just loaded: Metacello runs a baseline without installing it, so this class has no package to ask"
 
-	^ (self class package mcWorkingCopy repositoryGroup repositories detect: [ :each |
+	^ ((self class environment at: #StrikeFont) package mcWorkingCopy repositoryGroup repositories detect: [ :each |
 		   each ~= MCCacheRepository uniqueInstance and: [ each isKindOf: MCDirectoryRepository ] ]) directory asFileReference
 ]

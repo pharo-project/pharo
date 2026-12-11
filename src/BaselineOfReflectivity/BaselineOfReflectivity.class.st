@@ -13,8 +13,7 @@ BaselineOfReflectivity >> baseline: spec [
 		spec postLoadDoIt: #postload:package:.
 
 		spec
-			baseline: 'Instrumentation'
-			with: [ spec repository: (self packageRepositoryURLForSpec: spec) ];
+			baseline: 'Instrumentation';
 			package: 'Reflectivity' with: [ spec requires: 'Instrumentation' ];
 			package: 'Reflectivity-Tools'
 			with: [ spec requires: 'Reflectivity' ];

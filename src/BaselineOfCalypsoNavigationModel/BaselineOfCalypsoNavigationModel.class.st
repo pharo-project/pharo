@@ -8,9 +8,6 @@ Class {
 { #category : 'baselines' }
 BaselineOfCalypsoNavigationModel >> baseline: spec [
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
-
 	spec for: #common do: [ 
 		spec
 			package: #'Calypso-NavigationModel';
