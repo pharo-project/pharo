@@ -152,10 +152,14 @@ CompletionEngineTest >> setEditorTextWithCaret: aString [
 
 { #category : 'running' }
 CompletionEngineTest >> setUp [
+	| hand |
 	super setUp.
 	
 	"A world of the test only: the UI process draws the current world, and would ask the completion for entries while the test does."
 	world := WorldMorph new.
+	hand := HandMorph new.
+	world addHand: hand.
+	world activeHand: hand.
 	world extent: 1024 @ 768.
 	editor := RubSmalltalkEditor forTextArea: RubEditingArea new beForSmalltalkCode.
 	interactionEngine := self newCompletionEngine.
