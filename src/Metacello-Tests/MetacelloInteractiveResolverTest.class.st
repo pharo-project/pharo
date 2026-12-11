@@ -160,7 +160,6 @@ MetacelloInteractiveResolverTest >> testALoadKeepsItsResolution [
 		             baseline: 'TestToLock1';
 		             repository: 'http://repo.com';
 		             loader: MetacelloTestLoader new;
-		             resolver: MetacelloBaselineReadingResolver new;
 		             yourself.
 	metacello load.
 

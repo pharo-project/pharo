@@ -2,7 +2,8 @@ Class {
 	#name : 'MetacelloMVSResolverTest',
 	#superclass : 'MetacelloTestCase',
 	#instVars : [
-		'graph'
+		'graph',
+		'source'
 	],
 	#category : 'Metacello-MVS-Tests',
 	#package : 'Metacello-MVS-Tests'
@@ -15,7 +16,7 @@ MetacelloMVSResolverTest class >> specAt: aRepositoryString [
 
 	| rest |
 	rest := aRepositoryString allButFirst: (aRepositoryString indexOfSubCollection: '://') + 2.
-	^ (MetacelloMVSGraph on: MetacelloMVSRecordedSource new) specFor: aRepositoryString project: ((rest substrings: '/\') second copyUpTo: $:) loads: #(  )
+	^ MetacelloMVSGraph new specFor: aRepositoryString project: ((rest substrings: '/\') second copyUpTo: $:) loads: #(  )
 ]
 
 { #category : 'specs' }
@@ -105,7 +106,7 @@ MetacelloMVSResolverTest >> repo: aName [
 { #category : 'running' }
 MetacelloMVSResolverTest >> resolve: aRootNameAndRef [
 
-	^ (MetacelloMVSResolver on: graph) resolve: (self repo: aRootNameAndRef) project: (aRootNameAndRef copyUpTo: $:)
+	^ (MetacelloMVSResolver on: graph source: source) resolve: (self repo: aRootNameAndRef) project: (aRootNameAndRef copyUpTo: $:)
 ]
 
 { #category : 'tests - dev mode' }
@@ -113,7 +114,7 @@ MetacelloMVSResolverTest >> resolve: aRootNameAndRef devs: aDictionary [
 	"aDictionary: project name -> name:ref, each a root in dev mode after the root aRootNameAndRef"
 
 	^ self
-		  resolveWith: (MetacelloMVSResolver on: graph)
+		  resolveWith: (MetacelloMVSResolver on: graph source: source)
 		  root: (self repo: aRootNameAndRef)
 		  project: (aRootNameAndRef copyUpTo: $:)
 		  devs: (aDictionary associations collect: [ :each | each key -> (self repo: each value) ])
@@ -123,7 +124,7 @@ MetacelloMVSResolverTest >> resolve: aRootNameAndRef devs: aDictionary [
 MetacelloMVSResolverTest >> resolveRoots: aCollectionOfNamesAndRefs [
 	"Resolve from several roots, each name:ref, in order"
 
-	^ (MetacelloMVSResolver on: graph) resolveRoots: (aCollectionOfNamesAndRefs collect: [ :each |
+	^ (MetacelloMVSResolver on: graph source: source) resolveRoots: (aCollectionOfNamesAndRefs collect: [ :each |
 			   graph specFor: (self repo: each) project: (each copyUpTo: $:) loads: #(  ) ])
 ]
 
@@ -146,7 +147,8 @@ MetacelloMVSResolverTest >> selected: aName in: aBuildList [
 MetacelloMVSResolverTest >> setUp [
 
 	super setUp.
-	graph := MetacelloMVSGraph on: MetacelloMVSRecordedSource new
+	source := MetacelloMVSRecordedRepositorySource new.
+	graph := MetacelloMVSGraph new
 ]
 
 { #category : 'tests' }
@@ -186,7 +188,7 @@ MetacelloMVSResolverTest >> testACanonicalGraphHasNoWarnings [
 	self versions: #( 'v1.0.0' ) of: 'a'.
 	self version: 'v1.0.0' of: 'root' requires: #( 'a:v1.0.0' ).
 	self version: 'v1.0.0' of: 'a' requires: #(  ).
-	report := (MetacelloMVSResolver on: graph) resolve: (self repo: 'root:v1.0.0') project: 'root'.
+	report := (MetacelloMVSResolver on: graph source: source) resolve: (self repo: 'root:v1.0.0') project: 'root'.
 	self
 		assert: report resolves;
 		assert: report warnings isEmpty
@@ -212,7 +214,7 @@ MetacelloMVSResolverTest >> testADevProjectFromAForkReplacesTheOriginal [
 	self version: 'v1.0.0' of: 'a' requires: #( 'b:v1.0.0' ).
 	graph repository: 'github://fork/b' at: 'fix' requires: #(  ).
 	resolution := self
-		              resolveWith: (MetacelloMVSResolver on: graph)
+		              resolveWith: (MetacelloMVSResolver on: graph source: source)
 		              root: (self repo: 'a:v1.0.0')
 		              project: 'a'
 		              devs: { ('b' -> 'github://fork/b:fix') }.
@@ -265,7 +267,7 @@ MetacelloMVSResolverTest >> testADirectoryInDevMode [
 	self versions: #( 'v1.0.0' ) of: 'b'.
 	graph description: (self directory: '/work/a') requires: { (self class specAt: (self repo: 'b:v1.0.0')) }.
 	self version: 'v1.0.0' of: 'b' requires: #(  ).
-	resolution := (MetacelloMVSResolver on: graph) resolveRoots: { (self devSpec: 'a' at: (self directory: '/work/a')) }.
+	resolution := (MetacelloMVSResolver on: graph source: source) resolveRoots: { (self devSpec: 'a' at: (self directory: '/work/a')) }.
 	self assert: resolution resolves.
 	self assert: (self selected: 'a' in: resolution buildList) equals: (self directory: '/work/a').
 	self assert: (resolution buildList at: 'a') repository equals: (self directory: '/work/a').
@@ -277,8 +279,8 @@ MetacelloMVSResolverTest >> testADirectoryIsAnErrorOutsideDevMode [
 	"A directory has no versions: only dev mode takes it, and the error says so"
 
 	| resolution error |
-	graph repository: (self directory: '/work/a') versions: #(  ).
-	resolution := (MetacelloMVSResolver on: graph) resolveRoots: { (graph specFor: (self directory: '/work/a') project: 'a' loads: #(  )) }.
+	source repository: (self directory: '/work/a') versions: #(  ).
+	resolution := (MetacelloMVSResolver on: graph source: source) resolveRoots: { (graph specFor: (self directory: '/work/a') project: 'a' loads: #(  )) }.
 	error := resolution errors detect: [ :each | each kind = #invalidReference ].
 	self assert: (error text beginsWith: ('''' , (self directory: '/work/a') , ''' has no versions; take it in dev mode (--dev)'))
 ]
@@ -292,7 +294,7 @@ MetacelloMVSResolverTest >> testAFloatingVersionIsTheFirstOfItsSeriesWithAWarnin
 	self versions: #( 'v1.5.0' 'v1.6.0' 'v1.6.1' 'v1.6.x' ) of: 'dictionary'.
 	self version: 'v1.0.0' of: 'root' requires: #( 'dictionary:v1.6.x' ).
 	self version: 'v1.6.0' of: 'dictionary' requires: #(  ).
-	report := (MetacelloMVSResolver on: graph) resolve: (self repo: 'root:v1.0.0') project: 'root'.
+	report := (MetacelloMVSResolver on: graph source: source) resolve: (self repo: 'root:v1.0.0') project: 'root'.
 	self assert: report resolves.
 	self
 		assert: (report descriptionOf: report warnings first)
@@ -337,7 +339,7 @@ MetacelloMVSResolverTest >> testALeadingZeroIsAcceptedWithAWarning [
 	self versions: #( 'v1.01' 'v1.02' ) of: 'exporters'.
 	self version: 'v1.0.0' of: 'root' requires: #( 'exporters:v1.02' ).
 	self version: 'v1.02' of: 'exporters' requires: #(  ).
-	report := (MetacelloMVSResolver on: graph) resolve: (self repo: 'root:v1.0.0') project: 'root'.
+	report := (MetacelloMVSResolver on: graph source: source) resolve: (self repo: 'root:v1.0.0') project: 'root'.
 	self assert: report resolves.
 	self assert: report warnings size equals: 1.
 	self
@@ -472,8 +474,8 @@ MetacelloMVSResolverTest >> testAProjectInDevModeIsTheOneInstalledFromTheSameDes
 	self versions: #( 'v1.0.0' ) of: 'b'.
 	self version: 'v1.0.0' of: 'a' requires: #( 'b:v1.0.0' ).
 	graph description: (self directory: '/work/b') requires: #(  ).
-	resolution := (MetacelloMVSResolver on: graph)
-		              installed: { ('b' -> (graph specFor: (self directory: '/work/b') project: 'b' loads: #(  ))) } asDictionary;
+	resolution := (MetacelloMVSResolver on: graph source: source)
+		              registry: (self registryInstalling: { (graph specFor: (self directory: '/work/b') project: 'b' loads: #(  )) });
 		              resolveRoots: {
 				              (graph specFor: (self repo: 'a:v1.0.0') project: 'a' loads: #(  )).
 				              (self devSpec: 'b' at: (self directory: '/work/b')) }.
@@ -499,7 +501,7 @@ MetacelloMVSResolverTest >> testAProjectPutInDevModeTwiceIsAnError [
 	| resolution |
 	self version: 'master' of: 'b' requires: #(  ).
 	self version: 'fix' of: 'b' requires: #(  ).
-	resolution := (MetacelloMVSResolver on: graph) resolveRoots: {
+	resolution := (MetacelloMVSResolver on: graph source: source) resolveRoots: {
 			              (self devSpec: 'b' at: (self repo: 'b:master')).
 			              (self devSpec: 'b' at: (self repo: 'b:fix')) }.
 	self assert: (resolution errors collect: [ :each | each text ]) asArray equals: #( 'b is put in dev mode twice' )
@@ -535,7 +537,7 @@ MetacelloMVSResolverTest >> testAReplaceOfTheRootPinsItsVersionWithWarnings [
 
 	| report buildList |
 	self replaceSetUp.
-	report := (MetacelloMVSResolver on: graph) resolve: (self repo: 'root:v1.0.0') project: 'root'.
+	report := (MetacelloMVSResolver on: graph source: source) resolve: (self repo: 'root:v1.0.0') project: 'root'.
 	self assert: report errors isEmpty.
 	buildList := (self resolve: 'root:v1.0.0') buildList.
 	self
@@ -553,7 +555,7 @@ MetacelloMVSResolverTest >> testAReportHasErrorsAndWarnings [
 	self versions: #( 'v1.2' ) of: 'plural'.
 	self version: 'v1.0.0' of: 'root' requires: #( 'plural:v1.2' 'b:development' ).
 	self version: 'v1.2' of: 'plural' requires: #(  ).
-	report := (MetacelloMVSResolver on: graph) resolve: (self repo: 'root:v1.0.0') project: 'root'.
+	report := (MetacelloMVSResolver on: graph source: source) resolve: (self repo: 'root:v1.0.0') project: 'root'.
 	self
 		deny: report resolves;
 		assert: report errors size equals: 1;
@@ -568,7 +570,7 @@ MetacelloMVSResolverTest >> testAReportHasTheBuildList [
 	self versions: #( 'v3.0.0' 'v3.1.0' ) of: 'bloc'.
 	self version: 'v1.0.0' of: 'root' requires: #( 'bloc:v3.0.0' ).
 	self version: 'v3.0.0' of: 'bloc' requires: #(  ).
-	report := (MetacelloMVSResolver on: graph) resolve: (self repo: 'root:v1.0.0') project: 'root'.
+	report := (MetacelloMVSResolver on: graph source: source) resolve: (self repo: 'root:v1.0.0') project: 'root'.
 	self
 		assert: report resolves;
 		assert: (self selected: 'bloc' in: report buildList) equals: 'v3.0.0';
@@ -606,7 +608,7 @@ MetacelloMVSResolverTest >> testARootWithTwoRepositoriesIsAnError [
 		        repository: (self repo: 'a:v1.0.0');
 		        repository: 'github://fork/a:v1.0.0';
 		        yourself.
-	resolution := (MetacelloMVSResolver on: graph) resolveRoots: { spec }.
+	resolution := (MetacelloMVSResolver on: graph source: source) resolveRoots: { spec }.
 	self
 		assert: (resolution errors collect: [ :each | each text ]) asArray
 		equals: #( '''a'' declares 2 repositories instead of one' )
@@ -621,7 +623,7 @@ MetacelloMVSResolverTest >> testASelectedNonCanonicalVersionIsAWarning [
 	self versions: #( '1.2.7' ) of: 'charset'.
 	self version: 'v1.0.0' of: 'root' requires: #( 'charset:v1.2.7' ).
 	self version: '1.2.7' of: 'charset' requires: #(  ).
-	report := (MetacelloMVSResolver on: graph) resolve: (self repo: 'root:v1.0.0') project: 'root'.
+	report := (MetacelloMVSResolver on: graph source: source) resolve: (self repo: 'root:v1.0.0') project: 'root'.
 	self assert: report resolves.
 	self assert: (report warnings first text = 'charset 1.2.7, selected')
 ]
@@ -648,8 +650,8 @@ MetacelloMVSResolverTest >> testAVersionAskedOfAProjectInstalledAtABranchIsAnErr
 	self versions: #( 'v1.0.0' ) of: 'b'.
 	self version: 'v1.0.0' of: 'a' requires: #( 'b:v1.0.0' ).
 	self version: 'v1.0.0' of: 'b' requires: #(  ).
-	resolution := (MetacelloMVSResolver on: graph)
-		              installed: { ('b' -> (graph specFor: (self repo: 'b:master') project: 'b' loads: #(  ))) } asDictionary;
+	resolution := (MetacelloMVSResolver on: graph source: source)
+		              registry: (self registryInstalling: { (graph specFor: (self repo: 'b:master') project: 'b' loads: #(  )) });
 		              resolve: (self repo: 'a:v1.0.0') project: 'a'.
 	self
 		assert: (resolution errors collect: [ :each | each kind -> each text ]) asArray
@@ -663,11 +665,11 @@ MetacelloMVSResolverTest >> testAVersionAskedOfAProjectInstalledFromADirectoryIs
 	| resolution |
 	self versions: #( 'v1.0.0' ) of: 'a'.
 	self versions: #( 'v1.0.0' ) of: 'b'.
-	graph repository: (self directory: '/work/b') versions: #(  ).
+	source repository: (self directory: '/work/b') versions: #(  ).
 	self version: 'v1.0.0' of: 'a' requires: #( 'b:v1.0.0' ).
 	self version: 'v1.0.0' of: 'b' requires: #(  ).
-	resolution := (MetacelloMVSResolver on: graph)
-		              installed: { ('b' -> (graph specFor: (self directory: '/work/b') project: 'b' loads: #(  ))) } asDictionary;
+	resolution := (MetacelloMVSResolver on: graph source: source)
+		              registry: (self registryInstalling: { (graph specFor: (self directory: '/work/b') project: 'b' loads: #(  )) });
 		              resolve: (self repo: 'a:v1.0.0') project: 'a'.
 	self
 		assert: (resolution errors collect: [ :each | each kind ]) asArray
@@ -754,8 +756,8 @@ MetacelloMVSResolverTest >> testAnInstalledProjectInDevModeIsAnError [
 	self version: 'v1.0.0' of: 'b' requires: #(  ).
 	self version: 'master' of: 'b' requires: #(  ).
 	resolution := self
-		              resolveWith: ((MetacelloMVSResolver on: graph)
-				               installed: { ('b' -> (self installed: (self repo: 'b:v1.0.0') project: 'b')) } asDictionary;
+		              resolveWith: ((MetacelloMVSResolver on: graph source: source)
+				               registry: (self registryInstalling: { (self installed: (self repo: 'b:v1.0.0') project: 'b') });
 				               yourself)
 		              root: (self repo: 'a:v1.0.0')
 		              project: 'a'
@@ -774,8 +776,8 @@ MetacelloMVSResolverTest >> testAnInstalledVersionIsNeverDowngraded [
 	self version: 'v1.0.0' of: 'a' requires: #( 'b:v1.2.0' ).
 	self version: 'v1.2.0' of: 'b' requires: #(  ).
 	self version: 'v1.5.0' of: 'b' requires: #(  ).
-	buildList := ((MetacelloMVSResolver on: graph)
-		              installed: { ('b' -> (self installed: (self repo: 'b:v1.5.0') project: 'b')) } asDictionary;
+	buildList := ((MetacelloMVSResolver on: graph source: source)
+		              registry: (self registryInstalling: { (self installed: (self repo: 'b:v1.5.0') project: 'b') });
 		              resolve: (self repo: 'a:v1.0.0') project: 'a') buildList.
 	self
 		assert: (self selected: 'b' in: buildList) equals: 'v1.5.0';
@@ -789,12 +791,12 @@ MetacelloMVSResolverTest >> testAnOlderHigherPatchIsAWarning [
 	| report |
 	self versions: #( 'v1.0.0' ) of: 'root'.
 	self versions: #( 'v1.2.3' 'v1.2.4' ) of: 'lib'.
-	graph repository: (self repo: 'lib') dates: {
+	source repository: (self repo: 'lib') dates: {
 			('v1.2.3' -> (self date: '2024-05-01')).
 			('v1.2.4' -> (self date: '2023-01-01')) } asDictionary.
 	self version: 'v1.0.0' of: 'root' requires: #( 'lib:v1.2.3' ).
 	self version: 'v1.2.3' of: 'lib' requires: #(  ).
-	report := (MetacelloMVSResolver on: graph) resolve: (self repo: 'root:v1.0.0') project: 'root'.
+	report := (MetacelloMVSResolver on: graph source: source) resolve: (self repo: 'root:v1.0.0') project: 'root'.
 	self assert: report resolves.
 	self
 		assert: (report descriptionOf: report warnings first)
@@ -809,14 +811,14 @@ MetacelloMVSResolverTest >> testAnOlderMinorOrMajorIsFine [
 	| report |
 	self versions: #( 'v1.0.0' ) of: 'root'.
 	self versions: #( 'v1.2.5' 'v1.3.0' 'v2.1.0' 'v3.0.0' ) of: 'lib'.
-	graph repository: (self repo: 'lib') dates: {
+	source repository: (self repo: 'lib') dates: {
 			('v1.2.5' -> (self date: '2024-06-01')).
 			('v1.3.0' -> (self date: '2024-01-01')).
 			('v2.1.0' -> (self date: '2024-09-01')).
 			('v3.0.0' -> (self date: '2024-03-01')) } asDictionary.
 	self version: 'v1.0.0' of: 'root' requires: #( 'lib:v1.2.5' ).
 	self version: 'v1.2.5' of: 'lib' requires: #(  ).
-	report := (MetacelloMVSResolver on: graph) resolve: (self repo: 'root:v1.0.0') project: 'root'.
+	report := (MetacelloMVSResolver on: graph source: source) resolve: (self repo: 'root:v1.0.0') project: 'root'.
 	self assert: report warnings isEmpty
 ]
 
@@ -826,16 +828,16 @@ MetacelloMVSResolverTest >> testAnotherCapitalizationIsTheSameRepositoryWithAWar
 	| report buildList |
 	self versions: #( 'v1.0.0' ) of: 'root'.
 	self versions: #( 'v1.0.0' ) of: 'tool'.
-	graph repository: 'github://upstream/bloc' versions: #( 'v3.0.0' 'v3.1.0' ).
+	source repository: 'github://upstream/bloc' versions: #( 'v3.0.0' 'v3.1.0' ).
 	"GitHub answers the same tags whatever the capitalization"
-	graph repository: 'github://Upstream/Bloc' versions: #( 'v3.0.0' 'v3.1.0' ).
+	source repository: 'github://Upstream/Bloc' versions: #( 'v3.0.0' 'v3.1.0' ).
 	self version: 'v1.0.0' of: 'root' requires: {
 			'tool:v1.0.0'.
 			(self project: 'Bloc' at: 'upstream/bloc:v3.0.0') }.
 	self version: 'v1.0.0' of: 'tool' requires: { (self project: 'Bloc' at: 'Upstream/Bloc:v3.1.0') }.
 	graph repository: 'github://upstream/bloc' at: 'v3.0.0' requires: #(  ).
 	graph repository: 'github://upstream/bloc' at: 'v3.1.0' requires: #(  ).
-	report := (MetacelloMVSResolver on: graph) resolve: (self repo: 'root:v1.0.0') project: 'root'.
+	report := (MetacelloMVSResolver on: graph source: source) resolve: (self repo: 'root:v1.0.0') project: 'root'.
 	self assert: report resolves.
 	self
 		assert: (report descriptionOf: report warnings first)
@@ -854,14 +856,14 @@ MetacelloMVSResolverTest >> testChronologyIsCheckedOncePerRepository [
 	self versions: #( 'v1.0.0' ) of: 'root'.
 	self versions: #( 'v1.0.0' ) of: 'other'.
 	self versions: #( 'v1.2.3' 'v1.2.4' ) of: 'lib'.
-	graph repository: (self repo: 'lib') dates: {
+	source repository: (self repo: 'lib') dates: {
 			('v1.2.3' -> (self date: '2024-05-01')).
 			('v1.2.4' -> (self date: '2023-01-01')) } asDictionary.
 	self version: 'v1.0.0' of: 'root' requires: #( 'lib:v1.2.3' 'other:v1.0.0' ).
 	self version: 'v1.0.0' of: 'other' requires: #( 'lib:v1.2.4' ).
 	self version: 'v1.2.3' of: 'lib' requires: #(  ).
 	self version: 'v1.2.4' of: 'lib' requires: #(  ).
-	report := (MetacelloMVSResolver on: graph) resolve: (self repo: 'root:v1.0.0') project: 'root'.
+	report := (MetacelloMVSResolver on: graph source: source) resolve: (self repo: 'root:v1.0.0') project: 'root'.
 	self assert: report warnings size equals: 1
 ]
 
@@ -874,7 +876,7 @@ MetacelloMVSResolverTest >> testDevProjectsAloneAreTheRoots [
 	self version: 'main' of: 'b' requires: #(  ).
 	self versions: #( 'v1.0.0' ) of: 'c'.
 	self version: 'v1.0.0' of: 'c' requires: #(  ).
-	resolution := (MetacelloMVSResolver on: graph) resolveRoots: {
+	resolution := (MetacelloMVSResolver on: graph source: source) resolveRoots: {
 			              ((graph specFor: (self repo: 'a:master') project: 'a' loads: #( 'Tests' ))
 				               beDev;
 				               yourself).
@@ -987,14 +989,14 @@ MetacelloMVSResolverTest >> testNoProblemsForAGraphThatResolves [
 	self versions: #( 'v1.0.0' ) of: 'a'.
 	self version: 'v1.0.0' of: 'root' requires: #( 'a:v1.0.0' ).
 	self version: 'v1.0.0' of: 'a' requires: #(  ).
-	self assert: ((MetacelloMVSResolver on: graph) resolve: (self repo: 'root:v1.0.0') project: 'root') errors isEmpty
+	self assert: ((MetacelloMVSResolver on: graph source: source) resolve: (self repo: 'root:v1.0.0') project: 'root') errors isEmpty
 ]
 
 { #category : 'tests - dev mode' }
 MetacelloMVSResolverTest >> testNothingToLoadIsAnError [
 
 	self
-		assert: (((MetacelloMVSResolver on: graph) resolveRoots: #(  )) errors collect: [ :each | each kind ]) asArray
+		assert: (((MetacelloMVSResolver on: graph source: source) resolveRoots: #(  )) errors collect: [ :each | each kind ]) asArray
 		equals: #( #invalidReference )
 ]
 
@@ -1027,7 +1029,7 @@ MetacelloMVSResolverTest >> testProblemsListsEveryErrorOfTheGraph [
 	self version: 'v1.0.0' of: 'root' requires: #( 'a:v1.0.0' 'b:development' 'c:v2.0.0' ).
 	self version: 'v1.0.0' of: 'a' requires: #( 'c:v1.0.0' 'd' ).
 	self version: 'v2.0.0' of: 'c' requires: #(  ).
-	problems := ((MetacelloMVSResolver on: graph) resolve: (self repo: 'root:v1.0.0') project: 'root') errors.
+	problems := ((MetacelloMVSResolver on: graph source: source) resolve: (self repo: 'root:v1.0.0') project: 'root') errors.
 	self assert: (problems collect: [ :each | each kind ]) asArray equals: {
 			#unversionedReference.
 			#majorConflict.
@@ -1043,7 +1045,7 @@ MetacelloMVSResolverTest >> testProblemsReportsAProblemOnce [
 	| problems |
 	self versions: #( 'v1.0.0' ) of: 'root'.
 	self version: 'v1.0.0' of: 'root' requires: #( 'dictionary:development' 'dictionary:development' ).
-	problems := ((MetacelloMVSResolver on: graph) resolve: (self repo: 'root:v1.0.0') project: 'root') errors.
+	problems := ((MetacelloMVSResolver on: graph source: source) resolve: (self repo: 'root:v1.0.0') project: 'root') errors.
 	self assert: problems size equals: 1
 ]
 
@@ -1053,7 +1055,7 @@ MetacelloMVSResolverTest >> testRequirementsOfVersionsNotSelectedStillCountWhenU
 
 	| buildList |
 	self givenADependencyOfAVersionNotSelected.
-	buildList := ((MetacelloMVSResolver on: graph)
+	buildList := ((MetacelloMVSResolver on: graph source: source)
 		              dropUnused: false;
 		              resolve: (self repo: 'a:v1.0.0') project: 'a') buildList.
 	self
@@ -1177,7 +1179,7 @@ MetacelloMVSResolverTest >> testTheReportKeepsWhatWasAskedAndWhatItResolvedTo [
 	self version: 'v3.1.0' of: 'bloc' requires: #(  ).
 	report := self resolve: 'root:v1.0.0'.
 	asked := report requirements select: [ :each | each repository = (self repo: 'bloc') ].
-	self assert: (asked collect: [ :each | each from printString -> (graph versionStringOf: each asked) ]) asArray equals: {
+	self assert: (asked collect: [ :each | each from printString -> (source versionStringOf: (graph descriptionOf: each asked)) ]) asArray equals: {
 			('github://o/album v0.10.0' -> 'v3.0.0').
 			('github://o/toplo v0.11.0' -> 'v3.0.0').
 			('github://o/album v0.11.0' -> 'v3.1.0') }.
@@ -1209,7 +1211,7 @@ MetacelloMVSResolverTest >> testTheRootCanNameItsProject [
 	| buildList |
 	self versions: #( 'v1.0.0' ) of: 'a'.
 	self version: 'v1.0.0' of: 'a' requires: #(  ).
-	buildList := ((MetacelloMVSResolver on: graph) resolve: (self repo: 'a:v1.0.0') project: 'A') buildList.
+	buildList := ((MetacelloMVSResolver on: graph source: source) resolve: (self repo: 'a:v1.0.0') project: 'A') buildList.
 	self assert: (buildList at: 'A') project equals: 'A'
 ]
 
@@ -1242,7 +1244,7 @@ MetacelloMVSResolverTest >> testTheSameProjectFromTheSameRepositoryIsFine [
 	| buildList |
 	self versions: #( 'v1.0.0' ) of: 'root'.
 	self versions: #( 'v1.0.0' ) of: 'tool'.
-	graph repository: 'github://upstream/bloc' versions: #( 'v3.0.0' 'v3.1.0' ).
+	source repository: 'github://upstream/bloc' versions: #( 'v3.0.0' 'v3.1.0' ).
 	self version: 'v1.0.0' of: 'root' requires: {
 			'tool:v1.0.0'.
 			(self project: 'Bloc' at: 'upstream/bloc:v3.0.0') }.
@@ -1306,8 +1308,8 @@ MetacelloMVSResolverTest >> testTwoForksOfAProjectAreAnError [
 	| report error |
 	self versions: #( 'v1.0.0' ) of: 'root'.
 	self versions: #( 'v1.0.0' ) of: 'tool'.
-	graph repository: 'github://fork/bloc' versions: #( 'v0.9.119' ).
-	graph repository: 'github://upstream/bloc' versions: #( 'v3.0.0' ).
+	source repository: 'github://fork/bloc' versions: #( 'v0.9.119' ).
+	source repository: 'github://upstream/bloc' versions: #( 'v3.0.0' ).
 	self version: 'v1.0.0' of: 'root' requires: {
 			'tool:v1.0.0'.
 			(self project: 'Bloc' at: 'upstream/bloc:v3.0.0') }.
@@ -1386,5 +1388,5 @@ MetacelloMVSResolverTest >> version: aVersion of: aName requires: anArray [
 { #category : 'running' }
 MetacelloMVSResolverTest >> versions: tagArray of: aName [
 
-	graph repository: (self repo: aName) versions: tagArray
+	source repository: (self repo: aName) versions: tagArray
 ]

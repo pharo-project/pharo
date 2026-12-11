@@ -31,13 +31,6 @@ MetacelloMVSCandidateVersion >> appliesReplaces [
 	^ false
 ]
 
-{ #category : 'accessing' }
-MetacelloMVSCandidateVersion >> baselineFrom: aSource [
-	"The Monticello definitions of my baseline, read from my repository as my version says"
-
-	^ version baselineOf: self from: aSource
-]
-
 { #category : 'pins' }
 MetacelloMVSCandidateVersion >> beLocked [
 
@@ -79,13 +72,6 @@ MetacelloMVSCandidateVersion >> displayName [
 	"How the report names me: my project and version (Famix v1.2.1), or the description of my dev root"
 
 	^ self project , ' ' , version printString
-]
-
-{ #category : 'accessing' }
-MetacelloMVSCandidateVersion >> fileFormatFrom: aSource [
-	"The format of my packages, read from my repository as my version says"
-
-	^ version fileFormatOf: self from: aSource
 ]
 
 { #category : 'requiring' }

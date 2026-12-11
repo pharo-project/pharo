@@ -11,7 +11,7 @@ Class {
 
 { #category : 'private' }
 MetacelloResolutionTest >> lock2 [
-	"TestToLock2, its version built from the baseline in the image"
+	"TestToLock2, its version built from the test baseline class"
 
 	| spec |
 	Metacello new
@@ -19,7 +19,7 @@ MetacelloResolutionTest >> lock2 [
 		repository: 'http://repo.com';
 		register.
 	spec := MetacelloProjectRegistration projectSpecForClassNamed: 'TestToLock2' ifAbsent: [ self fail ].
-	spec ensureProjectLoadedWithEngine: MetacelloScriptEngine new.
+	spec project: (BaselineOfTestToLock2 new initalizeProjectWithRepositoryDescription: spec repositoryDescriptions).
 	^ MetacelloResolvedProject projectSpec: spec
 ]
 

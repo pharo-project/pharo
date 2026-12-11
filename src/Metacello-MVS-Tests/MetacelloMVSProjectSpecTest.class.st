@@ -6,7 +6,8 @@ Class {
 	#superclass : 'MetacelloTestCase',
 	#instVars : [
 		'graph',
-		'resolver'
+		'resolver',
+		'source'
 	],
 	#category : 'Metacello-MVS-Tests',
 	#package : 'Metacello-MVS-Tests'
@@ -23,8 +24,9 @@ MetacelloMVSProjectSpecTest >> directory: aPathString [
 MetacelloMVSProjectSpecTest >> setUp [
 
 	super setUp.
-	graph := MetacelloMVSGraph on: MetacelloMVSRecordedSource new.
-	resolver := MetacelloMVSResolver on: graph
+	source := MetacelloMVSRecordedRepositorySource new.
+	graph := MetacelloMVSGraph new.
+	resolver := MetacelloMVSResolver on: graph source: source
 ]
 
 { #category : 'tests' }
@@ -45,7 +47,7 @@ MetacelloMVSProjectSpecTest >> testABranchOrNoVersionIsNotAMinimum [
 { #category : 'tests' }
 MetacelloMVSProjectSpecTest >> testADirectoryIsNamedByItsWholeDescription [
 
-	self assert: (graph repositoryUrlOf: (self spec: (self directory: '/tmp/n/src'))) equals: (self directory: '/tmp/n/src')
+	self assert: (resolver repositoryUrlOf: (self spec: (self directory: '/tmp/n/src'))) equals: (self directory: '/tmp/n/src')
 ]
 
 { #category : 'tests' }
@@ -71,17 +73,14 @@ MetacelloMVSProjectSpecTest >> testAVersionIsItsMinimum [
 { #category : 'tests' }
 MetacelloMVSProjectSpecTest >> testOnlyRepositoriesThatPublishVersionsHaveVersions [
 
-	| source |
-	source := MetacelloMVSRecordedSource new.
 	source
 		repository: 'github://o/n' versions: #( 'v1.6.0' );
 		repository: 'github://o/m' versions: #(  );
 		repository: (self directory: '/tmp/n') versions: #(  ).
-	graph := MetacelloMVSGraph on: source.
 	self
-		assert: (graph hasVersions: (self spec: 'github://o/n:v1.6.0/src') ifFail: [ :why | self fail: why ]);
-		deny: (graph hasVersions: (self spec: 'github://o/m:v1.6.0/src') ifFail: [ :why | self fail: why ]);
-		deny: (graph hasVersions: (self spec: (self directory: '/tmp/n')) ifFail: [ :why | self fail: why ])
+		assert: (resolver hasVersions: (self spec: 'github://o/n:v1.6.0/src') ifFail: [ :why | self fail: why ]);
+		deny: (resolver hasVersions: (self spec: 'github://o/m:v1.6.0/src') ifFail: [ :why | self fail: why ]);
+		deny: (resolver hasVersions: (self spec: (self directory: '/tmp/n')) ifFail: [ :why | self fail: why ])
 ]
 
 { #category : 'tests' }
@@ -90,12 +89,12 @@ MetacelloMVSProjectSpecTest >> testSplitsARepositoryString [
 	| spec |
 	spec := self spec: 'github://pharo-graphics/Alexandrie:master/src'.
 	self
-		assert: (graph repositoryUrlOf: spec) equals: 'github://pharo-graphics/Alexandrie';
-		assert: (graph versionStringOf: spec) equals: 'master'
+		assert: (resolver repositoryUrlOf: spec) equals: 'github://pharo-graphics/Alexandrie';
+		assert: (resolver versionStringOf: spec) equals: 'master'
 ]
 
 { #category : 'tests' }
 MetacelloMVSProjectSpecTest >> testWithRefWithoutPath [
 
-	self assert: (graph versionStringOf: (self spec: 'github://owner/name:v1.2.0')) equals: 'v1.2.0'
+	self assert: (resolver versionStringOf: (self spec: 'github://owner/name:v1.2.0')) equals: 'v1.2.0'
 ]
