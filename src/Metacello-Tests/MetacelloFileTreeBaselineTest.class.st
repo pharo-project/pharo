@@ -1,5 +1,5 @@
 "
-A FileTree directory (filetree://) answers the baseline it holds now, read by Monticello, without loading it. Its packages are directories, never .mcz files. Written on a memory file system
+I test how a FileTree directory (`MCFileTreeRepository`) answers the baseline it holds. I write a FileTree `BaselineOfFoo` package on a memory file system, then read it back with `baselineOf:`, without loading it.
 "
 Class {
 	#name : 'MetacelloFileTreeBaselineTest',

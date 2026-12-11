@@ -127,13 +127,6 @@ MetacelloResolvedProject >> projectSpec [
 	^ projectSpec
 ]
 
-{ #category : 'accessing' }
-MetacelloResolvedProject >> repositoryDescriptionDo: aBlock [
-	"Give aBlock the description of the repository I am loaded from"
-
-	aBlock value: self projectSpec repositorySpecs first description
-]
-
 { #category : 'findings' }
 MetacelloResolvedProject >> request [
 	"The MetacelloProjectRequest a finding about me is about: the last one that asked for me"

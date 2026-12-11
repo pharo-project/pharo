@@ -131,13 +131,6 @@ MetacelloUserRequest >> printRequiredByOn: aStream [
 	"A finding about the load as a whole: nobody but the script asked"
 ]
 
-{ #category : 'accessing' }
-MetacelloUserRequest >> repositoryDescriptionDo: aBlock [
-	"The user asks for the roots from no repository"
-
-	
-]
-
 { #category : 'requirements' }
 MetacelloUserRequest >> request [
 	"The request a finding about me is about: I am the request of the load as a whole"

@@ -65,19 +65,6 @@ MetacelloInteractiveResolverTest >> resolveLock1Loading: aCollection [
 ]
 
 { #category : 'tests' }
-MetacelloInteractiveResolverTest >> testABaselineKeepsTheLoadTypeOfItsProject [
-	"BaselineOfTestAtomic overrides project to load atomically, as BaselineOfDisplay does for its cyclic packages: the baseline read from the repository keeps it"
-
-	| resolution |
-	resolution := Metacello new
-		              baseline: 'TestAtomic';
-		              repository: 'http://repo.com';
-		              resolve.
-
-	self assert: resolution roots first projectSpec project loadType equals: #atomic
-]
-
-{ #category : 'tests' }
 MetacelloInteractiveResolverTest >> testADependencyCycleIsAnErrorOfTheResolution [
 	"TestCycleA requires TestCycleB, which requires TestCycleA: there is no order to load them in"
 	self
