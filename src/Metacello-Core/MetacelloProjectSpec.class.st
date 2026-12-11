@@ -420,6 +420,13 @@ MetacelloProjectSpec >> resolveToLoadableSpec [
 	^self copy
 ]
 
+{ #category : 'testing' }
+MetacelloProjectSpec >> shouldSelectVersion [
+	"Whether a resolver selects my version among those my repository publishes. Not in dev mode, nor from the Pharo version: those are taken at the description they name (see MetacelloDevVersion)"
+
+	^ self isDev not and: [ self isFromPharoVersion not ]
+]
+
 { #category : 'accessing' }
 MetacelloProjectSpec >> strict [
 	

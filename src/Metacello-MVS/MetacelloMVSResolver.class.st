@@ -58,9 +58,9 @@ MetacelloMVSResolver >> addProjectOf: aCandidate to: aResolution [
 
 { #category : 'resolving' }
 MetacelloMVSResolver >> addRoot: aRootSpec [
-	"Count the project of aRootSpec among the roots, once: it must be in dev mode, come from the Pharo version, or name a repository with versions"
+	"Count the project of aRootSpec among the roots, once: it must be taken at its description (see MetacelloProjectSpec>>shouldSelectVersion), or name a repository with versions"
 
-	(aRootSpec isDev or: [ aRootSpec isFromPharoVersion or: [ self hasVersions: aRootSpec ifFail: [ :text | ^ self error: #repositoryFailure text: text on: user ] ] ])
+	(aRootSpec shouldSelectVersion not or: [ self hasVersions: aRootSpec ifFail: [ :text | ^ self error: #repositoryFailure text: text on: user ] ])
 		ifTrue: [ (rootNames includes: (graph projectOf: aRootSpec)) ifFalse: [ rootNames add: (graph projectOf: aRootSpec) ] ]
 		ifFalse: [ self error: #invalidReference text: (self whyNoVersions: aRootSpec) on: user ]
 ]
@@ -569,7 +569,7 @@ MetacelloMVSResolver >> require: aRequiredSpec by: aCandidate [
 	located := self locate: aRequiredSpec by: aCandidate ifUnknown: [ :text | ^ self error: #unknownProject text: text about: aCandidate in: requirement ].
 	"replacements holds both the root's replaces (spec replace:with:, an exact version) and the projects in dev mode: what comes back is located when nothing replaces it, a replace, or a dev spec"
 	replaced := self replacementFor: located by: aCandidate in: requirement.
-	(replaced isDev or: [ replaced isFromPharoVersion ]) ifTrue: [ ^ self requireDev: replaced by: aCandidate in: requirement ].
+	replaced shouldSelectVersion ifFalse: [ ^ self requireDev: replaced by: aCandidate in: requirement ].
 	(self hasVersions: replaced ifFail: [ :text | ^ self error: #repositoryFailure text: text about: aCandidate in: requirement ]) ifFalse: [
 			^ self
 				  error: #invalidReference

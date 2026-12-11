@@ -71,6 +71,18 @@ MetacelloMVSProjectSpecTest >> testAVersionIsItsMinimum [
 ]
 
 { #category : 'tests' }
+MetacelloMVSProjectSpecTest >> testOnlyASpecNotInDevModeNorFromThePharoVersionSelectsAVersion [
+
+	self
+		assert: (self spec: 'github://o/n:v1.0.0/src') shouldSelectVersion;
+		deny: ((self spec: 'github://o/n:master/src')
+			 beDev;
+			 yourself) shouldSelectVersion;
+		deny:
+		(MetacelloMVSGraph new specFor: MetacelloPharoVersion repositoryDescription project: 'Bar' loads: #(  )) shouldSelectVersion
+]
+
+{ #category : 'tests' }
 MetacelloMVSProjectSpecTest >> testOnlyRepositoriesThatPublishVersionsHaveVersions [
 
 	source
