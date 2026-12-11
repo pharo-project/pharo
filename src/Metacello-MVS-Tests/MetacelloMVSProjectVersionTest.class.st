@@ -1,5 +1,5 @@
 "
-I test what MVS reads from baselines (warnings, Pharo versions, replaces, groups, locks), on baselines written by hand in a MetacelloMVSRecordedSource.
+I test what MVS reads from baselines (warnings, Pharo versions, replaces, groups, locks), on baselines written by hand in a MetacelloMVSRecordedRepositorySource.
 "
 Class {
 	#name : 'MetacelloMVSProjectVersionTest',
@@ -123,7 +123,7 @@ MetacelloMVSProjectVersionTest >> selectionOf: aRepositoryString project: aProje
 	"The candidate for aRepositoryString at its minimum, for the project aProjectName"
 
 	| parts spec resolver user |
-	parts := MetacelloMVSGraph on: MetacelloMVSRecordedSource new.
+	parts := MetacelloMVSGraph on: MetacelloMVSRecordedRepositorySource new.
 	resolver := MetacelloMVSResolver on: parts.
 	user := MetacelloUserRequest new.
 	spec := parts specFor: aRepositoryString project: aProjectName loads: #(  ).
@@ -134,7 +134,7 @@ MetacelloMVSProjectVersionTest >> selectionOf: aRepositoryString project: aProje
 MetacelloMVSProjectVersionTest >> setUp [
 
 	super setUp.
-	source := MetacelloMVSRecordedSource new.
+	source := MetacelloMVSRecordedRepositorySource new.
 	graph := MetacelloMVSGraph on: source
 ]
 

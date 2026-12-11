@@ -1,5 +1,5 @@
 "
-I am what a version source answers for one version: the Monticello definitions of its BaselineOf class, as read from wherever the source keeps it, with the problems the source found while reading it. MetacelloMVSGraph runs them in the sandbox.
+I am what a repository source answers for one version: the Monticello definitions of its BaselineOf class, as read from wherever the source keeps it, with the problems the source found while reading it. MetacelloMVSGraph runs them in the sandbox.
 
 definitions: the class and method definitions of the BaselineOf, or nil when there is no baseline to read (then problems say why).
 repositoryDescription: where the baseline was read from, as repository:version/path, what the baseline sees as its own repository.

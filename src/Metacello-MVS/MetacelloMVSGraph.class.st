@@ -1,5 +1,5 @@
 "
-I am the facts resolution works on: the versions and dates of each repository, and the reading of the baseline of each version. What I was told (tests) is kept; anything else I ask my source (a MetacelloMVSVersionSource) once, and cache.
+I am the facts resolution works on: the versions and dates of each repository, and the reading of the baseline of each version. What I was told (tests) is kept; anything else I ask my source (a MetacelloRepositorySource) once, and cache.
 
 The source answers baseline definitions; I run them in a MetacelloBaselineSandbox, checking the minimum Pharo against pharoMajor (this image's unless told), and keep the MetacelloMVSBaselineReading. I never signal: the baseline is third-party code, so whatever it fails with becomes a finding, and a repository whose versions cannot be read has no versions and a failure (failureOf:).
 "
@@ -20,7 +20,7 @@ Class {
 
 { #category : 'instance creation' }
 MetacelloMVSGraph class >> new [
-	self error: 'A graph needs a version source: use on:'
+	self error: 'A graph needs a repository source: use on:'
 ]
 
 { #category : 'instance creation' }

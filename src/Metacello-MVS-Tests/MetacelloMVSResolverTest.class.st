@@ -15,7 +15,7 @@ MetacelloMVSResolverTest class >> specAt: aRepositoryString [
 
 	| rest |
 	rest := aRepositoryString allButFirst: (aRepositoryString indexOfSubCollection: '://') + 2.
-	^ (MetacelloMVSGraph on: MetacelloMVSRecordedSource new) specFor: aRepositoryString project: ((rest substrings: '/\') second copyUpTo: $:) loads: #(  )
+	^ (MetacelloMVSGraph on: MetacelloMVSRecordedRepositorySource new) specFor: aRepositoryString project: ((rest substrings: '/\') second copyUpTo: $:) loads: #(  )
 ]
 
 { #category : 'specs' }
@@ -146,7 +146,7 @@ MetacelloMVSResolverTest >> selected: aName in: aBuildList [
 MetacelloMVSResolverTest >> setUp [
 
 	super setUp.
-	graph := MetacelloMVSGraph on: MetacelloMVSRecordedSource new
+	graph := MetacelloMVSGraph on: MetacelloMVSRecordedRepositorySource new
 ]
 
 { #category : 'tests' }

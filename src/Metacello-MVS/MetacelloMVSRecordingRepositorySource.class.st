@@ -1,9 +1,9 @@
 "
-I am a version source that answers what another source answers, and records it as an MetacelloMVSRecordedSource (recorded), to keep as a fixture: tags, dates, failures to read tags, and the baseline definitions of each version read. Only what the resolution asks is recorded.
+I am a repository source that answers what another source answers, and records it as an MetacelloMVSRecordedRepositorySource (recorded), to keep as a fixture: tags, dates, failures to read tags, and the baseline definitions of each version read. Only what the resolution asks is recorded.
 "
 Class {
-	#name : 'MetacelloMVSRecordingSource',
-	#superclass : 'MetacelloMVSVersionSource',
+	#name : 'MetacelloMVSRecordingRepositorySource',
+	#superclass : 'MetacelloRepositorySource',
 	#instVars : [
 		'source',
 		'recorded'
@@ -13,7 +13,7 @@ Class {
 }
 
 { #category : 'recording' }
-MetacelloMVSRecordingSource >> baselineOf: aCandidate [
+MetacelloMVSRecordingRepositorySource >> baselineOf: aCandidate [
 
 	| baseline |
 	baseline := source baselineOf: aCandidate.
@@ -22,21 +22,21 @@ MetacelloMVSRecordingSource >> baselineOf: aCandidate [
 ]
 
 { #category : 'recording' }
-MetacelloMVSRecordingSource >> recorded [
-	"What the source answered so far, as an MetacelloMVSRecordedSource"
+MetacelloMVSRecordingRepositorySource >> recorded [
+	"What the source answered so far, as an MetacelloMVSRecordedRepositorySource"
 
 	^ recorded
 ]
 
 { #category : 'recording' }
-MetacelloMVSRecordingSource >> source: aVersionSource [
+MetacelloMVSRecordingRepositorySource >> source: aVersionSource [
 
 	source := aVersionSource.
-	recorded := MetacelloMVSRecordedSource new
+	recorded := MetacelloMVSRecordedRepositorySource new
 ]
 
 { #category : 'accessing' }
-MetacelloMVSRecordingSource >> versionsOf: aRepository ifFail: aBlock [
+MetacelloMVSRecordingRepositorySource >> versionsOf: aRepository ifFail: aBlock [
 
 	| answer |
 	answer := source versionsOf: aRepository ifFail: [ :text |

@@ -10,7 +10,7 @@ ClapMetacelloTest >> fooRequiringBar: aBarVersion loader: aLoader [
 	"An offline MVS load of Foo v1.0.0, which requires Bar at aBarVersion: the recorded source only has Bar v1.1.0"
 
 	| source |
-	source := MetacelloMVSRecordedSource new.
+	source := MetacelloMVSRecordedRepositorySource new.
 	source
 		repository: 'github://acme/Foo'
 		version: 'v1.0.0'

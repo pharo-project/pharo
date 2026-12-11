@@ -1,18 +1,18 @@
 Class {
-	#name : 'MetacelloMVSRecordedSourceTest',
+	#name : 'MetacelloMVSRecordedRepositorySourceTest',
 	#superclass : 'MetacelloMVSProjectVersionTest',
 	#category : 'Metacello-MVS-Tests',
 	#package : 'Metacello-MVS-Tests'
 }
 
 { #category : 'testing' }
-MetacelloMVSRecordedSourceTest class >> shouldInheritSelectors [
+MetacelloMVSRecordedRepositorySourceTest class >> shouldInheritSelectors [
 
 	^ false
 ]
 
 { #category : 'helpers' }
-MetacelloMVSRecordedSourceTest >> evaluate: aString [
+MetacelloMVSRecordedRepositorySourceTest >> evaluate: aString [
 	"Evaluate aString with the core compiler only (OpalCompiler>>#evaluate: belongs to OpalCompiler-UI, not in Metacello's image)"
 
 	^ (self class compiler
@@ -22,11 +22,11 @@ MetacelloMVSRecordedSourceTest >> evaluate: aString [
 ]
 
 { #category : 'tests' }
-MetacelloMVSRecordedSourceTest >> replayOf: aRootString [
+MetacelloMVSRecordedRepositorySourceTest >> replayOf: aRootString [
 	"Resolve aRootString (github://acme/Name:version, whose project is Name) recording what the source written by hand answers, and answer the recorded source rebuilt from its code"
 
 	| recording |
-	recording := MetacelloMVSRecordingSource new source: source.
+	recording := MetacelloMVSRecordingRepositorySource new source: source.
 	(MetacelloMVSResolver on: (MetacelloMVSGraph on: recording))
 		resolve: aRootString
 		project: ((aRootString copyAfterLast: $/) copyUpTo: $:).
@@ -34,7 +34,7 @@ MetacelloMVSRecordedSourceTest >> replayOf: aRootString [
 ]
 
 { #category : 'tests' }
-MetacelloMVSRecordedSourceTest >> testReplaysAFailingBaseline [
+MetacelloMVSRecordedRepositorySourceTest >> testReplaysAFailingBaseline [
 
 	| replayed projectVersion |
 	source repository: 'github://acme/Foo' versions: #( 'v1.0.0' ).
@@ -48,7 +48,7 @@ MetacelloMVSRecordedSourceTest >> testReplaysAFailingBaseline [
 ]
 
 { #category : 'tests' }
-MetacelloMVSRecordedSourceTest >> testReplaysTheResolution [
+MetacelloMVSRecordedRepositorySourceTest >> testReplaysTheResolution [
 
 	| replayed report |
 	source
@@ -78,10 +78,10 @@ MetacelloMVSRecordedSourceTest >> testReplaysTheResolution [
 ]
 
 { #category : 'tests' }
-MetacelloMVSRecordedSourceTest >> testStoresItsBaselines [
+MetacelloMVSRecordedRepositorySourceTest >> testStoresItsBaselines [
 
 	| recorded copy baseline projectVersion |
-	recorded := MetacelloMVSRecordedSource new
+	recorded := MetacelloMVSRecordedRepositorySource new
 		            repository: 'github://acme/Foo' versions: #( 'v1.0.0' );
 		            repository: 'github://acme/Bar' failsWith: 'no network';
 		            repository: 'github://acme/Foo'
@@ -108,7 +108,7 @@ MetacelloMVSRecordedSourceTest >> testStoresItsBaselines [
 ]
 
 { #category : 'tests' }
-MetacelloMVSRecordedSourceTest >> testStoresOnlyTheMethodsOfTheBaselineClass [
+MetacelloMVSRecordedRepositorySourceTest >> testStoresOnlyTheMethodsOfTheBaselineClass [
 	"Like PCRE2: its baseline package also holds a formatter, which the reading of the baseline never compiles"
 
 	| recorded definitions copy baseline |
@@ -123,7 +123,7 @@ MetacelloMVSRecordedSourceTest >> testStoresOnlyTheMethodsOfTheBaselineClass [
 				 yourself);
 		add: (MCMethodDefinition className: 'FooFormatter' selector: #format category: 'formatting' timeStamp: '' source: 'format
 	^ codeStream').
-	recorded := MetacelloMVSRecordedSource new
+	recorded := MetacelloMVSRecordedRepositorySource new
 		            repository: 'github://acme/Foo'
 		            at: 'v1.0.0'
 		            baseline: (MetacelloBaselineDefinitions definitions: definitions repository: 'github://acme/Foo:v1.0.0');

@@ -1,11 +1,15 @@
 "
-I am the version source mvs reads real repositories through: I ask the repository Metacello's platform creates for a repository string (Iceberg's when it integrates) for its versions (MCRepository>>versions) and for the baseline at a version (MCRepository>>baselineOf:atVersion:). Fetching, caching and reading files are the repository's.
+I am where mvs learns about repositories: their versions (each with a name and a date, like a git tag), and, for a version, the definitions of its baseline (a `MetacelloBaselineDefinitions`). I answer data only: `MetacelloMVSGraph` runs baselines in the sandbox.
+
+I read real repositories: I ask the repository Metacello's platform creates for a repository string (Iceberg's when it integrates) for its versions (`MCRepository>>versions`) and for the baseline at a version (`MCRepository>>baselineOf:atVersion:`). Fetching, caching and reading files are the repository's.
 
 Repositories that know no versions (Monticello's) answer none, so nothing of them is ever selected.
+
+Subclasses answer from elsewhere: `MetacelloMVSRecordedRepositorySource` (versions and baselines given up front: replayed from a recording, or written by hand in tests), `MetacelloMVSRecordingRepositorySource` (records another repository source).
 "
 Class {
-	#name : 'MetacelloMVSRepositorySource',
-	#superclass : 'MetacelloMVSVersionSource',
+	#name : 'MetacelloRepositorySource',
+	#superclass : 'Object',
 	#instVars : [
 		'repositories'
 	],
@@ -14,7 +18,7 @@ Class {
 }
 
 { #category : 'reading' }
-MetacelloMVSRepositorySource >> baselineOf: aCandidate [
+MetacelloRepositorySource >> baselineOf: aCandidate [
 	"The baseline of the version of aCandidate, as its repository reads it, with a warning when its packages are in FileTree format. Never signals: what cannot be read becomes a problem"
 
 	| findings definitions format |
@@ -37,14 +41,14 @@ MetacelloMVSRepositorySource >> baselineOf: aCandidate [
 ]
 
 { #category : 'initialization' }
-MetacelloMVSRepositorySource >> initialize [
+MetacelloRepositorySource >> initialize [
 
 	super initialize.
 	repositories := Dictionary new
 ]
 
 { #category : 'reading' }
-MetacelloMVSRepositorySource >> repositoryAt: aRepositoryString [
+MetacelloRepositorySource >> repositoryAt: aRepositoryString [
 	"The repository Metacello's platform creates for aRepositoryString, once. Not added to Monticello's repository group: resolving registers nothing"
 
 	^ repositories at: aRepositoryString ifAbsentPut: [
@@ -54,7 +58,7 @@ MetacelloMVSRepositorySource >> repositoryAt: aRepositoryString [
 ]
 
 { #category : 'reading' }
-MetacelloMVSRepositorySource >> versionsOf: aRepository ifFail: aBlock [
+MetacelloRepositorySource >> versionsOf: aRepository ifFail: aBlock [
 	"The repository is not ours: whatever it fails with (unknown host, no network) is the value of aBlock with why"
 
 	^ [ (self repositoryAt: aRepository) versions asArray ]

@@ -23,7 +23,7 @@ MetacelloMVSProjectSpecTest >> directory: aPathString [
 MetacelloMVSProjectSpecTest >> setUp [
 
 	super setUp.
-	graph := MetacelloMVSGraph on: MetacelloMVSRecordedSource new.
+	graph := MetacelloMVSGraph on: MetacelloMVSRecordedRepositorySource new.
 	resolver := MetacelloMVSResolver on: graph
 ]
 
@@ -72,7 +72,7 @@ MetacelloMVSProjectSpecTest >> testAVersionIsItsMinimum [
 MetacelloMVSProjectSpecTest >> testOnlyRepositoriesThatPublishVersionsHaveVersions [
 
 	| source |
-	source := MetacelloMVSRecordedSource new.
+	source := MetacelloMVSRecordedRepositorySource new.
 	source
 		repository: 'github://o/n' versions: #( 'v1.6.0' );
 		repository: 'github://o/m' versions: #(  );
