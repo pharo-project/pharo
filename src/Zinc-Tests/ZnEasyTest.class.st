@@ -28,26 +28,44 @@ ZnEasyTest >> testDelete [
 
 { #category : 'testing' }
 ZnEasyTest >> testGetGif [
-	| url result |
-	url := 'http://zn.stfx.eu/zn/Hot-Air-Balloon.gif'.
-	result := ZnEasy getGif: url.
-	self assert: result isForm
+	| bytes |
+	bytes := ByteArray streamContents: [ :stream |
+		GIFReadWriter putForm: (Form extent: 4 @ 4 depth: 8) onStream: stream ].
+	self withServerDo: [ :server |
+		| result |
+		server onRequestRespond: [ :request |
+			ZnResponse ok: (ZnEntity with: bytes type: ZnMimeType imageGif) ].
+		result := ZnEasy getGif: server localUrl.
+		self assert: result isForm.
+		self assert: result extent equals: 4 @ 4 ]
 ]
 
 { #category : 'testing' }
 ZnEasyTest >> testGetJpeg [
-	| url result |
-	url := 'http://stfx.eu/sun-fire-x2100.jpg'.
-	result := ZnEasy getJpeg: url.
-	self assert: result isForm
+	| bytes |
+	bytes := ByteArray streamContents: [ :stream |
+		JPEGReadWriter putForm: (Form extent: 4 @ 4 depth: 8) onStream: stream ].
+	self withServerDo: [ :server |
+		| result |
+		server onRequestRespond: [ :request |
+			ZnResponse ok: (ZnEntity with: bytes type: ZnMimeType imageJpeg) ].
+		result := ZnEasy getJpeg: server localUrl.
+		self assert: result isForm.
+		self assert: result extent equals: 4 @ 4 ]
 ]
 
 { #category : 'testing' }
 ZnEasyTest >> testGetPng [
-	| url result |
-	url := 'http://pharo.org/web/files/pharo.png'.
-	result := ZnEasy getPng: url.
-	self assert: result isForm
+	| bytes |
+	bytes := ByteArray streamContents: [ :stream |
+		PNGReadWriter putForm: (Form extent: 4 @ 4 depth: 8) onStream: stream ].
+	self withServerDo: [ :server |
+		| result |
+		server onRequestRespond: [ :request |
+			ZnResponse ok: (ZnEntity with: bytes type: ZnMimeType imagePng) ].
+		result := ZnEasy getPng: server localUrl.
+		self assert: result isForm.
+		self assert: result extent equals: 4 @ 4 ]
 ]
 
 { #category : 'testing' }
