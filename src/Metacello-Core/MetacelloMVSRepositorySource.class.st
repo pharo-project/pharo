@@ -9,8 +9,8 @@ Class {
 	#instVars : [
 		'repositories'
 	],
-	#category : 'Metacello-MVS',
-	#package : 'Metacello-MVS'
+	#category : 'Metacello-Core',
+	#package : 'Metacello-Core'
 }
 
 { #category : 'reading' }

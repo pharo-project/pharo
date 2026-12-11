@@ -7,8 +7,8 @@ Class {
 	#instVars : [
 		'description'
 	],
-	#category : 'Metacello-MVS',
-	#package : 'Metacello-MVS'
+	#category : 'Metacello-Core',
+	#package : 'Metacello-Core'
 }
 
 { #category : 'instance creation' }
