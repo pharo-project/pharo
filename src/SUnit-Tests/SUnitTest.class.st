@@ -133,12 +133,12 @@ SUnitTest >> hangedTestDueToFailedChildProcess [
 	150 milliSeconds wait
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 SUnitTest >> hasRun [
 	^hasRun
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 SUnitTest >> hasSetup [
 	^hasSetup
 ]
@@ -187,13 +187,13 @@ SUnitTest >> setUp [
 	hasSetup := true
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testAssert [
 	self assert: true.
 	self deny: false
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testChildProcessShouldNotBeStoredStronglyByTestEnvironment [
 
 	| process weak |
@@ -206,7 +206,7 @@ SUnitTest >> testChildProcessShouldNotBeStoredStronglyByTestEnvironment [
 	self assert: weak first equals: nil
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testDefects [
 	| result suite error failure |
 	suite := self classForTestSuite new.
@@ -222,7 +222,7 @@ SUnitTest >> testDefects [
 		errors: 1
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testDialectLocalizedException [
 
 	self
@@ -233,7 +233,7 @@ SUnitTest >> testDialectLocalizedException [
 		raise: self defaultTestError
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testError [
 
 	| case result |
@@ -257,7 +257,7 @@ SUnitTest >> testError [
 		errors: 1
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testErrorShouldResetWatchDog [
 
 	| case result |
@@ -276,7 +276,7 @@ SUnitTest >> testErrorShouldResetWatchDog [
 		errors: 0
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testException [
 
 	self
@@ -284,7 +284,7 @@ SUnitTest >> testException [
 		raise: self defaultTestError
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testExecutionEnvironmentShouldBeInstalled [
 
 	| env |
@@ -294,7 +294,7 @@ SUnitTest >> testExecutionEnvironmentShouldBeInstalled [
 	self assert: env testCase equals: self
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testExpectedFailure [
 
 	| case result |
@@ -310,13 +310,13 @@ SUnitTest >> testExpectedFailure [
 		expectedFailures: 1
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testExpectedFailureDetection [
 	self assert: self expectedFailures size equals: 2.
 	self assert: (self expectedFailures includesAll: #(expectedFailureFails expectedFailurePasses))
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testExpectedFailurePass [
 
 	| case result |
@@ -332,7 +332,7 @@ SUnitTest >> testExpectedFailurePass [
 		expectedFailures: 0
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testFail [
 
 	| case result |
@@ -348,7 +348,7 @@ SUnitTest >> testFail [
 		errors: 0
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testFailedChildProcessTest [
 
 	| case result |
@@ -365,7 +365,7 @@ SUnitTest >> testFailedChildProcessTest [
 	self assertTerminationOfFailedChildProcesses
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testFailedChildProcessTestShouldNotEffectFollowingAnotherTest [
 
 	| result case1 case2 |
@@ -386,7 +386,7 @@ SUnitTest >> testFailedChildProcessTestShouldNotEffectFollowingAnotherTest [
 	self assertTerminationOfFailedChildProcesses
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testFailedTestWithFailedChildProcessTestShouldNotEffectFollowingAnotherTest [
 
 	| result case1 case2 |
@@ -407,7 +407,7 @@ SUnitTest >> testFailedTestWithFailedChildProcessTestShouldNotEffectFollowingAno
 	self assertTerminationOfFailedChildProcesses
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testFileOutResult [
 	| suite result fileout |
 	suite := self classForTestSuite new.
@@ -429,7 +429,7 @@ SUnitTest>>#error
 '
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testGreenTestThenLongRunningTest [
 
 	| case result |
@@ -447,7 +447,7 @@ SUnitTest >> testGreenTestThenLongRunningTest [
 		errors: 1
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testHangedChildProcessTestWhenItIsAllowedToLeaveProcessesAfterTest [
 
 	| case result hangedProcess |
@@ -467,7 +467,7 @@ SUnitTest >> testHangedChildProcessTestWhenItIsAllowedToLeaveProcessesAfterTest 
 	self assert: hangedProcess isTerminated
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testHangedChildProcessTestWhenLeftProcessIsConsideredAsFailure [
 
 	| case result |
@@ -484,7 +484,7 @@ SUnitTest >> testHangedChildProcessTestWhenLeftProcessIsConsideredAsFailure [
 		errors: 1
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testHangedTestDueToFailedChildProcess [
 
 	| case result |
@@ -502,7 +502,7 @@ SUnitTest >> testHangedTestDueToFailedChildProcess [
 	self assertTerminationOfFailedChildProcesses
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testIgnoreDeprecationWarnings [
 
 	| oldReaction reachedHere |
@@ -518,7 +518,7 @@ SUnitTest >> testIgnoreDeprecationWarnings [
 	self assert: reachedHere
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testIsNotRerunOnDebug [
 
 	| case |
@@ -528,7 +528,7 @@ SUnitTest >> testIsNotRerunOnDebug [
 	case debug
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testLongRunningTest [
 
 	| case result |
@@ -544,7 +544,7 @@ SUnitTest >> testLongRunningTest [
 		errors: 1
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testLongRunningTestThenGreenTest [
 
 	| case result |
@@ -562,7 +562,7 @@ SUnitTest >> testLongRunningTestThenGreenTest [
 		errors: 0
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testRaiseDeprecationWarnings [
 
 	| case result deprecationWasRaised oldReaction |
@@ -586,7 +586,7 @@ SUnitTest >> testRaiseDeprecationWarnings [
 		errors: 0
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testRan [
 
 	| case |
@@ -603,14 +603,14 @@ SUnitTest >> testRan [
 	self assert: case hasRun isNil
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testRanOnlyOnce [
 
 	self assert: hasRanOnce ~= true.
 	hasRanOnce := true
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testResult [
 
 	| case result |
@@ -626,20 +626,20 @@ SUnitTest >> testResult [
 		errors: 0
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testRunning [
 
 	10 milliSeconds wait
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testRunningLongTime [
 	self timeLimit: 3 seconds.
 
 	2 seconds wait
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testShould [
 
 	self
@@ -647,7 +647,7 @@ SUnitTest >> testShould [
 		shouldnt: [false]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testShouldIgnoreTimeLimitWhenTestProcessIsSuspended [
 	"If you open debugger on test (by halt or error) and will not close it more then test time limit then following interaction with debugger will fail.
 	As simple fix watch dog should check that test process is not suspended. It of course will open possibility to hang test execution when tested code will suspend active process by incident. But we could live with it and probably it could be addressed too in future"
@@ -659,7 +659,7 @@ SUnitTest >> testShouldIgnoreTimeLimitWhenTestProcessIsSuspended [
 	self assert: true
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testSuite [
 	| suite result |
 	suite := self classForTestSuite new.
@@ -676,7 +676,7 @@ SUnitTest >> testSuite [
 		errors: 1
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testWatchDogProcessShouldNotBeCatchedAsForkedProcess [
 	| env |
 	env := self executionEnvironment.
@@ -684,7 +684,7 @@ SUnitTest >> testWatchDogProcessShouldNotBeCatchedAsForkedProcess [
 	self assertEmpty: env forkedProcesses
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SUnitTest >> testWithExceptionDo [
 
 	self

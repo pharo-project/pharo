@@ -58,7 +58,7 @@ TFCalloutAPI class >> traceSender: sender [
 	TraceBlock value: sender
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 TFCalloutAPI >> newBuilder [
 
 	^ TFCalloutMethodBuilder calloutAPI: self

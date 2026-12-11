@@ -32,7 +32,7 @@ TickSelectionCheckboxMorph >> newButtonMorph [
 	^ instance
 ]
 
-{ #category : 'event' }
+{ #category : 'events' }
 TickSelectionCheckboxMorph >> pressed: anIndex [
 
 	self owner owner pressed: anIndex

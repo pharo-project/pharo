@@ -110,7 +110,7 @@ FFICalloutAPI >> fixedArgumentCount: anObject [
 	fixedArgumentCount := anObject
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 FFICalloutAPI >> function: functionSignature library: moduleNameOrLibrary [
 	| sender ffiMethod ffiMethodSelector |
 	sender := self senderContext.
@@ -164,12 +164,12 @@ FFICalloutAPI >> initializeUFFIContext: aUFFIEntryPointContext [
 	self initialize
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 FFICalloutAPI >> newBuilder [
 	^ FFICalloutMethodBuilder calloutAPI: self
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 FFICalloutAPI >> newCallbackWithSignature: signature block: aBlock library: aLibrary [
 
 	^ (FFICallback signature: signature block: aBlock)

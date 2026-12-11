@@ -106,7 +106,7 @@ RubTextSelectionColor >> colorBlock: aBlock [
 	colorBlock := aBlock
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 RubTextSelectionColor >> dominates: other [
 	"There can be only one..."
 	^self class == other class

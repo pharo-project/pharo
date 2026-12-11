@@ -54,7 +54,7 @@ DTTestResultType >> isError [
 	^ false
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 DTTestResultType >> isExpectedFailure [
 	^ false
 ]
@@ -74,7 +74,7 @@ DTTestResultType >> isSkipped [
 	^ false
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 DTTestResultType >> isUnexpectedPass [
 	^ false
 ]

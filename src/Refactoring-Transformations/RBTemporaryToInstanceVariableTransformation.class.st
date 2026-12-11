@@ -144,7 +144,7 @@ RBTemporaryToInstanceVariableTransformation >> isTemporaryVariableNameValid [
 							expandMacrosWith: temporaryVariableName)]
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 RBTemporaryToInstanceVariableTransformation >> privateTransform [
 	self removeTemporaryOfClass: class.
 	class allSubclasses do: [ :cls |

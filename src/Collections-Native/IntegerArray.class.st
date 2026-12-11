@@ -52,7 +52,7 @@ IntegerArray >> atAllPut: anInteger [
 	self primFill: word
 ]
 
-{ #category : 'accessing' }
+{ #category : 'private' }
 IntegerArray >> defaultElement [
 	"Return the default element of the receiver"
 	^0

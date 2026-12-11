@@ -17,7 +17,7 @@ FLUserGuidesTest >> tearDown [
 	super tearDown
 ]
 
-{ #category : 'tests-Getting Started' }
+{ #category : 'tests - getting started' }
 FLUserGuidesTest >> testByteArrayStream [
 	| array materializedString |
 	array := ByteArray streamContents: [ :stream |
@@ -31,7 +31,7 @@ FLUserGuidesTest >> testByteArrayStream [
 	self assert: materializedString equals: 'stringToSerialize'
 ]
 
-{ #category : 'tests-Managing Globals' }
+{ #category : 'tests - managing globals' }
 FLUserGuidesTest >> testConsiderGlobal [
 	
 	| anArray materialized |
@@ -63,7 +63,7 @@ FLUserGuidesTest >> testConsiderGlobal [
 	self deny: (self environmentOfTest at: #GlobalSet2) identicalTo: materialized second
 ]
 
-{ #category : 'tests-Getting Started' }
+{ #category : 'tests - getting started' }
 FLUserGuidesTest >> testDemo [
 	| sourceArray loadedArray |
 	Smalltalk compiler compilationContext optionCleanBlockClosure ifTrue: [ ^ self skip ].
@@ -94,7 +94,7 @@ FLUserGuidesTest >> testDemo [
 	self assert: loadedArray third value equals: 'a string'
 ]
 
-{ #category : 'tests-Getting Started' }
+{ #category : 'tests - getting started' }
 FLUserGuidesTest >> testFileShortcuts [
 	| materializedString |
 	FLSerializer new
@@ -107,7 +107,7 @@ FLUserGuidesTest >> testFileShortcuts [
 	self assert: materializedString equals: 'stringToSerialize'
 ]
 
-{ #category : 'tests-Getting Started' }
+{ #category : 'tests - getting started' }
 FLUserGuidesTest >> testGZip [
 	| materialized |
 	FLSerializer new
@@ -123,7 +123,7 @@ FLUserGuidesTest >> testGZip [
 	self assert: materialized equals: 123
 ]
 
-{ #category : 'tests-Customizing Graph' }
+{ #category : 'tests - customizing graph' }
 FLUserGuidesTest >> testPluggableSubstitution [
 	| objectToSerialize materializedObject |
 	objectToSerialize := Array with: 'hello' with: '' writeStream.

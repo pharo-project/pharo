@@ -498,7 +498,7 @@ OpalCompiler >> install: aSource [
 	^ self install
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 OpalCompiler >> isScripting [
 	^ self compilationContext isScripting
 ]

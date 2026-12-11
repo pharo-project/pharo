@@ -21,7 +21,7 @@ ReAsOrderedCollectionNotNeededRule class >> ruleName [
 	^ '#asOrderedCollection/#asArray not needed'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReAsOrderedCollectionNotNeededRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

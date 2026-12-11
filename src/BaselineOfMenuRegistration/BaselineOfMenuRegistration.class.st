@@ -11,7 +11,7 @@ Class {
 	#package : 'BaselineOfMenuRegistration'
 }
 
-{ #category : 'baseline' }
+{ #category : 'baselines' }
 BaselineOfMenuRegistration >> baseline: spec [ 
 	<baseline>
 	| repository |

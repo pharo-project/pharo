@@ -6,7 +6,7 @@ Class {
 	#tag : 'Parametrized'
 }
 
-{ #category : 'tests' }
+{ #category : 'building suites' }
 RBRenameMethodParametrizedTest class >> testParameters [
 	^ ParametrizedTestMatrix new
 				addCase: { #rbClass -> ReRenameMethodRefactoring };
@@ -37,7 +37,7 @@ RBRenameMethodParametrizedTest >> setUp [
 	model := self rbModelForVariableTest
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRenameMethodParametrizedTest >> testFailureWithNonCorrectNumberOfArgs [
 	self shouldFail: (self createRefactoringWithModel: model andArguments:
 		{ #checkClass: . RBBasicLintRuleTestData . #checkClass . (1 to: 1) })

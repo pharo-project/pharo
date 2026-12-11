@@ -1581,7 +1581,7 @@ EFFormatter >> isEmptyBlock: aBlockNode [
 		  aBlockNode comments isEmpty ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 EFFormatter >> isInCascadeNode [
 	^ isInCascadeNode
 ]

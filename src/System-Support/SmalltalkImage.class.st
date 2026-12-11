@@ -740,7 +740,7 @@ SmalltalkImage >> isInteractive [
 	^ false
 ]
 
-{ #category : 'printing' }
+{ #category : 'self evaluating' }
 SmalltalkImage >> isSelfEvaluating [
 	self == Smalltalk ifTrue: [^true].
 	^super isSelfEvaluating

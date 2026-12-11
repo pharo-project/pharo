@@ -6,7 +6,7 @@ Class {
 	#tag : 'AST'
 }
 
-{ #category : 'tests - readvariables' }
+{ #category : 'tests - read variables' }
 OCASTBlockTranslatorTest >> testBlockCapturesVariableNotValue [
 
 	| result |
@@ -42,7 +42,7 @@ OCASTBlockTranslatorTest >> testBlockWithArgumentReturnsLastExpression [
 	self assert: result equals: 7
 ]
 
-{ #category : 'tests - readvariables' }
+{ #category : 'tests - read variables' }
 OCASTBlockTranslatorTest >> testBlockWithExternalTempReturnsLastExpression [
 
 	| result |
@@ -75,7 +75,7 @@ OCASTBlockTranslatorTest >> testBlockWithFourArgumentReturnsLastExpression [
 	self assert: result equals: 14
 ]
 
-{ #category : 'tests - readvariables' }
+{ #category : 'tests - read variables' }
 OCASTBlockTranslatorTest >> testBlockWithInstanceVariableReturnsLastExpression [
 
 	| result value |
@@ -98,7 +98,7 @@ OCASTBlockTranslatorTest >> testBlockWithLiteralReturnsLastExpression [
 	self assert: result equals: 1
 ]
 
-{ #category : 'tests - readvariables' }
+{ #category : 'tests - read variables' }
 OCASTBlockTranslatorTest >> testBlockWithTempReturnsLastExpression [
 
 	| result |
@@ -165,7 +165,7 @@ OCASTBlockTranslatorTest >> testEmptyBlockReturnsNil [
 	self assert: result isNil
 ]
 
-{ #category : 'tests - readvariables' }
+{ #category : 'tests - read variables' }
 OCASTBlockTranslatorTest >> testNestedBlockWithExternalTempReturnsLastExpression [
 
 	| result |

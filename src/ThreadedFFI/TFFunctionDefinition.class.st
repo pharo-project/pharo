@@ -25,7 +25,7 @@ Class {
 	#tag : 'Base'
 }
 
-{ #category : 'instance creation' }
+{ #category : 'finalization' }
 TFFunctionDefinition class >> finalizeResourceData: handle [
 
 	handle isNull ifTrue: [ ^ self ].

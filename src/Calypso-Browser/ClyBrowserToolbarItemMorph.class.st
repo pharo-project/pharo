@@ -53,7 +53,7 @@ ClyBrowserToolbarItemMorph >> addIcon: anIcon [
 ClyBrowserToolbarItemMorph >> build [
 ]
 
-{ #category : 'accessing' }
+{ #category : 'accessing - defaults' }
 ClyBrowserToolbarItemMorph >> defaultColor [
 	^Color transparent
 ]

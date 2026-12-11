@@ -10,7 +10,7 @@ Class {
 	#package : 'BaselineOfMorphic'
 }
 
-{ #category : 'baseline' }
+{ #category : 'baselines' }
 BaselineOfMorphic >> baseline: spec [
 
 	<baseline>
@@ -22,7 +22,7 @@ BaselineOfMorphic >> baseline: spec [
 		spec baseline: 'MorphicDesktop' with: [ spec repository: repository ] ]
 ]
 
-{ #category : 'baseline' }
+{ #category : 'accessing' }
 BaselineOfMorphic >> project [
 	
 	| aProject |

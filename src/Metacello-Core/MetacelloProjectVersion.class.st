@@ -40,7 +40,7 @@ MetacelloProjectVersion >> name [
 	^ name
 ]
 
-{ #category : 'accessing' }
+{ #category : 'printing' }
 MetacelloProjectVersion >> printOn: aStream [
 
 	aStream nextPutAll: name

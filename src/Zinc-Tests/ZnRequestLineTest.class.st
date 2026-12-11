@@ -5,7 +5,7 @@ Class {
 	#package : 'Zinc-Tests'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnRequestLineTest >> testReading [
 	| requestLine string |
 	string := 'GET /foo/bar/xyz.txt HTTP/1.1' , String crlf.
@@ -15,7 +15,7 @@ ZnRequestLineTest >> testReading [
 	self assert: requestLine version equals: ZnConstants defaultHTTPVersion
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnRequestLineTest >> testReadingPortOutOfRange [
 
 	| string |
@@ -23,21 +23,21 @@ ZnRequestLineTest >> testReadingPortOutOfRange [
 	self should: [ ZnRequestLine readFrom: string readStream ] raise: ZnPortNotANumber
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnRequestLineTest >> testReadingWrongMethod [
 	| string |
 	string := 'GETT /foo/bar/xyz.txt HTTP/1.1', String crlf.
 	self should: [ ZnRequestLine readFrom: string readStream ] raise: ZnUnknownHttpMethod
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnRequestLineTest >> testReadingWrongVersion [
 	| string |
 	string := 'GET /foo/bar/xyz.txt HTTP/1.5', String crlf.
 	self should: [ ZnRequestLine readFrom: string readStream ] raise: ZnUnknownHttpVersion
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnRequestLineTest >> testWriting [
 	| requestLine string |
 	requestLine := ZnRequestLine method: #GET uri: '/foo/bar/xyz.txt'.

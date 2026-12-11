@@ -5,7 +5,7 @@ Class {
 	#package : 'Metacello-MVS-Tests'
 }
 
-{ #category : 'tests' }
+{ #category : 'testing' }
 MetacelloMVSRecordedSourceTest class >> shouldInheritSelectors [
 
 	^ false

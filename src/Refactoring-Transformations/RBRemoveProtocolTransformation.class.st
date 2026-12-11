@@ -69,7 +69,7 @@ RBRemoveProtocolTransformation >> checkPreconditions [
 	self eagerlyCheckApplicabilityPreconditions 
 ]
 
-{ #category : 'preconditions' }
+{ #category : 'condition definitions' }
 RBRemoveProtocolTransformation >> classExist [
 
 	^ RBCondition
@@ -77,7 +77,7 @@ RBRemoveProtocolTransformation >> classExist [
 		  errorString: 'Class named ' , className , ' does not exist' 
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 RBRemoveProtocolTransformation >> privateTransform [
 
 	self definingClass removeProtocolNamed: protocol

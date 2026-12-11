@@ -37,7 +37,7 @@ PackageManifest class >> isManifest [
 	^ self ~= PackageManifest
 ]
 
-{ #category : 'System-Support' }
+{ #category : 'testing' }
 PackageManifest class >> isUsed [
 	^ true
 ]

@@ -9,7 +9,7 @@ Class {
 	#tag : 'Potential Bugs'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReMultiplePeriodsTerminatingStatementRule class >> checksMethod [
 	^ true
 ]
@@ -25,7 +25,7 @@ ReMultiplePeriodsTerminatingStatementRule class >> ruleName [
 	^ 'Multiple periods terminating the same statement'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReMultiplePeriodsTerminatingStatementRule class >> uniqueIdentifierName [
 
 	^ 'MultiplePeriodsTerminatingStatementRule'

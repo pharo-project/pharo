@@ -51,7 +51,7 @@ HEExportedLiteral >> asExportedLiteral [
 	^ self
 ]
 
-{ #category : 'reading' }
+{ #category : 'converting' }
 HEExportedLiteral >> asLiteralIn: anEnvironment [
 
 	self subclassResponsibility

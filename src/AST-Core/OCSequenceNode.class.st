@@ -339,7 +339,7 @@ OCSequenceNode >> isEssentialChild: aNode [
 	^false
 ]
 
-{ #category : 'errors' }
+{ #category : 'notice' }
 OCSequenceNode >> isFaulty [
 	self isError ifTrue: [ ^ true ].
 	(self temporaries anySatisfy: [:each | each isFaulty]) ifTrue:[ ^true ].

@@ -97,7 +97,7 @@ GZipHeader >> initialize [
 	isText := false
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 GZipHeader >> isText [
 
 	^ isText

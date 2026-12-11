@@ -15,7 +15,7 @@ DTUnexpectedPassResultType class >> backgroundColorStyle [
 	^ 'testUnexpectedPass'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 DTUnexpectedPassResultType >> isUnexpectedPass [
 
 	^ true

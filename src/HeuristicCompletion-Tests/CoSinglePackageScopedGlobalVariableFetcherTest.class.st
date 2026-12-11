@@ -31,7 +31,7 @@ CoSinglePackageScopedGlobalVariableFetcherTest >> setUp [
 
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoSinglePackageScopedGlobalVariableFetcherTest >> testFirstPackageLevel [
 
 	| fetchedElements expected |
@@ -51,7 +51,7 @@ CoSinglePackageScopedGlobalVariableFetcherTest >> testFirstPackageLevel [
 	self assert: fetchedElements size equals: expected size
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoSinglePackageScopedGlobalVariableFetcherTest >> testResetShouldRestartGenerator [
 
 	| fetchedElements |

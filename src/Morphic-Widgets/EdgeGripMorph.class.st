@@ -212,7 +212,7 @@ EdgeGripMorph >> pressedFillStyle [
 	^self theme splitterPressedFillStyleFor: self
 ]
 
-{ #category : 'actions' }
+{ #category : 'accessing' }
 EdgeGripMorph >> resizeCursor [
 
 	^ Cursor resizeForEdge: self edgeName

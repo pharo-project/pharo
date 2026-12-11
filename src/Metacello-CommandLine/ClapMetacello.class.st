@@ -102,7 +102,7 @@ ClapMetacello >> groups [
 		ifAbsent: [ #(  ) ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ClapMetacello >> isVerbose [
 
 	^ self hasFlag: #verbose

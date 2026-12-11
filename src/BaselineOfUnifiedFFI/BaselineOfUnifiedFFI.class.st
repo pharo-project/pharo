@@ -5,7 +5,7 @@ Class {
 	#package : 'BaselineOfUnifiedFFI'
 }
 
-{ #category : 'baseline' }
+{ #category : 'baselines' }
 BaselineOfUnifiedFFI >> baseline: spec [
 
 	<baseline>

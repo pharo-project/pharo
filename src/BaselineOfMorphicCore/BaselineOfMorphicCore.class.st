@@ -17,7 +17,7 @@ Class {
 	#package : 'BaselineOfMorphicCore'
 }
 
-{ #category : 'baseline' }
+{ #category : 'baselines' }
 BaselineOfMorphicCore >> baseline: spec [
 
 	<baseline>

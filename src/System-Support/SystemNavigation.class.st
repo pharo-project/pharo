@@ -75,19 +75,19 @@ SystemNavigation class >> settingsOn: aBuilder [
 	
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allBehaviors [
 	^ self environment allBehaviors
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allBehaviorsDo: aBlock [
 	"Execute a block on each class, metaclass, trait and trait class"
 
 	self environment allBehaviorsDo: aBlock
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allCallsOn: aSymbol [
 	"Answer a Collection of all the methods that call on the provided symbol even deeply embedded in literal array."
 	"self new allCallsOn: #allCallsOn:"
@@ -95,13 +95,13 @@ SystemNavigation >> allCallsOn: aSymbol [
 	^ self allReferencesTo: aSymbol
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allClassNamesStartingWith: aString do: aBlock [
 
 	self allClassNamesStartingWith: aString do: aBlock caseSensitive: true
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allClassNamesStartingWith: aString do: aBlock caseSensitive: cs [
 
 	self allClassesDo: [ :e |
@@ -109,33 +109,33 @@ SystemNavigation >> allClassNamesStartingWith: aString do: aBlock caseSensitive:
 			ifTrue: [ aBlock value: e name ] ]
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allClasses [
 	"Returns all the classes in the current environment."
 
 	^ self environment allClasses
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allClassesAndTraits [
 	"Answer all the classes and traits present in the image. Note that metaclasses are not part of the answer"
 
 	^ self environment allClassesAndTraits
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allClassesDo: aBlock [
 
 	^ self environment allClassesDo: aBlock
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allClassesImplementing: aSelector [
 	"Answer all classes that implement the message aSelector."
 	^self allBehaviors select: [:class | class includesSelector: aSelector]
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allExistingProtocolsFor: instanceSide [
 	"Answer all protocols on instance or class side"
 
@@ -145,13 +145,13 @@ SystemNavigation >> allExistingProtocolsFor: instanceSide [
 			  ifFalse: [ class class protocolNames ] ]
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allGlobalNamesDo: aBlock [
 
 	self environment keysDo: [ :globalName | aBlock value: globalName ]
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allGlobalNamesStartingWith: aString do: aBlock caseSensitive: cs [
 
 	self environment keysDo: [ :globalName | (globalName beginsWith: aString caseSensitive: cs) ifTrue: [ aBlock value: globalName ] ]
@@ -168,14 +168,14 @@ SystemNavigation >> allGlobalRefsOn: aSymbol [
 	^ self allReferencesTo: binding
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allImplementedMessages [
 	"Answer a Collection of all the messages that are implemented in the system."
 
 	^Symbol selectorTable
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allImplementorsOf: aSelector [
 	"Answer all the methods that implement the message aSelector."
 
@@ -184,13 +184,13 @@ SystemNavigation >> allImplementorsOf: aSelector [
 		thenCollect: [ :class | class >> aSelector ]
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allMethods [
 	"all methods, including copies from Traits"
 	^ self environment allMethods
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allMethodsSelect: aBlock [
 	"Answer a SortedCollection of each method that, when used as the block  argument to aBlock, gives a true result."
 
@@ -202,7 +202,7 @@ SystemNavigation >> allMethodsSelect: aBlock [
 	^ aCollection
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allObjects [
 	"Answer an Array of all objects in the system.  Fail if there isn't enough memory to instantiate the result."
 
@@ -210,7 +210,7 @@ SystemNavigation >> allObjects [
 	^ self primitiveFailed
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allObjectsDo: aBlock [
 	"Evaluate the argument, aBlock, for each object in the system, excluding immediates such as SmallInteger and Character."
 
@@ -219,7 +219,7 @@ SystemNavigation >> allObjectsDo: aBlock [
 		ifNil: [ self error:'Error allocating a big enough array for all objects' ]
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allObjectsOrNil [
 	"Answer an Array of all objects in the system.  Fail if there isn't enough memory to instantiate the result and answer nil."
 
@@ -227,7 +227,7 @@ SystemNavigation >> allObjectsOrNil [
 	^ nil
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allPrimitiveMethods [
 	"Answer all the methods that are implemented by primitives."
 
@@ -237,7 +237,7 @@ SystemNavigation >> allPrimitiveMethods [
 			     method selector , ' ', method primitive printString ]
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allReferencesTo: aLiteral [
 	"Answer all the methods that refer to aLiteral even deeply embedded in literal array."
 
@@ -252,7 +252,7 @@ SystemNavigation >> allReferencesTo: aLiteral [
 			class thoroughWhichMethodsReferTo: targetLiteral specialIndex: specialIndex ]
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allReferencesTo: aLiteral do: aBlock [
 	"Perform aBlock on all the references to aLiteral. As Literal Variables can not be in arrays or pragmas, use the faster non-thoroug version for them"
 
@@ -262,28 +262,28 @@ SystemNavigation >> allReferencesTo: aLiteral do: aBlock [
 			ifTrue: [ (class thoroughWhichMethodsReferTo: aLiteral) do: aBlock ] ]
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allReferencesTo: aLiteral in: classes [
 	"Answer all the methods that refer to aLiteral even deeply embedded in literal array."
 
 	^ classes flatCollect: [ :class | class thoroughWhichMethodsReferTo: aLiteral]
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allReferencesToBinding: aVariablesBinding [
 	"Answer all the methods that refer to aVariableBinding, do not go into nested Arrays"
 
 	^ self allBehaviors flatCollect: [ :class | class whichMethodsReferTo: aVariablesBinding ]
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allSelectorsDo: aBlock [
 
 	Symbol selectorTable do: [ :e |
 		aBlock value: e]
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allSelectorsStartingWith: aString do: aBlock [
 
 	Symbol selectorTable do: [ :e |
@@ -296,7 +296,7 @@ SystemNavigation >> allSendersOf: selector [
 	^self allReferencesTo: selector
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allSentButNotImplementedSelectors [
 
 	"Answer all methods where a message is sent but the selector is not implemented anywhere in the system."
@@ -310,7 +310,7 @@ SystemNavigation >> allSentButNotImplementedSelectors [
 					and: [ (ignored includes: m) not ] ] ]
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allSentMessages [
 	"Answer the set of selectors which are sent somewhere in the system."
 	| sent |
@@ -370,14 +370,14 @@ SystemNavigation >> allSentMessagesInPackage: aPackage do: aBlock [
 	aPackage definedClasses do: [ :class | self allSentMessagesInClass: class do: aBlock ]
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allSymbolsDo: aBlock [
 
 	Symbol allSymbolTablesDo: [ :e |
 		aBlock value: e  ]
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allSymbolsStartingWith: aString do: aBlock [
 
 	Symbol allSymbolTablesDo: [ :e |
@@ -385,7 +385,7 @@ SystemNavigation >> allSymbolsStartingWith: aString do: aBlock [
 			ifTrue: [ aBlock value: e  ] ]
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> allUnsentMessagesIn: selectorSet [
 	"Answer the subset of selectorSet which are not sent anywhere in the system. As allSentMessages does not recurse into nested Arrays, filter with #allCallsOn, which does"
 
@@ -425,7 +425,7 @@ SystemNavigation >> initialize [
 	self environment: Smalltalk globals
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> instanceSideMethodsWithNilKeyInLastLiteral [
 	"This answers all the instance side methods that has NIL as the key in their last literal. There should be none (only class side methods have this)"
 
@@ -442,7 +442,7 @@ SystemNavigation >> isUnsentMessage: selector [
 		noneSatisfy: [ :behavior | behavior thoroughHasSelectorReferringTo: selector ]
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SystemNavigation >> methods [
 	"all methods, but without those installed by Traits"
 	^ self environment methods

@@ -9,7 +9,7 @@ Class {
 	#tag : 'Base'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGPackageDefinitionTest >> testAddingClass [
 	| newPackage newClass |
 	newPackage := RGPackageDefinition named: #'Collections-Sequenceable'.
@@ -21,7 +21,7 @@ RGPackageDefinitionTest >> testAddingClass [
 	self assert: (newPackage classNamed: #OrderedCollection) identicalTo: newClass
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGPackageDefinitionTest >> testNewPackage [
 	| newPackage |
 	newPackage := RGPackageDefinition named: 'Collections-Sequenceable'.

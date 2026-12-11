@@ -62,7 +62,7 @@ ClyJumpToTestMethodCommand >> generateTestMethodFor: aMethod [
 		do: [ :ex | self inform: 'Impossible to create test class for ' , ex baseClass printString , '.' ]
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 ClyJumpToTestMethodCommand >> generateTestMethodNamed: aSymbol in: aClass [
 	| body |
 	body := '{1}

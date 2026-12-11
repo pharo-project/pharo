@@ -37,7 +37,7 @@ OupsDebuggerSelectionStrategy class >> defaultDebuggerSelectionStrategy [
 	^OupsDebuggerSelector
 ]
 
-{ #category : 'instance' }
+{ #category : 'instance creation' }
 OupsDebuggerSelectionStrategy class >> with: aCollection [
 	^ self new
 		debuggers: aCollection;
@@ -64,7 +64,7 @@ OupsDebuggerSelectionStrategy >> handled [
 	^handled ifNil:[handled := false]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 OupsDebuggerSelectionStrategy >> hasErrors [
 
 	^ error isNotNil

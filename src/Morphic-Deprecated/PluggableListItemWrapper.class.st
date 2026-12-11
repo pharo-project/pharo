@@ -20,7 +20,7 @@ Class {
 	#package : 'Morphic-Deprecated'
 }
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 PluggableListItemWrapper >> asString [
 	string ifNotNil:[^string].
 	getStringSelector ifNil:[^super asString].
@@ -55,7 +55,7 @@ PluggableListItemWrapper >> getStringSelector: aSymbol [
 	getStringSelector := aSymbol
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 PluggableListItemWrapper >> hasContents [
 	hasContentsSelector ifNil:[^super hasContents].
 	^self sendToModel: hasContentsSelector

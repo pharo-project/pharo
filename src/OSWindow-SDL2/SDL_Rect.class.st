@@ -15,7 +15,7 @@ Class {
 	#tag : 'Bindings'
 }
 
-{ #category : 'fields description' }
+{ #category : 'field definition' }
 SDL_Rect class >> fieldsDesc [
 	"
 	self initializeAccessors

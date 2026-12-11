@@ -79,7 +79,7 @@ RBRemovePragmaTransformation >> checkPreconditions [
 	self eagerlyCheckApplicabilityPreconditions 
 ]
 
-{ #category : 'preconditions' }
+{ #category : 'condition definitions' }
 RBRemovePragmaTransformation >> classExist [
 
 	^ RBCondition
@@ -96,7 +96,7 @@ RBRemovePragmaTransformation >> pragma: aPragmaDefinition inMethod: aSelector in
 	pragma := aPragmaDefinition
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 RBRemovePragmaTransformation >> privateTransform [
 	| methodTree pragmaNode nodesToRemove |
 	methodTree := self definingMethod.

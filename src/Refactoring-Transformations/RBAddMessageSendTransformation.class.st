@@ -79,7 +79,7 @@ RBAddMessageSendTransformation >> checkPreconditions [
 	self eagerlyCheckApplicabilityPreconditions 
 ]
 
-{ #category : 'preconditions' }
+{ #category : 'condition definitions' }
 RBAddMessageSendTransformation >> classExist [
 
 	^ RBCondition
@@ -96,7 +96,7 @@ RBAddMessageSendTransformation >> messageSend: aMessageSend inMethod: aSelector 
 	message := aMessageSend
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 RBAddMessageSendTransformation >> privateTransform [
 	| methodTree messageNode assignments variables previousNode |
 	methodTree := self definingMethod.

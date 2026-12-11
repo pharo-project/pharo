@@ -5,7 +5,7 @@ Class {
 	#package : 'BaselineOfThreadedFFI'
 }
 
-{ #category : 'baseline' }
+{ #category : 'baselines' }
 BaselineOfThreadedFFI >> baseline: spec [
 
 	<baseline>

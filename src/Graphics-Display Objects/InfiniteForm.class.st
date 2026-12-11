@@ -28,12 +28,12 @@ InfiniteForm >> addFillStyleMenuItems: aMenu hand: aHand from: aMorph [
 	"prevents a walkback when control menu is built for morph with me as color"
 ]
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 InfiniteForm >> asColor [
 	^ patternForm dominantColor
 ]
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 InfiniteForm >> asForm [
 	^ patternForm
 ]

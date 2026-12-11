@@ -78,7 +78,7 @@ MetacelloMVSDevVersion >> isSameMajorAs: aVersion [
 	^ self = aVersion
 ]
 
-{ #category : 'accessing' }
+{ #category : 'printing' }
 MetacelloMVSDevVersion >> printOn: aStream [
 
 	aStream nextPutAll: description

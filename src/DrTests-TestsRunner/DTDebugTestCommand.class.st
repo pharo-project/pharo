@@ -14,7 +14,7 @@ DTDebugTestCommand >> canBeRun [
 	^ super canBeRun and: [ self resultSelected type isPass not ]
 ]
 
-{ #category : 'hooks' }
+{ #category : 'executing' }
 DTDebugTestCommand >> execute [
 	self resultSelected content debug
 ]

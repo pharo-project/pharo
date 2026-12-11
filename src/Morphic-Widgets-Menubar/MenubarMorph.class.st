@@ -53,7 +53,7 @@ MenubarMorph class >> install [
 	self codeChangeAnnouncer weak when: MethodAnnouncement send: #methodAnnouncementReceived: to: self
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 MenubarMorph class >> menubarSettingOn: aBuilder [
 
 	<systemsettings>
@@ -121,7 +121,7 @@ MenubarMorph >> defaultBorderWidth [
 	^ self theme menubarBorderWidthFor: self
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 MenubarMorph >> defaultColor [
 	^ self theme menubarFillStyleFor: self
 ]
@@ -183,7 +183,7 @@ MenubarMorph >> openIn: aWorld [
 		openInWorld: aWorld
 ]
 
-{ #category : 'recategorized' }
+{ #category : 'events - processing' }
 MenubarMorph >> rejectsEvent: anEvent [
 	(anEvent isMouse and: [ anEvent isMouseDown ]) ifTrue: [ ^ (self submorphs anySatisfy: [ :each | each containsPoint: anEvent cursorPoint ]) not ].
 

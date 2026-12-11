@@ -6,7 +6,7 @@ Class {
 	#tag : 'SingleParametrized'
 }
 
-{ #category : 'tests' }
+{ #category : 'building suites' }
 RBExtractSetUpMethodParametrizedTest class >> testParameters [
 	^ ParametrizedTestMatrix new
 		addCase: { #rbClass -> RBExtractSetUpMethodRefactoring };
@@ -111,7 +111,7 @@ RBExtractSetUpMethodParametrizedTest >> testExtractSetUpAndConvertTwoTempsToInst
 	aNumber := 4')
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBExtractSetUpMethodParametrizedTest >> testFailureBadClass [
 	model := self modelOnClasses: { RBLintRuleTestData }.
 	
@@ -121,7 +121,7 @@ RBExtractSetUpMethodParametrizedTest >> testFailureBadClass [
 				 RBLintRuleTestData })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBExtractSetUpMethodParametrizedTest >> testFailureBadInterval [
 	model := self modelOnClasses: { RBTestAsDataForExtractSetupTransformationTest }.
 	
@@ -129,7 +129,7 @@ RBExtractSetUpMethodParametrizedTest >> testFailureBadInterval [
 		{ (14 to: 35) . #testExtractSetupExample1 . RBTestAsDataForExtractSetupTransformationTest })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBExtractSetUpMethodParametrizedTest >> testFailureExtractSetUpWhenIsNotFirstsSentences [
 	model := self modelOnClasses: { RBTestAsDataForExtractSetupTransformationTest }.
 
@@ -139,7 +139,7 @@ RBExtractSetUpMethodParametrizedTest >> testFailureExtractSetUpWhenIsNotFirstsSe
 				 RBTestAsDataForExtractSetupTransformationTest })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBExtractSetUpMethodParametrizedTest >> testFailureModelExistingSetUpMethod [
 
 	| class |

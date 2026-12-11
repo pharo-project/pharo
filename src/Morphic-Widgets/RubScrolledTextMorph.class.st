@@ -310,7 +310,7 @@ RubScrolledTextMorph >> defaultBorderWidth [
 	^ 0
 ]
 
-{ #category : 'defaults' }
+{ #category : 'accessing - defaults' }
 RubScrolledTextMorph >> defaultColor [
 	^ self defaultBackgroundColor
 ]
@@ -580,7 +580,7 @@ RubScrolledTextMorph >> hScrollbarShowWhenNeeded [
 	self scrollPane hScrollbarShowWhenNeeded
 ]
 
-{ #category : 'event handling' }
+{ #category : 'events - processing' }
 RubScrolledTextMorph >> handleMouseDown: event [
 	^ super handleMouseDown: event
 ]
@@ -597,7 +597,7 @@ RubScrolledTextMorph >> handlesMouseDown: event [
 	^ self scrollBounds containsPoint: event cursorPoint
 ]
 
-{ #category : 'event handling' }
+{ #category : 'events - processing' }
 RubScrolledTextMorph >> handlesMouseWheel: evt [
 	"Do I want to receive mouseWheel events?"
 
@@ -630,7 +630,7 @@ RubScrolledTextMorph >> hasEditingConflicts: aBoolean [
 	hasEditingConflicts := aBoolean
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 RubScrolledTextMorph >> hasKeyboardFocus [
 	^ (self scrollPane ifNil: [ ^false ]) hasKeyboardFocus
 ]
@@ -1075,7 +1075,7 @@ RubScrolledTextMorph >> tabWidth: anInteger [
 	self textArea tabWidth: anInteger
 ]
 
-{ #category : 'model protocol' }
+{ #category : 'event handling' }
 RubScrolledTextMorph >> takeKeyboardFocus [
 	self textArea takeKeyboardFocus
 ]
@@ -1155,7 +1155,7 @@ RubScrolledTextMorph >> textSegmentIconsRuler [
 	^ self rulerNamed: #textSegmentIcons
 ]
 
-{ #category : 'event handling' }
+{ #category : 'theme' }
 RubScrolledTextMorph >> themeChanged [
 
 	self color: self defaultColor.

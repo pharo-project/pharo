@@ -54,7 +54,7 @@ RTFSelfCallTreeCleanerTest >> setUp [
 				yourself
 ]
 
-{ #category : 'tests-visiting' }
+{ #category : 'tests - visiting' }
 RTFSelfCallTreeCleanerTest >> testVisitRTFSelfCallNode [
 	| cleanedTree1 cleanedTree2 |
 	cleanedTree1 := tree1 acceptVisitor: RTFSelfCallTreeCleaner new.

@@ -15,7 +15,7 @@ Class {
 	#package : 'Morphic-Deprecated'
 }
 
-{ #category : 'event' }
+{ #category : 'events' }
 TickSelectionListMorph >> basicKeyPressed: aCharacter [
 
 	aCharacter == Character space
@@ -30,7 +30,7 @@ TickSelectionListMorph >> indentingItemClass [
 	^ TickSelectionListNodeMorph
 ]
 
-{ #category : 'accessing' }
+{ #category : 'event handling' }
 TickSelectionListMorph >> mouseUp: event [
 
 	self storeValue: nil.

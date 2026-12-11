@@ -6,7 +6,7 @@ Class {
 	#tag : 'Examples'
 }
 
-{ #category : 'test - unlimited ivars' }
+{ #category : 'tests - unlimited ivars' }
 UnlimitedInstanceVariableSlotTest >> testExampleIvarSlot [
 	| object slot |
 	<ignoreNotImplementedSelectors: #(slot1: slot1)>
@@ -27,7 +27,7 @@ UnlimitedInstanceVariableSlotTest >> testExampleIvarSlot [
 	self deny: object slot1
 ]
 
-{ #category : 'test - unlimited ivars' }
+{ #category : 'tests - unlimited ivars' }
 UnlimitedInstanceVariableSlotTest >> testExampleTwoIvarSlots [
 	| object slot1 slot2 |
 	slot1 := #slot1 => UnlimitedInstanceVariableSlot.

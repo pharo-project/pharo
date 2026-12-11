@@ -9,7 +9,7 @@ Class {
 	#tag : 'Base'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGVariableDefinitionTest >> testClassInstanceVariable [
 	| instVar newClass metaClass |
 	instVar := RGClassInstanceVariableDefinition named: 'sizes'.
@@ -28,7 +28,7 @@ RGVariableDefinitionTest >> testClassInstanceVariable [
 	self assert: metaClass instanceVariables size equals: 1
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGVariableDefinitionTest >> testClassVariable [
 	| instVar newClass |
 	instVar := RGClassVariableDefinition named: 'DependentsFields'.
@@ -49,7 +49,7 @@ RGVariableDefinitionTest >> testClassVariable [
 	self assert: newClass classVariables size equals: 1
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGVariableDefinitionTest >> testInstanceVariable [
 	| instVar newClass |
 	instVar := RGInstanceVariableDefinition named: 'size'.
@@ -66,7 +66,7 @@ RGVariableDefinitionTest >> testInstanceVariable [
 	self assert: newClass instanceVariables size equals: 1
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGVariableDefinitionTest >> testPoolVariable [
 	| poolVar newClass |
 	poolVar := RGPoolVariableDefinition named: 'TextConstants'.
@@ -86,7 +86,7 @@ RGVariableDefinitionTest >> testPoolVariable [
 	self assert: newClass sharedPools size equals: 1
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGVariableDefinitionTest >> testVariableEquality [
 	| variable1 variable2 |
 	variable1 := OrderedCollection asRingDefinition instanceVariableNamed: #array.

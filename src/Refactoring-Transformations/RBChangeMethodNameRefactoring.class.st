@@ -137,7 +137,7 @@ RBChangeMethodNameRefactoring >> removeRenamedImplementors [
 					from: each) ]
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 RBChangeMethodNameRefactoring >> renameArgumentsIn: parseTree [
 	self renameMap do: [ :arg |
 		(self parseTreeRewriterClass rename: arg name to: arg newName) executeTree: parseTree

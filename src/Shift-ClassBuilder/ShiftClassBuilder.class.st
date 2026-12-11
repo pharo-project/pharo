@@ -450,7 +450,7 @@ ShiftClassBuilder >> isExtension [
 	^ self metaSuperclass isKindOf: Extension class
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ShiftClassBuilder >> isInRemake [
 
 	"If the builder is in remake (when propagating changes to subclasses)"

@@ -19,7 +19,7 @@ RubTextSegmentMorphTest >> setUp [
 	editor addString: 'Lorem ipsum dolor sit amet'.
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 RubTextSegmentMorphTest >> testBasic [
 	| textSegmentMorph |
 	textSegmentMorph := textArea newPrimarySelection.
@@ -28,7 +28,7 @@ RubTextSegmentMorphTest >> testBasic [
 	self assert: textSegmentMorph lastIndex equals: textArea pointIndex.
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 RubTextSegmentMorphTest >> testComputeVerticesMultipleLines [
 	"The selection covers three lines: 'oo' at the end of the first one, the whole second one, and 'br' at the start of the third one.
 	The expected points come from the font, so the test checks the outline's shape with any font"
@@ -76,7 +76,7 @@ br'.
 	"From after the 'f', up to the top of the first line"
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 RubTextSegmentMorphTest >> testComputeVerticesSingleLine [
 	| textSegmentMorph vertices |
 	"'Lorem ipsum dolor sit amet'"

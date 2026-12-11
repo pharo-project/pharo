@@ -44,13 +44,13 @@ CircleMorph >> bounds: aRectangle [
 		(Rectangle origin: aRectangle origin extent: size @ size)
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 CircleMorph >> defaultBounds [
 
 	^0@0 extent: 40@40
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 CircleMorph >> defaultColor [
 
 	^Color green lighter
@@ -99,7 +99,7 @@ CircleMorph >> prepareForScaling [
 	^ self
 ]
 
-{ #category : 'rotate scale and flex' }
+{ #category : 'private' }
 CircleMorph >> privateMoveBy: delta [
 
 	referencePosition := referencePosition + delta.
@@ -156,7 +156,7 @@ CircleMorph >> rotationDegrees: degrees [
 	self changed
 ]
 
-{ #category : 'menus' }
+{ #category : 'menu' }
 CircleMorph >> setRotationCenterFrom: aPoint [
 	"Called by halo rotation code.
 	Circles store their referencePosition."

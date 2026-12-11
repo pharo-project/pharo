@@ -38,13 +38,13 @@ DoubleByteArray >> bytesPerElement [
 	^ 2
 ]
 
-{ #category : 'accessing' }
+{ #category : 'private' }
 DoubleByteArray >> defaultElement [
 	"Return the default element of the receiver"
 	^0
 ]
 
-{ #category : 'private' }
+{ #category : 'accessing' }
 DoubleByteArray >> replaceFrom: start to: stop with: replacement startingAt: repStart [
 	"Primitive. This destructively replaces elements from start to stop in the receiver starting at index, repStart, in the collection, replacement. Answer the receiver. Range checks are performed in the primitive only. Optional. See Object documentation whatIsAPrimitive."
 	<primitive: 105>

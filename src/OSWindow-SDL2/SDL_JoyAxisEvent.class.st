@@ -25,7 +25,7 @@ SDL_JoyAxisEvent class >> eventType [
 	^ SDL_JOYAXISMOTION
 ]
 
-{ #category : 'fields description' }
+{ #category : 'field definition' }
 SDL_JoyAxisEvent class >> fieldsDesc [
 	"
 	self initializeAccessors

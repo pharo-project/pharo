@@ -161,7 +161,7 @@ SHTextStyler >> initialize [
 	isScripting := false
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 SHTextStyler >> isScripting [
 	^workspace
 		ifNil: [ isScripting ]

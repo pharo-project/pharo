@@ -21,7 +21,7 @@ RubTextSegmentIconBox >> backgroundColor [
 	^ Color orange veryMuchLighter
 ]
 
-{ #category : 'event handling' }
+{ #category : 'events - processing' }
 RubTextSegmentIconBox >> handlesMouseMove: evt [
 	^ true
 ]

@@ -107,7 +107,7 @@ MetacelloMVSCandidateVersion >> isInstalled [
 	^ requiredBy requiresInstalledVersions
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MetacelloMVSCandidateVersion >> isLocked [
 
 	^ resolvedProject isLocked
@@ -159,7 +159,7 @@ MetacelloMVSCandidateVersion >> mustReplace [
 	^ requiredBy appliesReplaces
 ]
 
-{ #category : 'accessing' }
+{ #category : 'printing' }
 MetacelloMVSCandidateVersion >> printOn: aStream [
 
 	aStream

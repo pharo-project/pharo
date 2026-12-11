@@ -196,7 +196,7 @@ SimpleHierarchicalListMorph >> adjustSubmorphPositions [
 		setScrollDeltas
 ]
 
-{ #category : 'actions' }
+{ #category : 'accessing' }
 SimpleHierarchicalListMorph >> adoptPaneColor: paneColor [
 	"Pass on to the border too."
 
@@ -351,7 +351,7 @@ SimpleHierarchicalListMorph >> currentlyExpanded [
 	^(scroller submorphs select: [ :each | each isExpanded]) collect: [ :each | each complexContents]
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 SimpleHierarchicalListMorph >> defaultColor [
 	^ self theme backgroundColor
 ]
@@ -602,7 +602,7 @@ SimpleHierarchicalListMorph >> keyStroke: event [
 	^ false
 ]
 
-{ #category : 'updating' }
+{ #category : 'event handling' }
 SimpleHierarchicalListMorph >> keyboardFocusChange: aBoolean [
 	"The message is sent to a morph when its keyboard focus changes.
 	Update for focus feedback."
@@ -1061,14 +1061,14 @@ SimpleHierarchicalListMorph >> startDrag: anEvent [
 	anEvent hand releaseMouseFocus: self
 ]
 
-{ #category : 'testing' }
+{ #category : 'event handling' }
 SimpleHierarchicalListMorph >> takesKeyboardFocus [
 	"Answer whether the receiver can normally take keyboard focus."
 
 	^true
 ]
 
-{ #category : 'private' }
+{ #category : 'theme' }
 SimpleHierarchicalListMorph >> themeChanged [
 	"Update the selection colour."
 

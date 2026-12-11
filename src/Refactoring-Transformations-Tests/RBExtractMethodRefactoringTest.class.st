@@ -143,20 +143,20 @@ RBExtractMethodRefactoringTest >> testExtractWithRenamingOfParameters [
 	newParameter nextPut: $).')
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBExtractMethodRefactoringTest >> testFailureBadInterval [
 	self shouldFail: (RBExtractMethodRefactoring extract: (24 to: 30) from: #testMethod in: RBClassDataForRefactoringTest ).
 	self shouldFail: (RBExtractMethodRefactoring extract: (80 to: 147) from: #subclassOf:overrides: in: RBBasicLintRuleTestData class )
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBExtractMethodRefactoringTest >> testFailureExtract [
 	self shouldFail: (RBExtractMethodRefactoring extract: (80 to: 269) from: #subclassOf:overrides: in: RBBasicLintRuleTestData class ).
 	self shouldFail: (RBExtractMethodRefactoring extract: (53 to: 56) from: #subclassOf:overrides: in: RBBasicLintRuleTestData class).
 	self shouldFail: (RBExtractMethodRefactoring extract: (77 to: 222) from: #subclassResponsibilityNotDefined in: RBBasicLintRuleTestData class )
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBExtractMethodRefactoringTest >> testFailureExtractMethodWhenGivenSourceIsNotInTheMethod [
 
 	self
@@ -168,7 +168,7 @@ RBExtractMethodRefactoringTest >> testFailureExtractMethodWhenGivenSourceIsNotIn
 		raise: RBRefactoringError
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBExtractMethodRefactoringTest >> testFailureNonExistantSelector [
 	self shouldFail: (RBExtractMethodRefactoring extract: (10 to: 20) from: #checkClass1: in: RBBasicLintRuleTestData)
 ]

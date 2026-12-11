@@ -5,7 +5,7 @@ Class {
 	#package : 'Zinc-Resource-Meta-Tests'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnFileUrlTest >> testAsFileReference [
 	| fileUrl fileReference |
 	fileUrl := 'file:///foo/bar/test.txt' asZnUrl.
@@ -15,7 +15,7 @@ ZnFileUrlTest >> testAsFileReference [
 	self assert: fileReference isAbsolute
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnFileUrlTest >> testAsFileReferenceNoDoubleSlash [
 	| fileUrl fileReference |
 	fileUrl := 'file:/foo/bar/test.txt' asZnUrl.
@@ -26,7 +26,7 @@ ZnFileUrlTest >> testAsFileReferenceNoDoubleSlash [
 	self assert: fileReference isAbsolute
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnFileUrlTest >> testAsZnUrl [
 	| fileReference fileUrl |
 	fileReference := FileLocator root / 'foo' / 'bar' / 'test.txt'.
@@ -43,12 +43,12 @@ ZnFileUrlTest >> testAsZnUrl [
 	self deny: fileUrl hasFragment
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnFileUrlTest >> testImage [
 	self assert: ZnUrl image asFileReference exists
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnFileUrlTest >> testRelative [
 	| fileReference fileUrl |
 	fileReference := 'foo/bar/test.txt' asFileReference.
@@ -59,7 +59,7 @@ ZnFileUrlTest >> testRelative [
 	self assert: (fileUrl pathSegments asArray endsWith: fileReference pathSegments asArray)
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnFileUrlTest >> testRetrieveContents [
 	| fileReference contents url |
 	SystemVersion current major < 3 ifTrue: [ self skip ].
@@ -73,7 +73,7 @@ ZnFileUrlTest >> testRetrieveContents [
 	fileReference ensureDelete
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnFileUrlTest >> testRoot [
 	| fileUrl fileReference |
 	fileReference := FileLocator root.
@@ -83,7 +83,7 @@ ZnFileUrlTest >> testRoot [
 	self assert: fileUrl isSlash
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnFileUrlTest >> testSlash [
 	| fileUrl fileReference |
 	fileUrl := 'file:///' asZnUrl.
@@ -93,7 +93,7 @@ ZnFileUrlTest >> testSlash [
 	self assert: fileReference isRoot
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnFileUrlTest >> testSpaces [
 	self
 		assert: 'file:///foo%20bar/test.st' asZnUrl asFileReference
@@ -103,7 +103,7 @@ ZnFileUrlTest >> testSpaces [
 		equals: 'file:///foo%20bar/test.st' asZnUrl
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnFileUrlTest >> testTrailingSlash [
 	| fileReference1 fileReference2 fileUrl1 fileUrl2 |
 	fileReference1 := '/foo/bar' asFileReference.
@@ -117,7 +117,7 @@ ZnFileUrlTest >> testTrailingSlash [
 	self assert: fileUrl1 asFileReference equals: fileUrl2 asFileReference
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnFileUrlTest >> testWindowsDriveNamesInFileUrl [
 	"Note the 3 slashes: 2 are from the scheme, file://, 1 is from the empty host and starts the absolute path"
 
@@ -130,7 +130,7 @@ ZnFileUrlTest >> testWindowsDriveNamesInFileUrl [
 		equals: FileLocator C
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnFileUrlTest >> testWrongScheme [
 	self should: [ 'http://zn.stfx.eu/zn/small.html' asZnUrl asFileReference ] raise: AssertionFailure
 ]

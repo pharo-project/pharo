@@ -6,7 +6,7 @@ Class {
 	#tag : 'Optimization'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReNoUnusedInstanceVariableRule class >> checksClass [
 
 	^ true
@@ -28,7 +28,7 @@ ReNoUnusedInstanceVariableRule class >> ruleName [
 	^ 'Unused instance variable'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReNoUnusedInstanceVariableRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

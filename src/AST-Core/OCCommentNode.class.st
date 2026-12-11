@@ -95,7 +95,7 @@ OCCommentNode >> printOn: aStream [
 	aStream nextPutAll: '" '
 ]
 
-{ #category : 'enumeration' }
+{ #category : 'accessing' }
 OCCommentNode >> size [
 	^ contents size + 2 "must take into account quotation marks"
 ]

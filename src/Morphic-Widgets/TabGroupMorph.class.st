@@ -179,7 +179,7 @@ TabGroupMorph >> labelsAndPages: assocs [
 	assocs do: [:a | self addPage: a value label: a key]
 ]
 
-{ #category : 'drawing' }
+{ #category : 'layout' }
 TabGroupMorph >> minExtent [
 	"Calculate the min extent of the receiver based on all pages."
 

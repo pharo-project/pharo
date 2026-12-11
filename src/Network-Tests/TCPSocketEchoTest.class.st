@@ -58,7 +58,7 @@ TCPSocketEchoTest >> runServer [
 	^ self withTCPEchoServer: [ :process | process ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 TCPSocketEchoTest >> testEcho [
 	| socket message result |
 	socket := Socket newTCP.

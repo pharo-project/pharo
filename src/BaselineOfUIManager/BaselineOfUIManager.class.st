@@ -10,7 +10,7 @@ Class {
 	#package : 'BaselineOfUIManager'
 }
 
-{ #category : 'baseline' }
+{ #category : 'baselines' }
 BaselineOfUIManager >> baseline: spec [
 
 	<baseline>

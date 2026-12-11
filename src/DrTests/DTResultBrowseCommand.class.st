@@ -20,7 +20,7 @@ DTResultBrowseCommand >> canBeExecuted [
 	^ self resultSelected canBeBrowsed
 ]
 
-{ #category : 'hooks' }
+{ #category : 'executing' }
 DTResultBrowseCommand >> execute [
 	self context browseSelectedResult
 ]

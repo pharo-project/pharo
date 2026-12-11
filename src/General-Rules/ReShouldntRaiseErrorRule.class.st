@@ -56,7 +56,7 @@ ReShouldntRaiseErrorRule class >> ruleName [
 	^ 'Do not use  `shouldnt: [ ... ] raise: Error` '
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReShouldntRaiseErrorRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

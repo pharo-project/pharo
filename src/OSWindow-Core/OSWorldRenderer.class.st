@@ -50,7 +50,7 @@ OSWorldRenderer class >> defaultExtent [
 	^ 976@665
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 OSWorldRenderer class >> isApplicableFor: aWorld [
 
 	^ CommandLineArguments new hasOption: 'interactive'

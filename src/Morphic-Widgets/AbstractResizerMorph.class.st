@@ -16,7 +16,7 @@ Class {
 	#tag : 'Window Resizing'
 }
 
-{ #category : 'actions' }
+{ #category : 'accessing' }
 AbstractResizerMorph >> adoptPaneColor: paneColor [
 	"Just get the resizer fill style for the theme."
 
@@ -96,7 +96,7 @@ AbstractResizerMorph >> mouseUp: anEvent [
 			changed]
 ]
 
-{ #category : 'actions' }
+{ #category : 'accessing' }
 AbstractResizerMorph >> resizeCursor [
 
 	self subclassResponsibility

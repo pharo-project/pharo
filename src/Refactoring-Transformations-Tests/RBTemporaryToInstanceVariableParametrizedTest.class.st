@@ -6,7 +6,7 @@ Class {
 	#tag : 'Parametrized'
 }
 
-{ #category : 'tests' }
+{ #category : 'building suites' }
 RBTemporaryToInstanceVariableParametrizedTest class >> testParameters [
 	^ ParametrizedTestMatrix new
 		addCase: { #rbClass -> ReTemporaryToInstanceVariableRefactoring };
@@ -37,7 +37,7 @@ RBTemporaryToInstanceVariableParametrizedTest >> setUp [
 	model := self rbModelForVariableTest
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBTemporaryToInstanceVariableParametrizedTest >> testFailureNonExistantName [
 
 	self shouldFail: (self createRefactoringWithArguments: {
@@ -50,7 +50,7 @@ RBTemporaryToInstanceVariableParametrizedTest >> testFailureNonExistantName [
 				 'aSmalllintContext' })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBTemporaryToInstanceVariableParametrizedTest >> testFailureRedefinedTemporary [
 
 	| class |

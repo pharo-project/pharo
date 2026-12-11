@@ -39,7 +39,7 @@ ReMinMaxRule class >> ruleName [
 	^ 'Rewrite ifTrue:ifFalse: using min:/max:'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReMinMaxRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

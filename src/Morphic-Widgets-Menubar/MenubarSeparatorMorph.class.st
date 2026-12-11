@@ -17,7 +17,7 @@ MenubarSeparatorMorph >> defaultBorderWidth [
 	^ 0
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 MenubarSeparatorMorph >> defaultColor [
 	^ Color transparent
 ]

@@ -185,7 +185,7 @@ TKTCommonQueueWorkerPool >> scheduleTaskExecution: aTaskExecution [
 			self privateManageWorkersAfter ]
 ]
 
-{ #category : 'public' }
+{ #category : 'accessing' }
 TKTCommonQueueWorkerPool >> size [
 	^ workers size
 ]

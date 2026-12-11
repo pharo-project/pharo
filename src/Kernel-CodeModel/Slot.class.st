@@ -208,7 +208,7 @@ Slot >> isReferenced [
 		  (class hasMethodAccessingVariable: self) or: [ class allSubclasses anySatisfy: [ :subclass | subclass hasMethodAccessingVariable: self ] ] ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'self evaluating' }
 Slot >> isSelfEvaluating [
 	^true
 ]

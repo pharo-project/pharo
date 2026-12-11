@@ -5,7 +5,7 @@ Class {
 	#package : 'Math-Operations-Extensions-Tests'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MathOperationsExtensionsFloatTest >> testArcTan [
 
 	self assert: ((100 arcTan: 100) closeTo: Float pi / 4).
@@ -26,7 +26,7 @@ MathOperationsExtensionsFloatTest >> testArcTan [
 	self assert: ((Float negativeZero arcTan: Float negativeZero) closeTo: Float pi negated)
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MathOperationsExtensionsFloatTest >> testDegreeCos [
 
 	45.0 degreeCos. "Following tests use approximate equality, because cosine are generally evaluated using inexact Floating point arithmetic"
@@ -43,7 +43,7 @@ MathOperationsExtensionsFloatTest >> testDegreeCos [
 		self assert: (k * 360) degreeCos - 1 equals: 0 ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MathOperationsExtensionsFloatTest >> testDegreeCosForExceptionalValues [
 
 	self assert: Float nan degreeCos isNaN.
@@ -51,7 +51,7 @@ MathOperationsExtensionsFloatTest >> testDegreeCosForExceptionalValues [
 	self assert: Float infinity negated degreeCos isNaN
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MathOperationsExtensionsFloatTest >> testDegreeSin [
 
 	45.0 degreeSin. "Following tests use approximate equality, because sine are generally evaluated using inexact Floating point arithmetic"
@@ -68,7 +68,7 @@ MathOperationsExtensionsFloatTest >> testDegreeSin [
 		self assert: (k * 360) degreeSin equals: 0 ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MathOperationsExtensionsFloatTest >> testDegreeSinForExceptionalValues [
 
 	self assert: Float nan degreeSin isNaN.
@@ -76,7 +76,7 @@ MathOperationsExtensionsFloatTest >> testDegreeSinForExceptionalValues [
 	self assert: Float infinity negated degreeSin isNaN
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MathOperationsExtensionsFloatTest >> testFloatPrinting [
 	"This test shows that floats are printed exactly. The idea is too make sure that users understand that "
 
@@ -86,7 +86,7 @@ MathOperationsExtensionsFloatTest >> testFloatPrinting [
   	self assert: 240 degreesToRadians cos abs equals: 0.5000000000000004
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MathOperationsExtensionsFloatTest >> testFloatRounded [
 	"5000000000000001 asFloat has an exact representation (no round off error).
 	It should round to nearest integer without loosing bits.
@@ -114,7 +114,7 @@ MathOperationsExtensionsFloatTest >> testFloatRounded [
 		self assert: x negated rounded equals: x negated asTrueFraction rounded ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MathOperationsExtensionsFloatTest >> testFloorLog2 [
 	"Float internal representation of Float being in base 2, we expect (aFloat floorLog: 2) to be exact."
 
@@ -131,7 +131,7 @@ MathOperationsExtensionsFloatTest >> testFloorLog2 [
 			equals: exp - 1 ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MathOperationsExtensionsFloatTest >> testFractionAsFloat [
 	"use a random test"
 
@@ -151,7 +151,7 @@ MathOperationsExtensionsFloatTest >> testFractionAsFloat [
 			self assert: err <= (1/2)]]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MathOperationsExtensionsFloatTest >> testHugeIntegerCloseTo [
 	"This is a test for bug http://bugs.squeak.org/view.php?id=7368"
 
@@ -160,7 +160,7 @@ MathOperationsExtensionsFloatTest >> testHugeIntegerCloseTo [
 	self assert: (Float infinity closeTo: 200 factorial) equals: (200 factorial closeTo: Float infinity)
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MathOperationsExtensionsFloatTest >> testInfinityCloseTo [
 	"This is a test for bug http://bugs.squeak.org/view.php?id=6729"
 
@@ -168,7 +168,7 @@ MathOperationsExtensionsFloatTest >> testInfinityCloseTo [
 	self deny: (Float infinity negated closeTo: Float infinity)
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MathOperationsExtensionsFloatTest >> testRounding [
 
 	self assert: (10.1234 round: 2) equals: 10.12.

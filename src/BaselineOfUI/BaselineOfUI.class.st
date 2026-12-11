@@ -24,7 +24,7 @@ Class {
 	#package : 'BaselineOfUI'
 }
 
-{ #category : 'baseline' }
+{ #category : 'baselines' }
 BaselineOfUI >> baseline: spec [
 
 	<baseline>
@@ -62,7 +62,7 @@ BaselineOfUI >> postload: loader package: packageSpec [
 	Initialized := true
 ]
 
-{ #category : 'baseline' }
+{ #category : 'baselines' }
 BaselineOfUI >> specBase: spec [
 	
 	spec baseline: 'SpecBase' with: [

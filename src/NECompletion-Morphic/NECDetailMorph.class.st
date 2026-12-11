@@ -42,7 +42,7 @@ NECDetailMorph >> contentBounds [
 	^ rectangle
 ]
 
-{ #category : 'drawing' }
+{ #category : 'accessing - defaults' }
 NECDetailMorph >> defaultColor [
 
 	^ NECMenuMorph backgroundColor

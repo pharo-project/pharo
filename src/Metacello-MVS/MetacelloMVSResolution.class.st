@@ -234,7 +234,7 @@ MetacelloMVSResolution >> print: someFindings of: aSeverity verbose: aBoolean on
 			each do: [ :upgrade | self print: (self lineOfUpgrade: upgrade) asFindingOn: aStream ] ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'printing' }
 MetacelloMVSResolution >> printOn: aStream [
 
 	aStream

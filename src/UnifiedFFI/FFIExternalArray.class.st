@@ -194,7 +194,7 @@ FFIExternalArray >> pointerAutoRelease [
 	^ self pointer autoRelease
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing' }
 FFIExternalArray >> size [
 	^ size
 ]

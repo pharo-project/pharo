@@ -90,7 +90,7 @@ RBChangeMethodNameTransformation >> parseTreeRewriter [
 	^rewriteRule
 ]
 
-{ #category : 'support' }
+{ #category : 'transforming' }
 RBChangeMethodNameTransformation >> privateTransform [
 	self renameImplementors.
 	self replaceMessageSends.

@@ -28,7 +28,7 @@ ClyClassComment class >> checkCalypsoItem: anObject isSameAs: anObject2 [
 	^self checkCalypsoItem: anObject isEqualTo: anObject2
 ]
 
-{ #category : 'item convertation' }
+{ #category : 'converting' }
 ClyClassComment class >> convertToCalypsoBrowserItem: aClassComment [
 
 	| item |

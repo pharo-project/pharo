@@ -72,7 +72,7 @@ RBMethodProtocolTransformation >> checkPreconditions [
 	self eagerlyCheckApplicabilityPreconditions 
 ]
 
-{ #category : 'preconditions' }
+{ #category : 'condition definitions' }
 RBMethodProtocolTransformation >> classExist [
 
 	^ RBCondition
@@ -81,7 +81,7 @@ RBMethodProtocolTransformation >> classExist [
 		  ('Class named <1s> does not exist' expandMacrosWith: className)
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 RBMethodProtocolTransformation >> privateTransform [
 
 	self model
