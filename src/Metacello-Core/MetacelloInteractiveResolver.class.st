@@ -24,7 +24,7 @@ Class {
 MetacelloInteractiveResolver >> addRootFor: aProjectSpec ifFail: aBlock [
 	"Add the root aProjectSpec names to the resolution, at the version it asks, loading what it loads, and answer it. It takes the version asked over the registry when that is an upgrade, and always when aProjectSpec is in dev mode. When its baseline cannot be read, the error is reported and aBlock answers (see readBaselineOf:about:ifFail:)"
 
-	| rootSpec root installs |
+	| rootSpec root |
 	[
 		[ rootSpec := (self registrationFor: aProjectSpec) projectSpec copy ]
 			on: MetacelloAllowProjectUpgrade
@@ -36,9 +36,8 @@ MetacelloInteractiveResolver >> addRootFor: aProjectSpec ifFail: aBlock [
 					ifFalse: [ notification pass ] ].
 	"The root keeps the dev mark of the spec asked: references to its project look for it (see devRootFor:ifFound:)"
 	aProjectSpec isDev ifTrue: [ rootSpec beDev ].
-	installs := self readBaselineOf: rootSpec about: user ifFail: aBlock.
+	self readBaselineOf: rootSpec about: user ifFail: aBlock.
 	root := MetacelloResolvedProject projectSpec: rootSpec.
-	installs ifTrue: [ root beInstallingBaseline ].
 	resolution addRoot: root.
 	root requestedBy: user spec: (rootSpec copy
 			 loads: aProjectSpec loads;
@@ -64,18 +63,16 @@ MetacelloInteractiveResolver >> path [
 
 { #category : 'baselines' }
 MetacelloInteractiveResolver >> prepare: aProjectSpec registering: aRegistration about: aSubject ifFail: aBlock [
-	"Read the baseline of the version chosen (see readBaselineOf:about:ifFail:), give it the strictness its dependent declared, and register it, so a later request is compared with it. Answer whether its BaselineOf is to be installed after the load"
+	"Read the baseline of the version chosen (see readBaselineOf:about:ifFail:), give it the strictness its dependent declared, and register it, so a later request is compared with it"
 
-	| installs |
-	installs := self readBaselineOf: aProjectSpec about: aSubject ifFail: aBlock.
+	self readBaselineOf: aProjectSpec about: aSubject ifFail: aBlock.
 	aProjectSpec project version strict: aProjectSpec strict.
-	aRegistration registerProject.
-	^ installs
+	aRegistration registerProject
 ]
 
 { #category : 'baselines' }
 MetacelloInteractiveResolver >> readBaselineOf: aProjectSpec about: aSubject ifFail: aBlock [
-	"Give aProjectSpec the project its baseline builds, loading its BaselineOf into the image as it is read (see MetacelloProjectSpec>>ensureProjectLoadedWithEngine:): a baseline may use the other classes of its package. Answer whether its BaselineOf is to be installed after the load: never, it is installed already. Only MetacelloMVSResolver reads baselines in a sandbox, installed nowhere. Whatever reading fails with is an error about aSubject, and aBlock answers"
+	"Give aProjectSpec the project its baseline builds, loading its BaselineOf into the image as it is read (see MetacelloProjectSpec>>ensureProjectLoadedWithEngine:): a baseline may use the other classes of its package. Nothing is left to install after the load: only MetacelloMVSResolver reads baselines in a sandbox, installed nowhere. Whatever reading fails with is an error about aSubject, and aBlock answers"
 
 	"The baseline is third-party code: whatever it fails with is an error of the resolution"
 
@@ -83,8 +80,7 @@ MetacelloInteractiveResolver >> readBaselineOf: aProjectSpec about: aSubject ifF
 		on: Error
 		do: [ :error |
 			self error: #baselineFailure text: aProjectSpec name , ': ' , error description on: aSubject.
-			^ aBlock value ].
-	^ false
+			^ aBlock value ]
 ]
 
 { #category : 'private' }
@@ -182,13 +178,11 @@ MetacelloInteractiveResolver >> visitProjectReference: aProjectReferenceSpec [
 	project := resolution projectFor: toLoad ifAbsent: [ nil ].
 	project
 		ifNil: [
-			| installs |
-			installs := self prepare: toLoad registering: registration about: requester ifFail: [ ^ self ].
-			project := resolution add: (MetacelloResolvedProject projectSpec: toLoad).
-			installs ifTrue: [ project beInstallingBaseline ] ]
+			self prepare: toLoad registering: registration about: requester ifFail: [ ^ self ].
+			project := resolution add: (MetacelloResolvedProject projectSpec: toLoad) ]
 		ifNotNil: [
 			(project projectSpec hasLoadConflicts: toLoad) ifTrue: [
-				(self prepare: toLoad registering: registration about: requester ifFail: [ ^ self ]) ifTrue: [ project beInstallingBaseline ].
+				self prepare: toLoad registering: registration about: requester ifFail: [ ^ self ].
 				project changeVersionTo: toLoad.
 				changed := true ] ].
 	loadsBefore := project loadList asSet.
