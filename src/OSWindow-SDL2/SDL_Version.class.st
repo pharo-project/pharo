@@ -91,3 +91,9 @@ SDL_Version >> printOn: aStream [
 	self printAsSemanticVersioningOn: aStream.
 	aStream nextPut: $)
 ]
+
+{ #category : 'printing' }
+SDL_Version >> versionString [
+
+	^ String streamContents: [ :aStream | self printAsSemanticVersioningOn: aStream ]
+]
