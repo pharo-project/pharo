@@ -237,6 +237,14 @@ BaselineOf >> projectClass [
     ^ MetacelloProject
 ]
 
+{ #category : 'accessing' }
+BaselineOf >> projectFromRepositoryDescriptions: aListOfRepositoryDescriptions [
+	"My project, whose packages come from aListOfRepositoryDescriptions, as project answers it: subclasses override project to change it, such as its load type to #atomic"
+
+	self initalizeProjectWithRepositoryDescription: aListOfRepositoryDescriptions.
+	^ self project
+]
+
 { #category : 'queries' }
 BaselineOf >> tools [
 
