@@ -35,7 +35,7 @@ FLBasicSerializationTest >> tearDown [
 	super tearDown
 ]
 
-{ #category : 'tests-numbers' }
+{ #category : 'tests - numbers' }
 FLBasicSerializationTest >> testAllRangeOfIntegers [
 
 	1 to: 100 do: [:shift |
@@ -43,7 +43,7 @@ FLBasicSerializationTest >> testAllRangeOfIntegers [
 		self assertSerializationEqualityOrIdentityOf: 0 - (1 << shift) ]
 ]
 
-{ #category : 'tests-collections' }
+{ #category : 'tests - collections' }
 FLBasicSerializationTest >> testArray [
 	self assertSerializationEqualityOf: #(1).
 	self assertSerializationEqualityOf: #(10 20).
@@ -60,7 +60,7 @@ FLBasicSerializationTest >> testAssociation [
 	self assertSerializationEqualityOf: nil-> true.
 ]
 
-{ #category : 'tests-collections' }
+{ #category : 'tests - collections' }
 FLBasicSerializationTest >> testBag [
 	| bag materialized |
 	bag := Bag new.
@@ -75,7 +75,7 @@ FLBasicSerializationTest >> testBag [
 	self assert: materialized size equals: 4
 ]
 
-{ #category : 'tests-collections' }
+{ #category : 'tests - collections' }
 FLBasicSerializationTest >> testBitmap [
 	| bitmap materialized |
 	self assertSerializationEqualityOf: (Bitmap with: 0 with: 16rFFFFFFFF).
@@ -94,7 +94,7 @@ FLBasicSerializationTest >> testBitmap [
 	self assert: (materialized at: 3) equals: 8978
 ]
 
-{ #category : 'tests-collections' }
+{ #category : 'tests - collections' }
 FLBasicSerializationTest >> testByteArrays [
 
 	self assertSerializationEqualityOf: { #[1 2 3 4 5 6]. #[1 2 3 4 5 6]. #[7 8 9 10 11 12]. #[7 8 9 10 11 12] }.
@@ -114,14 +114,14 @@ FLBasicSerializationTest >> testCharacter [
 	self assertSerializationEqualityOf: (Array with: $a with: (Character value: 12345)).
 ]
 
-{ #category : 'tests-globals' }
+{ #category : 'tests - globals' }
 FLBasicSerializationTest >> testClassSideCompiledMethod [
 	"They should be considered as globals by default."
 	
 	self assertSerializationIdentityOf: FLGlobalSendMock class >> #newInstanceToSerialize
 ]
 
-{ #category : 'tests-collections-Pharo1.3' }
+{ #category : 'tests - collections - Pharo1.3' }
 FLBasicSerializationTest >> testCollectionElement [
 	(Smalltalk classNamed: #CollectionElement) ifNil: [ self skip ].
 	
@@ -135,20 +135,20 @@ FLBasicSerializationTest >> testColor [
 	self assertSerializationEqualityOf: Color black.
 ]
 
-{ #category : 'tests-collections' }
+{ #category : 'tests - collections' }
 FLBasicSerializationTest >> testColorArray [
 
 	self assertSerializationEqualityOf: (ColorArray with: (Color r: 0.0 g: 0.031 b: 0.008) with: (Color r: 0.0 g: 0.07 b: 0.023))
 ]
 
-{ #category : 'tests-globals' }
+{ #category : 'tests - globals' }
 FLBasicSerializationTest >> testCompiledMethod [
 	"They should be considered as globals by default."
 	
 	self assertSerializationIdentityOf: FLPair >> #left
 ]
 
-{ #category : 'tests-globals' }
+{ #category : 'tests - globals' }
 FLBasicSerializationTest >> testConsiderCustomGlobal [
 	"A custom global variable is treated as global by Fuel, when we explicitly specify this."
 	
@@ -164,7 +164,7 @@ FLBasicSerializationTest >> testConsiderCustomGlobal [
 	self assertSerializationIdentityOf: aPerson
 ]
 
-{ #category : 'tests-globals' }
+{ #category : 'tests - globals' }
 FLBasicSerializationTest >> testConsiderCustomWideSymbolGlobal [
 	"The same than #testConsiderCustomGlobal but with a WideSymbol."
 	
@@ -185,7 +185,7 @@ FLBasicSerializationTest >> testConsiderCustomWideSymbolGlobal [
 		raise: FLGlobalNotFound
 ]
 
-{ #category : 'tests-cycles' }
+{ #category : 'tests - cycles' }
 FLBasicSerializationTest >> testCyclicIdentitySet [
 
 	| aSet materializedSet |
@@ -197,7 +197,7 @@ FLBasicSerializationTest >> testCyclicIdentitySet [
 	self assert: (materializedSet includes: materializedSet) description: 'The materialized set has to include himself. Note aSet = materializedSet is false, bacause equality implementation checks that materializedSet *identity-includes* each element of aSet, which is false.'
 ]
 
-{ #category : 'tests-cycles' }
+{ #category : 'tests - cycles' }
 FLBasicSerializationTest >> testCyclicLink [
 	| a materializedA |
 	a := Link new.
@@ -209,7 +209,7 @@ FLBasicSerializationTest >> testCyclicLink [
 	self assert: materializedA nextLink identicalTo: materializedA
 ]
 
-{ #category : 'tests-cycles' }
+{ #category : 'tests - cycles' }
 FLBasicSerializationTest >> testCyclicLinks [
 	| a b c materializedA |
 	a := Link new.
@@ -228,7 +228,7 @@ FLBasicSerializationTest >> testCyclicLinks [
 	self deny: materializedA nextLink nextLink identicalTo: materializedA
 ]
 
-{ #category : 'tests-cycles' }
+{ #category : 'tests - cycles' }
 FLBasicSerializationTest >> testCyclicLinksInArray [
 	| a b c materializedA materialized |
 	a := Link new.
@@ -329,13 +329,13 @@ FLBasicSerializationTest >> testDateOffsetsChanging [
 	self assert: self materialized start offset equals: 0 hours
 ]
 
-{ #category : 'tests-collections' }
+{ #category : 'tests - collections' }
 FLBasicSerializationTest >> testDictionary [
 
 	self assertSerializationEqualityOf: (Dictionary with: 1->2).
 ]
 
-{ #category : 'tests-globals' }
+{ #category : 'tests - globals' }
 FLBasicSerializationTest >> testDontConsiderCustomGlobal [
 	"A custom global variable is not treated as global by Fuel, unless we explicitly specify this."
 
@@ -360,24 +360,24 @@ FLBasicSerializationTest >> testDuration [
 			nanoSeconds: 35).
 ]
 
-{ #category : 'tests-collections' }
+{ #category : 'tests - collections' }
 FLBasicSerializationTest >> testEmptyArray [
 	self assertSerializationEqualityOf: #()
 ]
 
-{ #category : 'tests-collections' }
+{ #category : 'tests - collections' }
 FLBasicSerializationTest >> testEmptyDictionary [
 
 	self assertSerializationEqualityOf: Dictionary new
 ]
 
-{ #category : 'tests-collections' }
+{ #category : 'tests - collections' }
 FLBasicSerializationTest >> testEmptyOrderedCollection [
 
 	self assertSerializationEqualityOf: OrderedCollection new
 ]
 
-{ #category : 'tests-collections' }
+{ #category : 'tests - collections' }
 FLBasicSerializationTest >> testEmptySet [
 
 	self assertSerializationEqualityOf: Set new
@@ -396,7 +396,7 @@ FLBasicSerializationTest >> testExceptions [
 	self assert: (self resultOfSerializeAndMaterialize: ex) messageText equals: ex messageText.
 ]
 
-{ #category : 'tests-fuelAfterMaterialization' }
+{ #category : 'tests - fuelAfterMaterialization' }
 FLBasicSerializationTest >> testExecuteAfterMaterialization [
 
 	| anObject result aClass |
@@ -415,7 +415,7 @@ FLBasicSerializationTest >> testFalse [
 	self assertSerializationIdentityOf: false
 ]
 
-{ #category : 'tests-numbers' }
+{ #category : 'tests - numbers' }
 FLBasicSerializationTest >> testFloat [
 	{180.0.
 	0.0.
@@ -446,21 +446,21 @@ FLBasicSerializationTest >> testFraction [
 	self assertSerializationEqualityOf: 0-(1001/1000).
 ]
 
-{ #category : 'tests-globals' }
+{ #category : 'tests - globals' }
 FLBasicSerializationTest >> testGlobalClass [
 	"A class should be global by default."
 	
 	self assertSerializationIdentityOf: Integer.
 ]
 
-{ #category : 'tests-globals' }
+{ #category : 'tests - globals' }
 FLBasicSerializationTest >> testGlobalMetaclass [
 	"A metaclass should be global by default."
 	
 	self assertSerializationIdentityOf: Integer class.
 ]
 
-{ #category : 'tests-collections' }
+{ #category : 'tests - collections' }
 FLBasicSerializationTest >> testInterval [
 
 	self assertSerializationEqualityOf: (-10 to: 10 by: 5).
@@ -470,14 +470,14 @@ FLBasicSerializationTest >> testInterval [
 	self assertSerializationEqualityOf: (0 to: 1 by: 2).
 ]
 
-{ #category : 'tests-numbers' }
+{ #category : 'tests - numbers' }
 FLBasicSerializationTest >> testLargeNegativeInteger [
 
 	self assertSerializationEqualityOf: -354314316134313999999999.
 	self assertSerializationEqualityOf: 0-100 factorial.
 ]
 
-{ #category : 'tests-numbers' }
+{ #category : 'tests - numbers' }
 FLBasicSerializationTest >> testLargePositiveInteger [
 
 	self assertSerializationEqualityOf: 354314316134313999999999.
@@ -500,12 +500,12 @@ FLBasicSerializationTest >> testLotsOfNils [
 	self assertSerializationEqualityOf: (Array new: 1 << 16).
 ]
 
-{ #category : 'tests-collections' }
+{ #category : 'tests - collections' }
 FLBasicSerializationTest >> testMethodDictionary [
 	self resultOfSerializeAndMaterializeMethodDictionary: FLPair methodDict.
 ]
 
-{ #category : 'tests-collections' }
+{ #category : 'tests - collections' }
 FLBasicSerializationTest >> testNestedDictionary [
 
 	| childDic dic |
@@ -527,7 +527,7 @@ FLBasicSerializationTest >> testNil [
 	self assertSerializationIdentityOf: nil
 ]
 
-{ #category : 'tests-not-so-basic' }
+{ #category : 'tests - not so basic' }
 FLBasicSerializationTest >> testNotSerializableObject [
 
 	self 
@@ -537,7 +537,7 @@ FLBasicSerializationTest >> testNotSerializableObject [
 		description: 'User can prevent some objects from serialization.'
 ]
 
-{ #category : 'tests-collections' }
+{ #category : 'tests - collections' }
 FLBasicSerializationTest >> testOrderedCollection [
 
 	self assertSerializationEqualityOf: (OrderedCollection with: 10 with: 20)
@@ -563,7 +563,7 @@ FLBasicSerializationTest >> testPoint [
 	self assertSerializationEqualityOf: 1.1@ -2.2.
 ]
 
-{ #category : 'tests-streams' }
+{ #category : 'tests - streams' }
 FLBasicSerializationTest >> testReadStream [
 	| aReadStream materialized |
 	aReadStream := ReadStream on: 'A'.
@@ -585,7 +585,7 @@ FLBasicSerializationTest >> testRectangle [
 	self assertSerializationEqualityOf: (1.1@ -2.2 corner: -3.3@4.4).
 ]
 
-{ #category : 'tests-cycles' }
+{ #category : 'tests - cycles' }
 FLBasicSerializationTest >> testRecursiveArray [
 	| arr materialized |
 	arr := Array new: 3.
@@ -601,7 +601,7 @@ FLBasicSerializationTest >> testRecursiveArray [
 	self assert: materialized third identicalTo: materialized
 ]
 
-{ #category : 'tests-numbers' }
+{ #category : 'tests - numbers' }
 FLBasicSerializationTest >> testScaledDecimal [
 
 	self assertSerializationEqualityOf: (13/11s6).
@@ -613,7 +613,7 @@ FLBasicSerializationTest >> testScaledDecimal [
 	self assertSerializationEqualityOf: ((11 / 13) asFloat asScaledDecimal).
 ]
 
-{ #category : 'tests-collections' }
+{ #category : 'tests - collections' }
 FLBasicSerializationTest >> testSet [
 	| set materialized |
 	set := Set new.
@@ -630,14 +630,14 @@ FLBasicSerializationTest >> testSet [
 	self assert: (materialized includes: 30)
 ]
 
-{ #category : 'tests-collections-Pharo1.3' }
+{ #category : 'tests - collections - Pharo1.3' }
 FLBasicSerializationTest >> testSetWithCollectionElement [
 	(Smalltalk classNamed: #CollectionElement) ifNil: [ self skip ].
 	
 	self assertSerializationEqualityOf: (Set with: ((Smalltalk classNamed: #CollectionElement) with: 3))
 ]
 
-{ #category : 'tests-collections-Pharo1.3' }
+{ #category : 'tests - collections - Pharo1.3' }
 FLBasicSerializationTest >> testSetWithNil [
 
 	self assertSerializationEqualityOf: (Set with: nil)
@@ -659,7 +659,7 @@ FLBasicSerializationTest >> testSharedReferences [
 	self deny: materialized first y == materialized second x description: 'Two (non-literal) objects must maintain different identity even if they are equal'
 ]
 
-{ #category : 'tests-numbers' }
+{ #category : 'tests - numbers' }
 FLBasicSerializationTest >> testSmallInteger [
 
 	self assertSerializationIdentityOf: -1212.
@@ -669,25 +669,25 @@ FLBasicSerializationTest >> testSmallInteger [
 	self assertSerializationIdentityOf: SmallInteger one.
 ]
 
-{ #category : 'tests-numbers' }
+{ #category : 'tests - numbers' }
 FLBasicSerializationTest >> testSmallIntegerMaxValue [
 
 	self assertSerializationIdentityOf: SmallInteger maxVal .
 ]
 
-{ #category : 'tests-numbers' }
+{ #category : 'tests - numbers' }
 FLBasicSerializationTest >> testSmallIntegerMinValue [
 
 	self assertSerializationIdentityOf: SmallInteger minVal
 ]
 
-{ #category : 'tests-numbers' }
+{ #category : 'tests - numbers' }
 FLBasicSerializationTest >> testSmallIntegerNegative [
 
 	self assertSerializationIdentityOf: -42.
 ]
 
-{ #category : 'tests-numbers' }
+{ #category : 'tests - numbers' }
 FLBasicSerializationTest >> testSmallIntegerSerializationForAllBits [
 	1
 		to: 64
@@ -701,14 +701,14 @@ FLBasicSerializationTest >> testSmallIntegerSerializationForAllBits [
 				self assertSerializationIdentityOf: integer ] ]
 ]
 
-{ #category : 'tests-globals' }
+{ #category : 'tests - globals' }
 FLBasicSerializationTest >> testSmalltalkGlobals [
 	"Smalltalk globals should be global by default."
 
 	self assertSerializationIdentityOf: Smalltalk globals
 ]
 
-{ #category : 'tests-strings' }
+{ #category : 'tests - strings' }
 FLBasicSerializationTest >> testString [
 
 	self assertSerializationEqualityOf: 'testString'.
@@ -731,7 +731,7 @@ FLBasicSerializationTest >> testStringGlobalsAndClosure [
 	self assert: materialized second identicalTo: Smalltalk
 ]
 
-{ #category : 'tests-strings' }
+{ #category : 'tests - strings' }
 FLBasicSerializationTest >> testSymbol [
 
 	self assertSerializationIdentityOf: #testSymbol.
@@ -739,7 +739,7 @@ FLBasicSerializationTest >> testSymbol [
 	self assertSerializationIdentityOf: #'hello there'.
 ]
 
-{ #category : 'tests-globals' }
+{ #category : 'tests - globals' }
 FLBasicSerializationTest >> testSystemEnvironment [
 	"We want to treat the <Smalltalk globals> instance of SystemEnvironment
 	specially but want to serialize all others"
@@ -785,7 +785,7 @@ FLBasicSerializationTest >> testWideAndByteCharacters [
 	self assert: materialized second identicalTo: aByteCharacter
 ]
 
-{ #category : 'tests-strings' }
+{ #category : 'tests - strings' }
 FLBasicSerializationTest >> testWideString [
 	self assertSerializationEqualityOf: 'aString' asWideString.
 	self assertSerializationEqualityOf: (WideString
@@ -794,7 +794,7 @@ FLBasicSerializationTest >> testWideString [
 				stream nextPut: (256 to: 1000) atRandom asCharacter ] ])
 ]
 
-{ #category : 'tests-strings' }
+{ #category : 'tests - strings' }
 FLBasicSerializationTest >> testWideStringClassName [
 
 	| class className |
@@ -807,7 +807,7 @@ FLBasicSerializationTest >> testWideStringClassName [
 	self shouldnt: [ self resultOfSerializeAndMaterialize: class ] raise: FLClassNotFound
 ]
 
-{ #category : 'tests-strings' }
+{ #category : 'tests - strings' }
 FLBasicSerializationTest >> testWideStringGlobal [
 	| global globalValue |
 	global := 'Foox' asWideString
@@ -825,13 +825,13 @@ FLBasicSerializationTest >> testWideStringGlobal [
 	self assert: self materialized value identicalTo: global
 ]
 
-{ #category : 'tests-collections' }
+{ #category : 'tests - collections' }
 FLBasicSerializationTest >> testWordArray [
 
 	self assertSerializationEqualityOf: (WordArray with: 10 with: 20)
 ]
 
-{ #category : 'tests-streams' }
+{ #category : 'tests - streams' }
 FLBasicSerializationTest >> testWriteStream [
 	| aWriteStream materialized |
 	aWriteStream := WriteStream on: (ByteArray new: 1).

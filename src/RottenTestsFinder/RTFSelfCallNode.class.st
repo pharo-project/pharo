@@ -42,7 +42,7 @@ RTFSelfCallNode >> astNode: anObject [
 	astNode := anObject
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 RTFSelfCallNode >> hasBeenExecuted [
 	^ hasBeenExecuted
 ]

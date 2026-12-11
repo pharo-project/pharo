@@ -65,7 +65,7 @@ Timespan >> - operand [
 	 	ifFalse: [ self + operand negated ]
 ]
 
-{ #category : 'arithmetic' }
+{ #category : 'comparing' }
 Timespan >> < comparand [
 
 	^ self start < comparand
@@ -78,13 +78,13 @@ Timespan >> = comparand [
 				and: [ self duration = comparand duration ]]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 Timespan >> asDate [
 
 	^ start asDate
 ]
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 Timespan >> asDateAndTime [
 
 	^ start

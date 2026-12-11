@@ -22,7 +22,7 @@ Class {
 	#package : 'Morphic-Deprecated'
 }
 
-{ #category : 'morphic' }
+{ #category : 'dropping/grabbing' }
 PluggableTreeMorph >> acceptDroppingMorph: aMorph event: evt [
 	| item dropTarget |
 
@@ -229,7 +229,7 @@ PluggableTreeMorph >> setSelectedSelector: aSymbol [
 	setSelectionSelector := aSymbol
 ]
 
-{ #category : 'morphic' }
+{ #category : 'event handling' }
 PluggableTreeMorph >> startDrag: anEvent [
 	| aTransferMorph itemMorph passenger |
 

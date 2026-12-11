@@ -80,7 +80,7 @@ RBRemoveTemporaryVariableTransformation >> checkPreconditions [
 	self eagerlyCheckApplicabilityPreconditions 
 ]
 
-{ #category : 'preconditions' }
+{ #category : 'condition definitions' }
 RBRemoveTemporaryVariableTransformation >> classExist [
 
 	^ RBCondition
@@ -100,7 +100,7 @@ RBRemoveTemporaryVariableTransformation >> definingSequenceNode [
 	^ candidates detect: [ :each | (self hasUsagesIn: each) not ] ifNone: [ candidates first ]
 ]
 
-{ #category : 'private-testing' }
+{ #category : 'private - testing' }
 RBRemoveTemporaryVariableTransformation >> hasUsagesIn: aSequenceNode [
 	"Answer whether a variable node refers to the declaration of the variable in aSequenceNode,
 	and not to another declaration of the same name in an inner scope."
@@ -110,7 +110,7 @@ RBRemoveTemporaryVariableTransformation >> hasUsagesIn: aSequenceNode [
 				  node isVariable and: [ node name = variableName and: [ (node whichUpNodeDefines: variableName) == aSequenceNode ] ] ] ]
 ]
 
-{ #category : 'private-testing' }
+{ #category : 'private - testing' }
 RBRemoveTemporaryVariableTransformation >> hasUsagesInScope [
 
 	| definingSequence |

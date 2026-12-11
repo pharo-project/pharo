@@ -75,21 +75,21 @@ FLFullBasicSerializationTest >> testConsiderGlobal: anObject [
 	self assertSerializationIdentityOf: globalAssociation value.
 ]
 
-{ #category : 'tests-considerGlobal' }
+{ #category : 'tests - considerGlobal' }
 FLFullBasicSerializationTest >> testConsiderGlobalAClass [
 	"With explicit specification of a symbol as global, both value and association keep identity."
 	
 	self testConsiderGlobal: FLPerson.
 ]
 
-{ #category : 'tests-considerGlobal' }
+{ #category : 'tests - considerGlobal' }
 FLFullBasicSerializationTest >> testConsiderGlobalAnObject [
 	"With explicit specification of a symbol as global, both value and association keep identity."
 	
 	self testConsiderGlobal: FLPerson new.
 ]
 
-{ #category : 'tests-bugs' }
+{ #category : 'tests - bugs' }
 FLFullBasicSerializationTest >> testCreateClassWithChangedSuperclassFormat [
 	"Tests issue #221"
 
@@ -109,7 +109,7 @@ FLFullBasicSerializationTest >> testCreateClassWithChangedSuperclassFormat [
 	self shouldnt: [ self materialized ] raise: PrimitiveFailed
 ]
 
-{ #category : 'tests-long' }
+{ #category : 'tests - long' }
 FLFullBasicSerializationTest >> testMethodDictionaries [
 	"Tests correct serialization of all the method dictionaries in the System package."
 

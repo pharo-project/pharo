@@ -108,7 +108,7 @@ EpTestLogBuilder >> newStore [
 		inDirectory: self directory ensureCreateDirectory
 ]
 
-{ #category : 'samples' }
+{ #category : 'sample' }
 EpTestLogBuilder >> oneTriggerWithFourChildrenLog [
 
 	| triggerReference |

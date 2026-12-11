@@ -18,7 +18,7 @@ RBMoveMethodParametrizedTest >> setUp [
 	rbClass := RBMoveMethodRefactoring
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBMoveMethodParametrizedTest >> testFailureMovePrimitiveMethod [
 
 	| refactoring |

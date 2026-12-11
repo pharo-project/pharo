@@ -9,7 +9,7 @@ Class {
 	#tag : 'Base'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGClassDefinitionTest >> testAddingMethods [
 	| newMethod newClass |
 	newClass := RGClassDefinition named: #OrderedCollection.
@@ -46,7 +46,7 @@ RGClassDefinitionTest >> testAddingMethods [
 	self assert: (newClass compiledMethodNamed: #fakeMethod) isNil
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGClassDefinitionTest >> testAsClassDefinition [
 	| newClass |
 	newClass := OrderedCollection asRingDefinition.
@@ -62,7 +62,7 @@ RGClassDefinitionTest >> testAsClassDefinition [
 	self assert: newClass classSide isClass
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGClassDefinitionTest >> testAsClassDefinition2 [
 
 	| newClass |
@@ -81,7 +81,7 @@ RGClassDefinitionTest >> testAsClassDefinition2 [
 	self assert: newClass classSide traitCompositionSource equals: 'Trait2 classTrait'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGClassDefinitionTest >> testAsClassDefinitionSourceDefinition [
 
 	| newClass |
@@ -91,12 +91,12 @@ RGClassDefinitionTest >> testAsClassDefinitionSourceDefinition [
 	self assert: newClass classSide definitionSource equals: (ClassDefinitionPrinter fluid for: MOPTestClassC class) definitionString
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGClassDefinitionTest >> testAsRingDefinition [
 	self assert: OrderedCollection asRingDefinition asRingDefinition isRingObject
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGClassDefinitionTest >> testClassEquality [
 
 	| newClass |
@@ -106,7 +106,7 @@ RGClassDefinitionTest >> testClassEquality [
 	self assert: OrderedCollection asRingDefinition equals: newClass
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGClassDefinitionTest >> testExistingClass [
 	| newClass metaClass |
 	newClass := RGClassDefinition named: #OrderedCollection.
@@ -124,7 +124,7 @@ RGClassDefinitionTest >> testExistingClass [
 	self assert: metaClass realClass equals: OrderedCollection class
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGClassDefinitionTest >> testNonExistingClass [
 	| newClass |
 	newClass := RGClassDefinition named: #Connection.
@@ -145,7 +145,7 @@ RGClassDefinitionTest >> testNonExistingClass [
 	self assert: newClass hasProtocols not
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGClassDefinitionTest >> testReadFrom [
 	| st rg |
 	rg := Point asRingDefinition.
@@ -163,7 +163,7 @@ RGClassDefinitionTest >> testReadFrom [
 	self assert: (Object readFrom: st) equals: rg
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGClassDefinitionTest >> testRemovingMethods [
 	| newMethod newClass |
 	newClass := RGClassDefinition named: #OrderedCollection.
@@ -192,7 +192,7 @@ RGClassDefinitionTest >> testRemovingMethods [
 	self assert: newClass hasMethods not
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGClassDefinitionTest >> testStoreOn [
 	| st |
 	st := String
@@ -208,7 +208,7 @@ RGClassDefinitionTest >> testStoreOn [
 	self assert: st equals: '((RGMetaclassDefinition named: #''Point class'') baseClass:(RGClassDefinition named: #Point))'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGClassDefinitionTest >> testWithClassInstanceVariables [
 	| newClass metaClass classInstVar |
 	newClass := RGClassDefinition named: #HashTableSizes.
@@ -233,7 +233,7 @@ RGClassDefinitionTest >> testWithClassInstanceVariables [
 	self assert: (metaClass instanceVariableNamed: #sizes) isNil
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGClassDefinitionTest >> testWithClassVariables [
 
 	| newClass classVar |
@@ -261,7 +261,7 @@ RGClassDefinitionTest >> testWithClassVariables [
 	self assert: newClass classVariables size equals: 1
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGClassDefinitionTest >> testWithComment [
 
 	| newClass newComment |
@@ -289,7 +289,7 @@ RGClassDefinitionTest >> testWithComment [
 	self assert: newClass comment isRingObject
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGClassDefinitionTest >> testWithDefaultNamespace [
 	| newClass |
 	newClass := RGClassDefinition named: #Object.
@@ -298,7 +298,7 @@ RGClassDefinitionTest >> testWithDefaultNamespace [
 	self assert: newClass realClass equals: Object
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGClassDefinitionTest >> testWithInstanceVariables [
 	| newClass instVar |
 	newClass := RGClassDefinition named: #OrderedCollection.
@@ -322,7 +322,7 @@ RGClassDefinitionTest >> testWithInstanceVariables [
 	self assert: (newClass instanceVariableNamed: #array) isNil
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGClassDefinitionTest >> testWithPackageTag [
 
 	| newClass |
@@ -335,7 +335,7 @@ RGClassDefinitionTest >> testWithPackageTag [
 	self assert: newClass packageTag equals: #Objects
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGClassDefinitionTest >> testWithPoolDictionaries [
 	| newClass poolVar |
 	newClass := (RGClassDefinition named: #Text)
@@ -358,7 +358,7 @@ RGClassDefinitionTest >> testWithPoolDictionaries [
 	self assertEmpty: newClass sharedPools
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGClassDefinitionTest >> testWithProtocols [
 	| newMethod newClass |
 	newClass := RGClassDefinition named: #OrderedCollection.
@@ -379,7 +379,7 @@ RGClassDefinitionTest >> testWithProtocols [
 	self assertEmpty: (newClass methodsInProtocol: 'accessing')
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGClassDefinitionTest >> testWithSuperclass [
 	| newClass supClass |
 	supClass := (RGClassDefinition named: #Object)

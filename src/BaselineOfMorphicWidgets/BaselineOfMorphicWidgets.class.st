@@ -10,7 +10,7 @@ Class {
 	#package : 'BaselineOfMorphicWidgets'
 }
 
-{ #category : 'baseline' }
+{ #category : 'baselines' }
 BaselineOfMorphicWidgets >> baseline: spec [
 
 	<baseline>

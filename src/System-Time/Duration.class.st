@@ -188,7 +188,7 @@ Duration >> // operand [
  		ifFalse: [ self asNanoSeconds // operand asDuration asNanoSeconds ]
 ]
 
-{ #category : 'arithmetic' }
+{ #category : 'comparing' }
 Duration >> < comparand [
 
  	^ self asNanoSeconds < comparand asNanoSeconds

@@ -144,7 +144,7 @@ BalloonMorph class >> string: str for: morph corner: cornerName [
 		  yourself
 ]
 
-{ #category : 'menus' }
+{ #category : 'geometry' }
 BalloonMorph >> adjustedCenter [
 	"Return the center of the original textMorph box within the balloon."
 
@@ -170,14 +170,14 @@ BalloonMorph >> balloonOwner [
 	^ balloonOwner
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 BalloonMorph >> defaultBorderColor [
 	"Answer the default border color/fill style for the receiver"
 
 	^ self defaultColor muchDarker
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 BalloonMorph >> defaultColor [
 	"Answer the default color/fill style for the receiver"
 

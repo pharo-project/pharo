@@ -6,56 +6,56 @@ Class {
 	#tag : 'Core'
 }
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepOverTest >> methodWithUnwindReturn [
 	| temp | "temp to make sure the block is not clean"
 	[ temp ] ensure: [ ^#unwindReturn ]
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepOverTest >> step1 [
 	self step2
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepOverTest >> step2 [
 	[ self step3 ] on: Notification do: [ ^2 ]
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepOverTest >> step3 [
 	self step4.
 	^4
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepOverTest >> step4 [
 	self notify: 'hey'
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepOverTest >> stepA1 [
 	self stepA2.
 	^ 42
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepOverTest >> stepA2 [
 	^ True
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepOverTest >> stepB1 [
 	self stepB2.
 	^42
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepOverTest >> stepB2 [
 	self stepB3
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepOverTest >> stepB3 [
 	^ 42
 ]

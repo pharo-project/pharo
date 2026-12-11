@@ -17,7 +17,7 @@ WindowsStore class >> delimiter [
 	^ $\
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 WindowsStore class >> isCaseSensitive [
 	^ false
 ]
@@ -131,7 +131,7 @@ WindowsStore >> inodeOf: aPath [
 	^super inodeOf: aPath
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 WindowsStore >> isBlock: aPath [
 	"Answer a boolean indicating whether the supplied path is a Block file"
 
@@ -139,7 +139,7 @@ WindowsStore >> isBlock: aPath [
 	^super isBlock: aPath
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 WindowsStore >> isCharacter: aPath [
 	"Answer a boolean indicating whether the supplied path is a Character file"
 
@@ -147,7 +147,7 @@ WindowsStore >> isCharacter: aPath [
 	^super isCharacter: aPath
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 WindowsStore >> isExecutable: aPath [
 	"Answer a boolean indicating whether the supplied path is executable"
 

@@ -76,7 +76,7 @@ ReRenameArgumentOrTemporaryDriver2 >> hasFailedApplicabilityPreconditions [
 	^ false
 ]
 
-{ #category : 'initialization' }
+{ #category : 'testing' }
 ReRenameArgumentOrTemporaryDriver2 >> hasFailedBehaviorPreservingPreconditions [
 
 	notCheckVarName := refactoring preconditionCheckVariableName.		
@@ -92,7 +92,7 @@ ReRenameArgumentOrTemporaryDriver2 >> instantiateRefactoring [
 		  selector: method selector
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ReRenameArgumentOrTemporaryDriver2 >> isTemp [ 
 
 	^ sourceNode isTempVariable

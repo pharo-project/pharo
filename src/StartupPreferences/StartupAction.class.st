@@ -67,7 +67,7 @@ StartupAction >> execute [
 	self hasBeenExecuted: correctlyExecuted
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 StartupAction >> hasBeenExecuted [
 
 	^ hasBeenExecuted ifNil: [ hasBeenExecuted := false ]

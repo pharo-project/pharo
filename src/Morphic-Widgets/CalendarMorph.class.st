@@ -147,7 +147,7 @@ CalendarMorph >> daysForLine: aNumber [
 			ifFalse: [each - dayCount]]
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 CalendarMorph >> defaultBounds [
 	"Answer the default bounds for the receiver."
 
@@ -276,7 +276,7 @@ CalendarMorph >> drawWeekDayNamesOn: aCanvas [
 			color: Color darkGray]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'geometry' }
 CalendarMorph >> extent: aPoint [
 	"Since the day objects cache their bounding box, we have to recompute them if the receiver resizes."
 

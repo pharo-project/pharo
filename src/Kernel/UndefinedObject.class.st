@@ -16,7 +16,7 @@ UndefinedObject class >> allInstances [
 	^Array with: nil
 ]
 
-{ #category : 'accessing' }
+{ #category : 'enumerating' }
 UndefinedObject class >> allInstancesDo: aBlock [
 	"It is well known there is a single instance"
 	<reflection: 'Memory Scanning - Instances of a class'>

@@ -21,7 +21,7 @@ Class {
 	#package : 'Calypso-SystemPlugins-MethodDiffTool'
 }
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ClyMethodDiffToolMorph class >> shouldBeActivatedInContext: aBrowserContext [
 	^aBrowserContext selectedMethods size > 1
 ]

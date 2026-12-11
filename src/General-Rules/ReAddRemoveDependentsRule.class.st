@@ -9,7 +9,7 @@ Class {
 	#tag : 'Potential Bugs'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReAddRemoveDependentsRule class >> checksClass [
 	^ true
 ]
@@ -25,7 +25,7 @@ ReAddRemoveDependentsRule class >> ruleName [
 	^ 'Number of addDependent: messages > removeDependent:'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReAddRemoveDependentsRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

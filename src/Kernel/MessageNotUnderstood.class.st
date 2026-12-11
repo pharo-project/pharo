@@ -34,7 +34,7 @@ MessageNotUnderstood >> description [
 	  , ' did not understand ' , message selector printString
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MessageNotUnderstood >> hasToResend [
 
 	^ hasToResend 
@@ -47,7 +47,7 @@ MessageNotUnderstood >> initialize [
 	hasToResend := false
 ]
 
-{ #category : 'private - testing' }
+{ #category : 'testing' }
 MessageNotUnderstood >> isResumable [
 	"Determine whether an exception is resumable."
 

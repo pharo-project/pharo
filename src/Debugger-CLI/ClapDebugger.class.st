@@ -202,7 +202,7 @@ ClapDebugger >> initializeHistoryHandlers [
 		                     ClapDbgStartsWithStringHandler new }
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ClapDebugger >> isActive [
     ^ isActive
 ]

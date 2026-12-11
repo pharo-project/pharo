@@ -23,7 +23,7 @@ AthensTextBackground >> color: anObject [
 	color := anObject
 ]
 
-{ #category : 'scanning' }
+{ #category : 'testing' }
 AthensTextBackground >> dominates: other [
 	^ other class == self class
 ]

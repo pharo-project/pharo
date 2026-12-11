@@ -20,19 +20,19 @@ Class {
 	#package : 'Morphic-Widgets-Taskbar'
 }
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 TaskbarMorph class >> maximumButtons [
 	^ MaximumButtons ifNil: [MaximumButtons := self maximumButtonsDefault]
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 TaskbarMorph class >> maximumButtons: anInteger [
 	(anInteger isKindOf: Integer) ifFalse: [ ^ self ].
 	anInteger > 0 ifFalse: [ ^ self ].
 	MaximumButtons := anInteger
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 TaskbarMorph class >> maximumButtonsDefault [
 	^100
 ]
@@ -47,19 +47,19 @@ TaskbarMorph class >> reset [
 	self currentWorld createTaskbarIfNecessary
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 TaskbarMorph class >> showTaskbar [
 	^ ShowTaskbar ifNil: [ShowTaskbar := true]
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 TaskbarMorph class >> showTaskbar: aBoolean [
 	ShowTaskbar ~= aBoolean
 		ifTrue: [ShowTaskbar := aBoolean.
 			self showTaskbarPreferenceChanged]
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 TaskbarMorph class >> showTaskbarPreferenceChanged [
 	"Add or remove the taskbar as appropriate.
 	Delegate to the current World."
@@ -67,17 +67,17 @@ TaskbarMorph class >> showTaskbarPreferenceChanged [
 	self currentWorld showWorldTaskbar:  self showTaskbar
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 TaskbarMorph class >> showWindowPreview [
 	^ ShowWindowPreview ifNil: [ShowWindowPreview := true]
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 TaskbarMorph class >> showWindowPreview: aBoolean [
 	ShowWindowPreview := aBoolean
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 TaskbarMorph class >> taskbarSettingOn: aBuilder [
 
 	<systemsettings>
@@ -99,7 +99,7 @@ TaskbarMorph class >> taskbarSettingOn: aBuilder [
 					description: 'By default, the value is ' , self maximumButtonsDefault printString ]
 ]
 
-{ #category : 'menus' }
+{ #category : 'menu' }
 TaskbarMorph >> addTaskItemsFor: aMorph to: aMenu [
 	"Add to the menu of aMorph's taskbar button the items that move its task"
 
@@ -327,7 +327,7 @@ TaskbarMorph >> ownerChanged [
 	super ownerChanged
 ]
 
-{ #category : 'recategorized' }
+{ #category : 'events - processing' }
 TaskbarMorph >> rejectsEvent: anEvent [
 	(anEvent isMouse and: [ anEvent isMouseDown ]) ifTrue: [ ^ (self submorphs anySatisfy: [ :each | each containsPoint: anEvent cursorPoint ]) not ].
 
@@ -350,7 +350,7 @@ TaskbarMorph >> removeFromWorld [
 	mins do: [ :t | t morph minimize ]
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 TaskbarMorph >> showWindowPreview [
 	^ self class showWindowPreview
 ]
@@ -446,9 +446,7 @@ TaskbarMorph >> updateTasks [
 	| wm deadTasks newTasks taskbarTasksFromWorldMorph |
 	wm := self windows.
 	taskbarTasksFromWorldMorph := (wm collect: [ :m | m taskbarTask ])
-		                              reject: [ :task |
-			                              task isNil or: [
-				                              task morph hasProperty: #isClosed] ] .
+		                              reject: [ :task | task isNil ].
 
 	self tasks: taskbarTasksFromWorldMorph.
 	deadTasks := self orderedTasks difference: self tasks.
@@ -480,7 +478,7 @@ TaskbarMorph >> wantsToBeTopmost [
 { #category : 'taskbar' }
 TaskbarMorph >> windows [
 
-	^ self worldMorphs asOrderedCollection
+	^ (self worldMorphs reject: [ :morph | morph hasProperty: #isClosed ]) asOrderedCollection
 ]
 
 { #category : 'taskbar' }

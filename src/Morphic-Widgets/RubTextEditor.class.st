@@ -131,7 +131,7 @@ RubTextEditor >> accept: aKeyboardEvent [
 	^ true
 ]
 
-{ #category : 'undo - redo private' }
+{ #category : 'private - undo - redo' }
 RubTextEditor >> addDeleteSelectionUndoRecord [
 	| undoText redoText |
 	undoText := self selection.
@@ -151,7 +151,7 @@ RubTextEditor >> addString: aString [
 	self zapSelectionWith: (Text string: aString attributes: self emphasisHere)
 ]
 
-{ #category : 'undo - redo private' }
+{ #category : 'private - undo - redo' }
 RubTextEditor >> addTypeInUndoRecord [
 	| begin stop undoText redoText selectionBeforeChange |
 	begin := self startOfTyping.
@@ -502,7 +502,7 @@ RubTextEditor >> chooseRecentClipping [
 		  values: recentClippings
 ]
 
-{ #category : 'undo - redo private' }
+{ #category : 'private - undo - redo' }
 RubTextEditor >> clearUndoManager: aKeyboardEvent [
 	^ self editingState clearUndoManager: aKeyboardEvent
 ]
@@ -983,7 +983,7 @@ RubTextEditor >> exchangeWith: prior [
 			[textArea flash]
 ]
 
-{ #category : 'undo - redo private' }
+{ #category : 'private - undo - redo' }
 RubTextEditor >> exploreUndoManager: aKeyboardEvent [
 	^ self editingState exploreUndoManager: aKeyboardEvent
 ]
@@ -1965,7 +1965,7 @@ RubTextEditor >> redo: aKeyboardEvent [
 	^true
 ]
 
-{ #category : 'undo - redo private' }
+{ #category : 'private - undo - redo' }
 RubTextEditor >> redoArray: doArray undoArray: undoArray [
 	self editingState redoArray: doArray undoArray: undoArray
 ]

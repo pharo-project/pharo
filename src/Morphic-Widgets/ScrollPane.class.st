@@ -159,7 +159,7 @@ ScrollPane >> borderWidth: aNumber [
 	self setScrollDeltas
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 ScrollPane >> defaultBorderColor [
 	"answer the default border color/fill style for the receiver"
 	^ self theme darkBaseColor
@@ -473,14 +473,14 @@ ScrollPane >> handlesMouseOver: evt [
 "
 ]
 
-{ #category : 'event handling' }
+{ #category : 'events - processing' }
 ScrollPane >> handlesMouseWheel: evt [
 	"Do I want to receive mouseWheel events?"
 
 	^self vIsScrollable or: [ self hIsScrollable ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'event handling' }
 ScrollPane >> hasFocus [
 	"hasFocus is currently set by mouse enter/leave events.
 	This inst var should probably be moved up to a higher superclass."
@@ -672,7 +672,7 @@ ScrollPane >> menuTitleSelector: aSelector [
 	getMenuTitleSelector := aSelector
 ]
 
-{ #category : 'accessing' }
+{ #category : 'layout' }
 ScrollPane >> minHeight [
 	"Answer the minimum height."
 
@@ -691,7 +691,7 @@ ScrollPane >> minHeight [
 	^ minH max: super minHeight
 ]
 
-{ #category : 'accessing' }
+{ #category : 'layout' }
 ScrollPane >> minWidth [
 	"Answer the minimum width."
 

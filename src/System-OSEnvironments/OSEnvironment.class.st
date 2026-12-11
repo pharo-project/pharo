@@ -52,7 +52,7 @@ OSEnvironment >> associations [
 		self associationsDo: [ :each | stream nextPut: each ]]
 ]
 
-{ #category : 'enumeration' }
+{ #category : 'enumerating' }
 OSEnvironment >> associationsDo: aBlock [
 	^ self keysAndValuesDo: [ :key :value |
 		aBlock value: key -> value ]
@@ -131,7 +131,7 @@ OSEnvironment >> at: aKey put: aValue [
 	^ self platform environmentVariableNamed: aKey put: aValue
 ]
 
-{ #category : 'enumeration' }
+{ #category : 'enumerating' }
 OSEnvironment >> do: aBlock [
 
 	^self valuesDo: aBlock
@@ -156,13 +156,13 @@ OSEnvironment >> keys [
 	^Array streamContents: [ :s | self keysDo: [ :key | s nextPut: key]]
 ]
 
-{ #category : 'enumeration' }
+{ #category : 'enumerating' }
 OSEnvironment >> keysAndValuesDo: aBlock [
 
 	^ self platform environmentVariablesDo: aBlock
 ]
 
-{ #category : 'enumeration' }
+{ #category : 'enumerating' }
 OSEnvironment >> keysDo: aBlock [
 	^ self keysAndValuesDo: [ :key :value |
 		aBlock value: key ]
@@ -211,7 +211,7 @@ OSEnvironment >> values [
 		self valuesDo: [ :value | stream nextPut: value ]]
 ]
 
-{ #category : 'enumeration' }
+{ #category : 'enumerating' }
 OSEnvironment >> valuesDo: aBlock [
 	^ self keysAndValuesDo: [ :key :value |
 		aBlock value: value ]

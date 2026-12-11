@@ -33,19 +33,19 @@ SliderMorph >> computeSlider [
 	slider extent: self sliderExtent
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 SliderMorph >> defaultBorderColor [
 	"answer the default border color/fill style for the receiver"
 	^ #inset
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 SliderMorph >> defaultBounds [
 "answer the default bounds for the receiver"
 	^ 0 @ 0 corner: 16 @ 100
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 SliderMorph >> defaultColor [
 	"answer the default color/fill style for the receiver"
 	^ Color lightGray

@@ -22,7 +22,7 @@ MockBasicAPITest >> setUp [
 	
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 MockBasicAPITest >> testMeaningOfLife [
 
 	<ignoreNotImplementedSelectors: #(meaningOfLife secondMeaning)>
@@ -34,7 +34,7 @@ MockBasicAPITest >> testMeaningOfLife [
 	self assert: mock secondMeaning equals: 84
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 MockBasicAPITest >> testMeaningOfLifeIsFirst [
 
 	<ignoreNotImplementedSelectors: #( meaningOfLife secondMeaning )>
@@ -46,7 +46,7 @@ MockBasicAPITest >> testMeaningOfLifeIsFirst [
 	self shouldnt: [ self verify: mock ] raise: TestFailure.
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 MockBasicAPITest >> testMeaningOfLifeIsSentOnce [
 	"A simple mock object can answer a message only once and in the same order."
 
@@ -54,7 +54,7 @@ MockBasicAPITest >> testMeaningOfLifeIsSentOnce [
 	self assert: mock meaningOfLife equals: 42
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 MockBasicAPITest >> testMeaningOfLifeIsSentTwice [
 
 	<ignoreNotImplementedSelectors: #( meaningOfLife )>
@@ -62,7 +62,7 @@ MockBasicAPITest >> testMeaningOfLifeIsSentTwice [
 	self should: [ self assert: mock meaningOfLife equals: 42 ] raise: TestFailure
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 MockBasicAPITest >> testVerifyChecksThatAllTheMessageGotSent [
 
 	<ignoreNotImplementedSelectors: #( meaningOfLife secondMeaning )>
@@ -71,7 +71,7 @@ MockBasicAPITest >> testVerifyChecksThatAllTheMessageGotSent [
 	self verify: mock
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 MockBasicAPITest >> testVerifyFailsWhenMessageShouldBeSent [
 
 	<ignoreNotImplementedSelectors: #( meaningOfLife )>

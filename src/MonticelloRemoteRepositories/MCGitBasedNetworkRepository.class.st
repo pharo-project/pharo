@@ -133,7 +133,7 @@ MCGitBasedNetworkRepository class >> initialize [
 	self resetCacheDirectoryIfInvalid
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MCGitBasedNetworkRepository class >> isAbstract [
     "abstract as far as creating new repositories interactively? yes"
 
@@ -328,7 +328,7 @@ MCGitBasedNetworkRepository >> allFileNames [
 	^ self localRepository allFileNames
 ]
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 MCGitBasedNetworkRepository >> asRepositorySpec [
 
 	^ (MetacelloRepositorySpec description: self description)
@@ -368,7 +368,7 @@ MCGitBasedNetworkRepository >> canUpgradeTo: anMCGitBasedRepository [
 			  self projectVersion = anMCGitBasedRepository projectVersion ] ]
 ]
 
-{ #category : 'descriptions' }
+{ #category : 'accessing' }
 MCGitBasedNetworkRepository >> description [
   | desc |
   desc := self class description , self projectPath , ':'

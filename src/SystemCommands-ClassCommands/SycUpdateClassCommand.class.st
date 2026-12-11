@@ -9,7 +9,7 @@ Class {
 	#tag : 'Extra'
 }
 
-{ #category : 'execution' }
+{ #category : 'executing' }
 SycUpdateClassCommand >> execute [
 
 	context tool update.

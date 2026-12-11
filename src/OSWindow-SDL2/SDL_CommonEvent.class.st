@@ -13,7 +13,7 @@ Class {
 	#tag : 'Bindings'
 }
 
-{ #category : 'fields description' }
+{ #category : 'field definition' }
 SDL_CommonEvent class >> fieldsDesc [
 	"
 	self initializeAccessors
@@ -29,7 +29,7 @@ SDL_CommonEvent >> accept: aVisitor [
 	^ aVisitor visitCommonEvent: self
 ]
 
-{ #category : 'accessing - structure variables' }
+{ #category : 'printing' }
 SDL_CommonEvent >> printOn: aStream [
 
 	super printOn: aStream.

@@ -141,7 +141,7 @@ RubLineNumberDisplayer >> fontToUse [
 	^ RubAbstractTextArea lineNumbersFont
 ]
 
-{ #category : 'menus' }
+{ #category : 'menu' }
 RubLineNumberDisplayer >> getMenu: shiftState [
 	"Answer the menu to be presented when the yellow button is pressed while the shift key is down"
 
@@ -168,14 +168,14 @@ RubLineNumberDisplayer >> level [
 	^ 2
 ]
 
-{ #category : 'menus' }
+{ #category : 'menu' }
 RubLineNumberDisplayer >> menu [
 	"Answer the menu to be presented when the yellow button is pressed while the shift key is down"
 
 	^ (PragmaMenuBuilder pragmaKeyword: self menuKeyword  model: self) menu
 ]
 
-{ #category : 'menus' }
+{ #category : 'menu' }
 RubLineNumberDisplayer >> menuKeyword [
 	^ #RubLineNumberMenu
 ]

@@ -20,7 +20,7 @@ TEqualityTest >> tearDown [
 	super tearDown
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 TEqualityTest >> testSetContainsOnlyOneInstanceOfAClassWithIVs [
 
 	| set object class |
@@ -44,7 +44,7 @@ TEqualityTest >> testSetContainsOnlyOneInstanceOfAClassWithIVs [
 	self assert: set size equals: 1
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 TEqualityTest >> testSetContainsOnlyOneInstanceOfAClassWithNoIVs [
 	| set |
 	set := Set new.
@@ -56,7 +56,7 @@ TEqualityTest >> testSetContainsOnlyOneInstanceOfAClassWithNoIVs [
 
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 TEqualityTest >> testSetContainsTwoInstancesOfTwoDiffrentClassesWithIVs [
 
 	| set otherClass yetAnotherClass |
@@ -86,7 +86,7 @@ TEqualityTest >> testSetContainsTwoInstancesOfTwoDiffrentClassesWithIVs [
 	self assert: (set includes: (yetAnotherClass x: 'abc' y: 123))
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 TEqualityTest >> testSetContainsTwoInstancesOfTwoDiffrentClassesWithNoIVs [
 
 	| set otherClass |
@@ -99,7 +99,7 @@ TEqualityTest >> testSetContainsTwoInstancesOfTwoDiffrentClassesWithNoIVs [
 	self assert: (set includes: otherClass new)
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 TEqualityTest >> testTwoInstancesOfTheSameClassWithDifferentIvValuessAreNotEqual [
 
 	| class |
@@ -118,7 +118,7 @@ TEqualityTest >> testTwoInstancesOfTheSameClassWithDifferentIvValuessAreNotEqual
 	self deny: (class x: 1 y: 'abc') equals: (class x: 1 y: 'zyx')
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 TEqualityTest >> testTwoInstancesOfTheSameClassWithNoIVsAreEqual [
 
 	self
@@ -126,7 +126,7 @@ TEqualityTest >> testTwoInstancesOfTheSameClassWithNoIVsAreEqual [
 		equals: ComparableObjectForEqualityTest new
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 TEqualityTest >> testTwoInstancesOfTheSameClassWithSameIvValuessAreEqual [
 
 	| class |
@@ -145,7 +145,7 @@ TEqualityTest >> testTwoInstancesOfTheSameClassWithSameIvValuessAreEqual [
 	self assert: (class x: 1 y: 'abc') equals: (class x: 1 y: 'abc')
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 TEqualityTest >> testTwoInstancesOfTowDifferentClassesWithNoIVsAreNotEqual [
 
 	| otherClass |

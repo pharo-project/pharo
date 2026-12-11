@@ -115,7 +115,7 @@ FileHandle >> register [
 	^self class register: self
 ]
 
-{ #category : 'public' }
+{ #category : 'accessing' }
 FileHandle >> size [
 
 	self flag: 'TODO: remove once FileHandles are really used!'.

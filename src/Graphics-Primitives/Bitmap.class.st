@@ -345,7 +345,7 @@ Bitmap >> decompress: bm fromByteArray: ba at: index [
 							bm at: k put: data.  k := k+1]]]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'private' }
 Bitmap >> defaultElement [
 	"Return the default element of the receiver"
 	^0

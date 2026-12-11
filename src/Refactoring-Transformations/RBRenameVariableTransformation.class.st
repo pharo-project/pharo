@@ -131,7 +131,7 @@ RBRenameVariableTransformation >> isNotGlobal [
 	^ (RBCondition isGlobal: newVariableName in: self model) not
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 RBRenameVariableTransformation >> privateTransform [
 
 	isClassVariable

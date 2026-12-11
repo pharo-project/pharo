@@ -22,7 +22,7 @@ FFICallbackParametersTest >> callCallback: aFFICallback withArgs: aCollection [
 	^ aFFICallback invokeAsFunctionWithArguments: aCollection
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 FFICallbackParametersTest >> testCharacterParameters [
 
 	| params |
@@ -43,7 +43,7 @@ FFICallbackParametersTest >> testCharacterParameters [
 	self assert: (self callCallback: callback withArgs: params) equals: $z asInteger
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 FFICallbackParametersTest >> testFloatParameters [
 
 	callback := FFICallback
@@ -61,7 +61,7 @@ FFICallbackParametersTest >> testFloatParameters [
 	self assert: (self callCallback: callback withArgs: {1.0. 2.0. 3.0. 4.0. 5.0. 6.0}) equals: 7.0
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 FFICallbackParametersTest >> testIdentityStruct [
 
 	| param result |
@@ -103,7 +103,7 @@ FFICallbackParametersTest >> testIdentityStruct [
 	self assert: result z equals: 8.0.
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 FFICallbackParametersTest >> testIntegerParameters [
 
 	callback := FFICallback
@@ -121,7 +121,7 @@ FFICallbackParametersTest >> testIntegerParameters [
 	self assert: (self callCallback: callback withArgs: #(1 2 3 4 5 6)) equals: 7
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 FFICallbackParametersTest >> testIntegerPointerParameters [
 
 	| params |
@@ -147,7 +147,7 @@ FFICallbackParametersTest >> testIntegerPointerParameters [
 	self callCallback: callback withArgs: params
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 FFICallbackParametersTest >> testMixingParameters [
 
 	callback := FFICallback
@@ -165,7 +165,7 @@ FFICallbackParametersTest >> testMixingParameters [
 	self callCallback: callback withArgs: {1. 2.0. $c. 4. 5.0. 6. $g}
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 FFICallbackParametersTest >> testPassing2DoubleStructureInTheStack [
 
 	| param |
@@ -187,7 +187,7 @@ FFICallbackParametersTest >> testPassing2DoubleStructureInTheStack [
 	self assert: (self callCallback: callback withArgs: { param }) equals: 99
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 FFICallbackParametersTest >> testPassing2Int64StructureInTheStack [
 
 	| param |
@@ -209,7 +209,7 @@ FFICallbackParametersTest >> testPassing2Int64StructureInTheStack [
 	self assert: (self callCallback: callback withArgs: { param }) equals: 99
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 FFICallbackParametersTest >> testPassing4DoubleStructureInTheStack [
 
 	| param |
@@ -240,7 +240,7 @@ FFICallbackParametersTest >> testPassing4DoubleStructureInTheStack [
 	self assert: (self callCallback: callback withArgs: { param }) equals: 99
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 FFICallbackParametersTest >> testPassing4Int64StructureInTheStack [
 
 	| param |
@@ -266,7 +266,7 @@ FFICallbackParametersTest >> testPassing4Int64StructureInTheStack [
 	self assert: (self callCallback: callback withArgs: { param }) equals: 99
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 FFICallbackParametersTest >> testPassing4IntStructureInTheStack [
 
 	| param |
@@ -292,7 +292,7 @@ FFICallbackParametersTest >> testPassing4IntStructureInTheStack [
 	self assert: (self callCallback: callback withArgs: { param }) equals: 99
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 FFICallbackParametersTest >> testPassingStructureInTheStack [
 
 	| param |

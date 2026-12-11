@@ -20,7 +20,7 @@ RGClassDescriptionStrategy >> allSlots [
 	^ (superclassSlots, self layout allSlots) asArray
 ]
 
-{ #category : 'initialization' }
+{ #category : 'private - backend access' }
 RGClassDescriptionStrategy >> classVariablesString [
 	"Answer a string of my class variable names separated by spaces."
 
@@ -61,18 +61,18 @@ RGClassDescriptionStrategy >> initializeUnresolved [
 	layout := self unresolvedValue: self defaultLayout
 ]
 
-{ #category : 'initialization' }
+{ #category : 'utilities' }
 RGClassDescriptionStrategy >> instSize [
 
 	^ self owner allInstVarNames size
 ]
 
-{ #category : 'initialization' }
+{ #category : 'utilities' }
 RGClassDescriptionStrategy >> instVarNames [
 	^ self layout instVarNames
 ]
 
-{ #category : 'accessing' }
+{ #category : 'private - backend access' }
 RGClassDescriptionStrategy >> instanceVariables: aCollectionOfSymbols [
 
 	"specify instance variable names"
@@ -89,7 +89,7 @@ RGClassDescriptionStrategy >> instanceVariables: aCollectionOfSymbols [
 		layout addSlot: (RGInstanceVariableSlot named: instVarName asSymbol parent: self)]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'private - backend access' }
 RGClassDescriptionStrategy >> instanceVariablesString [
 	"Answer a string of my instance variable names separated by spaces."
 
@@ -99,7 +99,7 @@ RGClassDescriptionStrategy >> instanceVariablesString [
 			separatedBy: [ stream space ] ]
 ]
 
-{ #category : 'private - backend interface' }
+{ #category : 'private - backend access' }
 RGClassDescriptionStrategy >> makeResolved [
 
 	super makeResolved.
@@ -121,7 +121,7 @@ RGClassDescriptionStrategy >> pvtLayout: anRGLayout [
 	^ layout := anRGLayout
 ]
 
-{ #category : 'private - backend interface' }
+{ #category : 'utilities' }
 RGClassDescriptionStrategy >> pvtResolvableProperties [
 
 	^ super pvtResolvableProperties, {

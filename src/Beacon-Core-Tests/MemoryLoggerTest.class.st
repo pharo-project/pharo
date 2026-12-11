@@ -6,7 +6,7 @@ Class {
 	#tag : 'Tests'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MemoryLoggerTest >> testEmittingNonCoreSignalsAreLoggedToo [
 	| logger |
 	logger := MemoryLogger new.
@@ -15,7 +15,7 @@ MemoryLoggerTest >> testEmittingNonCoreSignalsAreLoggedToo [
 	self assert: logger entryCount equals: 1
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MemoryLoggerTest >> testEmittingNonCoreSignalsAreLoggedTooRunDuring [
 	| logger |
 	logger := MemoryLogger new.
@@ -24,7 +24,7 @@ MemoryLoggerTest >> testEmittingNonCoreSignalsAreLoggedTooRunDuring [
 	self assert: logger entryCount equals: 1
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MemoryLoggerTest >> testEmittingOutsideRunDuringWhenStoppedDoesNotLog [
 
 	| logger |
@@ -35,7 +35,7 @@ MemoryLoggerTest >> testEmittingOutsideRunDuringWhenStoppedDoesNotLog [
 	self assert: logger entryCount equals: 1
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MemoryLoggerTest >> testNewlyCreatedLoggerIsEmpty [
 
 	| logger |
@@ -44,7 +44,7 @@ MemoryLoggerTest >> testNewlyCreatedLoggerIsEmpty [
 	
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MemoryLoggerTest >> testRecordOneSignal [
 
 	| logger |
@@ -53,7 +53,7 @@ MemoryLoggerTest >> testRecordOneSignal [
 	self assert: logger entries first message equals: 'test'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MemoryLoggerTest >> testRecordTwoSignalsInTheRightOrder [
 
 	| logger |
@@ -65,7 +65,7 @@ MemoryLoggerTest >> testRecordTwoSignalsInTheRightOrder [
 	self assert: logger entries last message equals: 'test2'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MemoryLoggerTest >> testRunDuringStopsAtTheEnd [
 	| logger |
 	logger := MemoryLogger new.
@@ -74,7 +74,7 @@ MemoryLoggerTest >> testRunDuringStopsAtTheEnd [
 	self assert: logger isRunning not
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MemoryLoggerTest >> testWhenStoppedALoggerDoesNotLog [
 	| logger |
 	logger := MemoryLogger new.

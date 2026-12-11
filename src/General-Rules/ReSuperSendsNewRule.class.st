@@ -21,7 +21,7 @@ ReSuperSendsNewRule class >> ruleName [
 	^ 'Sends super new initialize or self new initialize'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReSuperSendsNewRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

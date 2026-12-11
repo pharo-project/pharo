@@ -80,7 +80,7 @@ RBRemoveAllMessageSendsTransformation >> checkPreconditions [
 	self eagerlyCheckApplicabilityPreconditions 
 ]
 
-{ #category : 'preconditions' }
+{ #category : 'condition definitions' }
 RBRemoveAllMessageSendsTransformation >> classExist [
 
 	^ RBCondition
@@ -97,7 +97,7 @@ RBRemoveAllMessageSendsTransformation >> messageSend: aMessageSend inMethod: aSe
 	message := aMessageSend
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 RBRemoveAllMessageSendsTransformation >> privateTransform [
 
 	| methodTree nodesToModify |

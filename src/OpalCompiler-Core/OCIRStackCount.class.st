@@ -102,7 +102,7 @@ OCIRStackCount >> push: n [
 		ifTrue: [length := position]
 ]
 
-{ #category : 'results' }
+{ #category : 'accessing' }
 OCIRStackCount >> size [
 
 	^length

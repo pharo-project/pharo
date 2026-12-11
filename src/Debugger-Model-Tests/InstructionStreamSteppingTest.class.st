@@ -64,7 +64,7 @@ InstructionStreamSteppingTest >> setUp [
 	operations := OrderedCollection new
 ]
 
-{ #category : 'test-interpreter' }
+{ #category : 'tests - interpreter' }
 InstructionStreamSteppingTest >> testBlockWithASuperSendHasCorrectNumberOfArguments [
 
 	| aMethod aCompiledBlock aStream |
@@ -80,7 +80,7 @@ InstructionStreamSteppingTest >> testBlockWithASuperSendHasCorrectNumberOfArgume
 	self assert: operations fifth equals: { #directSuperSend:numArgs:. #aSuperMethod:with:. 2 }
 ]
 
-{ #category : 'test-interpreter' }
+{ #category : 'tests - interpreter' }
 InstructionStreamSteppingTest >> testBlockWithASuperWithoutArgumentsSendHasCorrectNumberOfArguments [
 
 	| aMethod aCompiledBlock aStream |
@@ -96,7 +96,7 @@ InstructionStreamSteppingTest >> testBlockWithASuperWithoutArgumentsSendHasCorre
 	self assert: operations third equals: { #directSuperSend:numArgs:. #yourself. 0 }
 ]
 
-{ #category : 'tests-step through' }
+{ #category : 'tests - step through' }
 InstructionStreamSteppingTest >> testSimulatedTerminationOfProcessDoNotCorruptTheContext [
 
 	| initialContext aContext receiver semaphore process suspendedProcess return errorThatHappen |
@@ -118,7 +118,7 @@ InstructionStreamSteppingTest >> testSimulatedTerminationOfProcessDoNotCorruptTh
 	self assert: receiver expectedValue equals: 42
 ]
 
-{ #category : 'tests-step through' }
+{ #category : 'tests - step through' }
 InstructionStreamSteppingTest >> testSimulatingAMethodWithHaltHasCorrectContext [
 
 	| initialContext aContext receiver suspendedProcess return |
@@ -137,7 +137,7 @@ InstructionStreamSteppingTest >> testSimulatingAMethodWithHaltHasCorrectContext 
 	self assert: return size equals: 1
 ]
 
-{ #category : 'tests-step through' }
+{ #category : 'tests - step through' }
 InstructionStreamSteppingTest >> testStepThroughInAMethodWithMNU [
 
 	| initialContext aContext receiver suspendedProcess suspendedContext lastMarked |
@@ -160,7 +160,7 @@ InstructionStreamSteppingTest >> testStepThroughInAMethodWithMNU [
 	self assert: lastMarked method equals: (self classUnderTest lookupSelector: #doesNotUnderstand:)
 ]
 
-{ #category : 'tests-step through' }
+{ #category : 'tests - step through' }
 InstructionStreamSteppingTest >> testStepThroughInAMethodWithoutError [
 
 	| initialContext aContext receiver suspendedProcess return |

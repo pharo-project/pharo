@@ -6,12 +6,12 @@ Class {
 	#tag : 'Core'
 }
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 IsContextPostMortemTest >> stepA1 [
 	^ self stepA2
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 IsContextPostMortemTest >> stepA2 [
 	^ 42
 ]

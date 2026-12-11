@@ -6,7 +6,7 @@ Class {
 	#tag : 'Test'
 }
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveMethodRefactoringTest >> testFailureRemoveReferenced [
 
 	self shouldWarn: (RBRemoveMethodRefactoring
@@ -15,7 +15,7 @@ RBRemoveMethodRefactoringTest >> testFailureRemoveReferenced [
 			 from: #RBBasicLintRuleTestData)
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveMethodRefactoringTest >> testFailureRemoveSameMethodButSendsSuper [
 
 	self shouldFail: (RBRemoveMethodRefactoring

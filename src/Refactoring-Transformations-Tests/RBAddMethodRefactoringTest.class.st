@@ -13,7 +13,7 @@ RBAddMethodRefactoringTest >> setUp [
 	model := self rbModelForVariableTest
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAddMethodRefactoringTest >> testAddMethodOverrideInSubclassShouldWarn [
 
 "
@@ -35,7 +35,7 @@ B >>shouldNotBeOverriddenByAdd ^ something
 	self shouldWarn: refact. 
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAddMethodRefactoringTest >> testAddMethodOverridenWithSuperCallShouldWarn [
 	"A >> x ^ 33
    		B is empty  <---- we add a method here
@@ -54,7 +54,7 @@ RBAddMethodRefactoringTest >> testAddMethodOverridenWithSuperCallShouldWarn [
 	self shouldWarn: refact. 
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAddMethodRefactoringTest >> testWarnModelExistingSelector [
 
 	self
@@ -70,7 +70,7 @@ RBAddMethodRefactoringTest >> testWarnModelExistingSelector [
 				 withProtocol: #accessing)
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAddMethodRefactoringTest >> testWarnModelInheritedSelector [
 
 	| refactoring |
@@ -82,7 +82,7 @@ RBAddMethodRefactoringTest >> testWarnModelInheritedSelector [
 	self shouldWarn: refactoring
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAddMethodRefactoringTest >> testWarnWhenSelectorAlreadyExists [
 
 	self shouldWarn: (RBAddMethodRefactoring

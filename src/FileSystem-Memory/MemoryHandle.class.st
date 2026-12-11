@@ -12,12 +12,12 @@ Class {
 	#tag : 'Base'
 }
 
-{ #category : 'public' }
+{ #category : 'accessing' }
 MemoryHandle >> at: index [
 	^ entry at: index
 ]
 
-{ #category : 'public' }
+{ #category : 'accessing' }
 MemoryHandle >> at: index put: anObject [
 	^ entry at: index put: anObject
 ]

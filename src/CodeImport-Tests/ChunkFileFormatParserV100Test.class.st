@@ -9,7 +9,7 @@ Class {
 	#tag : 'Utilities'
 }
 
-{ #category : 'Protocol (tests) - 2 selector(s)' }
+{ #category : 'tests' }
 ChunkFileFormatParserV100Test >> testParseClassDefinition [
 
 	| parser declarations oldDefinition input |
@@ -30,7 +30,7 @@ ChunkFileFormatParserV100Test >> testParseClassDefinition [
 	self assert: declarations first isClassAdditionChunk
 ]
 
-{ #category : 'Protocol (tests) - 2 selector(s)' }
+{ #category : 'tests' }
 ChunkFileFormatParserV100Test >> testParseDoItDefinition [
 
 	| parser declarations input |
@@ -48,7 +48,7 @@ arbitraty text is just a do it....!'.
 	self deny: declarations first isPackageAdditionChunk
 ]
 
-{ #category : 'Protocol (tests) - 2 selector(s)' }
+{ #category : 'tests' }
 ChunkFileFormatParserV100Test >> testParseMethodDefinitionWithMetadata [
 
 	| parser declarations input |
@@ -68,7 +68,7 @@ foo!metadata!'.
 	self assert: declarations first metadata equals: 'metadata'
 ]
 
-{ #category : 'Protocol (tests) - 2 selector(s)' }
+{ #category : 'tests' }
 ChunkFileFormatParserV100Test >> testParseMethodDefinitionWithTimestamp [
 
 	| parser declarations input |
@@ -87,7 +87,7 @@ foo'.
 	self assert: declarations first contents equals: 'foo'
 ]
 
-{ #category : 'Protocol (tests) - 2 selector(s)' }
+{ #category : 'tests' }
 ChunkFileFormatParserV100Test >> testParseMethodDefinitionWithoutTimestamp [
 
 	| parser declarations input |

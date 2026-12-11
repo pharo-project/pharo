@@ -25,7 +25,7 @@ MockMessageArgumentTest >> setUp [
 	
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 MockMessageArgumentTest >> testMeaningOfLife [
 	<ignoreNotImplementedSelectors: #(meaningOfLife: secondMeaning:and:)>
 	
@@ -34,14 +34,14 @@ MockMessageArgumentTest >> testMeaningOfLife [
 	self shouldnt: [ self verify: mock ] raise: TestFailure
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 MockMessageArgumentTest >> testMeaningOfLifeDoesNotPassCorrectValue [
 	<ignoreNotImplementedSelectors: #(meaningOfLife:)>
 	
 	self should: [ self assert: (mock meaningOfLife: 33) equals: 42 ] raise: TestFailure
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 MockMessageArgumentTest >> testMeaningOfLifeFailing [
 	<ignoreNotImplementedSelectors: #(meaningOfLife: secondMeaning:and:)>
 	

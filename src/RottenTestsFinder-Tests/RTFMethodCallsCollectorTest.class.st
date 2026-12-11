@@ -44,7 +44,7 @@ RTFMethodCallsCollectorTest >> setUp [
 				yourself
 ]
 
-{ #category : 'tests-visiting' }
+{ #category : 'tests - visiting' }
 RTFMethodCallsCollectorTest >> testVisitRTFSelfCallNode [
 	| visitor methods |
 	visitor := RTFMethodCallsCollector new.

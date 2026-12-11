@@ -74,7 +74,7 @@ ReRemoveClassDriver >> defaultSelectDialog [
 		yourself
 ]
 
-{ #category : 'private ex' }
+{ #category : 'testing' }
 ReRemoveClassDriver >> hasFailedBehaviorPreservingPreconditions [
 
 	haveNoReferences := refactoring preconditionHaveNoReferences.

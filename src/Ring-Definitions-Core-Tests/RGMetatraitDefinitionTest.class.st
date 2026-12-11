@@ -9,7 +9,7 @@ Class {
 	#tag : 'Base'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGMetatraitDefinitionTest >> testAsClassTraitfinition [
 
 	| rgCTrait cTrait |

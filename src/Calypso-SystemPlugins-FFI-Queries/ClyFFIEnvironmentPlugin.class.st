@@ -9,7 +9,7 @@ Class {
 	#package : 'Calypso-SystemPlugins-FFI-Queries'
 }
 
-{ #category : 'method groups' }
+{ #category : 'groups collecting' }
 ClyFFIEnvironmentPlugin >> collectMethodGroupProviders [
 	^{ClyFFIMethodGroupProvider new}
 ]

@@ -463,7 +463,7 @@ HeapTest >> test1 [
 	]
 ]
 
-{ #category : 'basic tests' }
+{ #category : 'tests - basic' }
 HeapTest >> testAdd [
 
 	| heap |
@@ -488,7 +488,7 @@ HeapTest >> testAddNonEmptyGrowsWhenNewElement [
 	self assert: self nonEmpty size > oldSize
 ]
 
-{ #category : 'basic tests' }
+{ #category : 'tests - basic' }
 HeapTest >> testDo [
 
 	| heap coll |
@@ -506,7 +506,7 @@ HeapTest >> testExamples [
 	Heap heapSortExample
 ]
 
-{ #category : 'basic tests' }
+{ #category : 'tests - basic' }
 HeapTest >> testFirst [
 	| heap |
 	heap := Heap new.
@@ -518,7 +518,7 @@ HeapTest >> testFirst [
 	self assert: heap first equals: 5
 ]
 
-{ #category : 'basic tests' }
+{ #category : 'tests - basic' }
 HeapTest >> testHeap [
 	| heap |
 	heap := Heap new.
@@ -542,7 +542,7 @@ HeapTest >> testIfEqualIsTransitive [
 		description: 'Heap equality should be transitive'
 ]
 
-{ #category : 'basic tests' }
+{ #category : 'tests - basic' }
 HeapTest >> testRemove [
 
 	| heap |
@@ -555,7 +555,7 @@ HeapTest >> testRemove [
 	self should: [ heap removeAt: 2 ] raise: Error
 ]
 
-{ #category : 'basic tests' }
+{ #category : 'tests - basic' }
 HeapTest >> testSortBlock [
 
 	| heap |

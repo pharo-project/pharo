@@ -10,7 +10,7 @@ Trait {
 	#tag : 'Traits'
 }
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 TDictionaryCopyingTest >> empty [
 
 	^ self explicitRequirement
@@ -26,7 +26,7 @@ TDictionaryCopyingTest >> newEmptyDict [
 	self explicitRequirement
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 TDictionaryCopyingTest >> nonEmpty [
 
 	^ self explicitRequirement

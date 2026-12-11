@@ -96,7 +96,7 @@ DiskDirectoryEntry >> allAttributeMask [
 	^self accessAttributeMask bitOr: self statAttributeMask
 ]
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 DiskDirectoryEntry >> asFilePluginNode [
 	"Backward compatibility: Answer an array of file attributes matching that returned by FilePlugin"
 

@@ -6,7 +6,7 @@ Class {
 	#tag : 'Objects'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 BecomeTest >> testBecome [
 	"Test the two way become. Note. we cannot use string literals for this test"
 	| a b c d |
@@ -25,7 +25,7 @@ BecomeTest >> testBecome [
 		assert: d equals: 'ab'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 BecomeTest >> testBecomeForward [
 	"Test the forward become."
 	| a b c d |
@@ -44,7 +44,7 @@ BecomeTest >> testBecomeForward [
 		assert: d equals: 'cd'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 BecomeTest >> testBecomeForwardCopyIdentityHash [
 	"Check that
 		1. the argument to becomeForward: IS modified to have the sender's identity hash.
@@ -63,7 +63,7 @@ BecomeTest >> testBecomeForwardCopyIdentityHash [
 		assert: b identityHash equals: identityHashOfA
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 BecomeTest >> testBecomeForwardDontCopyIdentityHash [
 	"Check that
 		1. the argument to becomeForward: is NOT modified to have the receiver's identity hash.
@@ -82,7 +82,7 @@ BecomeTest >> testBecomeForwardDontCopyIdentityHash [
 		assert: b identityHash equals: identityHashOfB
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 BecomeTest >> testBecomeForwardHash [
 
 	| a b c hb |
@@ -100,7 +100,7 @@ BecomeTest >> testBecomeForwardHash [
 		assert: c hash equals: hb
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 BecomeTest >> testBecomeForwardIdentityHash [
 	"Check that
 		1. the argument to becomeForward: is modified to have the receiver's identity hash.
@@ -119,7 +119,7 @@ BecomeTest >> testBecomeForwardIdentityHash [
 		assert: b identityHash equals: ha
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 BecomeTest >> testBecomeHash [
 
 	| a b c d ha hb |
@@ -140,7 +140,7 @@ BecomeTest >> testBecomeHash [
 		assert: d hash equals: ha
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 BecomeTest >> testBecomeIdentityHash [
 	"Note. The identity hash of both objects seems to change after the become:"
 

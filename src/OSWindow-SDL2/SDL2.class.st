@@ -319,7 +319,7 @@ SDL2 class >> pauseAudioDevice: dev pauseOn: pauseOn [
 	^ self ffiCall: #( void SDL_PauseAudioDevice(SDL_AudioDeviceID dev, int pauseOn) )
 ]
 
-{ #category : 'event' }
+{ #category : 'events' }
 SDL2 class >> pollEvent: event [
 	^ self ffiCall: #( int SDL_PollEvent ( SDL_Event event ) )
 ]

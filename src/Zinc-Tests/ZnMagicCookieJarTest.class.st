@@ -15,7 +15,7 @@ ZnMagicCookieJarTest >> cookieStringAlt [
 	^'PREFS=ID=18ae67ce302b6317:TM=1285696140:LM=1285696140:S=hqroFGlRQR1j4Yhy; expires={1}; path=/; domain=.pharo-project.org' format: { ZnUtils httpDate: DateAndTime now + 60 days }
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnMagicCookieJarTest >> testAdd [
 	| jar count |
 	jar := ZnCookieJar new.
@@ -24,7 +24,7 @@ ZnMagicCookieJarTest >> testAdd [
 	self assert: jar cookies size equals: count + 1
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnMagicCookieJarTest >> testCookieAtForUrl [
 	| jar c1 c2 |
 	jar := ZnCookieJar new.
@@ -35,7 +35,7 @@ ZnMagicCookieJarTest >> testCookieAtForUrl [
 	self assert: ((jar cookieAt: 'foobar' forUrl: 'http://www.google.com' asZnUrl) isNil)
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnMagicCookieJarTest >> testCookiesForUrl [
 	| jar c1 c2 |
 	jar := ZnCookieJar new.
@@ -47,7 +47,7 @@ ZnMagicCookieJarTest >> testCookiesForUrl [
 	self assert: (jar cookiesForUrl: 'http://www.google.com' asZnUrl) size equals: 1
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnMagicCookieJarTest >> testNetscapeFormat [
 	| jar1 c1 c2 fileReference jar2 |
 	jar1 := ZnCookieJar new.

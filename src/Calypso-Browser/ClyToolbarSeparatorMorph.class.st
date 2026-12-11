@@ -9,7 +9,7 @@ Class {
 	#tag : 'Toolbar'
 }
 
-{ #category : 'accessing' }
+{ #category : 'accessing - defaults' }
 ClyToolbarSeparatorMorph >> defaultColor [
 	^Color transparent
 ]

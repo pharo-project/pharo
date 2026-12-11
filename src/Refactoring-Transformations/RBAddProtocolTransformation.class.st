@@ -59,7 +59,7 @@ RBAddProtocolTransformation >> checkPreconditions [
 	self eagerlyCheckApplicabilityPreconditions 
 ]
 
-{ #category : 'preconditions' }
+{ #category : 'condition definitions' }
 RBAddProtocolTransformation >> classExist [
 
 	^ RBCondition
@@ -67,7 +67,7 @@ RBAddProtocolTransformation >> classExist [
 		  errorString: 'Class named ' , className , ' does not exist'
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 RBAddProtocolTransformation >> privateTransform [
 
 	self definingClass addProtocolNamed: protocol

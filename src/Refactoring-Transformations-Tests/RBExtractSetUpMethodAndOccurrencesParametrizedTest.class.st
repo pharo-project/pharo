@@ -6,7 +6,7 @@ Class {
 	#tag : 'SingleParametrized'
 }
 
-{ #category : 'tests' }
+{ #category : 'building suites' }
 RBExtractSetUpMethodAndOccurrencesParametrizedTest class >> testParameters [
 	^ ParametrizedTestMatrix new
 		addCase: { #rbClass -> RBExtractSetUpMethodAndOccurrences };
@@ -83,7 +83,7 @@ RBExtractSetUpMethodAndOccurrencesParametrizedTest >> testExtractSimpleMethodAnd
 		self deny: false')
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBExtractSetUpMethodAndOccurrencesParametrizedTest >> testFailureBadInterval [
 	| refactoring |
 	refactoring := self createRefactoringWithArguments: { (36 to: 56) . #testExtractSetupExample1 . RBTestAsDataForExtractSetupTransformationTest }.
@@ -91,7 +91,7 @@ RBExtractSetUpMethodAndOccurrencesParametrizedTest >> testFailureBadInterval [
 	self shouldFail: refactoring
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBExtractSetUpMethodAndOccurrencesParametrizedTest >> testFailureBadMethodName [
 
 	| refactoring |

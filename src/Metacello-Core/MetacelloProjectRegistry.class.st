@@ -102,7 +102,7 @@ MetacelloProjectRegistry >> initialize [
 	registrations := OrderedCollection new
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MetacelloProjectRegistry >> isEmpty [
 
 	^ self registrations isEmpty

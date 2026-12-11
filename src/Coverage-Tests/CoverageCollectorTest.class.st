@@ -5,7 +5,7 @@ Class {
 	#package : 'Coverage-Tests'
 }
 
-{ #category : 'example' }
+{ #category : 'examples' }
 CoverageCollectorTest >> methodCallMethods [
 
 	self methodEmpty.
@@ -14,15 +14,15 @@ CoverageCollectorTest >> methodCallMethods [
 	self methodManyBlocks
 ]
 
-{ #category : 'example' }
+{ #category : 'examples' }
 CoverageCollectorTest >> methodCallee [
 ]
 
-{ #category : 'example' }
+{ #category : 'examples' }
 CoverageCollectorTest >> methodEmpty [
 ]
 
-{ #category : 'example' }
+{ #category : 'examples' }
 CoverageCollectorTest >> methodManyBlocks [
 
 	| i |
@@ -43,7 +43,7 @@ CoverageCollectorTest >> methodManyBlocks [
 		j ]
 ]
 
-{ #category : 'example' }
+{ #category : 'examples' }
 CoverageCollectorTest >> methodNotCalled [
 
 	"Not expected to be called"
@@ -51,13 +51,13 @@ CoverageCollectorTest >> methodNotCalled [
 	self methodCallee.
 ]
 
-{ #category : 'example' }
+{ #category : 'examples' }
 CoverageCollectorTest >> methodOnlyReturn [
 
 	^1
 ]
 
-{ #category : 'example' }
+{ #category : 'examples' }
 CoverageCollectorTest >> methodTwoPaths: aBoolean [
 
 	aBoolean ifTrue: [ 1 ].

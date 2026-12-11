@@ -9,7 +9,7 @@ Class {
 	#tag : 'Optimization'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReNoUselessInitializeSlotsRule class >> checksClass [
 
 	^ true

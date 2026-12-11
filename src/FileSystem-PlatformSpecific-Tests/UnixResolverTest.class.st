@@ -14,7 +14,7 @@ UnixResolverTest >> createResolver [
 	^ UnixResolver new
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 UnixResolverTest >> testGetTempFromTMPDIR [
 
 	| expected |

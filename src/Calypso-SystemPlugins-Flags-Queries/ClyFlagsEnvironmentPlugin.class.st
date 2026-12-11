@@ -9,7 +9,7 @@ Class {
 	#package : 'Calypso-SystemPlugins-Flags-Queries'
 }
 
-{ #category : 'method groups' }
+{ #category : 'groups collecting' }
 ClyFlagsEnvironmentPlugin >> collectMethodGroupProviders [
 	^{ClyFlagMethodGroupProvider new}
 ]

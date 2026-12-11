@@ -26,7 +26,7 @@ ClyBrowseIcebergRepositoryCommand >> canBeExecuted [
 	^ self isRepositoryOperational
 ]
 
-{ #category : 'execution' }
+{ #category : 'executing' }
 ClyBrowseIcebergRepositoryCommand >> execute [
 
 	| env commit snapshot |

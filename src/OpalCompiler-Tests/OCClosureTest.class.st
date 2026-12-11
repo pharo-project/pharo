@@ -30,7 +30,7 @@ OCClosureTest >> setUp [
 	collection := OrderedCollection new
 ]
 
-{ #category : 'test - clean' }
+{ #category : 'tests - clean' }
 OCClosureTest >> testActiveHomeClean [
 	<compilerOptions: #(+ optionCleanBlockClosure)>
 	| block |
@@ -83,7 +83,7 @@ OCClosureTest >> testBlockTemps [
 	self assert: block2 value equals: 2
 ]
 
-{ #category : 'test - clean' }
+{ #category : 'tests - clean' }
 OCClosureTest >> testCleanBlockClosure [
 	<compilerOptions: #(+ optionCleanBlockClosure)>
 	| block |
@@ -95,7 +95,7 @@ OCClosureTest >> testCleanBlockClosure [
 	self assert: block value equals: 3
 ]
 
-{ #category : 'test - clean' }
+{ #category : 'tests - clean' }
 OCClosureTest >> testConstantBlockClosure [
 	<compilerOptions: #(+ optionCleanBlockClosure)>
 	| block |

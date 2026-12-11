@@ -74,7 +74,7 @@ MetacelloMVSBaselineDefinitions >> error: aKind text: aString [
 			  aString }
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MetacelloMVSBaselineDefinitions >> hasBaseline [
 
 	^ definitions isNotNil

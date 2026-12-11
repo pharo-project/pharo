@@ -6,7 +6,7 @@ Class {
 	#tag : 'Test'
 }
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRenameTemporaryRefactoringTest >> testFailureBadIntervalAndVariableDoesNotExist [
 
 	model := self modelOnClasses: { RBClassDataForRefactoringTest }.
@@ -34,7 +34,7 @@ RBRenameTemporaryRefactoringTest >> testFailureBadIntervalAndVariableDoesNotExis
     			selector: #testMethod)
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRenameTemporaryRefactoringTest >> testFailureBadName [
 	model := self modelOnClasses: { RBLintRuleTestData }.
 				
@@ -55,7 +55,7 @@ RBRenameTemporaryRefactoringTest >> testFailureBadName [
                 selector: #openEditor)
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRenameTemporaryRefactoringTest >> testFailureExistingTempVariable [
 
 	| refactoring |
@@ -68,7 +68,7 @@ RBRenameTemporaryRefactoringTest >> testFailureExistingTempVariable [
 	self shouldFail: refactoring
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRenameTemporaryRefactoringTest >> testFailureModelBadName [
 
 	| class |
@@ -95,7 +95,7 @@ RBRenameTemporaryRefactoringTest >> testFailureModelBadName [
                 selector: #aMethod:)
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRenameTemporaryRefactoringTest >> testFailureModelExistingVariable [
 
 	| transformation |

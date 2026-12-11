@@ -194,7 +194,7 @@ ImageMorph >> initialize [
 	self form: self defaultImage
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ImageMorph >> isOpaque [
 	"Return true if the receiver is marked as being completely opaque"
 

@@ -10,7 +10,7 @@ Class {
 	#package : 'BaselineOfMorphicDesktop'
 }
 
-{ #category : 'baseline' }
+{ #category : 'baselines' }
 BaselineOfMorphicDesktop >> baseline: spec [
 
 	<baseline>
@@ -61,7 +61,7 @@ BaselineOfMorphicDesktop >> baseline: spec [
 		spec group: 'Tests' with: #( 'Morphic-Widgets-Taskbar-Tests' 'Morphic-Desktop-Tests' 'Morphic-Widgets-MissionControl-Tests' ) ]
 ]
 
-{ #category : 'baseline' }
+{ #category : 'accessing' }
 BaselineOfMorphicDesktop >> project [
 	"Load atomically: System-Settings-Core and StartupPreferences depend on each other"
 

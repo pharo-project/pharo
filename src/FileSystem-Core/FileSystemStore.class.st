@@ -21,7 +21,7 @@ FileSystemStore class >> delimiter [
 	^ self shouldBeImplemented
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 FileSystemStore class >> isCaseSensitive [
 	^ self shouldBeImplemented
 ]
@@ -284,7 +284,7 @@ FileSystemStore >> isBlock: aPath [
 	^FileAttributeNotSupported signalWith: self
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 FileSystemStore >> isCaseSensitive [
 	^ self class isCaseSensitive
 ]

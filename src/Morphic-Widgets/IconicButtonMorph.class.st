@@ -98,7 +98,7 @@ IconicButtonMorph >> graphicalMorph: aMorph [
 	aMorph lock
 ]
 
-{ #category : 'mouse events' }
+{ #category : 'event handling' }
 IconicButtonMorph >> handlesMouseOver: anEvent [
 	"Answer true, otherwise what is all that
 	#mouseEnter:/#mouseLeave: stuff about?"
@@ -155,7 +155,7 @@ IconicButtonMorph >> labelGraphic: aForm [
 	^ self labelFormSet: (FormSet form: aForm)
 ]
 
-{ #category : 'mouse events' }
+{ #category : 'event handling' }
 IconicButtonMorph >> mouseDown: evt [
 	"Partial workaraound for broken MouseOverHandler.
 	Remove the border on mouse down if mouse focus has changed."
@@ -165,7 +165,7 @@ IconicButtonMorph >> mouseDown: evt [
 		ifTrue: [ self mouseLeave: evt ]
 ]
 
-{ #category : 'mouse events' }
+{ #category : 'event handling' }
 IconicButtonMorph >> mouseEnter: evt [
 	"Remember the old border style."
 
@@ -173,7 +173,7 @@ IconicButtonMorph >> mouseEnter: evt [
 	self borderStyle: self mouseOverBorderStyle
 ]
 
-{ #category : 'mouse events' }
+{ #category : 'event handling' }
 IconicButtonMorph >> mouseLeave: evt [
 	"Reinstate the old border style."
 
@@ -221,7 +221,7 @@ IconicButtonMorph >> stationarySetup [
 	self on: #mouseUp send: #borderThick to: self
 ]
 
-{ #category : 'updating' }
+{ #category : 'theme' }
 IconicButtonMorph >> themeChanged [
 
 	"do nothing for now"

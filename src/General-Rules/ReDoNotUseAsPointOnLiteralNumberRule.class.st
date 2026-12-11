@@ -28,7 +28,7 @@ ReDoNotUseAsPointOnLiteralNumberRule class >> ruleName [
 	^ 'Do not use #asPoint on a literal number: use @ (e.g. 33 @ 33)'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReDoNotUseAsPointOnLiteralNumberRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

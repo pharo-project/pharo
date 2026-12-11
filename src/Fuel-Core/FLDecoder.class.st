@@ -95,7 +95,7 @@ FLDecoder >> initializeMigrations [
 				add: migration ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 FLDecoder >> isBigEndian [
 	^ isBigEndian
 ]

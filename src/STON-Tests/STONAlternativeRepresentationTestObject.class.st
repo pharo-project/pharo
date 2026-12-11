@@ -33,7 +33,7 @@ Class {
 	#tag : 'Support'
 }
 
-{ #category : 'example' }
+{ #category : 'examples' }
 STONAlternativeRepresentationTestObject class >> example [
 	^ self new
 		id: 1e9 atRandom;

@@ -147,7 +147,7 @@ IdentifierChooserMorph >> choicesMorph: aMorph [
 	choicesMorph := aMorph
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 IdentifierChooserMorph >> choose: index [
 	"Set the given choice and ok."
 	| chosen |
@@ -162,7 +162,7 @@ IdentifierChooserMorph >> chooseBlock: aBlock [
 	chooseBlock := aBlock
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 IdentifierChooserMorph >> close [
 	self delete
 ]

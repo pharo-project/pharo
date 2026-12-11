@@ -270,7 +270,7 @@ NECMenuMorph >> currentPage [
 	^(self selectedIndex - 1 // self pageHeight ) + 1
 ]
 
-{ #category : 'private' }
+{ #category : 'submorphs - add/remove' }
 NECMenuMorph >> delete [
 	super delete.
 	engine menuClosed
@@ -675,7 +675,7 @@ NECMenuMorph >> showDetail [
 
 ]
 
-{ #category : 'testing' }
+{ #category : 'event handling' }
 NECMenuMorph >> takesKeyboardFocus [
 	^ true
 ]

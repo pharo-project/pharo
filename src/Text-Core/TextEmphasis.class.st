@@ -82,7 +82,7 @@ TextEmphasis >> dominatedByCmd0 [
 	^ true
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 TextEmphasis >> dominates: other [
 	(emphasisCode = 0 and: [other dominatedByCmd0]) ifTrue: [^ true].
 	^ (other class == self class)

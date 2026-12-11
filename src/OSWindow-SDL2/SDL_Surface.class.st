@@ -23,7 +23,7 @@ Class {
 	#tag : 'Bindings'
 }
 
-{ #category : 'fields description' }
+{ #category : 'field definition' }
 SDL_Surface class >> fieldsDesc [
 	"
 	self initializeAccessors

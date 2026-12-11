@@ -93,7 +93,7 @@ OCReturnNode >> initialize [
 	start := 0
 ]
 
-{ #category : 'errors' }
+{ #category : 'notice' }
 OCReturnNode >> isFaulty [
 	self isError ifTrue: [ ^ true ].
 	^self value isFaulty

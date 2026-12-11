@@ -14,7 +14,7 @@ Class {
 	#package : 'Morphic-Widgets-Taskbar'
 }
 
-{ #category : 'intance creation' }
+{ #category : 'instance creation' }
 TaskbarTask class >> morph: aMorph state: aSymbol icon: aForm label: aString [
 	"Answer a new instance of the receiver with the given parameters."
 

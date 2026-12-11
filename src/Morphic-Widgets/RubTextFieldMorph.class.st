@@ -187,7 +187,7 @@ RubTextFieldMorph >> initialize [
 	self beDecrypted
 ]
 
-{ #category : 'focus' }
+{ #category : 'event handling' }
 RubTextFieldMorph >> keyboardFocusChange: aBoolean [
 	self closeChooser.
 	super keyboardFocusChange: aBoolean

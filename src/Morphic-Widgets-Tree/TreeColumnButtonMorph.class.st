@@ -12,7 +12,7 @@ Class {
 	#package : 'Morphic-Widgets-Tree'
 }
 
-{ #category : 'accessing' }
+{ #category : 'dropping/grabbing' }
 TreeColumnButtonMorph >> acceptDroppingMorph: aMorph event: evt [
 	self model container swapColumn: self model withColumn: aMorph passenger.
 	evt hand releaseMouseFocus: self.
@@ -26,7 +26,7 @@ TreeColumnButtonMorph >> asPotentialDropTarget [
 	self model asPotentialDropTarget
 ]
 
-{ #category : 'dropping/grabbing' }
+{ #category : 'event handling' }
 TreeColumnButtonMorph >> handlesMouseOverDragging: evt [
 	^ true
 ]
@@ -82,7 +82,7 @@ TreeColumnButtonMorph >> mouseDown: anEvent [
 	super mouseDown: anEvent
 ]
 
-{ #category : 'dropping/grabbing' }
+{ #category : 'event handling' }
 TreeColumnButtonMorph >> mouseEnterDragging: evt [
 	(evt hand hasSubmorphs and:[self dropEnabled]) ifFalse: ["no d&d"
 		^ super mouseEnterDragging: evt].
@@ -92,12 +92,12 @@ TreeColumnButtonMorph >> mouseEnterDragging: evt [
 		]
 ]
 
-{ #category : 'dropping/grabbing' }
+{ #category : 'event handling' }
 TreeColumnButtonMorph >> mouseLeaveDragging: evt [
 	self noMorePotentialDropTarget
 ]
 
-{ #category : 'dropping/grabbing' }
+{ #category : 'event handling' }
 TreeColumnButtonMorph >> mouseUp: evt [
 	self noMorePotentialDropTarget.
 	super mouseUp: evt

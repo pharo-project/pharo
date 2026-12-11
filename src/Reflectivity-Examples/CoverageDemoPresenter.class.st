@@ -131,7 +131,7 @@ CoverageDemoPresenter >> initializeWindow: aWindowPresenter [
 		whenClosedDo: [ self removeMetalink ]
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 CoverageDemoPresenter >> installMetalink [
 	| link |
 	link := MetaLink new
@@ -157,13 +157,13 @@ CoverageDemoPresenter >> open [
 	^ super open
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 CoverageDemoPresenter >> removeMetalink [
 
 	compiledMethods do:[:method| method methodClass recompile]
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 CoverageDemoPresenter >> runCoverageCode [
 
 	coverageCode value.

@@ -44,7 +44,7 @@ AbstractFreeTypeFontFile >> isAlreadyCached: cachedNumFaces [
 	^ cachedNumFaces isNotNil and: [ index >= cachedNumFaces ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 AbstractFreeTypeFontFile >> isValidFace [
 
 	^ face isNotNil and: [

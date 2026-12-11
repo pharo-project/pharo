@@ -95,7 +95,7 @@ MCScriptDefinition >> scriptSelector [
 	^ self class scriptSelector
 ]
 
-{ #category : 'accessing' }
+{ #category : 'comparing' }
 MCScriptDefinition >> sortKey [
 	^ '!', self scriptSelector "force to the front so it gets loaded first"
 ]
@@ -105,7 +105,7 @@ MCScriptDefinition >> source [
 	^ script
 ]
 
-{ #category : 'accessing' }
+{ #category : 'printing' }
 MCScriptDefinition >> summary [
 	^ packageName, ' ', self scriptSelector
 ]

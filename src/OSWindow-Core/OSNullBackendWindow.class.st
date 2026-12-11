@@ -66,7 +66,7 @@ OSNullBackendWindow >> isTextInputActive [
 	^ isTextInputActive
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 OSNullBackendWindow >> isValid [
 	^ true
 ]

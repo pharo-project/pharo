@@ -30,7 +30,7 @@ PermaLink >> initialize [
 	isInstanceSpecific := false
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 PermaLink >> isInstanceSpecific [
 	^ isInstanceSpecific
 ]

@@ -1403,7 +1403,7 @@ Color >> darker [
 	^ self adjustBrightness: -0.08
 ]
 
-{ #category : 'equality' }
+{ #category : 'comparing' }
 Color >> diff: theOther [
 	"Returns a number between 0.0 and 1.0"
 	"(Color red diff: Color red) >>> 0.0"

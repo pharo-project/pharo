@@ -308,13 +308,13 @@ TaSequence >> transformations [
 	^ members flatCollect: #transformations
 ]
 
-{ #category : 'validations' }
+{ #category : 'validation' }
 TaSequence >> validateDuplications: anElement [
 	(members noneSatisfy: [ :e | e = anElement ])
 		ifFalse:[self error:'Could not include the same traits twice']
 ]
 
-{ #category : 'validations' }
+{ #category : 'validation' }
 TaSequence >> validateMethods: aTrait [
 	| newMethods myMethods|
 	myMethods := self methods.
@@ -325,7 +325,7 @@ TaSequence >> validateMethods: aTrait [
 		ifFalse: [ self error: 'The added trait duplicates an existing selector' ]
 ]
 
-{ #category : 'validations' }
+{ #category : 'validation' }
 TaSequence >> validateSlots: anElement [
 	self slots
 		do: [ :e |

@@ -18,7 +18,7 @@ RBRenameClassVariableParametrizedTest class >> testParameters [
 		yourself
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRenameClassVariableParametrizedTest >> testFailureAlreadyExistingName [
 
 	self shouldFail: (self createRefactoringWithArguments: {
@@ -27,7 +27,7 @@ RBRenameClassVariableParametrizedTest >> testFailureAlreadyExistingName [
 				 #RBTransformationRuleTestData })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRenameClassVariableParametrizedTest >> testFailureMetaClassFailure [
 
 	self shouldFail: (self createRefactoringWithArguments: {
@@ -36,7 +36,7 @@ RBRenameClassVariableParametrizedTest >> testFailureMetaClassFailure [
 				 RBTransformationRuleTestData class name asSymbol })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRenameClassVariableParametrizedTest >> testFailureNonExistantName [
 
 	self shouldFail: (self createRefactoringWithArguments:

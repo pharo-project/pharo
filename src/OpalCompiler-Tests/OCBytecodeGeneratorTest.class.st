@@ -11,7 +11,7 @@ OCBytecodeGeneratorTest class >> packageNamesUnderTest [
 	^ #('OpalCompiler')
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 OCBytecodeGeneratorTest >> bytecodeGenerator [
 
 	^ (OCIRBytecodeGenerator newWithEncoderClass: EncoderForSistaV1)

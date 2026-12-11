@@ -98,7 +98,7 @@ RePushDownMethodDriver >> gatherUserInput [
 	^ true
 ]
 
-{ #category : 'private exe' }
+{ #category : 'testing' }
 RePushDownMethodDriver >> hasFailedBehaviorPreservingPreconditions [
 
 	isAbstract := refactoring preconditionIsAbstract.

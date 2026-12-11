@@ -106,7 +106,7 @@ OCCascadeNode >> isEssentialChild: aNode [
 	^ false
 ]
 
-{ #category : 'errors' }
+{ #category : 'notice' }
 OCCascadeNode >> isFaulty [
 	self isError ifTrue: [ ^ true ].
 	^self messages anySatisfy: [:each | each isFaulty ]

@@ -21,7 +21,7 @@ HECleanBlock class >> tag [
 	^ 30
 ]
 
-{ #category : 'reading' }
+{ #category : 'converting' }
 HECleanBlock >> asLiteralIn: anEnvironment [
 
 	^ CleanBlockClosure compiledBlock: (compiledBlock asLiteralIn: anEnvironment)

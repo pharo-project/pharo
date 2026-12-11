@@ -20,7 +20,7 @@ ReAssignmentInBlockRule class >> ruleName [
 	^ 'Unnecessary assignment or return in block'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReAssignmentInBlockRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

@@ -317,7 +317,7 @@ TFBasicType >> freeValueIfNeeded: aValue [
 	"Do nothing. Basic types do not need to be free'd"
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 TFBasicType >> isVoid [
 
 	^ typeName = #void

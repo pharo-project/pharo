@@ -19,7 +19,7 @@ OCScannerTest >> scannerClass [
 	^ OCScanner
 ]
 
-{ #category : 'tests - Error' }
+{ #category : 'tests - error' }
 OCScannerTest >> testAmbiguousSelector [
 
 	self assert: ((OCParser parseLiterals: '1@-1') at: 2) asString equals: '@-'
@@ -168,7 +168,7 @@ OCScannerTest >> testNextAcceptRadixNumbers [
 	self assert: token isNumberLiteralToken
 ]
 
-{ #category : 'tests - Keyword' }
+{ #category : 'tests - keyword' }
 OCScannerTest >> testNextAllAlphabeticEndingWithColonGiveKeyword [
 	| scanner token |
 	scanner := self buildScannerForText: 'firstToken:'.
@@ -184,7 +184,7 @@ OCScannerTest >> testNextAllAlphabeticsGiveIdentifier [
 	self assert: token isIdentifier
 ]
 
-{ #category : 'tests - Keyword' }
+{ #category : 'tests - keyword' }
 OCScannerTest >> testNextAlphabeticAndDigitEndingWithColonGiveKeyword [
 	| scanner token |
 	scanner := self buildScannerForText: 'first123Token:'.
@@ -216,7 +216,7 @@ OCScannerTest >> testNextAssignementStopAtEqual [
 	self assert: token stop equals: 2
 ]
 
-{ #category : 'tests - Error' }
+{ #category : 'tests - error' }
 OCScannerTest >> testNextBaseOfRadixNumbersCanNotBeOne [
 
 	| scanner token |
@@ -359,7 +359,7 @@ OCScannerTest >> testNextDoesNotAddTabToComments [
 	self assert: token comments isNil
 ]
 
-{ #category : 'tests - Error' }
+{ #category : 'tests - error' }
 OCScannerTest >> testNextDollarSignErrorHasDollarValue [
 	| scanner token |
 	scanner := self buildScannerForText: '$'.
@@ -367,7 +367,7 @@ OCScannerTest >> testNextDollarSignErrorHasDollarValue [
 	self assert: token value equals: '$'
 ]
 
-{ #category : 'tests - Error' }
+{ #category : 'tests - error' }
 OCScannerTest >> testNextDollarSignExpectedACharacter [
 	| scanner token |
 	scanner := self buildScannerForText: '$'.
@@ -375,7 +375,7 @@ OCScannerTest >> testNextDollarSignExpectedACharacter [
 	self assert: token cause equals: 'Character expected'
 ]
 
-{ #category : 'tests - Error' }
+{ #category : 'tests - error' }
 OCScannerTest >> testNextDollarSignIsError [
 	| scanner token |
 	scanner := self buildScannerForText: '$'.
@@ -480,7 +480,7 @@ OCScannerTest >> testNextFloatNumbersHasFloatValue [
 	self assert: token value equals: 3.2
 ]
 
-{ #category : 'tests - Error' }
+{ #category : 'tests - error' }
 OCScannerTest >> testNextHashtagCanNotStandAlone [
 	| scanner token |
 	scanner := self buildScannerForText: '#'.
@@ -613,7 +613,7 @@ OCScannerTest >> testNextKeyWordStartAtFirstLetter [
 	self assert: token start equals: 1
 ]
 
-{ #category : 'tests - Keyword' }
+{ #category : 'tests - keyword' }
 OCScannerTest >> testNextKeywordBeginningWithSpecialCharacterIsNotKeyword [
 	| scanner token |
 	scanner := self buildScannerForText: '^firstToken:'.
@@ -637,7 +637,7 @@ OCScannerTest >> testNextKeywordBeginningWithSpecialCharacterIsNotKeyword [
 	self assert: token value equals: '`'
 ]
 
-{ #category : 'tests - Keyword' }
+{ #category : 'tests - keyword' }
 OCScannerTest >> testNextKeywordCanContainUnderscore [
 	| scanner token |
 	scanner := self buildScannerForText: 'first_Token:'.
@@ -656,7 +656,7 @@ OCScannerTest >> testNextKeywordCanContainUnderscore [
 	self assert: token value equals: '_firstToken:'
 ]
 
-{ #category : 'tests - Keyword' }
+{ #category : 'tests - keyword' }
 OCScannerTest >> testNextKeywordCanNotBeFullBinary [
 	| scanner token |
 	scanner := self buildScannerForText: '+-=:'.
@@ -672,7 +672,7 @@ OCScannerTest >> testNextKeywordCanNotBeFullBinary [
 	self assert: token value equals: $:
 ]
 
-{ #category : 'tests - Keyword' }
+{ #category : 'tests - keyword' }
 OCScannerTest >> testNextKeywordCanNotBeFullDigit [
 	| scanner token |
 	scanner := self buildScannerForText: '123:'.
@@ -688,7 +688,7 @@ OCScannerTest >> testNextKeywordCanNotBeFullDigit [
 	self assert: token value equals: $:
 ]
 
-{ #category : 'tests - Keyword' }
+{ #category : 'tests - keyword' }
 OCScannerTest >> testNextKeywordCanNotBeginWithBinary [
 	| scanner token |
 	scanner := self buildScannerForText: '+alpha:'.
@@ -702,7 +702,7 @@ OCScannerTest >> testNextKeywordCanNotBeginWithBinary [
 	self assert: token value equals: 'alpha:'
 ]
 
-{ #category : 'tests - Keyword' }
+{ #category : 'tests - keyword' }
 OCScannerTest >> testNextKeywordCanNotBeginWithDigit [
 	| scanner token |
 	scanner := self buildScannerForText: '123alpha:'.
@@ -730,7 +730,7 @@ OCScannerTest >> testNextKeywordStopAtColon [
 	self assert: token stop equals: 6
 ]
 
-{ #category : 'tests - Keyword' }
+{ #category : 'tests - keyword' }
 OCScannerTest >> testNextKeywordValueIsStartToStop [
 	| scanner token |
 	scanner := self buildScannerForText: 'firstToken:'.
@@ -799,7 +799,7 @@ OCScannerTest >> testNextLiteralArrayWithParenthesisStopAtParenthesis [
 	self assert: token stop equals: 2
 ]
 
-{ #category : 'tests - Error' }
+{ #category : 'tests - error' }
 OCScannerTest >> testNextLiteralBeginningWithApostropheThrowsError [
 	| scanner token |
 	scanner := self buildScannerForText: '#'''.
@@ -809,7 +809,7 @@ OCScannerTest >> testNextLiteralBeginningWithApostropheThrowsError [
 	self assert: token cause equals: 'Unmatched '' in string literal.'
 ]
 
-{ #category : 'tests - Error' }
+{ #category : 'tests - error' }
 OCScannerTest >> testNextLiteralBeginningWithDigitThrowsError [
 	| scanner token |
 	scanner := self buildScannerForText: '#123alpha'.
@@ -819,7 +819,7 @@ OCScannerTest >> testNextLiteralBeginningWithDigitThrowsError [
 	self assert: token cause equals: 'Literal Array, ByteArray or Symbol expected'
 ]
 
-{ #category : 'tests - Error' }
+{ #category : 'tests - error' }
 OCScannerTest >> testNextLiteralBeginningWithSpecialThrowsError [
 	| scanner token |
 	scanner := self buildScannerForText: '#^'.
@@ -829,7 +829,7 @@ OCScannerTest >> testNextLiteralBeginningWithSpecialThrowsError [
 	self assert: token cause equals: 'Literal Array, ByteArray or Symbol expected'
 ]
 
-{ #category : 'tests - Error' }
+{ #category : 'tests - error' }
 OCScannerTest >> testNextLiteralBeginningWithUnknownThrowsError [
 	| scanner token |
 	scanner := self buildScannerForText: '#`'.
@@ -998,7 +998,7 @@ OCScannerTest >> testNextLiteralWithMultipleHashtagTrimThem [
 	self assert: token value equals: 'literal'
 ]
 
-{ #category : 'tests - Keyword' }
+{ #category : 'tests - keyword' }
 OCScannerTest >> testNextMultipleKeywordColonIsSufficientAfterFirstKeyword [
 	| scanner token |
 	scanner := self buildScannerForText: 'firstToken::'.
@@ -1449,7 +1449,7 @@ OCScannerTest >> testNextTrueIsLiteral [
 	self assert: token value equals: true
 ]
 
-{ #category : 'tests - Keyword' }
+{ #category : 'tests - keyword' }
 OCScannerTest >> testNextTwoKeywordIsMultipleKeyword [
 	| scanner token |
 	scanner := self buildScannerForText: 'firstToken:secondToken:'.
@@ -1469,7 +1469,7 @@ OCScannerTest >> testNextUnderscoreWithOnlyDigitsIsIdentifier [
 	self assert: token value equals: '_123'
 ]
 
-{ #category : 'tests - Error' }
+{ #category : 'tests - error' }
 OCScannerTest >> testNextUnknownCharacterThrowsError [
 	| scanner token |
 	scanner := self buildScannerForText: '`'.
@@ -1610,7 +1610,7 @@ OCScannerTest >> testNextWithTwoDoubleQuotesInCommentGetError [
 	self assert: token value equals: source
 ]
 
-{ #category : 'tests - Error' }
+{ #category : 'tests - error' }
 OCScannerTest >> testNextWithUnFinishedCommentGivesAnError [
 
 	| source token |

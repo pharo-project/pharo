@@ -9,7 +9,7 @@ Class {
 	#tag : 'Coding Idiom Violation'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReExplicitRequirementMethodsRule class >> checksClass [
 	^ true
 ]
@@ -25,7 +25,7 @@ ReExplicitRequirementMethodsRule class >> ruleName [
 	^ 'Explicit requirement methods'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReExplicitRequirementMethodsRule class >> uniqueIdentifierName [
 
 	^ 'ExplicitRequirementMethodsRule'

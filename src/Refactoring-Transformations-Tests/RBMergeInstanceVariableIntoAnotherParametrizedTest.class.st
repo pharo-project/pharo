@@ -22,7 +22,7 @@ RBMergeInstanceVariableIntoAnotherParametrizedTest >> setUp [
 	model := self modelOnClasses: { RBLintRuleTestData . RBBasicLintRuleTestData }.
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBMergeInstanceVariableIntoAnotherParametrizedTest >> testFailureEqualsVariables [
 
 	self shouldFail: (self createRefactoringWithModel: model andArguments: {
@@ -31,7 +31,7 @@ RBMergeInstanceVariableIntoAnotherParametrizedTest >> testFailureEqualsVariables
 				 RBBasicLintRuleTestData })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBMergeInstanceVariableIntoAnotherParametrizedTest >> testFailureNonExistingVariable [
 
 	self shouldFail: (self createRefactoringWithModel: model andArguments: {

@@ -85,7 +85,7 @@ RBRemoveDirectAccessToVariableTransformation >> getterMethodSelector [
 			ifNil: [ variableName uncapitalized asSymbol ] ]
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 RBRemoveDirectAccessToVariableTransformation >> privateTransform [
 
 	self replaceInstanceAccesses.

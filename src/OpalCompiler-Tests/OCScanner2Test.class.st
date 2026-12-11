@@ -6,7 +6,7 @@ Class {
 	#tag : 'FromOld'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 OCScanner2Test >> testLiteralSymbols [
 	"backtick is not suppored by OCParser"
 	(((32 to: 126) collect: [ :ascii | Character value: ascii ]) copyWithout: $`)
