@@ -145,6 +145,13 @@ MetacelloProjectSpec >> hasNoLoadConflicts: aMetacelloProjectSpec [
 						  self repositories hasNoLoadConflicts: aMetacelloProjectSpec repositories ] ] ]
 ]
 
+{ #category : 'querying' }
+MetacelloProjectSpec >> hasRepository [
+	"Whether I name a repository: a project named only, such as a bare spec baseline: 'SUnit', names none"
+
+	^ self repositorySpecs isNotEmpty
+]
+
 { #category : 'testing' }
 MetacelloProjectSpec >> hasVersion [
 
@@ -164,6 +171,13 @@ MetacelloProjectSpec >> isDev [
 	"Whether my project is in dev mode (see beDev)"
 
 	^ isDev
+]
+
+{ #category : 'testing' }
+MetacelloProjectSpec >> isFromPharoVersion [
+	"Whether I ask for the Pharo version: taken as it is, like a project in dev mode, at the commit of the image or the one the script gave (see MetacelloPharoVersion)"
+
+	^ self repositoryDescriptions first = MetacelloPharoVersion repositoryDescription
 ]
 
 { #category : 'scripting' }
@@ -404,6 +418,13 @@ MetacelloProjectSpec >> resetProjectPackage [
 MetacelloProjectSpec >> resolveToLoadableSpec [
 
 	^self copy
+]
+
+{ #category : 'testing' }
+MetacelloProjectSpec >> shouldSelectVersion [
+	"Whether a resolver selects my version among those my repository publishes. Not in dev mode, nor from the Pharo version: those are taken at the description they name (see MetacelloDevVersion)"
+
+	^ self isDev not and: [ self isFromPharoVersion not ]
 ]
 
 { #category : 'accessing' }

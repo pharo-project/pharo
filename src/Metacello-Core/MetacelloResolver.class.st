@@ -4,9 +4,9 @@ I decide which version of each project a load uses, before anything is recorded 
 The engine asks the resolver in its options (#resolver, set with `Metacello>>#resolver:`), `MetacelloInteractiveResolver` by default. A resolver answers its problems as findings of the resolution; the load goes ahead only when there are no errors.
 
 resolution: the `MetacelloResolution` being built. Findings are recorded once, about a subject (see record:kind:text:on:).
-source: the `MetacelloRepositorySource` I read repositories, versions and baselines through, the only reader. It creates every repository. The loader gets its repositories from me (see repositoryFor:).
-registry: the `MetacelloProjectRegistry` of the projects the image has, the image's own unless one is given (registry:).
-user: the `MetacelloUserRequest` asking for the roots, the requester of the roots and the subject of their findings.
+source: the `MetacelloRepositorySource` I read repositories, versions and baselines through, the only reader. It creates every repository, the pharo:// ones from the script's Pharo version, given by the engine when it hands me out (see `MetacelloScriptEngine>>resolver`). The loader gets its repositories from me (see repositoryFor:).
+registry: the `MetacelloProjectRegistry` of the projects the image has, the image's own unless one is given (registry:). It is the first place a project named without a repository is looked for (see locate:by:ifUnknown:).
+user: the `MetacelloUserRequest` asking for the roots, the requester of the roots and the subject of their findings (see locateRoots:ifUnknown:).
 "
 Class {
 	#name : 'MetacelloResolver',
@@ -51,6 +51,50 @@ MetacelloResolver >> initialize [
 	user := MetacelloUserRequest new
 ]
 
+{ #category : 'locating' }
+MetacelloResolver >> locate: aProjectSpec by: aRequester ifUnknown: aBlock [
+	"aProjectSpec when it names a repository. Otherwise the project it names, looked for in the order below. aBlock is given why when none has it. Each resolver says how it writes a spec and checks a baseline"
+
+	| pharoSpec |
+	aProjectSpec hasRepository ifTrue: [ ^ aProjectSpec ].
+	"1. The registry: the repository the project is installed, registered or locked from"
+	self registeredDescriptionOf: aProjectSpec ifFound: [ :description | ^ self spec: aProjectSpec in: description ].
+	"2. The repository aRequester comes from, when it holds the baseline: a sibling of aRequester"
+	aRequester repositoryDescriptionDo: [ :description | "A project of the Pharo version finds its siblings in the Pharo version, the next step anyway"
+		description = MetacelloPharoVersion repositoryDescription ifFalse: [
+			| siblingSpec |
+			siblingSpec := self spec: aProjectSpec in: description.
+			(self repositoryHoldsBaselineOf: siblingSpec) ifTrue: [ ^ siblingSpec ] ] ].
+	"3. The Pharo version (see MetacelloPharoVersion), when it holds the baseline"
+	pharoSpec := self spec: aProjectSpec in: MetacelloPharoVersion repositoryDescription.
+	(self repositoryHoldsBaselineOf: pharoSpec) ifTrue: [ ^ pharoSpec ].
+	^ aBlock value: 'Unknown project ' , aProjectSpec name , ': neither the registry nor the Pharo version have it'
+]
+
+{ #category : 'locating' }
+MetacelloResolver >> locateRoots: someProjectSpecs ifUnknown: aBlock [
+	"The projects of the roots someProjectSpecs name, in order, the user asking for each (see locate:by:ifUnknown:). When one is found nowhere, the error is reported and aBlock answers"
+
+	^ someProjectSpecs collect: [ :each |
+		  self locate: each by: user ifUnknown: [ :text |
+			  self error: #unknownProject text: text on: user.
+			  ^ aBlock value ] ]
+]
+
+{ #category : 'repositories' }
+MetacelloResolver >> pharoVersion [
+	"The Pharo version of the script, kept by my source (see MetacelloRepositorySource>>pharoVersion)"
+
+	^ self source pharoVersion
+]
+
+{ #category : 'repositories' }
+MetacelloResolver >> pharoVersion: aPharoVersion [
+	"Read the projects written pharo:// from aPharoVersion (see MetacelloPharoVersion), given by the engine when it hands me out (see MetacelloScriptEngine>>resolver)"
+
+	self source pharoVersion: aPharoVersion
+]
+
 { #category : 'findings' }
 MetacelloResolver >> record: aSeverity kind: aKind text: aString on: aSubject [
 	"Keep a problem once, about the request of aSubject: found outside any requirement"
@@ -68,6 +112,16 @@ MetacelloResolver >> record: aSeverity kind: aKind text: aString on: aSubject [
 							 text: aString
 							 request: aSubject request)
 					about: aSubject ]
+]
+
+{ #category : 'locating' }
+MetacelloResolver >> registeredDescriptionOf: aProjectSpec ifFound: aBlock [
+	"Give aBlock the description of the repository the registry has the project aProjectSpec names from: installed, or only registered or locked (see Metacello>>register and Metacello>>lock)"
+
+	self registry
+		registrationNamed: aProjectSpec className
+		ifPresent: [ :registration | aBlock value: registration repositoryDescriptions first ]
+		ifAbsent: [  ]
 ]
 
 { #category : 'accessing' }
@@ -90,6 +144,13 @@ MetacelloResolver >> repositoryFor: aRepositorySpec [
 	^ self source repositoryFor: aRepositorySpec
 ]
 
+{ #category : 'locating' }
+MetacelloResolver >> repositoryHoldsBaselineOf: aProjectSpec [
+	"Whether the repository aProjectSpec names holds its baseline, read as its description is written (see MetacelloRepositorySource>>repositoryHoldsBaselineOf:)"
+
+	^ self source repositoryHoldsBaselineOf: aProjectSpec
+]
+
 { #category : 'resolving' }
 MetacelloResolver >> resolveRoots: someProjectSpecs engine: anEngine [
 	"Answer a MetacelloResolution whose roots are the projects someProjectSpecs name, in order, each loading what its spec loads (empty for its default groups), with every project those loads reach"
@@ -108,6 +169,13 @@ MetacelloResolver >> source [
 MetacelloResolver >> source: aVersionSource [
 
 	source := aVersionSource
+]
+
+{ #category : 'locating' }
+MetacelloResolver >> spec: aProjectSpec in: aDescription [
+	"A spec asking the repository aDescription for the project aProjectSpec names, loading what it loads"
+
+	self subclassResponsibility
 ]
 
 { #category : 'findings' }

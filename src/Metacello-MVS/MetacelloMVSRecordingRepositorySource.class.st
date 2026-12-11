@@ -21,6 +21,18 @@ MetacelloMVSRecordingRepositorySource >> baselineOf: aProjectName in: aRepositor
 	^ baseline
 ]
 
+{ #category : 'reading' }
+MetacelloMVSRecordingRepositorySource >> pharoVersion [
+
+	^ source pharoVersion
+]
+
+{ #category : 'reading' }
+MetacelloMVSRecordingRepositorySource >> pharoVersion: aPharoVersion [
+
+	source pharoVersion: aPharoVersion
+]
+
 { #category : 'recording' }
 MetacelloMVSRecordingRepositorySource >> recorded [
 	"What the source answered so far, as an MetacelloMVSRecordedRepositorySource"
