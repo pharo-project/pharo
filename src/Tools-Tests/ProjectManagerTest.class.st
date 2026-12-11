@@ -9,12 +9,12 @@ Class {
 ProjectManagerTest >> testPackagesInAProject [
 
 	| sUnitProject |
-	sUnitProject := ProjectManager new projects detect: [ :project | project name = #SUnit ].
+	sUnitProject := ProjectManager new projects detect: [ :project | project name = 'SUnit' ].
 
 	self
 		assertCollection:
-			#( 'BaselineOfSUnit' 'SUnit-Core' 'SUnit-Core-Traits' 'SUnit-Tests' 'SUnit-Visitor' 'SUnit-Visitor-Tests' 'SUnit-MockObjects' 'SUnit-MockObjects-Tests' 'SUnit-SmokeVerifier' 'SUnit-SmokeVerifier-Tests'
-			   'SUnit-UI' 'Coverage' 'SUnit-Basic-CLI' 'SUnit-UI-Tests'  'Coverage-Tests')
+			#( #'BaselineOfSUnit' #'SUnit-Core' #'SUnit-Core-Traits' #'SUnit-Tests' #'SUnit-Visitor' #'SUnit-Visitor-Tests' #'SUnit-MockObjects' #'SUnit-MockObjects-Tests' #'SUnit-SmokeVerifier' #'SUnit-SmokeVerifier-Tests'
+			   #'SUnit-UI' #'Coverage' #'SUnit-Basic-CLI' #'SUnit-UI-Tests'  #'Coverage-Tests')
 		hasSameElements: (sUnitProject packages collect: [ :package | package name ])
 ]
 
@@ -32,5 +32,5 @@ ProjectManagerTest >> testProjects [
 		manager environment at: baseline ifAbsent: [ self fail: 'The test is expecting this class to be in the system to work.' ].
 		self assert: (projects anySatisfy: [ :project | project baseline name = baseline ]) ].
 
-	self assert: (#( Pharo SUnit ) allSatisfy: [ :projectName | projects anySatisfy: [ :project | project name = projectName ] ])
+	self assert: (#( 'Pharo' 'SUnit' ) allSatisfy: [ :projectName | projects anySatisfy: [ :project | project name = projectName ] ])
 ]

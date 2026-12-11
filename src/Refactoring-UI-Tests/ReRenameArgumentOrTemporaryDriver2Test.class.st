@@ -18,7 +18,7 @@ ReRenameArgumentOrTemporaryDriver2Test >> setUpDriver [
     method := ReClassToConvertTemporaryToInstanceVariable >> #doAction1.
 
     sourceNode := method ast allChildren
-        detect: [ :each | each isVariable and: [ each name = 'temp' ] ].
+        detect: [ :each | each isVariable and: [ each name = #temp ] ].
 
     driver
         sourceNode: sourceNode;

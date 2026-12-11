@@ -21,7 +21,7 @@ RGCommentTest >> testClass [
 	self assert: aComment package equals: aPackage.
 	self assert: aClass hasComment.
 
-	self assert: aComment fullName equals: 'SomeClass comment'
+	self assert: aComment fullName equals: #'SomeClass comment'
 ]
 
 { #category : 'tests' }

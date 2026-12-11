@@ -27,7 +27,7 @@ RGPackageDefinitionTest >> testNewPackage [
 	newPackage := RGPackageDefinition named: 'Collections-Sequenceable'.
 
 	self assert: newPackage isPackage.
-	self assert: newPackage name equals: 'Collections-Sequenceable'.
+	self assert: newPackage name equals: #'Collections-Sequenceable'.
 	self assertEmpty: newPackage classes.
 	self assertEmpty: newPackage traits.
 	self assert: newPackage parent identicalTo: Smalltalk globals

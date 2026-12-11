@@ -268,7 +268,7 @@ OCParseTreeSearcherTest >> testMatchingReceiverAndMultiKeywordSelector [
 	searcher executeTree:
 		(self parseExpression: 'self newRequestTo: 2 with: 55').
 
-	self assertCodeForSymbolAt: '`@sel:' in: contextDictionary equals: 'newRequestTo:with:'
+	self assertCodeForSymbolAt: '`@sel:' in: contextDictionary equals: #newRequestTo:with:
 ]
 
 { #category : 'tests' }
@@ -281,7 +281,7 @@ OCParseTreeSearcherTest >> testMatchingReceiverAndMultiKeywordSelector2 [
 	searcher executeTree:
 		(self parseExpression: 'self newRequestTo: 2 with: 55').
 
-	self assertCodeForSymbolAt: '`@sel:' in: contextDictionary equals: 'newRequestTo:with:'.
+	self assertCodeForSymbolAt: '`@sel:' in: contextDictionary equals: #newRequestTo:with:.
 
 	"The below is not working: simething wrong with the assertion type"
 
@@ -305,7 +305,7 @@ OCParseTreeSearcherTest >> testMatchingReceiverAndSelector [
 	self
 		assert:
 		(contextDictionary at: '`sel:' asSymbol)
-		equals: 'newRequestTo:'
+		equals: #newRequestTo:
 ]
 
 { #category : 'tests' }
@@ -319,7 +319,7 @@ OCParseTreeSearcherTest >> testMatchingReceiverAndSelector2 [
 		(self parseExpression: '(self newRequestTo: 2) put').
 
 	self assertCodeForVariableNodeNamed: '`@rcv' in: contextDictionary equals: 'self'.
- 	self assertCodeForSymbolAt: '`sel:' in: contextDictionary equals: 'newRequestTo:'
+ 	self assertCodeForSymbolAt: '`sel:' in: contextDictionary equals: #newRequestTo:
 ]
 
 { #category : 'tests' }
@@ -413,7 +413,7 @@ OCParseTreeSearcherTest >> testSearchListTempVars [
 	self assertCodeForVariableNodeNamed: '`@temps' in: contextDictionary equals: 'aTempVar aTempVar2 aTempVar3'.
 
 	"Here the engine stores a symbol "
-	self assertCodeForSymbolAt: '`temp' in: contextDictionary equals: 'myTempVar'.
+	self assertCodeForSymbolAt: '`temp' in: contextDictionary equals: #myTempVar.
 
 	self assertCodeForVariableNodeNamed: '`rcv' in: contextDictionary equals: 'self'
 ]

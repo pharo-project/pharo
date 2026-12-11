@@ -44,7 +44,7 @@ ShTraitInstallerTest >> testCreatingFullTraitHasAllElements [
 	self assert: newClass traitComposition equals: { TViewModelMock } asTraitComposition.
 	self assert: newClass class traitComposition equals: { TViewModelMock classSide } asTraitComposition.
 	self assert: newClass package name equals: self generatedClassesPackageName.
-	self assert: newClass packageTag name equals: 'boring'
+	self assert: newClass packageTag name equals: #boring
 ]
 
 { #category : 'tests' }

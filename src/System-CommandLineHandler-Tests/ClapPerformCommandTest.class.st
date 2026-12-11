@@ -41,7 +41,7 @@ ClapPerformCommandTest >> testCanGetTargetAndSelectorWithArguments [
 	self activationWith: #('perform' 'Object' 'foo' '1' 'bar').
 	
 	self assert: command targetClass equals: 'Object'.
-	self assert: command messageSelector equals: #foo.
+	self assert: command messageSelector equals: 'foo'.
 	self assert: command messageArguments asArray equals: #('1' 'bar')
 ]
 
@@ -50,7 +50,7 @@ ClapPerformCommandTest >> testCanGetTargetAndSelectorWithArrayOfArguments [
 	self activationWith: #('perform' 'Object' 'foo' '--as-array' '1' 'bar').
 	
 	self assert: command targetClass equals: 'Object'.
-	self assert: command messageSelector equals: #foo.
+	self assert: command messageSelector equals: 'foo'.
 	self assert: command messageArgumentsAsArray asArray equals: #('1' 'bar')
 ]
 
