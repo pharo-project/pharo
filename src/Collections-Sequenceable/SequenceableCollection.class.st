@@ -1226,9 +1226,10 @@ SequenceableCollection >> includes: anObject [
 
 { #category : 'testing' }
 SequenceableCollection >> includesInOrder: aCollection [
-	"Answer whether the receiver contains the elements of aCollection in the same order, other elements possibly between them.
-	#(1 5 2 8 3) includesInOrder: #(1 2 3) >>> true
-	#(1 5 2 8 3) includesInOrder: #(3 2) >>> false"
+	"Answer whether the receiver contains the elements of aCollection in the same order, other elements possibly between them."
+	
+	"(#(1 5 2 8 3) includesInOrder: #(1 2 3)) >>> true"
+	"(#(1 5 2 8 3) includesInOrder: #(3 2)) >>> false"
 
 	| index |
 	aCollection isEmpty ifTrue: [ ^ true ].

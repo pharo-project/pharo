@@ -632,13 +632,6 @@ OSSDL2BackendWindow >> startTextInputAtRectangle: aRectangle [
 		setTextInputRectangle: aRectangle asSDLRect
 ]
 
-{ #category : 'text input' }
-OSSDL2BackendWindow >> stopTextInput [
-	"See https://wiki.libsdl.org/SDL_StopTextInput"
-
-	sdl2Window stopTextInput
-]
-
 { #category : 'cursor' }
 OSSDL2BackendWindow >> systemCursorConversionTable [
 
