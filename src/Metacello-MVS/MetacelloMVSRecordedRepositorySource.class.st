@@ -50,8 +50,10 @@ MetacelloMVSRecordedRepositorySource >> initialize [
 
 { #category : 'building' }
 MetacelloMVSRecordedRepositorySource >> problemsFrom: aCollectionOfTriples into: aBaselineDefinitions [
+	"The triples are (kind, severity, text), as #storeBaseline:of:at:on: writes them"
 
-	aBaselineDefinitions problems addAll: aCollectionOfTriples.
+	aCollectionOfTriples do: [ :each |
+		aBaselineDefinitions problems add: (MetacelloBaselineProblem severity: each second kind: each first text: each third) ].
 	^ aBaselineDefinitions
 ]
 
@@ -178,7 +180,11 @@ MetacelloMVSRecordedRepositorySource >> storeBaseline: aBaselineDefinitions of: 
 	"The baseline class and its own methods: the other classes of the baseline package are not read (see MetacelloBaselineSandbox>>baselineClass)"
 
 	| problems class |
-	problems := (aBaselineDefinitions problems collect: [ :each | each asArray ]) asArray.
+	problems := (aBaselineDefinitions problems collect: [ :each |
+		             {
+			             each kind.
+			             each severity.
+			             each text } ]) asArray.
 	aStream
 		crtab;
 		nextPutAll: 'repository: ';
@@ -186,28 +192,28 @@ MetacelloMVSRecordedRepositorySource >> storeBaseline: aBaselineDefinitions of: 
 		nextPutAll: ' at: ';
 		print: aVersion.
 	aBaselineDefinitions hasBaseline ifFalse: [
-			aStream
-				nextPutAll: ' unreadable: ';
-				print: problems;
-				nextPut: $;.
-			^ self ].
+		aStream
+			nextPutAll: ' unreadable: ';
+			print: problems;
+			nextPut: $;.
+		^ self ].
 	class := aBaselineDefinitions definitions detect: [ :each | each isClassDefinition ].
 	aStream
 		nextPutAll: ' class: ';
 		print: {
-				class className asString.
-				class superclassName asString.
-				class instVarNames asArray.
-				class classVarNames asArray.
-				class classInstVarNames asArray };
+			class className asString.
+			class superclassName asString.
+			class instVarNames asArray.
+			class classVarNames asArray.
+			class classInstVarNames asArray };
 		nextPutAll: ' methods: ';
 		print:
 			((aBaselineDefinitions definitions select: [ :each | each isMethodDefinition and: [ each className = class className ] ])
 				 collect: [ :each |
-						 {
-							 each classIsMeta.
-							 each category asString.
-							 each source asString } ]) asArray;
+					 {
+						 each classIsMeta.
+						 each category asString.
+						 each source asString } ]) asArray;
 		nextPutAll: ' readFrom: ';
 		print: aBaselineDefinitions repositoryDescription;
 		nextPutAll: ' problems: ';

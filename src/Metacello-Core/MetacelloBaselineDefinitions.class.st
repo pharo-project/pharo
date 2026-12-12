@@ -3,7 +3,7 @@ I am what a repository source answers for one version: the Monticello definition
 
 definitions: the class and method definitions of the BaselineOf, or nil when there is no baseline to read (then problems say why).
 repositoryDescription: where the baseline was read from, as repository:version/path, what the baseline sees as its own repository.
-problems: { kind. severity. text } for each problem found while reading (no baseline, an obsolete file format, a written path). The graph makes them findings, about the request that first reads this version.
+problems: a MetacelloBaselineProblem for each problem found while reading (no baseline, an obsolete file format, a written path). The graph makes them findings, about the request that first reads this version.
 "
 Class {
 	#name : 'MetacelloBaselineDefinitions',
@@ -66,12 +66,8 @@ MetacelloBaselineDefinitions >> definitions [
 
 { #category : 'accessing' }
 MetacelloBaselineDefinitions >> error: aKind text: aString [
-	"Keep the problem as { kind. severity. text }: who asked is known only when the graph reads me"
 
-	^ problems add: {
-			  aKind.
-			  #error.
-			  aString }
+	^ problems add: (MetacelloBaselineProblem severity: #error kind: aKind text: aString)
 ]
 
 { #category : 'testing' }
@@ -115,10 +111,6 @@ MetacelloBaselineDefinitions >> setDefinitions: aCollection repository: aString 
 
 { #category : 'accessing' }
 MetacelloBaselineDefinitions >> warning: aKind text: aString [
-	"Keep the problem as { kind. severity. text }: who asked is known only when the graph reads me"
 
-	^ problems add: {
-			  aKind.
-			  #warning.
-			  aString }
+	^ problems add: (MetacelloBaselineProblem severity: #warning kind: aKind text: aString)
 ]

@@ -88,9 +88,9 @@ MetacelloMVSRecordedRepositorySourceTest >> testStoresItsBaselines [
 		            at: 'v1.0.0'
 		            class: #( 'BaselineOfFoo' 'BaselineOf' #(  ) #( 'Version' ) #(  ) )
 		            methods: { {
-				            false.
-				            'baselines'.
-				            (self baselineRequiring: { ('Bar' -> 'github://acme/Bar:v1.0.0') }) } }
+			            false.
+			            'baselines'.
+			            (self baselineRequiring: { ('Bar' -> 'github://acme/Bar:v1.0.0') }) } }
 		            readFrom: 'github://acme/Foo:v1.0.0/src'
 		            problems: #( #( #writtenPath #warning 'writes the path src' ) );
 		            repository: 'github://acme/Baz' at: 'v1.0.0' unreadable: #( #( #missingBaseline #error 'no baseline' ) );
@@ -100,11 +100,17 @@ MetacelloMVSRecordedRepositorySourceTest >> testStoresItsBaselines [
 	self
 		assert: baseline repositoryDescription equals: 'github://acme/Foo:v1.0.0/src';
 		assert: (baseline definitions detect: [ :each | each isClassDefinition ]) classVarNames asArray equals: #( #Version );
-		assert: baseline problems first equals: #( #writtenPath #warning 'writes the path src' );
+		assert: baseline problems first kind equals: #writtenPath;
+		assert: baseline problems first severity equals: #warning;
+		assert: baseline problems first text equals: 'writes the path src';
 		assert: (copy versionsOf: 'github://acme/Bar' ifFail: [ :text | text ]) equals: 'no network';
-		deny: (copy baselineOf: 'Baz' in: 'github://acme/Baz' at: (MetacelloSemanticVersionNumber fromVersionString: 'v1.0.0')) hasBaseline.
-	projectVersion := (MetacelloMVSResolver source: copy) projectVersionOf: (self selectionOf: 'github://acme/Foo:v1.0.0' project: 'Foo').
-	self assert: (projectVersion references collect: [ :each | self descriptionOf: each ]) asArray equals: #( 'github://acme/Bar:v1.0.0' )
+		deny:
+			(copy baselineOf: 'Baz' in: 'github://acme/Baz' at: (MetacelloSemanticVersionNumber fromVersionString: 'v1.0.0')) hasBaseline.
+	projectVersion := (MetacelloMVSResolver source: copy) projectVersionOf:
+		                  (self selectionOf: 'github://acme/Foo:v1.0.0' project: 'Foo').
+	self
+		assert: (projectVersion references collect: [ :each | self descriptionOf: each ]) asArray
+		equals: #( 'github://acme/Bar:v1.0.0' )
 ]
 
 { #category : 'tests' }
