@@ -54,7 +54,7 @@ DeprecatedVariableTest >> readWithRewriting: aRewriting [
 		reaction: IgnoreDeprecationReaction;
 		rewriting: aRewriting.
 	^ [
-		  [ reader new readAlias ]
+		  [ reader new perform: #readAlias ]
 			  on: VariableDeprecation
 			  do: [ :each | each resume: each defaultAction ] ] ensure: [
 			  Deprecation
@@ -179,8 +179,10 @@ DeprecatedVariableTest >> testDeclaringAnAliasOverAnotherGlobalWarns [
 
 { #category : 'tests' }
 DeprecatedVariableTest >> testKernelIsDecidedByThePackageOfTheClass [
+	"The class is put in a DeprecatedN package, whose name decides alone. So this holds with or without the bootstrap baseline."
 
 	| deprecation |
+	(renamed packageOrganizer ensurePackage: #Deprecated15) addClass: renamed.
 	renamed deprecatedAliases: #( #OldName ) in: #Pharo14.
 	deprecation := VariableDeprecation new
 		               variable: (self globals associationAt: #OldName);
