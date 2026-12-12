@@ -209,7 +209,9 @@ StartupPreferencesLoader class >> preferencesGeneralFolder [
 { #category : 'private' }
 StartupPreferencesLoader class >> preferencesVersionFolder [
 
-	^ self preferencesGeneralFolder / SystemVersion current dottedMajorMinor
+	^ [ SettingsManager preferencesVersionFolder ]
+		  on: Error
+		  do: [ :ex | "Non NB-VMs will fail with a generic error" StartupPreferencesLoadingError signal ]
 ]
 
 { #category : 'class initialization' }
