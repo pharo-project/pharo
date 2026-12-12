@@ -39,7 +39,7 @@ I maintain several selection objects to always show correct table selection afte
 Main selection is what user selects on table. I manage it in #selection variable, instance of ClyDataSourceSelection.
 
 Next is desiredSelection, instance of ClyDesiredSelection. Every time user passes me new query I am trying to restore desired selection on new items. Idea is to show previously selected items on new data source. I try to find same items and if they not exists I lookup similar items by name.
-I set new desiredSelection instance only when user manually modifies table selection.
+I set new desiredSelection instance only when user manually modifies table selection. Until then it is an instance of ClyNoDesiredSelection.
 
 And last type of selection is highlighting, instance of ClyHighlightingSelection. User can set it by:
 
@@ -86,7 +86,7 @@ Internal Representation and Key Implementation Points.
 	browser:		<ClyBrowserMorph>
 	navigationSelector:		<aSymbol>
 	selection:		<ClyDataSourceSelection>
-	desiredSelection:		<ClyDesiredSelection>
+	desiredSelection:		<ClyDesiredSelection | ClyNoDesiredSelection>
 	highlighting:		<ClyHighlightingSelection>	
 	changesWasInitiatedByUser:		<Boolean>
 	shouldRestoreSelection: <Boolean>
@@ -364,7 +364,7 @@ ClyQueryViewMorph >> ensureSelectedItem [
 	self dataSource isEmpty ifTrue: [ ^self ].
 
 	selectionIndex := 1.
-	(desiredSelection isNotNil and: [desiredSelection isEmpty not]) ifTrue: [
+	desiredSelection isEmpty ifFalse: [
 		selectionIndex := desiredSelection lastSelectedItem globalPosition
 									min: self dataSource numberOfRows ].
 	self selection selectItems: {self dataSource elementAt: selectionIndex}.
@@ -509,6 +509,7 @@ ClyQueryViewMorph >> initialize [
 	self whenDoubleClickDo: [ self triggerDoubleClickCommands ].
 
 	shouldRestoreSelection := true.
+	desiredSelection := ClyNoDesiredSelection new.
 	changesWasInitiatedByUser := true.
 	treeStructure := #().
 	self setUpDataSource: ClyDataSource empty
@@ -774,8 +775,6 @@ ClyQueryViewMorph >> setUpDataSource: aDataSource [
 ClyQueryViewMorph >> showDesiredSelection [
 
 	self initiateUIChangeBy: [
-		desiredSelection ifNil: [ ^selection beEmpty ].
-
 		desiredSelection restoreCurrentSelection: selection]
 ]
 
@@ -909,10 +908,9 @@ ClyQueryViewMorph >> updateSelectedItemsOf: aDataSource [
 	self initiateUIChangeBy: [
 		actualSelectionChanged := selection updateItemsWhichBelongsTo: aDataSource.
 		highlighting updateItemsWhichBelongsTo: aDataSource.
-		desiredSelection ifNotNil: [
-			desiredSelection updateItemsWhichBelongsTo: aDataSource.
-			actualSelectionChanged := actualSelectionChanged
-				| (desiredSelection restoreCurrentSelectionAfterUpdate: selection)].
+		desiredSelection updateItemsWhichBelongsTo: aDataSource.
+		actualSelectionChanged := actualSelectionChanged
+			| (desiredSelection restoreCurrentSelectionAfterUpdate: selection).
 		^actualSelectionChanged]
 ]
 
@@ -928,8 +926,7 @@ ClyQueryViewMorph >> updateSelection [
 	shouldRestoreSelection
 		ifTrue: [ changesWasInitiatedByUser
 				ifTrue: [ desiredSelection := selection asDesiredSelection ]
-				ifFalse: [ desiredSelection
-						ifNotNil: [ desiredSelection checkItemsOfCurrentSelection: selection ] ] ]
+				ifFalse: [ desiredSelection checkItemsOfCurrentSelection: selection ] ]
 ]
 
 { #category : 'event handling' }
@@ -943,7 +940,7 @@ ClyQueryViewMorph >> updateSelectionForNewFilter [
 
 	self initiateUIChangeBy: [
 		self updateSelection.
-		(desiredSelection isNotNil and: [ desiredSelection isEmpty not ]) ifTrue: [
+		desiredSelection isEmpty ifFalse: [
 			"We should never restore empty selection when filter was changed"
 			desiredSelection restoreCurrentSelection: selection]].
 
