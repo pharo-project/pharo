@@ -1,6 +1,10 @@
 Class {
 	#name : 'CoCompletionEngineTest',
 	#superclass : 'CompletionEngineTest',
+	#instVars : [
+		'messagesHeuristic',
+		'variablesHeuristic'
+	],
 	#category : 'HeuristicCompletion-Tests-Core',
 	#package : 'HeuristicCompletion-Tests',
 	#tag : 'Core'
@@ -15,6 +19,27 @@ CoCompletionEngineTest class >> shouldInheritSelectors [
 { #category : 'testing' }
 CoCompletionEngineTest >> hasBindingOf: aSymbol [
 	^ false
+]
+
+{ #category : 'running' }
+CoCompletionEngineTest >> setUp [
+
+	super setUp.
+	"Run with the default heuristics only: a package such as the completion history may have added its own to the shared lists, which would make the results depend on what happened before in the image."
+	messagesHeuristic := CoASTHeuristicsResultSetBuilder messagesHeuristic.
+	variablesHeuristic := CoASTHeuristicsResultSetBuilder variablesHeuristic.
+	CoASTHeuristicsResultSetBuilder
+		initializeMessagesHeuristic;
+		initializeVariablesHeuristic
+]
+
+{ #category : 'running' }
+CoCompletionEngineTest >> tearDown [
+
+	CoASTHeuristicsResultSetBuilder
+		messagesHeuristic: messagesHeuristic;
+		variablesHeuristic: variablesHeuristic.
+	super tearDown
 ]
 
 { #category : 'tests - interaction' }
