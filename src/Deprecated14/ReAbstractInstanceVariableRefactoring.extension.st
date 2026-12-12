@@ -4,5 +4,5 @@ Extension { #name : 'ReAbstractInstanceVariableRefactoring' }
 ReAbstractInstanceVariableRefactoring class >> initialize [
 	"Renamed in Pharo 14"
 
-	self deprecatedAliases: { #RBAbstractInstanceVariableRefactoring }
+	self deprecatedAliases: { #RBAbstractInstanceVariableRefactoring } in: #Pharo14
 ]

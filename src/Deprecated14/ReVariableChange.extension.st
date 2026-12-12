@@ -4,5 +4,5 @@ Extension { #name : 'ReVariableChange' }
 ReVariableChange class >> initialize [
 	"Renamed in Pharo 14"
 
-	self deprecatedAliases: { #RBRefactoryVariableChange }
+	self deprecatedAliases: { #RBRefactoryVariableChange } in: #Pharo14
 ]

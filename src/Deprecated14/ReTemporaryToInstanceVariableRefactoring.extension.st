@@ -4,5 +4,5 @@ Extension { #name : 'ReTemporaryToInstanceVariableRefactoring' }
 ReTemporaryToInstanceVariableRefactoring class >> initialize [
 	"Renamed in Pharo 14"
 
-	self deprecatedAliases: { #RBTemporaryToInstanceVariableRefactoring }
+	self deprecatedAliases: { #RBTemporaryToInstanceVariableRefactoring } in: #Pharo14
 ]
