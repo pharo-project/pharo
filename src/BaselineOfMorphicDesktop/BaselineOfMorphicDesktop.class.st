@@ -20,7 +20,7 @@ BaselineOfMorphicDesktop >> baseline: spec [
 
 		spec package: 'System-Identification'.
 		spec package: 'System-Settings-Core' with: [ spec requires: #( 'System-Identification' 'MorphicWidgets' ) ].
-		spec package: 'StartupPreferences'. "This should move out of Morphic but currently there is a cyclic dependency with System-Settings-Core..."
+		spec package: 'StartupPreferences' with: [ spec requires: #( 'System-Settings-Core' ) ]. "This should move out of Morphic"
 		spec package: 'PragmaCollector'.
 		spec package: 'Native-Browser'.
 		"File drops on the desktop"
@@ -53,14 +53,4 @@ BaselineOfMorphicDesktop >> baseline: spec [
 		spec package: 'Morphic-Widgets-MissionControl-Tests' with: [ spec requires: #( 'Morphic-Widgets-MissionControl' ) ].
 
 		spec group: 'Tests' with: #( 'Morphic-Widgets-Taskbar-Tests' 'Morphic-Desktop-Tests' 'Morphic-Widgets-MissionControl-Tests' ) ]
-]
-
-{ #category : 'accessing' }
-BaselineOfMorphicDesktop >> project [
-	"Load atomically: System-Settings-Core and StartupPreferences depend on each other"
-
-	| aProject |
-	aProject := super project.
-	aProject loadType: #atomic.
-	^ aProject
 ]

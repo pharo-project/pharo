@@ -201,18 +201,15 @@ StartupPreferencesLoader class >> new [
 { #category : 'private' }
 StartupPreferencesLoader class >> preferencesGeneralFolder [
 
-	^ [ FileLocator preferences asFileReference / 'pharo' ]
-		on: Error
-		do: [ :ex |
-			"Non NB-VMs will fail with a generic error"
-			StartupPreferencesLoadingError signal ]
+	^ [ SettingsManager preferencesGeneralFolder ]
+		  on: Error
+		  do: [ :ex | "Non NB-VMs will fail with a generic error" StartupPreferencesLoadingError signal ]
 ]
 
 { #category : 'private' }
 StartupPreferencesLoader class >> preferencesVersionFolder [
 
-	^ self preferencesGeneralFolder
-		ifNotNil: [ :folder | folder / SystemVersion current dottedMajorMinor ]
+	^ self preferencesGeneralFolder / SystemVersion current dottedMajorMinor
 ]
 
 { #category : 'class initialization' }

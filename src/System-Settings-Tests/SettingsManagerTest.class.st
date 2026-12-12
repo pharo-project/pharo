@@ -83,6 +83,14 @@ SettingsManagerTest >> testAllSystemSettingsCanBeBuilt [
 ]
 
 { #category : 'tests' }
+SettingsManagerTest >> testDefaultPreferencesFileIsInPreferencesVersionFolder [
+
+	self
+		assert: SettingsManager defaultPreferencesFileReference
+		equals: SettingsManager preferencesVersionFolder / 'system-settings.ston'
+]
+
+{ #category : 'tests' }
 SettingsManagerTest >> testDefaultValueIsNotStored [
 
 	self class testValue: 1.
@@ -124,6 +132,14 @@ SettingsManagerTest >> testNonDefaultValueIsStored [
 	self
 		assertCollection: self storedIdentifiers
 		hasSameElements: { (manager settingNamed: #testValue) settingIdentifier }
+]
+
+{ #category : 'tests' }
+SettingsManagerTest >> testPreferencesVersionFolderIsInGeneralFolder [
+
+	self
+		assert: SettingsManager preferencesVersionFolder
+		equals: SettingsManager preferencesGeneralFolder / SystemVersion current dottedMajorMinor
 ]
 
 { #category : 'tests' }
