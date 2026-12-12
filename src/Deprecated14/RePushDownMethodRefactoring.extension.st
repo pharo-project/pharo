@@ -4,5 +4,5 @@ Extension { #name : 'RePushDownMethodRefactoring' }
 RePushDownMethodRefactoring class >> initialize [
 	"Renamed in Pharo 14"
 
-	self deprecatedAliases: { #RBPushDownMethodRefactoring }
+	self deprecatedAliases: { #RBPushDownMethodRefactoring } in: #Pharo14
 ]

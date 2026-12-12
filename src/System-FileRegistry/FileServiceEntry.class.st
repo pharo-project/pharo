@@ -41,7 +41,7 @@ Class {
 FileServiceEntry class >> initialize [
 	"Alisases added in Pharo 14 development"
 
-	self deprecatedAliases: { #FileModifyingSimpleServiceEntry. #SimpleServiceEntry }
+	self deprecatedAliases: { #FileModifyingSimpleServiceEntry. #SimpleServiceEntry } in: #Pharo14
 ]
 
 { #category : 'instance creation' }

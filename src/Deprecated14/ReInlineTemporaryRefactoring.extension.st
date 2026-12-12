@@ -4,5 +4,5 @@ Extension { #name : 'ReInlineTemporaryRefactoring' }
 ReInlineTemporaryRefactoring class >> initialize [
 	"Renamed in Pharo 14"
 
-	self deprecatedAliases: { #RBInlineTemporaryRefactoring }
+	self deprecatedAliases: { #RBInlineTemporaryRefactoring } in: #Pharo14
 ]

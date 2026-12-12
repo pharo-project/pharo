@@ -4,5 +4,5 @@ Extension { #name : 'ReMoveMethodToClassSideRefactoring' }
 ReMoveMethodToClassSideRefactoring class >> initialize [
 	"Renamed in Pharo 14"
 
-	self deprecatedAliases: { #RBMoveMethodToClassSideRefactoring }
+	self deprecatedAliases: { #RBMoveMethodToClassSideRefactoring } in: #Pharo14
 ]

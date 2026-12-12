@@ -4,5 +4,5 @@ Extension { #name : 'ReAddProtocolChange' }
 ReAddProtocolChange class >> initialize [
 	"Renamed in Pharo 14"
 
-	self deprecatedAliases: { #RBAddProtocolChange }
+	self deprecatedAliases: { #RBAddProtocolChange } in: #Pharo14
 ]

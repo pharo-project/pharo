@@ -50,7 +50,7 @@ FilesSourcesManager class >> initialize [
 	"This next line is to add a deprecated global variable. The deprecation happened in Pharo 14 development. We can remove it completly in the future."
 	self class environment at: #SourceFiles put: SourcesManager current.
 	(self class environment bindingOf: #SourceFiles) isDeprecated: true.
-	self deprecatedAliases: #(SourceFileArray)
+	self deprecatedAliases: { #SourceFileArray } in: #Pharo14
 ]
 
 { #category : 'system startup' }
