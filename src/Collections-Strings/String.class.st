@@ -1798,6 +1798,21 @@ String >> howManyMatch: string [
 ]
 
 { #category : 'testing' }
+String >> includesInOrder: aString caseSensitive: aBoolean [
+	"Answer whether the receiver contains the characters of aString in the same order, other characters possibly between them.
+	('StDebugger' includesInOrder: 'sde' caseSensitive: false) >>> true
+	('StDebugger' includesInOrder: 'sde' caseSensitive: true) >>> false"
+
+	| index |
+	aBoolean ifTrue: [ ^ self includesInOrder: aString ].
+	index := 0.
+	aString do: [ :each |
+		index := self findString: each asString startingAt: index + 1 caseSensitive: false.
+		index = 0 ifTrue: [ ^ false ] ].
+	^ true
+]
+
+{ #category : 'testing' }
 String >> includesSubstring: substring [
 	"Returns whether the receiver contains the argument."
 	"('abcdefgh' includesSubstring: 'de') >>> true"
