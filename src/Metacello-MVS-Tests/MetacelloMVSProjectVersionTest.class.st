@@ -367,6 +367,30 @@ MetacelloMVSProjectVersionTest >> testGroupsAskedAddUpAndTheVersionIsReadAgain [
 	self assert: (report requirements select: [ :each | each repository = 'github://acme/Tester' ]) size equals: 1
 ]
 
+{ #category : 'tests' }
+MetacelloMVSProjectVersionTest >> testProblemsOfReadingABaselineAreFindingsOfItsRequest [
+
+	| definitions recorded candidate projectVersion finding |
+	definitions := (MetacelloBaselineDefinitions
+		                baselineClassNamed: #BaselineOfFoo
+		                method: (self baselineRequiring: #(  ))
+		                repository: 'github://acme/Foo:v1.0.0')
+		               warning: #writtenPath text: 'writes the path src';
+		               yourself.
+	recorded := MetacelloMVSRecordedRepositorySource new
+		            repository: 'github://acme/Foo' versions: #( 'v1.0.0' );
+		            repository: 'github://acme/Foo' at: 'v1.0.0' baseline: definitions;
+		            yourself.
+	candidate := self selectionOf: 'github://acme/Foo:v1.0.0' project: 'Foo'.
+	projectVersion := (MetacelloMVSResolver source: recorded) projectVersionOf: candidate.
+	finding := projectVersion findings detect: [ :each | each kind = #writtenPath ].
+	self
+		assert: finding isWarning;
+		assert: finding text equals: 'writes the path src';
+		assert: finding request identicalTo: candidate request;
+		assert: (candidate request findings includes: finding)
+]
+
 { #category : 'tests - replace' }
 MetacelloMVSProjectVersionTest >> testReadsTheReplacesOfABaseline [
 

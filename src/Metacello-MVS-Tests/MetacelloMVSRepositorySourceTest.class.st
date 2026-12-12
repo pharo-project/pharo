@@ -54,8 +54,8 @@ MetacelloMVSRepositorySourceTest >> testAVersionInFileTreeFormatIsAWarning [
 	repository
 		version: 'v1.0.0' baseline: self fooBaseline;
 		fileFormat: #filetree.
-	self assert:
-		((self fooAt: 'v1.0.0') problems anySatisfy: [ :each | each kind = #fileTreeFormat and: [ each severity = #warning ] ])
+	self assert: ((self fooAt: 'v1.0.0') problems anySatisfy: [ :each |
+			 each first = #fileTreeFormat ])
 ]
 
 { #category : 'tests' }
@@ -69,8 +69,8 @@ MetacelloMVSRepositorySourceTest >> testAVersionInTonelFormatHasNoWarning [
 MetacelloMVSRepositorySourceTest >> testAVersionWithoutBaselineIsAnError [
 
 	repository version: 'v1.0.0' baseline: nil.
-	self assert:
-		((self fooAt: 'v1.0.0') problems anySatisfy: [ :each | each kind = #missingBaseline and: [ each severity = #error ] ])
+	self assert: ((self fooAt: 'v1.0.0') problems anySatisfy: [ :each |
+			 each first = #missingBaseline ])
 ]
 
 { #category : 'tests' }

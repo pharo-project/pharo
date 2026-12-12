@@ -78,9 +78,9 @@ MetacelloMVSGraph >> projectVersionFrom: aBaselineDefinitions of: aCandidate [
 
 	| projectVersion |
 	projectVersion := MetacelloMVSProjectVersion new
-		                  request: aCandidate request;
-		                  yourself.
-	aBaselineDefinitions problems do: [ :each | projectVersion add: (each findingAbout: aCandidate request) ].
+		           request: aCandidate request;
+		           yourself.
+	aBaselineDefinitions addProblemsTo: projectVersion.
 	aBaselineDefinitions hasBaseline ifFalse: [ ^ projectVersion ].
 	[
 		[ self read: aBaselineDefinitions of: aCandidate into: projectVersion ]

@@ -3,7 +3,7 @@ I am what a repository source answers for one version: the Monticello definition
 
 definitions: the class and method definitions of the BaselineOf, or nil when there is no baseline to read (then problems say why).
 repositoryDescription: where the baseline was read from, as repository:version/path, what the baseline sees as its own repository.
-problems: a MetacelloBaselineProblem for each problem found while reading (no baseline, an obsolete file format, a written path). The graph makes them findings, about the request that first reads this version.
+problems: { kind. severity. text } for each problem found while reading (no baseline, an obsolete file format, a written path), severity #error or #warning. The graph makes them findings, about the request that first reads this version (see addProblemsTo:). MetacelloMVSRecordedRepositorySource records them in this same form.
 "
 Class {
 	#name : 'MetacelloBaselineDefinitions',
@@ -59,6 +59,16 @@ MetacelloBaselineDefinitions class >> none [
 ]
 
 { #category : 'accessing' }
+MetacelloBaselineDefinitions >> addProblemsTo: aReport [
+	"Give my problems to aReport, anything that answers error:text: and warning:text:. I keep them until then: who asked is known only when the graph reads me"
+
+	problems do: [ :each |
+		each second = #error
+			ifTrue: [ aReport error: each first text: each third ]
+			ifFalse: [ aReport warning: each first text: each third ] ]
+]
+
+{ #category : 'accessing' }
 MetacelloBaselineDefinitions >> definitions [
 
 	^ definitions
@@ -66,8 +76,12 @@ MetacelloBaselineDefinitions >> definitions [
 
 { #category : 'accessing' }
 MetacelloBaselineDefinitions >> error: aKind text: aString [
+	"Keep the problem as { kind. severity. text }: who asked is known only when the graph reads me"
 
-	^ problems add: (MetacelloBaselineProblem severity: #error kind: aKind text: aString)
+	^ problems add: {
+			  aKind.
+			  #error.
+			  aString }
 ]
 
 { #category : 'testing' }
@@ -111,6 +125,10 @@ MetacelloBaselineDefinitions >> setDefinitions: aCollection repository: aString 
 
 { #category : 'accessing' }
 MetacelloBaselineDefinitions >> warning: aKind text: aString [
+	"Keep the problem as { kind. severity. text }: who asked is known only when the graph reads me"
 
-	^ problems add: (MetacelloBaselineProblem severity: #warning kind: aKind text: aString)
+	^ problems add: {
+			  aKind.
+			  #warning.
+			  aString }
 ]

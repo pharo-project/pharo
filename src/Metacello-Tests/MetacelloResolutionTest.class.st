@@ -43,23 +43,6 @@ MetacelloResolutionTest >> requester: aName [
 ]
 
 { #category : 'tests' }
-MetacelloResolutionTest >> testABaselineProblemBecomesAFindingOfItsRequest [
-
-	| project request problem finding |
-	project := self lock2.
-	request := project requestedBy: MetacelloUserRequest new spec: (self request: project loads: #(  )).
-	problem := MetacelloBaselineProblem severity: #warning kind: #fileTreeFormat text: 'in FileTree format'.
-	finding := problem findingAbout: request.
-
-	self
-		assert: request findings asArray equals: { finding };
-		assert: finding severity equals: #warning;
-		assert: finding kind equals: #fileTreeFormat;
-		assert: finding text equals: 'in FileTree format';
-		assert: finding request equals: request
-]
-
-{ #category : 'tests' }
 MetacelloResolutionTest >> testAFindingIsAddedToItsRequest [
 
 	| project request finding |
