@@ -1800,6 +1800,7 @@ String >> howManyMatch: string [
 { #category : 'testing' }
 String >> includesInOrder: aString caseSensitive: aBoolean [
 	"Answer whether the receiver contains the characters of aString in the same order, other characters possibly between them."
+	
 	"('StDebugger' includesInOrder: 'sde' caseSensitive: false) >>> true"
 	"('StDebugger' includesInOrder: 'sde' caseSensitive: true) >>> false"
 
