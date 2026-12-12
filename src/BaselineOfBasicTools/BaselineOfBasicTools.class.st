@@ -85,135 +85,14 @@ BaselineOfBasicTools >> postload: loader package: packageSpec [
 	OCPatternScanner deprecatedAliases: { #RBPatternScanner }.
 	OCPatternParser deprecatedAliases: { #RBPatternParser }.
 	
-	
-	OCNode deprecatedAliases: { #RBNode. #ASTNode }.
-	OCProgramNode deprecatedAliases: { #RBProgramNode. #ASTProgramNode }.
-	OCValueNode deprecatedAliases: { #RBValueNode. #ASTValueNode }.
-	OCLiteralNode deprecatedAliases: { #RBLiteralNode. #ASTLiteralNode }.
-	OCLiteralArrayNode deprecatedAliases: { #RBLiteralArrayNode. #ASTLiteralArrayNode }.
-	OCLiteralValueNode deprecatedAliases: { #RBLiteralValueNode. #ASTLiteralValueNode }.
-	OCArrayNode deprecatedAliases: { #RBArrayNode. #ASTArrayNode }.
-	OCAssignmentNode deprecatedAliases: { #RBAssignmentNode. #ASTAssignmentNode }.
-	OCCascadeNode deprecatedAliases: { #RBCascadeNode. #ASTCascadeNode }.
-	OCReturnNode deprecatedAliases: { #RBReturnNode. #ASTReturnNode }.
-	OCVariableNode deprecatedAliases: { #RBVariableNode. #ASTVariableNode }.
-	OCCommentNode deprecatedAliases: { #RBComment. #ASTComment }.
-	OCBlockNode deprecatedAliases: { #RBBlockNode. #ASTBlockNode }.
-	OCMessageNode deprecatedAliases: { #RBMessageNode. #ASTMessageNode }.
-	OCSelectorNode deprecatedAliases: { #RBSelectorNode. #ASTSelectorNode }.
-	OCPragmaNode deprecatedAliases: { #RBPragmaNode. #ASTPragmaNode }.
-	OCSequenceNode deprecatedAliases: { #RBSequenceNode. #ASTSequenceNode }.
-	OCAnnotationMarkNode deprecatedAliases: { #RBAnnotationMarkNode. #ASTAnnotationMarkNode }.
-	OCMethodNode deprecatedAliases: { #RBMethodNode. #ASTMethodNode }.
-	OCDoItMethodNode deprecatedAliases: { #RBDoItMethodNode. #ASTDoItMethodNode }.
-	OCEnglobingErrorNode deprecatedAliases: { #RBEnglobingErrorNode. #ASTEnglobingErrorNode }.
-	OCArrayErrorNode deprecatedAliases: { #RBArrayErrorNode. #ASTArrayErrorNode }.
-	OCUnfinishedStatementErrorNode deprecatedAliases: { #RBUnfinishedStatementErrorNode. #ASTUnfinishedStatementErrorNode }.
-	OCLiteralByteArrayErrorNode deprecatedAliases: { #RBLiteralByteArrayErrorNode. #ASTLiteralByteArrayErrorNode }.
-	OCPragmaErrorNode deprecatedAliases: { #RBPragmaErrorNode. #ASTPragmaErrorNode }.
-	OCLiteralArrayErrorNode deprecatedAliases: { #RBLiteralArrayErrorNode. #ASTLiteralArrayErrorNode }.
-	OCParenthesesErrorNode deprecatedAliases: { #RBParenthesesErrorNode. #ASTParenthesesErrorNode }.
-	OCAssignmentErrorNode deprecatedAliases: { #RBAssignmentErrorNode. #ASTAssignmentErrorNode }.
-	OCBlockErrorNode deprecatedAliases: { #RBBlockErrorNode. #ASTBlockErrorNode }.
-	OCTemporariesErrorNode deprecatedAliases: { #RBTemporariesErrorNode. #ASTTemporariesErrorNode }.
-	OCInvalidCascadeErrorNode deprecatedAliases: { #RBInvalidCascadeErrorNode. #ASTInvalidCascadeErrorNode }.
-	OCParseErrorNode deprecatedAliases: { #RBParseErrorNode. #ASTParseErrorNode }.
+	"Still used by NewTools, Iceberg, Sindarin, LibGit and MCP"
+	OCLiteralNode deprecatedAliases: { #RBLiteralNode }.
+	OCLiteralValueNode deprecatedAliases: { #RBLiteralValueNode }.
+	OCSequenceNode deprecatedAliases: { #RBSequenceNode }.
+	OCParseTreeSearcher deprecatedAliases: { #RBParseTreeSearcher }.
+	OCBlockReplaceRule deprecatedAliases: { #RBBlockReplaceRule }.
+	OCParseTreeRewriter deprecatedAliases: { #RBParseTreeRewriter }.
 
-	OCAbstractFormatter deprecatedAliases: { #RBAbstractFormatter. #ASTAbstractFormatter }.
-	OCSimpleFormatter deprecatedAliases: { #RBSimpleFormatter. #ASTSimpleFormatter }.
-
-	OCParseTreeSearcher deprecatedAliases: { #RBParseTreeSearcher. #ASTParseTreeSearcher }.
-	OCParseTreeRule deprecatedAliases: { #RBParseTreeRule. #ASTParseTreeRule }.
-	OCReplaceRule deprecatedAliases: { #RBReplaceRule. #ASTReplaceRule }.
-	OCSearchRule deprecatedAliases: { #RBSearchRule. #ASTSearchRule }.
-	OCBlockReplaceRule deprecatedAliases: { #RBBlockReplaceRule. #ASTBlockReplaceRule }.
-	OCParseTreeRewriter deprecatedAliases: { #RBParseTreeRewriter. #ASTParseTreeRewriter }.
-	OCStringReplacement deprecatedAliases: { #RBStringReplacement. #ASTStringReplacement }.
-	OCStringReplaceRule deprecatedAliases: { #RBStringReplaceRule. #ASTStringReplaceRule }.
-
-	OCReadBeforeWrittenTester deprecatedAliases: { #RBReadBeforeWrittenTester. #ASTReadBeforeWrittenTester }.
-	OCProgramNodeVisitor deprecatedAliases: { #RBProgramNodeVisitor. #ASTProgramNodeVisitor }.
-	OCReturnNodeAdderVisitor deprecatedAliases: { #RBReturnNodeAdderVisitor. #ASTReturnNodeAdderVisitor }.
-	OCParseErrorNodeVisitor deprecatedAliases: { #RBParseErrorNodeVisitor. #ASTParseErrorNodeVisitor }.
-	OCCommentNodeVisitor deprecatedAliases: { #RBCommentNodeVisitor. #ASTCommentNodeVisitor }.
-	OCGenericNodeVisitor deprecatedAliases: { #RBGenericNodeVisitor. #ASTGenericNodeVisitor }.
-	OCDumpVisitor deprecatedAliases: { #RBDumpVisitor. #ASTDumpVisitor }.
-	OCAbstractBlockVisitor deprecatedAliases: { #RBAbstractBlockVisitor. #ASTAbstractBlockVisitor }.
-
-	OCErrorNotice deprecatedAliases: { #RBErrorNotice. #ASTErrorNotice }.
-	OCWarningNotice deprecatedAliases: { #RBWarningNotice. #ASTWarningNotice }.
-	OCSyntaxErrorNotice deprecatedAliases: { #RBSyntaxErrorNotice. #ASTSyntaxErrorNotice }.
-	OCNotice deprecatedAliases: { #RBNotice. #ASTNotice }.
-
-	OCCommentToken deprecatedAliases: { #RBCommentToken. #ASTCommentToken }.
-	OCLiteralToken deprecatedAliases: { #RBLiteralToken. #ASTLiteralToken }.
-	OCSpecialCharacterToken deprecatedAliases: { #RBSpecialCharacterToken. #ASTSpecialCharacterToken }.
-	OCIdentifierToken deprecatedAliases: { #RBIdentifierToken. #ASTIdentifierToken }.
-	OCNumberLiteralToken deprecatedAliases: { #RBNumberLiteralToken. #ASTNumberLiteralToken }.
-	OCToken deprecatedAliases: { #RBToken. #ASTToken }.
-	OCBinarySelectorToken deprecatedAliases: { #RBBinarySelectorToken. #ASTBinarySelectorToken }.
-	OCKeywordToken deprecatedAliases: { #RBKeywordToken. #ASTKeywordToken }.
-	OCAssignmentToken deprecatedAliases: { #RBAssignmentToken. #ASTAssignmentToken }.
-	OCErrorToken deprecatedAliases: { #RBErrorToken. #ASTErrorToken }.
-	OCValueToken deprecatedAliases: { #RBValueToken. #ASTValueToken }.
-	OCEOFToken deprecatedAliases: { #RBEOFToken. #ASTEOFToken }.
-	OCLiteralArrayToken deprecatedAliases: { #RBLiteralArrayToken. #ASTLiteralArrayToken }.
-	OCPatternBlockToken deprecatedAliases: { #RBPatternBlockToken. #ASTPatternBlockToken }.
-
-	OCPatternMessageNode deprecatedAliases: { #RBPatternMessageNode. #ASTPatternMessageNode }.
-	OCPatternBlockNode deprecatedAliases: { #RBPatternBlockNode. #ASTPatternBlockNode }.
-	OCPatternWrapperBlockNode deprecatedAliases: { #RBPatternWrapperBlockNode. #ASTPatternWrapperBlockNode }.
-	OCPatternMethodNode deprecatedAliases: { #RBPatternMethodNode. #ASTPatternMethodNode }.
-	OCPatternVariableNode deprecatedAliases: { #RBPatternVariableNode. #ASTPatternVariableNode }.
-	OCPatternPragmaNode deprecatedAliases: { #RBPatternPragmaNode. #ASTPatternPragmaNode }.
-
-	OCDoItVariable deprecatedAliases: { #DoItVariable }. "IR"
-
-	OCIRBuilder deprecatedAliases: { #IRBuilder }. "
-	OCIRInstruction 
-  withAllSubclassesDo: [ :class |
-        | deprecatedClass |
-        deprecatedClass := (class name allButFirst: 2) asSymbol.
-        s nextPutAll:  class name, ' deprecatedAliases: { #', deprecatedClass, ' }.'.
-		  s cr ] ] 
-
-"
-
-	OCIRPushFullClosure deprecatedAliases: { #IRPushFullClosure }.
-	OCIRAccess deprecatedAliases: { #IRAccess }.
-	OCIRPop deprecatedAliases: { #IRPop }.
-	OCIRPushArray deprecatedAliases: { #IRPushArray }.
-	OCIRTempVector deprecatedAliases: { #IRTempVector }.
-	OCIRJump deprecatedAliases: { #IRJump }.
-	OCIRSend deprecatedAliases: { #IRSend }.
-	OCIRPushDup deprecatedAliases: { #IRPushDup }.
-	OCIRPushLiteral deprecatedAliases: { #IRPushLiteral }.
-	OCIRReturn deprecatedAliases: { #IRReturn }.
-	OCIRPushReceiver deprecatedAliases: { #IRPushReceiver }.
-	OCIRPushThisContext deprecatedAliases: { #IRPushThisContext }.
-	OCIRLiteralVariableAccess deprecatedAliases: { #IRLiteralVariableAccess }.
-	OCIRTempAccess deprecatedAliases: { #IRTempAccess }.
-	OCIRInstVarAccess deprecatedAliases: { #IRInstVarAccess }.
-	OCIRPushThisProcess deprecatedAliases: { #IRPushThisProcess }.
-	OCIRJumpIf deprecatedAliases: { #IRJumpIf }.
-	OCIRBlockReturnTop deprecatedAliases: { #IRBlockReturnTop }.
-	OCIRReturnLiteral deprecatedAliases: { #IRReturnLiteral }.
-	OCIRReturnReceiver deprecatedAliases: { #IRReturnReceiver }.
-	OCIRReturnInstVar deprecatedAliases: { #IRReturnInstVar }.
-	OCIRStoreLiteralVariable deprecatedAliases: { #IRStoreLiteralVariable }.
-	OCIRPushLiteralVariable deprecatedAliases: { #IRPushLiteralVariable }.
-	OCIRPopIntoLiteralVariable deprecatedAliases: { #IRPopIntoLiteralVariable }.
-	OCIRRemoteTempAccess deprecatedAliases: { #IRRemoteTempAccess }.
-	OCIRStoreTemp deprecatedAliases: { #IRStoreTemp }.
-	OCIRPushTemp deprecatedAliases: { #IRPushTemp }.
-	OCIRPopIntoTemp deprecatedAliases: { #IRPopIntoTemp }.
-	OCIRPopIntoInstVar deprecatedAliases: { #IRPopIntoInstVar }.
-	OCIRStoreInstVar deprecatedAliases: { #IRStoreInstVar }.
-	OCIRPushInstVar deprecatedAliases: { #IRPushInstVar }.
-	OCIRPushRemoteTemp deprecatedAliases: { #IRPushRemoteTemp }.
-	OCIRPopIntoRemoteTemp deprecatedAliases: { #IRPopIntoRemoteTemp }.
-	OCIRStoreRemoteTemp deprecatedAliases: { #IRStoreRemoteTemp }.
-	OCIRInstruction deprecatedAliases: { #IRInstruction }.
 	OCASTCache deprecatedAliases: { #ASTCache }.
 	
 	"Next line is added in Pharo14 and should be removed in Pharo 15 or 16 or even 17"
@@ -226,7 +105,6 @@ OCIRTranslatorVisitor deprecatedAliases: { #IRTranslator }.
 OCIRVisitor deprecatedAliases: { #IRVisitor }.
 OCIRBuilderTest deprecatedAliases: { #IRBuilderTest}.
 OCIRBytecodeGenerator deprecatedAliases: { #IRBytecodeGenerator}.
-OCIRBuilder deprecatedAliases: { #IRBuilder}.
 
 	Initialized := true
 ]
