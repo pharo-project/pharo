@@ -243,6 +243,27 @@ OCIRBuilderTest deprecatedAliases: { #IRBuilderTest} in: #Pharo14.
 OCIRBytecodeGenerator deprecatedAliases: { #IRBytecodeGenerator} in: #Pharo14.
 OCIRBuilder deprecatedAliases: { #IRBuilder} in: #Pharo13.
 
+	"Kernel classes cannot declare their aliases in their class initialization: the bootstrap does not hold the Deprecation package"
+	Package deprecatedAliases: { #RPackage } in: #Pharo12.
+	PackageConflictError deprecatedAliases: { #RPackageConflictError } in: #Pharo12.
+	PackageOrganizer deprecatedAliases: { #RPackageOrganizer } in: #Pharo12.
+	PackageTag deprecatedAliases: { #RPackageTag } in: #Pharo12.
+	PseudoVariable deprecatedAliases: { #ReservedVariable } in: #Pharo12.
+	MessageNotUnderstood deprecatedAliases: { #VariableNotDeclared } in: #Pharo12.
+	ShiftClassBuilder deprecatedAliases: { #FluidBuilder . #FluidClassBuilder . #FluidTraitBuilder } in: #Pharo12.
+	ShiftClassSideBuilder deprecatedAliases: { #FluidClassSideClassBuilder . #FluidClassSideTraitBuilder } in: #Pharo12.
+	ShSuperclassChangeDetector deprecatedAliases: { #ShSuperclassChangedDetector } in: #Pharo12.
+	PackageAnnouncement deprecatedAliases: { #RPackageAnnouncement } in: #Pharo12.
+	PackageAdded deprecatedAliases: { #RPackageRegistered } in: #Pharo12.
+	PackageRemoved deprecatedAliases: { #RPackageUnregistered } in: #Pharo12.
+	PackageRenamed deprecatedAliases: { #RPackageRenamed } in: #Pharo12.
+	PackageTagAnnouncement deprecatedAliases: { #ClassTagAnnouncement } in: #Pharo12.
+	PackageTagAdded deprecatedAliases: { #ClassTagAdded . #CategoryAdded } in: #Pharo12.
+	PackageTagRemoved deprecatedAliases: { #ClassTagRemoved . #CategoryRemoved } in: #Pharo12.
+	PackageTagRenamed deprecatedAliases: { #ClassTagRenamed . #CategoryRenamed } in: #Pharo12.
+	ClassRepackaged deprecatedAliases: { #ClassRecategorized } in: #Pharo12.
+	ProtocolAnnouncement deprecatedAliases: { #ClassReorganized } in: #Pharo12.
+
 	Initialized := true
 ]
 
