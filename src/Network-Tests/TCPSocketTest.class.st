@@ -21,13 +21,13 @@ TCPSocketTest >> listenerAddress [
 
 { #category : 'setup' }
 TCPSocketTest >> listenerPort [
-	^42324
+	^ listenerSocket localPort
 ]
 
 { #category : 'running' }
 TCPSocketTest >> setUp [
 	super setUp.
-	listenerSocket := Socket newTCP listenOn: self listenerPort backlogSize: 4 interface: self listenerAddress
+	listenerSocket := Socket newTCP listenOn: 0 backlogSize: 4 interface: self listenerAddress
 ]
 
 { #category : 'running' }
@@ -86,6 +86,7 @@ TCPSocketTest >> testLocalPort [
 	"Tests the various localPort values for sockets"
 
 	self testServerAccept.
+	self assert: listenerSocket localPort > 0.
 	self assert: listenerSocket localPort equals: self listenerPort.
 	self assert: clientSocket localPort > 0.
 	self assert: serverSocket localPort > 0
