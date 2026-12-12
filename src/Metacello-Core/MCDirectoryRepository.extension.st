@@ -12,8 +12,8 @@ MCDirectoryRepository >> asRepositorySpec [
 MCDirectoryRepository class >> createRepositoryFromSpec: aRepositorySpec [
 
 	| directory |
-	"Old Pharo versions have the wrong Tonel version"
-	directory := SystemVersion current major <= 14 ifTrue: [
+	"Pharo versions before 14 have the wrong Tonel version: the bootstrap loads Metacello in Pharo 10"
+	directory := SystemVersion current major < 14 ifTrue: [
 		"Remove the tonel://"
 		aRepositorySpec description
 			allButFirst: aRepositorySpec type size + 3
