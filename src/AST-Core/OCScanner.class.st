@@ -4,6 +4,8 @@ OCScanner is a stream that returns a sequence of tokens from the string. The tok
 NOTE: The OCScanner should never be used directly. (If you do so, do it on your own risk!)
 The Scanner is private the to Parser, and even the Parser should be used only via the API of the Compiler!
 
+characterType and state always hold interned symbols, so the scanner compares them with #== and not #=. They are tested for every character and #== is a bytecode whereas #= sends Symbol>>#=.
+
 Instance Variables:
 	buffer	<PositionableStream>	Accumulates the text for the current token.
 	characterType	<ByteSymbol>	The type of the next character. (e.g. #alphabetic, etc.)
@@ -158,7 +160,7 @@ OCScanner class >> scanTokens: aStringOrStream [
 
 { #category : 'testing' }
 OCScanner >> atEnd [
-	^characterType = #eof and: [ nextToken isNil ]
+	^characterType == #eof and: [ nextToken isNil ]
 ]
 
 { #category : 'private' }
@@ -201,9 +203,9 @@ OCScanner >> getComments [
 
 { #category : 'testing' }
 OCScanner >> isSelector [
-	characterType = #binary
-		ifTrue: [ [ characterType = #binary ] whileTrue: [ self step ].
-			^ characterType = #eof ].
+	characterType == #binary
+		ifTrue: [ [ characterType == #binary ] whileTrue: [ self step ].
+			^ characterType == #eof ].
 	characterType ~= #alphabetic
 		ifTrue: [ ^ false ].
 	^ self isSelectorNonBinary
@@ -215,16 +217,16 @@ OCScanner >> isSelectorNonBinary [
 
 	| aState |
 	aState := #alphaAlone.
-	[ characterType = #alphabetic ]
+	[ characterType == #alphabetic ]
 		whileTrue: [ aState = #colon
 				ifTrue: [ aState := #inKeyword ].
 			self scanName.
-			characterType = #eof
+			characterType == #eof
 				ifTrue: [ ^ aState = #alphaAlone ].
 			currentCharacter = $:
 				ifTrue: [ aState := #colon.
 					self step ] ].
-	characterType = #eof
+	characterType == #eof
 		ifTrue: [ ^ aState = #colon ].
 	^ false
 
@@ -288,7 +290,7 @@ OCScanner >> on: aStream [
 OCScanner >> previousStepPosition [
 	"The index of the previous character (that was consumed)"
 
-	^characterType = #eof
+	^characterType == #eof
 		ifTrue: [stream position] "it's the index of the last character"
 		ifFalse: [stream position - 1] "-1 to cancel the lookahead"
 ]
@@ -320,7 +322,7 @@ OCScanner >> scanBinary: aClass [
 	| val |
 	buffer nextPut: currentCharacter.
 	self step.
-	[ characterType = #binary ] whileTrue:
+	[ characterType == #binary ] whileTrue:
 		[ buffer nextPut: currentCharacter.
 		self step ].
 	val := buffer contents.
@@ -343,7 +345,7 @@ OCScanner >> scanComment [
 	self atEnd
 		ifTrue: [ ^ self scanError: 'Unmatched " in comment.' from: start ].
 	[ currentCharacter = $" and: [ self step ~= $" ] ]
-		whileFalse: [ characterType = #eof
+		whileFalse: [ characterType == #eof
 				ifTrue: [ ^ self scanError: 'Unmatched " in comment.' from: start ].
 			buffer nextPut: currentCharacter.
 			self step ].
@@ -399,9 +401,9 @@ OCScanner >> scanLiteral [
 
 	"This scan accepts keywords as well as binaries and Identifiers."
 	self step.
-	characterType = #alphabetic
+	characterType == #alphabetic
 		ifTrue: [ ^ self scanSymbol ].
-	characterType = #binary
+	characterType == #binary
 		ifTrue: [ ^ self scanLiteralBinary ].
 	currentCharacter = $'
 		ifTrue: [ ^ self scanStringSymbol ].
@@ -485,7 +487,7 @@ OCScanner >> scanLiteralString [
 
 { #category : 'private - scanning' }
 OCScanner >> scanName [
-	[characterType = #alphabetic or: [characterType = #digit]] whileTrue:
+	[characterType == #alphabetic or: [characterType == #digit]] whileTrue:
 			[buffer nextPut: currentCharacter.
 			self step]
 ]
@@ -564,7 +566,7 @@ OCScanner >> scanSymbol [
 
 { #category : 'private - scanning' }
 OCScanner >> scanSymbolContent [
-	[ characterType = #alphabetic or: [ currentCharacter = $: ] ] whileTrue: [
+	[ characterType == #alphabetic or: [ currentCharacter = $: ] ] whileTrue: [
 		self scanName.
 		currentCharacter = $: ifTrue: [
 			buffer nextPut: $:.
@@ -591,19 +593,19 @@ OCScanner >> scanToken [
 	"fast-n-ugly. Don't write stuff like this. Has been found to cause cancer in laboratory rats. Basically a
 	case statement. Didn't use Dictionary because lookup is pretty slow."
 
-	characterType = #eof ifTrue: [ ^ OCEOFToken start: tokenStart + 1 ]. "The EOF token should occur after the end of input"
-	characterType = #alphabetic ifTrue: [
-		^ state = #literalArray
+	characterType == #eof ifTrue: [ ^ OCEOFToken start: tokenStart + 1 ]. "The EOF token should occur after the end of input"
+	characterType == #alphabetic ifTrue: [
+		^ state == #literalArray
 			ifTrue: [self scanSymbolOrNamedLiteral]
 			ifFalse: [self scanIdentifierOrKeyword]].
-	(characterType = #digit
+	(characterType == #digit
 		or: [currentCharacter = $- and: [(self classify: stream peek) = #digit]])
 			ifTrue: [^self scanNumber].
-	characterType = #binary ifTrue: [
-		^ state = #literalArray
+	characterType == #binary ifTrue: [
+		^ state == #literalArray
 			ifTrue: [ self scanLiteralBinary]
 			ifFalse: [ self scanBinarySelector]].
-	characterType = #special ifTrue: [^self scanSpecialCharacter].
+	characterType == #special ifTrue: [^self scanSpecialCharacter].
 	currentCharacter = $' ifTrue: [^self scanLiteralString].
 	currentCharacter = $# ifTrue: [^self scanLiteral].
 	currentCharacter = $$ ifTrue: [^self scanLiteralCharacter].
@@ -647,7 +649,7 @@ OCScanner >> step [
 { #category : 'private - scanning' }
 OCScanner >> stripSeparators [
 
-	[[ characterType = #separator ] whileTrue: [ self step ].
+	[[ characterType == #separator ] whileTrue: [ self step ].
 	currentCharacter = $" ] whileTrue: [
 		| comment |
 		comment := self scanComment.
