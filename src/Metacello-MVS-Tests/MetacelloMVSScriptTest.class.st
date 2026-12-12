@@ -208,6 +208,23 @@ MetacelloMVSScriptTest >> testResolveAnswersTheProjectsAtTheVersionsSelected [
 ]
 
 { #category : 'tests' }
+MetacelloMVSScriptTest >> testTheLastVersionSelectionWins [
+
+	self
+		assert: ((Metacello new
+			  mvs;
+			  maxvs;
+			  scriptExecutor) options at: #resolver) class
+		equals: MetacelloMaxVSResolver.
+	self
+		assert: ((Metacello new
+			  maxvs;
+			  mvs;
+			  scriptExecutor) options at: #resolver) class
+		equals: MetacelloMVSResolver
+]
+
+{ #category : 'tests' }
 MetacelloMVSScriptTest >> testTheProjectsAreRecordedFromTheVersionsSelected [
 
 	| loaded |

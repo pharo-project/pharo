@@ -215,6 +215,24 @@ ClapMetacelloTest >> testCanUseMinVSForMVS [
 ]
 
 { #category : 'tests' }
+ClapMetacelloTest >> testCannotUseMVSAndMaxVSTogether [
+
+	| command exit |
+	context := ClapMetacello commandSpecification activationWith:
+		           #( 'metacello' 'install' '--mvs' '--maxvs' 'github://myorg/myproject:v1.0.0/src'
+		              'MyProject' ).
+	command := context command.
+	exit := [
+		        command addVersionSelectionTo: Metacello new.
+		        nil ]
+		        on: Exit
+		        do: [ :e | e ].
+
+	self deny: exit isSuccess.
+	self assert: exit messageText equals: '--mvs (or --minvs) and --maxvs cannot be used together'
+]
+
+{ #category : 'tests' }
 ClapMetacelloTest >> testDevProjectsNeedNoDefaultRoot [
 
 	| command |

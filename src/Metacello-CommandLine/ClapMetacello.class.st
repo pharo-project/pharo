@@ -77,6 +77,15 @@ ClapMetacello >> addProjectTo: aMetacello [
 	self namesRepository ifTrue: [ aMetacello repository: self repositoryUrl ]
 ]
 
+{ #category : 'execution' }
+ClapMetacello >> addVersionSelectionTo: aMetacello [
+	"Set aMetacello's version selection from the flags. --mvs (or --minvs) and --maxvs select opposite versions, so asking for both is an error"
+
+	(self usesMVS and: [ self usesMaxVS ]) ifTrue: [ ^ self exitFailure: '--mvs (or --minvs) and --maxvs cannot be used together' ].
+	self usesMVS ifTrue: [ aMetacello mvs ].
+	self usesMaxVS ifTrue: [ aMetacello maxvs ]
+]
+
 { #category : 'accessing' }
 ClapMetacello >> devs [
 	"Each --dev NAME REPOSITORY [GROUPS], in order: { name. repository. groups (empty for the default ones) }"
@@ -100,8 +109,7 @@ ClapMetacello >> execute [
 		             yourself.
 	self addProjectTo: metacello.
 	self addPharoVersionTo: metacello.
-	self usesMVS ifTrue: [ metacello mvs ].
-	self usesMaxVS ifTrue: [ metacello maxvs ].
+	self addVersionSelectionTo: metacello.
 	self devs do: [ :each | metacello dev: each first repository: each second loads: each third ].
 	self shouldSignalErrorOnWarning ifTrue: [ metacello onWarning: [ :e | Error signal: e messageText in: e signalerContext ] ].
 	self load: metacello.
