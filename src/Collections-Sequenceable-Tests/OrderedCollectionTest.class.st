@@ -1045,6 +1045,54 @@ OrderedCollectionTest >> testRemoveDuplicates [
 ]
 
 { #category : 'tests - removing' }
+OrderedCollectionTest >> testRemoveDuplicatesAnswersTheReceiver [
+
+	| collection |
+	collection := #( 7 42 7 ) asOrderedCollection.
+	self assert: collection removeDuplicates identicalTo: collection.
+	self assert: collection equals: #( 7 42 ) asOrderedCollection
+]
+
+{ #category : 'tests - removing' }
+OrderedCollectionTest >> testRemoveDuplicatesKeepsTheFirstOccurrence [
+
+	| first second collection |
+	first := 'a' copy.
+	second := 'a' copy.
+	collection := OrderedCollection with: first with: 'b' with: second.
+	collection removeDuplicates.
+	self assert: collection size equals: 2.
+	self assert: collection first identicalTo: first
+]
+
+{ #category : 'tests - removing' }
+OrderedCollectionTest >> testRemoveDuplicatesOnCollectionOfEqualElements [
+
+	self assert: #( 5 5 5 5 ) asOrderedCollection removeDuplicates equals: #( 5 ) asOrderedCollection
+]
+
+{ #category : 'tests - removing' }
+OrderedCollectionTest >> testRemoveDuplicatesOnCollectionWithoutDuplicates [
+
+	self assert: #( 3 1 2 ) asOrderedCollection removeDuplicates equals: #( 3 1 2 ) asOrderedCollection
+]
+
+{ #category : 'tests - removing' }
+OrderedCollectionTest >> testRemoveDuplicatesOnEmptyCollection [
+
+	self assertEmpty: OrderedCollection new removeDuplicates
+]
+
+{ #category : 'tests - removing' }
+OrderedCollectionTest >> testRemoveDuplicatesOnLargeCollectionIsLinear [
+
+	| collection |
+	collection := (1 to: 200000) collect: [ :index | index \\ 100 ] as: OrderedCollection.
+	self should: [ collection removeDuplicates ] notTakeMoreThanMilliseconds: 1000.
+	self assert: collection size equals: 100
+]
+
+{ #category : 'tests - removing' }
 OrderedCollectionTest >> testRemoveFirst [
 	"Allows one to remove n element of a collection at the first"
 
