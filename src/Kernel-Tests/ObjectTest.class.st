@@ -332,6 +332,17 @@ ObjectTest >> testReadSlotNamed [
 	self assert: (5 @ 3 readSlotNamed: #x) equals: 5
 ]
 
+{ #category : 'tests' }
+ObjectTest >> testSameContentAs [
+	| anObject |
+	anObject := Object new.
+	self assert: (anObject sameContentAs: anObject).
+	self deny: (anObject sameContentAs: Object new).
+	self assert: (3 @ 4 sameContentAs: 3 @ 4).
+	self assert: (nil sameContentAs: nil).
+	self deny: (nil sameContentAs: anObject)
+]
+
 { #category : 'tests - introspection' }
 ObjectTest >> testWriteSlotNamedValue [
 	| object |
