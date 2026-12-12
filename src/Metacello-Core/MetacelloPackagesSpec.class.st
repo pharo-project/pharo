@@ -13,7 +13,7 @@ Class {
 MetacelloPackagesSpec class >> initialize [
 	"To remove later. Added in Pharo 14"
 
-	self deprecatedAliases: #( MetacelloMemberListSpec )
+	self deprecatedAliases: { #MetacelloMemberListSpec } in: #Pharo14
 ]
 
 { #category : 'actions' }

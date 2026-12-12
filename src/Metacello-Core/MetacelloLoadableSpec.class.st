@@ -13,7 +13,7 @@ Class {
 MetacelloLoadableSpec class >> initialize [
 	"To remove later. Added in Pharo 14"
 
-	self deprecatedAliases: #( MetacelloAbstractPackageSpec )
+	self deprecatedAliases: { #MetacelloAbstractPackageSpec } in: #Pharo14
 ]
 
 { #category : 'testing' }

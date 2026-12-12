@@ -4,5 +4,5 @@ Extension { #name : 'RePullUpSharedVariableRefactoring' }
 RePullUpSharedVariableRefactoring class >> initialize [
 	"Renamed in Pharo 14"
 
-	self deprecatedAliases: { #RBPullUpClassVariableRefactoring }
+	self deprecatedAliases: { #RBPullUpClassVariableRefactoring } in: #Pharo14
 ]
