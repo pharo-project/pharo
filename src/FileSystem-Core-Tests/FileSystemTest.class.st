@@ -231,15 +231,15 @@ FileSystemTest >> testCopyFileLocator [
 	fromFile := FileSystem memory root / 'foo.txt'.
 	fromFile writeStreamDo: [ :aStream | aStream nextPutAll: 'hello' ].
 
-	toFile := FileLocator temp / 'example' / 'bar.txt'.
-	toFile ensureDelete.
-	toFile parent ensureCreateDirectory.
+	toFile := FileLocator temp / (FileReference newTempFilePrefix: 'example-' suffix: '') basename / 'bar.txt'.
+	[
+		toFile ensureDelete.
+		toFile parent ensureCreateDirectory.
 
-	fromFile copyTo: toFile.
+		fromFile copyTo: toFile.
 
-	self assert: toFile contents equals: 'hello'.
-
-	toFile parent ensureDeleteAll
+		self assert: toFile contents equals: 'hello' ]
+		ensure: [ toFile parent ensureDeleteAll ]
 ]
 
 { #category : 'tests' }

@@ -175,7 +175,7 @@ FileLocatorTest >> testGetRightLocatorWhenCreatingFromString [
 { #category : 'tests' }
 FileLocatorTest >> testIfAbsent [
 	| reference |
-	reference := FileLocator temp / 'plonk'.
+	reference := FileLocator temp / (FileReference newTempFilePrefix: 'plonk-' suffix: '') basename.
 	reference ensureCreateFile.
 	[ reference ifAbsent: [ :file | self fail ].
 	reference delete.
@@ -186,9 +186,9 @@ FileLocatorTest >> testIfAbsent [
 { #category : 'tests' }
 FileLocatorTest >> testIfExists [
 	| reference |
-	reference := FileLocator temp / 'plonk'.
+	reference := FileLocator temp / (FileReference newTempFilePrefix: 'plonk-' suffix: '') basename.
 	reference ensureCreateFile.
-	[ self assert: (reference ifExists: [ :file | file basename ]) equals: 'plonk'.
+	[ self assert: (reference ifExists: [ :file | file basename ]) equals: reference basename.
 	reference delete.
 	reference ifExists: [ :file | self fail ] ]
 		ensure: [ reference ensureDelete ]
@@ -197,7 +197,7 @@ FileLocatorTest >> testIfExists [
 { #category : 'tests' }
 FileLocatorTest >> testIfExistsIfAbsent [
 	| reference |
-	reference := FileLocator temp / 'plonk'.
+	reference := FileLocator temp / (FileReference newTempFilePrefix: 'plonk-' suffix: '') basename.
 	reference ensureCreateFile.
 	[ self assert: (reference ifExists: [ true ] ifAbsent: [ false ]).
 	reference delete.
