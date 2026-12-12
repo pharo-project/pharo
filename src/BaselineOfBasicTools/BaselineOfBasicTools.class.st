@@ -78,33 +78,31 @@ BaselineOfBasicTools >> postload: loader package: packageSpec [
 	"Ignore pre and post loads if already executed"
 
 	Initialized = true ifTrue: [ ^ self ].
-	"This should be removed in Pharo 14 or 15 or 17 since it's added in Pharo 13."
 	
-  	OCParser deprecatedAliases: { #RBParser }.
-	OCScanner deprecatedAliases: { #RBScanner }.
-	OCPatternScanner deprecatedAliases: { #RBPatternScanner }.
-	OCPatternParser deprecatedAliases: { #RBPatternParser }.
+  	OCParser deprecatedAliases: { #RBParser } in: #Pharo14.
+	OCScanner deprecatedAliases: { #RBScanner } in: #Pharo14.
+	OCPatternScanner deprecatedAliases: { #RBPatternScanner } in: #Pharo14.
+	OCPatternParser deprecatedAliases: { #RBPatternParser } in: #Pharo14.
 	
 	"Still used by NewTools, Iceberg, Sindarin, LibGit and MCP"
-	OCLiteralNode deprecatedAliases: { #RBLiteralNode }.
-	OCLiteralValueNode deprecatedAliases: { #RBLiteralValueNode }.
-	OCSequenceNode deprecatedAliases: { #RBSequenceNode }.
-	OCParseTreeSearcher deprecatedAliases: { #RBParseTreeSearcher }.
-	OCBlockReplaceRule deprecatedAliases: { #RBBlockReplaceRule }.
-	OCParseTreeRewriter deprecatedAliases: { #RBParseTreeRewriter }.
+	OCLiteralNode deprecatedAliases: { #RBLiteralNode } in: #Pharo13.
+	OCLiteralValueNode deprecatedAliases: { #RBLiteralValueNode } in: #Pharo13.
+	OCSequenceNode deprecatedAliases: { #RBSequenceNode } in: #Pharo13.
+	OCParseTreeSearcher deprecatedAliases: { #RBParseTreeSearcher } in: #Pharo13.
+	OCBlockReplaceRule deprecatedAliases: { #RBBlockReplaceRule } in: #Pharo13.
+	OCParseTreeRewriter deprecatedAliases: { #RBParseTreeRewriter } in: #Pharo13.
 
-	OCASTCache deprecatedAliases: { #ASTCache }.
+	OCASTCache deprecatedAliases: { #ASTCache } in: #Pharo14.
 	
-	"Next line is added in Pharo14 and should be removed in Pharo 15 or 16 or even 17"
-	FileException deprecatedAliases: { #FileSystemError }.
+	FileException deprecatedAliases: { #FileSystemError } in: #Pharo14.
 
-	OCASTCache deprecatedAliases: { #ASTCache }.
+	OCASTCache deprecatedAliases: { #ASTCache } in: #Pharo14.
 
-OCIRPrinterVisitor deprecatedAliases: { #IRPrinter }.
-OCIRTranslatorVisitor deprecatedAliases: { #IRTranslator }.
-OCIRVisitor deprecatedAliases: { #IRVisitor }.
-OCIRBuilderTest deprecatedAliases: { #IRBuilderTest}.
-OCIRBytecodeGenerator deprecatedAliases: { #IRBytecodeGenerator}.
+OCIRPrinterVisitor deprecatedAliases: { #IRPrinter } in: #Pharo14.
+OCIRTranslatorVisitor deprecatedAliases: { #IRTranslator } in: #Pharo14.
+OCIRVisitor deprecatedAliases: { #IRVisitor } in: #Pharo14.
+OCIRBuilderTest deprecatedAliases: { #IRBuilderTest } in: #Pharo14.
+OCIRBytecodeGenerator deprecatedAliases: { #IRBytecodeGenerator } in: #Pharo14.
 
 	Initialized := true
 ]
