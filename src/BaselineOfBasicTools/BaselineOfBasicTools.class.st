@@ -83,14 +83,6 @@ BaselineOfBasicTools >> postload: loader package: packageSpec [
 	OCScanner deprecatedAliases: { #RBScanner } in: #Pharo14.
 	OCPatternScanner deprecatedAliases: { #RBPatternScanner } in: #Pharo14.
 	OCPatternParser deprecatedAliases: { #RBPatternParser } in: #Pharo14.
-	
-	"Still used by NewTools, Iceberg, Sindarin, LibGit and MCP"
-	OCLiteralNode deprecatedAliases: { #RBLiteralNode } in: #Pharo13.
-	OCLiteralValueNode deprecatedAliases: { #RBLiteralValueNode } in: #Pharo13.
-	OCSequenceNode deprecatedAliases: { #RBSequenceNode } in: #Pharo13.
-	OCParseTreeSearcher deprecatedAliases: { #RBParseTreeSearcher } in: #Pharo13.
-	OCBlockReplaceRule deprecatedAliases: { #RBBlockReplaceRule } in: #Pharo13.
-	OCParseTreeRewriter deprecatedAliases: { #RBParseTreeRewriter } in: #Pharo13.
 
 	OCASTCache deprecatedAliases: { #ASTCache } in: #Pharo14.
 	
