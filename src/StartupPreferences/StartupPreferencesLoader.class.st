@@ -199,31 +199,30 @@ StartupPreferencesLoader class >> new [
 ]
 
 { #category : 'private' }
-StartupPreferencesLoader class >> preferencesFolderAsking: aBlock [
-
-	^ aBlock
-		  on: Error
-		  do: [ :ex | "There may be no preferences folder, for instance on Unix without HOME.
-			The file system signals a plain Error then (PlatformResolver>>#cantFindOriginError)"
-			  StartupPreferencesLoadingError signal ]
-]
-
-{ #category : 'private' }
 StartupPreferencesLoader class >> preferencesGeneralFolder [
 
-	^ self preferencesFolderAsking: [ SettingsManager preferencesGeneralFolder ]
+	^ self signalLoadingErrorIfNoFolderDuring: [ SettingsManager preferencesGeneralFolder ]
 ]
 
 { #category : 'private' }
 StartupPreferencesLoader class >> preferencesVersionFolder [
 
-	^ self preferencesFolderAsking: [ SettingsManager preferencesVersionFolder ]
+	^ self signalLoadingErrorIfNoFolderDuring: [ SettingsManager preferencesVersionFolder ]
 ]
 
 { #category : 'class initialization' }
 StartupPreferencesLoader class >> reset [
 
 	UniqueInstance := nil
+]
+
+{ #category : 'private' }
+StartupPreferencesLoader class >> signalLoadingErrorIfNoFolderDuring: aBlock [
+	"Turn a missing preferences folder (for instance on Unix without HOME, where the file system signals a plain Error) into a StartupPreferencesLoadingError"
+
+	^ aBlock
+		  on: Error
+		  do: [ :ex | StartupPreferencesLoadingError signal ]
 ]
 
 { #category : 'private' }
