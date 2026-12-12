@@ -105,7 +105,7 @@ MetacelloPharoVersion >> repository [
 
 	| spec |
 	spec := MetacelloRepositorySpec description: self description.
-	spec type = 'github' ifTrue: [ ^ MCGitHubRepository location: spec description ].
+	spec type = 'github' ifTrue: [ ^ self gitHubRepositoryFor: spec ].
 	^ MetacelloPlatform current createRepository: spec
 ]
 
