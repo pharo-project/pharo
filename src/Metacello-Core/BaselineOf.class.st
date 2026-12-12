@@ -79,7 +79,7 @@ BaselineOf class >> deepPackagesOfGroupNamed: aName [
 BaselineOf class >> initialize [
 	"Deprecation added during the development of Pharo 14. Can be removed in a few versions of Pharo."
 
-	self deprecatedAliases: { #ConfigurationOf }
+	self deprecatedAliases: { #ConfigurationOf } in: #Pharo14
 ]
 
 { #category : 'testing' }

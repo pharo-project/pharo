@@ -20,7 +20,7 @@ Class {
 MetacelloVersionSpec class >> initialize [
 	"Added in Pharo 14."
 
-	self deprecatedAliases: #( MetacelloVersion )
+	self deprecatedAliases: { #MetacelloVersion } in: #Pharo14
 ]
 
 { #category : 'instance creation' }
