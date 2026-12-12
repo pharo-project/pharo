@@ -1224,6 +1224,23 @@ SequenceableCollection >> includes: anObject [
 	^ (self indexOf: anObject) ~= 0
 ]
 
+{ #category : 'testing' }
+SequenceableCollection >> includesInOrder: aCollection [
+	"Answer whether the receiver contains the elements of aCollection in the same order, other elements possibly between them."
+	
+	"(#(1 5 2 8 3) includesInOrder: #(1 2 3)) >>> true"
+	"(#(1 5 2 8 3) includesInOrder: #(3 2)) >>> false"
+
+	| index |
+	aCollection isEmpty ifTrue: [ ^ true ].
+	index := 1.
+	self do: [ :each |
+		each = (aCollection at: index) ifTrue: [
+			index = aCollection size ifTrue: [ ^ true ].
+			index := index + 1 ] ].
+	^ false
+]
+
 { #category : 'accessing' }
 SequenceableCollection >> indexOf: anElement [
 	"Answer the index of the first occurrence of anElement within the

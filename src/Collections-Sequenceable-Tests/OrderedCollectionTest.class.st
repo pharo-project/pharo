@@ -987,6 +987,16 @@ OrderedCollectionTest >> testIncludesElementIsNotThere [
 	self deny: (self empty includes: self elementNotInForOccurrences)
 ]
 
+{ #category : 'tests - includes' }
+OrderedCollectionTest >> testIncludesInOrder [
+
+	self assert: (#( 1 5 2 8 3 ) includesInOrder: #( 1 2 3 )).
+	self assert: (#( 1 nil 2 ) includesInOrder: #( nil 2 )).
+	self assert: (#( 1 2 ) includesInOrder: #(  )).
+	self deny: (#( 1 5 2 8 3 ) includesInOrder: #( 3 2 )).
+	self deny: (#(  ) includesInOrder: #( 1 ))
+]
+
 { #category : 'tests - enumerating' }
 OrderedCollectionTest >> testIndexOfWithDuplicates [
 	| collection indices bagOfIndices |
