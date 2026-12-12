@@ -139,16 +139,16 @@ MetacelloSemanticVersionNumber class >> fromString: aString forPattern: forPatte
 
 { #category : 'instance creation' }
 MetacelloSemanticVersionNumber class >> fromVersionString: aString [
-	"The version aString names: vX.Y.Z with an optional prerelease, or a tolerated form (see versionPattern). I keep aString"
+	"The version aString names: vX.Y.Z with an optional prerelease, or a tolerated form (see versionPattern). A missing minor or patch is 0. I keep aString"
 
 	| pattern |
 	pattern := self versionPattern.
-	(pattern matches: aString) ifFalse: [ ^ self error: aString printString , ' is not a vMAJOR.MINOR.PATCH or vMAJOR.MINOR version' ].
+	(pattern matches: aString) ifFalse: [ ^ self error: aString printString , ' is not a vMAJOR.MINOR.PATCH, vMAJOR.MINOR or vMAJOR version' ].
 	^ (self
 		   major: (pattern subexpression: 2) asNumber
-		   minor: (pattern subexpression: 3) asNumber
-		   patch: ((pattern subexpression: 5) ifNil: [ 0 ] ifNotNil: [ :digits | digits asNumber ])
-		   prerelease: ((pattern subexpression: 6) ifNotNil: [ :suffix | suffix allButFirst ]))
+		   minor: ((pattern subexpression: 4) ifNil: [ 0 ] ifNotNil: [ :digits | digits asNumber ])
+		   patch: ((pattern subexpression: 6) ifNil: [ 0 ] ifNotNil: [ :digits | digits asNumber ])
+		   prerelease: ((pattern subexpression: 7) ifNotNil: [ :suffix | suffix allButFirst ]))
 		  setString: aString;
 		  yourself
 ]
@@ -237,9 +237,9 @@ MetacelloSemanticVersionNumber class >> validateVersionNumber: svn against: aStr
 
 { #category : 'versions' }
 MetacelloSemanticVersionNumber class >> versionPattern [
-	"What a string may be: vX.Y.Z with an optional prerelease, vX.Y, with or without the v, leading zeros allowed"
+	"What a string may be: vX.Y.Z with an optional prerelease, vX.Y or vX, with or without the v, leading zeros allowed"
 
-	^ '^v?([0-9]+)\.([0-9]+)(\.([0-9]+)(-[0-9A-Za-z.-]*[0-9A-Za-z])?)?$' asRegex
+	^ '^v?([0-9]+)(\.([0-9]+)(\.([0-9]+)(-[0-9A-Za-z.-]*[0-9A-Za-z])?)?)?$' asRegex
 ]
 
 { #category : 'comparing' }
