@@ -305,6 +305,29 @@ MetacelloInteractiveResolverTest >> testAProjectIsLoadedWhereEachGroupIsAsked [
 ]
 
 { #category : 'tests' }
+MetacelloInteractiveResolverTest >> testAProjectIsRegisteredBeforeItsReferencesAreVisited [
+	"TestCycleRoot requires TestCycleA, which the image has from http://registered.com. The handlers choose http://repo.com once. TestCycleA is registered with that choice before its references are visited: TestCycleB, requiring it back, finds that choice and nothing is asked again"
+
+	| conflicts testCycleA |
+	Metacello new
+		baseline: 'TestCycleA';
+		repository: 'http://registered.com';
+		register.
+	conflicts := 0.
+
+	testCycleA := (Metacello new
+		               baseline: 'TestCycleRoot';
+		               repository: 'http://repo.com';
+		               onConflict: [ :ex |
+			               conflicts := conflicts + 1.
+			               ex useIncoming ];
+		               resolve) projects detect: [ :each | each name = 'TestCycleA' ].
+
+	self assert: conflicts equals: 1.
+	self assert: testCycleA projectSpec repositoryDescriptions asArray equals: #( 'http://repo.com' )
+]
+
+{ #category : 'tests' }
 MetacelloInteractiveResolverTest >> testAProjectLoadedIsInstalled [
 
 	self assert: (self lock2Registration
