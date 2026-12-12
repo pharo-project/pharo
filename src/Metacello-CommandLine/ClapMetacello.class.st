@@ -31,6 +31,10 @@ ClapMetacello class >> commandSpecification [
 		        addFlag: #mvs
 		        description:
 			        'Choose the versions with minimal version selection: each project at the lowest version that meets every minimum asked for it';
+		        addFlag: #minvs description: 'The same as --mvs';
+		        addFlag: #maxvs
+		        description:
+			        'Choose the versions with maximal version selection: each project at the latest release of its major that meets every minimum asked for it';
 		        addFlag: #verbose description: 'Report each warning of the resolution, not only how many there are of each kind';
 		        add: ((ClapFlag id: #dev)
 				         description:
@@ -97,6 +101,7 @@ ClapMetacello >> execute [
 	self addProjectTo: metacello.
 	self addPharoVersionTo: metacello.
 	self usesMVS ifTrue: [ metacello mvs ].
+	self usesMaxVS ifTrue: [ metacello maxvs ].
 	self devs do: [ :each | metacello dev: each first repository: each second loads: each third ].
 	self shouldSignalErrorOnWarning ifTrue: [ metacello onWarning: [ :e | Error signal: e messageText in: e signalerContext ] ].
 	self load: metacello.
@@ -184,6 +189,13 @@ ClapMetacello >> strict [
 
 { #category : 'accessing' }
 ClapMetacello >> usesMVS [
+	"--minvs is another name for --mvs"
 
-	^ self hasFlag: #mvs
+	^ (self hasFlag: #mvs) or: [ self hasFlag: #minvs ]
+]
+
+{ #category : 'accessing' }
+ClapMetacello >> usesMaxVS [
+
+	^ self hasFlag: #maxvs
 ]

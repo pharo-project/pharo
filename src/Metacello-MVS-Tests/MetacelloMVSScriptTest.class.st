@@ -182,6 +182,18 @@ MetacelloMVSScriptTest >> testAnInstalledVersionIsNeverDowngraded [
 ]
 
 { #category : 'tests' }
+MetacelloMVSScriptTest >> testMaxvsResolvesWithMaximalVersionSelection [
+
+	self assert: ((Metacello new maxvs; scriptExecutor) options at: #resolver) class equals: MetacelloMaxVSResolver
+]
+
+{ #category : 'tests' }
+MetacelloMVSScriptTest >> testMinvsResolvesWithMinimalVersionSelection [
+
+	self assert: ((Metacello new minvs; scriptExecutor) options at: #resolver) class equals: MetacelloMVSResolver
+]
+
+{ #category : 'tests' }
 MetacelloMVSScriptTest >> testResolveAnswersTheProjectsAtTheVersionsSelected [
 
 	| resolution |

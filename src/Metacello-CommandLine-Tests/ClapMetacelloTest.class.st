@@ -193,6 +193,28 @@ ClapMetacelloTest >> testCanUseMVS [
 ]
 
 { #category : 'tests' }
+ClapMetacelloTest >> testCanUseMaxVS [
+
+	| command |
+	context := ClapMetacello commandSpecification activationWith:
+		           #( 'metacello' 'install' '--maxvs' 'github://myorg/myproject:v1.0.0/src' 'MyProject' ).
+	command := context command.
+	self assert: command usesMaxVS.
+	self deny: command usesMVS
+]
+
+{ #category : 'tests' }
+ClapMetacelloTest >> testCanUseMinVSForMVS [
+
+	| command |
+	context := ClapMetacello commandSpecification activationWith:
+		           #( 'metacello' 'install' '--minvs' 'github://myorg/myproject:v1.0.0/src' 'MyProject' ).
+	command := context command.
+	self assert: command usesMVS.
+	self deny: command usesMaxVS
+]
+
+{ #category : 'tests' }
 ClapMetacelloTest >> testDevProjectsNeedNoDefaultRoot [
 
 	| command |

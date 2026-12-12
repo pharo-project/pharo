@@ -603,7 +603,7 @@ MetacelloMVSResolver >> require: aRequiredSpec by: aCandidate [
 		ifTrue: [
 				self
 					warning: #floatingVersion
-					text: (graph projectOf: spec) , ' ' , (self versionStringOf: spec) , ', taken as ' , (self minimumOf: spec) string
+					text: (graph projectOf: spec) , ' ' , (self versionStringOf: spec) , ', read as the minimum ' , (self minimumOf: spec) string
 					about: aCandidate
 					in: requirement ]
 		ifFalse: [
@@ -813,6 +813,13 @@ MetacelloMVSResolver >> select: aCandidate in: aRequirement [
 	pending add: aCandidate
 ]
 
+{ #category : 'resolving' }
+MetacelloMVSResolver >> selectedVersionAmong: candidates [
+	"The version I select among candidates, the versions in the major that meet the minimum: the lowest, as minimal version selection does"
+
+	^ candidates detectMin: [ :each | each ]
+]
+
 { #category : 'initialization' }
 MetacelloMVSResolver >> setGraph: aGraph [
 	"A resolver resolves once: make another one to resolve again. aGraph runs the baselines my source reads (see projectVersionOf:)"
@@ -917,9 +924,9 @@ MetacelloMVSResolver >> usedIn: aBuildList [
 
 { #category : 'resolving' }
 MetacelloMVSResolver >> versionFor: aProjectSpec requiredBy: aCandidate in: aRequirement ifNone: aBlock [
-	"The lowest version at least the minimum, in its major. A prerelease only when it is the minimum itself. Between two spellings of one version (v1.2 and v1.2.0), the canonical one. When there is none, the error is recorded and aBlock answers"
+	"The version I select among those at least the minimum, in its major (see selectedVersionAmong:). A prerelease only when it is the minimum itself. Between two spellings of one version (v1.2 and v1.2.0), the canonical one. When there is none, the error is recorded and aBlock answers"
 
-	| repository minimum candidates lowest |
+	| repository minimum candidates version |
 	repository := self repositoryUrlOf: aProjectSpec.
 	minimum := self minimumOf: aProjectSpec.
 	candidates := ((self versionsOf: repository ifFail: [ :text |
@@ -935,8 +942,8 @@ MetacelloMVSResolver >> versionFor: aProjectSpec requiredBy: aCandidate in: aReq
 				text: (graph descriptionOf: aProjectSpec) , ' has no version at least ' , minimum string , ' in major ' , minimum major printString
 				about: aCandidate in: aRequirement.
 			^ aBlock value ].
-	lowest := candidates detectMin: [ :each | each ].
-	^ (candidates select: [ :each | each = lowest ]) detect: [ :each | each isCanonical ] ifNone: [ lowest ]
+	version := self selectedVersionAmong: candidates.
+	^ (candidates select: [ :each | each = version ]) detect: [ :each | each isCanonical ] ifNone: [ version ]
 ]
 
 { #category : 'reading' }
