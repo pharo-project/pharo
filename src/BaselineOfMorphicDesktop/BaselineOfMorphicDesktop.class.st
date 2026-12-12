@@ -19,7 +19,7 @@ BaselineOfMorphicDesktop >> baseline: spec [
 		spec baseline: 'NewValueHolder' with: [ spec loads: 'core' ].
 
 		spec package: 'System-Identification'.
-		spec package: 'System-Settings-Core' with: [ spec requires: #( 'System-Identification' 'MorphicWidgets' ) ].
+		spec package: 'System-Settings-Core' with: [ spec requires: #( 'System-Identification' 'PragmaCollector' 'MorphicWidgets' ) ].
 		spec package: 'StartupPreferences' with: [ spec requires: #( 'System-Settings-Core' ) ]. "This should move out of Morphic"
 		spec package: 'PragmaCollector'.
 		spec package: 'Native-Browser'.
@@ -46,7 +46,7 @@ BaselineOfMorphicDesktop >> baseline: spec [
 		"Sets up Morphic and starts its UI; the bootstrap runs it after loading Pharo"
 		spec
 			package: 'Morphic-Initialization'
-			with: [ spec requires: #( 'MorphicWidgets' 'Morphic-Widgets-Taskbar' 'Settings-Polymorph' 'Morphic-Halos' 'Morphic-Desktop' ) ].
+			with: [ spec requires: #( 'MorphicWidgets' 'Morphic-Widgets-Taskbar' 'Settings-Graphics' 'Settings-Polymorph' 'Morphic-Halos' 'Morphic-Desktop' ) ].
 
 		spec package: 'Morphic-Widgets-Taskbar-Tests' with: [ spec requires: #( 'Morphic-Widgets-Taskbar' ) ].
 		spec package: 'Morphic-Desktop-Tests' with: [ spec requires: #( 'Morphic-Desktop' ) ].

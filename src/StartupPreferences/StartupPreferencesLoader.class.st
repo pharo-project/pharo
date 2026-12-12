@@ -199,19 +199,25 @@ StartupPreferencesLoader class >> new [
 ]
 
 { #category : 'private' }
+StartupPreferencesLoader class >> preferencesFolderAsking: aBlock [
+
+	^ aBlock
+		  on: Error
+		  do: [ :ex | "There may be no preferences folder, for instance on Unix without HOME.
+			The file system signals a plain Error then (PlatformResolver>>#cantFindOriginError)"
+			  StartupPreferencesLoadingError signal ]
+]
+
+{ #category : 'private' }
 StartupPreferencesLoader class >> preferencesGeneralFolder [
 
-	^ [ SettingsManager preferencesGeneralFolder ]
-		  on: Error
-		  do: [ :ex | "Non NB-VMs will fail with a generic error" StartupPreferencesLoadingError signal ]
+	^ self preferencesFolderAsking: [ SettingsManager preferencesGeneralFolder ]
 ]
 
 { #category : 'private' }
 StartupPreferencesLoader class >> preferencesVersionFolder [
 
-	^ [ SettingsManager preferencesVersionFolder ]
-		  on: Error
-		  do: [ :ex | "Non NB-VMs will fail with a generic error" StartupPreferencesLoadingError signal ]
+	^ self preferencesFolderAsking: [ SettingsManager preferencesVersionFolder ]
 ]
 
 { #category : 'class initialization' }
