@@ -190,7 +190,7 @@ SemaphoreTest >> testWaitAndWaitTimeoutTogether [
 	"The waitTimeoutProcess should already have timed out.  This should release the waitProcess"
 	semaphore signal.
 
-	[ waitProcess isTerminated and: [ waitTimeoutProcess isTerminated ] ] whileFalse: [ (Delay forMilliseconds: 100) wait ].
+	[ waitProcess isTerminated and: [ waitTimeoutProcess isTerminated ] ] whileFalse: [ (Delay forMilliseconds: 10) wait ].
 
 	self assert: value equals: #wait
 ]

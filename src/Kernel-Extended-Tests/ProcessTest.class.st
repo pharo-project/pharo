@@ -468,7 +468,7 @@ ProcessTest >> testIsTerminatingForcedTermination [
 	self deny: unwound.
 
 	process resume.
-	[ terminationSemaphore isSignaled ] whileTrue: [ (Delay forMilliseconds: 50) wait ].
+	[ terminationSemaphore isSignaled ] whileTrue: [ (Delay forMilliseconds: 5) wait ].
 	self deny: process isSuspended.
 	self deny: process isTerminating.
 	self deny: process isTerminated.
@@ -490,7 +490,7 @@ ProcessTest >> testIsTerminatingForcedTermination [
 	self deny: unwound.
 	self assert: terminator identicalTo: process ].
 
-	[ process isTerminated ] whileFalse: [  (Delay forMilliseconds: 50) wait  ].
+	[ process isTerminated ] whileFalse: [  (Delay forMilliseconds: 5) wait  ].
 	self deny: process isSuspended.
 	self assert: process isTerminating.
 	self assert: process isTerminated.
@@ -761,23 +761,23 @@ ProcessTest >> testSchedulingSamePriorityFirstComeFirstServed [
 { #category : 'tests' }
 ProcessTest >> testStackOverflow [
 
-	| p interceptedError versionNumber |
+	| process interceptedError versionNumber overflowed |
 	versionNumber := Smalltalk vm interpreterSourceVersion substrings.
 	versionNumber first < 'v12' ifTrue: [ ^ self skip ].
-	
-	p := [ self recursive ] newProcess.
-	p shouldOverflow: true.
-	p
-		on: Error
-		do: [ :err | interceptedError := err ].
-	p resume.
-	
+
+	overflowed := Semaphore new.
+	process := [ self recursive ] newProcess.
+	process shouldOverflow: true.
+	process on: Error do: [ :error |
+		interceptedError := error.
+		overflowed signal ].
+	process resume.
+
 	"This should overflow FAR before 1 second, independent of the architecture"
-	1 second wait.
-	p suspend.
+	overflowed waitTimeoutSeconds: 1.
+	process suspend.
 
-	self assert: interceptedError messageText equals: 'Stack overflow'.
-
+	self assert: interceptedError messageText equals: 'Stack overflow'
 ]
 
 { #category : 'tests - termination' }
