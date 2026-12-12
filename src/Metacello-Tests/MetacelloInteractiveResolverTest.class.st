@@ -43,6 +43,15 @@ MetacelloInteractiveResolverTest >> lockSpec: aName [
 		  yourself
 ]
 
+{ #category : 'private' }
+MetacelloInteractiveResolverTest >> registrationNamed: aClassName [
+
+	^ MetacelloProjectRegistry
+		  registrationNamed: aClassName
+		  ifPresent: [ :each | each ]
+		  ifAbsent: [ self fail: aClassName , ' is not registered' ]
+]
+
 { #category : 'tests' }
 MetacelloInteractiveResolverTest >> resolveDiamondOnConflict: aBlock [
 	"TestDiamond reaches TestToLock2 twice: from http://v1.com (Left, first) and from http://v2.com (Right). aBlock handles the conflict between them"
@@ -159,12 +168,6 @@ MetacelloInteractiveResolverTest >> testADevRootWinsOverTheVersionAReferenceAsks
 { #category : 'tests' }
 MetacelloInteractiveResolverTest >> testALoadDoesNotRegisterALockedProjectItSkipsAsLoaded [
 
-	| registered |
-	registered := [
-	              MetacelloProjectRegistry
-		              registrationNamed: 'BaselineOfTestToLock2'
-		              ifPresent: [ :each | each ]
-		              ifAbsent: [ self fail ] ].
 	Metacello new
 		baseline: 'TestToLock2';
 		repository: 'http://repo.com';
@@ -176,8 +179,8 @@ MetacelloInteractiveResolverTest >> testALoadDoesNotRegisterALockedProjectItSkip
 		loader: MetacelloTestLoader new;
 		load.
 
-	self deny: registered value loadedInImage.
-	self assert: registered value locked
+	self deny: (self registrationNamed: 'BaselineOfTestToLock2') loadedInImage.
+	self assert: (self registrationNamed: 'BaselineOfTestToLock2') locked
 ]
 
 { #category : 'tests' }
@@ -235,17 +238,11 @@ MetacelloInteractiveResolverTest >> testALoadKeepsItsResolution [
 { #category : 'tests' }
 MetacelloInteractiveResolverTest >> testALoadRegistersAProjectOnlyRegisteredBeforeAsLoaded [
 
-	| registered |
-	registered := [
-	              MetacelloProjectRegistry
-		              registrationNamed: 'BaselineOfTestToLock2'
-		              ifPresent: [ :each | each ]
-		              ifAbsent: [ self fail ] ].
 	Metacello new
 		baseline: 'TestToLock2';
 		repository: 'http://repo.com';
 		register.
-	self deny: registered value loadedInImage.
+	self deny: (self registrationNamed: 'BaselineOfTestToLock2') loadedInImage.
 
 	Metacello new
 		baseline: 'TestToLock1';
@@ -253,7 +250,7 @@ MetacelloInteractiveResolverTest >> testALoadRegistersAProjectOnlyRegisteredBefo
 		loader: MetacelloTestLoader new;
 		load.
 
-	self assert: registered value loadedInImage
+	self assert: (self registrationNamed: 'BaselineOfTestToLock2') loadedInImage
 ]
 
 { #category : 'tests' }

@@ -127,24 +127,6 @@ MetacelloResolvedProject >> projectSpec [
 	^ projectSpec
 ]
 
-{ #category : 'registering' }
-MetacelloResolvedProject >> registerAsLoaded [
-	"My code is in the image now: register me as loaded, at the version chosen and with the groups loaded. An existing registration (made by a previous load, a register, a lock or a get) takes my spec and keeps its other state"
-
-	| spec |
-	spec := projectSpec copy.
-	MetacelloProjectRegistry
-		registrationNamed: self className
-		ifPresent: [ :existing |
-			existing
-				projectSpec: spec;
-				loadedInImage: true ]
-		ifAbsent: [
-			spec asProjectRegistration
-				loadedInImage: true;
-				registerProject ]
-]
-
 { #category : 'accessing' }
 MetacelloResolvedProject >> repositoryDescriptionDo: aBlock [
 	"Give aBlock the description of the repository I am loaded from"
