@@ -19,6 +19,9 @@ Note: this example deliberately does not use SocketStream to show how to use Soc
 Class {
 	#name : 'TCPSocketEchoTest',
 	#superclass : 'TestCase',
+	#instVars : [
+		'port'
+	],
 	#category : 'Network-Tests-Kernel',
 	#package : 'Network-Tests',
 	#tag : 'Kernel'
@@ -48,7 +51,7 @@ TCPSocketEchoTest >> localhost [
 TCPSocketEchoTest >> port [
 	"Return the port where the TCP echo service runs"
 
-	^ 6666
+	^ port ifNil: [ 6666 ]
 ]
 
 { #category : 'testing' }
@@ -61,6 +64,7 @@ TCPSocketEchoTest >> runServer [
 { #category : 'tests' }
 TCPSocketEchoTest >> testEcho [
 	| socket message result |
+	port := 0.
 	socket := Socket newTCP.
 	[
 		self withTCPEchoServer: [ :process |
@@ -82,6 +86,7 @@ TCPSocketEchoTest >> withTCPEchoServer: block [
 	| serverSocket serverLoop process |
 	serverSocket := Socket newTCP.
 	serverSocket listenOn: self port backlogSize: 10.
+	port := serverSocket localPort.
 	serverLoop := true.
 	process := [
 		[ [ serverLoop ] whileTrue: [
