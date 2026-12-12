@@ -136,7 +136,7 @@ BaselineOfPharo class >> scriptableDebugger [
 		newName: 'ScriptableDebugger' 
 		owner: 'pharo-spec' 
 		project: 'ScriptableDebugger' 
-		version: 'v1.0.1'
+		version: 'v1.0.2'
 ]
 
 { #category : 'repository urls' }
