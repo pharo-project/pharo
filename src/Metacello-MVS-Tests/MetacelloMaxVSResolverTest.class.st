@@ -67,16 +67,6 @@ MetacelloMaxVSResolverTest >> testAMinimumAboveTheLatestReleaseIsAMissingVersion
 ]
 
 { #category : 'tests' }
-MetacelloMaxVSResolverTest >> testAPrereleaseIsNotSelected [
-
-	self versions: #( 'v1.0.0' ) of: 'a'.
-	self versions: #( 'v1.4.0' 'v1.5.0-rc1' ) of: 'b'.
-	self version: 'v1.0.0' of: 'a' requires: #( 'b:v1.2.0' ).
-	self version: 'v1.4.0' of: 'b' requires: #(  ).
-	self assert: (self selected: 'b' in: (self resolve: 'a:v1.0.0') buildList) equals: 'v1.4.0'
-]
-
-{ #category : 'tests' }
 MetacelloMaxVSResolverTest >> testAVersionNotSelectedIsNeverRead [
 	"D 1.3, the minimum b asks, is never selected, so f, which only D 1.3 requires, is not required: even when unused projects are kept"
 
@@ -101,6 +91,22 @@ MetacelloMaxVSResolverTest >> testAnotherMajorIsAnError [
 	self version: 'v1.0.0' of: 'b' requires: #(  ).
 	self version: 'v2.0.0' of: 'b' requires: #(  ).
 	self assert: ((self resolve: 'a:v1.0.0') errors anySatisfy: [ :each | each kind = #majorConflict ])
+]
+
+{ #category : 'tests' }
+MetacelloMaxVSResolverTest >> testPrereleasesOnlyWhenRequired [
+	"A prerelease is a candidate only when it is the minimum itself, and even then a later release of the major is selected"
+
+	| buildList |
+	self versions: #( 'v1.0.0' ) of: 'a'.
+	self versions: #( 'v1.0.0' 'v1.1.0-rc1' 'v1.1.0' 'v1.2.0-rc1' ) of: 'b'.
+	self version: 'v1.0.0' of: 'a' requires: #( 'b:v1.0.1' ).
+	self version: 'v1.1.0' of: 'b' requires: #(  ).
+	buildList := (self resolve: 'a:v1.0.0') buildList.
+	self assert: (self selected: 'b' in: buildList) equals: 'v1.1.0'.
+	self version: 'v1.0.0' of: 'a' requires: #( 'b:v1.1.0-rc1' ).
+	buildList := (self resolve: 'a:v1.0.0') buildList.
+	self assert: (self selected: 'b' in: buildList) equals: 'v1.1.0'
 ]
 
 { #category : 'tests' }

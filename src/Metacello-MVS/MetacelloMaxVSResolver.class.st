@@ -3,6 +3,8 @@ I resolve with maximal version selection. A version in a baseline is a lower bou
 
 I differ from `MetacelloMVSResolver` only in selectedVersionAmong:. The latest release of a major is the same whatever the lower bound, so a project is selected once, when first required; a later requirement either is met by it or is a missing version. Versions not selected are never read.
 
+The candidates are those of `MetacelloMVSResolver`, so prereleases and floating versions follow its rules. But a prerelease minimum (v1.1.0-rc1) selects the latest release above it (v1.1.0) when there is one: the prerelease itself is selected only when it is the latest candidate.
+
 I do not search for a lower release when the latest one conflicts: a resolution that a lower release would satisfy can fail.
 "
 Class {
