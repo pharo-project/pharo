@@ -27,23 +27,15 @@ MetacelloRepositorySpec >> acceptVisitor: aVisitor [
 	self error: 'Should not be visitable..'
 ]
 
-{ #category : 'mc support' }
-MetacelloRepositorySpec >> canUpgradeTo: aMetacelloRepositorySpec [
-  self description = aMetacelloRepositorySpec description
-    ifTrue: [ ^ true ].
-  (#('github' 'gitorious' 'bitbucket') includes: self type)
-    ifTrue: [ ^ self createRepository canUpgradeTo: aMetacelloRepositorySpec createRepository ].
-  ^ false
-]
-
-{ #category : 'mc support' }
-MetacelloRepositorySpec >> createRepository [
+{ #category : 'private' }
+MetacelloRepositorySpec >> addedToGroup: aBlock [
+	"The repository aBlock creates, added to Monticello's default repository group. Its creation is timed when it is new to the group"
 
 	| repo group startTime |
 	
 	startTime := Time millisecondClockValue.
 	
-	repo := MetacelloPlatform current createRepository: self.
+	repo := aBlock value.
 	group := MCRepositoryGroup default.
 	
 	"If it is a new repository we log the time to create it"
@@ -55,6 +47,21 @@ MetacelloRepositorySpec >> createRepository [
 	
 	group addRepository: repo.
 	^repo
+]
+
+{ #category : 'mc support' }
+MetacelloRepositorySpec >> canUpgradeTo: aMetacelloRepositorySpec [
+
+	self description = aMetacelloRepositorySpec description ifTrue: [ ^ true ].
+	(#( 'github' 'bitbucket' ) includes: self type) ifTrue: [
+		^ self createRepository canUpgradeTo: aMetacelloRepositorySpec createRepository ].
+	^ false
+]
+
+{ #category : 'mc support' }
+MetacelloRepositorySpec >> createRepository [
+
+	^ self addedToGroup: [ MetacelloPlatform current createRepository: self ]
 ]
 
 { #category : 'querying' }
@@ -82,7 +89,8 @@ MetacelloRepositorySpec >> hasNoLoadConflicts: aMetacelloRepositorySpec [
 	self type = aMetacelloRepositorySpec type ifFalse: [ "if the types are different then we don't need to create the repoitory to 
        know that there will be conflicts"
 		^ false ].
-	(#( 'github' 'gitorious' 'bitbucket' ) includes: self type) ifTrue: [ ^ self createRepository hasNoLoadConflicts: aMetacelloRepositorySpec createRepository ].
+	(#( 'github' 'bitbucket' ) includes: self type) ifTrue: [
+		^ self createRepository hasNoLoadConflicts: aMetacelloRepositorySpec createRepository ].
 	^ false
 ]
 
