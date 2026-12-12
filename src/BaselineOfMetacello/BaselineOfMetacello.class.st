@@ -19,10 +19,12 @@ BaselineOfMetacello >> baseline: spec [
 			spec
 				package: 'Metacello-Core';
 				package: 'Metacello-CommandLine';
-				package: 'Metacello-Tests'.
+				package: 'Metacello-MVS';
+				package: 'Metacello-Tests';
+				package: 'Metacello-MVS-Tests'.
 
 			spec
-				group: 'Core' with: #( 'Metacello-Core' 'Metacello-CommandLine' );
-				group: 'Tests' with: #( 'Metacello-Tests' );
+				group: 'Core' with: #( 'Metacello-Core' 'Metacello-CommandLine' 'Metacello-MVS' );
+				group: 'Tests' with: #( 'Metacello-Tests' 'Metacello-MVS-Tests' );
 				group: 'default' with: #( 'Core' ) ]
 ]

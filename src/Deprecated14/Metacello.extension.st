@@ -18,3 +18,24 @@ Metacello >> version: versionString [
 	self deprecated:
 		'Configurations are not supported anymore, only baseline can be used as dependencies and project managed with baseline have their version managed by the repositories.'
 ]
+
+{ #category : '*Deprecated14' }
+Metacello >> onDowngrade: aBlock [
+	"Nothing signals a downgrade any more: a load that changes the version of a registered project signals a conflict"
+
+	self deprecated: 'Use onConflict:' in: #Pharo14
+]
+
+{ #category : '*Deprecated14' }
+Metacello >> onDowngradeUseIncoming [
+	"Nothing signals a downgrade any more: a load that changes the version of a registered project signals a conflict"
+
+	self deprecated: 'Use onConflictUseIncoming' in: #Pharo14
+]
+
+{ #category : '*Deprecated14' }
+Metacello >> onDowngradeUseIncoming: projectNames [
+	"Nothing signals a downgrade any more: a load that changes the version of a registered project signals a conflict"
+
+	self deprecated: 'Use onConflictUseIncoming:useLoaded:' in: #Pharo14
+]
