@@ -22,9 +22,7 @@ Class {
 MetacelloProjectSpec class >> initialize [
 
 	"Deprecation added during the development of Pharo 14."
-	self deprecatedAliases:
-		#( MetacelloMCBaselineOfProjectSpec MetacelloConfigurationOfProjectSpec MetacelloCypressBaselineProjectSpec MetacelloMCNamelessProjectSpec
-		   MetacelloNamelessProjectSpec MetacelloBaselineOfProjectSpec )
+	self deprecatedAliases: { #MetacelloMCBaselineOfProjectSpec. #MetacelloConfigurationOfProjectSpec. #MetacelloCypressBaselineProjectSpec. #MetacelloMCNamelessProjectSpec. #MetacelloNamelessProjectSpec. #MetacelloBaselineOfProjectSpec } in: #Pharo14
 ]
 
 { #category : 'instance creation' }
