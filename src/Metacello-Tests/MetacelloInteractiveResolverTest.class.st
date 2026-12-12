@@ -157,6 +157,30 @@ MetacelloInteractiveResolverTest >> testADevRootWinsOverTheVersionAReferenceAsks
 ]
 
 { #category : 'tests' }
+MetacelloInteractiveResolverTest >> testALoadDoesNotRegisterALockedProjectItSkipsAsLoaded [
+
+	| registered |
+	registered := [
+	              MetacelloProjectRegistry
+		              registrationNamed: 'BaselineOfTestToLock2'
+		              ifPresent: [ :each | each ]
+		              ifAbsent: [ self fail ] ].
+	Metacello new
+		baseline: 'TestToLock2';
+		repository: 'http://repo.com';
+		lock.
+
+	Metacello new
+		baseline: 'TestToLock1';
+		repository: 'http://repo.com';
+		loader: MetacelloTestLoader new;
+		load.
+
+	self deny: registered value loadedInImage.
+	self assert: registered value locked
+]
+
+{ #category : 'tests' }
 MetacelloInteractiveResolverTest >> testALoadErrorListsEachErrorAfterItsKind [
 
 	| error |
@@ -206,6 +230,30 @@ MetacelloInteractiveResolverTest >> testALoadKeepsItsResolution [
 
 	self assert: (metacello resolution roots collect: [ :each | each projectSpec name ]) asArray equals: #( 'TestToLock1' ).
 	self deny: metacello resolution hasErrors
+]
+
+{ #category : 'tests' }
+MetacelloInteractiveResolverTest >> testALoadRegistersAProjectOnlyRegisteredBeforeAsLoaded [
+
+	| registered |
+	registered := [
+	              MetacelloProjectRegistry
+		              registrationNamed: 'BaselineOfTestToLock2'
+		              ifPresent: [ :each | each ]
+		              ifAbsent: [ self fail ] ].
+	Metacello new
+		baseline: 'TestToLock2';
+		repository: 'http://repo.com';
+		register.
+	self deny: registered value loadedInImage.
+
+	Metacello new
+		baseline: 'TestToLock1';
+		repository: 'http://repo.com';
+		loader: MetacelloTestLoader new;
+		load.
+
+	self assert: registered value loadedInImage
 ]
 
 { #category : 'tests' }
