@@ -29,16 +29,12 @@ For example when user expands tree node selected indexes should be shifted when 
 Internal Representation and Key Implementation Points.
 
     Instance Variables
-	items:		<SequenceableCollection of<ClyDataSourceItem>>
 	rootDataSource:		<ClyDataSource>
 "
 Class {
 	#name : 'ClyDataSourceSelection',
-	#superclass : 'Object',
-	#traits : 'TIsEmpty',
-	#classTraits : 'TIsEmpty classTrait',
+	#superclass : 'ClyItemSelection',
 	#instVars : [
-		'items',
 		'rootDataSource'
 	],
 	#category : 'Calypso-Browser-DataSource',
@@ -51,11 +47,6 @@ ClyDataSourceSelection class >> fromRoot: aDataSource items: dataSourceItems [
 	^self new
 		rootDataSource: aDataSource;
 		items: dataSourceItems
-]
-
-{ #category : 'accessing' }
-ClyDataSourceSelection >> actualObjects [
-	^items collect: [:each | each actualObject]
 ]
 
 { #category : 'converting' }
@@ -144,17 +135,6 @@ ClyDataSourceSelection >> copyForBrowserStateSnapshotOf: aDataSource [
 	^copy
 ]
 
-{ #category : 'accessing' }
-ClyDataSourceSelection >> detachedItems [
-	"Selection manages own items in the way that they should not be in long use from outside.
-	For example when items data source is changed my items could have null environment item inside
-	accouring to selection update logic. So users should not break because of that.
-	If users want to use selection items for long time (for example browser context wants)
-	then they should ask for #detachedItems"
-
-	^items collect: [:each | each copy]
-]
-
 { #category : 'controlling' }
 ClyDataSourceSelection >> ensureVisibleFirstItem [
 	
@@ -170,99 +150,12 @@ ClyDataSourceSelection >> ensureVisibleLastItem [
 	rootDataSource table ensureVisibleFirstSelection
 ]
 
-{ #category : 'accessing' }
-ClyDataSourceSelection >> groupItemsByType [
-
-	| groups |
-	groups := IdentityDictionary new.
-
-	items do: [ :each | | group |
-		group := groups at: each type ifAbsentPut: [ OrderedCollection new ].
-		group add: each actualObject].
-
-	^groups
-]
-
-{ #category : 'accessing' }
-ClyDataSourceSelection >> groupItemsByTypeAndDo: typeAndItemsBlock [
-
-	self groupItemsByType keysAndValuesDo: typeAndItemsBlock
-]
-
-{ #category : 'testing' }
-ClyDataSourceSelection >> hasSelectedItems [
-	^self isEmpty not
-]
-
-{ #category : 'testing' }
-ClyDataSourceSelection >> includesActualObject: anObject [
-	^items anySatisfy: [ :each | each includesActualObject: anObject ]
-]
-
-{ #category : 'testing' }
-ClyDataSourceSelection >> includesItemsOf: itemTypeClass [
-
-	^items anySatisfy: [ :each | each isBasedOnItemType: itemTypeClass ]
-]
-
 { #category : 'testing' }
 ClyDataSourceSelection >> isBasedOnItemType: aClass [
 
 	^self isEmpty
 		ifTrue: [ rootDataSource isBasedOnQueryOf: aClass ]
 		ifFalse: [ self lastSelectedItem isBasedOnItemType: aClass  ]
-]
-
-{ #category : 'testing' }
-ClyDataSourceSelection >> isEmpty [
-	^items isEmpty
-]
-
-{ #category : 'testing' }
-ClyDataSourceSelection >> isMultipleSelected [
-	^items size > 1
-]
-
-{ #category : 'testing' }
-ClyDataSourceSelection >> isSameAs: anotherSelection [
-
-	self size = anotherSelection size ifFalse: [ ^false ].
-
-	items with: anotherSelection items do: [ :myItem :anotherItem |
-		myItem actualObject == anotherItem actualObject ifFalse: [ ^false ]].
-
-	^true
-]
-
-{ #category : 'testing' }
-ClyDataSourceSelection >> isSingleSelected [
-	^items size = 1
-]
-
-{ #category : 'accessing' }
-ClyDataSourceSelection >> items [
-	^ items
-]
-
-{ #category : 'accessing' }
-ClyDataSourceSelection >> items: anObject [
-	items := anObject
-]
-
-{ #category : 'accessing' }
-ClyDataSourceSelection >> lastSelectedItem [
-
-	^items first " it is related to ordering logic in FastTable"
-]
-
-{ #category : 'printing' }
-ClyDataSourceSelection >> printOn: aStream [
-	super printOn: aStream.
-
-	aStream nextPut: $(.
-	items do: [ :each | aStream nextPutAll: each name; nextPutAll: '; ' ].
-	items ifNotEmpty: [ aStream skip: -2 ].
-	aStream nextPut: $)
 ]
 
 { #category : 'controlling' }
@@ -343,23 +236,6 @@ ClyDataSourceSelection >> setUpSelectedRows: indexes in: aTableMorph silently: s
 		ifFalse: [ "we should prevent ignoring new selection if indexes are still same"
 			aTableMorph basicSelectIndexes: #(-1000).
 			aTableMorph selectIndexes: indexes ]
-]
-
-{ #category : 'accessing' }
-ClyDataSourceSelection >> size [
-	^items size
-]
-
-{ #category : 'accessing' }
-ClyDataSourceSelection >> uniformActualObjects [
-
-	| lastItem |
-	self isEmpty ifTrue: [ ^#() ].
-	lastItem := self lastSelectedItem.
-
-	^(items allSatisfy: [:each | each isSameKindAs: lastItem ])
-		ifTrue: [ items collect: [:each | each actualObject] ]
-		ifFalse: [{lastItem actualObject}]
 ]
 
 { #category : 'controlling' }
