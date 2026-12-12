@@ -258,6 +258,25 @@ MetacelloInteractiveResolverTest >> testALoadThatFailsKeepsItsResolution [
 ]
 
 { #category : 'tests' }
+MetacelloInteractiveResolverTest >> testALoadWithACycleRegistersNothing [
+	"TestCycleA requires TestCycleB, which requires TestCycleA. The resolver registers TestCycleB as it walks, but the load fails on the cycle: the registry is left as it was"
+
+	| loader |
+	loader := MetacelloTestLoader new.
+	self
+		should: [
+			Metacello new
+				baseline: 'TestCycleA';
+				repository: 'http://repo.com';
+				loader: loader;
+				load ]
+		raise: MetacelloResolutionError.
+
+	self assert: loader loaded isEmpty.
+	self assert: MetacelloProjectRegistry registry isEmpty
+]
+
+{ #category : 'tests' }
 MetacelloInteractiveResolverTest >> testALoadWithResolutionErrorsLoadsNothing [
 
 	| loader error |
