@@ -54,7 +54,7 @@ ClyDataSourceSelection >> asDesiredSelection [
 
 	| itemsCopy |
 	itemsCopy := items collect: [ :each | each copy childrenDataSource: nil].
-	^ClyDesiredSelection fromRoot: rootDataSource items: itemsCopy
+	^ClyDesiredSelection new items: itemsCopy
 ]
 
 { #category : 'converting' }
@@ -130,7 +130,6 @@ ClyDataSourceSelection >> copyForBrowserStateSnapshotOf: aDataSource [
 
 	| copy |
 	copy := self asDesiredSelection.
-	copy rootDataSource: aDataSource.
 	copy items: (items collect: [ :each | each copyForBrowserStateSnapshotOf: aDataSource]).
 	^copy
 ]
@@ -148,6 +147,18 @@ ClyDataSourceSelection >> ensureVisibleLastItem [
 
 	"in fact first selection index is last selected item"
 	rootDataSource table ensureVisibleFirstSelection
+]
+
+{ #category : 'queries' }
+ClyDataSourceSelection >> findItemsSimilarTo: dataSourceItems [
+
+	^rootDataSource findItemsSimilarTo: dataSourceItems
+]
+
+{ #category : 'queries' }
+ClyDataSourceSelection >> findItemsWith: actualObjects [
+
+	^rootDataSource findItemsWith: actualObjects
 ]
 
 { #category : 'testing' }

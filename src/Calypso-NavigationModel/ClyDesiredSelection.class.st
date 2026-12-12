@@ -15,13 +15,13 @@ Internal Representation and Key Implementation Points.
 "
 Class {
 	#name : 'ClyDesiredSelection',
-	#superclass : 'ClyDataSourceSelection',
+	#superclass : 'ClyItemSelection',
 	#instVars : [
 		'isSameAsCurrent'
 	],
-	#category : 'Calypso-Browser-DataSource',
-	#package : 'Calypso-Browser',
-	#tag : 'DataSource'
+	#category : 'Calypso-NavigationModel-Model',
+	#package : 'Calypso-NavigationModel',
+	#tag : 'Model'
 }
 
 { #category : 'controlling' }
@@ -63,7 +63,7 @@ ClyDesiredSelection >> restoreCurrentSelection: currentSelection [
 	self checkItemsOfCurrentSelection: currentSelection.
 	newItems := isSameAsCurrent
 		ifTrue: [ currentSelection items]
-		ifFalse: [ currentSelection rootDataSource findItemsSimilarTo: items].
+		ifFalse: [ currentSelection findItemsSimilarTo: items].
 
 	currentSelectionIsChanged := (wasSameAsCurrent & isSameAsCurrent) not.
 	currentSelection
@@ -87,7 +87,7 @@ ClyDesiredSelection >> restoreCurrentSelectionAfterUpdate: currentSelection [
 	self checkItemsOfCurrentSelection: currentSelection.
 	newItems := isSameAsCurrent
 		ifTrue: [ currentSelection items]
-		ifFalse: [ currentSelection rootDataSource findItemsWith: self actualObjects].
+		ifFalse: [ currentSelection findItemsWith: self actualObjects].
 
 	currentSelectionIsChanged := (wasSameAsCurrent & isSameAsCurrent) not.
 	currentSelection
@@ -98,12 +98,12 @@ ClyDesiredSelection >> restoreCurrentSelectionAfterUpdate: currentSelection [
 
 { #category : 'controlling' }
 ClyDesiredSelection >> updateItemsWhichBelongsTo: aDataSource [
-	"We override this method by two reasons:
+	"I work differently from the current selection, for two reasons:
 	- desired selection should always keep all items even if some of them was removed from current data source
 	- desired selection should never affect actual table selection ofter changes. That's why here we always return false which means that actual selection is not changed"
 	| relatedItems updatedItems |
 	relatedItems := items select: [ :each | each belongsToDataSource: aDataSource].
-	updatedItems := aDataSource itemCursor findItemsWith: (relatedItems collect: [:each | each actualObject]).
+	updatedItems := aDataSource findBrowserItemsWith: (relatedItems collect: [:each | each actualObject]).
 	relatedItems with: updatedItems do: [ :myItem :updatedBrowserItem |
 		updatedBrowserItem ifNotNil: [ myItem updateItemWith: updatedBrowserItem ]].
 	^false
