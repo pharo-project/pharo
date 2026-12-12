@@ -26,7 +26,7 @@ DirectoryEntryTest >> testCreationTimeIsADateAndTimeInstance [
 { #category : 'tests' }
 DirectoryEntryTest >> testIfAbsent [
 	| reference entry |
-	reference := FileLocator temp / 'plonk'.
+	reference := FileReference newTempFilePrefix: 'plonk-' suffix: ''.
 	reference ensureCreateFile.
 	entry := reference entry.
 	[ entry ifAbsent: [ :file | self fail ].
@@ -38,10 +38,10 @@ DirectoryEntryTest >> testIfAbsent [
 { #category : 'tests' }
 DirectoryEntryTest >> testIfExists [
 	| reference entry |
-	reference := FileLocator temp / 'plonk'.
+	reference := FileReference newTempFilePrefix: 'plonk-' suffix: ''.
 	reference ensureCreateFile.
 	entry := reference entry.
-	[ self assert: (entry ifExists: [ :file | file basename ]) equals: 'plonk'.
+	[ self assert: (entry ifExists: [ :file | file basename ]) equals: reference basename.
 	reference delete.
 	entry ifExists: [ :file | self fail ] ]
 		ensure: [ reference ensureDelete ]
@@ -50,7 +50,7 @@ DirectoryEntryTest >> testIfExists [
 { #category : 'tests' }
 DirectoryEntryTest >> testIfExistsIfAbsent [
 	| reference entry |
-	reference := FileLocator temp / 'plonk'.
+	reference := FileReference newTempFilePrefix: 'plonk-' suffix: ''.
 	reference ensureCreateFile.
 	entry := reference entry.
 	[ self assert: (entry ifExists: [ true ] ifAbsent: [ false ]).
