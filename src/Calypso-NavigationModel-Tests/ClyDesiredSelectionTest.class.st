@@ -49,6 +49,19 @@ ClyDesiredSelectionTest >> testLosingOneOfSeveralItemsIsNotSilent [
 ]
 
 { #category : 'tests' }
+ClyDesiredSelectionTest >> testNewItemsSelectNothingWhenTheUserSelectedNothing [
+
+	desiredSelection items: #(  ).
+	currentSelection
+		listedItems: { item };
+		items: { item }.
+
+	desiredSelection restoreCurrentSelection: currentSelection.
+
+	self assert: currentSelection isEmpty
+]
+
+{ #category : 'tests' }
 ClyDesiredSelectionTest >> testNewItemsSelectTheOneOfTheSameName [
 
 	currentSelection listedItems: { itemOfSameName }.
@@ -81,6 +94,21 @@ ClyDesiredSelectionTest >> testUpdateDoesNotSelectAnItemOfTheSameName [
 	desiredSelection restoreCurrentSelectionAfterUpdate: currentSelection.
 
 	self assert: currentSelection isEmpty
+]
+
+{ #category : 'tests' }
+ClyDesiredSelectionTest >> testUpdateKeepsTheCurrentSelectionWhenTheUserSelectedNothing [
+
+	| isChanged |
+	desiredSelection items: #(  ).
+	currentSelection
+		listedItems: { item };
+		items: { item }.
+
+	isChanged := desiredSelection restoreCurrentSelectionAfterUpdate: currentSelection.
+
+	self assert: currentSelection items equals: { item }.
+	self deny: isChanged
 ]
 
 { #category : 'tests' }

@@ -12,12 +12,6 @@ Class {
 	#package : 'Calypso-NavigationModel-Tests'
 }
 
-{ #category : 'controlling' }
-ClyItemSelectionStub >> beEmpty [
-
-	items := #(  )
-]
-
 { #category : 'queries' }
 ClyItemSelectionStub >> findItemsSimilarTo: browserItems [
 

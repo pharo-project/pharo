@@ -39,7 +39,7 @@ I maintain several selection objects to always show correct table selection afte
 Main selection is what user selects on table. I manage it in #selection variable, instance of ClyDataSourceSelection.
 
 Next is desiredSelection, instance of ClyDesiredSelection. Every time user passes me new query I am trying to restore desired selection on new items. Idea is to show previously selected items on new data source. I try to find same items and if they not exists I lookup similar items by name.
-I set new desiredSelection instance only when user manually modifies table selection. Until then it is an instance of ClyNoDesiredSelection.
+I set new desiredSelection instance only when user manually modifies table selection. Until then it is empty.
 
 And last type of selection is highlighting, instance of ClyHighlightingSelection. User can set it by:
 
@@ -86,7 +86,7 @@ Internal Representation and Key Implementation Points.
 	browser:		<ClyBrowserMorph>
 	navigationSelector:		<aSymbol>
 	selection:		<ClyDataSourceSelection>
-	desiredSelection:		<ClyDesiredSelection | ClyNoDesiredSelection>
+	desiredSelection:		<ClyDesiredSelection>
 	highlighting:		<ClyHighlightingSelection>	
 	changesWasInitiatedByUser:		<Boolean>
 	shouldRestoreSelection: <Boolean>
@@ -509,7 +509,7 @@ ClyQueryViewMorph >> initialize [
 	self whenDoubleClickDo: [ self triggerDoubleClickCommands ].
 
 	shouldRestoreSelection := true.
-	desiredSelection := ClyNoDesiredSelection new.
+	desiredSelection := ClyDesiredSelection new items: #(  ).
 	changesWasInitiatedByUser := true.
 	treeStructure := #().
 	self setUpDataSource: ClyDataSource empty
