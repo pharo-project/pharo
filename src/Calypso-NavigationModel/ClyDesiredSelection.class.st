@@ -88,6 +88,8 @@ ClyDesiredSelection >> restoreCurrentSelectionAfterUpdate: currentSelection [
 	newItems := isSameAsCurrent
 		ifTrue: [ currentSelection items]
 		ifFalse: [ currentSelection findItemsWith: self actualObjects].
+	"What the user selected is not in this list, so there is nothing to restore: keep the current selection."
+	newItems ifEmpty: [ ^false ].
 
 	currentSelectionIsChanged := (wasSameAsCurrent & isSameAsCurrent) not.
 	currentSelection

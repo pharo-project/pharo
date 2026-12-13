@@ -80,8 +80,7 @@ ClyDesiredSelectionTest >> testUpdateDoesNotSelectAnItemOfTheSameName [
 
 	desiredSelection restoreCurrentSelectionAfterUpdate: currentSelection.
 
-	self assert: currentSelection isEmpty.
-	self deny: currentSelection isSilent
+	self assert: currentSelection isEmpty
 ]
 
 { #category : 'tests' }
@@ -92,4 +91,18 @@ ClyDesiredSelectionTest >> testUpdateSelectsTheSameItemAgain [
 	desiredSelection restoreCurrentSelectionAfterUpdate: currentSelection.
 
 	self assert: currentSelection items equals: { item }
+]
+
+{ #category : 'tests' }
+ClyDesiredSelectionTest >> testUpdateWithoutTheDesiredItemKeepsTheCurrentSelection [
+
+	| isChanged |
+	currentSelection
+		listedItems: { itemOfSameName };
+		items: { itemOfSameName }.
+
+	isChanged := desiredSelection restoreCurrentSelectionAfterUpdate: currentSelection.
+
+	self assert: currentSelection items equals: { itemOfSameName }.
+	self deny: isChanged
 ]

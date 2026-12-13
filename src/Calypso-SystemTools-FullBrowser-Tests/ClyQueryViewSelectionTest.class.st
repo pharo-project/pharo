@@ -190,6 +190,21 @@ ClyQueryViewSelectionTest >> testRemovedItemIsSelectedAgainWhenItReappears [
 	self assert: self selectedMethods equals: { method }
 ]
 
+{ #category : 'tests - updating' }
+ClyQueryViewSelectionTest >> testRemovingTheSelectedItemIsSignalledOnce [
+
+	self show: {
+		method.
+		otherMethod }.
+	self selectByHand: { method }.
+	selectionChanges := 0.
+
+	self updateMethodsTo: { otherMethod }.
+
+	self assert: self selectedMethods isEmpty.
+	self assert: selectionChanges equals: 1
+]
+
 { #category : 'tests - restoring' }
 ClyQueryViewSelectionTest >> testSameItemIsSelectedAgain [
 
@@ -241,6 +256,42 @@ ClyQueryViewSelectionTest >> testUpdateKeepsSeveralSelectedItemsSilently [
 	self assert: self selectedMethods equals: {
 		method.
 		otherMethod }.
+	self assert: selectionChanges equals: 0
+]
+
+{ #category : 'tests - updating' }
+ClyQueryViewSelectionTest >> testUpdateKeepsTheAutomaticSelectionAfterADeselection [
+
+	self show: {
+		method.
+		otherMethod }.
+	self selectByHand: { method }.
+	self selectByHand: #(  ).
+	self selectAutomatically: { otherMethod }.
+	selectionChanges := 0.
+
+	self updateMethodsTo: {
+		methodOfSameName.
+		method.
+		otherMethod }.
+
+	self assert: self selectedMethods equals: { otherMethod }.
+	self assert: selectionChanges equals: 0
+]
+
+{ #category : 'tests - updating' }
+ClyQueryViewSelectionTest >> testUpdateKeepsTheItemSelectedByItsName [
+
+	self show: { method }.
+	self selectByHand: { method }.
+	self show: { methodOfSameName }.
+	selectionChanges := 0.
+
+	self updateMethodsTo: {
+		otherMethod.
+		methodOfSameName }.
+
+	self assert: self selectedMethods equals: { methodOfSameName }.
 	self assert: selectionChanges equals: 0
 ]
 
