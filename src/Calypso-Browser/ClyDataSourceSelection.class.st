@@ -244,7 +244,8 @@ ClyDataSourceSelection >> selectItemsWith: actualObjects [
 ClyDataSourceSelection >> setUpSelectedRows: indexes in: aTableMorph silently: silentSelection [
 	silentSelection
 		ifTrue: [ aTableMorph basicSelectIndexes: indexes ]
-		ifFalse: [ "we should prevent ignoring new selection if indexes are still same"
+		ifFalse: [ "The table announces nothing when the selected rows stay the same, but these rows can show other items now.
+			So we first select a row that does not exist: the table then always sees a change"
 			aTableMorph basicSelectIndexes: #(-1000).
 			aTableMorph selectIndexes: indexes ]
 ]
