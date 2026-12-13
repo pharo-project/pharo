@@ -30,8 +30,9 @@ Class {
 		'results',
 		'scores'
 	],
-	#category : 'HeuristicCompletion-Model',
-	#package : 'HeuristicCompletion-Model'
+	#category : 'HeuristicCompletion-Model-Core',
+	#package : 'HeuristicCompletion-Model',
+	#tag : 'Core'
 }
 
 { #category : 'testing' }
