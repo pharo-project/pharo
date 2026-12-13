@@ -31,8 +31,8 @@ ClyDesiredSelection >> checkItemsOfCurrentSelection: currentSelection [
 	newItems := currentSelection items.
 
 	newItems size = items size ifFalse: [ ^self].
-	newItems do: [ :eachNewItem | items do: [ :eachMyItem |
-		(eachNewItem isSameAs: eachMyItem) ifFalse: [ ^self ] ] ].
+	newItems with: items do: [ :eachNewItem :eachMyItem |
+		(eachNewItem isSameAs: eachMyItem) ifFalse: [ ^self ] ].
 
 	isSameAsCurrent := true
 ]

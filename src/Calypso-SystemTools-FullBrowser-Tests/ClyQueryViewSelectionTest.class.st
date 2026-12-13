@@ -223,6 +223,28 @@ ClyQueryViewSelectionTest >> testUpdateDoesNotSelectAnItemOfTheSameName [
 ]
 
 { #category : 'tests - updating' }
+ClyQueryViewSelectionTest >> testUpdateKeepsSeveralSelectedItemsSilently [
+
+	self show: {
+		method.
+		otherMethod }.
+	self selectByHand: {
+		method.
+		otherMethod }.
+	selectionChanges := 0.
+
+	self updateMethodsTo: {
+		methodOfSameName.
+		method.
+		otherMethod }.
+
+	self assert: self selectedMethods equals: {
+		method.
+		otherMethod }.
+	self assert: selectionChanges equals: 0
+]
+
+{ #category : 'tests - updating' }
 ClyQueryViewSelectionTest >> testUpdateKeepsTheSelectionSilently [
 
 	self show: { method }.

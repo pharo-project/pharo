@@ -33,6 +33,22 @@ ClyDesiredSelectionTest >> testItemThatIsStillSelectedIsKeptSilently [
 ]
 
 { #category : 'tests' }
+ClyDesiredSelectionTest >> testLosingOneOfSeveralItemsIsNotSilent [
+
+	| otherItem |
+	otherItem := ClyBrowserItem named: 'other' with: Symbol.
+	desiredSelection items: { item. itemOfSameName }.
+	currentSelection
+		listedItems: { item. otherItem };
+		items: { item. otherItem }.
+
+	desiredSelection restoreCurrentSelectionAfterUpdate: currentSelection.
+
+	self assert: currentSelection items equals: { item }.
+	self deny: currentSelection isSilent
+]
+
+{ #category : 'tests' }
 ClyDesiredSelectionTest >> testNewItemsSelectTheOneOfTheSameName [
 
 	currentSelection listedItems: { itemOfSameName }.
@@ -41,6 +57,20 @@ ClyDesiredSelectionTest >> testNewItemsSelectTheOneOfTheSameName [
 
 	self assert: currentSelection items equals: { itemOfSameName }.
 	self deny: currentSelection isSilent
+]
+
+{ #category : 'tests' }
+ClyDesiredSelectionTest >> testSeveralItemsThatAreStillSelectedAreKeptSilently [
+
+	desiredSelection items: { item. itemOfSameName }.
+	currentSelection
+		listedItems: { item. itemOfSameName };
+		items: { item. itemOfSameName }.
+
+	desiredSelection restoreCurrentSelectionAfterUpdate: currentSelection.
+
+	self assert: currentSelection items equals: { item. itemOfSameName }.
+	self assert: currentSelection isSilent
 ]
 
 { #category : 'tests' }
