@@ -6,7 +6,7 @@ Class {
 	#tag : 'SingleParametrized'
 }
 
-{ #category : 'tests' }
+{ #category : 'building suites' }
 RBPullUpInstanceVariableParametrizedTest class >> testParameters [
 	^ ParametrizedTestMatrix new
 		addCase: { #rbClass -> RePullUpInstanceVariableRefactoring .
@@ -49,7 +49,7 @@ RBPullUpInstanceVariableParametrizedTest >> tearDown [
 	super tearDown
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBPullUpInstanceVariableParametrizedTest >> testFailurePullUpVariableNotDefined [
 
 	self shouldFail: (self createRefactoringWithModel: model andArguments:

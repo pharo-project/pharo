@@ -38,7 +38,7 @@ CoGlobalVariableFetcherAdditionalTest >> tearDown [
 	super tearDown 
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoGlobalVariableFetcherAdditionalTest >> testCaseSensitive [ 
 
 	"Tests that a case-sensitive filter 'AI' does not return e.g. 'aiGlobal'"
@@ -66,7 +66,7 @@ CoGlobalVariableFetcherAdditionalTest >> testCaseSensitive [
 		self assertEntry: each equals: (expected at: index) ].
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoGlobalVariableFetcherAdditionalTest >> testEmptyPrefixShouldReturnEverything [
 	"Tests fetching with an empty prefix, which should return everything in the environment."
 	
@@ -95,7 +95,7 @@ CoGlobalVariableFetcherAdditionalTest >> testEmptyPrefixShouldReturnEverything [
 		equals: globals asSet
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoGlobalVariableFetcherAdditionalTest >> testEnvironment [ 
 
 	| o | 
@@ -109,7 +109,7 @@ CoGlobalVariableFetcherAdditionalTest >> testEnvironment [
 
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoGlobalVariableFetcherAdditionalTest >> testFirst [
 
 	| fetchedElements expected |
@@ -120,7 +120,7 @@ CoGlobalVariableFetcherAdditionalTest >> testFirst [
 	self assert: fetchedElements size equals: expected size
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoGlobalVariableFetcherAdditionalTest >> testFirstThreeButOnlyTwo [
 
 	| fetchedElements  |
@@ -130,7 +130,7 @@ CoGlobalVariableFetcherAdditionalTest >> testFirstThreeButOnlyTwo [
 	self assert: fetchedElements size equals: expectedElements size
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoGlobalVariableFetcherAdditionalTest >> testNoGlobalsInEnvironment [ 
 
 	"Tests behavior when the environment is empty"
@@ -149,7 +149,7 @@ CoGlobalVariableFetcherAdditionalTest >> testNoGlobalsInEnvironment [
 	self assert: fetchedElements isEmpty
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoGlobalVariableFetcherAdditionalTest >> testNoMatches [
 	"Tests when there is no global matching the prefix."
 	

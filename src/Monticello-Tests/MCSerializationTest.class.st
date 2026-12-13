@@ -44,7 +44,7 @@ MCSerializationTest >> assertVersionsMatchWith: writerClass [
 	self assertVersion: actual matches: expected.
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MCSerializationTest >> testMczSerialization [
 	self assertVersionsMatchWith: MCMczWriter.
 	self assertExtensionProvidedBy: MCMczWriter.
@@ -52,7 +52,7 @@ MCSerializationTest >> testMczSerialization [
 	self assertDependenciesMatchWith: MCMczWriter.
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MCSerializationTest >> testStSerialization [
 
 	| readerClass expected stream actual |

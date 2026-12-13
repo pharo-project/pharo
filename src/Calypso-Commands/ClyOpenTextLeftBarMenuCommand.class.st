@@ -16,7 +16,7 @@ ClyOpenTextLeftBarMenuCommand >> createContextMenu [
 		  on: self context tool
 ]
 
-{ #category : 'execution' }
+{ #category : 'executing' }
 ClyOpenTextLeftBarMenuCommand >> execute [
 
 	| menu |

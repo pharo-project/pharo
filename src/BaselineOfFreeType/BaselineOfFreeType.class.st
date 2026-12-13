@@ -15,14 +15,12 @@ BaselineOfFreeType class >> uiPackageNames [
 BaselineOfFreeType >> baseline: spec [
 
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
 	spec for: #common do: [
 			spec
-				baseline: 'UnifiedFFI' with: [ spec loads: #minimal from: repository ];
-				baseline: 'Display' with: [ spec loads: #Core from: repository ];
-				baseline: 'Fonts' with: [ spec loads: #Core from: repository ];
-				baseline: 'ZincCharacterEncoding' with: [ spec loads: #Core from: repository ].
+				baseline: 'UnifiedFFI' with: [ spec loads: #minimal ];
+				baseline: 'Display' with: [ spec loads: #Core ];
+				baseline: 'Fonts' with: [ spec loads: #Core ];
+				baseline: 'ZincCharacterEncoding' with: [ spec loads: #Core ].
 
 			spec
 				package: 'FreeType' with: [ spec requires: #( 'UnifiedFFI' 'Display' 'Fonts' ) ];

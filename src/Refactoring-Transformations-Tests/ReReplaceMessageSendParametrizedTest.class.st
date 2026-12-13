@@ -6,7 +6,7 @@ Class {
 	#tag : 'SingleParametrized'
 }
 
-{ #category : 'tests' }
+{ #category : 'building suites' }
 ReReplaceMessageSendParametrizedTest class >> testParameters [
 	^ ParametrizedTestMatrix new
 		addCase: { #rbClass -> ReReplaceMessageSendTransformation };
@@ -21,7 +21,7 @@ ReReplaceMessageSendParametrizedTest >> setUp [
 	model := self defaultNamespaceClass onEnvironment: classEnv
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 ReReplaceMessageSendParametrizedTest >> testFailureIncompleteInitializers [
 	"please note that this strange way to create symbol is because some tests are counting symbol
 	and rewriting the code in a bad way so for now do not change them."
@@ -36,7 +36,7 @@ ReReplaceMessageSendParametrizedTest >> testFailureIncompleteInitializers [
 				inAllClasses: true)
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 ReReplaceMessageSendParametrizedTest >> testFailureNotUnderstandNewSelector [
 	self shouldFail: (rbClass
 			replaceCallMethod: #checkClass:
@@ -45,7 +45,7 @@ ReReplaceMessageSendParametrizedTest >> testFailureNotUnderstandNewSelector [
 			permutation: (1 to: 1))
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 ReReplaceMessageSendParametrizedTest >> testFailureNotUnderstandSelector [
 	self shouldFail: (rbClass
 			replaceCallMethod: #checkClass123:

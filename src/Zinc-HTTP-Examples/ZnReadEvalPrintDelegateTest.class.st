@@ -13,7 +13,7 @@ ZnReadEvalPrintDelegateTest >> port [
 	^ 1700 + 32 atRandom
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnReadEvalPrintDelegateTest >> testReadEvalPrint [
 	self withServerDo: [ :server | | x y result |
 		server delegate: ZnReadEvalPrintDelegate new.

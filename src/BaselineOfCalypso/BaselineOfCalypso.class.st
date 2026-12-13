@@ -9,13 +9,10 @@ Class {
 BaselineOfCalypso >> baseline: spec [
 
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
-
 	spec for: #common do: [
 		spec
-			baseline: 'SystemCommands' with: [ spec repository: repository ];
-			baseline: 'CalypsoNavigationModel' with: [ spec repository: repository ].
+			baseline: 'SystemCommands';
+			baseline: 'CalypsoNavigationModel'.
 
 		spec
 			package: #'Calypso-SystemQueries' with: [ spec requires: #( 'CalypsoNavigationModel' ) ];

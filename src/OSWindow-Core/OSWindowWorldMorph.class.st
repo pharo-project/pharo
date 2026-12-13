@@ -53,7 +53,7 @@ OSWindowWorldMorph >> initialize [
 	self addHand: HandMorph new
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 OSWindowWorldMorph >> isResizeable [
 	^ isResizeable
 ]

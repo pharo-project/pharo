@@ -50,7 +50,7 @@ FastDraggingFrameMorph class >> forResizing: aWindow fromLocation: aSideOrCorner
 	^ b
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 FastDraggingFrameMorph >> defaultBorderColor [
 	^ Color gray
 ]
@@ -60,7 +60,7 @@ FastDraggingFrameMorph >> defaultBorderWidth [
 	^ 2
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 FastDraggingFrameMorph >> defaultColor [
 	^ Color gray alpha: 0.15
 ]

@@ -260,7 +260,7 @@ SimpleButtonMorph >> mouseStillDown: evt [
 	(self containsPoint: evt cursorPoint) ifTrue:[self doButtonAction]
 ]
 
-{ #category : 'events - processing' }
+{ #category : 'event handling' }
 SimpleButtonMorph >> mouseStillDownStepRate [
 	"Answer how often I want the #handleMouseStillDown: stepped"
 	^200

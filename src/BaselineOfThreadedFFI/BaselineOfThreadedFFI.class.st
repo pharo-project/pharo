@@ -5,17 +5,15 @@ Class {
 	#package : 'BaselineOfThreadedFFI'
 }
 
-{ #category : 'baseline' }
+{ #category : 'baselines' }
 BaselineOfThreadedFFI >> baseline: spec [
 
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
 	spec for: #common do: [
 			spec postLoadDoIt: #reset.
 
 			"ThreadedFFI extends Bitmap with tfPointerAddress"
-			spec baseline: 'Display' with: [ spec loads: #( 'Core' ) from: repository ].
+			spec baseline: 'Display' with: [ spec loads: #( 'Core' ) ].
 
 			spec
 				package: 'ThreadedFFI' with: [ spec requires: #( 'Display' ) ];

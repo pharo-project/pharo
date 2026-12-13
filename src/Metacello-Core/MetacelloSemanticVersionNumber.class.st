@@ -266,10 +266,10 @@ MetacelloSemanticVersionNumber >> approximateBase [
 ]
 
 { #category : 'resolving' }
-MetacelloSemanticVersionNumber >> baselineOf: aCandidate from: aSource [
-	"The Monticello definitions of the baseline of aCandidate at me, from the repository aSource keeps for its project"
+MetacelloSemanticVersionNumber >> baselineOf: aProjectName in: aRepository from: aSource [
+	"The Monticello definitions of BaselineOf<aProjectName> in aRepository at me, from the repository aSource gives"
 
-	^ (aSource repositoryAt: aCandidate repository) baselineOf: aCandidate project atVersion: self string
+	^ (aSource repositoryAt: aRepository) baselineOf: aProjectName atVersion: self string
 ]
 
 { #category : 'accessing' }
@@ -380,10 +380,17 @@ MetacelloSemanticVersionNumber >> decrementNormalVersionAt: index [
 ]
 
 { #category : 'resolving' }
-MetacelloSemanticVersionNumber >> descriptionOf: aCandidate [
-	"The Metacello repository description to load aCandidate at me: its repository at me. No path: Iceberg reads where the code is from the project"
+MetacelloSemanticVersionNumber >> descriptionIn: aRepository [
+	"The Metacello repository description of aRepository at me. No path: Iceberg reads where the code is from the project"
 
-	^ aCandidate repository , ':' , self string
+	^ aRepository , ':' , self string
+]
+
+{ #category : 'resolving' }
+MetacelloSemanticVersionNumber >> descriptionOf: aCandidate [
+	"The Metacello repository description to load aCandidate at me: its repository at me"
+
+	^ self descriptionIn: aCandidate repository
 ]
 
 { #category : 'enumerating' }
@@ -409,10 +416,10 @@ MetacelloSemanticVersionNumber >> do: elementBlock separatedBy: separatorBlock [
 ]
 
 { #category : 'resolving' }
-MetacelloSemanticVersionNumber >> fileFormatOf: aCandidate from: aSource [
-	"The format of the packages of aCandidate at me, as the repository aSource keeps for its project tells"
+MetacelloSemanticVersionNumber >> fileFormatIn: aRepository from: aSource [
+	"The format of the packages of aRepository at me, as the repository aSource gives tells"
 
-	^ (aSource repositoryAt: aCandidate repository) fileFormatAt: self string
+	^ (aSource repositoryAt: aRepository) fileFormatAt: self string
 ]
 
 { #category : 'resolving' }

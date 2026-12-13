@@ -36,7 +36,7 @@ ClyBrowserModeSwitchMorph >> beBoldIfActive [
 		ifFalse: [ radioButton labelMorph emphasis: TextEmphasis normal emphasisCode]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'initialization' }
 ClyBrowserModeSwitchMorph >> build [
 	radioButton := self theme
 		newRadioButtonIn: self

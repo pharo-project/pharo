@@ -9,7 +9,7 @@ Class {
 	#tag : 'Exception'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 AllocationTest >> testOneGBAllocation [
 	"Documentating a weird bug in the allocator"
 
@@ -24,7 +24,7 @@ AllocationTest >> testOneGBAllocation [
 	self assert: (failed or: [ array size = sz ])
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 AllocationTest >> testOneGWordAllocation [
 	"Documentating a weird bug in the allocator"
 
@@ -42,7 +42,7 @@ AllocationTest >> testOneGWordAllocation [
 	self assert: (failed or: [ array size = sz ])
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 AllocationTest >> testOneMBAllocation [
 	"Documentating a weird bug in the allocator"
 
@@ -53,7 +53,7 @@ AllocationTest >> testOneMBAllocation [
 	self assert: (failed or:[array size = sz])
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 AllocationTest >> testOneMWordAllocation [
 	"Documentating a weird bug in the allocator"
 

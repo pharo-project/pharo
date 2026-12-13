@@ -496,7 +496,7 @@ RubAbstractTextArea >> acceptContents [
 	self changed
 ]
 
-{ #category : 'layout' }
+{ #category : 'dropping/grabbing' }
 RubAbstractTextArea >> acceptDroppingMorph: aMorph event: evt [
 	"This message is sent when a morph is dropped onto me."
 	self addMorphFront: aMorph fromWorldPosition: aMorph position.
@@ -690,12 +690,12 @@ RubAbstractTextArea >> decoratorNamed: aKey [
 	^self paragraph decoratorNamed: aKey
 ]
 
-{ #category : 'defaults' }
+{ #category : 'accessing - defaults' }
 RubAbstractTextArea >> defaultBounds [
 	^ super defaultBounds topLeft corner: self minimumExtent
 ]
 
-{ #category : 'defaults' }
+{ #category : 'accessing - defaults' }
 RubAbstractTextArea >> defaultColor [
 	"Answer the default color/fill style for the receiver. If the settings has been used then honor it, else returns the theme color"
 
@@ -1063,7 +1063,7 @@ RubAbstractTextArea >> handleEdit: editBlock [
 	self selectionChanged	"Note new selection"
 ]
 
-{ #category : 'event handling' }
+{ #category : 'events - processing' }
 RubAbstractTextArea >> handleKeyDown: anEvent [
 
 	editing ifTrue: [ ^ self ].
@@ -1082,7 +1082,7 @@ RubAbstractTextArea >> handleKeystroke: anEvent [
 	anEvent wasHandled: true
 ]
 
-{ #category : 'event handling' }
+{ #category : 'events - processing' }
 RubAbstractTextArea >> handleMouseMove: anEvent [
 	"Re-implemented to allow for mouse-up move events"
 
@@ -1175,7 +1175,7 @@ RubAbstractTextArea >> hasDecoratorNamed: aKey [
 	^ self paragraph hasDecoratorNamed: aKey
 ]
 
-{ #category : 'accessing - editing state' }
+{ #category : 'event handling' }
 RubAbstractTextArea >> hasFocus [
 	^ ( editingState ifNil: [^ false ] ) hasFocus
 ]
@@ -1396,7 +1396,7 @@ RubAbstractTextArea >> menuAllowed: aBoolean [
 	menuAllowed := aBoolean
 ]
 
-{ #category : 'geometry' }
+{ #category : 'layout' }
 RubAbstractTextArea >> minExtent [
 	| minH |
 	minH := scrollPane ifNil: [ 0 ] ifNotNil: [ 60 ].
@@ -1681,7 +1681,7 @@ RubAbstractTextArea >> primarySelectionColor [
 	^ self primarySelection ifNil: [ Color transparent] ifNotNil: [:ps | ps color ]
 ]
 
-{ #category : 'geometry' }
+{ #category : 'private' }
 RubAbstractTextArea >> privateMoveBy: delta [
 	self
 		handleBoundsChange: [
@@ -2029,7 +2029,7 @@ RubAbstractTextArea >> takeKeyboardFocus [
 	^ super takeKeyboardFocus
 ]
 
-{ #category : 'testing' }
+{ #category : 'event handling' }
 RubAbstractTextArea >> takesKeyboardFocus [
 	"Answer whether the receiver can normally take keyboard focus."
 
@@ -2102,7 +2102,7 @@ RubAbstractTextArea >> textStyle: aTextStyle [
 	self  announce: (RubTextStyleChanged morph: self)
 ]
 
-{ #category : 'updating' }
+{ #category : 'theme' }
 RubAbstractTextArea >> themeChanged [
 
 	(self decoratorNamed: #shoutStyler) ifNotNil: [ :styler |

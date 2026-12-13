@@ -22,7 +22,7 @@ SycFileOutClassCommand >> defaultFileName [
 		  ifFalse: [ 'classfileout' ]
 ]
 
-{ #category : 'execution' }
+{ #category : 'executing' }
 SycFileOutClassCommand >> execute [
 
 	Fileouter fileoutNamed: self defaultFileName configureWith: [ :fileouter | context selectedObjects do: [ :class | fileouter addFullClass: class ] ]

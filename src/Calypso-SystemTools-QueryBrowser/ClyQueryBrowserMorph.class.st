@@ -73,7 +73,7 @@ ClyQueryBrowserMorph class >> browseSendersOf: aSymbol [
 	^self openOn: (ClyMessageSendersQuery of: aSymbol)
 ]
 
-{ #category : 'default' }
+{ #category : 'defaults' }
 ClyQueryBrowserMorph class >> defaultQueryResult [
 	^DefaultQueryResult ifNil: [
 		DefaultQueryResult := ClyHierarchicalSystemItemsResult new]

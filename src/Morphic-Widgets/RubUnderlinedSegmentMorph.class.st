@@ -38,7 +38,7 @@ RubUnderlinedSegmentMorph >> defaultBorderColor [
 	^ super defaultColor alpha: 0.5
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 RubUnderlinedSegmentMorph >> defaultColor [
 	^ Color white alpha: 0.05
 ]

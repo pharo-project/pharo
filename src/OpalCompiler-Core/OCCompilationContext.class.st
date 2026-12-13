@@ -484,7 +484,7 @@ OCCompilationContext >> initialize [
 	semanticScope := OCMethodSemanticScope targetingClass: nil class
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 OCCompilationContext >> isScripting [
 	^semanticScope isDoItScope
 ]

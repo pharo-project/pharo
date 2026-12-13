@@ -45,7 +45,7 @@ RTFLeadsToAssertPrimitiveCallCheckerTest >> setUp [
 				yourself
 ]
 
-{ #category : 'tests-visiting' }
+{ #category : 'tests - visiting' }
 RTFLeadsToAssertPrimitiveCallCheckerTest >> testVisitRTFSelfCallNode [
 	self
 		assert: (RTFLeadsToAssertPrimitiveCallChecker new visitRTFSelfCallNode: tree1);

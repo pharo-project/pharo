@@ -35,13 +35,13 @@ MetacelloMVSBaselineSandboxTest >> requirementsOf: bodyLines [
 MetacelloMVSBaselineSandboxTest >> sandboxOnTonel: aString [
 	"A sandbox on the BaselineOf class of the Tonel file aString"
 
-	^ MetacelloMVSBaselineSandbox onDefinitions: (TonelParser parseString: aString)
+	^ MetacelloBaselineSandbox onDefinitions: (TonelParser parseString: aString)
 ]
 
 { #category : 'running' }
 MetacelloMVSBaselineSandboxTest >> sandboxOnTonel: aString repository: aRepositoryString [
 
-	^ MetacelloMVSBaselineSandbox onDefinitions: (TonelParser parseString: aString) repository: aRepositoryString
+	^ MetacelloBaselineSandbox onDefinitions: (TonelParser parseString: aString) repository: aRepositoryString
 ]
 
 { #category : 'tests' }
@@ -188,8 +188,8 @@ MetacelloMVSBaselineSandboxTest >> testLeavesAClassOfTheSameNameUntouched [
 	| superclassBefore sourceBefore sandboxClass |
 	superclassBefore := BaselineOfTestToLock2 superclass.
 	sourceBefore := (BaselineOfTestToLock2 >> #baseline:) sourceCode.
-	sandboxClass := (MetacelloMVSBaselineSandbox
-		                 onDefinitions: (MetacelloMVSBaselineDefinitions
+	sandboxClass := (MetacelloBaselineSandbox
+		                 onDefinitions: (MetacelloBaselineDefinitions
 				                  baselineClassNamed: 'BaselineOfTestToLock2'
 				                  method: 'baseline: spec
 	<baseline>
@@ -214,7 +214,7 @@ MetacelloMVSBaselineSandboxTest >> testLeavesTheExtensionsOfTheBaselinePackageOu
 		             category: '*BaselineOfFoo'
 		             timeStamp: ''
 		             source: 'metacelloSandboxExtension ^ 1'.
-	sandboxClass := (MetacelloMVSBaselineSandbox onDefinitions:
+	sandboxClass := (MetacelloBaselineSandbox onDefinitions:
 		                 (TonelParser parseString: (self tonelOf: { (self baselineMethod: #( 'spec for: #common do: [ spec package: ''Foo'' ]' )) })) , { extension })
 		                baselineClass.
 	self deny: (sandboxClass includesSelector: #metacelloSandboxExtension).

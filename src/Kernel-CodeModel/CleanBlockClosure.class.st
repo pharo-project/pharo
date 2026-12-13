@@ -139,7 +139,7 @@ CleanBlockClosure >> receiver [
 	^ nil
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 CleanBlockClosure >> refersToLiteral: aLiteral [
 	^self compiledBlock refersToLiteral: aLiteral
 ]

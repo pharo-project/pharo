@@ -43,7 +43,7 @@ ClyDesiredSelection >> initialize [
 	isSameAsCurrent := true
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ClyDesiredSelection >> isSameAsCurrent [
 	^ isSameAsCurrent
 ]

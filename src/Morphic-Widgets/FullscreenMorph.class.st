@@ -18,7 +18,7 @@ FullscreenMorph >> contentMorph [
 	^self submorphs first
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 FullscreenMorph >> defaultColor [
 	"Return the receiver's default color."
 
@@ -42,7 +42,7 @@ FullscreenMorph >> initialize [
 		beSticky
 ]
 
-{ #category : 'private - layout' }
+{ #category : 'layout' }
 FullscreenMorph >> layoutChanged [
 	"Don't pass to owner, since the receiver doesn't care! Improves frame rate."
 

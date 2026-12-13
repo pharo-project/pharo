@@ -1287,7 +1287,7 @@ Form >> hackBits: bitThing [
 	bits := bitThing
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 Form >> hasBeenModified [
 	"Return true if something *might* have been drawn into the receiver"
 	^(bits == nil or:[bits class == ByteArray]) not

@@ -31,7 +31,7 @@ ClyOpenMenuGroupCommand >> description [
 	^ menuGroupClass new description
 ]
 
-{ #category : 'execution' }
+{ #category : 'executing' }
 ClyOpenMenuGroupCommand >> execute [
 
 	| menu |

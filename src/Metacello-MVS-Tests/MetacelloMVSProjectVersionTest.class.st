@@ -1,5 +1,5 @@
 "
-I test what MVS reads from baselines (warnings, Pharo versions, replaces, groups, locks), on baselines written by hand in a MetacelloMVSRecordedSource.
+I test what MVS reads from baselines (warnings, Pharo versions, replaces, groups, locks), on baselines written by hand in a MetacelloMVSRecordedRepositorySource.
 "
 Class {
 	#name : 'MetacelloMVSProjectVersionTest',
@@ -85,6 +85,13 @@ MetacelloMVSProjectVersionTest >> projectOf: aProjectSpec [
 	^ aProjectSpec className allButFirst: 'BaselineOf' size
 ]
 
+{ #category : 'helpers' }
+MetacelloMVSProjectVersionTest >> projectVersionOf: aCandidate [
+	"The project version of aCandidate, read from the source written by hand"
+
+	^ (MetacelloMVSResolver source: source) projectVersionOf: aCandidate
+]
+
 { #category : 'tests - dev' }
 MetacelloMVSProjectVersionTest >> resolveInstalled: aBarMinimum [
 
@@ -93,8 +100,8 @@ MetacelloMVSProjectVersionTest >> resolveInstalled: aBarMinimum [
 		version: 'v1.0.0'
 		project: 'Foo'
 		baseline: (self baselineRequiring: { ('Bar' -> ('github://acme/Bar:' , aBarMinimum)) }).
-	^ (MetacelloMVSResolver on: (MetacelloMVSGraph on: source))
-		  installed: { ('Bar' -> (self installed: 'github://acme/Bar:main' project: 'Bar')) } asDictionary;
+	^ (MetacelloMVSResolver source: source)
+		  registry: (self registryInstalling: { (self installed: 'github://acme/Bar:main' project: 'Bar') });
 		  resolve: 'github://acme/Foo:v1.0.0' project: 'Foo'
 ]
 
@@ -112,9 +119,8 @@ MetacelloMVSProjectVersionTest >> resolveWithBarLockedAt: aLockedTag asking: aBa
 				version: each
 				project: 'Bar'
 				baseline: (self baselineRequiring: #(  )) ].
-	^ (MetacelloMVSResolver on: graph)
-		  installed: { ('Bar' -> (self installed: 'github://acme/Bar:' , aLockedTag project: 'Bar')) } asDictionary;
-		  locked: #( 'Bar' );
+	^ (MetacelloMVSResolver on: graph source: source)
+		  registry: (self registryInstalling: { (self installed: 'github://acme/Bar:' , aLockedTag project: 'Bar') } locking: #( 'Bar' ));
 		  resolve: 'github://acme/Foo:v1.0.0' project: 'Foo'
 ]
 
@@ -122,11 +128,10 @@ MetacelloMVSProjectVersionTest >> resolveWithBarLockedAt: aLockedTag asking: aBa
 MetacelloMVSProjectVersionTest >> selectionOf: aRepositoryString project: aProjectName [
 	"The candidate for aRepositoryString at its minimum, for the project aProjectName"
 
-	| parts spec resolver user |
-	parts := MetacelloMVSGraph on: MetacelloMVSRecordedSource new.
-	resolver := MetacelloMVSResolver on: parts.
+	| spec resolver user |
+	resolver := MetacelloMVSResolver source: MetacelloMVSRecordedRepositorySource new.
 	user := MetacelloUserRequest new.
-	spec := parts specFor: aRepositoryString project: aProjectName loads: #(  ).
+	spec := MetacelloMVSGraph new specFor: aRepositoryString project: aProjectName loads: #(  ).
 	^ resolver candidateFor: spec version: (resolver minimumOf: spec) requiredBy: user in: (MetacelloMVSRequirement from: user asked: spec)
 ]
 
@@ -134,8 +139,8 @@ MetacelloMVSProjectVersionTest >> selectionOf: aRepositoryString project: aProje
 MetacelloMVSProjectVersionTest >> setUp [
 
 	super setUp.
-	source := MetacelloMVSRecordedSource new.
-	graph := MetacelloMVSGraph on: source
+	source := MetacelloMVSRecordedRepositorySource new.
+	graph := MetacelloMVSGraph new
 ]
 
 { #category : 'running' }
@@ -186,33 +191,12 @@ MetacelloMVSProjectVersionTest >> testADevProjectAndAVersionOfItsRepositoryAreAn
 		version: 'v1.0.0'
 		project: 'Foo'
 		baseline: (self baselineRequiring: { ('SpecCore' -> 'github://acme/Spec:v1.0.0') }).
-	report := (MetacelloMVSResolver on: graph) resolveRoots: {
+	report := (MetacelloMVSResolver on: graph source: source) resolveRoots: {
 			          (graph specFor: 'github://acme/Foo:v1.0.0' project: 'Foo' loads: #(  )).
 			          ((graph specFor: 'github://acme/Spec:master' project: 'Spec2' loads: #(  ))
 				           beDev;
 				           yourself) }.
 	self assert: (report errors collect: [ :each | each kind ]) asArray equals: #( #siblingConflict )
-]
-
-{ #category : 'tests' }
-MetacelloMVSProjectVersionTest >> testAGraphNeedsASource [
-	self should: [ MetacelloMVSGraph new ] raise: Error
-]
-
-{ #category : 'tests' }
-MetacelloMVSProjectVersionTest >> testAGraphReadsTheDatesOfTheSource [
-
-	| date |
-	date := DateAndTime year: 2020 month: 1 day: 1.
-	source
-		repository: 'github://acme/Foo'
-		version: 'v1.0.0'
-		project: 'Foo'
-		baseline: (self baselineRequiring: #(  )).
-	source repository: 'github://acme/Foo' dates: { ('v1.0.0' -> date) } asDictionary.
-	graph := MetacelloMVSGraph on: source.
-	graph versionsOf: 'github://acme/Foo' ifFail: [ :text | self fail: text ].
-	self assert: (graph datesOf: 'github://acme/Foo') equals: { ('v1.0.0' -> date) } asDictionary
 ]
 
 { #category : 'tests - groups' }
@@ -221,7 +205,7 @@ MetacelloMVSProjectVersionTest >> testAGroupAskedPullsWhatItNeeds [
 	self groupsSetUp.
 	self fooRequiring: #( '		spec baseline: ''Bar'' with: [ spec repository: ''github://acme/Bar:v1.0.0''; loads: #(''Tests'') ].' ).
 
-	self assert: (((MetacelloMVSResolver on: graph) resolve: 'github://acme/Foo:v1.0.0' project: 'Foo') buildList includesKey: 'Tester')
+	self assert: (((MetacelloMVSResolver on: graph source: source) resolve: 'github://acme/Foo:v1.0.0' project: 'Foo') buildList includesKey: 'Tester')
 ]
 
 { #category : 'tests - locks' }
@@ -243,6 +227,19 @@ MetacelloMVSProjectVersionTest >> testALockOfAnotherMajorIsAnError [
 	self
 		assert: (report buildList at: 'Bar') version string equals: 'v1.0.0';
 		assert: (report errors anySatisfy: [ :each | (each kind = #majorConflict) and: [ each text includesSubstring: 'locked' ] ])
+]
+
+{ #category : 'tests' }
+MetacelloMVSProjectVersionTest >> testANewProjectKeepsTheLoadTypeOfItsBaseline [
+	"BaselineOfTestAtomic overrides project to load atomically, as BaselineOfDisplay does for its cyclic packages: the project Metacello records from keeps it"
+
+	| version |
+	version := MetacelloMVSProjectVersion new
+		           baselineClass: BaselineOfTestAtomic;
+		           repositoryDescription: 'http://repo.com';
+		           yourself.
+
+	self assert: version newProject loadType equals: #atomic
 ]
 
 { #category : 'tests - platform' }
@@ -271,7 +268,7 @@ MetacelloMVSProjectVersionTest >> testAProjectIsRaisedToAHigherProjectOfItsRepos
 		baseline: (self baselineRequiring: {
 					 ('SpecCore' -> 'github://acme/Spec:v1.1.0').
 					 ('Spec2' -> 'github://acme/Spec:v1.0.0') }).
-	report := (MetacelloMVSResolver on: graph) resolve: 'github://acme/Foo:v1.0.0' project: 'Foo'.
+	report := (MetacelloMVSResolver on: graph source: source) resolve: 'github://acme/Foo:v1.0.0' project: 'Foo'.
 	self assert: report resolves.
 	self assert: (report buildList at: 'Spec2') version string equals: 'v1.1.0'.
 	self assert: (report buildList at: 'SpecCore') version string equals: 'v1.1.0'
@@ -290,7 +287,7 @@ MetacelloMVSProjectVersionTest >> testAProjectIsRaisedWithAnotherProjectOfItsRep
 		baseline: (self baselineRequiring: {
 					 ('Spec2' -> 'github://acme/Spec:v1.0.0').
 					 ('SpecCore' -> 'github://acme/Spec:v1.1.0') }).
-	report := (MetacelloMVSResolver on: graph) resolve: 'github://acme/Foo:v1.0.0' project: 'Foo'.
+	report := (MetacelloMVSResolver on: graph source: source) resolve: 'github://acme/Foo:v1.0.0' project: 'Foo'.
 	self assert: report resolves.
 	self assert: (report buildList associations collect: [ :each | each key -> each value version string ]) asDictionary equals: {
 			('Foo' -> 'v1.0.0').
@@ -299,6 +296,20 @@ MetacelloMVSProjectVersionTest >> testAProjectIsRaisedWithAnotherProjectOfItsRep
 	self
 		assert: ((report infos select: [ :each | each kind = #raisedWithSibling ]) collect: [ :each | each text ]) asArray
 		equals: #( 'Spec2 v1.0.0 is raised to v1.1.0 with SpecCore, from one repository' )
+]
+
+{ #category : 'tests' }
+MetacelloMVSProjectVersionTest >> testAResolverReadsTheDatesOfItsSource [
+
+	| date |
+	date := DateAndTime year: 2020 month: 1 day: 1.
+	source
+		repository: 'github://acme/Foo'
+		version: 'v1.0.0'
+		project: 'Foo'
+		baseline: (self baselineRequiring: #(  )).
+	source repository: 'github://acme/Foo' dates: { ('v1.0.0' -> date) } asDictionary.
+	self assert: ((MetacelloMVSResolver source: source) datesOf: 'github://acme/Foo') equals: { ('v1.0.0' -> date) } asDictionary
 ]
 
 { #category : 'tests' }
@@ -315,7 +326,7 @@ MetacelloMVSProjectVersionTest >> testAnAliasIsNamedAfterItsBaseline [
 				    '		spec project: ''BarCore'' copyFrom: ''Bar'' with: [ spec loads: #(''Core'') ].'
 				    '		spec package: ''Core'' with: [ spec requires: #(''BarCore'') ] ]' )).
 	selection := self selectionOf: 'github://acme/Foo:v1.0.0' project: 'Foo'.
-	self assert: ((graph projectVersionOf: selection) references collect: [ :each | self projectOf: each ]) asSet equals: #( 'Bar' ) asSet.
+	self assert: ((self projectVersionOf: selection) references collect: [ :each | self projectOf: each ]) asSet equals: #( 'Bar' ) asSet.
 	self assert: ((self warningsOf: selection) anySatisfy: [ :each | each = 'project:copyFrom:with:' ])
 ]
 
@@ -334,8 +345,8 @@ MetacelloMVSProjectVersionTest >> testAnInstalledVersionThatIsNotLockedIsRaised 
 				version: each
 				project: 'Bar'
 				baseline: (self baselineRequiring: #(  )) ].
-	report := (MetacelloMVSResolver on: graph)
-		          installed: { ('github://acme/Bar' -> (self installed: 'github://acme/Bar:v1.0.0' project: 'Bar')) } asDictionary;
+	report := (MetacelloMVSResolver on: graph source: source)
+		          registry: (self registryInstalling: { (self installed: 'github://acme/Bar:v1.0.0' project: 'Bar') });
 		          resolve: 'github://acme/Foo:v1.0.0' project: 'Foo'.
 	self assert: (report buildList at: 'Bar') version string equals: 'v1.2.0'
 ]
@@ -351,7 +362,7 @@ MetacelloMVSProjectVersionTest >> testGroupsAskedAddUpAndTheVersionIsReadAgain [
 		   '		spec package: ''Foo-Tests'' with: [ spec requires: #(''BarTests'') ].'
 		   '		spec group: ''default'' with: #(''Core'' ''Foo-Tests'').' ).
 
-	report := (MetacelloMVSResolver on: graph) resolve: 'github://acme/Foo:v1.0.0' project: 'Foo'.
+	report := (MetacelloMVSResolver on: graph source: source) resolve: 'github://acme/Foo:v1.0.0' project: 'Foo'.
 	self assert: (report buildList includesKey: 'Tester').
 	self assert: (report requirements select: [ :each | each repository = 'github://acme/Tester' ]) size equals: 1
 ]
@@ -365,7 +376,7 @@ MetacelloMVSProjectVersionTest >> testReadsTheReplacesOfABaseline [
 		project: 'Foo'
 		baseline: (self pharoBaseline: '		spec replace: ''Bloc'' with: ''github://me/Bloc:v3.0.1-fix/src''.').
 	self
-		assert: (graph projectVersionOf: (self selectionOf: 'github://acme/Foo:v1.0.0' project: 'Foo')) replacements
+		assert: (self projectVersionOf: (self selectionOf: 'github://acme/Foo:v1.0.0' project: 'Foo')) replacements
 		equals: { ('Bloc' -> 'github://me/Bloc:v3.0.1-fix/src') } asDictionary
 ]
 
@@ -378,7 +389,7 @@ MetacelloMVSProjectVersionTest >> testReadsTheRequirementsFromATonelBaseline [
 		version: 'v1.0.0'
 		project: 'Foo'
 		baseline: (self baselineRequiring: { ('Bar' -> 'github://acme/Bar:v1.2.0') }).
-	requirements := (graph projectVersionOf: (self selectionOf: 'github://acme/Foo:v1.0.0' project: 'Foo')) references.
+	requirements := (self projectVersionOf: (self selectionOf: 'github://acme/Foo:v1.0.0' project: 'Foo')) references.
 	self assert: (requirements collect: [ :each | self descriptionOf: each ]) asArray equals: #( 'github://acme/Bar:v1.2.0' )
 ]
 
@@ -401,7 +412,7 @@ MetacelloMVSProjectVersionTest >> testResolvesThroughAGraph [
 		version: 'v1.2.0'
 		project: 'Bar'
 		baseline: (self baselineRequiring: #(  )).
-	buildList := ((MetacelloMVSResolver on: (MetacelloMVSGraph on: source)) resolve: 'github://acme/Foo:v1.0.0' project: 'Foo') buildList.
+	buildList := ((MetacelloMVSResolver source: source) resolve: 'github://acme/Foo:v1.0.0' project: 'Foo') buildList.
 	self assert: (buildList at: 'Bar') version string equals: 'v1.1.0'
 ]
 
@@ -411,7 +422,7 @@ MetacelloMVSProjectVersionTest >> testTheDefaultGroupsLeaveOutWhatOnlyTestsNeed 
 	self groupsSetUp.
 	self fooRequiring: #( '		spec baseline: ''Bar'' with: [ spec repository: ''github://acme/Bar:v1.0.0'' ].' ).
 
-	self deny: (((MetacelloMVSResolver on: graph) resolve: 'github://acme/Foo:v1.0.0' project: 'Foo') buildList includesKey: 'Tester')
+	self deny: (((MetacelloMVSResolver on: graph source: source) resolve: 'github://acme/Foo:v1.0.0' project: 'Foo') buildList includesKey: 'Tester')
 ]
 
 { #category : 'tests - groups' }
@@ -419,9 +430,9 @@ MetacelloMVSProjectVersionTest >> testTheRootLoadsTheGroupsAsked [
 
 	self groupsSetUp.
 	self
-		deny: (((MetacelloMVSResolver on: graph) resolve: 'github://acme/Bar:v1.0.0' project: 'Bar' loads: #(  )) buildList includesKey: 'Tester');
+		deny: (((MetacelloMVSResolver on: graph source: source) resolve: 'github://acme/Bar:v1.0.0' project: 'Bar' loads: #(  )) buildList includesKey: 'Tester');
 		assert:
-			(((MetacelloMVSResolver on: graph) resolve: 'github://acme/Bar:v1.0.0' project: 'Bar' loads: #( 'Tests' )) buildList includesKey: 'Tester')
+			(((MetacelloMVSResolver on: graph source: source) resolve: 'github://acme/Bar:v1.0.0' project: 'Bar' loads: #( 'Tests' )) buildList includesKey: 'Tester')
 ]
 
 { #category : 'tests - siblings' }
@@ -436,7 +447,7 @@ MetacelloMVSProjectVersionTest >> testTwoMajorsOfOneRepositoryAreAnErrorAcrossPr
 		baseline: (self baselineRequiring: {
 					 ('SpecCore' -> 'github://acme/Spec:v2.0.0').
 					 ('Spec2' -> 'github://acme/Spec:v1.0.0') }).
-	report := (MetacelloMVSResolver on: graph) resolve: 'github://acme/Foo:v1.0.0' project: 'Foo'.
+	report := (MetacelloMVSResolver on: graph source: source) resolve: 'github://acme/Foo:v1.0.0' project: 'Foo'.
 	self deny: report resolves.
 	self assert: (report errors anySatisfy: [ :each | each kind = #siblingConflict or: [ each kind = #majorConflict ] ])
 ]
@@ -461,7 +472,7 @@ MetacelloMVSProjectVersionTest >> testTwoProjectsOfOneRepositoryAreReadEachFromI
 		version: 'v1.0.0'
 		project: 'Tester'
 		baseline: (self baselineRequiring: #(  )).
-	report := (MetacelloMVSResolver on: graph) resolve: 'github://acme/Spec:v1.0.0' project: 'Spec2'.
+	report := (MetacelloMVSResolver on: graph source: source) resolve: 'github://acme/Spec:v1.0.0' project: 'Spec2'.
 	self assert: report resolves.
 	self assert: report buildList keys asSortedCollection asArray equals: #( 'Spec2' 'SpecCore' 'Tester' )
 ]
@@ -470,5 +481,5 @@ MetacelloMVSProjectVersionTest >> testTwoProjectsOfOneRepositoryAreReadEachFromI
 MetacelloMVSProjectVersionTest >> warningsOf: aCandidate [
 	"The texts of the warnings reading the baseline of aCandidate gives"
 
-	^ ((graph projectVersionOf: aCandidate) findings select: [ :each | each isWarning ]) collect: [ :each | each text ]
+	^ ((self projectVersionOf: aCandidate) findings select: [ :each | each isWarning ]) collect: [ :each | each text ]
 ]

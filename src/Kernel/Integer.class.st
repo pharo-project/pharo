@@ -1044,7 +1044,7 @@ Integer >> isInteger [
 	^ true
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 Integer >> isLarge [
 	^ self subclassResponsibility
 ]

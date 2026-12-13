@@ -20,7 +20,7 @@ HECompiledBlock class >> tag [
 	^ 28
 ]
 
-{ #category : 'reading' }
+{ #category : 'converting' }
 HECompiledBlock >> asLiteralIn: anEnvironment [
 
 	| containingBlockOrMethod newBlock literalSpace previousBlock |
