@@ -86,18 +86,17 @@ MetacelloMVSGraph >> projectVersionOf: aCandidate for: aResolver [
 MetacelloMVSGraph >> projectVersionOf: aCandidate readBy: aResolver [
 	"Read the baseline aResolver reads for aCandidate and run it in the sandbox, as the version of aCandidate. Never signals: the baseline is third-party code, so whatever it fails with becomes a problem saying the cause; the report names the version. A baseline that does not compile says why in one line. The problems, of reading it and of running it, are about the request of aCandidate, the first that asked for this version"
 
-	| projectVersion baselineDefinitions |
+	| projectVersion |
 	projectVersion := MetacelloMVSProjectVersion new
 		           request: aCandidate request;
 		           yourself.
-	baselineDefinitions := aResolver baselineOf: aCandidate into: projectVersion.
-	baselineDefinitions hasBaseline ifFalse: [ ^ projectVersion ].
-	[
-		[ self read: baselineDefinitions of: aCandidate into: projectVersion ]
-			on: OCCompilationError
-			do: [ :error | projectVersion error: #baselineFailure text: (self causeOf: error) ] ]
-		on: Error
-		do: [ :error | projectVersion error: #baselineFailure text: error description ].
+	aResolver baselineOf: aCandidate into: projectVersion ifFound: [ :baselineDefinitions |
+		[
+			[ self read: baselineDefinitions of: aCandidate into: projectVersion ]
+				on: OCCompilationError
+				do: [ :error | projectVersion error: #baselineFailure text: (self causeOf: error) ] ]
+			on: Error
+			do: [ :error | projectVersion error: #baselineFailure text: error description ] ].
 	^ projectVersion
 ]
 

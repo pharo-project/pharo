@@ -1,7 +1,7 @@
 "
-I am what a repository source answers for one version: the Monticello definitions of its BaselineOf class, as read from wherever the source keeps it. MetacelloMVSGraph runs them in the sandbox. The problems found while reading them go to the report the reader gives (see MetacelloRepositorySource>>baselineOf:in:at:into:).
+I am what a repository source reads for one version: the Monticello definitions of its BaselineOf class, as read from wherever the source keeps it. MetacelloMVSGraph runs them in the sandbox. A source gives me only when there is a baseline to read; the problems found while reading go to the report the reader gives (see MetacelloRepositorySource>>baselineOf:in:at:into:ifFound:).
 
-definitions: the class and method definitions of the BaselineOf, or nil when there is no baseline to read (the report says why).
+definitions: the class and method definitions of the BaselineOf.
 repositoryDescription: where the baseline was read from, as repository:version/path, what the baseline sees as its own repository.
 "
 Class {
@@ -40,23 +40,10 @@ MetacelloBaselineDefinitions class >> definitions: aCollection repository: aStri
 	^ self new setDefinitions: aCollection repository: aString
 ]
 
-{ #category : 'instance creation' }
-MetacelloBaselineDefinitions class >> none [
-	"No baseline was found: the report of the reading says why"
-
-	^ self new
-]
-
 { #category : 'accessing' }
 MetacelloBaselineDefinitions >> definitions [
 
 	^ definitions
-]
-
-{ #category : 'testing' }
-MetacelloBaselineDefinitions >> hasBaseline [
-
-	^ definitions isNotNil
 ]
 
 { #category : 'accessing' }

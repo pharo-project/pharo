@@ -26,23 +26,20 @@ Class {
 }
 
 { #category : 'reading' }
-MetacelloRepositorySource >> baselineOf: aProjectName in: aRepository at: aVersion into: aReport [
-	"The MetacelloBaselineDefinitions of BaselineOf<aProjectName> in aRepository (type://owner/name, no version), read as aVersion says: at a tag, or as its description is written (see MetacelloDevVersion). Read from the repository I create, with a warning when its packages are in FileTree format. Never signals: what cannot be read is an error, and the answer has no baseline. aReport gets the problems: anything that answers error:text: and warning:text:"
+MetacelloRepositorySource >> baselineOf: aProjectName in: aRepository at: aVersion into: aReport ifFound: aBlock [
+	"Read BaselineOf<aProjectName> in aRepository (type://owner/name, no version) as aVersion says: at a tag, or as its description is written (see MetacelloDevVersion). Read from the repository I create, with a warning when its packages are in FileTree format. aBlock is given its MetacelloBaselineDefinitions when there is one to read. Never signals: what cannot be read is an error of aReport, anything that answers error:text: and warning:text:"
 
 	| definitions format |
 	[
 		definitions := aVersion baselineOf: aProjectName in: aRepository from: self.
 		format := aVersion fileFormatIn: aRepository from: self ]
 		on: Error
-		do: [ :error |
-				aReport error: #repositoryFailure text: aRepository , ': ' , error description.
-				^ MetacelloBaselineDefinitions none ].
+		do: [ :error | ^ aReport error: #repositoryFailure text: aRepository , ': ' , error description ].
 	definitions ifNil: [
-			aReport error: #missingBaseline text: aRepository , ' ' , aVersion printString , ' has no BaselineOf' , aProjectName.
-			^ MetacelloBaselineDefinitions none ].
+		^ aReport error: #missingBaseline text: aRepository , ' ' , aVersion printString , ' has no BaselineOf' , aProjectName ].
 	format = #filetree ifTrue: [
 		aReport warning: #fileTreeFormat text: aRepository , ' ' , aVersion printString , ' is in FileTree format, to deprecate for Tonel' ].
-	^ MetacelloBaselineDefinitions definitions: definitions repository: (aVersion descriptionIn: aRepository)
+	^ aBlock value: (MetacelloBaselineDefinitions definitions: definitions repository: (aVersion descriptionIn: aRepository))
 ]
 
 { #category : 'accessing' }

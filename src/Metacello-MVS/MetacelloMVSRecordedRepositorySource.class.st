@@ -28,20 +28,19 @@ MetacelloMVSRecordedRepositorySource >> addAll: aRecordedSource [
 ]
 
 { #category : 'reading' }
-MetacelloMVSRecordedRepositorySource >> baselineOf: aProjectName in: aRepository at: aVersion into: aReport [
-	"What the baseline was when it was recorded, where it is read from (aRepository at aVersion, or the description of a dev version), its problems given to aReport; what made its repository unreadable there; or that it was not recorded"
+MetacelloMVSRecordedRepositorySource >> baselineOf: aProjectName in: aRepository at: aVersion into: aReport ifFound: aBlock [
+	"What the baseline was when it was recorded, where it is read from (aRepository at aVersion, or the description of a dev version), its problems given to aReport; or what made its repository unreadable there; or that it was not recorded"
 
 	| description key |
 	description := aVersion descriptionIn: aRepository.
 	key := description -> ('BaselineOf' , aProjectName).
 	baselines at: key ifPresent: [ :definitions |
 		self report: (problems at: key) to: aReport.
-		^ definitions ].
+		^ aBlock value: definitions ].
 	self
 		report: (unreadable at: description ifAbsent: [
 			 { { #repositoryFailure. #error. 'Not recorded: the baseline of ' , aRepository , ' ' , aVersion printString } } ])
-		to: aReport.
-	^ MetacelloBaselineDefinitions none
+		to: aReport
 ]
 
 { #category : 'initialization' }
@@ -58,6 +57,17 @@ MetacelloMVSRecordedRepositorySource >> initialize [
 ]
 
 { #category : 'building' }
+MetacelloMVSRecordedRepositorySource >> problemsOf: aCollectionOfFindings [
+	"The findings a recording got, as the fixture writes them. Their request is the recording's: only kind, severity and text are kept"
+
+	^ (aCollectionOfFindings collect: [ :each |
+		   {
+			   each kind.
+			   each severity.
+			   each text } ]) asArray
+]
+
+{ #category : 'building' }
 MetacelloMVSRecordedRepositorySource >> readFrom: aRepositoryDescription baseline: aBaselineDefinitions [
 	"A baseline read from aRepositoryDescription with no problem (see readFrom:baseline:problems:)"
 
@@ -66,29 +76,26 @@ MetacelloMVSRecordedRepositorySource >> readFrom: aRepositoryDescription baselin
 
 { #category : 'building' }
 MetacelloMVSRecordedRepositorySource >> readFrom: aRepositoryDescription baseline: aBaselineDefinitions findings: aCollectionOfFindings [
-	"A baseline a recording read, with the findings of reading it. Their request is the recording's: only what the fixture writes is kept"
+	"A baseline a recording read, with the findings of reading it (see problemsOf:)"
 
-	self
-		readFrom: aRepositoryDescription
-		baseline: aBaselineDefinitions
-		problems: (aCollectionOfFindings collect: [ :each |
-				 {
-					 each kind.
-					 each severity.
-					 each text } ])
+	self readFrom: aRepositoryDescription baseline: aBaselineDefinitions problems: (self problemsOf: aCollectionOfFindings)
 ]
 
 { #category : 'building' }
 MetacelloMVSRecordedRepositorySource >> readFrom: aRepositoryDescription baseline: aBaselineDefinitions problems: aCollectionOfProblems [
-	"A baseline read from aRepositoryDescription (a repository at a version or ref), with the problems of reading it as #( kind severity text ), kept by where it was read from and by its class: one repository can hold the baselines of several projects. One that could not be read (no baseline class known) is kept for where it was read from"
+	"A baseline read from aRepositoryDescription (a repository at a version or ref), with the problems of reading it as #( kind severity text ), kept by where it was read from and by its class: one repository can hold the baselines of several projects"
 
 	| key |
-	aBaselineDefinitions hasBaseline ifFalse: [
-		unreadable at: aRepositoryDescription put: aCollectionOfProblems asArray.
-		^ self ].
 	key := aRepositoryDescription -> (aBaselineDefinitions definitions detect: [ :each | each isClassDefinition ]) className asString.
 	baselines at: key put: aBaselineDefinitions.
 	problems at: key put: aCollectionOfProblems asArray
+]
+
+{ #category : 'building' }
+MetacelloMVSRecordedRepositorySource >> readFrom: aRepositoryDescription unreadableFindings: aCollectionOfFindings [
+	"A recording found no baseline to read at aRepositoryDescription, for the findings aCollectionOfFindings"
+
+	unreadable at: aRepositoryDescription put: (self problemsOf: aCollectionOfFindings)
 ]
 
 { #category : 'building' }
