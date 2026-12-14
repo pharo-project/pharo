@@ -43,6 +43,15 @@ MetacelloInteractiveResolverTest >> lockSpec: aName [
 		  yourself
 ]
 
+{ #category : 'private' }
+MetacelloInteractiveResolverTest >> registrationNamed: aClassName [
+
+	^ MetacelloProjectRegistry
+		  registrationNamed: aClassName
+		  ifPresent: [ :each | each ]
+		  ifAbsent: [ self fail: aClassName , ' is not registered' ]
+]
+
 { #category : 'tests' }
 MetacelloInteractiveResolverTest >> resolveDiamondOnConflict: aBlock [
 	"TestDiamond reaches TestToLock2 twice: from http://v1.com (Left, first) and from http://v2.com (Right). aBlock handles the conflict between them"
@@ -157,6 +166,24 @@ MetacelloInteractiveResolverTest >> testADevRootWinsOverTheVersionAReferenceAsks
 ]
 
 { #category : 'tests' }
+MetacelloInteractiveResolverTest >> testALoadDoesNotRegisterALockedProjectItSkipsAsLoaded [
+
+	Metacello new
+		baseline: 'TestToLock2';
+		repository: 'http://repo.com';
+		lock.
+
+	Metacello new
+		baseline: 'TestToLock1';
+		repository: 'http://repo.com';
+		loader: MetacelloTestLoader new;
+		load.
+
+	self deny: (self registrationNamed: 'BaselineOfTestToLock2') loadedInImage.
+	self assert: (self registrationNamed: 'BaselineOfTestToLock2') locked
+]
+
+{ #category : 'tests' }
 MetacelloInteractiveResolverTest >> testALoadErrorListsEachErrorAfterItsKind [
 
 	| error |
@@ -206,6 +233,24 @@ MetacelloInteractiveResolverTest >> testALoadKeepsItsResolution [
 
 	self assert: (metacello resolution roots collect: [ :each | each projectSpec name ]) asArray equals: #( 'TestToLock1' ).
 	self deny: metacello resolution hasErrors
+]
+
+{ #category : 'tests' }
+MetacelloInteractiveResolverTest >> testALoadRegistersAProjectOnlyRegisteredBeforeAsLoaded [
+
+	Metacello new
+		baseline: 'TestToLock2';
+		repository: 'http://repo.com';
+		register.
+	self deny: (self registrationNamed: 'BaselineOfTestToLock2') loadedInImage.
+
+	Metacello new
+		baseline: 'TestToLock1';
+		repository: 'http://repo.com';
+		loader: MetacelloTestLoader new;
+		load.
+
+	self assert: (self registrationNamed: 'BaselineOfTestToLock2') loadedInImage
 ]
 
 { #category : 'tests' }
