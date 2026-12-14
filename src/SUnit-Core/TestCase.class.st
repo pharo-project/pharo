@@ -279,6 +279,22 @@ TestCase class >> defaultTimeLimitSecs: aNumber [
 	self defaultTimeLimit: aNumber seconds
 ]
 
+{ #category : 'settings' }
+TestCase class >> defaultTimeLimitSettingOn: aBuilder [
+
+	<systemsettings>
+	(aBuilder group: #sunit)
+		label: 'SUnit';
+		parentName: #pharoSystem;
+		description: 'SUnit';
+		with: [
+				(aBuilder setting: #defaultTimeLimitSecs)
+					target: self;
+					defaultValue: 10.0;
+					label: 'Default time limit for tests (secs)';
+					description: 'Detault time limit in seconds for test execution' ]
+]
+
 { #category : 'history' }
 TestCase class >> forgetStatusOf: aSelector [
 	"Forget the last status of aSelector, for example because the method changed. The announcement updates the test icons."
