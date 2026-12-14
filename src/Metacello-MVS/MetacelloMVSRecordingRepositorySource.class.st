@@ -13,11 +13,12 @@ Class {
 }
 
 { #category : 'reading' }
-MetacelloMVSRecordingRepositorySource >> baselineOf: aProjectName in: aRepository at: aVersion [
+MetacelloMVSRecordingRepositorySource >> baselineOf: aProjectName in: aRepository at: aVersion into: aProjectVersion [
+	"aProjectVersion is new: after the reading, its findings are the problems of reading the baseline"
 
 	| baseline |
-	baseline := source baselineOf: aProjectName in: aRepository at: aVersion.
-	recorded readFrom: (aVersion descriptionIn: aRepository) baseline: baseline.
+	baseline := source baselineOf: aProjectName in: aRepository at: aVersion into: aProjectVersion.
+	recorded readFrom: (aVersion descriptionIn: aRepository) baseline: baseline findings: aProjectVersion findings.
 	^ baseline
 ]
 
@@ -52,6 +53,13 @@ MetacelloMVSRecordingRepositorySource >> repositoryFor: aRepositorySpec [
 	"The repository of the source I record"
 
 	^ source repositoryFor: aRepositorySpec
+]
+
+{ #category : 'reading' }
+MetacelloMVSRecordingRepositorySource >> repositoryHoldsBaselineOf: aProjectSpec [
+	"Not recorded: when the baseline is there, it is read afterwards, and that is recorded"
+
+	^ source repositoryHoldsBaselineOf: aProjectSpec
 ]
 
 { #category : 'recording' }

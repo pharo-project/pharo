@@ -73,32 +73,32 @@ MetacelloMVSGraph >> projectOf: aProjectSpec [
 ]
 
 { #category : 'reading' }
-MetacelloMVSGraph >> projectVersionFrom: aBaselineDefinitions of: aCandidate [
-	"Run the baseline in the sandbox, as the version of aCandidate. Never signals: the baseline is third-party code, so whatever it fails with becomes a problem saying the cause; the report names the version. A baseline that does not compile says why in one line. The problems are about the request of aCandidate, the first that asked for this version"
-
-	| projectVersion |
-	projectVersion := MetacelloMVSProjectVersion new
-		           request: aCandidate request;
-		           yourself.
-	aBaselineDefinitions addProblemsTo: projectVersion.
-	aBaselineDefinitions hasBaseline ifFalse: [ ^ projectVersion ].
-	[
-		[ self read: aBaselineDefinitions of: aCandidate into: projectVersion ]
-			on: OCCompilationError
-			do: [ :error | projectVersion error: #baselineFailure text: (self causeOf: error) ] ]
-		on: Error
-		do: [ :error | projectVersion error: #baselineFailure text: error description ].
-	^ projectVersion
-]
-
-{ #category : 'reading' }
 MetacelloMVSGraph >> projectVersionOf: aCandidate for: aResolver [
 	"The project of aCandidate at its version, with what its baseline declares: given by hand for its repository at that version, or read once from the baseline definitions aResolver reads for aCandidate. Kept by where it is read from and by project: one repository can hold the baselines of several projects (Spec2 and SpecCore)"
 
 	^ projectVersions at: aCandidate repositoryDescription -> aCandidate project ifAbsentPut: [
 		  givenProjectVersions
 			  at: aCandidate repositoryDescription
-			  ifAbsent: [ self projectVersionFrom: (aResolver baselineOf: aCandidate) of: aCandidate ] ]
+			  ifAbsent: [ self projectVersionOf: aCandidate readBy: aResolver ] ]
+]
+
+{ #category : 'reading' }
+MetacelloMVSGraph >> projectVersionOf: aCandidate readBy: aResolver [
+	"Read the baseline aResolver reads for aCandidate and run it in the sandbox, as the version of aCandidate. Never signals: the baseline is third-party code, so whatever it fails with becomes a problem saying the cause; the report names the version. A baseline that does not compile says why in one line. The problems, of reading it and of running it, are about the request of aCandidate, the first that asked for this version"
+
+	| projectVersion baselineDefinitions |
+	projectVersion := MetacelloMVSProjectVersion new
+		           request: aCandidate request;
+		           yourself.
+	baselineDefinitions := aResolver baselineOf: aCandidate into: projectVersion.
+	baselineDefinitions hasBaseline ifFalse: [ ^ projectVersion ].
+	[
+		[ self read: baselineDefinitions of: aCandidate into: projectVersion ]
+			on: OCCompilationError
+			do: [ :error | projectVersion error: #baselineFailure text: (self causeOf: error) ] ]
+		on: Error
+		do: [ :error | projectVersion error: #baselineFailure text: error description ].
+	^ projectVersion
 ]
 
 { #category : 'reading' }

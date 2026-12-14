@@ -370,16 +370,15 @@ MetacelloMVSProjectVersionTest >> testGroupsAskedAddUpAndTheVersionIsReadAgain [
 { #category : 'tests' }
 MetacelloMVSProjectVersionTest >> testProblemsOfReadingABaselineAreFindingsOfItsRequest [
 
-	| definitions recorded candidate projectVersion finding |
-	definitions := (MetacelloBaselineDefinitions
-		                baselineClassNamed: #BaselineOfFoo
-		                method: (self baselineRequiring: #(  ))
-		                repository: 'github://acme/Foo:v1.0.0')
-		               warning: #writtenPath text: 'writes the path src';
-		               yourself.
+	| recorded candidate projectVersion finding |
 	recorded := MetacelloMVSRecordedRepositorySource new
 		            repository: 'github://acme/Foo' versions: #( 'v1.0.0' );
-		            repository: 'github://acme/Foo' at: 'v1.0.0' baseline: definitions;
+		            readFrom: 'github://acme/Foo:v1.0.0'
+		            baseline: (MetacelloBaselineDefinitions
+				             baselineClassNamed: #BaselineOfFoo
+				             method: (self baselineRequiring: #(  ))
+				             repository: 'github://acme/Foo:v1.0.0')
+		            problems: #( #( #writtenPath #warning 'writes the path src' ) );
 		            yourself.
 	candidate := self selectionOf: 'github://acme/Foo:v1.0.0' project: 'Foo'.
 	projectVersion := (MetacelloMVSResolver source: recorded) projectVersionOf: candidate.

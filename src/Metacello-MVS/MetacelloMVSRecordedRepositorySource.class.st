@@ -1,5 +1,8 @@
 "
-I am a repository source that answers from versions and baselines given up front: replayed from what another source answered (see MetacelloMVSRecordingRepositorySource), or written by hand in tests (repository:version:project:baseline:). I keep versions, dates, failures to read versions, and the definitions of each baseline. storeOn: writes me as Smalltalk code, to keep as a fixture.
+I am a repository source that answers from versions and baselines given up front: replayed from what another source answered (see MetacelloMVSRecordingRepositorySource), or written by hand in tests (repository:version:project:baseline:). I keep versions, dates, failures to read versions, the definitions of each baseline, and the problems of reading them. storeOn: writes me as Smalltalk code, to keep as a fixture.
+
+problems: for each baseline (where it was read from -> its class), the problems of reading it, as the fixture writes them: #( kind severity text ). They have no request: the request is the one of whoever reads me, and baselineOf:in:at:into: makes them findings of its report.
+unreadable: for each place with no baseline to read, the problems that say why, in the same form.
 "
 Class {
 	#name : 'MetacelloMVSRecordedRepositorySource',
@@ -10,7 +13,8 @@ Class {
 		'versionFailures',
 		'redirects',
 		'unreadable',
-		'versionNames'
+		'versionNames',
+		'problems'
 	],
 	#category : 'Metacello-MVS',
 	#package : 'Metacello-MVS'
@@ -24,16 +28,20 @@ MetacelloMVSRecordedRepositorySource >> addAll: aRecordedSource [
 ]
 
 { #category : 'reading' }
-MetacelloMVSRecordedRepositorySource >> baselineOf: aProjectName in: aRepository at: aVersion [
-	"What the baseline was when it was recorded, where it is read from (aRepository at aVersion, or the description of a dev version); what made its repository unreadable there; or that it was not recorded"
+MetacelloMVSRecordedRepositorySource >> baselineOf: aProjectName in: aRepository at: aVersion into: aReport [
+	"What the baseline was when it was recorded, where it is read from (aRepository at aVersion, or the description of a dev version), its problems given to aReport; what made its repository unreadable there; or that it was not recorded"
 
-	| description |
+	| description key |
 	description := aVersion descriptionIn: aRepository.
-	^ baselines at: description -> ('BaselineOf' , aProjectName) ifAbsent: [
-			  unreadable
-				  at: description
-				  ifAbsent: [
-				  MetacelloBaselineDefinitions error: #repositoryFailure text: 'Not recorded: the baseline of ' , aRepository , ' ' , aVersion printString ] ]
+	key := description -> ('BaselineOf' , aProjectName).
+	baselines at: key ifPresent: [ :definitions |
+		self report: (problems at: key) to: aReport.
+		^ definitions ].
+	self
+		report: (unreadable at: description ifAbsent: [
+			 { { #repositoryFailure. #error. 'Not recorded: the baseline of ' , aRepository , ' ' , aVersion printString } } ])
+		to: aReport.
+	^ MetacelloBaselineDefinitions none
 ]
 
 { #category : 'initialization' }
@@ -44,27 +52,43 @@ MetacelloMVSRecordedRepositorySource >> initialize [
 	versionFailures := Dictionary new.
 	dates := Dictionary new.
 	baselines := Dictionary new.
+	problems := Dictionary new.
 	unreadable := Dictionary new.
 	redirects := Dictionary new
 ]
 
 { #category : 'building' }
-MetacelloMVSRecordedRepositorySource >> problemsFrom: aCollectionOfTriples into: aBaselineDefinitions [
+MetacelloMVSRecordedRepositorySource >> readFrom: aRepositoryDescription baseline: aBaselineDefinitions [
+	"A baseline read from aRepositoryDescription with no problem (see readFrom:baseline:problems:)"
 
-	aBaselineDefinitions problems addAll: aCollectionOfTriples.
-	^ aBaselineDefinitions
+	self readFrom: aRepositoryDescription baseline: aBaselineDefinitions problems: #(  )
 ]
 
 { #category : 'building' }
-MetacelloMVSRecordedRepositorySource >> readFrom: aRepositoryDescription baseline: aBaselineDefinitions [
-	"A baseline read from aRepositoryDescription (a repository at a version or ref), kept by where it was read from and by its class: one repository can hold the baselines of several projects. One that could not be read (no baseline class known) is kept for where it was read from"
+MetacelloMVSRecordedRepositorySource >> readFrom: aRepositoryDescription baseline: aBaselineDefinitions findings: aCollectionOfFindings [
+	"A baseline a recording read, with the findings of reading it. Their request is the recording's: only what the fixture writes is kept"
 
-	aBaselineDefinitions hasBaseline
-		ifTrue: [
-				baselines
-					at: aRepositoryDescription -> (aBaselineDefinitions definitions detect: [ :each | each isClassDefinition ]) className asString
-					put: aBaselineDefinitions ]
-		ifFalse: [ unreadable at: aRepositoryDescription put: aBaselineDefinitions ]
+	self
+		readFrom: aRepositoryDescription
+		baseline: aBaselineDefinitions
+		problems: (aCollectionOfFindings collect: [ :each |
+				 {
+					 each kind.
+					 each severity.
+					 each text } ])
+]
+
+{ #category : 'building' }
+MetacelloMVSRecordedRepositorySource >> readFrom: aRepositoryDescription baseline: aBaselineDefinitions problems: aCollectionOfProblems [
+	"A baseline read from aRepositoryDescription (a repository at a version or ref), with the problems of reading it as #( kind severity text ), kept by where it was read from and by its class: one repository can hold the baselines of several projects. One that could not be read (no baseline class known) is kept for where it was read from"
+
+	| key |
+	aBaselineDefinitions hasBaseline ifFalse: [
+		unreadable at: aRepositoryDescription put: aCollectionOfProblems asArray.
+		^ self ].
+	key := aRepositoryDescription -> (aBaselineDefinitions definitions detect: [ :each | each isClassDefinition ]) className asString.
+	baselines at: key put: aBaselineDefinitions.
+	problems at: key put: aCollectionOfProblems asArray
 ]
 
 { #category : 'building' }
@@ -75,6 +99,7 @@ MetacelloMVSRecordedRepositorySource >> recordings [
 		  versionFailures.
 		  dates.
 		  baselines.
+		  problems.
 		  unreadable.
 		  redirects }
 ]
@@ -100,6 +125,13 @@ MetacelloMVSRecordedRepositorySource >> replayPlatform [
 	^ MetacelloMVSReplayPlatform redirects: redirects
 ]
 
+{ #category : 'reading' }
+MetacelloMVSRecordedRepositorySource >> report: aCollectionOfProblems to: aReport [
+	"Each problem is #( kind severity text ), as the fixture writes it"
+
+	aCollectionOfProblems do: [ :each | aReport severity: each second kind: each first text: each third ]
+]
+
 { #category : 'building' }
 MetacelloMVSRecordedRepositorySource >> repository: aRepository at: aVersion baseline: aBaselineDefinitions [
 	"A baseline read from aRepository at aVersion (see readFrom:baseline:)"
@@ -109,7 +141,7 @@ MetacelloMVSRecordedRepositorySource >> repository: aRepository at: aVersion bas
 
 { #category : 'building' }
 MetacelloMVSRecordedRepositorySource >> repository: aRepository at: aVersion class: aClassTuple methods: aCollectionOfMethodTuples readFrom: aRepositoryDescription problems: aCollectionOfTriples [
-	"The baseline of aRepository at aVersion: its class as (name, superclass name, instance variables, class variables, class instance variables), its methods as (meta, protocol, source), where it was read from, and the problems of reading it as (violation class name, severity, text)"
+	"The baseline of aRepository at aVersion: its class as (name, superclass name, instance variables, class variables, class instance variables), its methods as (meta, protocol, source), where it was read from, and the problems of reading it as (kind, severity, text)"
 
 	| definitions |
 	definitions := OrderedCollection new.
@@ -128,19 +160,17 @@ MetacelloMVSRecordedRepositorySource >> repository: aRepository at: aVersion cla
 					 category: each second
 					 timeStamp: ''
 					 source: each third) ].
-	self repository: aRepository at: aVersion baseline: (self
-			 problemsFrom: aCollectionOfTriples
-			 into: (MetacelloBaselineDefinitions definitions: definitions repository: aRepositoryDescription))
+	self
+		readFrom: aRepository , ':' , aVersion
+		baseline: (MetacelloBaselineDefinitions definitions: definitions repository: aRepositoryDescription)
+		problems: aCollectionOfTriples
 ]
 
 { #category : 'building' }
 MetacelloMVSRecordedRepositorySource >> repository: aRepository at: aVersion unreadable: aCollectionOfTriples [
 	"aRepository at aVersion had no baseline to read, for the problems aCollectionOfTriples"
 
-	self
-		repository: aRepository
-		at: aVersion
-		baseline: (self problemsFrom: aCollectionOfTriples into: MetacelloBaselineDefinitions none)
+	unreadable at: aRepository , ':' , aVersion put: aCollectionOfTriples asArray
 ]
 
 { #category : 'building' }
@@ -173,26 +203,25 @@ MetacelloMVSRecordedRepositorySource >> repository: aRepository versions: aColle
 	versionNames at: aRepository put: aCollection asArray
 ]
 
+{ #category : 'reading' }
+MetacelloMVSRecordedRepositorySource >> repositoryHoldsBaselineOf: aProjectSpec [
+	"Whether the baseline of aProjectSpec was recorded where it names"
+
+	^ baselines includesKey: aProjectSpec repositoryDescriptions first -> aProjectSpec className asString
+]
+
 { #category : 'printing' }
-MetacelloMVSRecordedRepositorySource >> storeBaseline: aBaselineDefinitions of: aRepository at: aVersion on: aStream [
+MetacelloMVSRecordedRepositorySource >> storeBaseline: aBaselineDefinitions problems: aCollectionOfProblems of: aRepository at: aVersion on: aStream [
 	"The baseline class and its own methods: the other classes of the baseline package are not read (see MetacelloBaselineSandbox>>baselineClass)"
 
-	| problems class |
-	problems := (aBaselineDefinitions problems collect: [ :each | each asArray ]) asArray.
+	| class |
+	class := aBaselineDefinitions definitions detect: [ :each | each isClassDefinition ].
 	aStream
 		crtab;
 		nextPutAll: 'repository: ';
 		print: aRepository;
 		nextPutAll: ' at: ';
-		print: aVersion.
-	aBaselineDefinitions hasBaseline ifFalse: [
-			aStream
-				nextPutAll: ' unreadable: ';
-				print: problems;
-				nextPut: $;.
-			^ self ].
-	class := aBaselineDefinitions definitions detect: [ :each | each isClassDefinition ].
-	aStream
+		print: aVersion;
 		nextPutAll: ' class: ';
 		print: {
 				class className asString.
@@ -211,7 +240,7 @@ MetacelloMVSRecordedRepositorySource >> storeBaseline: aBaselineDefinitions of: 
 		nextPutAll: ' readFrom: ';
 		print: aBaselineDefinitions repositoryDescription;
 		nextPutAll: ' problems: ';
-		print: problems;
+		print: aCollectionOfProblems;
 		nextPut: $;
 ]
 
@@ -261,18 +290,33 @@ MetacelloMVSRecordedRepositorySource >> storeOn: aStream [
 	(baselines keys sort: [ :a :b | a printString <= b printString ]) do: [ :key |
 		self
 			storeBaseline: (baselines at: key)
+			problems: (problems at: key)
 			of: (key key copyUpToLast: $:)
 			at: (key key copyAfterLast: $:)
 			on: aStream ].
 	(unreadable keys sort: [ :a :b | a <= b ]) do: [ :key |
 		self
-			storeBaseline: (unreadable at: key)
+			storeUnreadable: (unreadable at: key)
 			of: (key copyUpToLast: $:)
 			at: (key copyAfterLast: $:)
 			on: aStream ].
 	aStream
 		crtab;
 		nextPutAll: 'yourself)'
+]
+
+{ #category : 'printing' }
+MetacelloMVSRecordedRepositorySource >> storeUnreadable: aCollectionOfProblems of: aRepository at: aVersion on: aStream [
+
+	aStream
+		crtab;
+		nextPutAll: 'repository: ';
+		print: aRepository;
+		nextPutAll: ' at: ';
+		print: aVersion;
+		nextPutAll: ' unreadable: ';
+		print: aCollectionOfProblems;
+		nextPut: $;
 ]
 
 { #category : 'reading' }

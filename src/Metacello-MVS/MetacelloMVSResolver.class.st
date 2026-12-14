@@ -117,10 +117,10 @@ MetacelloMVSResolver >> ask: aProjectSpec [
 ]
 
 { #category : 'reading' }
-MetacelloMVSResolver >> baselineOf: aCandidate [
-	"The baseline definitions my source reads for aCandidate's project, in its repository at its version"
+MetacelloMVSResolver >> baselineOf: aCandidate into: aProjectVersion [
+	"The baseline definitions my source reads for aCandidate's project, in its repository at its version. The problems of reading them are findings of aProjectVersion"
 
-	^ source baselineOf: aCandidate project in: aCandidate repository at: aCandidate version
+	^ source baselineOf: aCandidate project in: aCandidate repository at: aCandidate version into: aProjectVersion
 ]
 
 { #category : 'versions' }
