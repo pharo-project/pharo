@@ -56,6 +56,9 @@ Class {
 		'state',
 		'seed'
 	],
+	#classVars : [
+		'SeedSource'
+	],
 	#category : 'Random-Core-Base',
 	#package : 'Random-Core',
 	#tag : 'Base'
@@ -63,10 +66,15 @@ Class {
 
 { #category : 'instance creation' }
 Random class >> new [
+	"Answer a generator seeded by the seed source, or from the clock when there is none or it answers nil"
 
-	^ super new
-		  useClockBasedSeed;
-		  yourself
+	| random seed |
+	random := super new.
+	seed := SeedSource ifNotNil: [ :source | source nextSeed ].
+	seed
+		ifNil: [ random useClockBasedSeed ]
+		ifNotNil: [ random seed: seed ].
+	^ random
 ]
 
 { #category : 'private' }
@@ -98,6 +106,20 @@ Random class >> seed: anInteger [
 	^ super new
 		  seed: anInteger;
 		  yourself
+]
+
+{ #category : 'accessing' }
+Random class >> seedSource [
+	"Answer the object that answers the seed of a new generator, or nil when new generators are seeded from the clock."
+
+	^ SeedSource
+]
+
+{ #category : 'accessing' }
+Random class >> seedSource: anObject [
+	"Let anObject answer the seed of every generator created with #new. It has to understand #nextSeed and answer an integer, or nil to leave that generator to the clock. nil here brings the clock back for all."
+
+	SeedSource := anObject
 ]
 
 { #category : 'initialization' }
