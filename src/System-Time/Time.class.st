@@ -124,8 +124,8 @@ Time class >> microsecondClockValue [
 	"Answer the number of microseconds since Epoch"
 
 	^ Clock
-		  ifNil: [ self primUTCMicrosecondsClock ]
-		  ifNotNil: [ :clock | clock microsecondClockValue ]
+			ifNil: [ self primUTCMicrosecondsClock ]
+			ifNotNil: [ :clock | clock microsecondClockValue ]
 ]
 
 { #category : 'accessing' }
@@ -147,8 +147,8 @@ Time class >> millisecondClockValue [
 	Answer 0 if the primitive fails."
 
 	^ Clock
-		  ifNil: [ self primMillisecondClockValue ]
-		  ifNotNil: [ :clock | clock millisecondClockValue ]
+			ifNil: [ self primMillisecondClockValue ]
+			ifNotNil: [ :clock | clock millisecondClockValue ]
 ]
 
 { #category : 'instance creation' }
