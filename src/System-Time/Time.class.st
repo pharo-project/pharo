@@ -34,12 +34,29 @@ Class {
 		'seconds',
 		'nanos'
 	],
+	#classVars : [
+		'Clock'
+	],
 	#pools : [
 		'ChronologyConstants'
 	],
 	#category : 'System-Time',
 	#package : 'System-Time'
 }
+
+{ #category : 'accessing' }
+Time class >> clock [
+	"Answer the object that answers the clock in place of the system, or nil when the system clock is read."
+
+	^ Clock
+]
+
+{ #category : 'accessing' }
+Time class >> clock: anObject [
+	"Let anObject answer the clock in place of the system. It has to understand #microsecondClockValue and #millisecondClockValue. nil brings the system clock back."
+
+	Clock := anObject
+]
 
 { #category : 'instance creation' }
 Time class >> current [
@@ -106,7 +123,9 @@ Time class >> hour: hour minute: minute second: second  nanoSecond: nanoCount [
 Time class >> microsecondClockValue [
 	"Answer the number of microseconds since Epoch"
 
-	^self primUTCMicrosecondsClock
+	^ Clock
+		  ifNil: [ self primUTCMicrosecondsClock ]
+		  ifNotNil: [ :clock | clock microsecondClockValue ]
 ]
 
 { #category : 'accessing' }
@@ -127,8 +146,9 @@ Time class >> millisecondClockValue [
 	"Answer the number of milliseconds since the millisecond clock was last reset or rolled over.
 	Answer 0 if the primitive fails."
 
-	<primitive: 135>
-	^ 0
+	^ Clock
+		  ifNil: [ self primMillisecondClockValue ]
+		  ifNotNil: [ :clock | clock millisecondClockValue ]
 ]
 
 { #category : 'instance creation' }
@@ -200,6 +220,15 @@ Time class >> nowUTC [
 	^ self
 		seconds: microSecondsToday // 1000000
 		nanoSeconds: microSecondsToday \\ 1000000 * 1000
+]
+
+{ #category : 'primitives' }
+Time class >> primMillisecondClockValue [
+	"Answer the number of milliseconds since the millisecond clock was last reset or rolled over.
+	Answer 0 if the primitive fails."
+
+	<primitive: 135>
+	^ 0
 ]
 
 { #category : 'primitives' }
