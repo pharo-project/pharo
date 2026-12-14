@@ -24,6 +24,13 @@ ClyItemSelectionStub >> findItemsWith: actualObjects [
 	^ listedItems select: [ :each | actualObjects includes: each actualObject ]
 ]
 
+{ #category : 'initialization' }
+ClyItemSelectionStub >> initialize [
+
+	super initialize.
+	isSilent := true
+]
+
 { #category : 'accessing' }
 ClyItemSelectionStub >> isSilent [
 

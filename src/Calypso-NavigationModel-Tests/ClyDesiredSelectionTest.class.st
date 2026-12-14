@@ -11,50 +11,58 @@ Class {
 	#package : 'Calypso-NavigationModel-Tests'
 }
 
+{ #category : 'helpers' }
+ClyDesiredSelectionTest >> listShows: shownItems withSelected: selectedItems [
+	"What the list shows just before the update, and which of these items are already selected"
+
+	currentSelection
+		listedItems: shownItems;
+		items: selectedItems
+]
+
 { #category : 'running' }
 ClyDesiredSelectionTest >> setUp [
 
 	super setUp.
 	item := ClyBrowserItem named: 'size' with: Array.
 	itemOfSameName := ClyBrowserItem named: 'size' with: String.
-	desiredSelection := ClyDesiredSelection new items: { item }.
-	currentSelection := ClyItemSelectionStub new items: #(  )
+	desiredSelection := ClyDesiredSelection new.
+	currentSelection := ClyItemSelectionStub new
 ]
 
 { #category : 'tests' }
 ClyDesiredSelectionTest >> testItemThatIsStillSelectedIsKeptSilently [
 
-	currentSelection items: { item }.
+	| isChanged |
+	self userSelected: { item }.
+	self listShows: { item } withSelected: { item }.
 
-	desiredSelection restoreCurrentSelectionAfterUpdate: currentSelection.
+	isChanged := desiredSelection restoreCurrentSelectionAfterUpdate: currentSelection.
 
 	self assert: currentSelection items equals: { item }.
-	self assert: currentSelection isSilent
+	self assert: currentSelection isSilent.
+	self deny: isChanged
 ]
 
 { #category : 'tests' }
-ClyDesiredSelectionTest >> testLosingOneOfSeveralItemsIsNotSilent [
+ClyDesiredSelectionTest >> testLosingOneOfSeveralItemsKeepsTheOthers [
 
-	| otherItem |
-	otherItem := ClyBrowserItem named: 'other' with: Symbol.
-	desiredSelection items: { item. itemOfSameName }.
-	currentSelection
-		listedItems: { item. otherItem };
-		items: { item. otherItem }.
+	| isChanged |
+	self userSelected: { item. itemOfSameName }.
+	self listShows: { item } withSelected: { item }.
 
-	desiredSelection restoreCurrentSelectionAfterUpdate: currentSelection.
+	isChanged := desiredSelection restoreCurrentSelectionAfterUpdate: currentSelection.
 
 	self assert: currentSelection items equals: { item }.
-	self deny: currentSelection isSilent
+	self assert: currentSelection isSilent.
+	self deny: isChanged
 ]
 
 { #category : 'tests' }
 ClyDesiredSelectionTest >> testNewItemsSelectNothingWhenTheUserSelectedNothing [
 
-	desiredSelection items: #(  ).
-	currentSelection
-		listedItems: { item };
-		items: { item }.
+	self userSelected: #(  ).
+	self listShows: { item } withSelected: { item }.
 
 	desiredSelection restoreCurrentSelection: currentSelection.
 
@@ -64,7 +72,8 @@ ClyDesiredSelectionTest >> testNewItemsSelectNothingWhenTheUserSelectedNothing [
 { #category : 'tests' }
 ClyDesiredSelectionTest >> testNewItemsSelectTheOneOfTheSameName [
 
-	currentSelection listedItems: { itemOfSameName }.
+	self userSelected: { item }.
+	self listShows: { itemOfSameName } withSelected: #(  ).
 
 	desiredSelection restoreCurrentSelection: currentSelection.
 
@@ -73,64 +82,108 @@ ClyDesiredSelectionTest >> testNewItemsSelectTheOneOfTheSameName [
 ]
 
 { #category : 'tests' }
-ClyDesiredSelectionTest >> testSeveralItemsThatAreStillSelectedAreKeptSilently [
+ClyDesiredSelectionTest >> testOneOfSeveralItemsIsSelectedAgainWhenItReappears [
 
-	desiredSelection items: { item. itemOfSameName }.
-	currentSelection
-		listedItems: { item. itemOfSameName };
-		items: { item. itemOfSameName }.
+	| isChanged |
+	self userSelected: { item. itemOfSameName }.
+	self listShows: { item. itemOfSameName } withSelected: { item }.
 
-	desiredSelection restoreCurrentSelectionAfterUpdate: currentSelection.
+	isChanged := desiredSelection restoreCurrentSelectionAfterUpdate: currentSelection.
 
 	self assert: currentSelection items equals: { item. itemOfSameName }.
-	self assert: currentSelection isSilent
+	self deny: currentSelection isSilent.
+	self assert: isChanged
+]
+
+{ #category : 'tests' }
+ClyDesiredSelectionTest >> testSeveralItemsThatAreStillSelectedAreKeptSilently [
+
+	| isChanged |
+	self userSelected: { item. itemOfSameName }.
+	self listShows: { item. itemOfSameName } withSelected: { item. itemOfSameName }.
+
+	isChanged := desiredSelection restoreCurrentSelectionAfterUpdate: currentSelection.
+
+	self assert: currentSelection items equals: { item. itemOfSameName }.
+	self assert: currentSelection isSilent.
+	self deny: isChanged
 ]
 
 { #category : 'tests' }
 ClyDesiredSelectionTest >> testUpdateDoesNotSelectAnItemOfTheSameName [
 
-	currentSelection listedItems: { itemOfSameName }.
+	| isChanged |
+	self userSelected: { item }.
+	self listShows: { itemOfSameName } withSelected: #(  ).
 
-	desiredSelection restoreCurrentSelectionAfterUpdate: currentSelection.
+	isChanged := desiredSelection restoreCurrentSelectionAfterUpdate: currentSelection.
 
-	self assert: currentSelection isEmpty
+	self assert: currentSelection isEmpty.
+	self assert: currentSelection isSilent.
+	self deny: isChanged
 ]
 
 { #category : 'tests' }
 ClyDesiredSelectionTest >> testUpdateKeepsTheCurrentSelectionWhenTheUserSelectedNothing [
 
 	| isChanged |
-	desiredSelection items: #(  ).
-	currentSelection
-		listedItems: { item };
-		items: { item }.
+	self userSelected: #(  ).
+	self listShows: { item } withSelected: { item }.
 
 	isChanged := desiredSelection restoreCurrentSelectionAfterUpdate: currentSelection.
 
 	self assert: currentSelection items equals: { item }.
+	self assert: currentSelection isSilent.
+	self deny: isChanged
+]
+
+{ #category : 'tests' }
+ClyDesiredSelectionTest >> testUpdateKeepsTheItemSelectedByItsNameWithAnother [
+	"The list has no item, so itemOfSameName was selected instead, by its name"
+
+	| otherItem isChanged |
+	otherItem := ClyBrowserItem named: 'other' with: Symbol.
+	self userSelected: { item. otherItem }.
+	self listShows: { itemOfSameName. otherItem } withSelected: { itemOfSameName. otherItem }.
+
+	isChanged := desiredSelection restoreCurrentSelectionAfterUpdate: currentSelection.
+
+	self assert: currentSelection items equals: { itemOfSameName. otherItem }.
+	self assert: currentSelection isSilent.
 	self deny: isChanged
 ]
 
 { #category : 'tests' }
 ClyDesiredSelectionTest >> testUpdateSelectsTheSameItemAgain [
 
-	currentSelection listedItems: { itemOfSameName. item }.
+	| isChanged |
+	self userSelected: { item }.
+	self listShows: { itemOfSameName. item } withSelected: #(  ).
 
-	desiredSelection restoreCurrentSelectionAfterUpdate: currentSelection.
+	isChanged := desiredSelection restoreCurrentSelectionAfterUpdate: currentSelection.
 
-	self assert: currentSelection items equals: { item }
+	self assert: currentSelection items equals: { item }.
+	self deny: currentSelection isSilent.
+	self assert: isChanged
 ]
 
 { #category : 'tests' }
 ClyDesiredSelectionTest >> testUpdateWithoutTheDesiredItemKeepsTheCurrentSelection [
 
 	| isChanged |
-	currentSelection
-		listedItems: { itemOfSameName };
-		items: { itemOfSameName }.
+	self userSelected: { item }.
+	self listShows: { itemOfSameName } withSelected: { itemOfSameName }.
 
 	isChanged := desiredSelection restoreCurrentSelectionAfterUpdate: currentSelection.
 
 	self assert: currentSelection items equals: { itemOfSameName }.
+	self assert: currentSelection isSilent.
 	self deny: isChanged
+]
+
+{ #category : 'helpers' }
+ClyDesiredSelectionTest >> userSelected: browserItems [
+	"What the user selected by hand, before the list changed"
+
+	desiredSelection items: browserItems
 ]

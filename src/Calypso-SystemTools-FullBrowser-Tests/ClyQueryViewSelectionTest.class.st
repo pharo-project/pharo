@@ -174,6 +174,28 @@ ClyQueryViewSelectionTest >> testNothingIsSelectedWithoutAMatch [
 ]
 
 { #category : 'tests - updating' }
+ClyQueryViewSelectionTest >> testOneOfSeveralSelectedItemsIsSelectedAgainWhenItReappears [
+
+	self show: {
+		method.
+		otherMethod }.
+	self selectByHand: {
+		method.
+		otherMethod }.
+	self updateMethodsTo: { otherMethod }.
+	selectionChanges := 0.
+
+	self updateMethodsTo: {
+		method.
+		otherMethod }.
+
+	self assert: self selectedMethods asSet equals: {
+		method.
+		otherMethod } asSet.
+	self assert: selectionChanges equals: 1
+]
+
+{ #category : 'tests - updating' }
 ClyQueryViewSelectionTest >> testRemovedItemIsSelectedAgainWhenItReappears [
 
 	self show: {
@@ -188,6 +210,29 @@ ClyQueryViewSelectionTest >> testRemovedItemIsSelectedAgainWhenItReappears [
 		method }.
 
 	self assert: self selectedMethods equals: { method }
+]
+
+{ #category : 'tests - updating' }
+ClyQueryViewSelectionTest >> testRemovingOneOfSeveralSelectedItemsIsSignalledOnce [
+
+	self show: {
+		method.
+		otherMethod }.
+	self selectByHand: {
+		method.
+		otherMethod }.
+	selectionChanges := 0.
+
+	self updateMethodsTo: { otherMethod }.
+	self assert: self selectedMethods equals: { otherMethod }.
+	self assert: selectionChanges equals: 1.
+
+	"Another method is added: the selection stays the same, so nothing is signalled"
+	self updateMethodsTo: {
+		ClyClass1FromP1Mock >> #superclassTag1Method.
+		otherMethod }.
+	self assert: self selectedMethods equals: { otherMethod }.
+	self assert: selectionChanges equals: 1
 ]
 
 { #category : 'tests - updating' }
@@ -292,6 +337,33 @@ ClyQueryViewSelectionTest >> testUpdateKeepsTheItemSelectedByItsName [
 		methodOfSameName }.
 
 	self assert: self selectedMethods equals: { methodOfSameName }.
+	self assert: selectionChanges equals: 0
+]
+
+{ #category : 'tests - updating' }
+ClyQueryViewSelectionTest >> testUpdateKeepsTheItemSelectedByItsNameWithAnother [
+
+	self show: {
+		method.
+		otherMethod }.
+	self selectByHand: {
+		method.
+		otherMethod }.
+	self show: {
+		methodOfSameName.
+		otherMethod }.
+	self assert: self selectedMethods asSet equals: {
+		methodOfSameName.
+		otherMethod } asSet.
+	selectionChanges := 0.
+
+	self updateMethodsTo: {
+		otherMethod.
+		methodOfSameName }.
+
+	self assert: self selectedMethods asSet equals: {
+		methodOfSameName.
+		otherMethod } asSet.
 	self assert: selectionChanges equals: 0
 ]
 

@@ -82,20 +82,16 @@ ClyDesiredSelection >> restoreCurrentSelectionAfterUpdate: currentSelection [
 	After update we should only try to restore exact selection as before.
 	So we ask data source to find items exactly with my content
 	instead of something similar"
-	| wasSameAsCurrent newItems currentSelectionIsChanged |
-	wasSameAsCurrent := isSameAsCurrent.
+	| newItems |
 	self checkItemsOfCurrentSelection: currentSelection.
-	newItems := isSameAsCurrent
-		ifTrue: [ currentSelection items]
-		ifFalse: [ currentSelection findItemsWith: self actualObjects].
-	"What the user selected is not in this list, so there is nothing to restore: keep the current selection."
-	newItems ifEmpty: [ ^false ].
+	isSameAsCurrent ifTrue: [ ^false ].
 
-	currentSelectionIsChanged := (wasSameAsCurrent & isSameAsCurrent) not.
-	currentSelection
-		restoreDesiredSelectionWith: newItems
-		silently: currentSelectionIsChanged not.
-	^currentSelectionIsChanged
+	newItems := currentSelection findItemsWith: self actualObjects.
+	"Everything the user selected that is in this list is already selected, so there is nothing to restore: keep the current selection."
+	(currentSelection includesAllItems: newItems) ifTrue: [ ^false ].
+
+	currentSelection restoreDesiredSelectionWith: newItems silently: false.
+	^true
 ]
 
 { #category : 'controlling' }

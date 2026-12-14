@@ -62,6 +62,12 @@ ClyItemSelection >> includesActualObject: anObject [
 ]
 
 { #category : 'testing' }
+ClyItemSelection >> includesAllItems: browserItems [
+
+	^browserItems allSatisfy: [ :each | items anySatisfy: [ :myItem | myItem isSameAs: each ] ]
+]
+
+{ #category : 'testing' }
 ClyItemSelection >> includesItemsOf: itemTypeClass [
 
 	^items anySatisfy: [ :each | each isBasedOnItemType: itemTypeClass ]
