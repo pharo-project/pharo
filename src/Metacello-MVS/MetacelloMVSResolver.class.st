@@ -564,11 +564,15 @@ MetacelloMVSResolver >> repositoryUrlOf: aProjectSpec [
 
 { #category : 'resolving' }
 MetacelloMVSResolver >> require: aRequiredSpec by: aCandidate [
-	"Resolve one requirement, recorded as a MetacelloMVSRequirement and passed to what it calls, which attach their findings to it. aCandidate asked for it: a candidate version, or the user for a root. A project named without a repository is looked for first (see locate:by:ifUnknown:). A project in dev mode is taken at its dev version (see requireDev:by:in:), and so is one from the Pharo version. An error stops it there"
+	"Resolve one requirement, recorded as a MetacelloMVSRequirement and passed to what it calls, which attach their findings to it. aCandidate asked for it: a candidate version, or the user for a root. A project named without a repository is looked for first (see locate:by:ifUnknown:ifFail:). A project in dev mode is taken at its dev version (see requireDev:by:in:), and so is one from the Pharo version. An error stops it there"
 
 	| requirement located replaced spec repository version grew |
 	requirement := resolution addRequirement: (MetacelloMVSRequirement from: aCandidate asked: aRequiredSpec).
-	located := self locate: aRequiredSpec by: aCandidate ifUnknown: [ :text | ^ self error: #unknownProject text: text about: aCandidate in: requirement ].
+	located := self
+		           locate: aRequiredSpec
+		           by: aCandidate
+		           ifUnknown: [ :text | ^ self error: #unknownProject text: text about: aCandidate in: requirement ]
+		           ifFail: [ :text | ^ self error: #repositoryFailure text: text about: aCandidate in: requirement ].
 	"replacements holds both the root's replaces (spec replace:with:, an exact version) and the projects in dev mode: what comes back is located when nothing replaces it, a replace, or a dev spec"
 	replaced := self replacementFor: located by: aCandidate in: requirement.
 	replaced shouldSelectVersion ifFalse: [ ^ self requireDev: replaced by: aCandidate in: requirement ].

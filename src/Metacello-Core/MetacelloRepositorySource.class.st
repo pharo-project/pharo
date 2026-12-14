@@ -81,8 +81,8 @@ MetacelloRepositorySource >> repositoryFor: aRepositorySpec [
 ]
 
 { #category : 'reading' }
-MetacelloRepositorySource >> repositoryHoldsBaselineOf: aProjectSpec [
-	"Whether the repository aProjectSpec names holds its baseline, read as the description is written: at the version or ref it names, or the Pharo version for pharo://. A repository that cannot be read answers false"
+MetacelloRepositorySource >> repositoryHoldsBaselineOf: aProjectSpec ifFail: aBlock [
+	"Whether the repository aProjectSpec names holds its baseline, read as the description is written: at the version or ref it names, or the Pharo version for pharo://. aBlock is given why when the repository cannot be read: then nobody can say the baseline is not there"
 
 	| description |
 	description := aProjectSpec repositoryDescriptions first.
@@ -92,7 +92,7 @@ MetacelloRepositorySource >> repositoryHoldsBaselineOf: aProjectSpec [
 		   in: description
 		   from: self) isNotNil ]
 		  on: Error
-		  do: [ :error | false ]
+		  do: [ :error | aBlock value: description , ': ' , error description ]
 ]
 
 { #category : 'repositories' }

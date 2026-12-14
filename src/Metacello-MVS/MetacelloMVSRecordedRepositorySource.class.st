@@ -204,10 +204,16 @@ MetacelloMVSRecordedRepositorySource >> repository: aRepository versions: aColle
 ]
 
 { #category : 'reading' }
-MetacelloMVSRecordedRepositorySource >> repositoryHoldsBaselineOf: aProjectSpec [
-	"Whether the baseline of aProjectSpec was recorded where it names"
+MetacelloMVSRecordedRepositorySource >> repositoryHoldsBaselineOf: aProjectSpec ifFail: aBlock [
+	"Whether the baseline of aProjectSpec was recorded where it names. aBlock is given why when the recording could not read there"
 
-	^ baselines includesKey: aProjectSpec repositoryDescriptions first -> aProjectSpec className asString
+	| description |
+	description := aProjectSpec repositoryDescriptions first.
+	(baselines includesKey: description -> aProjectSpec className asString) ifTrue: [ ^ true ].
+	(unreadable at: description ifAbsent: [ #(  ) ])
+		detect: [ :each | each first = #repositoryFailure ]
+		ifFound: [ :each | ^ aBlock value: each third ].
+	^ false
 ]
 
 { #category : 'printing' }

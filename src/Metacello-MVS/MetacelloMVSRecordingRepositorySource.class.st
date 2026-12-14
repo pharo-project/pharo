@@ -56,10 +56,10 @@ MetacelloMVSRecordingRepositorySource >> repositoryFor: aRepositorySpec [
 ]
 
 { #category : 'reading' }
-MetacelloMVSRecordingRepositorySource >> repositoryHoldsBaselineOf: aProjectSpec [
+MetacelloMVSRecordingRepositorySource >> repositoryHoldsBaselineOf: aProjectSpec ifFail: aBlock [
 	"Not recorded: when the baseline is there, it is read afterwards, and that is recorded"
 
-	^ source repositoryHoldsBaselineOf: aProjectSpec
+	^ source repositoryHoldsBaselineOf: aProjectSpec ifFail: aBlock
 ]
 
 { #category : 'recording' }
