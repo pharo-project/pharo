@@ -71,7 +71,8 @@ MetacelloBaselineSandbox >> baselineClass [
 
 { #category : 'private' }
 MetacelloBaselineSandbox >> compileSilently: aString in: aBehavior classified: aProtocol [
-	"Compile aString in aBehavior, a class installed nowhere, without logging it in the changes file nor announcing it: Epicea and the tools would take it for a change of the class of that name in the image"
+	"Compile aString in aBehavior, a class installed nowhere, without logging it in the changes file nor announcing it: Epicea and the tools would take it for a change of the class of that name in the image.
+	Pharo does this itself for anonymous classes, but only for those without a name (isAnonymous). Mine keep their name, so that they print and label the project as the baseline they come from"
 
 	SystemAnnouncer uniqueInstance suspendAllWhile: [
 		aBehavior
