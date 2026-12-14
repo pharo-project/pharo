@@ -18,10 +18,8 @@ BaselineOfMorphicDesktop >> baseline: spec [
 		spec baseline: 'MorphicWidgets'.
 		spec baseline: 'NewValueHolder' with: [ spec loads: 'core' ].
 
-		spec package: 'System-Identification'.
-		spec package: 'System-Settings-Core' with: [ spec requires: #( 'System-Identification' 'PragmaCollector' 'MorphicWidgets' ) ].
-		spec package: 'StartupPreferences' with: [ spec requires: #( 'System-Settings-Core' ) ]. "This should move out of Morphic"
-		spec package: 'PragmaCollector'.
+		spec baseline: 'Settings'.
+		spec package: 'StartupPreferences' with: [ spec requires: #( 'Settings' ) ]. "This should move out of Morphic"
 		spec package: 'Native-Browser'.
 		"File drops on the desktop"
 		spec package: 'System-FileRegistry'.
