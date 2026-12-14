@@ -5,6 +5,20 @@ I remember the items that the user selected by hand in a pane, for example a met
 
 The examples use methods. `A>>x` is the method `x` of class A. Each selected item follows the rules on its own.
 
+**How long I remember an item** depends on who selected it:
+
+| Selected | I remember it |
+| --- | --- |
+| by the user, by hand | in every list, until the user selects others |
+| by me, by its name | only while the pane shows the same list |
+
+**When I select an item by its name** depends on what happens:
+
+| What happens | By its name? | Why |
+| --- | --- | --- |
+| the user goes to another list | yes | the user can compare the `x` of several classes |
+| the same list changes | no | the user did not ask for the new item |
+
 **The pane shows another list**, for example because the user clicks another class. I look for the same item, and if it is not there, for one of the same name. Here the user selected `A>>x` by hand:
 
 | The user clicks | Selected after |
@@ -14,7 +28,7 @@ The examples use methods. `A>>x` is the method `x` of class A. Each selected ite
 | then C, which has an `x` | `C>>x`, by its name |
 | A again | `A>>x` |
 
-**The list changes while the user looks at it**, for example because a method is added. What is selected stays selected until it is removed, and it is selected again if it comes back. A new item is never selected only because of its name. Here the user selected `A>>x` by hand, and then clicked B:
+**The list changes while the user looks at it**, for example because a method is added. What is selected stays selected until it is removed, and it is selected again if it comes back. A new item is not selected by its name. Here the user selected `A>>x` by hand, and then clicked B:
 
 | Selected in B | What happens | Selected after |
 | --- | --- | --- |
@@ -23,7 +37,22 @@ The examples use methods. `A>>x` is the method `x` of class A. Each selected ite
 | `B>>x`, by its name | `B>>x` is removed, then added again | `B>>x` |
 | nothing, B has no `x` | `B>>x` is added | nothing |
 
-**The user shows or hides the inherited methods.** This gives a new list, so the first rule applies. Here B is a subclass of A, and both have an `x`:
+But if the user selected an item by hand, I select it when it is added. Here the user selected `A>>x` by hand and clicked B. Then `A>>x` was removed:
+
+| What happens | Selected after |
+| --- | --- |
+| the user clicks A again | nothing |
+| then `A>>x` is added again | `A>>x` |
+
+There is one exception: if I already selected another item of the same name, I keep it, because the user may be reading it. Here the user selected `A>>x` by hand. Then `A>>x` was removed, and the user selected the classes A and B together:
+
+| What happens | The list shows | Selected after |
+| --- | --- | --- |
+| the pane shows the methods of A and B | `B>>x` | `B>>x`, by its name |
+| `A>>x` is added again | `A>>x`, `B>>x` | `B>>x` |
+| the user clicks A alone | `A>>x` | `A>>x` |
+
+**The user shows or hides the inherited methods.** This is another list, so I also look for items of the same name. Here B is a subclass of A, and both have an `x`:
 
 | Selected by hand | Selected in B | The user | Selected after |
 | --- | --- | --- | --- |
@@ -31,10 +60,18 @@ The examples use methods. `A>>x` is the method `x` of class A. Each selected ite
 | `A>>x` | `A>>x` | hides the inherited methods | `B>>x`, by its name |
 | `B>>x` | `B>>x` | shows or hides the inherited methods | `B>>x` |
 
+**Two selected items have the same name.** One item of the new list can replace both. Here the user selected the classes A and B together, then `A>>x` and `B>>x` by hand, and then clicked B alone:
+
+| What happens | The list shows | Selected after |
+| --- | --- | --- |
+| the user selects A and B again | `A>>x`, `B>>x` | `A>>x` and `B>>x` |
+| `A>>x` is removed, and then the user selects A and B again | `B>>x` | `B>>x`, which replaces both |
+| then `A>>x` is added again | `A>>x`, `B>>x` | `B>>x` |
+
 ## Implementation notes
 
 - `items` holds what the user selected by hand. It never loses an item, even when the list does not show it.
-- `expectedObjects` holds what I look for when the list changes: the objects that this list shows for my items, and my items that it does not show.
+- `expectedObjects` holds what I look for when this list changes: the objects that I selected here for my items, and my items that have none here. It starts again with each new list.
 - `isSameAsCurrent` tells whether the pane selects exactly my items. When they stay the same, nothing is announced.
 
 "
@@ -65,19 +102,12 @@ ClyDesiredSelection >> checkItemsOfCurrentSelection: currentSelection [
 
 { #category : 'private' }
 ClyDesiredSelection >> expectItemsLike: listedItems [
-	"While the list stays the same, I look for the items that it shows for mine, and for mine that it does not show"
+	"I selected listedItems for the items of the user, often by their name: I remember them only while the pane shows this list.
+	I also expect the items of the user that have none here, in case they are added to this list"
 
 	| missingItems |
-	missingItems := items asOrderedCollection.
-	listedItems do: [ :listed |
-		missingItems
-			detect: [ :each | each isEqualTo: listed ]
-			ifFound: [ :each | missingItems remove: each ]
-			ifNone: [
-				missingItems
-					detect: [ :each | each isSimilarTo: listed ]
-					ifFound: [ :each | missingItems remove: each ]
-					ifNone: [ "In a tree, several items can have the name of one of mine" ] ] ].
+	missingItems := items reject: [ :myItem |
+		listedItems anySatisfy: [ :listedItem | myItem isSimilarTo: listedItem ] ].
 	expectedObjects := listedItems , missingItems collect: [ :each | each actualObject ]
 ]
 
@@ -99,6 +129,7 @@ ClyDesiredSelection >> isSameAsCurrent: anObject [
 
 { #category : 'accessing' }
 ClyDesiredSelection >> items: browserItems [
+	"The user selected these items by hand: I remember them in every list, until the user selects others"
 
 	super items: browserItems.
 	expectedObjects := self actualObjects

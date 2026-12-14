@@ -269,7 +269,7 @@ ClyQueryViewSelectionTest >> testRemovingOneOfSeveralSelectedItemsIsSignalledOnc
 	self assert: self selectedMethods equals: { otherMethod }.
 	self assert: selectionChanges equals: 1.
 
-	"Another method is added: the selection stays the same, so nothing is signalled"
+	"Another method is added. Nothing changes for the user, so nothing is announced"
 	self updateMethodsTo: {
 		ClyClass1FromP1Mock >> #superclassTag1Method.
 		otherMethod }.
@@ -294,7 +294,7 @@ ClyQueryViewSelectionTest >> testRemovingTheSelectedItemIsSignalledOnce [
 
 { #category : 'tests - updating' }
 ClyQueryViewSelectionTest >> testReplacingASelectedItemByAnotherIsSignalledOnce [
-	"One update removes a selected item and brings back another one"
+	"At the same time, a selected method is removed and another one comes back: the change is announced only once"
 
 	self show: {
 		method.
