@@ -62,7 +62,10 @@ SharedRandom >> next [
 
 { #category : 'accessing' }
 SharedRandom >> next: anInteger into: anArray [
-    ^ mutex critical: [ super next: anInteger into: anArray ]
+
+	^ mutex critical: [
+		  1 to: anInteger do: [ :index | anArray at: index put: super next ].
+		  anArray ]
 ]
 
 { #category : 'accessing' }
