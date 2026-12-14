@@ -9,7 +9,7 @@ Class {
 	#tag : 'Potential Bugs'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReUnaryAccessingMethodWithoutReturnRule class >> checksMethod [
 	^ true
 ]
@@ -25,7 +25,7 @@ ReUnaryAccessingMethodWithoutReturnRule class >> ruleName [
 	^ 'Unary "accessing" method without explicit return'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReUnaryAccessingMethodWithoutReturnRule class >> uniqueIdentifierName [
 
 	^ 'UnaryAccessingMethodWithoutReturnRule'

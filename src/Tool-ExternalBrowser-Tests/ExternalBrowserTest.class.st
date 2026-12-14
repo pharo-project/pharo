@@ -71,13 +71,13 @@ ExternalBrowserTest >> tearDown [
 	super tearDown
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 ExternalBrowserTest >> testDropChangeFile [
 	self initFileWithSuffix: 'changes'.
 	self assert: ExternalChangesBrowser dropFileWithSuffix: 'changes'
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 ExternalBrowserTest >> testDropStFile [
 	self initFileWithSuffix: 'st'.
 	self assert: ExternalBrowser dropFileWithSuffix: 'st'

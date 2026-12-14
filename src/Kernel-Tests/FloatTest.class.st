@@ -15,7 +15,7 @@ FloatTest >> classToBeTested [
 	^ Float
 ]
 
-{ #category : 'tests - conversion' }
+{ #category : 'tests - converting' }
 FloatTest >> test32bitConversion [
 	"Except for NaN, we can convert a 32bits float to a 64bits float exactly.
 	Thus we can convert the 64bits float to the original 32bits float pattern."
@@ -36,7 +36,7 @@ FloatTest >> test32bitConversion [
 	  do: [:originalWord | self assert: (Float fromIEEE32Bit: originalWord) asIEEE32BitWord equals: originalWord ]
 ]
 
-{ #category : 'tests - conversion' }
+{ #category : 'tests - converting' }
 FloatTest >> test32bitGradualUnderflow [
 	"method asIEEE32BitWord did not respect IEEE gradual underflow"
 
@@ -76,7 +76,7 @@ FloatTest >> test32bitGradualUnderflow [
 	self assert: expected equals: conv
 ]
 
-{ #category : 'tests - conversion' }
+{ #category : 'tests - converting' }
 FloatTest >> test32bitRoundingMode [
 	"method asIEEE32BitWord did not respect IEEE default rounding mode"
 
@@ -300,7 +300,7 @@ FloatTest >> testBinaryLiteralString [
 		equals: 'Float nan'
 ]
 
-{ #category : 'tests - conversion' }
+{ #category : 'tests - converting' }
 FloatTest >> testCeiling [
 
 	self assert: 1.0 ceiling equals: 1.
@@ -535,7 +535,7 @@ FloatTest >> testFloatPrintPolicy [
 	self assert: (pi beginsWith: '3.14159')
 ]
 
-{ #category : 'tests - conversion' }
+{ #category : 'tests - converting' }
 FloatTest >> testFloatTruncated [
 	"(10 raisedTo: 16) asFloat has an exact representation (no round off error).
 	It should convert back to integer without loosing bits.
@@ -559,7 +559,7 @@ FloatTest >> testFloatTruncated [
 		self assert: x truncated equals: x asTrueFraction truncated ]
 ]
 
-{ #category : 'tests - conversion' }
+{ #category : 'tests - converting' }
 FloatTest >> testFloor [
 
 	self assert: 1.0 floor equals: 1.
@@ -568,7 +568,7 @@ FloatTest >> testFloor [
 	self assert: -2.1 floor equals: -3
 ]
 
-{ #category : 'tests - conversion' }
+{ #category : 'tests - converting' }
 FloatTest >> testFractionAsFloat2 [
 	"test rounding to nearest even"
 
@@ -661,7 +661,7 @@ FloatTest >> testInfinity2 [
 	"All infinities are signed. Negative infinity is not equal to Infinity"
 ]
 
-{ #category : 'tests - conversion' }
+{ #category : 'tests - converting' }
 FloatTest >> testIntegerAsFloat [
 	"assert IEEE 754 round to nearest even mode is honoured"
 
@@ -848,7 +848,7 @@ FloatTest >> testRaisedTo [
 	self should: [ -1.23 raisedTo: 1/4 ] raise: ArithmeticError
 ]
 
-{ #category : 'tests - conversion' }
+{ #category : 'tests - converting' }
 FloatTest >> testReadFromManyDigits [
 	"A naive algorithm may interpret these representations as Infinity or NaN.
 	This is http://bugs.squeak.org/view.php?id=6982"
@@ -860,7 +860,7 @@ FloatTest >> testReadFromManyDigits [
 	self assert: (Number readFrom: s2) equals: 1
 ]
 
-{ #category : 'tests - conversion' }
+{ #category : 'tests - converting' }
 FloatTest >> testReadingTooLargeExponents [
 	self assert: (Float readFrom: '7.5e333') equals: Float infinity.
 	self assert: (Float readFrom: '7.5e-333') equals: Float zero.
@@ -885,7 +885,7 @@ FloatTest >> testReciprocal [
 	self should: [ 0.0 reciprocal ] raise: ZeroDivide
 ]
 
-{ #category : 'tests - conversion' }
+{ #category : 'tests - converting' }
 FloatTest >> testRounded [
 
 	self assert: 0.9 rounded equals: 1.
@@ -962,7 +962,7 @@ FloatTest >> testStoreBase16 [
 		description: 'the radix prefix should not be omitted, except in base 10'
 ]
 
-{ #category : 'tests - conversion' }
+{ #category : 'tests - converting' }
 FloatTest >> testStringAsNumber [
 	"This covers parsing in Number>>readFrom:"
 
@@ -1021,7 +1021,7 @@ FloatTest >> testSuperiorWithInteger [
 	self deny: 1.0 > 1
 ]
 
-{ #category : 'tests - conversion' }
+{ #category : 'tests - converting' }
 FloatTest >> testTruncated [
 
 	self assert: 1.0 truncated equals: 1.

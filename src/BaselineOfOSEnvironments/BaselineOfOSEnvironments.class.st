@@ -16,10 +16,7 @@ BaselineOfOSEnvironments >> baseline: spec [
 
 	<baseline>
 	spec for: #common do: [
-		spec baseline: 'FFIKernel' with: [
-			spec
-				repository: (self packageRepositoryURLForSpec: spec);
-				loads: #( 'Core' ) ].
+		spec baseline: 'FFIKernel' with: [ spec loads: #( 'Core' ) ].
 
 		spec
 			package: 'System-OSEnvironments' with: [ spec requires: #( 'FFIKernel' ) ];

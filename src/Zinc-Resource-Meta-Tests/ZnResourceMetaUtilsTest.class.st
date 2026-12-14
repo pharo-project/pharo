@@ -5,13 +5,13 @@ Class {
 	#package : 'Zinc-Resource-Meta-Tests'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnResourceMetaUtilsTest >> testDecodePercent [
 	self assert: (ZnResourceMetaUtils decodePercent: 'foo%20bar') equals: 'foo bar'.
 	self should: [ ZnResourceMetaUtils decodePercent: 'foo%%bar' ] raise: ZnCharacterEncodingError
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnResourceMetaUtilsTest >> testQueryParsing [
 	| string fields |
 	string := 'foo=100&x=' , (ZnPercentEncoder new encode: '/a b').
@@ -20,7 +20,7 @@ ZnResourceMetaUtilsTest >> testQueryParsing [
 	self assert: (fields at: 'x') equals: '/a b'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnResourceMetaUtilsTest >> testQueryWriting [
 	| fields string |
 	(fields := Dictionary new)

@@ -291,7 +291,7 @@ ProportionalSplitterMorph >> pressedFillStyle [
 	^self theme splitterPressedFillStyleFor: self
 ]
 
-{ #category : 'actions' }
+{ #category : 'accessing' }
 ProportionalSplitterMorph >> resizeCursor [
 
 	^ Cursor resizeForEdge: (splitsTopAndBottom

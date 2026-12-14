@@ -36,29 +36,29 @@ SystemResolverTest >> tearDown [
 	super tearDown
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SystemResolverTest >> testChanges [
 	self assertOriginResolves: #changes
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SystemResolverTest >> testImage [
 	self assertOriginResolves: #image
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SystemResolverTest >> testImageDirectory [
 	self assertOriginResolves: #imageDirectory
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SystemResolverTest >> testLocalDirectory [
 	| reference |
 	reference := resolver resolve: #localDirectory.
 	self assert: (reference isKindOf: FileReference)
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SystemResolverTest >> testUserLocalDirectory [
 	| newReference originalReference |
 	originalReference := resolver class userLocalDirectory.
@@ -74,12 +74,12 @@ SystemResolverTest >> testUserLocalDirectory [
 	self assert: resolver class userLocalDirectory equals: newReference
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SystemResolverTest >> testVmBinary [
 	self assertOriginResolves: #vmBinary
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SystemResolverTest >> testVmDirectory [
 	self assertOriginResolves: #vmDirectory
 ]

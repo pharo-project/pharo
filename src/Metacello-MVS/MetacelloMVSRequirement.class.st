@@ -50,19 +50,19 @@ MetacelloMVSRequirement >> from [
 	^ from
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MetacelloMVSRequirement >> hasErrors [
 
 	^ findings anySatisfy: [ :each | each isError ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MetacelloMVSRequirement >> hasWarnings [
 
 	^ findings anySatisfy: [ :each | each isWarning ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MetacelloMVSRequirement >> isRaised [
 	"Whether my repository ended up with a higher version than the minimum asked"
 

@@ -24,7 +24,7 @@ RBFindAndReplaceParametrizedTest >> setUp [
 	model := self rbModelForExtractMethodTest
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBFindAndReplaceParametrizedTest >> testFailureBadSelector [
 	|class|
 	class := model classNamed: #MyClassA.
@@ -32,7 +32,7 @@ RBFindAndReplaceParametrizedTest >> testFailureBadSelector [
 		andArguments: { #unexitingMethod . class . true })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBFindAndReplaceParametrizedTest >> testFailureFindOcurrencesInHierarchy [
 	|class refactoring|
 	class := model classNamed: #MyClassA.

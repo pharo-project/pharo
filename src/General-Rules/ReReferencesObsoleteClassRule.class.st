@@ -27,7 +27,7 @@ ReReferencesObsoleteClassRule class >> severity [
 	^ 'error'
 ]
 
-{ #category : 'helpers' }
+{ #category : 'running' }
 ReReferencesObsoleteClassRule >> basicCheck: aNode [
  	^ aNode isGlobalVariable
  			and: [ aNode variable isGlobalClassNameBinding

@@ -208,7 +208,7 @@ ClyDataSourceItem >> hasChildAt: ownerDataSourceIndex [
 		ownerDataSourceIndex <= (self position + self childrenCount)]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ClyDataSourceItem >> hasChildren [
 	^ownerDataSource doesItemHaveChildren: self
 ]

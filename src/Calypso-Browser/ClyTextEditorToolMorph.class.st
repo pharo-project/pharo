@@ -300,7 +300,7 @@ ClyTextEditorToolMorph >> subscribeOnTextChanges [
 		when: RubCancelEditRequested send: #changesCancelRequested: to: self
 ]
 
-{ #category : 'focus management' }
+{ #category : 'event handling' }
 ClyTextEditorToolMorph >> takeKeyboardFocus [
 	textMorph ifNotNil: [ textMorph takeKeyboardFocus]
 ]

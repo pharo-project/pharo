@@ -118,7 +118,7 @@ ReExtractMethodDriver >> gatherUserInput [
 	^ true
 ]
 
-{ #category : 'private exe' }
+{ #category : 'testing' }
 ReExtractMethodDriver >> hasFailedBehaviorPreservingPreconditions [
 
 	notOverride := refactoring preconditionNoOverrides.

@@ -81,7 +81,7 @@ EllipseMorph >> couldHaveRoundedCorners [
 	^ false
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 EllipseMorph >> defaultColor [
 	"answer the default color/fill style for the receiver"
 	^ Color yellow

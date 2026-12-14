@@ -52,7 +52,7 @@ ReDuplicateClassDriverTest >> tearDown [
 
 { #category : 'tests' }
 ReDuplicateClassDriverTest >> testDuplicateClass [
-	| driver rbClass driverChanges methodChanges |
+	| driver rbClass driverChanges methodChanges classAddition |
 	
 	testingEnvironment := RBClassEnvironment classes: {
 			                      ReClassToBeDuplicated.
@@ -67,14 +67,20 @@ ReDuplicateClassDriverTest >> testDuplicateClass [
 
 	driver runRefactoring.
 	driverChanges := driver refactoring changes.
-	self assert: driverChanges changes size equals: 5.
+	self assert: driverChanges changes size equals: 4.
 
 	methodChanges := driverChanges changes select: [ :amc |
 		                 amc isKindOf: ReAddMethodChange ].
 	self
 		assert: (methodChanges select: [ :mc |
 				 mc selector = #hash or: [ mc selector = #= ] ]) size
-		equals: 2
+		equals: 2.
+
+	classAddition := driverChanges changes detect: [ :c |
+		                 c isKindOf: ReAddClassChange ].
+	self
+		assert: (classAddition builder slots collect: [ :each | each name ] as: Array)
+		equals: #( #instVar1 )
 ]
 
 { #category : 'tests' }
@@ -110,7 +116,7 @@ ReDuplicateClassDriverTest >> testDuplicateClassWithTrait [
 
 	driver runRefactoring.
 	driverChanges := driver refactoring changes.
-	self assert: driverChanges changes size equals: 5.
+	self assert: driverChanges changes size equals: 4.
 
 	methodChanges := driverChanges changes select: [ :amc |
 		                 amc isKindOf: ReAddMethodChange ].
@@ -123,7 +129,10 @@ ReDuplicateClassDriverTest >> testDuplicateClassWithTrait [
 		                 c isKindOf: ReAddClassChange ].
 	self
 		assert: classAddition traitComposition asString
-		equals: ReClassToBeDuplicatedWithTraits traitCompositionString
+		equals: ReClassToBeDuplicatedWithTraits traitCompositionString.
+	self
+		assert: (classAddition builder slots collect: [ :each | each name ] as: Array)
+		equals: #( #instVar1 )
 ]
 
 { #category : 'tests' }

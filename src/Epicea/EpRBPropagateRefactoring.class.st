@@ -26,7 +26,7 @@ EpRBPropagateRefactoring >> asEpiceaEvent [
 	^ EpPropagateRefactoring target: targetRefactoring asEpiceaEvent
 ]
 
-{ #category : 'accessing' }
+{ #category : 'printing' }
 EpRBPropagateRefactoring >> changesToDisplayIn: aChangesBrowser [
 	^ targetRefactoring changesToDisplayIn: aChangesBrowser
 ]

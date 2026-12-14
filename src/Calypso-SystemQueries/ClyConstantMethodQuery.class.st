@@ -67,7 +67,7 @@ ClyConstantMethodQuery >> checkEmptyResult [
 	^self installedMethods isEmpty
 ]
 
-{ #category : 'accessing' }
+{ #category : 'printing' }
 ClyConstantMethodQuery >> description [
 	^ description
 ]

@@ -9,7 +9,7 @@ Class {
 	#tag : 'Dictionaries'
 }
 
-{ #category : 'building suites' }
+{ #category : 'testing' }
 WeakValueDictionaryTest class >> shouldInheritSelectors [
 
 ^true

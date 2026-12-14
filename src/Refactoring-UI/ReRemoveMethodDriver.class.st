@@ -61,7 +61,7 @@ ReRemoveMethodDriver >> defaultSelectDialog [
 		yourself
 ]
 
-{ #category : 'execution' }
+{ #category : 'testing' }
 ReRemoveMethodDriver >> hasFailedBehaviorPreservingPreconditions [
 
 	haveNoSenders := refactoring preconditionHaveNoSenders.

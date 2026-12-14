@@ -385,6 +385,7 @@ RBNamespace >> defineClass: aBlock [
 					self rootClasses add: newClass.
 					newClass classSide superclass: (self classFor: Object class superclass) ]
 				ifNotNil: [ newClass classSide superclass: newClass superclass classSide ] ].
+	newClass layoutClass: change builder layoutClass.
 	newClass localSlots: change builder slots.
 	newClass classSide localSlots: change builder classSlots.
 	newClass classVariableNames: (change classVariableNames ifNil: [ '' ]).
@@ -738,6 +739,7 @@ RBNamespace >> reparentClasses: aRBClassCollection to: newClass [
 					aBuilder
 						superclassName: newClass name;
 						name: aClass name;
+						layout: aClass layoutClass;
 						slots: aClass localSlots;
 						sharedVariables: aClass classVariableNames;
 						sharedPools: aClass sharedPoolNames;

@@ -46,7 +46,7 @@ ReNotEliminationRule class >> ruleName [
 	^ 'Eliminate unnecessary not''s'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReNotEliminationRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 
