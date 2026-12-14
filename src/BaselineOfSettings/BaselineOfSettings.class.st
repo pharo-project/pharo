@@ -14,17 +14,16 @@ BaselineOfSettings >> baseline: spec [
 
 	<baseline>
 	spec for: #common do: [
-		"Settings show icons and translated labels, and open debuggers on errors"
+		"Settings show icons and translated labels"
 		spec baseline: 'MorphicWidgets'.
 		spec baseline: 'Fonts' with: [ spec loads: #( 'Core' ) ].
-		spec baseline: 'Network' with: [ spec loads: #( 'Core' ) ].
 		"System-Identification stores the computer identifier with Fuel"
 		spec baseline: 'Fuel' with: [ spec loads: #( 'Core' ) ].
 
 		spec package: 'System-Identification' with: [ spec requires: #( 'Fuel' ) ].
 		spec package: 'PragmaCollector'.
 		spec package: 'System-Settings-Core' with: [
-			spec requires: #( 'System-Identification' 'PragmaCollector' 'MorphicWidgets' 'Fonts' 'Network' ) ].
+			spec requires: #( 'System-Identification' 'PragmaCollector' 'MorphicWidgets' 'Fonts' ) ].
 
 		spec package: 'System-Settings-Tests' with: [ spec requires: #( 'System-Settings-Core' ) ].
 
