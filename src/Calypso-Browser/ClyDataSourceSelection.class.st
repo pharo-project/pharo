@@ -251,6 +251,18 @@ ClyDataSourceSelection >> setUpSelectedRows: indexes in: aTableMorph silently: s
 ]
 
 { #category : 'controlling' }
+ClyDataSourceSelection >> silentlyUpdateItemsWhichBelongsTo: aDataSource [
+	"I announce nothing: I answer whether one of my items was removed, so that the sender can announce it"
+	| relatedItems |
+	relatedItems := items select: [ :each | each belongsToDataSource: aDataSource].
+	aDataSource updateItems: relatedItems.
+
+	self restoreTableSelectionSilently: true.
+
+	^relatedItems anySatisfy: #isRemoved
+]
+
+{ #category : 'controlling' }
 ClyDataSourceSelection >> updateIfDirty [
 
 	rootDataSource isDirty ifTrue: [ rootDataSource runUpdate ].
@@ -260,13 +272,10 @@ ClyDataSourceSelection >> updateIfDirty [
 
 { #category : 'controlling' }
 ClyDataSourceSelection >> updateItemsWhichBelongsTo: aDataSource [
-	| relatedItems actualSelectionChanged |
-	relatedItems := items select: [ :each | each belongsToDataSource: aDataSource].
-	aDataSource updateItems: relatedItems.
+	| actualSelectionChanged |
+	actualSelectionChanged := self silentlyUpdateItemsWhichBelongsTo: aDataSource.
 
-	actualSelectionChanged := relatedItems anySatisfy: #isRemoved.
-
-	self restoreTableSelectionSilently: actualSelectionChanged not.
+	actualSelectionChanged ifTrue: [ self restoreTableSelectionSilently: false ].
 
 	^actualSelectionChanged
 ]

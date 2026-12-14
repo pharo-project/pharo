@@ -292,6 +292,25 @@ ClyQueryViewSelectionTest >> testRemovingTheSelectedItemIsSignalledOnce [
 	self assert: selectionChanges equals: 1
 ]
 
+{ #category : 'tests - updating' }
+ClyQueryViewSelectionTest >> testReplacingASelectedItemByAnotherIsSignalledOnce [
+	"One update removes a selected item and brings back another one"
+
+	self show: {
+		method.
+		otherMethod }.
+	self selectByHand: {
+		method.
+		otherMethod }.
+	self updateMethodsTo: { otherMethod }.
+	selectionChanges := 0.
+
+	self updateMethodsTo: { method }.
+
+	self assert: self selectedMethods equals: { method }.
+	self assert: selectionChanges equals: 1
+]
+
 { #category : 'tests - restoring' }
 ClyQueryViewSelectionTest >> testSameItemIsSelectedAgain [
 

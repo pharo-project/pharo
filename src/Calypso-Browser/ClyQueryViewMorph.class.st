@@ -903,14 +903,15 @@ ClyQueryViewMorph >> update [
 
 { #category : 'controlling' }
 ClyQueryViewMorph >> updateSelectedItemsOf: aDataSource [
+	"One update can remove a selected item and bring back another one. So I first update the selection silently, and the change is announced only once, at the end"
 
 	| actualSelectionChanged |
 	self initiateUIChangeBy: [
-		actualSelectionChanged := selection updateItemsWhichBelongsTo: aDataSource.
+		actualSelectionChanged := selection silentlyUpdateItemsWhichBelongsTo: aDataSource.
 		highlighting updateItemsWhichBelongsTo: aDataSource.
 		desiredSelection updateItemsWhichBelongsTo: aDataSource.
-		actualSelectionChanged := actualSelectionChanged
-			| (desiredSelection restoreCurrentSelectionAfterUpdate: selection).
+		(desiredSelection restoreCurrentSelectionAfterUpdate: selection) ifTrue: [ ^true ].
+		actualSelectionChanged ifTrue: [ selection restoreTableSelectionSilently: false ].
 		^actualSelectionChanged]
 ]
 
