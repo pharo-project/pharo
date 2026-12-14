@@ -411,7 +411,7 @@ ExternalAddress >> int8AtOffset: zeroBasedOffset put: value [
 	^ self integerAt: zeroBasedOffset + 1 put: value size: 1 signed: true
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ExternalAddress >> isExternalAddress [
 	"Return true if the receiver describes the address of an object in the outside world"
 	^true

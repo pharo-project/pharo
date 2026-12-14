@@ -169,7 +169,7 @@ RBClassTest >> testDirectlyDefinesSharedVariable2 [
 	self assert: (sub definesClassVariable: #Shared2).
 ]
 
-{ #category : 'method tests' }
+{ #category : 'tests - methods' }
 RBClassTest >> testHierarchy [
 	| meta |
 	meta := objectClass classSide.

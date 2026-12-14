@@ -45,7 +45,7 @@ MCExtensionDefinition >> extendedClass: anObject [
 	extendedClass := anObject
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MCExtensionDefinition >> isExtensionDefinition [
 
 	^ true

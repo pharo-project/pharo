@@ -35,7 +35,7 @@ StRefactoringPreviewPresenter class >> withChanges: changes scopes: scopes [
 		  yourself
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 StRefactoringPreviewPresenter >> accept [
 
 	(self okToChange not or: [ selectedChanges isEmptyOrNil ]) ifTrue: [
@@ -80,7 +80,7 @@ StRefactoringPreviewPresenter >> childrenForChange: aChange [
     ^ aChange dependentChanges
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 StRefactoringPreviewPresenter >> closeWindow [
 
 	self withWindowDo: [ :window | window close ]
@@ -216,7 +216,7 @@ StRefactoringPreviewPresenter >> isSelectableChange: aChange [
         each == aChange ]
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 StRefactoringPreviewPresenter >> performChanges [
 	"the following behavior should not be kept in the UI. 
 	It should be moved to the driver or the refactoring itself because the driver is a model of interaction.

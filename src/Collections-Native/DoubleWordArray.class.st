@@ -38,13 +38,13 @@ DoubleWordArray >> bytesPerElement [
 	^ 8
 ]
 
-{ #category : 'accessing' }
+{ #category : 'private' }
 DoubleWordArray >> defaultElement [
 	"Return the default element of the receiver"
 	^0
 ]
 
-{ #category : 'private' }
+{ #category : 'accessing' }
 DoubleWordArray >> replaceFrom: start to: stop with: replacement startingAt: repStart [
 	"Primitive. This destructively replaces elements from start to stop in the receiver starting at index, repStart, in the collection, replacement. Answer the receiver. Range checks are performed in the primitive only. Optional. See Object documentation whatIsAPrimitive."
 	<primitive: 105>

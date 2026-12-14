@@ -20,7 +20,7 @@ ReLiteralArrayContainsCommaRule class >> ruleName [
 	^ 'Literal array contains a #,'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReLiteralArrayContainsCommaRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

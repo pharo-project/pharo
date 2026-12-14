@@ -28,7 +28,7 @@ TFAbstractType >> callbackWrite: aNumber into: anExternalAddress [
 	self write: aNumber into: anExternalAddress
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 TFAbstractType >> isValid [
 
 	^ handle isNull not

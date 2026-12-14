@@ -393,7 +393,7 @@ SHRBTextStyler class >> newAttributesForStyleTableNamed: aString [
 	^ self newAttributesForStyleTable: (table ifNil: [ self styleTable ])
 ]
 
-{ #category : 'initialization' }
+{ #category : 'class initialization' }
 SHRBTextStyler class >> reset [
 	<script>
 

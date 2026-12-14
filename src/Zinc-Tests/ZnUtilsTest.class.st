@@ -5,7 +5,7 @@ Class {
 	#package : 'Zinc-Tests'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnUtilsTest >> testBase64 [
 	| short long encoded legalCharactes |
 	legalCharactes := (String withAll: ($A to: $Z) , ($a to: $z) , ($0 to: $9)) , '='.
@@ -20,7 +20,7 @@ ZnUtilsTest >> testBase64 [
 	self assert: (encoded allSatisfy: [ :each | legalCharactes includes: each ])
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnUtilsTest >> testCapitalizeString [
 	self assert: (ZnUtils capitalizeString: 'content-type') equals: 'Content-Type'.
 	self assert: (ZnUtils capitalizeString: 'CONTENT-type') equals: 'Content-Type'.
@@ -29,7 +29,7 @@ ZnUtilsTest >> testCapitalizeString [
 	self assert: (ZnUtils capitalizeString: 'Content-MD5') equals: 'Content-Md5'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnUtilsTest >> testDefaultJSONReader [
 	"System should provide a JSON parser"
 	| reader expectedParserClass |
@@ -41,7 +41,7 @@ ZnUtilsTest >> testDefaultJSONReader [
 	self assert: reader equals: expectedParserClass
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnUtilsTest >> testDefaultJSONWriter [
 	"System should provide a JSON parser"
 	| writer expectedParserClass |
@@ -53,7 +53,7 @@ ZnUtilsTest >> testDefaultJSONWriter [
 	self assert: writer equals: expectedParserClass
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnUtilsTest >> testHttpDate [
 	| timestamp string |
 	timestamp := DateAndTime
@@ -68,7 +68,7 @@ ZnUtilsTest >> testHttpDate [
 	self assert: string equals: 'Wed, 01 Sep 2010 10:10:10 GMT'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnUtilsTest >> testIsCapitalizedString [
 	self assert: (ZnUtils isCapitalizedString: 'Content-Type').
 	self assert: (ZnUtils isCapitalizedString: 'CONTENT-type') not.
@@ -77,7 +77,7 @@ ZnUtilsTest >> testIsCapitalizedString [
 	self assert: (ZnUtils isCapitalizedString: 'Connection')
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnUtilsTest >> testNextPutAll [
 	| data result |
 	data := String new: 64 * 1024 withAll: $A.
@@ -85,7 +85,7 @@ ZnUtilsTest >> testNextPutAll [
 	self assert: result equals: data
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnUtilsTest >> testParseHttpDate [
 	"RFC 822, updated by RFC 1123"
 
@@ -100,7 +100,7 @@ ZnUtilsTest >> testParseHttpDate [
 	self assert: timeStamp offset equals: Duration zero
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnUtilsTest >> testParseHttpDateAlternative1 [
 	"ANSI C's asctime() format"
 
@@ -115,7 +115,7 @@ ZnUtilsTest >> testParseHttpDateAlternative1 [
 	self assert: timeStamp offset equals: Duration zero
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnUtilsTest >> testParseHttpDateDashes [
 	"RFC 850, obsoleted by RFC 1036"
 
@@ -130,7 +130,7 @@ ZnUtilsTest >> testParseHttpDateDashes [
 	self assert: timeStamp offset equals: Duration zero
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnUtilsTest >> testParseHttpDateDashesAlternative1 [
 	"RFC 850, obsoleted by RFC 1036"
 
@@ -145,7 +145,7 @@ ZnUtilsTest >> testParseHttpDateDashesAlternative1 [
 	self assert: timeStamp offset equals: Duration zero
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnUtilsTest >> testReadUpToEndBinary [
 	| data |
 	data := ByteArray streamContents: [ :stream | 1 to: 10000 do: [ :each | stream nextPut: #(1 2 3) atRandom ] ].
@@ -154,7 +154,7 @@ ZnUtilsTest >> testReadUpToEndBinary [
 	self should: [ ZnUtils readUpToEnd: data readStream limit: 9999 ] raise: ZnEntityTooLarge
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnUtilsTest >> testReadUpToEndNonBinary [
 	| data |
 	data := String streamContents: [ :stream | 1 to: 10000 do: [ :each | stream nextPut: 'abc' atRandom ] ].
@@ -163,7 +163,7 @@ ZnUtilsTest >> testReadUpToEndNonBinary [
 	self should: [ ZnUtils readUpToEnd: data readStream limit: 9999 ] raise: ZnEntityTooLarge
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnUtilsTest >> testStreamingBinary [
 	| data in out |
 	data := ByteArray streamContents: [ :stream | 1 to: 10000 do: [ :each | stream nextPut: #(1 2 3) atRandom ] ].
@@ -174,7 +174,7 @@ ZnUtilsTest >> testStreamingBinary [
 	self assert: out contents equals: data
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnUtilsTest >> testStreamingBinaryWithoutSize [
 	| data in out |
 	data := ByteArray streamContents: [ :stream |
@@ -187,7 +187,7 @@ ZnUtilsTest >> testStreamingBinaryWithoutSize [
 	self assert: out contents equals: data
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnUtilsTest >> testStreamingNonBinary [
 	| data in out |
 	data := String streamContents: [ :stream | 1 to: 10000 do: [ :each | stream nextPut: 'abc' atRandom ] ].
@@ -198,7 +198,7 @@ ZnUtilsTest >> testStreamingNonBinary [
 	self assert: out contents equals: data
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnUtilsTest >> testStreamingNonBinaryWithoutSize [
 	| data in out |
 	data := String streamContents: [ :stream |

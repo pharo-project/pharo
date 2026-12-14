@@ -130,7 +130,7 @@ MCFileTreeRepository >> defaultRepositoryProperties [
 		  yourself
 ]
 
-{ #category : 'descriptions' }
+{ #category : 'accessing' }
 MCFileTreeRepository >> description [
     ^ self class description , super description
 ]

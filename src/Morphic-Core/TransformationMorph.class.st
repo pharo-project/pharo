@@ -67,7 +67,7 @@ TransformationMorph >> chooseSmoothing [
 		ifFalse: [1]
 ]
 
-{ #category : 'geometry' }
+{ #category : 'layout' }
 TransformationMorph >> computeBounds [
 	self hasSubmorphs ifTrue:
 		[bounds := (transform localBoundsToGlobal:
@@ -127,7 +127,7 @@ TransformationMorph >> grabTransform [
 	^owner ifNil:[self transform] ifNotNil:[owner grabTransform composedWithLocal: self transform]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 TransformationMorph >> hasNoScaleOrRotation [
 
 	^ transform isPureTranslation
@@ -256,7 +256,7 @@ TransformationMorph >> setDirectionFrom: aPoint [
 	self forwardDirection: (degrees \\ 360) rounded
 ]
 
-{ #category : 'testing' }
+{ #category : 'stepping' }
 TransformationMorph >> stepTime [
 	"Answer the stepTime of my rendered morph if posible"
 

@@ -17,7 +17,7 @@ HistoryIteratorTest >> setUp [
 	historyList := HistoryIterator new
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 HistoryIteratorTest >> testGroupedUndo1 [
 	"test of grouping history entries afterwards by #groupFrom:to:"
 	| aCollection |
@@ -39,7 +39,7 @@ HistoryIteratorTest >> testGroupedUndo1 [
 	self assert: ((aCollection last = 3) and: [aCollection second = 2])
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 HistoryIteratorTest >> testGroupedUndo2 [
 	"test of grouping history entries by #openGroup and #closeGroup"
 	| aCollection |
@@ -65,7 +65,7 @@ HistoryIteratorTest >> testGroupedUndo2 [
 	self assert: ((aCollection last = 3) and: [aCollection second = 2])
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 HistoryIteratorTest >> testGrouping [
 	| aCollection |
 	aCollection := OrderedCollection new.
@@ -87,7 +87,7 @@ HistoryIteratorTest >> testGrouping [
 	self assertEmpty: aCollection
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 HistoryIteratorTest >> testMaxSize [
 
 	| aCollection |
@@ -104,7 +104,7 @@ HistoryIteratorTest >> testMaxSize [
 	self assert: historyList size equals: 5
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 HistoryIteratorTest >> testUndo1 [
 
 	| aCollection |
@@ -120,7 +120,7 @@ HistoryIteratorTest >> testUndo1 [
 	self assert: aCollection size equals: 0
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 HistoryIteratorTest >> testUndo2 [
 
 	| aCollection |

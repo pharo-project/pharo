@@ -5,18 +5,14 @@ Class {
 	#package : 'BaselineOfUnifiedFFI'
 }
 
-{ #category : 'baseline' }
+{ #category : 'baselines' }
 BaselineOfUnifiedFFI >> baseline: spec [
 
 	<baseline>
 	spec for: #common do: [
-		spec baseline: 'OSEnvironments' with: [
-			spec
-				repository: (self packageRepositoryURLForSpec: spec);
-				loads: #( 'Core' ) ].
+		spec baseline: 'OSEnvironments' with: [ spec loads: #( 'Core' ) ].
 		spec baseline: 'OSEnvironmentsTests' with: [
 			spec
-				repository: (self packageRepositoryURLForSpec: spec);
 				className: 'BaselineOfOSEnvironments';
 				loads: #( 'Tests' ) ].
 

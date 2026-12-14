@@ -2,30 +2,30 @@
 I am a Metacello platform for tests: I create the repositories I was given for their descriptions, and Monticello's otherwise.
 "
 Class {
-	#name : 'MetacelloMVSTestPlatform',
+	#name : 'MetacelloTestPlatform',
 	#superclass : 'MetacelloPlatform',
 	#instVars : [
 		'repositories'
 	],
-	#category : 'Metacello-MVS-Tests',
-	#package : 'Metacello-MVS-Tests'
+	#category : 'Metacello-Tests',
+	#package : 'Metacello-Tests'
 }
 
 { #category : 'repositories' }
-MetacelloMVSTestPlatform >> createRepository: aRepositorySpec [
+MetacelloTestPlatform >> createRepository: aRepositorySpec [
 
 	^ repositories at: aRepositorySpec description ifAbsent: [ super createRepository: aRepositorySpec ]
 ]
 
 { #category : 'initialization' }
-MetacelloMVSTestPlatform >> initialize [
+MetacelloTestPlatform >> initialize [
 
 	super initialize.
 	repositories := Dictionary new
 ]
 
 { #category : 'repositories' }
-MetacelloMVSTestPlatform >> repository: aDescription is: aRepository [
+MetacelloTestPlatform >> repository: aDescription is: aRepository [
 
 	repositories at: aDescription put: aRepository
 ]

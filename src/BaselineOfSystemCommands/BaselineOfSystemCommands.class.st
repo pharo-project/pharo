@@ -9,15 +9,10 @@ Class {
 BaselineOfSystemCommands >> baseline: spec [
 
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
 	spec for: #common do: [
 			spec
-				baseline: 'Commander2' with: [ spec repository: repository ];
-				baseline: 'TestRunner' with: [
-					spec
-						repository: repository;
-						loads: 'Core' ].
+				baseline: 'Commander2';
+				baseline: 'TestRunner' with: [ spec loads: 'Core' ].
 			spec
 				package: #'Calypso-Commands' with: [ spec requires: #( 'Commander2' ) ];
 				package: #'Calypso-Commands-Tests' with: [ spec requires: #( #'Calypso-Commands' ) ];

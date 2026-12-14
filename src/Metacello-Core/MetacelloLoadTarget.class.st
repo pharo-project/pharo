@@ -50,21 +50,11 @@ MetacelloLoadTarget >> loader [
 
 { #category : 'loading' }
 MetacelloLoadTarget >> registerResolvedProjectsAsLoaded [
-	"After a load, the registry says exactly what the image has: every project of the resolution, at its version, with the groups loaded from it, loaded in the image"
+	"Every project of the resolution, root or dependency, is in the image: register each as loaded, at the version chosen and with the groups loaded (see MetacelloProjectRegistration>>#isInstalled). The registry is the one of this load (see MetacelloProjectRegistry class>>#copyRegistryDuring:commitIfSuccess:)"
 
-	engine resolution projects do: [ :project |
-			| spec |
-			spec := project projectSpec copy.
-			MetacelloProjectRegistry
-				registrationNamed: project className
-				ifPresent: [ :existing |
-						existing
-							projectSpec: spec;
-							loadedInImage: true ]
-				ifAbsent: [
-						spec asProjectRegistration
-							loadedInImage: true;
-							registerProject ] ]
+	| registry |
+	registry := MetacelloProjectRegistry registry.
+	engine resolution projects do: [ :each | registry registerLoaded: each projectSpec ]
 ]
 
 { #category : 'visiting' }

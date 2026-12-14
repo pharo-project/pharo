@@ -398,7 +398,7 @@ CompiledMethod >> isReturnField [
 	^ self primitive between: 264 and: 519
 ]
 
-{ #category : 'printing' }
+{ #category : 'self evaluating' }
 CompiledMethod >> isSelfEvaluating [
 
 	^self methodClass isNotNil and: [self isDoIt not]

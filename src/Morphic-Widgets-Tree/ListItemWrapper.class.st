@@ -61,7 +61,7 @@ ListItemWrapper >> handlesMouseOver: evt [
 	^false
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ListItemWrapper >> hasContents [
 
 	^self contents isEmpty not

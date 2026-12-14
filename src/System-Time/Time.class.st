@@ -185,7 +185,7 @@ Time class >> nowLocal [
 	"Answer the time since midnight in local timezone"
 
 	| microSecondsToday |
-	microSecondsToday := self primUTCMicrosecondsClock.
+	microSecondsToday := self microsecondClockValue.
 	^ self
 		seconds: microSecondsToday // 1000000 + DateAndTime localTimeZone offset asSeconds \\ SecondsInDay
 		nanoSeconds: microSecondsToday \\ 1000000 * 1000
@@ -196,7 +196,7 @@ Time class >> nowUTC [
 	"Answer the time since midnight in UTC timezone"
 
 	| microSecondsToday |
-	microSecondsToday := self primUTCMicrosecondsClock \\ MicrosecondsInDay.
+	microSecondsToday := self microsecondClockValue \\ MicrosecondsInDay.
 	^ self
 		seconds: microSecondsToday // 1000000
 		nanoSeconds: microSecondsToday \\ 1000000 * 1000
@@ -292,7 +292,7 @@ Time class >> seconds: seconds nanoSeconds: nanoCount [
 Time class >> totalSeconds [
 	"Answer the total seconds ellapsed since the epoch: 1 January 1901 00:00 UTC"
 
-	^ self primUTCSecondsClock
+	^ self microsecondClockValue // 1e6
 ]
 
 { #category : 'comparing' }

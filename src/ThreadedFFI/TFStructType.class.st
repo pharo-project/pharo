@@ -15,7 +15,7 @@ Class {
 	#tag : 'Types'
 }
 
-{ #category : 'instance creation' }
+{ #category : 'finalization' }
 TFStructType class >> finalizeResourceData: handle [
 
 	handle isNull ifTrue: [ ^ self ].

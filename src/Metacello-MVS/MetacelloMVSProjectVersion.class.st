@@ -64,7 +64,7 @@ MetacelloMVSProjectVersion >> findings [
 	^ findings
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MetacelloMVSProjectVersion >> hasErrors [
 
 	^ findings anySatisfy: [ :each | each isError ]
@@ -83,7 +83,7 @@ MetacelloMVSProjectVersion >> initialize [
 MetacelloMVSProjectVersion >> newProject [
 	"A Metacello project of the baseline, whose packages come from where it was read: what Metacello records from"
 
-	^ baselineClass new initalizeProjectWithRepositoryDescription: { repositoryDescription }
+	^ baselineClass new projectFromRepositoryDescriptions: { repositoryDescription }
 ]
 
 { #category : 'accessing' }

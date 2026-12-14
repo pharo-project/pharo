@@ -1798,6 +1798,22 @@ String >> howManyMatch: string [
 ]
 
 { #category : 'testing' }
+String >> includesInOrder: aString caseSensitive: aBoolean [
+	"Answer whether the receiver contains the characters of aString in the same order, other characters possibly between them."
+	
+	"('StDebugger' includesInOrder: 'sde' caseSensitive: false) >>> true"
+	"('StDebugger' includesInOrder: 'sde' caseSensitive: true) >>> false"
+
+	| index |
+	aBoolean ifTrue: [ ^ self includesInOrder: aString ].
+	index := 0.
+	aString do: [ :each |
+		index := self findString: each asString startingAt: index + 1 caseSensitive: false.
+		index = 0 ifTrue: [ ^ false ] ].
+	^ true
+]
+
+{ #category : 'testing' }
 String >> includesSubstring: substring [
 	"Returns whether the receiver contains the argument."
 	"('abcdefgh' includesSubstring: 'de') >>> true"
@@ -2392,7 +2408,7 @@ String >> repeat: aNumber [
 			1 to: aNumber do: [ :idx | stringStream nextPutAll: self ] ]
 ]
 
-{ #category : 'private' }
+{ #category : 'accessing' }
 String >> replaceFrom: start to: stop with: replacement startingAt: repStart [
 	"Primitive. This destructively replaces elements from start to stop in the receiver starting at index, repStart, in the collection, replacement. Answer the receiver. Range checks are performed in the primitive only. Optional. See Object documentation whatIsAPrimitive."
 	<primitive: 105>

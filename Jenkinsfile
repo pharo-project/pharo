@@ -155,8 +155,8 @@ def defineIsoTestStage(projectName, testPackages=""){
                 unstash "bootstrap64"
                 unzip "build/bootstrap-cache/metacello.zip"
                 shell "bash -c './bootstrap/scripts/getPharoVM.sh ${PHARO_SHORT}'"
-                shell "bash -c './pharo metacello.image metacello install --strict --signalErrorOnWarning \"filetree://../src\" SUnit --groups Core'"
-                shell "bash -c './pharo metacello.image metacello install --strict --signalErrorOnWarning \"filetree://../src\" " + projectName + " --groups " + testGroup + "'"
+                shell "bash -c './pharo metacello.image metacello install --strict --signalErrorOnWarning --pharo-version \"tonel://../src\" SUnit --groups Core'"
+                shell "bash -c './pharo metacello.image metacello install --strict --signalErrorOnWarning --pharo-version \"tonel://../src\" " + projectName + " --groups " + testGroup + "'"
                 /* 
                 Some Baselines do specify tests in the Tests group that do not run on isolation.
                 For that scenario, users can define an explicit list of packages as `testPackages`.
@@ -278,6 +278,7 @@ def bootstrapImage(){
         isoTesters['Keymapping'] = { defineIsoTestStage("Keymapping") }
         isoTesters['MorphicCore'] = { defineIsoTestStage("MorphicCore") }
         isoTesters['MorphicWidgets'] = { defineIsoTestStage("MorphicWidgets") }
+        isoTesters['Settings'] = { defineIsoTestStage("Settings") }
         isoTesters['Metacello'] = { defineIsoTestStage("Metacello") }
         isoTesters['Hermes'] = { defineIsoTestStage("Hermes") }
         isoTesters['Random'] = { defineIsoTestStage("Random") }

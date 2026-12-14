@@ -15,7 +15,7 @@ Class {
 	#tag : 'Bindings'
 }
 
-{ #category : 'fields description' }
+{ #category : 'field definition' }
 SDL_Palette class >> fieldsDesc [
 	"
 	self initializeAccessors

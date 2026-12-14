@@ -10,7 +10,7 @@ Class {
 	#package : 'Refactoring-Transformations'
 }
 
-{ #category : 'query' }
+{ #category : 'queries' }
 EquivalentTreeChecker >> allMethodsInHierarchy [
 	^ ((class withAllSuperclassesUntil: Object) 
 			flatCollect: [ :aClass | aClass methods]) 
@@ -63,7 +63,7 @@ EquivalentTreeChecker >> findEquivalentTreeFor: aMethodNode [
 	^ nil
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 EquivalentTreeChecker >> methodsToBeChecked [
 
 	^ self allMethodsInHierarchy reject: [ :m | m selector = extractedFromSelector ]
