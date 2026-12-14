@@ -70,26 +70,26 @@ CoCompletionEngineTest >> testCmdCtrlLeft [
 { #category : 'tests - interaction' }
 CoCompletionEngineTest >> testCmdCtrlRight [
 
+	| firstText firstMenuOpen secondText secondMenuOpen |
 	self setEditorTextWithCaret: 'self asOrder|ed trac'.
 
 	editor textArea openInWorld.
-	interactionEngine openMenu.
-	"Force the drawing of the menu, so the detail can get its position..."
-	MorphicRenderLoop new doOneCycle.
+	"The menu opens in the world: keep the UI process from drawing it, and so fetching entries, while this process fetches them too"
+	[
+		interactionEngine openMenu.
+		"Force the drawing of the menu, so the detail can get its position..."
+		MorphicRenderLoop new doOneCycle.
+		editor keyDown: ((self keyboardEventFor: Character arrowRight) buttons: KMModifier meta eventCode).
+		firstText := self editorTextWithCaret.
+		firstMenuOpen := interactionEngine isMenuOpen.
+		editor keyDown: ((self keyboardEventFor: Character arrowRight) buttons: KMModifier meta eventCode).
+		secondText := self editorTextWithCaret.
+		secondMenuOpen := interactionEngine isMenuOpen ] valueUnpreemptively.
 
-	editor keyDown:
-		((self keyboardEventFor: Character arrowRight) buttons:
-			 KMModifier meta eventCode).
-
-	self assert: self editorTextWithCaret equals: 'self asOrdered| trac'.
-	self assert: interactionEngine isMenuOpen.
-
-	editor keyDown:
-		((self keyboardEventFor: Character arrowRight) buttons:
-			 KMModifier meta eventCode).
-
-	self assert: self editorTextWithCaret equals: 'self asOrdered trac|'.
-	self deny: interactionEngine isMenuOpen
+	self assert: firstText equals: 'self asOrdered| trac'.
+	self assert: firstMenuOpen.
+	self assert: secondText equals: 'self asOrdered trac|'.
+	self deny: secondMenuOpen
 ]
 
 { #category : 'tests' }
@@ -341,8 +341,10 @@ CoCompletionEngineTest >> testOpenMenuCreatesCompletionContext [
 
 { #category : 'tests - keyboard' }
 CoCompletionEngineTest >> testTabInsertsUpToNextWord [
+	"Tab completes the selected entry one camel-case word at a time, and on its last word inserts it whole and closes the menu.
+	The test selects asOrderedCollection explicitly: the order of the entries beginning with the token is the fetch order, so the first one may have more words left (asOrderedCollectionNotNeeded)."
 
-	| firstText firstMenuOpen selected secondText secondMenuOpen |
+	| firstText firstMenuOpen secondText secondMenuOpen |
 	self setEditorTextWithCaret: 'self asOrd|'.
 	editor textArea openInWorld.
 	"The menu opens in the world: keep the UI process from drawing it, and so fetching entries, while this process fetches them too"
@@ -351,14 +353,15 @@ CoCompletionEngineTest >> testTabInsertsUpToNextWord [
 		editor keyDown: (self keyboardEventFor: Character tab).
 		firstText := self editorTextWithCaret.
 		firstMenuOpen := interactionEngine isMenuOpen.
-		selected := (interactionEngine context entries at: interactionEngine menuMorph selectedIndex) contents.
+		interactionEngine menuMorph selectedIndex:
+			(interactionEngine context entries findFirst: [ :each | each contents = #asOrderedCollection ]).
 		editor keyDown: (self keyboardEventFor: Character tab).
 		secondText := self editorTextWithCaret.
 		secondMenuOpen := interactionEngine isMenuOpen ] valueUnpreemptively.
 
 	self assert: firstText equals: 'self asOrdered|'.
 	self assert: firstMenuOpen.
-	self assert: (secondText beginsWith: 'self ' , selected).
+	self assert: (secondText beginsWith: 'self asOrderedCollection').
 	self deny: secondMenuOpen
 ]
 
