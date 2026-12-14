@@ -29,7 +29,7 @@ TimeTest >> selectorsToBeIgnored [
 	deprecated := #().
 	private := #( #print24:on: #print24:showSeconds:on: ).
 	special := #( #< #= #new #printOn: #storeOn: ).
-	primitives := #( #primMillisecondClock #primSecondsClock #primUTCSecondsClock #primUTCMicrosecondsClock #primUTCMillisecondsClock).
+	primitives := #( #primMillisecondClock #primSecondsClock #primUTCSecondsClock #primUTCMicrosecondsClock #primUTCMillisecondsClock #primMillisecondClockValue ).
 	timing := #( #millisecondClockValue #milliseconds:since: #millisecondsSince: ).
 	benchmarks := #( #benchmarkMillisecondClock #benchmarkPrimitiveResponseDelay ).
 
@@ -47,6 +47,7 @@ TimeTest >> setUp [
 
 { #category : 'running' }
 TimeTest >> tearDown [
+	Time clock: nil.
 	DateAndTime localTimeZone: localTimeZoneToRestore.
 	super tearDown
 ]
@@ -148,6 +149,66 @@ TimeTest >> testAsWeek [
 { #category : 'tests' }
 TimeTest >> testAsYear [
 	self assert: aTime asYear equals: (DateAndTime current midnight + aTime) asYear
+]
+
+{ #category : 'tests' }
+TimeTest >> testClockMicrosecondsToRun [
+	"A clock that advances by 250 microseconds per read: the block is timed with two reads."
+
+	Time clock: (TimeTestClock microseconds: 1000000 step: 250).
+	self assert: [  ] microsecondsToRun equals: 250
+]
+
+{ #category : 'tests' }
+TimeTest >> testClockMillisecondClock [
+
+	Time clock: (TimeTestClock microseconds: 5000000 step: 0).
+	self assert: Time millisecondClockValue equals: 5000.
+	self assert: (Time millisecondsSince: 4000) equals: 1000
+]
+
+{ #category : 'tests' }
+TimeTest >> testClockNilBringsSystemClockBack [
+	"3755387045123456 is 2020-01-02 03:04:05.123456 UTC, in microseconds since 1901."
+
+	Time clock: (TimeTestClock microseconds: 3755387045123456 step: 0).
+	self assert: Time microsecondClockValue equals: 3755387045123456.
+	Time clock: nil.
+	self assert: Time clock isNil.
+	self assert: Time microsecondClockValue > 3755387045123456
+]
+
+{ #category : 'tests' }
+TimeTest >> testClockSetAnswersTime [
+	"3755387045123456 is 2020-01-02 03:04:05.123456 UTC, in microseconds since 1901."
+
+	| clock |
+	clock := TimeTestClock microseconds: 3755387045123456 step: 0.
+	Time clock: clock.
+	self assert: Time clock identicalTo: clock.
+	self assert: Time microsecondClockValue equals: 3755387045123456.
+	self assert: Time totalSeconds equals: 3755387045.
+	self assert: Time nowUTC equals: (Time seconds: 11045 nanoSeconds: 123456000).
+	"The local time zone of the test is UTC (see #setUp)"
+	self assert: Time now equals: (Time seconds: 11045 nanoSeconds: 123456000).
+	self
+		assert: DateAndTime now asUTC
+		equals: (DateAndTime year: 2020 month: 1 day: 2 hour: 3 minute: 4 second: 5 nanoSecond: 123456000 offset: Duration zero).
+	"Two hours east of UTC"
+	DateAndTime localTimeZone: (TimeZone offset: 2 hours name: 'Test Time' abbreviation: 'TT').
+	self assert: Time now equals: (Time seconds: 11045 + 7200 nanoSeconds: 123456000).
+	self
+		assert: DateAndTime now asUTC
+		equals: (DateAndTime year: 2020 month: 1 day: 2 hour: 3 minute: 4 second: 5 nanoSecond: 123456000 offset: Duration zero)
+]
+
+{ #category : 'tests' }
+TimeTest >> testClockSystemByDefault [
+	| first second |
+	self assert: Time clock isNil.
+	first := Time microsecondClockValue.
+	second := Time microsecondClockValue.
+	self assert: second >= first
 ]
 
 { #category : 'tests' }
