@@ -33,6 +33,13 @@ SharedRandom class >> globalGenerator [
 	^ global ifNil: [ global := self new ]
 ]
 
+{ #category : 'accessing' }
+SharedRandom class >> globalGenerator: aRandom [
+	"Let aRandom be the system wide global shared random generator. nil lets the next #globalGenerator create a new one, as #reset does."
+
+	global := aRandom
+]
+
 { #category : 'class initialization' }
 SharedRandom class >> initialize [
 
