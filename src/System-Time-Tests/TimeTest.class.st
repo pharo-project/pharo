@@ -161,10 +161,13 @@ TimeTest >> testClockMicrosecondsToRun [
 
 { #category : 'tests' }
 TimeTest >> testClockMillisecondClock [
+	"The milliseconds of the clock stay near the real ones: other processes read them while the clock is set."
 
-	Time clock: (TimeTestClock microseconds: 5000000 step: 0).
-	self assert: Time millisecondClockValue equals: 5000.
-	self assert: (Time millisecondsSince: 4000) equals: 1000
+	| base |
+	base := Time millisecondClockValue.
+	Time clock: (TimeTestClock microseconds: 5000000 step: 0 milliseconds: base + 1000).
+	self assert: Time millisecondClockValue equals: base + 1000.
+	self assert: (Time millisecondsSince: base) equals: 1000
 ]
 
 { #category : 'tests' }
