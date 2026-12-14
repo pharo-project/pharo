@@ -13,15 +13,15 @@ Class {
 }
 
 { #category : 'reading' }
-MetacelloMVSRecordingRepositorySource >> baselineOf: aProjectName in: aRepository at: aVersion into: aProjectVersion ifFound: aBlock [
-	"aProjectVersion is new: when the reading ends, before aBlock runs the baseline, its findings are the problems of reading it. Past the reading, aBlock did not run: there was no baseline to read"
+MetacelloMVSRecordingRepositorySource >> baselineOf: aProjectName in: aRepository at: aVersion into: aReport ifFound: aBlock [
+	"aReport is a new project version: when the reading ends, before aBlock runs the baseline, its findings are the problems of reading it. Past the reading, aBlock did not run: there was no baseline to read"
 
 	| description |
 	description := aVersion descriptionIn: aRepository.
-	source baselineOf: aProjectName in: aRepository at: aVersion into: aProjectVersion ifFound: [ :baseline |
-		recorded readFrom: description baseline: baseline findings: aProjectVersion findings.
+	source baselineOf: aProjectName in: aRepository at: aVersion into: aReport ifFound: [ :baseline |
+		recorded readFrom: description baseline: baseline findings: aReport findings.
 		^ aBlock value: baseline ].
-	recorded readFrom: description unreadableFindings: aProjectVersion findings
+	recorded readFrom: description unreadableFindings: aReport findings
 ]
 
 { #category : 'reading' }

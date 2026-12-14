@@ -27,7 +27,7 @@ Class {
 
 { #category : 'reading' }
 MetacelloRepositorySource >> baselineOf: aProjectName in: aRepository at: aVersion into: aReport ifFound: aBlock [
-	"Read BaselineOf<aProjectName> in aRepository (type://owner/name, no version) as aVersion says: at a tag, or as its description is written (see MetacelloDevVersion). Read from the repository I create, with a warning when its packages are in FileTree format. aBlock is given its MetacelloBaselineDefinitions when there is one to read. Never signals: what cannot be read is an error of aReport, anything that answers error:text: and warning:text:"
+	"Read BaselineOf<aProjectName> in aRepository (type://owner/name, no version) as aVersion says: at a tag, or as its description is written (see MetacelloDevVersion). Read from the repository I create, with a warning when its packages are in FileTree format. aBlock is given its MetacelloBaselineDefinitions when there is one to read. Never signals: what cannot be read is an error of aReport. aReport gets the problems as error:text: and warning:text:"
 
 	| definitions format |
 	[

@@ -117,10 +117,10 @@ MetacelloMVSResolver >> ask: aProjectSpec [
 ]
 
 { #category : 'reading' }
-MetacelloMVSResolver >> baselineOf: aCandidate into: aProjectVersion ifFound: aBlock [
-	"Read the baseline definitions of aCandidate's project, in its repository at its version, and give them to aBlock when there are some. The problems of reading them are findings of aProjectVersion"
+MetacelloMVSResolver >> baselineOf: aCandidate into: aReport ifFound: aBlock [
+	"Read the baseline definitions of aCandidate's project, in its repository at its version, and give them to aBlock when there are some. The problems of reading them go to aReport, the project version of aCandidate"
 
-	^ source baselineOf: aCandidate project in: aCandidate repository at: aCandidate version into: aProjectVersion ifFound: aBlock
+	^ source baselineOf: aCandidate project in: aCandidate repository at: aCandidate version into: aReport ifFound: aBlock
 ]
 
 { #category : 'versions' }
