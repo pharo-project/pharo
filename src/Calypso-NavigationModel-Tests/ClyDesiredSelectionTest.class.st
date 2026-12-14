@@ -31,6 +31,72 @@ ClyDesiredSelectionTest >> setUp [
 ]
 
 { #category : 'tests' }
+ClyDesiredSelectionTest >> testItemSelectedByItsNameIsForgottenInTheNextList [
+
+	| isChanged |
+	self userSelected: { item }.
+	self listShows: { itemOfSameName } withSelected: #(  ).
+	desiredSelection restoreCurrentSelection: currentSelection.
+	self listShows: #(  ) withSelected: #(  ).
+	desiredSelection restoreCurrentSelection: currentSelection.
+
+	self listShows: { itemOfSameName } withSelected: #(  ).
+	isChanged := desiredSelection restoreCurrentSelectionAfterUpdate: currentSelection.
+
+	self assert: currentSelection isEmpty.
+	self deny: isChanged
+]
+
+{ #category : 'tests' }
+ClyDesiredSelectionTest >> testItemSelectedByItsNameIsKeptWhenAnotherSelectedItemAppears [
+
+	| otherItem isChanged |
+	otherItem := ClyBrowserItem named: 'other' with: Symbol.
+	self userSelected: { item. otherItem }.
+	self listShows: { itemOfSameName } withSelected: #(  ).
+	desiredSelection restoreCurrentSelection: currentSelection.
+
+	self listShows: { itemOfSameName. otherItem } withSelected: { itemOfSameName }.
+	isChanged := desiredSelection restoreCurrentSelectionAfterUpdate: currentSelection.
+
+	self assert: currentSelection items asSet equals: { itemOfSameName. otherItem } asSet.
+	self assert: isChanged
+]
+
+{ #category : 'tests' }
+ClyDesiredSelectionTest >> testItemSelectedByItsNameIsKeptWhenTheUsersItemAppears [
+
+	| isChanged |
+	self userSelected: { item }.
+	self listShows: { itemOfSameName } withSelected: #(  ).
+	desiredSelection restoreCurrentSelection: currentSelection.
+
+	self listShows: { item. itemOfSameName } withSelected: { itemOfSameName }.
+	isChanged := desiredSelection restoreCurrentSelectionAfterUpdate: currentSelection.
+
+	self assert: currentSelection items asArray equals: { itemOfSameName }.
+	self deny: isChanged
+]
+
+{ #category : 'tests' }
+ClyDesiredSelectionTest >> testItemSelectedByItsNameIsSelectedAgainWhenItReappears [
+
+	| isChanged |
+	self userSelected: { item }.
+	self listShows: { itemOfSameName } withSelected: #(  ).
+	desiredSelection restoreCurrentSelection: currentSelection.
+	self listShows: #(  ) withSelected: #(  ).
+	desiredSelection restoreCurrentSelectionAfterUpdate: currentSelection.
+
+	self listShows: { itemOfSameName } withSelected: #(  ).
+	isChanged := desiredSelection restoreCurrentSelectionAfterUpdate: currentSelection.
+
+	self assert: currentSelection items asArray equals: { itemOfSameName }.
+	self deny: currentSelection isSilent.
+	self assert: isChanged
+]
+
+{ #category : 'tests' }
 ClyDesiredSelectionTest >> testItemThatIsStillSelectedIsKeptSilently [
 
 	| isChanged |
@@ -59,6 +125,22 @@ ClyDesiredSelectionTest >> testLosingOneOfSeveralItemsKeepsTheOthers [
 ]
 
 { #category : 'tests' }
+ClyDesiredSelectionTest >> testMissingItemIsSelectedWhenItAppearsNextToOneOfTheSameName [
+	"The user selected two items of the same name, and the new list shows only one of them"
+
+	| isChanged |
+	self userSelected: { item. itemOfSameName }.
+	self listShows: { itemOfSameName } withSelected: #(  ).
+	desiredSelection restoreCurrentSelection: currentSelection.
+
+	self listShows: { item. itemOfSameName } withSelected: { itemOfSameName }.
+	isChanged := desiredSelection restoreCurrentSelectionAfterUpdate: currentSelection.
+
+	self assert: currentSelection items asSet equals: { item. itemOfSameName } asSet.
+	self assert: isChanged
+]
+
+{ #category : 'tests' }
 ClyDesiredSelectionTest >> testNewItemsSelectNothingWhenTheUserSelectedNothing [
 
 	self userSelected: #(  ).
@@ -79,6 +161,20 @@ ClyDesiredSelectionTest >> testNewItemsSelectTheOneOfTheSameName [
 
 	self assert: currentSelection items equals: { itemOfSameName }.
 	self deny: currentSelection isSilent
+]
+
+{ #category : 'tests' }
+ClyDesiredSelectionTest >> testNewItemsSelectTheOnesOfTheSameNameInATree [
+	"For example, two open packages can each have a tag of the same name"
+
+	| anotherOfSameName |
+	anotherOfSameName := ClyBrowserItem named: 'size' with: Symbol.
+	self userSelected: { item }.
+	self listShows: { itemOfSameName. anotherOfSameName } withSelected: #(  ).
+
+	desiredSelection restoreCurrentSelection: currentSelection.
+
+	self assert: currentSelection items equals: { itemOfSameName. anotherOfSameName }
 ]
 
 { #category : 'tests' }

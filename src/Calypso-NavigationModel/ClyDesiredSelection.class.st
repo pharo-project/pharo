@@ -17,7 +17,8 @@ Class {
 	#name : 'ClyDesiredSelection',
 	#superclass : 'ClyItemSelection',
 	#instVars : [
-		'isSameAsCurrent'
+		'isSameAsCurrent',
+		'expectedObjects'
 	],
 	#category : 'Calypso-NavigationModel-Model',
 	#package : 'Calypso-NavigationModel',
@@ -37,6 +38,24 @@ ClyDesiredSelection >> checkItemsOfCurrentSelection: currentSelection [
 	isSameAsCurrent := true
 ]
 
+{ #category : 'private' }
+ClyDesiredSelection >> expectItemsLike: listedItems [
+	"While the list stays the same, I look for the items that it shows for mine, and for mine that it does not show"
+
+	| missingItems |
+	missingItems := items asOrderedCollection.
+	listedItems do: [ :listed |
+		missingItems
+			detect: [ :each | each isEqualTo: listed ]
+			ifFound: [ :each | missingItems remove: each ]
+			ifNone: [
+				missingItems
+					detect: [ :each | each isSimilarTo: listed ]
+					ifFound: [ :each | missingItems remove: each ]
+					ifNone: [ "In a tree, several items can have the name of one of mine" ] ] ].
+	expectedObjects := listedItems , missingItems collect: [ :each | each actualObject ]
+]
+
 { #category : 'initialization' }
 ClyDesiredSelection >> initialize [
 	super initialize.
@@ -53,6 +72,13 @@ ClyDesiredSelection >> isSameAsCurrent: anObject [
 	isSameAsCurrent := anObject
 ]
 
+{ #category : 'accessing' }
+ClyDesiredSelection >> items: browserItems [
+
+	super items: browserItems.
+	expectedObjects := self actualObjects
+]
+
 { #category : 'controlling' }
 ClyDesiredSelection >> restoreCurrentSelection: currentSelection [
 	"We should signal selection change only when previous selection was different
@@ -65,6 +91,7 @@ ClyDesiredSelection >> restoreCurrentSelection: currentSelection [
 		ifTrue: [ currentSelection items]
 		ifFalse: [ currentSelection findItemsSimilarTo: items].
 
+	self expectItemsLike: newItems.
 	currentSelectionIsChanged := (wasSameAsCurrent & isSameAsCurrent) not.
 	currentSelection
 		restoreDesiredSelectionWith: newItems
@@ -80,14 +107,14 @@ ClyDesiredSelection >> restoreCurrentSelectionAfterUpdate: currentSelection [
 	DIFFERENCE from basic #restoreCurrentSelection::
 	After update we should not switch selection to similar items.
 	After update we should only try to restore exact selection as before.
-	So we ask data source to find items exactly with my content
+	So we ask data source to find exactly the objects I expect in this list
 	instead of something similar"
 	| newItems |
 	self checkItemsOfCurrentSelection: currentSelection.
 	isSameAsCurrent ifTrue: [ ^false ].
 
-	newItems := currentSelection findItemsWith: self actualObjects.
-	"Everything the user selected that is in this list is already selected, so there is nothing to restore: keep the current selection."
+	newItems := currentSelection findItemsWith: expectedObjects.
+	"Everything I look for in this list is already selected, so there is nothing to restore: keep the current selection."
 	(currentSelection includesAllItems: newItems) ifTrue: [ ^false ].
 
 	currentSelection restoreDesiredSelectionWith: newItems silently: false.

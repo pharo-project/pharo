@@ -130,6 +130,48 @@ ClyQueryViewSelectionTest >> testItemOfTheSameNameIsSelected [
 	self assert: selectionChanges equals: 1
 ]
 
+{ #category : 'tests - updating' }
+ClyQueryViewSelectionTest >> testItemSelectedByItsNameIsKeptWhenAnotherSelectedItemAppears [
+
+	self show: {
+		method.
+		otherMethod }.
+	self selectByHand: {
+		method.
+		otherMethod }.
+	self show: { methodOfSameName }.
+	selectionChanges := 0.
+
+	self updateMethodsTo: {
+		methodOfSameName.
+		otherMethod }.
+
+	self assert: self selectedMethods asSet equals: {
+		methodOfSameName.
+		otherMethod } asSet.
+	self assert: selectionChanges equals: 1
+]
+
+{ #category : 'tests - updating' }
+ClyQueryViewSelectionTest >> testItemSelectedByItsNameIsSelectedAgainWhenItReappears [
+
+	self show: { method }.
+	self selectByHand: { method }.
+	self show: {
+		methodOfSameName.
+		otherMethod }.
+	self updateMethodsTo: { otherMethod }.
+	self assert: self selectedMethods isEmpty.
+	selectionChanges := 0.
+
+	self updateMethodsTo: {
+		methodOfSameName.
+		otherMethod }.
+
+	self assert: self selectedMethods equals: { methodOfSameName }.
+	self assert: selectionChanges equals: 1
+]
+
 { #category : 'tests - never restoring' }
 ClyQueryViewSelectionTest >> testNeverRestoringPaneKeepsItsSelectionWhenUpdated [
 
