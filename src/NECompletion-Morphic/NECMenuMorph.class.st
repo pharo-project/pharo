@@ -418,7 +418,7 @@ NECMenuMorph >> engine: aCompletionEngine position: aPoint [
 	self position: aPoint - (20 @ 0).
 	self refreshSelection.
 	self createTitle.
-	self openInWorld: (engine editor textArea world ifNil: [ self currentWorld ])
+	self openInWorld: engine editorWorld
 ]
 
 { #category : 'private' }
@@ -686,13 +686,14 @@ NECMenuMorph >> updateDetail [
 	detailMorph ifNil: [ ^ self ].
 	detailPosition ifNil: [ ^ self ].	
 		
+	"The detail needs to be in a world to get its position."
+	isDetailMorphVisible ifFalse: [
+		self addMorph: detailMorph.
+		isDetailMorphVisible := true ].
+
 	detailMorph
 		entryDescription: self selectedEntry description;
-		position: detailPosition menuWidth: self width.
-
-	isDetailMorphVisible ifTrue: [ ^ self ].
-	self addMorph: detailMorph.
-	isDetailMorphVisible := true
+		position: detailPosition menuWidth: self width
 ]
 
 { #category : 'private' }

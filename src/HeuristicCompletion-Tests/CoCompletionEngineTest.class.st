@@ -17,6 +17,19 @@ CoCompletionEngineTest >> hasBindingOf: aSymbol [
 	^ false
 ]
 
+{ #category : 'helpers' }
+CoCompletionEngineTest >> openDetail [
+	"Open the completion menu with its detail, and answer the detail. It gets its position when the menu is drawn."
+
+	| menu |
+	editor textArea openInWorld: world.
+	interactionEngine openMenu.
+	menu := world submorphs detect: [ :morph | morph isKindOf: NECMenuMorph ].
+	NECPreferences showCompletionDetails ifFalse: [ menu showDetail ].
+	self drawWorld.
+	^ menu submorphs detect: [ :morph | morph isKindOf: NECDetailMorph ]
+]
+
 { #category : 'tests - interaction' }
 CoCompletionEngineTest >> testCmdCtrlLeft [
 
@@ -144,6 +157,31 @@ CoCompletionEngineTest >> testCompleteSuper [
 	interactionEngine context completionClass: Point.
 	entries := interactionEngine context entries.
 	self assertEmpty: entries
+]
+
+{ #category : 'tests - interaction' }
+CoCompletionEngineTest >> testDetailStaysInTheWorldOfTheEditor [
+	"The detail is placed against the bottom of the world of the test, not of the current world."
+
+	world extent: 1024 @ 600.
+	self setEditorTextWithCaret: 'self asOrder|ed'.
+	editor textArea position: 10 @ (world height - NECDetailMorph height + 50).
+
+	self assert: self openDetail bounds bottom <= world bottom
+]
+
+{ #category : 'tests - interaction' }
+CoCompletionEngineTest >> testDetailUsesTheRoomOfTheWorldOfTheEditor [
+	"The world of the test is wider than the current world, so the detail has room on the right of the menu only in the world of the test."
+
+	| detail |
+	world extent: self currentWorld width + 2000 @ 768.
+	self setEditorTextWithCaret: 'self asOrder|ed'.
+	editor textArea position: self currentWorld width @ 10.
+
+	detail := self openDetail.
+
+	self assert: detail left > detail owner left
 ]
 
 { #category : 'tests - interaction' }
