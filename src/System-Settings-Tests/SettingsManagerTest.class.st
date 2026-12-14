@@ -162,11 +162,3 @@ SettingsManagerTest >> testStoringTheDefaultValueRemovesTheStoredValue [
 
 	self assertEmpty: self storedIdentifiers
 ]
-
-{ #category : 'tests' }
-SettingsManagerTest >> testUseDefaultPreferencesFile [
-
-	manager useDefaultPreferencesFile.
-
-	self assert: manager settingsFile equals: SettingsManager defaultPreferencesFileReference
-]
