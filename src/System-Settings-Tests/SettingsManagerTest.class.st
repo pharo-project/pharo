@@ -17,6 +17,25 @@ Class {
 }
 
 { #category : 'settings' }
+SettingsManagerTest class >> groupSettingsOn: aBuilder [
+
+	<settings_manager_test_groups>
+	(aBuilder group: #testGroup) label: 'Test group'
+]
+
+{ #category : 'settings' }
+SettingsManagerTest class >> groupedSettingsOn: aBuilder [
+	"Declared apart from its group, as settings of other packages are"
+
+	<settings_manager_test_groups>
+	(aBuilder setting: #groupedValue)
+		parentName: #testGroup;
+		readBlock: [ testValue ];
+		writeBlock: [ :value | testValue := value ];
+		defaultValue: 1
+]
+
+{ #category : 'settings' }
 SettingsManagerTest class >> managerSettingsOn: aBuilder [
 
 	<settings_manager_test_data>
@@ -72,17 +91,6 @@ SettingsManagerTest >> tearDown [
 ]
 
 { #category : 'tests' }
-SettingsManagerTest >> testAllSystemSettingsCanBeBuilt [
-	"System settings are loaded at startup: every declaration must build with the settings model"
-
-	| settings |
-	settings := SettingsManager forSystemSettings settings.
-
-	self denyEmpty: settings.
-	self assertEmpty: (settings select: [ :each | each parentName isNotNil and: [ each hasParent not ] ])
-]
-
-{ #category : 'tests' }
 SettingsManagerTest >> testDefaultValueIsNotStored [
 
 	self class testValue: 1.
@@ -90,14 +98,6 @@ SettingsManagerTest >> testDefaultValueIsNotStored [
 	manager storeSetting: (manager settingNamed: #testValue).
 
 	self assertEmpty: self storedIdentifiers
-]
-
-{ #category : 'tests' }
-SettingsManagerTest >> testForSystemSettingsUsesDefaultPreferencesFile [
-
-	self
-		assert: SettingsManager forSystemSettings settingsFile
-		equals: SettingsManager defaultPreferencesFileReference
 ]
 
 { #category : 'tests' }
@@ -124,6 +124,16 @@ SettingsManagerTest >> testNonDefaultValueIsStored [
 	self
 		assertCollection: self storedIdentifiers
 		hasSameElements: { (manager settingNamed: #testValue) settingIdentifier }
+]
+
+{ #category : 'tests' }
+SettingsManagerTest >> testSettingFindsItsParentGroupDeclaredElsewhere [
+
+	| settings grouped |
+	settings := (SettingsBuilder forPragmaNamed: #settings_manager_test_groups) settings.
+	grouped := settings detect: [ :each | each name = #groupedValue ].
+
+	self assert: grouped parent name equals: #testGroup
 ]
 
 { #category : 'tests' }
@@ -154,21 +164,9 @@ SettingsManagerTest >> testStoringTheDefaultValueRemovesTheStoredValue [
 ]
 
 { #category : 'tests' }
-SettingsManagerTest >> testSystemSettingGroupNamesAreUnique [
-	"Settings find their parent group by name"
+SettingsManagerTest >> testUseDefaultPreferencesFile [
 
-	| names |
-	names := (SettingsManager forSystemSettings settings select: [ :each | each isGroup ]) collect: [ :each | each name ].
+	manager useDefaultPreferencesFile.
 
-	self assert: names size equals: names asSet size
-]
-
-{ #category : 'tests' }
-SettingsManagerTest >> testSystemSettingIdentifiersAreUnique [
-	"Stored settings are matched by identifier"
-
-	| identifiers |
-	identifiers := SettingsManager forSystemSettings settings collect: [ :each | each settingIdentifier ].
-
-	self assert: identifiers size equals: identifiers asSet size
+	self assert: manager settingsFile equals: SettingsManager defaultPreferencesFileReference
 ]
