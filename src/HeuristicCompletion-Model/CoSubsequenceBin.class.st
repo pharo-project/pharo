@@ -96,12 +96,14 @@ CoSubsequenceBin class >> minimumTokenSize [
 { #category : 'scoring' }
 CoSubsequenceBin class >> scoreForCandidate: aCandidateString token: aTokenString [
 	"Answer how well aCandidateString matches aTokenString as an abbreviation, the higher the better, or nil when it does not: the first characters differ, or the other characters of the token are not all in aCandidateString, in the same order. Case is ignored to match, and rewarded when equal.
-	I keep the best placement of the token characters (dynamic programming over the candidate positions), see letterScoreAt:in:for:after:. Each character left after the last match costs 0.1, so shorter names come first."
+	I first reject candidates not containing the token in order (includesInOrder:caseSensitive:), then keep the best placement of the token characters (dynamic programming over the candidate positions), see letterScoreAt:in:for:after:. Each character left after the last match costs 0.1, so shorter names come first."
 
 	| token candidate scores best |
 	token := aTokenString asString.
 	candidate := aCandidateString asString.
 	(token isEmpty or: [ candidate isEmpty or: [ candidate first asLowercase ~= token first asLowercase ] ]) ifTrue: [ ^ nil ].
+	"Cheap rejection before the dynamic programming: most candidates do not contain the token in order"
+	(candidate includesInOrder: token caseSensitive: false) ifFalse: [ ^ nil ].
 	"scores at: j is the best score of the token characters matched so far, the last one at position j"
 	scores := Array new: candidate size.
 	scores at: 1 put: 11 + (candidate first = token first
