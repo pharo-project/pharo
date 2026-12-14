@@ -1,17 +1,42 @@
 "
-I represent desired selection which should be restored on different data sources.
-For example when in the browser user selects particular method and switches to another class then similar method (with same name) should be selected in new class automatically. 
-I am created by ClyNavigationView when user manually selects new table items. When new data source is set to view I responsible to restore previous selection of table:
-	desiredSelection restoreCurrentSelection: aDataSourceSelection 
-Inside this method I ask given selection to find similar items as mine to set them as a new selection:
-	aDataSourceSelection restoreDesiredSelectionWith: newItems silently: selectionIsSame.
-Last argument indicates that items from new data source are same as selected before. So table should not trigger selection changed event because in fact selection is still same.
-To achieve this logic I keep flag that I am the same as current selection from which I was created.
- 
-Internal Representation and Key Implementation Points.
+I remember the items that the user selected by hand in a pane, for example a method in the method pane of the browser. When the pane shows another list, or when its list changes, I select them again, or select items of the same name. My methods ask the current selection of the pane (a `ClyDataSourceSelection`) to find these items and to select them.
 
-    Instance Variables
-	isSameAsCurrent:		<Boolean>
+## Selection rules
+
+The examples use methods. `A>>x` is the method `x` of class A. Each selected item follows the rules on its own.
+
+**The pane shows another list**, for example because the user clicks another class. I look for the same item, and if it is not there, for one of the same name. Here the user selected `A>>x` by hand:
+
+| The user clicks | Selected after |
+| --- | --- |
+| B, which has an `x` | `B>>x`, by its name |
+| B, which has no `x` | nothing |
+| then C, which has an `x` | `C>>x`, by its name |
+| A again | `A>>x` |
+
+**The list changes while the user looks at it**, for example because a method is added. What is selected stays selected until it is removed, and it is selected again if it comes back. A new item is never selected only because of its name. Here the user selected `A>>x` by hand, and then clicked B:
+
+| Selected in B | What happens | Selected after |
+| --- | --- | --- |
+| `B>>x`, by its name | another method is added or removed | `B>>x` |
+| `B>>x`, by its name | `B>>x` is removed | nothing |
+| `B>>x`, by its name | `B>>x` is removed, then added again | `B>>x` |
+| nothing, B has no `x` | `B>>x` is added | nothing |
+
+**The user shows or hides the inherited methods.** This gives a new list, so the first rule applies. Here B is a subclass of A, and both have an `x`:
+
+| Selected by hand | Selected in B | The user | Selected after |
+| --- | --- | --- | --- |
+| `A>>x` | `B>>x`, by its name | shows the inherited methods | `A>>x` |
+| `A>>x` | `A>>x` | hides the inherited methods | `B>>x`, by its name |
+| `B>>x` | `B>>x` | shows or hides the inherited methods | `B>>x` |
+
+## Implementation notes
+
+- `items` holds what the user selected by hand. It never loses an item, even when the list does not show it.
+- `expectedObjects` holds what I look for when the list changes: the objects that this list shows for my items, and my items that it does not show.
+- `isSameAsCurrent` tells whether the pane selects exactly my items. When they stay the same, nothing is announced.
+
 "
 Class {
 	#name : 'ClyDesiredSelection',
