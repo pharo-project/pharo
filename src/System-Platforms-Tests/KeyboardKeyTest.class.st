@@ -38,19 +38,19 @@ KeyboardKeyTest >> testValue [
 	| key |
 	key := KeyboardKey value: 65505.
 	self assert: key value equals: 65505.
-	self assert: key name equals: 'SHIFT_L'.
+	self assert: key name equals: #SHIFT_L.
 
 	key := KeyboardKey value: 65361.
 	self assert: key value equals: 65361.
-	self assert: key name equals: 'LEFT'.
+	self assert: key name equals: #LEFT.
 
 	key := KeyboardKey value: 65514.
 	self assert: key value equals: 65514.
-	self assert: key name equals: 'ALT_R'.
+	self assert: key name equals: #ALT_R.
 
 	self should: [ KeyboardKey value: 97 ] raise: NotFound. "We do not distinguish 'a' FROM 'A', it is always 'A'."
 
 	key := KeyboardKey value: 65.
 	self assert: key value equals: 65.
-	self assert: key name equals: 'A'
+	self assert: key name equals: #A
 ]
