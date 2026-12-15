@@ -40,11 +40,11 @@ ByteSymbolTest >> testNewFrom [
 	dt := DateAndTime now asString.
 	ByteSymbol newFrom: dt.
 	self assert: (Symbol allSymbols select: [ :e | e asString = dt ]) size equals: 1.
-	self assert: (ByteSymbol allInstances select: [ :e | e = dt ]) size equals: 1.
-	self assert: (Symbol allSymbols select: [ :e | e asString = dt ]) equals: (ByteSymbol allInstances select: [ :e | e = dt ]).
+	self assert: (ByteSymbol allInstances select: [ :e | e asString = dt ]) size equals: 1.
+	self assert: (Symbol allSymbols select: [ :e | e asString = dt ]) equals: (ByteSymbol allInstances select: [ :e | e asString = dt ]).
 	ByteSymbol newFrom: dt.
 	self assert: (Symbol allSymbols select: [ :e | e asString = dt ]) size equals: 1.
-	self assert: (ByteSymbol allInstances select: [ :e | e = dt ]) size equals: 1
+	self assert: (ByteSymbol allInstances select: [ :e | e asString = dt ]) size equals: 1
 ]
 
 { #category : 'tests - creation' }
@@ -57,9 +57,9 @@ ByteSymbolTest >> testReadFromString [
 	strWithPound := '#' , str.
 	ByteSymbol readFromString: strWithPound.
 	self assert: (Symbol allSymbols select: [ :e | e asString = str ]) size equals: 1.
-	self assert: (ByteSymbol allInstances select: [ :e | e = str ]) size equals: 1.
-	self assert: (Symbol allSymbols select: [ :e | e asString = str ]) equals: (ByteSymbol allInstances select: [ :e | e = str ]).
+	self assert: (ByteSymbol allInstances select: [ :e | e asString = str ]) size equals: 1.
+	self assert: (Symbol allSymbols select: [ :e | e asString = str ]) equals: (ByteSymbol allInstances select: [ :e | e asString = str ]).
 	ByteSymbol readFromString: strWithPound.
 	self assert: (Symbol allSymbols select: [ :e | e asString = str ]) size equals: 1.
-	self assert: (ByteSymbol allInstances select: [ :e | e = str ]) size equals: 1
+	self assert: (ByteSymbol allInstances select: [ :e | e asString = str ]) size equals: 1
 ]

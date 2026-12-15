@@ -32,8 +32,8 @@ TraitMethodAnnouncementsTest >> testCompileMethodAnnounceAdditionOnlyInTrait [
 	self when: MethodAdded do: [ :ann |
 			self assert: ann method selector equals: #king.
 			self assert: ann method protocol name equals: #titan.
-			self assert: ann methodClass name equals: 'TraitForTest'.
-			self assert: ann methodPackage name equals: self packageNameForTests , '2'.
+			self assert: ann methodClass name equals: #TraitForTest.
+			self assert: ann methodPackage name equals: (self packageNameForTests , '2') asSymbol.
 			self assert: ann packagesAffected equals: { (self packageNameForTests , '2') asPackage } ].
 
 	trait compiler
@@ -91,8 +91,8 @@ TraitMethodAnnouncementsTest >> testRemoveMethodAnnounceRemovalOnlyInTrait [
 	self when: MethodRemoved do: [ :ann |
 			self assert: ann method selector equals: #king.
 			self assert: ann method protocol name equals: #titan.
-			self assert: ann methodClass name equals: 'TraitForTest'.
-			self assert: ann methodPackage name equals: self packageNameForTests , '2'.
+			self assert: ann methodClass name equals: #TraitForTest.
+			self assert: ann methodPackage name equals: (self packageNameForTests , '2') asSymbol.
 			self assert: ann packagesAffected equals: { (self packageNameForTests , '2') asPackage } ].
 
 	trait removeSelector: #king.
@@ -119,8 +119,8 @@ TraitMethodAnnouncementsTest >> testUpdateMethodAnnounceModificationOnlyInTrait 
 	self when: MethodModified do: [ :ann |
 			self assert: ann method selector equals: #king.
 			self assert: ann method protocol name equals: #titan.
-			self assert: ann methodClass name equals: 'TraitForTest'.
-			self assert: ann methodPackage name equals: self packageNameForTests , '2'.
+			self assert: ann methodClass name equals: #TraitForTest.
+			self assert: ann methodPackage name equals: (self packageNameForTests , '2') asSymbol.
 			self assert: ann packagesAffected equals: { (self packageNameForTests , '2') asPackage } ].
 
 	trait compiler
@@ -150,8 +150,8 @@ TraitMethodAnnouncementsTest >> testUpdateMethodAnnounceRecategorizationOnlyInTr
 			self assert: ann method selector equals: #king.
 			self assert: ann oldProtocol name equals: #demon.
 			self assert: ann newProtocol name equals: #titan.
-			self assert: ann methodClass name equals: 'TraitForTest'.
-			self assert: ann methodPackage name equals: self packageNameForTests , '2'.
+			self assert: ann methodClass name equals: #TraitForTest.
+			self assert: ann methodPackage name equals: (self packageNameForTests , '2') asSymbol.
 			self assert: ann packagesAffected equals: { (self packageNameForTests , '2') asPackage } ].
 
 	trait compiler

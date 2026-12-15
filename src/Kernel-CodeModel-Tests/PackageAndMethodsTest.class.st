@@ -232,7 +232,7 @@ PackageAndMethodsTest >> testModifyMethodByChangingCode [
 	class compile: 'stubMethod ^22222222222'.
 
 	"nothing should change"
-	self assert: (class >> #stubMethod) protocolName equals: 'protocol'.
+	self assert: (class >> #stubMethod) protocolName equals: #protocol.
 	self assert: (class >> #stubMethod) package equals: xPackage.
 	self deny: (xPackage includesExtensionSelector: #stubMethod ofClass: class)
 ]
@@ -250,7 +250,7 @@ PackageAndMethodsTest >> testModifyProtocolOfMethodyDoesNothing [
 	class classify: #stubMethod under: 'new protocol'.
 
 	"this we check"
-	self assert: (class >> #stubMethod) protocolName equals: 'new protocol'.
+	self assert: (class >> #stubMethod) protocolName equals: #'new protocol'.
 	self assert: (class >> #stubMethod) package equals: xPackage.
 	self deny: (class >> #stubMethod) isExtension.
 	self deny: (xPackage includesExtensionSelector: #stubMethod ofClass: class)

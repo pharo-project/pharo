@@ -17,8 +17,8 @@ TraitWithMethodsInProtocolsTest >> testPackageOfMethodFromTraits [
 
 	t2 := self newTrait: #T2 traits: t1.
 
-	self assert: (t1 >> #m1) protocolName equals: 'aProtocol'.
-	self assert: (t2 >> #m1) protocolName equals: 'aProtocol'
+	self assert: (t1 >> #m1) protocolName equals: #aProtocol.
+	self assert: (t2 >> #m1) protocolName equals: #aProtocol
 ]
 
 { #category : 'tests' }
@@ -29,8 +29,8 @@ TraitWithMethodsInProtocolsTest >> testPackageOfMethodFromTraitsAfterCreation [
 	t2 := self newTrait: #T2 traits: t1.
 	t1 compile: 'm1 ^42.' classified: 'aProtocol'.
 
-	self assert: (t1 >> #m1) protocolName equals: 'aProtocol'.
-	self assert: (t2 >> #m1) protocolName equals: 'aProtocol'
+	self assert: (t1 >> #m1) protocolName equals: #aProtocol.
+	self assert: (t2 >> #m1) protocolName equals: #aProtocol
 ]
 
 { #category : 'tests' }
@@ -44,8 +44,8 @@ TraitWithMethodsInProtocolsTest >> testPackageOfMethodFromTraitsChanged [
 
 	t1 compile: 'm1 ^42.' classified: 'anotherProtocol'.
 
-	self assert: (t1 >> #m1) protocolName equals: 'anotherProtocol'.
-	self assert: (t2 >> #m1) protocolName equals: 'anotherProtocol'
+	self assert: (t1 >> #m1) protocolName equals: #anotherProtocol.
+	self assert: (t2 >> #m1) protocolName equals: #anotherProtocol
 ]
 
 { #category : 'tests' }
@@ -59,8 +59,8 @@ TraitWithMethodsInProtocolsTest >> testPackageOfMethodFromTraitsChangedWithoutCo
 
 	trait1 classify: #m1 under: 'anotherProtocol'.
 
-	self assert: (trait1 >> #m1) protocolName equals: 'anotherProtocol'.
-	self assert: (trait2 >> #m1) protocolName equals: 'anotherProtocol'
+	self assert: (trait1 >> #m1) protocolName equals: #anotherProtocol.
+	self assert: (trait2 >> #m1) protocolName equals: #anotherProtocol
 ]
 
 { #category : 'tests' }
@@ -73,8 +73,8 @@ TraitWithMethodsInProtocolsTest >> testPackageOfMethodFromTraitsOverriden [
 	t2 := self newTrait: #T2 traits: t1.
 	t2 compile: 'm1 ^42.' classified: 'anotherProtocol'.
 
-	self assert: (t1 >> #m1) protocolName equals: 'aProtocol'.
-	self assert: (t2 >> #m1) protocolName equals: 'anotherProtocol'
+	self assert: (t1 >> #m1) protocolName equals: #aProtocol.
+	self assert: (t2 >> #m1) protocolName equals: #anotherProtocol
 ]
 
 { #category : 'tests' }
@@ -89,8 +89,8 @@ TraitWithMethodsInProtocolsTest >> testPackageOfMethodFromTraitsRenamedCategory 
 
 	t1 renameProtocol: 'aProtocol' as: 'anotherProtocol'.
 
-	self assert: (t1 >> #m1) protocolName equals: 'anotherProtocol'.
-	self assert: (t2 >> #m1) protocolName equals: 'anotherProtocol'.
-	self assert: (t1 >> #m2) protocolName equals: 'anotherProtocol'.
-	self assert: (t2 >> #m2) protocolName equals: 'anotherProtocol'
+	self assert: (t1 >> #m1) protocolName equals: #anotherProtocol.
+	self assert: (t2 >> #m1) protocolName equals: #anotherProtocol.
+	self assert: (t1 >> #m2) protocolName equals: #anotherProtocol.
+	self assert: (t2 >> #m2) protocolName equals: #anotherProtocol
 ]

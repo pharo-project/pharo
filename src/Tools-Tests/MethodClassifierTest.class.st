@@ -16,7 +16,7 @@ MethodClassifierTest >> testOverridenMethodProtocolHasPriority [
 	self assert: (MethodClassifierMockSuperclass >> #initializeNotInInitialize) protocolName equals: #protocol.
 
 	"To test that the priority works, we need to make sure that another protocol suggestion strategy works"
-	self assert: (MethodClassifier new protocolByKnownPrefix: MethodClassifierMock >> #initializeNotInInitialize) protocol equals: #initialization.
+	self assert: (MethodClassifier new protocolByKnownPrefix: MethodClassifierMock >> #initializeNotInInitialize) protocol equals: 'initialization'.
 
 	"And now we check that the behavior we want has the priority!"
 	self assert: (MethodClassifier new suggestProtocolFor: MethodClassifierMock >> #initializeNotInInitialize) equals: #protocol
