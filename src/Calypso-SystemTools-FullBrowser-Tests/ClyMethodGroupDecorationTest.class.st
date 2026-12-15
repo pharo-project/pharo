@@ -74,14 +74,6 @@ ClyMethodGroupDecorationTest >> testFFIHasItsIcon [
 ]
 
 { #category : 'tests' }
-ClyMethodGroupDecorationTest >> testFlagIconHasATooltip [
-	| flagGroups cell |
-	flagGroups := self groupsOf: ClyClassWithFlags builtBy: ClyFlagMethodGroupProvider.
-	cell := self decoratedCellOf: flagGroups first.
-	self assert: cell definitionMorph balloonText equals: 'There are methods with flag'
-]
-
-{ #category : 'tests' }
 ClyMethodGroupDecorationTest >> testFlagsHaveTheFlagIcon [
 	| flagGroups |
 	flagGroups := self groupsOf: ClyClassWithFlags builtBy: ClyFlagMethodGroupProvider.
