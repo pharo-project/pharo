@@ -156,13 +156,13 @@ RGMethodDefinitionTest >> testAsMethodDefinition [
 RGMethodDefinitionTest >> testAsMethodDefinition2 [
 	| newMethod |
 	newMethod := (Object >> #printOn:) asRingDefinition.
-	self assert: newMethod protocol equals: 'printing'.
+	self assert: newMethod protocol equals: #printing.
 
 	newMethod := (TCloneTest >> #testCopyEmpty) asRingDefinition.
-	self assert: newMethod protocol equals: 'tests - copy - clone'.
+	self assert: newMethod protocol equals: #'tests - copy - clone'.
 
 	newMethod := (ArrayTest >> #testCopyEmpty) asRingDefinition.
-	self assert: newMethod protocol equals: 'tests - copy - clone'
+	self assert: newMethod protocol equals: #'tests - copy - clone'
 ]
 
 { #category : 'testing' }
@@ -182,7 +182,7 @@ RGMethodDefinitionTest >> testAsPassive [
 RGMethodDefinitionTest >> testClassNameSelectorIsMeta [
 	| rg |
 	rg := RGMethodDefinition className: 'Point' selector: #x isMeta: false.
-	self assert: rg parentName equals: 'Point'.
+	self assert: rg parentName equals: #Point.
 	self assert: (rg parent isKindOf: RGClassDefinition).
 	self assert: rg selector equals: #x.
 	self assert: rg isMeta not
@@ -283,8 +283,8 @@ RGMethodDefinitionTest >> testExistingMethodWithoutClass [
 	self assert: newMethod isMethod.
 	self assert: newMethod selector identicalTo: #add:.
 	self assert: newMethod isMeta not.
-	self assert: newMethod protocol equals: #adding.
-	self assert: newMethod fullName equals: 'OrderedCollection>>add:'.
+	self assert: newMethod protocol equals: 'adding'.
+	self assert: newMethod fullName equals: #'OrderedCollection>>add:'.
 	self
 		assert: newMethod sourceCode
 		equals:
@@ -310,7 +310,7 @@ RGMethodDefinitionTest >> testExtensionMethod [
 
 	newMethod:= (Collection >> #+) asRingDefinition.
 	self assert: (newMethod isMethod).
-	self assert: newMethod protocol equals: '*Collections-arithmetic'.
+	self assert: newMethod protocol equals: #'*Collections-arithmetic'.
 	self assert: (newMethod isExtension).
 
 	newPackage := RGPackageDefinition named: #Package.
