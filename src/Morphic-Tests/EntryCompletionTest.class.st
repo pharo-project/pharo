@@ -24,7 +24,8 @@ Class {
 	#superclass : 'TestCase',
 	#instVars : [
 		'field',
-		'completion'
+		'completion',
+		'world'
 	],
 	#category : 'Morphic-Tests',
 	#package : 'Morphic-Tests'
@@ -39,7 +40,7 @@ EntryCompletionTest >> arrowDownEvent [
 		  position: 0 @ 0
 		  keyValue: Character arrowDown asInteger
 		  charCode: Character arrowDown asInteger
-		  hand: self currentWorld activeHand
+		  hand: world activeHand
 		  stamp: 0
 ]
 
@@ -51,14 +52,19 @@ EntryCompletionTest >> selectedChoice [
 
 { #category : 'running' }
 EntryCompletionTest >> setUp [
+
 	super setUp.
+	"A world of the test only: the UI process draws the current world, and would draw the chooser while the test types in it."
+	world := WorldMorph new.
+	world extent: 1024 @ 768.
 	completion := EntryCompletion new
 		              dataSourceBlock: [ :text | #( 'pharo' 'spec' ) ];
 		              filterBlock: [ :each :text | true ];
 		              yourself.
 	field := RubTextFieldMorph new.
 	field entryCompletion: completion.
-	field setText: 'p'
+	field setText: 'p'.
+	field openInWorld: world
 ]
 
 { #category : 'running' }
@@ -74,4 +80,11 @@ EntryCompletionTest >> testArrowDownInTheFieldSelectsTheFirstChoice [
 	field openChooser.
 	completion keystroke: self arrowDownEvent from: field.
 	self assert: self selectedChoice equals: 'pharo'
+]
+
+{ #category : 'tests' }
+EntryCompletionTest >> testChooserOpensInTheWorldOfTheField [
+
+	field openChooser.
+	self assert: completion chooser world identicalTo: world
 ]
