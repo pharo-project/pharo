@@ -1026,7 +1026,7 @@ Class >> superclass: aClass methodDictionary: mDict format: fmt [
 
 { #category : 'accessing - class hierarchy' }
 Class >> superclassNameForDefinition [
-	"The name my definition gives my superclass. It may name it by a deprecated alias: the class builder then keeps the binding of that alias in me (see ShiftClassBuilder>>recordSuperclassBindingIn:), so my definition is shown and saved as written"
+	"The name my definition gives my superclass. It may name it by a deprecated alias: the class installer then keeps the binding of that alias in me (see ShiftClassInstaller>>recordSuperclassBindingIn:), so my definition is shown and saved as written"
 
 	^ (self propertyAt: #superclassBinding ifAbsent: [ ^ self superclass name ]) key
 ]
