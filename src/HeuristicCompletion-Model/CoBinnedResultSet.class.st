@@ -116,6 +116,15 @@ CoBinnedResultSet class >> sorterClass: aClass [
 	SorterClass := aClass
 ]
 
+{ #category : 'initialization' }
+CoBinnedResultSet >> addDefaultBins [
+	
+	bins 
+		add: CoBeginsWithBin new;
+		add: CoSubsequenceBin new;
+		add: CoToleranceBin new
+]
+
 { #category : 'fetching' }
 CoBinnedResultSet >> addToBin: anEntry [
 	"Put anEntry in the first bin accepting it. Answer whether a bin took it."
@@ -137,6 +146,12 @@ CoBinnedResultSet >> approximateMatchesCount [
 CoBinnedResultSet >> bins [
 
 	^ bins
+]
+
+{ #category : 'accessing' }
+CoBinnedResultSet >> bins: aCollection [
+
+	bins := aCollection
 ]
 
 { #category : 'accessing' }
@@ -239,10 +254,7 @@ CoBinnedResultSet >> initialize [
 	super initialize.
 	filter := CoFilter empty.
 	bins := OrderedCollection new.
-	bins
-		add: CoBeginsWithBin new;
-		add: CoSubsequenceBin new;
-		add: CoToleranceBin new
+	self addDefaultBins
 ]
 
 { #category : 'testing' }

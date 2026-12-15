@@ -187,12 +187,18 @@ CoToleranceBin >> accepts: anEntry for: aFilter [
 CoToleranceBin >> add: anEntry for: aFilter [
 	"Keep the approximate matches ordered from the closest to the farthest, then alphabetically."
 
-	self insert: anEntry score: (self scoreOf: anEntry for: aFilter) before: [ :score :other | score < other ]
+	self 
+		insert: anEntry 
+		score: (self scoreOf: anEntry for: aFilter) 
+		before: [ :score :other | score < other ]
 ]
 
 { #category : 'private' }
 CoToleranceBin >> scoreOf: anEntry for: aFilter [
 	"Compare with the case sensitivity of the Code Completion settings, not with the one of aFilter: the result set builders may give a case-sensitive filter whatever the setting."
 
-	^ self class scoreForCandidate: anEntry contents token: aFilter completionString caseSensitive: NECPreferences caseSensitive
+	^ self class 
+		scoreForCandidate: anEntry contents 
+		token: aFilter completionString 
+		caseSensitive: NECPreferences caseSensitive
 ]
