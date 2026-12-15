@@ -16,7 +16,7 @@ ClyMethodGroupDecorationTest >> decoratedCellOf: aMethodGroup [
 	"The method group pane decorates its rows this way"
 
 	| cell |
-	cell := ClyMainItemCellMorph new.
+	cell := ClyRecordingItemCellMorph new.
 	ClyGroupItemTableDecorator
 		decorateMainTableCell: cell
 		of: (ClyDataSourceItem new browserItem: (ClyBrowserItem named: aMethodGroup name with: aMethodGroup)).
@@ -29,6 +29,20 @@ ClyMethodGroupDecorationTest >> groupsOf: aClass builtBy: aProviderClass [
 	| scope |
 	scope := ClyClassScope of: aClass in: ClyNavigationEnvironment currentImage.
 	^ aProviderClass new buildGroupsFrom: scope
+]
+
+{ #category : 'helpers' }
+ClyMethodGroupDecorationTest >> iconNamesOfRowOf: aMethodGroup [
+
+	^ (self decoratedCellOf: aMethodGroup) iconNames
+]
+
+{ #category : 'helpers' }
+ClyMethodGroupDecorationTest >> protocolGroupNamed: aString [
+
+	| protocolGroups |
+	protocolGroups := self groupsOf: ClyClassWithProtectedProtocolsMock builtBy: ClyMethodsInProtocolGroupProvider.
+	^ protocolGroups detect: [ :each | each name = aString ]
 ]
 
 { #category : 'helpers' }
@@ -46,10 +60,53 @@ ClyMethodGroupDecorationTest >> testDeprecatedIsStruckOut [
 ]
 
 { #category : 'tests' }
+ClyMethodGroupDecorationTest >> testExtensionsHaveTheExtensionIcon [
+	| extensionGroups |
+	extensionGroups := self groupsOf: ClySubclassLOfClass0FromPExtendedByP1Mock builtBy: ClyExtendedMethodGroupProvider.
+	self assert: (self iconNamesOfRowOf: extensionGroups first) asArray equals: #( #protocolExtension )
+]
+
+{ #category : 'tests' }
+ClyMethodGroupDecorationTest >> testFFIHasItsIcon [
+	| ffiGroups |
+	ffiGroups := self groupsOf: ClyClassWithFFIMethods builtBy: ClyFFIMethodGroupProvider.
+	self assert: (self iconNamesOfRowOf: ffiGroups first) asArray equals: #( #recoverLostChanges )
+]
+
+{ #category : 'tests' }
+ClyMethodGroupDecorationTest >> testFlagsHaveTheFlagIcon [
+	| flagGroups |
+	flagGroups := self groupsOf: ClyClassWithFlags builtBy: ClyFlagMethodGroupProvider.
+	self assert: (self iconNamesOfRowOf: flagGroups first) asArray equals: #( #flag )
+]
+
+{ #category : 'tests' }
 ClyMethodGroupDecorationTest >> testGroupThatCannotBeEditedIsGray [
 	| ffiGroups |
 	ffiGroups := self groupsOf: ClyClassWithFFIMethods builtBy: ClyFFIMethodGroupProvider.
 	self assert: (self colorOfRowOf: ffiGroups first) equals: Smalltalk ui theme calypsoFrozenItemColor
+]
+
+{ #category : 'tests' }
+ClyMethodGroupDecorationTest >> testInitializationProtocolHasTheProtectedIcon [
+
+	self
+		assert: (self iconNamesOfRowOf: (self protocolGroupNamed: 'initialization')) asArray
+		equals: #( #protocolProtected )
+]
+
+{ #category : 'tests' }
+ClyMethodGroupDecorationTest >> testPrivateProtocolHasThePrivateIcon [
+
+	self
+		assert: (self iconNamesOfRowOf: (self protocolGroupNamed: 'private')) asArray
+		equals: #( #protocolPrivate )
+]
+
+{ #category : 'tests' }
+ClyMethodGroupDecorationTest >> testProtocolHasNoIcon [
+
+	self assertEmpty: (self iconNamesOfRowOf: (self protocolGroupNamed: 'accessing'))
 ]
 
 { #category : 'tests' }
@@ -73,6 +130,13 @@ ClyMethodGroupDecorationTest >> testUnclassifiedIsRed [
 	| unclassifiedGroups |
 	unclassifiedGroups := self groupsOf: ClySubclassN1OfClass1FromP1Mock builtBy: ClyUnclassifiedMethodGroupProvider.
 	self assert: (self colorOfRowOf: unclassifiedGroups first) equals: Color red
+]
+
+{ #category : 'tests' }
+ClyMethodGroupDecorationTest >> testUndeclaredHasTheDebugIcon [
+	| undeclaredGroups |
+	undeclaredGroups := self groupsOf: ClyClassWithUndeclares builtBy: ClyUndeclaredMethodGroupProvider.
+	self assert: (self iconNamesOfRowOf: undeclaredGroups first) asArray equals: #( #smallDebug )
 ]
 
 { #category : 'tests' }
