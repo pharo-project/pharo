@@ -81,10 +81,11 @@ ClyMethodGroupDecorationTest >> testFlagsHaveTheFlagIcon [
 ]
 
 { #category : 'tests' }
-ClyMethodGroupDecorationTest >> testGroupThatCannotBeEditedIsGray [
-	| ffiGroups |
+ClyMethodGroupDecorationTest >> testGroupThatCannotBeEditedHasTheFrozenColor [
+	| ffiGroups cell |
 	ffiGroups := self groupsOf: ClyClassWithFFIMethods builtBy: ClyFFIMethodGroupProvider.
-	self assert: (self colorOfRowOf: ffiGroups first) equals: Smalltalk ui theme calypsoFrozenItemColor
+	cell := self decoratedCellOf: ffiGroups first.
+	self assert: cell label color equals: cell theme calypsoFrozenItemColor
 ]
 
 { #category : 'tests' }
@@ -110,10 +111,11 @@ ClyMethodGroupDecorationTest >> testProtocolHasNoIcon [
 ]
 
 { #category : 'tests' }
-ClyMethodGroupDecorationTest >> testProtocolIsNotGray [
-	| protocolGroups |
+ClyMethodGroupDecorationTest >> testProtocolHasNotTheFrozenColor [
+	| protocolGroups cell |
 	protocolGroups := self groupsOf: ClyClass1FromP1Mock builtBy: ClyMethodsInProtocolGroupProvider.
-	self deny: (self colorOfRowOf: protocolGroups first) equals: Smalltalk ui theme calypsoFrozenItemColor
+	cell := self decoratedCellOf: protocolGroups first.
+	self deny: cell label color equals: cell theme calypsoFrozenItemColor
 ]
 
 { #category : 'tests' }
