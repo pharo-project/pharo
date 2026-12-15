@@ -213,8 +213,7 @@ ClyBrowserToolValidityTest >> testPackageSelectionAfterPackageCreation [
 	
 	self 
 		assertCollection: (self packageContext selectedPackageItems collect: #name)
-		equals: (Array with: self mockPackageName).
-
+		equals: (Array with: self mockPackageName asSymbol).
 ]
 
 { #category : 'tests' }

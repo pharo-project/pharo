@@ -25,7 +25,7 @@ ClyCommandDeclarationGeneratorTest >> testDeclarationKeepsThePlacementOfTheAnnot
 	| sources |
 	sources := generator declarationSources.
 	self assert: sources size equals: 1.
-	self assert: sources keys anyOne equals: ClyMockAnnotatedToolContext -> 'Commander-Calypso-Compatibility-Tests'.
+	self assert: sources keys anyOne equals: ClyMockAnnotatedToolContext -> #'Commander-Calypso-Compatibility-Tests'.
 	self assert: sources values anyOne lines equals: {
 			'commanderCalypsoCompatibilityTestsCommandsIn: aCommandMap'.
 			''.
