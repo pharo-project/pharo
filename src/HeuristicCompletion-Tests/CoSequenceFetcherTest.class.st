@@ -15,9 +15,9 @@ CoSequenceFetcherTest >> setUp [
 				, (CoGlobalVariableFetcher new
 					systemNavigation: self systemNavigation).
 	expectedElements := {
-		CoInstVarEntry contents: 'a' node: nil.
-		CoInstVarEntry contents: 'b' node: nil.
-		CoInstVarEntry contents: 'c' node: nil.
+		CoInstVarEntry contents: #a node: nil.
+		CoInstVarEntry contents: #b node: nil.
+		CoInstVarEntry contents: #c node: nil.
 		CoGlobalEntry contents: 'A' node: nil.
 		CoGlobalEntry contents: 'B' node: nil.
 		CoGlobalEntry contents: 'C' node: nil. }

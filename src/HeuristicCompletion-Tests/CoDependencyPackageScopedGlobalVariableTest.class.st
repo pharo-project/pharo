@@ -34,7 +34,7 @@ CoDependencyPackageScopedGlobalVariableTest >> testLocalFirstThenDependent [
 	self assert: fetchedElements size equals: 3.
 	self
 		assert: (fetchedElements collect: #contents) asArray
-		equals: #( 'DifferentAnalyserData4' 'DifferentAnalyserData1' 'DifferentAnalyserData2')
+		equals: #( #DifferentAnalyserData4 #DifferentAnalyserData1 #DifferentAnalyserData2)
 ]
 
 { #category : 'tests' }
