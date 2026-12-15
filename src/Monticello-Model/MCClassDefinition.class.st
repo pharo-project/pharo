@@ -209,7 +209,8 @@ MCClassDefinition >> createClassInEnvironment: anEnvironent [
 			  comment: comment stamp: self commentStamp;
 			  package: self packageName;
 			  tag: self tagName;
-			  environment: targetEnvironment ] ]
+			  environment: targetEnvironment.
+		  superClass ifNotNil: [ builder superclass: superClass named: superclassName ] ] ]
 		  on: Warning , DuplicatedVariableError
 		  do: [ :ex | ex resume ]
 ]
@@ -371,7 +372,8 @@ MCClassDefinition >> loadWithLoader: aLoader [
 					comment: comment stamp: self commentStamp;
 					package: self packageName;
 					tag: self tagName;
-					environment: targetEnvironment ] ]
+					environment: targetEnvironment.
+				superClass ifNotNil: [ builder superclass: superClass named: superclassName ] ] ]
 				on: Warning , DuplicatedVariableError
 				do: [ :ex |
 					aLoader isStrict

@@ -119,6 +119,7 @@ ShiftClassBuilder >> build [
 
 	self createMetaclass.
 	self createClass.
+	self recordSuperclassAlias.
 
 	self createSharedVariables.
 
@@ -355,6 +356,8 @@ ShiftClassBuilder >> fillFor: aClass [
 		installingEnvironment: aClass environment;
 		oldClass: aClass.
 
+	aClass superclass ifNotNil: [ :class | self superclass: class named: aClass superclassNameForDefinition ].
+
 	aClass packageTag isRoot ifFalse: [ self tag: aClass packageTag name ].
 
 	self builderEnhancer fillBuilder: self from: aClass
@@ -371,6 +374,7 @@ ShiftClassBuilder >> fillInstanceSideFromClass: aClass [
 	aClass packageTag ifNotNil: [ :aTag | aTag isRoot ifFalse: [ self tag: aTag name ] ].
 
 	self superclass: aClass superclass.
+	aClass superclass ifNotNil: [ :class | self superclass: class named: aClass superclassNameForDefinition ].
 
 	self layout: aClass classLayout class.
 
@@ -590,6 +594,14 @@ ShiftClassBuilder >> propertyAt: aKey put: aValue [
 	extensibleProperties at: aKey put: aValue
 ]
 
+{ #category : 'installing' }
+ShiftClassBuilder >> recordSuperclassAlias [
+	"Keep in the new class the name its definition gives its superclass, when it is an alias (see #superclass:named:)"
+
+	(self superclass isNotNil and: [ superclassName ~= self superclass name ]) ifTrue: [
+		newClass propertyAt: #superclassAlias put: superclassName ]
+]
+
 { #category : 'accessing' }
 ShiftClassBuilder >> sharedPools [
 	^ self layoutDefinition sharedPools
@@ -670,6 +682,14 @@ ShiftClassBuilder >> superclass: aSuperclass [
 
 	superclass := aSuperclass.
 	superclassName := superclass ifNotNil: [ superclass name ]
+]
+
+{ #category : 'accessing' }
+ShiftClassBuilder >> superclass: aSuperclass named: aName [
+	"aName is how the definition names aSuperclass. It differs from its name when the definition uses an alias, such as a deprecated name: the class I build keeps it (see Class>>superclassNameForDefinition)"
+
+	superclass := aSuperclass.
+	superclassName := aName asSymbol
 ]
 
 { #category : 'accessing' }

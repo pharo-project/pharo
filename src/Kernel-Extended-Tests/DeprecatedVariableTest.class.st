@@ -77,6 +77,17 @@ DeprecatedVariableTest >> setUp [
 	reader := classFactory newClass
 ]
 
+{ #category : 'helpers' }
+DeprecatedVariableTest >> subclassOfAnAlias [
+	"A subclass of renamed, defined through the alias OldName"
+
+	renamed deprecatedAliases: #( #OldName ) in: #Pharo14.
+	^ ShiftClassBuilder new
+		  buildEnvironment: self globals;
+		  buildFromAST: (CDFluidClassDefinitionParser parse: 'OldName << #SubclassOfAnAlias package: ''CategoryForTestToBeDeleted''');
+		  build
+]
+
 { #category : 'running' }
 DeprecatedVariableTest >> tearDown [
 
@@ -211,16 +222,33 @@ DeprecatedVariableTest >> testReadingAnAliasSignalsItsDeprecation [
 ]
 
 { #category : 'tests' }
+DeprecatedVariableTest >> testRebuiltSubclassOfAnAliasKeepsTheAlias [
+	"Rebuilding a class, as adding a slot does, keeps the name its definition gives its superclass"
+
+	| rebuilt |
+	rebuilt := ShiftClassBuilder new
+		           buildEnvironment: self globals;
+		           fillFor: self subclassOfAnAlias;
+		           slots: #( #added );
+		           build.
+
+	self assert: rebuilt superclassNameForDefinition equals: #OldName
+]
+
+{ #category : 'tests' }
+DeprecatedVariableTest >> testSubclassOfARemovedAliasNamesTheNewClass [
+	"Once the alias is removed, the definition names the superclass by its own name, as the rewriting of methods does at the end of the compatibility period"
+
+	| subclass |
+	subclass := self subclassOfAnAlias.
+	self globals removeKey: #OldName.
+
+	self assert: subclass superclassNameForDefinition equals: renamed name
+]
+
+{ #category : 'tests' }
 DeprecatedVariableTest >> testSubclassOfAnAliasKeepsTheAliasInItsDefinition [
 	"Defining a subclass of an alias must not rename the superclass in its definition: the alias works during its whole compatibility period, so the code of the subclass is saved as written"
 
-	| subclass |
-	renamed deprecatedAliases: #( #OldName ) in: #Pharo14.
-
-	subclass := ShiftClassBuilder new
-		            buildEnvironment: self globals;
-		            buildFromAST: (CDFluidClassDefinitionParser parse: 'OldName << #SubclassOfAnAlias package: ''CategoryForTestToBeDeleted''');
-		            build.
-
-	self assert: subclass definitionString lines first equals: 'OldName << #SubclassOfAnAlias'
+	self assert: self subclassOfAnAlias definitionString lines first equals: 'OldName << #SubclassOfAnAlias'
 ]
