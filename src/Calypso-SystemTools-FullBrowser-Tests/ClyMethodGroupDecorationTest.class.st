@@ -24,11 +24,19 @@ ClyMethodGroupDecorationTest >> decoratedCellOf: aMethodGroup [
 ]
 
 { #category : 'helpers' }
-ClyMethodGroupDecorationTest >> groupsOf: aClass builtBy: aProviderClass [
-	"Answer the method groups aProviderClass builds for aClass, as the browser does: none when aClass has no method for them"
-	| scope |
+ClyMethodGroupDecorationTest >> groupNamed: aString of: aClass [
+
+	^ (self groupsShownFor: aClass) detect: [ :each | each name = aString ]
+]
+
+{ #category : 'helpers' }
+ClyMethodGroupDecorationTest >> groupsShownFor: aClass [
+	"Answer the method groups the browser shows for aClass. Some providers always build their group, and the class scope keeps it only when a method of aClass belongs to it"
+	| scope groups |
 	scope := ClyClassScope of: aClass in: ClyNavigationEnvironment currentImage.
-	^ aProviderClass new buildGroupsFrom: scope
+	groups := OrderedCollection new.
+	scope methodGroupsDo: [ :each | groups add: each ].
+	^ groups
 ]
 
 { #category : 'helpers' }
@@ -37,54 +45,41 @@ ClyMethodGroupDecorationTest >> iconNamesOfRowOf: aMethodGroup [
 	^ (self decoratedCellOf: aMethodGroup) iconNames
 ]
 
-{ #category : 'helpers' }
-ClyMethodGroupDecorationTest >> protocolGroupNamed: aString [
-
-	| protocolGroups |
-	protocolGroups := self groupsOf: ClyClassWithProtectedProtocolsMock builtBy: ClyMethodsInProtocolGroupProvider.
-	^ protocolGroups detect: [ :each | each name = aString ]
-]
-
-{ #category : 'helpers' }
-ClyMethodGroupDecorationTest >> shouldBeImplementedGroupsOf: aClass [
-	"Answer the ""should be implemented"" method group of aClass in an Array, or an empty Array when aClass has no inherited abstract method to implement."
-	^ self groupsOf: aClass builtBy: ClyRequiredMethodGroupProvider
-]
-
 { #category : 'tests' }
 ClyMethodGroupDecorationTest >> testDeprecatedIsStruckOut [
-	| deprecatedGroups label |
-	deprecatedGroups := self groupsOf: ClyClassWithDeprecatedMethods builtBy: ClyDeprecatedMethodGroupProvider.
-	label := (self decoratedCellOf: deprecatedGroups first) label.
+	| label |
+	label := (self decoratedCellOf: (self groupNamed: 'deprecated' of: ClyClassWithDeprecatedMethods)) label.
 	self assert: (label emphasis anyMask: TextEmphasis struckOut emphasisCode)
 ]
 
 { #category : 'tests' }
 ClyMethodGroupDecorationTest >> testExtensionsHaveTheExtensionIcon [
-	| extensionGroups |
-	extensionGroups := self groupsOf: ClySubclassLOfClass0FromPExtendedByP1Mock builtBy: ClyExtendedMethodGroupProvider.
-	self assert: (self iconNamesOfRowOf: extensionGroups first) asArray equals: #( #protocolExtension )
+
+	self
+		assert: (self iconNamesOfRowOf: (self groupNamed: 'extensions' of: ClySubclassLOfClass0FromPExtendedByP1Mock)) asArray
+		equals: #( #protocolExtension )
 ]
 
 { #category : 'tests' }
 ClyMethodGroupDecorationTest >> testFFIHasItsIcon [
-	| ffiGroups |
-	ffiGroups := self groupsOf: ClyClassWithFFIMethods builtBy: ClyFFIMethodGroupProvider.
-	self assert: (self iconNamesOfRowOf: ffiGroups first) asArray equals: #( #recoverLostChanges )
+
+	self
+		assert: (self iconNamesOfRowOf: (self groupNamed: 'ffi calls' of: ClyClassWithFFIMethods)) asArray
+		equals: #( #recoverLostChanges )
 ]
 
 { #category : 'tests' }
 ClyMethodGroupDecorationTest >> testFlagsHaveTheFlagIcon [
-	| flagGroups |
-	flagGroups := self groupsOf: ClyClassWithFlags builtBy: ClyFlagMethodGroupProvider.
-	self assert: (self iconNamesOfRowOf: flagGroups first) asArray equals: #( #flag )
+
+	self
+		assert: (self iconNamesOfRowOf: (self groupNamed: 'flags' of: ClyClassWithFlags)) asArray
+		equals: #( #flag )
 ]
 
 { #category : 'tests' }
 ClyMethodGroupDecorationTest >> testGroupThatCannotBeEditedHasTheFrozenColor [
-	| ffiGroups cell |
-	ffiGroups := self groupsOf: ClyClassWithFFIMethods builtBy: ClyFFIMethodGroupProvider.
-	cell := self decoratedCellOf: ffiGroups first.
+	| cell |
+	cell := self decoratedCellOf: (self groupNamed: 'ffi calls' of: ClyClassWithFFIMethods).
 	self assert: cell label color equals: cell theme calypsoFrozenItemColor
 ]
 
@@ -92,7 +87,7 @@ ClyMethodGroupDecorationTest >> testGroupThatCannotBeEditedHasTheFrozenColor [
 ClyMethodGroupDecorationTest >> testInitializationProtocolHasTheProtectedIcon [
 
 	self
-		assert: (self iconNamesOfRowOf: (self protocolGroupNamed: 'initialization')) asArray
+		assert: (self iconNamesOfRowOf: (self groupNamed: 'initialization' of: ClyClassWithProtectedProtocolsMock)) asArray
 		equals: #( #protocolProtected )
 ]
 
@@ -100,52 +95,51 @@ ClyMethodGroupDecorationTest >> testInitializationProtocolHasTheProtectedIcon [
 ClyMethodGroupDecorationTest >> testPrivateProtocolHasThePrivateIcon [
 
 	self
-		assert: (self iconNamesOfRowOf: (self protocolGroupNamed: 'private')) asArray
+		assert: (self iconNamesOfRowOf: (self groupNamed: 'private' of: ClyClassWithProtectedProtocolsMock)) asArray
 		equals: #( #protocolPrivate )
 ]
 
 { #category : 'tests' }
 ClyMethodGroupDecorationTest >> testProtocolHasNoIcon [
 
-	self assertEmpty: (self iconNamesOfRowOf: (self protocolGroupNamed: 'accessing'))
+	self assertEmpty: (self iconNamesOfRowOf: (self groupNamed: 'accessing' of: ClyClassWithProtectedProtocolsMock))
 ]
 
 { #category : 'tests' }
 ClyMethodGroupDecorationTest >> testProtocolHasNotTheFrozenColor [
-	| protocolGroups cell |
-	protocolGroups := self groupsOf: ClyClass1FromP1Mock builtBy: ClyMethodsInProtocolGroupProvider.
-	cell := self decoratedCellOf: protocolGroups first.
+	| cell |
+	cell := self decoratedCellOf: (self groupNamed: 'accessing' of: ClyClassWithProtectedProtocolsMock).
 	self deny: cell label color equals: cell theme calypsoFrozenItemColor
 ]
 
 { #category : 'tests' }
 ClyMethodGroupDecorationTest >> testShouldBeImplementedIsRedOnTheInstanceSideOnly [
-	| instanceSide classSide |
-	instanceSide := self shouldBeImplementedGroupsOf: ClyClassWhichInheritsAbstractSubclassMock.
-	classSide := self shouldBeImplementedGroupsOf: ClyClassWhichInheritsAbstractSubclassMock class.
-	self assert: (self colorOfRowOf: instanceSide first) equals: Color red.
-	self assertEmpty: classSide
+	| classSideGroups |
+	classSideGroups := self groupsShownFor: ClyClassWhichInheritsAbstractSubclassMock class.
+	self
+		assert: (self colorOfRowOf: (self groupNamed: 'should be implemented' of: ClyClassWhichInheritsAbstractSubclassMock))
+		equals: Color red.
+	self deny: (classSideGroups anySatisfy: [ :each | each name = 'should be implemented' ])
 ]
 
 { #category : 'tests' }
 ClyMethodGroupDecorationTest >> testUnclassifiedIsRed [
-	| unclassifiedGroups |
-	unclassifiedGroups := self groupsOf: ClySubclassN1OfClass1FromP1Mock builtBy: ClyUnclassifiedMethodGroupProvider.
-	self assert: (self colorOfRowOf: unclassifiedGroups first) equals: Color red
+
+	self assert: (self colorOfRowOf: (self groupNamed: Protocol unclassified of: ClyClass2FromP1Mock)) equals: Color red
 ]
 
 { #category : 'tests' }
 ClyMethodGroupDecorationTest >> testUndeclaredHasTheDebugIcon [
-	| undeclaredGroups |
-	undeclaredGroups := self groupsOf: ClyClassWithUndeclares builtBy: ClyUndeclaredMethodGroupProvider.
-	self assert: (self iconNamesOfRowOf: undeclaredGroups first) asArray equals: #( #smallDebug )
+
+	self
+		assert: (self iconNamesOfRowOf: (self groupNamed: 'undeclared' of: ClyClassWithUndeclares)) asArray
+		equals: #( #smallDebug )
 ]
 
 { #category : 'tests' }
 ClyMethodGroupDecorationTest >> testUndeclaredIsRed [
-	| undeclaredGroups |
-	undeclaredGroups := self groupsOf: ClyClassWithUndeclares builtBy: ClyUndeclaredMethodGroupProvider.
-	self assert: (self colorOfRowOf: undeclaredGroups first) equals: Color red
+
+	self assert: (self colorOfRowOf: (self groupNamed: 'undeclared' of: ClyClassWithUndeclares)) equals: Color red
 ]
 
 { #category : 'tests' }
