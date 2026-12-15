@@ -45,7 +45,7 @@ FluidClassDefinitionPrinter >> classDefinitionString [
 
 	^ String streamContents: [ :s |
 		  forClass superclass
-			  ifNotNil: [ s nextPutAll: forClass superclassNameForDefinition ]
+			  ifNotNil: [ s nextPutAll: forClass superclassName ]
 			  ifNil: [ s nextPutAll: 'nil' ].
 
 		  self msgAndClassNameOn: s.
@@ -137,7 +137,7 @@ FluidClassDefinitionPrinter >> expandedDefinitionString [
 	^ String streamContents: [ :s | "in case of ProtoObject"
 			  forClass superclass
 				  ifNil: [ s nextPutAll: 'nil' ]
-				  ifNotNil: [ s nextPutAll: forClass superclassNameForDefinition ].
+				  ifNotNil: [ s nextPutAll: forClass superclassName ].
 			  self msgAndClassNameOn: s.
 			  self layoutOn: s.
 
@@ -164,7 +164,7 @@ FluidClassDefinitionPrinter >> expandedMetaclassDefinitionString [
 				this."
 					  s nextPutAll: 'Class class << ProtoObject class' ]
 				  ifFalse: [
-						  s nextPutAll: forClass superclassNameForDefinition.
+						  s nextPutAll: forClass superclassName.
 						  s nextPutAll: ' << '.
 						  s nextPutAll: forClass name ].
 
@@ -200,7 +200,7 @@ FluidClassDefinitionPrinter >> metaclassDefinitionString [
 			ifNotNil: [ forClass = ProtoObject class
 								ifFalse: [
 								strm
-									nextPutAll: forClass superclassNameForDefinition;
+									nextPutAll: forClass superclassName;
 									nextPutAll: ' << ';
 									nextPutAll: forClass name ]
 								ifTrue: [ strm

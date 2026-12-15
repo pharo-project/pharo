@@ -232,7 +232,7 @@ DeprecatedVariableTest >> testRebuiltSubclassOfAnAliasKeepsTheAlias [
 		           slots: #( #added );
 		           build.
 
-	self assert: rebuilt superclassNameForDefinition equals: #OldName
+	self assert: rebuilt superclassName equals: #OldName
 ]
 
 { #category : 'tests' }
@@ -243,7 +243,7 @@ DeprecatedVariableTest >> testSubclassOfARemovedAliasNamesTheNewClass [
 	subclass := self subclassOfAnAlias.
 	self globals removeKey: #OldName.
 
-	self assert: subclass superclassNameForDefinition equals: renamed name
+	self assert: subclass superclassName equals: renamed name
 ]
 
 { #category : 'tests' }
@@ -264,5 +264,5 @@ DeprecatedVariableTest >> testSubclassOfAnAliasThatIsNotDeprecatedNamesTheClass 
 		            buildFromAST: (CDFluidClassDefinitionParser parse: 'OtherName << #SubclassOfAnotherName package: ''CategoryForTestToBeDeleted''');
 		            build.
 
-	self assert: subclass superclassNameForDefinition equals: renamed name
+	self assert: subclass superclassName equals: renamed name
 ]

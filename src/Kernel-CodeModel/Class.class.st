@@ -1024,6 +1024,17 @@ Class >> superclass: aClass methodDictionary: mDict format: fmt [
 	self subclasses: nil
 ]
 
+{ #category : 'accessing - class hierarchy' }
+Class >> superclassName [
+	"The name my definition gives my superclass. A definition may name it by a deprecated alias (see ShiftClassBuilder>>recordSuperclassAlias): I keep that name while it still names my superclass, so saving my definition does not rename it. Once the alias is removed, I answer the name of my superclass"
+
+	| alias |
+	alias := self propertyAt: #superclassAlias ifAbsent: [ ^ self superclass name ].
+	^ ((self environment includesKey: alias) and: [ (self environment at: alias) == self superclass ])
+		  ifTrue: [ alias ]
+		  ifFalse: [ self superclass name ]
+]
+
 { #category : 'accessing' }
 Class >> undeclaredRegistry [
 	"The undeclared registry is a registry of all the undeclared classes in the environment of the class. An undeclared class is a class that is not part of the environment but that is referenced or subclassed."

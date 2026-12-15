@@ -44,7 +44,7 @@ BaselineOfCompiler >> baseline: spec [
 		spec baseline: 'SystemVersion' with: [ spec loads: #( 'Core' ) ].
 
 		spec
-			package: 'ClassDefinitionPrinters' with: [ spec requires: #( 'Deprecation' ) ];
+			package: 'ClassDefinitionPrinters';
 			package: 'CodeExport';
 			package: 'CodeExport-Tests' with: [ spec requires: #( 'CodeExport' ) ];
 			package: 'CodeImport' with: [ spec requires: #( 'AST-Core' 'CodeExport' 'OpalCompiler-Core' ) ];

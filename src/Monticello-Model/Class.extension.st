@@ -13,7 +13,7 @@ Class >> asClassDefinition [
 
 	| definition |
 	definition := (MCClassDefinition named: self name)
-		              superclassName: (self superclass ifNotNil: [ self superclassNameForDefinition ]);
+		              superclassName: (self superclass ifNotNil: [ self superclassName ]);
 		              traitComposition: self traitCompositionString;
 		              classTraitComposition: self class traitCompositionString;
 		              packageName: self package name;

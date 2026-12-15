@@ -29,7 +29,7 @@ Class >> asRingDefinition [
 	ring := (RGClassDefinition named: self name)
 		        superclassName: (self superclass
 				         ifNil: [ nil printString ]
-				         ifNotNil: [ self superclassNameForDefinition ]);
+				         ifNotNil: [ self superclassName ]);
 		        traitCompositionSource: self traitCompositionString;
 		        addInstanceVariables: self instVarNames;
 		        addClassVariables: self classVarNames;

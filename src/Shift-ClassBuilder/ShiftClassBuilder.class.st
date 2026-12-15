@@ -356,7 +356,7 @@ ShiftClassBuilder >> fillFor: aClass [
 		installingEnvironment: aClass environment;
 		oldClass: aClass.
 
-	self keepSuperclassAliasOf: aClass.
+	aClass superclass ifNotNil: [ :class | self superclass: class named: aClass superclassName ].
 
 	aClass packageTag isRoot ifFalse: [ self tag: aClass packageTag name ].
 
@@ -374,7 +374,7 @@ ShiftClassBuilder >> fillInstanceSideFromClass: aClass [
 	aClass packageTag ifNotNil: [ :aTag | aTag isRoot ifFalse: [ self tag: aTag name ] ].
 
 	self superclass: aClass superclass.
-	self keepSuperclassAliasOf: aClass.
+	aClass superclass ifNotNil: [ :class | self superclass: class named: aClass superclassName ].
 
 	self layout: aClass classLayout class.
 
@@ -468,16 +468,6 @@ ShiftClassBuilder >> isRebuild [
 	oldClass ifNil: [ ^false ].
 	oldClass isAnonymous ifTrue: [ ^true ].
 	^name = oldClass name
-]
-
-{ #category : 'copying' }
-ShiftClassBuilder >> keepSuperclassAliasOf: aClass [
-	"Rebuilding aClass keeps the alias its definition names its superclass by (see #recordSuperclassAlias)"
-
-	aClass superclass ifNil: [ ^ self ].
-	self
-		superclass: aClass superclass
-		named: (aClass propertyAt: #superclassAlias ifAbsent: [ aClass superclass name ])
 ]
 
 { #category : 'accessing' }
@@ -699,7 +689,7 @@ ShiftClassBuilder >> superclass: aSuperclass [
 
 { #category : 'accessing' }
 ShiftClassBuilder >> superclass: aSuperclass named: aName [
-	"aName is how the definition names aSuperclass. It differs from its name when the definition uses an alias, such as a deprecated name: the class I build keeps it (see Class>>superclassNameForDefinition)"
+	"aName is how the definition names aSuperclass. It differs from its name when the definition uses an alias, such as a deprecated name: the class I build keeps it (see Class>>superclassName)"
 
 	superclass := aSuperclass.
 	superclassName := aName asSymbol

@@ -24,7 +24,7 @@ OldPharoClassDefinitionPrinter >> basicClassDefinitionString [
 	| stream |
 	stream := (String new: 800) writeStream.
 	forClass superclass
-		ifNotNil: [ stream nextPutAll: forClass superclassNameForDefinition ]
+		ifNotNil: [ stream nextPutAll: forClass superclassName ]
 		ifNil: [ stream nextPutAll: 'ProtoObject' ].
 	stream
 		nextPutAll: forClass kindOfSubclass;
