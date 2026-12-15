@@ -252,3 +252,17 @@ DeprecatedVariableTest >> testSubclassOfAnAliasKeepsTheAliasInItsDefinition [
 
 	self assert: self subclassOfAnAlias definitionString lines first equals: 'OldName << #SubclassOfAnAlias'
 ]
+
+{ #category : 'tests' }
+DeprecatedVariableTest >> testSubclassOfAnAliasThatIsNotDeprecatedNamesTheClass [
+	"Only deprecated aliases are kept: another global bound to a class is a plain name of it, and the definition names the class"
+
+	| subclass |
+	self globals at: #OtherName put: renamed.
+	subclass := ShiftClassBuilder new
+		            buildEnvironment: self globals;
+		            buildFromAST: (CDFluidClassDefinitionParser parse: 'OtherName << #SubclassOfAnotherName package: ''CategoryForTestToBeDeleted''');
+		            build.
+
+	self assert: subclass superclassNameForDefinition equals: renamed name
+]

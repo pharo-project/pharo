@@ -356,7 +356,7 @@ ShiftClassBuilder >> fillFor: aClass [
 		installingEnvironment: aClass environment;
 		oldClass: aClass.
 
-	aClass superclass ifNotNil: [ :class | self superclass: class named: aClass superclassNameForDefinition ].
+	self keepSuperclassAliasOf: aClass.
 
 	aClass packageTag isRoot ifFalse: [ self tag: aClass packageTag name ].
 
@@ -374,7 +374,7 @@ ShiftClassBuilder >> fillInstanceSideFromClass: aClass [
 	aClass packageTag ifNotNil: [ :aTag | aTag isRoot ifFalse: [ self tag: aTag name ] ].
 
 	self superclass: aClass superclass.
-	aClass superclass ifNotNil: [ :class | self superclass: class named: aClass superclassNameForDefinition ].
+	self keepSuperclassAliasOf: aClass.
 
 	self layout: aClass classLayout class.
 
@@ -468,6 +468,16 @@ ShiftClassBuilder >> isRebuild [
 	oldClass ifNil: [ ^false ].
 	oldClass isAnonymous ifTrue: [ ^true ].
 	^name = oldClass name
+]
+
+{ #category : 'copying' }
+ShiftClassBuilder >> keepSuperclassAliasOf: aClass [
+	"Rebuilding aClass keeps the alias its definition names its superclass by (see #recordSuperclassAlias)"
+
+	aClass superclass ifNil: [ ^ self ].
+	self
+		superclass: aClass superclass
+		named: (aClass propertyAt: #superclassAlias ifAbsent: [ aClass superclass name ])
 ]
 
 { #category : 'accessing' }
@@ -596,10 +606,13 @@ ShiftClassBuilder >> propertyAt: aKey put: aValue [
 
 { #category : 'installing' }
 ShiftClassBuilder >> recordSuperclassAlias [
-	"Keep in the new class the name its definition gives its superclass, when it is an alias (see #superclass:named:)"
+	"Keep in the new class the name its definition gives its superclass when that name is a deprecated alias of it (see #superclass:named:). Its definition is then saved as written during the compatibility period of the alias"
 
-	(self superclass isNotNil and: [ superclassName ~= self superclass name ]) ifTrue: [
-		newClass propertyAt: #superclassAlias put: superclassName ]
+	self superclass ifNil: [ ^ self ].
+	superclassName = self superclass name ifTrue: [ ^ self ].
+	(self buildEnvironment includesKey: superclassName) ifFalse: [ ^ self ].
+	(self buildEnvironment associationAt: superclassName) isDeprecated ifFalse: [ ^ self ].
+	newClass propertyAt: #superclassAlias put: superclassName
 ]
 
 { #category : 'accessing' }
