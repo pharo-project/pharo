@@ -26,38 +26,20 @@ Class {
 }
 
 { #category : 'reading' }
-MetacelloRepositorySource >> baselineOf: aProjectName in: aRepository at: aVersion [
-	"The MetacelloBaselineDefinitions of BaselineOf<aProjectName> in aRepository (type://owner/name, no version), read as aVersion says: at a tag, or as its description is written (see MetacelloDevVersion). Read from the repository I create, with a warning when its packages are in FileTree format. Never signals: what cannot be read becomes a problem of the answer"
+MetacelloRepositorySource >> baselineOf: aProjectName in: aRepository at: aVersion into: aReport ifFound: aBlock [
+	"Read BaselineOf<aProjectName> in aRepository (type://owner/name, no version) as aVersion says: at a tag, or as its description is written (see MetacelloDevVersion). Read from the repository I create, with a warning when its packages are in FileTree format. aBlock is given its MetacelloBaselineDefinitions when there is one to read. Never signals: what cannot be read is an error of aReport. aReport gets the problems as error:text: and warning:text:"
 
-	| findings definitions format |
-	findings := MetacelloBaselineDefinitions none.
+	| definitions format |
 	[
 		definitions := aVersion baselineOf: aProjectName in: aRepository from: self.
 		format := aVersion fileFormatIn: aRepository from: self ]
 		on: Error
-		do: [ :error |
-				findings error: #repositoryFailure text: aRepository , ': ' , error description.
-				^ findings ].
+		do: [ :error | ^ aReport error: #repositoryFailure text: aRepository , ': ' , error description ].
 	definitions ifNil: [
-			findings error: #missingBaseline text: aRepository , ' ' , aVersion printString , ' has no BaselineOf' , aProjectName.
-			^ findings ].
+		^ aReport error: #missingBaseline text: aRepository , ' ' , aVersion printString , ' has no BaselineOf' , aProjectName ].
 	format = #filetree ifTrue: [
-		findings warning: #fileTreeFormat text: aRepository , ' ' , aVersion printString , ' is in FileTree format, to deprecate for Tonel' ].
-	^ findings
-		  setDefinitions: definitions repository: (aVersion descriptionIn: aRepository);
-		  yourself
-]
-
-{ #category : 'reading' }
-MetacelloRepositorySource >> baselineOfSpec: aProjectSpec [
-	"The baseline definitions of aProjectSpec, in the repository it names, read as the description is written: at the version or ref it names, or the Pharo version for pharo://"
-
-	| description |
-	description := aProjectSpec repositoryDescriptions first.
-	^ self
-		  baselineOf: (aProjectSpec className allButFirst: 'BaselineOf' size)
-		  in: description
-		  at: (MetacelloDevVersion description: description)
+		aReport warning: #fileTreeFormat text: aRepository , ' ' , aVersion printString , ' is in FileTree format, to deprecate for Tonel' ].
+	^ aBlock value: (MetacelloBaselineDefinitions definitions: definitions repository: (aVersion descriptionIn: aRepository))
 ]
 
 { #category : 'accessing' }
@@ -96,10 +78,18 @@ MetacelloRepositorySource >> repositoryFor: aRepositorySpec [
 ]
 
 { #category : 'reading' }
-MetacelloRepositorySource >> repositoryHoldsBaselineOf: aProjectSpec [
-	"Whether the repository aProjectSpec names holds its baseline, read as the description is written (see baselineOfSpec:)"
+MetacelloRepositorySource >> repositoryHoldsBaselineOf: aProjectSpec ifFail: aBlock [
+	"Whether the repository aProjectSpec names holds its baseline, read as the description is written: at the version or ref it names, or the Pharo version for pharo://. aBlock is given why when the repository cannot be read: then nobody can say the baseline is not there"
 
-	^ (self baselineOfSpec: aProjectSpec) hasBaseline
+	| description |
+	description := aProjectSpec repositoryDescriptions first.
+	^ [
+	  ((MetacelloDevVersion description: description)
+		   baselineOf: (aProjectSpec className allButFirst: 'BaselineOf' size)
+		   in: description
+		   from: self) isNotNil ]
+		  on: Error
+		  do: [ :error | aBlock value: description , ': ' , error description ]
 ]
 
 { #category : 'repositories' }
