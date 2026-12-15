@@ -39,7 +39,7 @@ NECMenuMorph class >> backgroundColor [
 NECMenuMorph class >> convertToSHSymbol: aSymbol [
 	^ (SHRBTextStyler new attributesFor: aSymbol) isNotEmpty
 		ifTrue: [ aSymbol ]
-		ifFalse: [ #default ]
+		ifFalse: [ 'default' ]
 ]
 
 { #category : 'instance creation' }
@@ -153,7 +153,7 @@ NECMenuMorph class >> helpTitle [
 
 { #category : 'preferences' }
 NECMenuMorph class >> itemHeight [
-	^ (self selectFontFor: #default) height + 2
+	^ (self selectFontFor: 'default') height + 2
 ]
 
 { #category : 'preferences' }
@@ -318,7 +318,7 @@ NECMenuMorph >> drawLine: index on: aCanvas rectangle: rectangle [
 		ifFalse: [ string first: preString - 1 ]
 		ifTrue: [ String empty ].
 		
-	"shout is using the symbol to select the color so we pass a symbol"
+	"Shout selects the font and color by the name of the style"
 	type := necEntry hightlightSymbol.
 	font := self selectFont: type.
 	index = self selectedIndex
