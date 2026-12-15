@@ -195,7 +195,7 @@ MCClassDefinition >> createClassInEnvironment: anEnvironent [
 	superClass := superclassName = #nil ifFalse: [ self class environment at: superclassName ].
 	targetEnvironment := anEnvironent ifNil: [ superClass environment ].
 	^ [
-	  self recordSuperclassBindingOf: (self class classInstaller make: [ :builder |
+	  self class classInstaller make: [ :builder |
 		  builder
 			  superclass: superClass;
 			  name: name;
@@ -209,7 +209,8 @@ MCClassDefinition >> createClassInEnvironment: anEnvironent [
 			  comment: comment stamp: self commentStamp;
 			  package: self packageName;
 			  tag: self tagName;
-			  environment: targetEnvironment ]) ]
+			  environment: targetEnvironment.
+		  superClass ifNotNil: [ builder superclassBinding: (self class environment associationAt: superclassName) ] ] ]
 		  on: Warning , DuplicatedVariableError
 		  do: [ :ex | ex resume ]
 ]
@@ -357,7 +358,7 @@ MCClassDefinition >> loadWithLoader: aLoader [
 				              self class environment at: superclassName ].
 			targetEnvironment := aLoader targetEnvironment ifNil: [ superClass environment ].
 			[
-			self recordSuperclassBindingOf: (self class classInstaller make: [ :builder |
+			self class classInstaller make: [ :builder |
 				builder
 					superclass: superClass;
 					name: name;
@@ -371,7 +372,8 @@ MCClassDefinition >> loadWithLoader: aLoader [
 					comment: comment stamp: self commentStamp;
 					package: self packageName;
 					tag: self tagName;
-					environment: targetEnvironment ]) ]
+					environment: targetEnvironment.
+				superClass ifNotNil: [ builder superclassBinding: (self class environment associationAt: superclassName) ] ] ]
 				on: Warning , DuplicatedVariableError
 				do: [ :ex |
 					aLoader isStrict
@@ -499,15 +501,6 @@ MCClassDefinition >> printMetaDefinitionOn: stream [
 { #category : 'comparing' }
 MCClassDefinition >> provisions [
 	^ { name }
-]
-
-{ #category : 'installing' }
-MCClassDefinition >> recordSuperclassBindingOf: aClass [
-	"Keep in aClass the global my definition names its superclass by, as written: it may be a deprecated alias (see Class>>superclassBinding:). Answer aClass"
-
-	superclassName = #nil ifFalse: [
-		aClass superclassBinding: (self class environment associationAt: superclassName) ].
-	^ aClass
 ]
 
 { #category : 'comparing' }

@@ -57,7 +57,8 @@ Class {
 		'inRemake',
 		'package',
 		'tag',
-		'sourcesManager'
+		'sourcesManager',
+		'superclassBinding'
 	],
 	#classVars : [
 		'BuilderEnhancer'
@@ -355,6 +356,8 @@ ShiftClassBuilder >> fillFor: aClass [
 		installingEnvironment: aClass environment;
 		oldClass: aClass.
 
+	(aClass hasProperty: #superclassBinding) ifTrue: [ self superclassBinding: (aClass propertyAt: #superclassBinding) ].
+
 	aClass packageTag isRoot ifFalse: [ self tag: aClass packageTag name ].
 
 	self builderEnhancer fillBuilder: self from: aClass
@@ -371,6 +374,7 @@ ShiftClassBuilder >> fillInstanceSideFromClass: aClass [
 	aClass packageTag ifNotNil: [ :aTag | aTag isRoot ifFalse: [ self tag: aTag name ] ].
 
 	self superclass: aClass superclass.
+	(aClass hasProperty: #superclassBinding) ifTrue: [ self superclassBinding: (aClass propertyAt: #superclassBinding) ].
 
 	self layout: aClass classLayout class.
 
@@ -590,6 +594,15 @@ ShiftClassBuilder >> propertyAt: aKey put: aValue [
 	extensibleProperties at: aKey put: aValue
 ]
 
+{ #category : 'installing' }
+ShiftClassBuilder >> recordSuperclassBindingIn: aClass [
+	"Keep in aClass the global its definition names its superclass by, when it is a deprecated alias of it, so its definition is shown and saved as written (see Class>>superclassNameForDefinition). Otherwise aClass keeps no binding: a definition that names the superclass by its own name, gives only the superclass, or changes it drops the alias"
+
+	(superclassBinding isNotNil and: [ superclassBinding isDeprecated and: [ superclassBinding value == aClass superclass ] ])
+		ifTrue: [ aClass propertyAt: #superclassBinding put: superclassBinding ]
+		ifFalse: [ aClass removeProperty: #superclassBinding ifAbsent: [  ] ]
+]
+
 { #category : 'accessing' }
 ShiftClassBuilder >> sharedPools [
 	^ self layoutDefinition sharedPools
@@ -670,6 +683,13 @@ ShiftClassBuilder >> superclass: aSuperclass [
 
 	superclass := aSuperclass.
 	superclassName := superclass ifNotNil: [ superclass name ]
+]
+
+{ #category : 'accessing' }
+ShiftClassBuilder >> superclassBinding: aBinding [
+	"aBinding is the global the definition names the superclass by, as a method keeps the globals it reads in its literals. When it is a deprecated alias of the superclass, the class I build keeps it (see #recordSuperclassBindingIn:)"
+
+	superclassBinding := aBinding
 ]
 
 { #category : 'accessing' }

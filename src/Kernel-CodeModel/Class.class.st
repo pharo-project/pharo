@@ -1025,25 +1025,10 @@ Class >> superclass: aClass methodDictionary: mDict format: fmt [
 ]
 
 { #category : 'accessing - class hierarchy' }
-Class >> superclassBinding: aBinding [
-	"aBinding is the global my definition names my superclass by, as a method keeps the globals it reads in its literals. I keep it only when it is a deprecated alias of my superclass (see #superclassNameForDefinition); any other name is the name of my superclass"
-
-	(aBinding isDeprecated and: [ aBinding value == self superclass ])
-		ifTrue: [ self propertyAt: #superclassBinding put: aBinding ]
-		ifFalse: [ self removeProperty: #superclassBinding ]
-]
-
-{ #category : 'accessing - class hierarchy' }
 Class >> superclassNameForDefinition [
-	"The name my definition gives my superclass. It may name it by a deprecated alias: I keep the binding of that alias (see #superclassBinding:) and answer its name while it still names my superclass, so my definition is shown and saved as written. Once the alias is removed, I answer the name of my superclass, as methods are rewritten at the end of the compatibility period"
+	"The name my definition gives my superclass. It may name it by a deprecated alias: the class builder then keeps the binding of that alias in me (see ShiftClassBuilder>>recordSuperclassBindingIn:), so my definition is shown and saved as written"
 
-	| binding |
-	binding := self propertyAt: #superclassBinding ifAbsent: [ ^ self superclass name ].
-	^ ((self environment includesKey: binding key)
-		   and: [ (self environment associationAt: binding key) == binding
-		   and: [ binding value == self superclass ] ])
-		  ifTrue: [ binding key ]
-		  ifFalse: [ self superclass name ]
+	^ (self propertyAt: #superclassBinding ifAbsent: [ ^ self superclass name ]) key
 ]
 
 { #category : 'accessing' }

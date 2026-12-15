@@ -213,6 +213,7 @@ ShiftClassInstaller >> make [
 		newClass := self oldClass.
 	].
 
+	builder recordSuperclassBindingIn: newClass.
 	self storeSourceCodeOf: newClass.
 	self updatePackage: newClass.
 	self comment: newClass.

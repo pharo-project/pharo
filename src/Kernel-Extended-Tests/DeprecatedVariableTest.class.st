@@ -79,13 +79,13 @@ DeprecatedVariableTest >> setUp [
 
 { #category : 'helpers' }
 DeprecatedVariableTest >> subclassOfAnAlias [
-	"A subclass of renamed whose definition names it by the alias OldName, as Monticello records it when it loads the subclass"
+	"A subclass of renamed whose definition names it by the alias OldName, as Monticello or a class definition gives it to the class builder"
 
-	| subclass |
 	renamed deprecatedAliases: #( #OldName ) in: #Pharo14.
-	subclass := classFactory make: [ :builder | builder superclass: renamed ].
-	subclass superclassBinding: (self globals associationAt: #OldName).
-	^ subclass
+	^ classFactory make: [ :builder |
+		  builder
+			  superclass: renamed;
+			  superclassBinding: (self globals associationAt: #OldName) ]
 ]
 
 { #category : 'running' }
@@ -171,6 +171,18 @@ DeprecatedVariableTest >> testAnotherGlobalTakesTheNameOver [
 ]
 
 { #category : 'tests' }
+DeprecatedVariableTest >> testChangingTheSuperclassOfASubclassOfAnAliasForgetsTheAlias [
+	"Redefining the subclass with another superclass drops the alias: the class never keeps the binding of a class that is not its superclass"
+
+	| subclass |
+	subclass := self class classInstaller
+		            update: self subclassOfAnAlias
+		            to: [ :builder | builder superclass: Object ].
+
+	self assert: subclass superclassNameForDefinition equals: #Object
+]
+
+{ #category : 'tests' }
 DeprecatedVariableTest >> testDeclaringAnAliasAgainKeepsOneAlias [
 
 	| alias |
@@ -235,22 +247,26 @@ DeprecatedVariableTest >> testRedefinedSubclassOfAnAliasKeepsTheAlias [
 
 { #category : 'tests' }
 DeprecatedVariableTest >> testSubclassNamingItsSuperclassByItsNameForgetsTheAlias [
-	"A subclass loaded again with a definition that names its superclass by its own name, as when its package migrates, no longer keeps the alias"
+	"A subclass defined again with a definition that names its superclass by its own name, as when its package migrates, no longer keeps the alias"
 
 	| subclass |
-	subclass := self subclassOfAnAlias.
-	subclass superclassBinding: (self globals associationAt: renamed name).
+	subclass := self class classInstaller
+		            update: self subclassOfAnAlias
+		            to: [ :builder | builder superclassBinding: (self globals associationAt: renamed name) ].
 
 	self assert: subclass superclassNameForDefinition equals: renamed name
 ]
 
 { #category : 'tests' }
-DeprecatedVariableTest >> testSubclassOfARemovedAliasNamesTheNewClass [
-	"Once the alias is removed, the definition names the superclass by its own name, as the rewriting of methods does at the end of the compatibility period"
+DeprecatedVariableTest >> testSubclassOfAnAliasGivenOnlyItsSuperclassForgetsTheAlias [
+	"A definition that gives only the superclass, as evaluating a fluid definition in the browser does, does not know the name it was written with: the class keeps no alias"
 
 	| subclass |
 	subclass := self subclassOfAnAlias.
-	self globals removeKey: #OldName.
+	subclass := classFactory make: [ :builder |
+		            builder
+			            name: subclass name;
+			            superclass: renamed ].
 
 	self assert: subclass superclassNameForDefinition equals: renamed name
 ]
@@ -271,8 +287,10 @@ DeprecatedVariableTest >> testSubclassOfAnAliasThatIsNotDeprecatedNamesTheClass 
 
 	| subclass |
 	self globals at: #OtherName put: renamed.
-	subclass := classFactory make: [ :builder | builder superclass: renamed ].
-	subclass superclassBinding: (self globals associationAt: #OtherName).
+	subclass := classFactory make: [ :builder |
+		            builder
+			            superclass: renamed;
+			            superclassBinding: (self globals associationAt: #OtherName) ].
 
 	self assert: subclass superclassNameForDefinition equals: renamed name
 ]
