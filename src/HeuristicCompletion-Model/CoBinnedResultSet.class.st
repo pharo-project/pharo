@@ -251,19 +251,26 @@ CoBinnedResultSet >> isNotEmpty [
 	^ self results isNotEmpty or: [ fetcher atEnd not ]
 ]
 
-{ #category : 'testing' }
-CoBinnedResultSet >> notEmpty [
-
-	self
-		deprecated: 'Use isNotEmpty'
-		on: '2026-12-10'
-		in: #Pharo15
-		transformWith: '`@rec notEmpty' -> '`@rec isNotEmpty'.
-	^ self isNotEmpty
-]
-
 { #category : 'api-filtering' }
 CoBinnedResultSet >> replaceFilterWith: newFilter [
+
+	"The fetcher's cache can be narrowed. It holds the raw entries pulled from the system (selectors, globals…) for the
+  current token. When the token grows from dgr to dgre, every candidate for dgre was already a candidate for dgr. So
+  narrowFilter:narrowKey: keeps what was fetched, re-filters it, and goes on from there instead of rescanning the image.
+  CoNarrowHistoryFetcher also stores each step in its history, so deleting a character (unnarrowFilter:narrowKey:)
+  restores the earlier list instead of refetching it. This is the expensive part, and it's what narrowing saves.
+
+  The bins hold a judgement on each entry, and that judgement depends on the token. Which bin an entry is in, and its
+  score, are computed for one token, and they change when the token changes:
+  - An entry can move to another bin. degree is a typo or abbreviation of dgr, but for de it's a begins-with match.
+    OrderedCollection landed in the tolerance bin for OC, and it may land elsewhere for Ord.
+  - Scores change. CoSubsequenceBin keeps its entries sorted by score, and every score is recomputed for the new token.
+  - An entry can stop being accepted.
+
+  So the bins can't simply be filtered like the fetcher. discardResults empties them, and the next first: refills them
+  through fetch: -> addToBin:. That refill pulls from the already narrowed fetcher, so it only re-classifies entries
+  already in memory and doesn't scan the system again."
+
 
 	| fetcherFilter |
 	newFilter completionString = filter completionString ifTrue: [ ^ self ].

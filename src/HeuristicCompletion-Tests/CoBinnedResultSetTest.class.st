@@ -119,6 +119,28 @@ CoBinnedResultSetTest >> testNarrowerFilterCompletionShouldNarrowResults [
 ]
 
 { #category : 'tests' }
+CoBinnedResultSetTest >> testReplacingTheLastCharacterKeepsTheEntriesOfTheNewToken [
+	"abc then abd has the same size, so the result set narrows its fetcher although abd does not extend abc. The entries of abd must still be found: the history fetcher scans its source again after its narrowed cache. The fetcher is built as CoASTResultSetBuilder>>configureFetcherForNode:usingHeuristicAvoidingRepetitions: builds it."
+
+	| toleranceWasEnabled |
+	self completionClass
+		addInstanceVariable: 'abc';
+		addInstanceVariable: 'abd'.
+	completion := CoBinnedResultSet fetcher: (CoInstanceVariableFetcher new
+		               completionClass: self completionClass;
+		               yourself) withoutRepetition withNarrowHistory.
+	toleranceWasEnabled := CoToleranceBin enabled.
+	CoToleranceBin disable.
+	[
+		completion replaceFilterWith: (CoCaseSensitiveBeginsWithFilter filterString: 'abc').
+		completion fetchAll.
+		completion replaceFilterWith: (CoCaseSensitiveBeginsWithFilter filterString: 'abd').
+
+		self assertCollectionOfEntry: completion fetchAll results equals: { (CoInstVarEntry contents: 'abd' node: nil) } ] ensure: [
+		toleranceWasEnabled ifTrue: [ CoToleranceBin enable ] ]
+]
+
+{ #category : 'tests' }
 CoBinnedResultSetTest >> testResetFilterShouldRetrievePreviousResults [
 
 	completion replaceFilterWith: (CoCaseSensitiveBeginsWithFilter filterString: 'b').
