@@ -349,8 +349,10 @@ RandomTest >> testWithFloatAsSeed [
 
 { #category : 'private' }
 RandomTest >> withSeedSource: aSeedSource do: aBlock [
-	"Keep the time the source is in place short: every generator created with #new in the image asks it"
+	"Keep the time the source is in place short: every generator created with #new in the image asks it. The source that was in place before comes back afterwards"
 
+	| previous |
+	previous := Random seedSource.
 	Random seedSource: aSeedSource.
-	^ aBlock ensure: [ Random seedSource: nil ]
+	^ aBlock ensure: [ Random seedSource: previous ]
 ]
