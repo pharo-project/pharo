@@ -79,13 +79,13 @@ DeprecatedVariableTest >> setUp [
 
 { #category : 'helpers' }
 DeprecatedVariableTest >> subclassOfAnAlias [
-	"A subclass of renamed, defined through the alias OldName"
+	"A subclass of renamed whose definition names it by the alias OldName, as Monticello records it when it loads the subclass"
 
+	| subclass |
 	renamed deprecatedAliases: #( #OldName ) in: #Pharo14.
-	^ ShiftClassBuilder new
-		  buildEnvironment: self globals;
-		  buildFromAST: (CDFluidClassDefinitionParser parse: 'OldName << #SubclassOfAnAlias package: ''CategoryForTestToBeDeleted''');
-		  build
+	subclass := classFactory make: [ :builder | builder superclass: renamed ].
+	subclass superclassBinding: (self globals associationAt: #OldName).
+	^ subclass
 ]
 
 { #category : 'running' }
@@ -222,17 +222,26 @@ DeprecatedVariableTest >> testReadingAnAliasSignalsItsDeprecation [
 ]
 
 { #category : 'tests' }
-DeprecatedVariableTest >> testRebuiltSubclassOfAnAliasKeepsTheAlias [
-	"Rebuilding a class, as adding a slot does, keeps the name its definition gives its superclass"
+DeprecatedVariableTest >> testRedefinedSubclassOfAnAliasKeepsTheAlias [
+	"Redefining a class, as adding a slot does, keeps the alias its definition names its superclass by: the installer migrates the old class to the new one, its properties included"
 
-	| rebuilt |
-	rebuilt := ShiftClassBuilder new
-		           buildEnvironment: self globals;
-		           fillFor: self subclassOfAnAlias;
-		           slots: #( #added );
-		           build.
+	| subclass redefined |
+	subclass := self subclassOfAnAlias.
+	redefined := self class classInstaller update: subclass to: [ :builder | builder slots: #( #added ) ].
 
-	self assert: rebuilt superclassName equals: #OldName
+	self assert: redefined slotNames equals: #( #added ).
+	self assert: redefined superclassNameForDefinition equals: #OldName
+]
+
+{ #category : 'tests' }
+DeprecatedVariableTest >> testSubclassNamingItsSuperclassByItsNameForgetsTheAlias [
+	"A subclass loaded again with a definition that names its superclass by its own name, as when its package migrates, no longer keeps the alias"
+
+	| subclass |
+	subclass := self subclassOfAnAlias.
+	subclass superclassBinding: (self globals associationAt: renamed name).
+
+	self assert: subclass superclassNameForDefinition equals: renamed name
 ]
 
 { #category : 'tests' }
@@ -243,14 +252,17 @@ DeprecatedVariableTest >> testSubclassOfARemovedAliasNamesTheNewClass [
 	subclass := self subclassOfAnAlias.
 	self globals removeKey: #OldName.
 
-	self assert: subclass superclassName equals: renamed name
+	self assert: subclass superclassNameForDefinition equals: renamed name
 ]
 
 { #category : 'tests' }
 DeprecatedVariableTest >> testSubclassOfAnAliasKeepsTheAliasInItsDefinition [
-	"Defining a subclass of an alias must not rename the superclass in its definition: the alias works during its whole compatibility period, so the code of the subclass is saved as written"
+	"Loading a subclass of an alias must not rename the superclass in its definition: the alias works during its whole compatibility period, so the code of the subclass is shown and saved as written"
 
-	self assert: self subclassOfAnAlias definitionString lines first equals: 'OldName << #SubclassOfAnAlias'
+	| subclass |
+	subclass := self subclassOfAnAlias.
+
+	self assert: (subclass definitionString lines first beginsWith: 'OldName << #' , subclass name)
 ]
 
 { #category : 'tests' }
@@ -259,10 +271,8 @@ DeprecatedVariableTest >> testSubclassOfAnAliasThatIsNotDeprecatedNamesTheClass 
 
 	| subclass |
 	self globals at: #OtherName put: renamed.
-	subclass := ShiftClassBuilder new
-		            buildEnvironment: self globals;
-		            buildFromAST: (CDFluidClassDefinitionParser parse: 'OtherName << #SubclassOfAnotherName package: ''CategoryForTestToBeDeleted''');
-		            build.
+	subclass := classFactory make: [ :builder | builder superclass: renamed ].
+	subclass superclassBinding: (self globals associationAt: #OtherName).
 
-	self assert: subclass superclassName equals: renamed name
+	self assert: subclass superclassNameForDefinition equals: renamed name
 ]

@@ -34,7 +34,7 @@ LegacyClassDefinitionPrinter >> classDefinitionString [
 	aStream := (String new: 800) writeStream.
 	forClass superclass
 		ifNil: [aStream nextPutAll: 'ProtoObject']
-		ifNotNil: [aStream nextPutAll: forClass superclassName].
+		ifNotNil: [aStream nextPutAll: forClass superclassNameForDefinition].
 	aStream nextPutAll: forClass kindOfSubclass;
 			store: forClass name.
 	self applyCustomizersOn: aStream.

@@ -70,7 +70,7 @@ FluidClassDefinitionPrinter >> expandedTraitedMetaclassDefinitionString [
 
 	^ String streamContents: [ :strm |
 			  strm
-				  nextPutAll: self forClass superclassName;
+				  nextPutAll: self forClass superclassNameForDefinition;
 				  nextPutAll: ' << ';
 				  nextPutAll: self forClass name.
 			  self class customizers do: [ :customizer | customizer fluidClassDefinitionFor: self forClass on: strm ].
@@ -116,7 +116,7 @@ FluidClassDefinitionPrinter >> traitedMetaclassDefinitionString [
 
 	^ String streamContents: [ :strm |
 			  strm
-				  nextPutAll: self forClass superclassName;
+				  nextPutAll: self forClass superclassNameForDefinition;
 				  nextPutAll: ' << ';
 				  nextPutAll: self forClass name.
 
