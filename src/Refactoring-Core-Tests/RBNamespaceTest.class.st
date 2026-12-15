@@ -252,9 +252,9 @@ RBNamespaceTest >> testPopulateModel [
 	newModel name: 'Test'.
 
 
-	self assert: (newModel classNamed: #MyClassA) name equals: 'MyClassA'.
-	self assert: (newModel classNamed: #MyClassB) superclass name equals: 'MyClassA'.
-	self assert: (newModel classNamed: #MyClassC) superclass name equals: 'MyClassA'
+	self assert: (newModel classNamed: #MyClassA) name equals: #MyClassA.
+	self assert: (newModel classNamed: #MyClassB) superclass name equals: #MyClassA.
+	self assert: (newModel classNamed: #MyClassC) superclass name equals: #MyClassA
 ]
 
 { #category : 'tests - classes' }

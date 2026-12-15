@@ -55,5 +55,5 @@ RBMoveClassTransformationTest >> testTransform [
 	self
 		assert: class packageName
 		equals: #'Refactoring-Transformations-Tests'.
-	self assert: class tagName equals: #Test
+	self assert: class tagName equals: 'Test'
 ]
