@@ -86,10 +86,10 @@ ClassFactoryForTestCaseTest >> testPackageOfCreatedClassIsCleanedUp [
 		         aBuilder
 			         superclass: Object;
 			         package: 'ClassFactoryForTestCaseGeneratedPackage' ].
-	self assert: class package name equals: 'ClassFactoryForTestCaseGeneratedPackage'.
-	self assert: (self organization packages anySatisfy: [ :package | package name = 'ClassFactoryForTestCaseGeneratedPackage' ]).
+	self assert: class package name equals: #ClassFactoryForTestCaseGeneratedPackage.
+	self assert: (self organization packages anySatisfy: [ :package | package name = #ClassFactoryForTestCaseGeneratedPackage ]).
 	factory cleanUp.
-	self deny: (self organization packages anySatisfy: [ :package | package name = 'ClassFactoryForTestCaseGeneratedPackage' ])
+	self deny: (self organization packages anySatisfy: [ :package | package name = #ClassFactoryForTestCaseGeneratedPackage ])
 ]
 
 { #category : 'testing' }
