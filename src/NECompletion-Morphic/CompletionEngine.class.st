@@ -126,6 +126,13 @@ CompletionEngine >> editor [
 	^ editor
 ]
 
+{ #category : 'accessing' }
+CompletionEngine >> editorWorld [
+	"Answer the world of my editor, or the current world when the editor is in no world."
+
+	^ editor textArea world ifNil: [ self currentWorld ]
+]
+
 { #category : 'replacement' }
 CompletionEngine >> endOfNextWordIn: aString after: anIndex [
 	"Answer the index of the last character of the word that follows anIndex in aString: the character before the next uppercase letter, or the last index of aString."

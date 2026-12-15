@@ -153,6 +153,13 @@ MetacelloMVSProjectVersion >> request: aProjectRequest [
 	request := aProjectRequest
 ]
 
+{ #category : 'accessing' }
+MetacelloMVSProjectVersion >> severity: aSeverity kind: aKind text: aString [
+	"A finding given by its severity, as a recording replays it (see MetacelloMVSRecordedRepositorySource)"
+
+	^ self add: (MetacelloResolutionFinding severity: aSeverity kind: aKind text: aString request: request)
+]
+
 { #category : 'groups' }
 MetacelloMVSProjectVersion >> versionSpec [
 

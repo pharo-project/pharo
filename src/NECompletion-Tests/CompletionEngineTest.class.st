@@ -7,7 +7,8 @@ Class {
 	#instVars : [
 		'editor',
 		'interactionEngine',
-		'toleranceRate'
+		'toleranceRate',
+		'world'
 	],
 	#category : 'NECompletion-Tests',
 	#package : 'NECompletion-Tests'
@@ -26,6 +27,13 @@ CompletionEngineTest >> allSmartCharacters [
 { #category : 'running' }
 CompletionEngineTest >> doItContext [ 
 	^ nil
+]
+
+{ #category : 'helpers' }
+CompletionEngineTest >> drawWorld [
+	"Draw the world of the test, as the UI process draws its own."
+
+	world fullDrawOn: (FormCanvas extent: world extent depth: 32)
 ]
 
 { #category : 'tests - keyboard' }
@@ -146,7 +154,10 @@ CompletionEngineTest >> setEditorTextWithCaret: aString [
 CompletionEngineTest >> setUp [
 
 	super setUp.
-
+	
+	"A world of the test only: the UI process draws the current world, and would ask the completion for entries while the test does."
+	world := WorldMorph new.
+	world extent: 1024 @ 768.
 	editor := RubSmalltalkEditor forTextArea: RubEditingArea new beForSmalltalkCode.
 	interactionEngine := self newCompletionEngine.
 	interactionEngine setEditor: editor.
@@ -179,7 +190,7 @@ CompletionEngineTest >> testCompletionOpenOnUnderscore [
 		setEditorText: text;
 		selectAt: 'self underscore_' size + 1.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 	editor keyDown: (self keyboardEventFor: $_).
 
@@ -199,7 +210,7 @@ CompletionEngineTest >> testReplaceKeywordTokenFollowedByAssignmentWithCaretInTh
 		setEditorText: text;
 		selectAt: 'self mEthOdThatDoesNotExist:' size.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 
 	interactionEngine context replaceTokenInEditorWith: 'mEthOdThatDoesNotExist:'.
@@ -219,7 +230,7 @@ CompletionEngineTest >> testReplaceKeywordTokenFollowedByAssignmentWithCaretInTh
 		setEditorText: text;
 		selectAt: 'self mEthOdThatDoesNotExist' size.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 
 	interactionEngine context replaceTokenInEditorWith: 'mEthOdThatDoesNotExist'.
@@ -239,7 +250,7 @@ CompletionEngineTest >> testReplaceKeywordTokenFollowedByAssignmentWithCaretInTh
 		setEditorText: text;
 		selectAt: 'self mEthOdThatDoes' size.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 
 	interactionEngine context replaceTokenInEditorWith: 'mEthOdThatDoesNotExist'.
@@ -260,7 +271,7 @@ CompletionEngineTest >> testReplaceKeywordTokenWithCaretInTheEndOfWordAfterCaret
 		setEditorText: text;
 		selectAt: 'self mEthOdThatDoesNotExist:' size + 1.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 
 	self assert: interactionEngine completionToken equals: 'mEthOdThatDoesNotExist:'.
@@ -281,7 +292,7 @@ CompletionEngineTest >> testReplaceKeywordTokenWithCaretInTheEndOfWordWithFollow
 		setEditorText: text;
 		selectAt: 'self mEthOdThatDoesNotExist' size + 1.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 
 	interactionEngine context replaceTokenInEditorWith: 'mEthOdThatDoesNotExist:'.
@@ -301,7 +312,7 @@ CompletionEngineTest >> testReplaceKeywordTokenWithCaretInTheMiddleOfWordWithFol
 		setEditorText: text;
 		selectAt: 'self mEthOdThatDoes' size.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 
 	interactionEngine context replaceTokenInEditorWith: 'mEthOdThatDoesNotExist:'.
@@ -351,7 +362,7 @@ CompletionEngineTest >> testReplaceTokenAfterMovingCaretToMiddleOfWordWithFollow
 		setEditorText: text;
 		selectAt: 'self mEthOdThatDoesNotExist' size + 1.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 
 	interactionEngine context replaceTokenInEditorWith: 'toto'.
@@ -563,7 +574,7 @@ CompletionEngineTest >> testReplaceTokenWithAdditionalSpace [
 		setEditorText: text;
 		selectAt: 'self mEthOdThatDoesNotExist' size + 1.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 
 	interactionEngine context replaceTokenInEditorWith: 'toto '.
@@ -582,7 +593,7 @@ CompletionEngineTest >> testReplaceTokenWithCaretBeforeEndOfTextWithSpecialChara
 		setEditorText: text;
 		selectAt: text size "just before the closing parenthesis".
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 
 	interactionEngine context replaceTokenInEditorWith: 'toto'.
@@ -601,7 +612,7 @@ CompletionEngineTest >> testReplaceTokenWithCaretInTheMiddleOfWordReplacesEntire
 		setEditorText: text;
 		selectAt: 'self mEthOdThatDoes' size + 1.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 
 	interactionEngine context replaceTokenInEditorWith: 'toto'.
@@ -621,7 +632,7 @@ CompletionEngineTest >> testReplaceTokenWithCaretInTheMiddleOfWordWithFollowingW
 		setEditorText: text;
 		selectAt: 'self mEthOdThatDoes' size + 1.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 	editor keyDown: (self keyboardEventFor: Character arrowLeft).
 	editor keyDown: (self keyboardEventFor: Character arrowLeft).
@@ -641,7 +652,7 @@ CompletionEngineTest >> testReplaceTokenWithCaretInTheMiddleOfWordWithFollowingW
 		setEditorText: text;
 		selectAt: 'self foo' size + 1.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 	editor keyDown: (self keyboardEventFor: Character arrowLeft).
 
@@ -661,7 +672,7 @@ CompletionEngineTest >> testReplaceTokenWithCaretOnEndOfWordReplacesEntireWord [
 		setEditorText: text;
 		selectAt: text size + 1.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 
 	interactionEngine context replaceTokenInEditorWith: 'toto'.
@@ -1175,7 +1186,7 @@ CompletionEngineTest >> testUndoAutocompleteLeavesCursorInOriginalPosition [
 	"Put the cursor after the `sel` token, and then we will simulate code completion"
 	self selectAt: 'self' size - 1.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 
 	interactionEngine context replaceTokenInEditorWith: 'selection'.
@@ -1198,7 +1209,7 @@ nextLine'.
 		setEditorText: text;
 		selectAt: text lines first size.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 
 	interactionEngine context replaceTokenInEditorWith: 'mEthOdThatDoesNotExist'.

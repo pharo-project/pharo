@@ -18,13 +18,3 @@ BaselineOfMorphic >> baseline: spec [
 		spec baseline: 'MorphicWidgets'.
 		spec baseline: 'MorphicDesktop' ]
 ]
-
-{ #category : 'accessing' }
-BaselineOfMorphic >> project [
-	
-	| aProject |
-	
-	aProject := super project.
-	aProject loadType: #atomic.
-	^ aProject.
-]

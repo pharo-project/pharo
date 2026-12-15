@@ -63,7 +63,7 @@ MetacelloInteractiveResolver >> path [
 
 { #category : 'baselines' }
 MetacelloInteractiveResolver >> prepare: aProjectSpec registering: aRegistration about: aSubject ifFail: aBlock [
-	"Read the baseline of the version chosen (see readBaselineOf:about:ifFail:), give it the strictness its dependent declared, and register it, so a later request is compared with it"
+	"Read the baseline of the version chosen (see readBaselineOf:about:ifFail:), give it the strictness its dependent declared, and register it before its references are visited: in a dependency cycle, a reference back to the project is then compared with the version chosen, not with the image's. The registration is safe: the engine resolves on a copy of the registry, kept only when a load succeeds (see MetacelloProjectRegistry class>>copyRegistryDuring:commitIfSuccess:)"
 
 	self readBaselineOf: aProjectSpec about: aSubject ifFail: aBlock.
 	aProjectSpec project version strict: aProjectSpec strict.
@@ -157,14 +157,18 @@ MetacelloInteractiveResolver >> visitPackageSpec: aPackageSpec [
 
 { #category : 'visiting' }
 MetacelloInteractiveResolver >> visitProjectReference: aProjectReferenceSpec [
-	"A locked project is left as it is, and a project in dev mode keeps its root (see visitDevReference:of:). A project named without a repository is looked for first (see locate:by:ifUnknown:): when it is found nowhere, the error is reported and the reference skipped. Otherwise the registry decides between the version registered and the one declared (the script's handlers answer upgrades, downgrades and conflicts). A project already resolved gets the groups asked added and, when the handlers chose another version, takes it; its references are visited again when its version or its groups changed. A reference whose baseline cannot be read is skipped, its error reported (see readBaselineOf:about:ifFail:)"
+	"A locked project is left as it is, and a project in dev mode keeps its root (see visitDevReference:of:). A project named without a repository is looked for first (see locate:by:ifUnknown:ifFail:): when it is found nowhere, or a repository to look in cannot be read, the error is reported and the reference skipped. Otherwise the registry decides between the version registered and the one declared (the script's handlers answer upgrades, downgrades and conflicts). A project already resolved gets the groups asked added and, when the handlers chose another version, takes it; its references are visited again when its version or its groups changed. A reference whose baseline cannot be read is skipped, its error reported (see readBaselineOf:about:ifFail:)"
 
 	| reference located registration registered toLoad project loadsBefore changed |
 	reference := aProjectReferenceSpec projectReference.
 	reference isLocked ifTrue: [ ^ self ].
 	self devRootFor: reference ifFound: [ :root | ^ self visitDevReference: reference of: root ].
 
-	located := self locate: reference by: requester ifUnknown: [ :text | ^ self error: #unknownProject text: text on: requester ].
+	located := self
+		           locate: reference
+		           by: requester
+		           ifUnknown: [ :text | ^ self error: #unknownProject text: text on: requester ]
+		           ifFail: [ :text | ^ self error: #repositoryFailure text: text on: requester ].
 	registration := self registrationFor: located.
 	registered := registration projectSpec.
 	toLoad := (registered compareEqual: reference)
