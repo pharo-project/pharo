@@ -9,7 +9,8 @@ Class {
 	#instVars : [
 		'time',
 		'aTime',
-		'localTimeZoneToRestore'
+		'localTimeZoneToRestore',
+		'clockToRestore'
 	],
 	#category : 'System-Time-Tests',
 	#package : 'System-Time-Tests'
@@ -39,6 +40,7 @@ TimeTest >> selectorsToBeIgnored [
 { #category : 'running' }
 TimeTest >> setUp [
 	super setUp.
+	clockToRestore := Time clock.
 	localTimeZoneToRestore := DateAndTime localTimeZone.
 	DateAndTime localTimeZone: TimeZone default.
 	time := self timeClass fromSeconds: 14567.		"4:02:47 am"
@@ -47,7 +49,7 @@ TimeTest >> setUp [
 
 { #category : 'running' }
 TimeTest >> tearDown [
-	Time clock: nil.
+	Time clock: clockToRestore.
 	DateAndTime localTimeZone: localTimeZoneToRestore.
 	super tearDown
 ]
@@ -203,6 +205,40 @@ TimeTest >> testClockSetAnswersTime [
 	self
 		assert: DateAndTime now asUTC
 		equals: (DateAndTime year: 2020 month: 1 day: 2 hour: 3 minute: 4 second: 5 nanoSecond: 123456000 offset: Duration zero)
+]
+
+{ #category : 'tests' }
+TimeTest >> testClockStartUpFalseKeepsTheClock [
+	"A save in the running image starts the session again without resuming: the clock stays."
+
+	| clock |
+	clock := TimeTestClock microseconds: 3755387045123456 step: 0.
+	Time clock: clock.
+	Time startUp: false.
+	self assert: Time clock identicalTo: clock.
+	self assert: Time microsecondClockValue equals: 3755387045123456
+]
+
+{ #category : 'tests' }
+TimeTest >> testClockStartUpKeepsTheStartUpOfASubclass [
+	"Time class >> #startUp: goes on with the inherited behavior, which sends #startUp."
+
+	| subclass |
+	subclass := Time newAnonymousSubclass.
+	subclass class compile: 'startUp ^ #subclassStartUp'.
+	Time clock: (TimeTestClock microseconds: 3755387045123456 step: 0).
+	self assert: (subclass startUp: true) equals: #subclassStartUp.
+	self assert: Time clock isNil
+]
+
+{ #category : 'tests' }
+TimeTest >> testClockStartUpTrueDropsTheClock [
+	"The image really starts: the clock does not survive it."
+
+	Time clock: (TimeTestClock microseconds: 3755387045123456 step: 0).
+	Time startUp: true.
+	self assert: Time clock isNil.
+	self assert: Time microsecondClockValue > 3755387045123456
 ]
 
 { #category : 'tests' }
@@ -446,6 +482,19 @@ TimeTest >> testSeconds [
 { #category : 'tests' }
 TimeTest >> testSecondsFromReadFrom [
 	self assert: (Time readFrom: '20:33:14.321-05:00' readStream) seconds equals: 14
+]
+
+{ #category : 'tests' }
+TimeTest >> testStartUpIsRegisteredBeforeTheDefaultPriority [
+	"The clock is dropped before the handlers of the default priority, among them the one that handles the command line."
+
+	| manager startUpList position |
+	manager := SessionManager default.
+	startUpList := manager startupList collect: [ :each | each handlerId ].
+	self assert: (manager hasRegistered: #Time).
+	position := startUpList indexOf: #Time.
+	(manager systemCategory listAtPriority: manager defaultPriority) do: [ :each |
+		self assert: position < (startUpList indexOf: each handlerId) ]
 ]
 
 { #category : 'tests' }
