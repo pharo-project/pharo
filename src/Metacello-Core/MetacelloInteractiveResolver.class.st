@@ -63,7 +63,7 @@ MetacelloInteractiveResolver >> path [
 
 { #category : 'baselines' }
 MetacelloInteractiveResolver >> prepare: aProjectSpec registering: aRegistration about: aSubject ifFail: aBlock [
-	"Read the baseline of the version chosen (see readBaselineOf:about:ifFail:), give it the strictness its dependent declared, and register it, so a later request is compared with it"
+	"Read the baseline of the version chosen (see readBaselineOf:about:ifFail:), give it the strictness its dependent declared, and register it before its references are visited: in a dependency cycle, a reference back to the project is then compared with the version chosen, not with the image's. The registration is safe: the engine resolves on a copy of the registry, kept only when a load succeeds (see MetacelloProjectRegistry class>>copyRegistryDuring:commitIfSuccess:)"
 
 	self readBaselineOf: aProjectSpec about: aSubject ifFail: aBlock.
 	aProjectSpec project version strict: aProjectSpec strict.
