@@ -35,6 +35,15 @@ Class {
 	#tag : 'Core'
 }
 
+{ #category : 'private - demo' }
+CoResultBin class >> addDemoEntriesTo: aBin [
+	"Add to aBin the demo entries it accepts for the demo token of CoBinnedResultSet."
+
+	| filter |
+	filter := CoBinnedResultSet demoFilter.
+	CoBinnedResultSet demoEntries select: [ :each | aBin accepts: each for: filter ] thenDo: [ :each | aBin add: each for: filter ]
+]
+
 { #category : 'testing' }
 CoResultBin >> accepts: anEntry for: aFilter [
 	"Answer whether anEntry belongs to me for the completion token and case sensitivity of aFilter."
@@ -53,15 +62,6 @@ CoResultBin >> discardResults [
 
 	results removeAll.
 	scores removeAll
-]
-
-{ #category : 'private - demo' }
-CoResultBin >> fillWithDemoEntries [
-	"Add the demo entries I accept for the demo token."
-
-	| filter |
-	filter := CoBinnedResultSet demoFilter.
-	CoBinnedResultSet demoEntries select: [ :each | self accepts: each for: filter ] thenDo: [ :each | self add: each for: filter ]
 ]
 
 { #category : 'initialization' }

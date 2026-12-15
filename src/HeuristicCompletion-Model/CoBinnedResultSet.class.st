@@ -56,7 +56,7 @@ CoBinnedResultSet class >> approximateMatchesLimit [
 CoBinnedResultSet class >> demoEntries [
 
 	^ #( 'degree' 'size' 'degreesToRadians' 'dgreeLabel' 'drgee' 'digger' 'diagreement' ) collect: [ :each |
-		  NECEntry contents: each node: nil ]
+		  CoEntry contents: each node: nil ]
 ]
 
 { #category : 'private - demo' }

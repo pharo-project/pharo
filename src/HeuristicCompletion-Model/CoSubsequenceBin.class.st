@@ -14,7 +14,7 @@ CoSubsequenceBin instanceOnMistypedDegree
 - I accept an entry only when its score reaches half the score of a name beginning with the token (`CoSubsequenceBin class>>thresholdFor:`), so scattered letters (`deregisterSemaphore` for `dgree`) are left out.
 - The first character must match, so that a few typed letters do not bring every name of the system that happens to contain them.
 - I come before the tolerance bin: an abbreviation is a stronger hint than a typo, and the edit distance is too loose on short tokens.
-- Tokens shorter than `CoSubsequenceBin class>>minimumTokenSize` (3) are left to the begins-with bin.
+- Tokens shorter than `CoSubsequenceBin class>>minimumTokenSize` (2) are left to the begins-with bin. Tokens shorter than `CoSubsequenceBin class>>wordStartsOnlyTokenSize` (3) match the starts of words only (`OrderedCollection` for `OC`): a free subsequence of 2 characters matches almost every name beginning with the same letter.
 
 ## Usage
 
@@ -51,9 +51,24 @@ CoSubsequenceBin class >> abbreviationMatchingEnabled: aBoolean [
 CoSubsequenceBin class >> instanceOnMistypedDegree [
 
 	<sampleInstance>
-	^ self new
-		  fillWithDemoEntries;
-		  yourself
+	| bin |
+	bin := self new.
+	self addDemoEntriesTo: bin.
+	^ bin
+]
+
+{ #category : 'scoring' }
+CoSubsequenceBin class >> is: aTokenString wordStartsOf: aCandidateString [
+	"Answer whether each character of aTokenString, case ignored, matches in order a character of aCandidateString that starts a word (OC for OrderedCollection)."
+
+	| index |
+	index := 0.
+	aTokenString do: [ :character |
+		index := (index + 1 to: aCandidateString size)
+			         detect: [ :i |
+			         (aCandidateString at: i) asLowercase = character asLowercase and: [ self isWordStartAt: i in: aCandidateString ] ]
+			         ifNone: [ ^ false ] ].
+	^ true
 ]
 
 { #category : 'scoring' }
@@ -87,10 +102,9 @@ CoSubsequenceBin class >> letterScoreAt: anIndex in: aCandidate for: aCharacter 
 { #category : 'accessing' }
 CoSubsequenceBin class >> minimumTokenSize [
 	"Answer the shortest token for which I accept entries.
-	3 because a subsequence of 2 characters matches almost anything that starts with the same letter: for Or, 394 of the 527 globals starting with O contain an r (OCPragmaNode, OmEntryWriter...). They fill the menu before the fetcher reaches the begins-with match OrderedCollection, since the result set stops after a fixed number of accepted entries.
-	With 3 characters the order of the letters filters enough, and abbreviations such as SPB for SpPresenterBuilder still work."
+	2, but tokens shorter than wordStartsOnlyTokenSize must match the starts of words only (OC for OrderedCollection): a free subsequence of 2 characters matches almost anything starting with the same letter (for Or, 394 of the 527 globals starting with O contain an r), filling the menu before the fetcher reaches the begins-with matches."
 
-	^ 3
+	^ 2
 ]
 
 { #category : 'scoring' }
@@ -145,7 +159,7 @@ CoSubsequenceBin class >> settingsOn: aBuilder [
 		defaultValue: false;
 		label: 'Abbreviation matching';
 		description:
-			'Also propose entries whose letters contain the typed token in order, starting with the same letter, such as SpPresenterBuilder for SPB or degree for dgr. Applies from 3 typed characters.'
+			'Also propose entries whose letters contain the typed token in order, starting with the same letter, such as SpPresenterBuilder for SPB or degree for dgr. With 2 typed characters, only the starts of words count, such as OrderedCollection for OC.'
 ]
 
 { #category : 'scoring' }
@@ -154,6 +168,13 @@ CoSubsequenceBin class >> thresholdFor: aTokenString [
 	Below it the characters are scattered in the candidate (deregisterSemaphore for dgree, doNotIgnore for dgre)."
 
 	^ 12 + (8 * (aTokenString size - 1)) / 2
+]
+
+{ #category : 'accessing' }
+CoSubsequenceBin class >> wordStartsOnlyTokenSize [
+	"Answer the size from which a token may match characters that do not start a word."
+
+	^ 3
 ]
 
 { #category : 'testing' }
@@ -177,6 +198,8 @@ CoSubsequenceBin >> scoreOf: anEntry for: aFilter [
 	self class abbreviationMatchingEnabled ifFalse: [ ^ nil ].
 	token := aFilter completionString asString.
 	token size < self class minimumTokenSize ifTrue: [ ^ nil ].
+	(token size < self class wordStartsOnlyTokenSize and: [ (self class is: token wordStartsOf: anEntry contents asString) not ])
+		ifTrue: [ ^ nil ].
 	score := self class scoreForCandidate: anEntry contents token: token.
 	^ (score isNotNil and: [ score >= (self class thresholdFor: token) ])
 		  ifTrue: [ score ]

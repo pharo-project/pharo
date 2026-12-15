@@ -135,11 +135,11 @@ CoBinnedResultSetToleranceTest >> testSubsequenceDisabledBySetting [
 ]
 
 { #category : 'tests' }
-CoBinnedResultSetToleranceTest >> testSubsequenceIgnoresTwoCharacterTokens [
+CoBinnedResultSetToleranceTest >> testSubsequenceIgnoresOneCharacterTokens [
 
 	self deny: (CoSubsequenceBin new
-		 accepts: (CoSelectorEntry contents: 'OCPragmaNode' node: nil)
-		 for: (CoCaseSensitiveBeginsWithFilter filterString: 'Or'))
+		 accepts: (CoGlobalEntry contents: 'OrderedCollection' node: nil)
+		 for: (CoCaseSensitiveBeginsWithFilter filterString: 'C'))
 ]
 
 { #category : 'tests' }
@@ -148,6 +148,14 @@ CoBinnedResultSetToleranceTest >> testSubsequenceMatchesFromThreeCharacters [
 	self assert: (CoSubsequenceBin new
 		 accepts: (CoSelectorEntry contents: 'degree' node: nil)
 		 for: (CoCaseSensitiveBeginsWithFilter filterString: 'dgr'))
+]
+
+{ #category : 'tests' }
+CoBinnedResultSetToleranceTest >> testSubsequenceMatchesTwoCharacterTokensOnWordStarts [
+
+	self assert: (CoSubsequenceBin new
+		 accepts: (CoGlobalEntry contents: 'OrderedCollection' node: nil)
+		 for: (CoCaseSensitiveBeginsWithFilter filterString: 'OC'))
 ]
 
 { #category : 'tests' }
@@ -166,6 +174,14 @@ CoBinnedResultSetToleranceTest >> testSubsequenceRejectsScatteredLetters [
 	self deny: (CoSubsequenceBin new
 		 accepts: (CoSelectorEntry contents: 'deregisterSemaphore' node: nil)
 		 for: (CoCaseSensitiveBeginsWithFilter filterString: 'dgree'))
+]
+
+{ #category : 'tests' }
+CoBinnedResultSetToleranceTest >> testSubsequenceRejectsTwoCharacterTokensOutsideWordStarts [
+
+	self deny: (CoSubsequenceBin new
+		 accepts: (CoGlobalEntry contents: 'OCPragmaNode' node: nil)
+		 for: (CoCaseSensitiveBeginsWithFilter filterString: 'Or'))
 ]
 
 { #category : 'tests' }

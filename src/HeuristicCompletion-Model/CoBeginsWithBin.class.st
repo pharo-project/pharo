@@ -19,9 +19,10 @@ Class {
 CoBeginsWithBin class >> instanceOnMistypedDegree [
 
 	<sampleInstance>
-	^ self new
-		  fillWithDemoEntries;
-		  yourself
+	| bin |
+	bin := self new.
+	self addDemoEntriesTo: bin.
+	^ bin
 ]
 
 { #category : 'testing' }
