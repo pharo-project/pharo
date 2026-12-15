@@ -212,6 +212,12 @@ RandomTest >> testPrimitiveRandomGeneration3 [
 ]
 
 { #category : 'tests' }
+RandomTest >> testRandomIsRegisteredForTheSessionStartUp [
+
+	self assert: (SessionManager default systemCategory prioritizedList anySatisfy: [ :each | each handlerId = #Random ])
+]
+
+{ #category : 'tests' }
 RandomTest >> testSeedColonIgnoresTheSeedSource [
 
 	| source random |
@@ -219,6 +225,16 @@ RandomTest >> testSeedColonIgnoresTheSeedSource [
 	self withSeedSource: source do: [ random := Random seed: 42 ].
 	self assert: random seed equals: 42.
 	self assert: source remaining equals: 2
+]
+
+{ #category : 'tests' }
+RandomTest >> testSeedSourceIsDroppedWhenTheImageStarts [
+
+	| previous |
+	previous := Random seedSource.
+	[ Random seedSource: (RandomTestSeedSource seeds: #( 5 )).
+	Random startUp: true.
+	self assert: Random seedSource isNil ] ensure: [ Random seedSource: previous ]
 ]
 
 { #category : 'tests' }
@@ -249,6 +265,17 @@ RandomTest >> testSeedSourceSeedsSharedRandom [
 ]
 
 { #category : 'tests' }
+RandomTest >> testSeedSourceSurvivesASaveOfTheRunningImage [
+
+	| previous source |
+	previous := Random seedSource.
+	source := RandomTestSeedSource seeds: #( 5 ).
+	[ Random seedSource: source.
+	Random startUp: false.
+	self assert: Random seedSource identicalTo: source ] ensure: [ Random seedSource: previous ]
+]
+
+{ #category : 'tests' }
 RandomTest >> testSettingNilSeedSourceBringsTheClockBack [
 
 	| source random |
@@ -260,6 +287,29 @@ RandomTest >> testSettingNilSeedSourceBringsTheClockBack [
 	random := Random new.
 	self deny: random seed = 5.
 	self assert: source remaining equals: 2
+]
+
+{ #category : 'tests' }
+RandomTest >> testSharedRandomStartUpDropsTheGlobalGenerator [
+
+	| before |
+	before := SharedRandom globalGenerator.
+	self assert: SharedRandom globalGenerator identicalTo: before.
+	SharedRandom startUp: false.
+	self deny: SharedRandom globalGenerator identicalTo: before.
+	before := SharedRandom globalGenerator.
+	SharedRandom startUp: true.
+	self deny: SharedRandom globalGenerator identicalTo: before
+]
+
+{ #category : 'tests' }
+RandomTest >> testSharedRandomStartUpDropsTheSeedSourceToo [
+
+	| previous |
+	previous := Random seedSource.
+	[ Random seedSource: (RandomTestSeedSource seeds: #( 5 )).
+	SharedRandom startUp: true.
+	self assert: Random seedSource isNil ] ensure: [ Random seedSource: previous ]
 ]
 
 { #category : 'tests' }
