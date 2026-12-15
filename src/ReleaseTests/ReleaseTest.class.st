@@ -400,7 +400,7 @@ ReleaseTest >> testNoOrphanPackage [
 
 	| declaredPackages |
 	declaredPackages := ((self class environment allClasses select: [ :class | class inheritsFrom: BaselineOf ]) flatCollect: [ :baseline |
-		                     baseline withAllPackageNames ]) asSet.
+		                     baseline withAllPackageNames collect: [ :each | each asSymbol ] ]) asSet.
 	self assertEmpty: (self packageOrganizer packages reject: [ :package | package isUndefined or: [ declaredPackages includes: package name ] ])
 ]
 
