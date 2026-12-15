@@ -19,7 +19,7 @@ MCSnapshotResource class >> mockPackage [
 
 { #category : 'accessing' }
 MCSnapshotResource class >> mockPackageName [
-	^ 'MonticelloMocks'
+	^ #MonticelloMocks
 ]
 
 { #category : 'accessing' }
