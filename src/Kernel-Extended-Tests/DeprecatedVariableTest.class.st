@@ -209,3 +209,18 @@ DeprecatedVariableTest >> testReadingAnAliasSignalsItsDeprecation [
 	self assert: (texts first includesSubstring:
 		 'The name OldName used in ' , reader name , '>>#readAlias has been deprecated. Use ' , renamed name , ' instead.')
 ]
+
+{ #category : 'tests' }
+DeprecatedVariableTest >> testSubclassOfAnAliasKeepsTheAliasInItsDefinition [
+	"Defining a subclass of an alias must not rename the superclass in its definition: the alias works during its whole compatibility period, so the code of the subclass is saved as written"
+
+	| subclass |
+	renamed deprecatedAliases: #( #OldName ) in: #Pharo14.
+
+	subclass := ShiftClassBuilder new
+		            buildEnvironment: self globals;
+		            buildFromAST: (CDFluidClassDefinitionParser parse: 'OldName << #SubclassOfAnAlias package: ''CategoryForTestToBeDeleted''');
+		            build.
+
+	self assert: subclass definitionString lines first equals: 'OldName << #SubclassOfAnAlias'
+]
