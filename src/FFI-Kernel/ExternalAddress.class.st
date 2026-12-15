@@ -265,6 +265,11 @@ ExternalAddress >> clone [
 	
 ]
 
+{ #category : 'copying' }
+ExternalAddress >> copyFromOffset: startZeroBasedOffset to: endZeroBasedOffset [
+	^ self copyFrom: startZeroBasedOffset + 1 to: endZeroBasedOffset + 1
+]
+
 { #category : 'accessing' }
 ExternalAddress >> doubleAt: byteIndex [
 	"This method is duplicated in this subclass with the purpose of ensuring a monomorphic inline cache in the following message send."

@@ -56,7 +56,7 @@ BaselineOfGeneralTests >> baseline: spec [
 			package: 'System-Hashing-Tests';
 			package: 'System-History-Tests';
 			package: 'System-Localization-Tests';
-			package: 'System-Settings-Tests';
+			baseline: 'Settings' with: [ spec loads: #Tests ];
 			package: 'Text-Diff-Tests';
 			package: 'Tool-Diff-Tests';
 			package: 'Tool-ExternalBrowser-Tests';

@@ -201,24 +201,28 @@ StartupPreferencesLoader class >> new [
 { #category : 'private' }
 StartupPreferencesLoader class >> preferencesGeneralFolder [
 
-	^ [ FileLocator preferences asFileReference / 'pharo' ]
-		on: Error
-		do: [ :ex |
-			"Non NB-VMs will fail with a generic error"
-			StartupPreferencesLoadingError signal ]
+	^ self signalLoadingErrorIfNoFolderDuring: [ SettingsManager preferencesGeneralFolder ]
 ]
 
 { #category : 'private' }
 StartupPreferencesLoader class >> preferencesVersionFolder [
 
-	^ self preferencesGeneralFolder
-		ifNotNil: [ :folder | folder / SystemVersion current dottedMajorMinor ]
+	^ self signalLoadingErrorIfNoFolderDuring: [ SettingsManager preferencesVersionFolder ]
 ]
 
 { #category : 'class initialization' }
 StartupPreferencesLoader class >> reset [
 
 	UniqueInstance := nil
+]
+
+{ #category : 'private' }
+StartupPreferencesLoader class >> signalLoadingErrorIfNoFolderDuring: aBlock [
+	"Turn a missing preferences folder (for instance on Unix without HOME, where the file system signals a plain Error) into a StartupPreferencesLoadingError"
+
+	^ aBlock
+		  on: Error
+		  do: [ :ex | StartupPreferencesLoadingError signal ]
 ]
 
 { #category : 'private' }

@@ -126,6 +126,13 @@ CompletionEngine >> editor [
 	^ editor
 ]
 
+{ #category : 'accessing' }
+CompletionEngine >> editorWorld [
+	"Answer the world of my editor, or the current world when the editor is in no world."
+
+	^ editor textArea world ifNil: [ self currentWorld ]
+]
+
 { #category : 'keyboard' }
 CompletionEngine >> handleKeyDownAfter: aKeyboardEvent editor: aParagraphEditor [
 

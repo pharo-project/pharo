@@ -33,6 +33,13 @@ SharedRandom class >> globalGenerator [
 	^ global ifNil: [ global := self new ]
 ]
 
+{ #category : 'accessing' }
+SharedRandom class >> globalGenerator: aRandom [
+	"Let aRandom be the system wide global shared random generator. nil lets the next #globalGenerator create a new one, as #reset does."
+
+	global := aRandom
+]
+
 { #category : 'class initialization' }
 SharedRandom class >> initialize [
 
@@ -62,7 +69,10 @@ SharedRandom >> next [
 
 { #category : 'accessing' }
 SharedRandom >> next: anInteger into: anArray [
-    ^ mutex critical: [ super next: anInteger into: anArray ]
+
+	^ mutex critical: [
+		  1 to: anInteger do: [ :index | anArray at: index put: super next ].
+		  anArray ]
 ]
 
 { #category : 'accessing' }

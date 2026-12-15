@@ -28,7 +28,7 @@ StRenameTempOrArgPreviewPresenterTest >> setUpDriver [
     method := ReClassToConvertTemporaryToInstanceVariable >> #doAction1.
 
     sourceNode := method ast allChildren
-        detect: [ :each | each isVariable and: [ each name = 'temp' ] ].
+        detect: [ :each | each isVariable and: [ each name = #temp ] ].
 
     driver
         sourceNode: sourceNode;
@@ -134,7 +134,7 @@ StRenameTempOrArgPreviewPresenterTest >> testTypingValidNameUpdatesPreviewImmedi
 	self assert: presenter changes size equals: 1.
 	renamedMethod := RBParser parseMethod: presenter changes first textToDisplay.
 	self assert: (renamedMethod allChildren anySatisfy: [ :node |
-		node isVariable and: [ node name = 'renamedTemporary' ] ]).
+		node isVariable and: [ node name = #renamedTemporary ] ]).
 	self deny: (renamedMethod allChildren anySatisfy: [ :node |
-		node isVariable and: [ node name = 'temp' ] ])
+		node isVariable and: [ node name = #temp ] ])
 ]

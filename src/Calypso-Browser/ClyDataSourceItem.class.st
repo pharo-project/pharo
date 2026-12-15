@@ -272,6 +272,11 @@ ClyDataSourceItem >> isSameKindAs: anotherItem [
 	^self type = anotherItem type
 ]
 
+{ #category : 'testing' }
+ClyDataSourceItem >> isSimilarTo: anotherItem [
+	^browserItem isSimilarTo: anotherItem browserItem
+]
+
 { #category : 'accessing' }
 ClyDataSourceItem >> name [
 	^browserItem name

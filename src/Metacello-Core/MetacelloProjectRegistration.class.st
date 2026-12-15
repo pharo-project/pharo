@@ -1,3 +1,12 @@
+"
+I am the registry's entry for a project: what the image knows about it.
+
+- projectSpec: the project spec registered: its repository (and so its version) and its loads (the groups).
+- loadedInImage: true when the project is in the image, root or dependency of a load (see MetacelloLoadTarget>>#registerResolvedProjectsAsLoaded). My project spec then tells the version in the image, and its loads are the groups the last load that reached it loaded. False when the project was registered without loading it (register, lock, get): my project spec then tells what was asked, not what the image has.
+- locked: a load that reaches this project keeps the version of my project spec.
+
+isInstalled tells whether the image has the project's code: loaded in image, or else by the legacy rule (isInstalledByLegacyRule).
+"
 Class {
 	#name : 'MetacelloProjectRegistration',
 	#superclass : 'Object',
@@ -106,6 +115,7 @@ MetacelloProjectRegistration >> isInstalledByLegacyRule [
 
 { #category : 'accessing' }
 MetacelloProjectRegistration >> loadedInImage [
+	"True: the project is in the image, at the version of my project spec, and its loads are the groups the last load that reached it loaded. False: my project spec was registered without loading it (register, lock, get) and tells what was asked, not what the image has"
 
 	^ loadedInImage ifNil: [ loadedInImage := false ]
 ]
