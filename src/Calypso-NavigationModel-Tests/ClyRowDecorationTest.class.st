@@ -61,3 +61,9 @@ ClyRowDecorationTest >> testStylesAddUp [
 	self assert: decoration isStruckOut.
 	self assert: decoration isSmaller
 ]
+
+{ #category : 'tests' }
+ClyRowDecorationTest >> testUnknownColorMeaningFails [
+
+	self should: [ decoration colorMeaning: #problme ] raise: NotFound
+]

@@ -165,6 +165,18 @@ ClyMainItemCellMorph >> collapsedButton [
 		borderWidth: 0
 ]
 
+{ #category : 'decorating' }
+ClyMainItemCellMorph >> colorOfMeaning: aMeaning [
+	"The colours of the Morphic browser. The Spec browser asks its theme instead"
+
+	^ {
+		  (#normal -> label color).
+		  (#computed -> self theme calypsoFrozenItemColor).
+		  (#extension -> self theme classExtensionColor).
+		  (#problem -> Color red).
+		  (#secondary -> Color gray) } asDictionary at: aMeaning
+]
+
 { #category : 'buttons' }
 ClyMainItemCellMorph >> currentExpansionButton [
 
@@ -240,9 +252,27 @@ ClyMainItemCellMorph >> itemDepth [
 	^itemDepth ifNil: [item depth]
 ]
 
+{ #category : 'decorating' }
+ClyMainItemCellMorph >> makeLabelSmaller [
+	| currentFont |
+	currentFont := label font.
+	label font: (LogicalFont familyName: currentFont familyName pointSize: currentFont pointSize - 1)
+]
+
 { #category : 'accessing' }
 ClyMainItemCellMorph >> overrideItemDepthByDelta: delta [
 	^itemDepth := item depth + delta
+]
+
+{ #category : 'decorating' }
+ClyMainItemCellMorph >> showDecoration: aRowDecoration [
+
+	aRowDecoration hasDefinitionIcon ifTrue: [ self definitionIcon: aRowDecoration definitionIconName ].
+	aRowDecoration extraIconNames do: [ :each | self addExtraIcon: each ].
+	aRowDecoration isBold ifTrue: [ label clyAddEmphasis: TextEmphasis bold ].
+	aRowDecoration isStruckOut ifTrue: [ label clyAddEmphasis: TextEmphasis struckOut ].
+	aRowDecoration isSmaller ifTrue: [ self makeLabelSmaller ].
+	label color: (self colorOfMeaning: aRowDecoration colorMeaning)
 ]
 
 { #category : 'accessing' }

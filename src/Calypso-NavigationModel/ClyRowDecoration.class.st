@@ -19,6 +19,13 @@ Class {
 	#tag : 'Model'
 }
 
+{ #category : 'accessing' }
+ClyRowDecoration class >> colorMeanings [
+	"Each UI picks the colour of these meanings"
+
+	^ #( #normal #computed #extension #problem #secondary )
+]
+
 { #category : 'decorating' }
 ClyRowDecoration >> addExtraIcon: iconName [
 
@@ -51,8 +58,9 @@ ClyRowDecoration >> colorMeaning [
 
 { #category : 'decorating' }
 ClyRowDecoration >> colorMeaning: aMeaning [
-	"aMeaning is #normal, #computed, #extension, #problem or #secondary. Each UI picks the colour of a meaning"
+	"aMeaning is one of the colorMeanings of my class"
 
+	(self class colorMeanings includes: aMeaning) ifFalse: [ NotFound signalFor: aMeaning in: self class colorMeanings ].
 	colorMeaning := aMeaning
 ]
 

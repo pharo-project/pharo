@@ -5,28 +5,30 @@ Class {
 	#name : 'ClyRecordingItemCellMorph',
 	#superclass : 'ClyMainItemCellMorph',
 	#instVars : [
-		'iconNames'
+		'allIconNames'
 	],
 	#category : 'Calypso-Browser-Tests',
 	#package : 'Calypso-Browser-Tests'
 }
 
 { #category : 'accessing' }
-ClyRecordingItemCellMorph >> iconFormSetNamed: iconName [
+ClyRecordingItemCellMorph >> allIconNames [
+	"The icons before and after the name, in the order they were given"
 
-	iconNames add: iconName.
-	^ super iconFormSetNamed: iconName
+	^ allIconNames
 ]
 
 { #category : 'accessing' }
-ClyRecordingItemCellMorph >> iconNames [
+ClyRecordingItemCellMorph >> iconFormSetNamed: iconName [
+	"Answer a blank form, because the picture does not matter"
 
-	^ iconNames
+	allIconNames add: iconName.
+	^ FormSet form: (Form extent: 16 @ 16)
 ]
 
 { #category : 'initialization' }
 ClyRecordingItemCellMorph >> initialize [
 
-	iconNames := OrderedCollection new.
+	allIconNames := OrderedCollection new.
 	super initialize
 ]

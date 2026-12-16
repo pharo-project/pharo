@@ -42,7 +42,7 @@ ClyMethodGroupDecorationTest >> groupsShownFor: aClass [
 { #category : 'helpers' }
 ClyMethodGroupDecorationTest >> iconNamesOfRowOf: aMethodGroup [
 
-	^ (self decoratedCellOf: aMethodGroup) iconNames
+	^ (self decoratedCellOf: aMethodGroup) allIconNames
 ]
 
 { #category : 'tests' }
