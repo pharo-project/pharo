@@ -43,7 +43,8 @@ SycFileOutMethodCommandTest >> testDefaultFileNameForSingleKeywordMethod [
 	context := SycMockMethodContext new.
 	context selectedMethods: { Point >> #setX:setY: }.
 	cmd context: context.
-	self assert: cmd defaultFileName equals: 'Point-setX:setY:'
+	self assert: cmd defaultFileName equals: 'Point-setX:setY:'.
+	self deny: cmd defaultFileName isSymbol
 ]
 
 { #category : 'tests' }
