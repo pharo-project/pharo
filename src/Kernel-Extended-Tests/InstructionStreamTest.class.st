@@ -22,9 +22,33 @@ InstructionStreamTest >> classUnderTest [
 ]
 
 { #category : 'helpers' }
+InstructionStreamTest >> compileWithOptionalOuter: aSource [
+	"Compile without installing, creating full blocks without outer context unless they need it for a ^"
+	^ OpalCompiler new
+		  class: Object;
+		  options: #( #+ optionBlockClosureOptionalOuter );
+		  source: aSource;
+		  compile
+]
+
+{ #category : 'helpers' }
 InstructionStreamTest >> directedSuperSend: aString numArgs: anInteger [
 
 	operations add: { #directSuperSend:numArgs:. aString. anInteger }
+]
+
+{ #category : 'helpers' }
+InstructionStreamTest >> fullClosureFlagsIn: aCompiledMethod [
+	"Answer receiverOnStack and ignoreOuterContext of the first full closure creation, as InstructionStream decodes them"
+	| stream client |
+	stream := InstructionStream on: aCompiledMethod.
+	client := MessageCatcher new.
+	[ stream atEnd ] whileFalse: [
+		| message |
+		message := stream interpretNextInstructionFor: client.
+		message selector = #pushFullClosure:numCopied:receiverOnStack:ignoreOuterContext:
+			ifTrue: [ ^ message arguments last: 2 ] ].
+	^ self fail: 'no full closure creation found'
 ]
 
 { #category : 'accessing' }
@@ -65,6 +89,22 @@ InstructionStreamTest >> setUp [
 ]
 
 { #category : 'tests' }
+InstructionStreamTest >> testDecodePushFullClosureFlags [
+	"The full closure bytecode encodes receiverOnStack in the high bit (128) and ignoreOuterContext in the next one (64): siyyyyyy"
+	| method |
+	method := self compileWithOptionalOuter: 'probe ^ [ self ]'.
+	self assert: (self fullClosureFlagsIn: method) equals: #( false true ).
+
+	"a block with a non-local return keeps its outer context"
+	method := self compileWithOptionalOuter: 'probe ^ [ ^ self ]'.
+	self assert: (self fullClosureFlagsIn: method) equals: #( false false ).
+
+	"without the option, every full block gets its outer context"
+	method := OpalCompiler new class: Object; source: 'probe ^ [ self ]'; compile.
+	self assert: (self fullClosureFlagsIn: method) equals: #( false false )
+]
+
+{ #category : 'tests' }
 InstructionStreamTest >> testNextPcAnswerNextBytecodePcInCaseOfExtension [
 
 	| stream methodToTest startingPc |
@@ -81,6 +121,21 @@ InstructionStreamTest >> testNextPcAnswerNextBytecodePcInCaseOfExtension [
 	In our case we have 1 extension and the bytecode so the next pc is at the size of this extension plus the size of the bytecode extended (2 + 2)"
 
 	self assert: (stream nextPc: 16rE0) equals: startingPc + 4
+]
+
+{ #category : 'tests - example' }
+InstructionStreamTest >> testSimulatePushFullClosureWithoutOuterContext [
+	"Simulating the creation of a block without outer context gives the same block as the VM does"
+	| method run |
+	method := self compileWithOptionalOuter: 'probe ^ [ self ]'.
+	run := [ | block |
+		block := method valueWithReceiver: 42 arguments: #(  ).
+		{ block outerContext. block receiver. block value } ].
+
+	self assert: run value equals: { nil. 42. 42 }.
+	self
+		assert: (thisContext runSimulated: run contextAtEachStep: [ :each | ])
+		equals: { nil. 42. 42 }
 ]
 
 { #category : 'tests - example' }
