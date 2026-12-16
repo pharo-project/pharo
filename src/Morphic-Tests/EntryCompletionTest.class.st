@@ -68,6 +68,29 @@ EntryCompletionTest >> tearDown [
 ]
 
 { #category : 'tests' }
+EntryCompletionTest >> testChooserOpensAboveAFieldAtTheBottomOfTheUsableArea [
+	"Below the field there is no room for the choices: the chooser opens above it, whole"
+
+	| area |
+	area := RealEstateAgent maximumUsableAreaInWorld: self currentWorld.
+	field position: area left @ (area bottom - field height).
+	field openChooser.
+	self assert: completion chooser bottom <= field top.
+	self assert: completion chooser top >= area top
+]
+
+{ #category : 'tests' }
+EntryCompletionTest >> testChooserOpensBelowAFieldWithRoomBelow [
+
+	| area |
+	area := RealEstateAgent maximumUsableAreaInWorld: self currentWorld.
+	field position: area topLeft.
+	field openChooser.
+	self assert: completion chooser top >= field bottom.
+	self assert: completion chooser bottom <= area bottom
+]
+
+{ #category : 'tests' }
 EntryCompletionTest >> testArrowDownInTheFieldSelectsTheFirstChoice [
 	"While the chooser is open, the down arrow typed in the field moves into the list of choices"
 
