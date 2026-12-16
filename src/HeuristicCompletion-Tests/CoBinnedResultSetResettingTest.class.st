@@ -1,5 +1,5 @@
 Class {
-	#name : 'CoResultSetResettingTest',
+	#name : 'CoBinnedResultSetResettingTest',
 	#superclass : 'CoBasicCompletionTest',
 	#instVars : [
 		'completion',
@@ -11,14 +11,14 @@ Class {
 }
 
 { #category : 'running' }
-CoResultSetResettingTest >> setUp [
+CoBinnedResultSetResettingTest >> setUp [
 
 	super setUp.
-	completion := CoResultSet fetcher: (mockFilter := CoMockFetcherToRecordResets new)
+	completion := CoBinnedResultSet fetcher: (mockFilter := CoMockFetcherToRecordResets new)
 ]
 
 { #category : 'tests' }
-CoResultSetResettingTest >> testBroadenFilterShouldResetTheFilter [
+CoBinnedResultSetResettingTest >> testBroadenFilterShouldResetTheFilter [
 
 	completion replaceFilterWith: (CoCaseInsensitiveBeginsWithFilter filterString: 'BA').
 	completion fetch: 1.
@@ -30,7 +30,7 @@ CoResultSetResettingTest >> testBroadenFilterShouldResetTheFilter [
 ]
 
 { #category : 'tests' }
-CoResultSetResettingTest >> testNarrowingFilterShouldNotResetTheFilter [
+CoBinnedResultSetResettingTest >> testNarrowingFilterShouldNotResetTheFilter [
 
 	completion replaceFilterWith: (CoCaseInsensitiveBeginsWithFilter filterString: 'BA').
 	completion fetch: 1.

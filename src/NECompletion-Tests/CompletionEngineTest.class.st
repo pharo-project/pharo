@@ -152,6 +152,7 @@ CompletionEngineTest >> setEditorTextWithCaret: aString [
 
 { #category : 'running' }
 CompletionEngineTest >> setUp [
+
 	super setUp.
 	
 	"A world of the test only: the UI process draws the current world, and would ask the completion for entries while the test does."
@@ -162,9 +163,9 @@ CompletionEngineTest >> setUp [
 	interactionEngine setEditor: editor.
 	editor completionEngine: interactionEngine.
 	editor textArea model: self.
-	
-	toleranceRate := CoToleranceFilter rate.
-	CoToleranceFilter disable.
+
+	toleranceRate := CoToleranceBin rate.
+	CoToleranceBin disable
 ]
 
 { #category : 'running' }
@@ -172,8 +173,8 @@ CompletionEngineTest >> tearDown [
 
 	interactionEngine closeMenu.
 	editor textArea delete.
-	
-	CoToleranceFilter rate: toleranceRate.
+
+	CoToleranceBin rate: toleranceRate.
 	super tearDown
 ]
 

@@ -1,6 +1,10 @@
 Class {
 	#name : 'CoCompletionEngineTest',
 	#superclass : 'CompletionEngineTest',
+	#instVars : [
+		'messagesHeuristic',
+		'variablesHeuristic'
+	],
 	#category : 'HeuristicCompletion-Tests-Core',
 	#package : 'HeuristicCompletion-Tests',
 	#tag : 'Core'
@@ -28,6 +32,27 @@ CoCompletionEngineTest >> openDetail [
 	NECPreferences showCompletionDetails ifFalse: [ menu showDetail ].
 	self drawWorld.
 	^ menu submorphs detect: [ :morph | morph isKindOf: NECDetailMorph ]
+]
+
+{ #category : 'running' }
+CoCompletionEngineTest >> setUp [
+
+	super setUp.
+	"Run with the default heuristics only: a package such as the completion history may have added its own to the shared lists, which would make the results depend on what happened before in the image."
+	messagesHeuristic := CoASTHeuristicsResultSetBuilder messagesHeuristic.
+	variablesHeuristic := CoASTHeuristicsResultSetBuilder variablesHeuristic.
+	CoASTHeuristicsResultSetBuilder
+		initializeMessagesHeuristic;
+		initializeVariablesHeuristic
+]
+
+{ #category : 'running' }
+CoCompletionEngineTest >> tearDown [
+
+	CoASTHeuristicsResultSetBuilder
+		messagesHeuristic: messagesHeuristic;
+		variablesHeuristic: variablesHeuristic.
+	super tearDown
 ]
 
 { #category : 'tests - interaction' }
@@ -350,6 +375,32 @@ CoCompletionEngineTest >> testOpenMenuCreatesCompletionContext [
 	interactionEngine openMenu.
 
 	self assert: interactionEngine hasCompletionContext
+]
+
+{ #category : 'tests - keyboard' }
+CoCompletionEngineTest >> testTabInsertsUpToNextWord [
+	"Tab completes the selected entry one camel-case word at a time, and on its last word inserts it whole and closes the menu.
+	The test selects asOrderedCollection explicitly: the order of the entries beginning with the token is the fetch order, so the first one may have more words left (asOrderedCollectionNotNeeded)."
+
+	| firstText firstMenuOpen secondText secondMenuOpen |
+	self setEditorTextWithCaret: 'self asOrd|'.
+	editor textArea openInWorld.
+	"The menu opens in the world: keep the UI process from drawing it, and so fetching entries, while this process fetches them too"
+	[
+		interactionEngine openMenu.
+		editor keyDown: (self keyboardEventFor: Character tab).
+		firstText := self editorTextWithCaret.
+		firstMenuOpen := interactionEngine isMenuOpen.
+		interactionEngine menuMorph selectedIndex:
+			(interactionEngine context entries findFirst: [ :each | each contents = #asOrderedCollection ]).
+		editor keyDown: (self keyboardEventFor: Character tab).
+		secondText := self editorTextWithCaret.
+		secondMenuOpen := interactionEngine isMenuOpen ] valueUnpreemptively.
+
+	self assert: firstText equals: 'self asOrdered|'.
+	self assert: firstMenuOpen.
+	self assert: (secondText beginsWith: 'self asOrderedCollection').
+	self deny: secondMenuOpen
 ]
 
 { #category : 'tests - interaction' }

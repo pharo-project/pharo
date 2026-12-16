@@ -1,5 +1,5 @@
 Class {
-	#name : 'CoResultSetTest',
+	#name : 'CoBinnedResultSetTest',
 	#superclass : 'CoBasicCompletionTest',
 	#instVars : [
 		'completion'
@@ -10,18 +10,17 @@ Class {
 }
 
 { #category : 'running' }
-CoResultSetTest >> setUp [
+CoBinnedResultSetTest >> setUp [
 
 	super setUp.
 	self completionClass addInstanceVariable: 'ba'.
-	completion := CoResultSet
-		fetcher: (CoInstanceVariableFetcher new
-			completionClass: self completionClass;
-			yourself)
+	completion := CoBinnedResultSet fetcher: (CoInstanceVariableFetcher new
+		               completionClass: self completionClass;
+		               yourself)
 ]
 
 { #category : 'tests' }
-CoResultSetTest >> testBroadenFilterAfterFetchCompletionShouldBroadenResults [
+CoBinnedResultSetTest >> testBroadenFilterAfterFetchCompletionShouldBroadenResults [
 
 	completion replaceFilterWith: (CoCaseSensitiveBeginsWithFilter filterString: 'ba').
 	completion fetch: 1.
@@ -31,7 +30,7 @@ CoResultSetTest >> testBroadenFilterAfterFetchCompletionShouldBroadenResults [
 ]
 
 { #category : 'tests' }
-CoResultSetTest >> testBroadenFilterAfterFetchCompletionShouldBroadenResultsWhenCaseInsensitve [
+CoBinnedResultSetTest >> testBroadenFilterAfterFetchCompletionShouldBroadenResultsWhenCaseInsensitve [
 
 	completion replaceFilterWith: (CoCaseInsensitiveBeginsWithFilter filterString: 'BA').
 	completion fetch: 1.
@@ -43,7 +42,7 @@ CoResultSetTest >> testBroadenFilterAfterFetchCompletionShouldBroadenResultsWhen
 ]
 
 { #category : 'tests' }
-CoResultSetTest >> testBroaderFilterCompletionShouldBroadenResults [
+CoBinnedResultSetTest >> testBroaderFilterCompletionShouldBroadenResults [
 
 	completion replaceFilterWith: (CoCaseSensitiveBeginsWithFilter filterString: 'ba').
 	completion replaceFilterWith: (CoCaseSensitiveBeginsWithFilter filterString: 'b').
@@ -52,7 +51,7 @@ CoResultSetTest >> testBroaderFilterCompletionShouldBroadenResults [
 ]
 
 { #category : 'tests' }
-CoResultSetTest >> testBroaderFilterCompletionShouldBroadenResultsWhenCaseInsensitive [
+CoBinnedResultSetTest >> testBroaderFilterCompletionShouldBroadenResultsWhenCaseInsensitive [
 
 	completion replaceFilterWith: (CoCaseInsensitiveBeginsWithFilter filterString: 'ba').
 	completion replaceFilterWith: (CoCaseInsensitiveBeginsWithFilter filterString: 'B').
@@ -61,29 +60,28 @@ CoResultSetTest >> testBroaderFilterCompletionShouldBroadenResultsWhenCaseInsens
 ]
 
 { #category : 'tests' }
-CoResultSetTest >> testCompletionWithElementsToFetchShouldHaveMore [
+CoBinnedResultSetTest >> testCompletionWithElementsToFetchShouldHaveMore [
 
 	self assert: completion hasMoreElements
 ]
 
 { #category : 'tests' }
-CoResultSetTest >> testCompletionWithNoElementsToFetchShouldNotHaveMore [
+CoBinnedResultSetTest >> testCompletionWithNoElementsToFetchShouldNotHaveMore [
 
 	| c |
-	c := CoResultSet fetcher: (CoInstanceVariableFetcher new
-			completionClass: self completionClass).
+	c := CoBinnedResultSet fetcher: (CoInstanceVariableFetcher new completionClass: self completionClass).
 	c fetchAll.
 	self deny: c hasMoreElements
 ]
 
 { #category : 'tests' }
-CoResultSetTest >> testEnumerateShouldFetch [
+CoBinnedResultSetTest >> testEnumerateShouldFetch [
 
 	self assertEntry: completion first equals: (CoInstVarEntry contents: 'a' node: nil)
 ]
 
 { #category : 'tests' }
-CoResultSetTest >> testFilterCompletionAfterFetchingShouldNarrowResults [
+CoBinnedResultSetTest >> testFilterCompletionAfterFetchingShouldNarrowResults [
 
 	completion fetch: 1.
 	completion replaceFilterWith: (CoCaseSensitiveBeginsWithFilter filterString: 'b').
@@ -92,7 +90,7 @@ CoResultSetTest >> testFilterCompletionAfterFetchingShouldNarrowResults [
 ]
 
 { #category : 'tests' }
-CoResultSetTest >> testFilterTwiceWithSameCompletionShouldReturnSameResults [
+CoBinnedResultSetTest >> testFilterTwiceWithSameCompletionShouldReturnSameResults [
 
 	completion replaceFilterWith: (CoCaseSensitiveBeginsWithFilter filterString: 'ba').
 	completion fetch: 2.
@@ -102,7 +100,7 @@ CoResultSetTest >> testFilterTwiceWithSameCompletionShouldReturnSameResults [
 ]
 
 { #category : 'tests' }
-CoResultSetTest >> testNarrowFilterAfterFetchCompletionShouldNarrowResults [
+CoBinnedResultSetTest >> testNarrowFilterAfterFetchCompletionShouldNarrowResults [
 
 	completion replaceFilterWith: (CoCaseSensitiveBeginsWithFilter filterString: 'b').
 	completion fetch: 1.
@@ -112,7 +110,7 @@ CoResultSetTest >> testNarrowFilterAfterFetchCompletionShouldNarrowResults [
 ]
 
 { #category : 'tests' }
-CoResultSetTest >> testNarrowerFilterCompletionShouldNarrowResults [
+CoBinnedResultSetTest >> testNarrowerFilterCompletionShouldNarrowResults [
 
 	completion replaceFilterWith: (CoCaseSensitiveBeginsWithFilter filterString: 'b').
 	completion replaceFilterWith: (CoCaseSensitiveBeginsWithFilter filterString: 'ba').
@@ -121,7 +119,29 @@ CoResultSetTest >> testNarrowerFilterCompletionShouldNarrowResults [
 ]
 
 { #category : 'tests' }
-CoResultSetTest >> testResetFilterShouldRetrievePreviousResults [
+CoBinnedResultSetTest >> testReplacingTheLastCharacterKeepsTheEntriesOfTheNewToken [
+	"abc then abd has the same size, so the result set narrows its fetcher although abd does not extend abc. The entries of abd must still be found: the history fetcher scans its source again after its narrowed cache. The fetcher is built as CoASTResultSetBuilder>>configureFetcherForNode:usingHeuristicAvoidingRepetitions: builds it."
+
+	| toleranceWasEnabled |
+	self completionClass
+		addInstanceVariable: 'abc';
+		addInstanceVariable: 'abd'.
+	completion := CoBinnedResultSet fetcher: (CoInstanceVariableFetcher new
+		               completionClass: self completionClass;
+		               yourself) withoutRepetition withNarrowHistory.
+	toleranceWasEnabled := CoToleranceBin enabled.
+	CoToleranceBin disable.
+	[
+		completion replaceFilterWith: (CoCaseSensitiveBeginsWithFilter filterString: 'abc').
+		completion fetchAll.
+		completion replaceFilterWith: (CoCaseSensitiveBeginsWithFilter filterString: 'abd').
+
+		self assertCollectionOfEntry: completion fetchAll results equals: { (CoInstVarEntry contents: 'abd' node: nil) } ] ensure: [
+		toleranceWasEnabled ifTrue: [ CoToleranceBin enable ] ]
+]
+
+{ #category : 'tests' }
+CoBinnedResultSetTest >> testResetFilterShouldRetrievePreviousResults [
 
 	completion replaceFilterWith: (CoCaseSensitiveBeginsWithFilter filterString: 'b').
 	completion fetch: 5.
@@ -131,7 +151,7 @@ CoResultSetTest >> testResetFilterShouldRetrievePreviousResults [
 ]
 
 { #category : 'tests' }
-CoResultSetTest >> testResetFilterWithNoFilterSetShouldNotAlterResults [
+CoBinnedResultSetTest >> testResetFilterWithNoFilterSetShouldNotAlterResults [
 
 	completion resetFilter.
 
