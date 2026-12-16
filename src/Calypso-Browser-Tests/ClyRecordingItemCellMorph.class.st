@@ -7,8 +7,8 @@ Class {
 	#instVars : [
 		'iconNames'
 	],
-	#category : 'Calypso-SystemTools-FullBrowser-Tests',
-	#package : 'Calypso-SystemTools-FullBrowser-Tests'
+	#category : 'Calypso-Browser-Tests',
+	#package : 'Calypso-Browser-Tests'
 }
 
 { #category : 'accessing' }
