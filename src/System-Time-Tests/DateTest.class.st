@@ -101,8 +101,8 @@ DateTest >> testAccessing [
 		assert: june2nd1973 day equals: 153;
 		assert: june2nd1973 julianDayNumber equals: 2441836;
 		assert: june2nd1973 monthIndex equals: 6;
-		assert: june2nd1973 monthName equals: #June;
-		assert: june2nd1973 weekday equals: #Saturday;
+		assert: june2nd1973 monthName equals: 'June';
+		assert: june2nd1973 weekday equals: 'Saturday';
 		assert: june2nd1973 weekdayIndex equals: 7;
 		assert: june2nd1973 year equals: 1973
 ]
@@ -456,9 +456,9 @@ DateTest >> testNameOfDay [
 	| dayNames firstDayName |
 
 	firstDayName := self dateClass nameOfDay: 1.
-	self assert: firstDayName equals: #Sunday.
+	self assert: firstDayName equals: 'Sunday'.
 
-	dayNames := #(#Sunday #Monday #Tuesday #Wednesday #Thursday #Friday #Saturday).
+	dayNames := #('Sunday' 'Monday' 'Tuesday' 'Wednesday' 'Thursday' 'Friday' 'Saturday').
 	(1 to: 7) do: [ :i | | dayName |
 		dayName := self dateClass nameOfDay: i.
 		self assert: dayName equals: (dayNames at: i) ]
@@ -467,8 +467,8 @@ DateTest >> testNameOfDay [
 { #category : 'tests' }
 DateTest >> testNameOfMonth [
 
-	self assert: (Date nameOfMonth: 1) equals: #January.
-	self assert: (Date nameOfMonth: 12) equals: #December.
+	self assert: (Date nameOfMonth: 1) equals: 'January'.
+	self assert: (Date nameOfMonth: 12) equals: 'December'.
 
 	self should: [ Date nameOfMonth: 0 ] raise: SubscriptOutOfBounds.
 	self should: [ Date nameOfMonth: 13 ] raise: SubscriptOutOfBounds
@@ -676,7 +676,7 @@ DateTest >> testTomorrow [
 { #category : 'tests' }
 DateTest >> testWeekday [
 
-	self assert: january23rd2004 weekday equals: #Friday.
+	self assert: january23rd2004 weekday equals: 'Friday'.
 	self assert: january23rd2004 weekdayIndex equals: 6
 ]
 
