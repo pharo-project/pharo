@@ -1,7 +1,7 @@
 "
-I describe how a row of a browser looks, without drawing it: the icon in front of its name, the icons after it, and the style and colour of the name. Decorators fill me, and each UI (the Morphic table, a Spec pane) draws me.
+I describe how a row of a browser looks, without drawing it: what is in front of its name (an icon or a checkbox), the icons and checkboxes after it, and the style and colour of the name. Decorators fill me, and each UI (the Morphic table, a Spec pane) draws me.
 
-When several decorators set the icon in front or the colour, the last one wins; the icons after the name and the styles add up. The colour is a meaning, such as `#problem`, because each UI and theme picks its own colour for it: `#normal`, `#computed`, `#extension`, `#problem` or `#secondary`.
+In front of the name there is room for one thing: a new icon replaces the old one, and a checkbox wins over an icon. The icons and checkboxes after the name and the styles add up. A checkbox is any object that answers `isChecked` and `checked:`. The colour is a meaning, such as `#problem`, because each UI and theme picks its own colour for it: see `colorMeanings`.
 "
 Class {
 	#name : 'ClyRowDecoration',
@@ -12,7 +12,9 @@ Class {
 		'isStruckOut',
 		'isSmaller',
 		'colorMeaning',
-		'definitionIconName'
+		'definitionIconName',
+		'definitionCheckbox',
+		'extraCheckboxes'
 	],
 	#category : 'Calypso-NavigationModel-Model',
 	#package : 'Calypso-NavigationModel',
@@ -24,6 +26,12 @@ ClyRowDecoration class >> colorMeanings [
 	"Each UI picks the colour of these meanings"
 
 	^ #( #normal #computed #extension #problem #secondary )
+]
+
+{ #category : 'decorating' }
+ClyRowDecoration >> addExtraCheckbox: aCheckbox [
+
+	extraCheckboxes add: aCheckbox
 ]
 
 { #category : 'decorating' }
@@ -64,6 +72,19 @@ ClyRowDecoration >> colorMeaning: aMeaning [
 	colorMeaning := aMeaning
 ]
 
+{ #category : 'accessing' }
+ClyRowDecoration >> definitionCheckbox [
+
+	^ definitionCheckbox
+]
+
+{ #category : 'decorating' }
+ClyRowDecoration >> definitionCheckbox: aCheckbox [
+	"It wins over an icon"
+
+	definitionCheckbox := aCheckbox
+]
+
 { #category : 'decorating' }
 ClyRowDecoration >> definitionIcon: iconName [
 	"A new icon replaces the old one"
@@ -78,9 +99,21 @@ ClyRowDecoration >> definitionIconName [
 ]
 
 { #category : 'accessing' }
+ClyRowDecoration >> extraCheckboxes [
+
+	^ extraCheckboxes
+]
+
+{ #category : 'accessing' }
 ClyRowDecoration >> extraIconNames [
 
 	^ extraIconNames
+]
+
+{ #category : 'accessing' }
+ClyRowDecoration >> hasDefinitionCheckbox [
+
+	^ definitionCheckbox isNotNil
 ]
 
 { #category : 'accessing' }
@@ -95,6 +128,7 @@ ClyRowDecoration >> initialize [
 	super initialize.
 	definitionIconName := self noIconName.
 	extraIconNames := OrderedCollection new.
+	extraCheckboxes := OrderedCollection new.
 	isBold := false.
 	isStruckOut := false.
 	isSmaller := false.

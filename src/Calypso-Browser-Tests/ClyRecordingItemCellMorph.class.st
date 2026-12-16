@@ -19,6 +19,18 @@ ClyRecordingItemCellMorph >> allIconNames [
 ]
 
 { #category : 'accessing' }
+ClyRecordingItemCellMorph >> definitionMorph [
+
+	^ definitionMorph
+]
+
+{ #category : 'accessing' }
+ClyRecordingItemCellMorph >> extraToolMorphs [
+
+	^ extraToolMorphs
+]
+
+{ #category : 'accessing' }
 ClyRecordingItemCellMorph >> iconFormSetNamed: iconName [
 	"Answer a blank form, because the picture does not matter"
 

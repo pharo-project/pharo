@@ -10,11 +10,29 @@ Class {
 }
 
 { #category : 'helpers' }
+ClyMainItemCellDecorationTest >> checkboxIn: aMorph [
+	| checkboxes |
+	checkboxes := aMorph allMorphs select: [ :each | each class = CheckboxMorph ].
+	self assert: checkboxes size equals: 1.
+	^ checkboxes first
+]
+
+{ #category : 'checkbox' }
+ClyMainItemCellDecorationTest >> checked: aBoolean [
+]
+
+{ #category : 'helpers' }
 ClyMainItemCellDecorationTest >> colorShownFor: aMeaning [
 	| decoratedCell |
 	decoratedCell := ClyRecordingItemCellMorph new.
 	decoratedCell showDecoration: (ClyRowDecoration new colorMeaning: aMeaning; yourself).
 	^ decoratedCell label color
+]
+
+{ #category : 'checkbox' }
+ClyMainItemCellDecorationTest >> isChecked [
+
+	^ false
 ]
 
 { #category : 'running' }
@@ -23,6 +41,16 @@ ClyMainItemCellDecorationTest >> setUp [
 	super setUp.
 	cell := ClyRecordingItemCellMorph new.
 	decoration := ClyRowDecoration new
+]
+
+{ #category : 'tests' }
+ClyMainItemCellDecorationTest >> testDefinitionCheckboxReplacesTheIcon [
+
+	decoration definitionIcon: #flag.
+	decoration definitionCheckbox: self.
+	cell showDecoration: decoration.
+	self assertEmpty: cell allIconNames.
+	self assert: (self checkboxIn: cell definitionMorph) model identicalTo: self
 ]
 
 { #category : 'tests' }
@@ -71,11 +99,29 @@ ClyMainItemCellDecorationTest >> testShowsTheColorOfEachMeaning [
 ]
 
 { #category : 'tests' }
+ClyMainItemCellDecorationTest >> testShowsTheDefinitionCheckbox [
+
+	decoration definitionCheckbox: self.
+	cell showDecoration: decoration.
+	self assert: (self checkboxIn: cell definitionMorph) model identicalTo: self
+]
+
+{ #category : 'tests' }
 ClyMainItemCellDecorationTest >> testShowsTheDefinitionIcon [
 
 	decoration definitionIcon: #flag.
 	cell showDecoration: decoration.
 	self assert: cell allIconNames asArray equals: #( #flag )
+]
+
+{ #category : 'tests' }
+ClyMainItemCellDecorationTest >> testShowsTheExtraCheckboxesAfterTheExtraIcons [
+
+	decoration addExtraCheckbox: self.
+	decoration addExtraIcon: #hierarchy.
+	cell showDecoration: decoration.
+	self assert: cell allIconNames asArray equals: #( #hierarchy ).
+	self assert: (self checkboxIn: cell extraToolMorphs last) model identicalTo: self
 ]
 
 { #category : 'tests' }

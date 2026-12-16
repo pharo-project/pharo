@@ -153,6 +153,29 @@ ClyMainItemCellMorph >> buildWithLabelIndentation [
 			 self addMorphBack: each  ] ]
 ]
 
+{ #category : 'decorating' }
+ClyMainItemCellMorph >> checkboxMorphOn: aCheckbox [
+	"A checkbox without a label, in a transparent morph, as ClyMethodVisibilityMorph draws it"
+
+	| checkboxMorph container |
+	checkboxMorph := CheckboxMorph on: aCheckbox selected: #isChecked changeSelected: #checked:.
+	checkboxMorph
+		borderWidth: 0;
+		vResizing: #shrinkWrap;
+		hResizing: #shrinkWrap.
+	checkboxMorph labelMorph delete.
+	container := Morph new.
+	container
+		color: Color transparent;
+		changeTableLayout;
+		vResizing: #shrinkWrap;
+		hResizing: #shrinkWrap;
+		minWidth: 0;
+		minHeight: 0.
+	container addMorph: checkboxMorph.
+	^ container
+]
+
 { #category : 'buttons' }
 ClyMainItemCellMorph >> collapsedButton [
 	^ IconicButtonMorph new
@@ -267,12 +290,22 @@ ClyMainItemCellMorph >> overrideItemDepthByDelta: delta [
 { #category : 'decorating' }
 ClyMainItemCellMorph >> showDecoration: aRowDecoration [
 
-	aRowDecoration hasDefinitionIcon ifTrue: [ self definitionIcon: aRowDecoration definitionIconName ].
+	self showDefinitionOf: aRowDecoration.
 	aRowDecoration extraIconNames do: [ :each | self addExtraIcon: each ].
+	aRowDecoration extraCheckboxes do: [ :each | self addExtraTool: (self checkboxMorphOn: each) ].
 	aRowDecoration isBold ifTrue: [ label clyAddEmphasis: TextEmphasis bold ].
 	aRowDecoration isStruckOut ifTrue: [ label clyAddEmphasis: TextEmphasis struckOut ].
 	aRowDecoration isSmaller ifTrue: [ self makeLabelSmaller ].
 	label color: (self colorOfMeaning: aRowDecoration colorMeaning)
+]
+
+{ #category : 'decorating' }
+ClyMainItemCellMorph >> showDefinitionOf: aRowDecoration [
+	"A checkbox wins over an icon"
+
+	aRowDecoration hasDefinitionCheckbox ifTrue: [
+		^ self definitionMorph: (self checkboxMorphOn: aRowDecoration definitionCheckbox) ].
+	aRowDecoration hasDefinitionIcon ifTrue: [ self definitionIcon: aRowDecoration definitionIconName ]
 ]
 
 { #category : 'accessing' }

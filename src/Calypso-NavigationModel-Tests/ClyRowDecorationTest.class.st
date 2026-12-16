@@ -8,6 +8,16 @@ Class {
 	#package : 'Calypso-NavigationModel-Tests'
 }
 
+{ #category : 'checkbox' }
+ClyRowDecorationTest >> checked: aBoolean [
+]
+
+{ #category : 'checkbox' }
+ClyRowDecorationTest >> isChecked [
+
+	^ false
+]
+
 { #category : 'running' }
 ClyRowDecorationTest >> setUp [
 
@@ -21,6 +31,21 @@ ClyRowDecorationTest >> testExtraIconsAreAllKeptInOrder [
 	decoration addExtraIcon: #hierarchy.
 	decoration addExtraIcon: #trait.
 	self assert: decoration extraIconNames asArray equals: #( #hierarchy #trait )
+]
+
+{ #category : 'tests' }
+ClyRowDecorationTest >> testKeepsTheDefinitionCheckbox [
+
+	decoration definitionCheckbox: self.
+	self assert: decoration hasDefinitionCheckbox.
+	self assert: decoration definitionCheckbox identicalTo: self
+]
+
+{ #category : 'tests' }
+ClyRowDecorationTest >> testKeepsTheExtraCheckboxes [
+
+	decoration addExtraCheckbox: self.
+	self assert: decoration extraCheckboxes asArray equals: { self }
 ]
 
 { #category : 'tests' }
@@ -44,7 +69,9 @@ ClyRowDecorationTest >> testLastDefinitionIconWins [
 ClyRowDecorationTest >> testNewDecorationIsPlain [
 
 	self deny: decoration hasDefinitionIcon.
+	self deny: decoration hasDefinitionCheckbox.
 	self assertEmpty: decoration extraIconNames.
+	self assertEmpty: decoration extraCheckboxes.
 	self deny: decoration isBold.
 	self deny: decoration isStruckOut.
 	self deny: decoration isSmaller.

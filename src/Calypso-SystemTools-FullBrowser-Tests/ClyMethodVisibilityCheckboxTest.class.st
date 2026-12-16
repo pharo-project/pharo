@@ -1,5 +1,5 @@
 "
-I play the browser: the checkbox gives me the scope it restricts the methods to.
+I play the browser: the checkbox gives me the scope it restricts the methods to. ClyClass2FromP1Mock is the browsed class, and ClyClass1FromP1Mock is its superclass, like AthensTransformTest and TestCase.
 "
 Class {
 	#name : 'ClyMethodVisibilityCheckboxTest',
@@ -39,7 +39,15 @@ ClyMethodVisibilityCheckboxTest >> setUp [
 ]
 
 { #category : 'tests' }
-ClyMethodVisibilityCheckboxTest >> testCheckingShowsTheSuperclass [
+ClyMethodVisibilityCheckboxTest >> testCheckingAgainChangesNothing [
+	| checkbox |
+	checkbox := self checkboxShowing: ClyClass1FromP1Mock in: (self scopeOf: { ClyClass2FromP1Mock. ClyClass1FromP1Mock }).
+	checkbox checked: true.
+	self assertEmpty: restrictedScopes
+]
+
+{ #category : 'tests' }
+ClyMethodVisibilityCheckboxTest >> testCheckingShowsTheSuperclassMethods [
 	| checkbox |
 	checkbox := self checkboxShowing: ClyClass1FromP1Mock in: (self scopeOf: { ClyClass2FromP1Mock }).
 	checkbox checked: true.
@@ -48,29 +56,21 @@ ClyMethodVisibilityCheckboxTest >> testCheckingShowsTheSuperclass [
 ]
 
 { #category : 'tests' }
-ClyMethodVisibilityCheckboxTest >> testCheckingWhenCheckedDoesNothing [
-	| checkbox |
-	checkbox := self checkboxShowing: ClyClass1FromP1Mock in: (self scopeOf: { ClyClass2FromP1Mock. ClyClass1FromP1Mock }).
-	checkbox checked: true.
-	self assertEmpty: restrictedScopes
-]
-
-{ #category : 'tests' }
-ClyMethodVisibilityCheckboxTest >> testIsCheckedWhenTheSuperclassIsShown [
+ClyMethodVisibilityCheckboxTest >> testIsCheckedWhenTheSuperclassMethodsAreShown [
 	| checkbox |
 	checkbox := self checkboxShowing: ClyClass1FromP1Mock in: (self scopeOf: { ClyClass2FromP1Mock. ClyClass1FromP1Mock }).
 	self assert: checkbox isChecked
 ]
 
 { #category : 'tests' }
-ClyMethodVisibilityCheckboxTest >> testIsNotCheckedWhenTheSuperclassIsHidden [
+ClyMethodVisibilityCheckboxTest >> testIsNotCheckedWhenTheSuperclassMethodsAreHidden [
 	| checkbox |
 	checkbox := self checkboxShowing: ClyClass1FromP1Mock in: (self scopeOf: { ClyClass2FromP1Mock }).
 	self deny: checkbox isChecked
 ]
 
 { #category : 'tests' }
-ClyMethodVisibilityCheckboxTest >> testUncheckingHidesTheSuperclass [
+ClyMethodVisibilityCheckboxTest >> testUncheckingHidesTheSuperclassMethods [
 	| checkbox |
 	checkbox := self checkboxShowing: ClyClass1FromP1Mock in: (self scopeOf: { ClyClass2FromP1Mock. ClyClass1FromP1Mock }).
 	checkbox checked: false.
