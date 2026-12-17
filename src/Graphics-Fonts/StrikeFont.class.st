@@ -85,7 +85,7 @@ StrikeFont class >> dejaVuKey [
 StrikeFont class >> familyName: aName pointSize: aSize [
 	"Answer a font (or the default font if the name is unknown) in the specified size."
 
-	^ ((TextStyle named: aName asSymbol) ifNil: [TextStyle default]) fontOfPointSize: aSize
+	^ ((TextStyle named: aName) ifNil: [TextStyle default]) fontOfPointSize: aSize
 ]
 
 { #category : 'instance creation' }
@@ -99,7 +99,7 @@ StrikeFont class >> familyName: aName pointSize: aSize emphasized: emphasisCode 
 StrikeFont class >> familyName: aName size: aSize [
 	"Answer a font (or the default font if the name is unknown) in the specified size."
 	| style |
-	style := TextStyle named: aName asSymbol.
+	style := TextStyle named: aName.
 	style ifNil: [^(FontSubstitutionDuringLoading forFamilyName: aName pixelSize: aSize)
 			signal: 'missing font' ].
 	^style fontOfSize: aSize
@@ -138,7 +138,7 @@ StrikeFont class >> installDefaultBitmapFontFrom: directoryReference [
 	TextStyle default ifNotNil: [ ^ self ].
 	dejaVu := self loadBitmapFontFamily: 'Bitmap DejaVu Sans' sizes: #( 7 9 12 14 18 24 ) from: directoryReference.
 	TextSharedInformation at: #DefaultTextStyle put: dejaVu.
-	TextSharedInformation at: #'Bitmap DejaVu Sans' put: dejaVu.
+	TextSharedInformation at: 'Bitmap DejaVu Sans' put: dejaVu.
 	TextSharedInformation at: #DefaultMultiStyle put: dejaVu.
 	TextSharedInformation at: #DefaultFixedTextStyle put: dejaVu
 ]
