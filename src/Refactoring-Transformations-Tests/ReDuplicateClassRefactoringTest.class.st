@@ -52,6 +52,22 @@ ReDuplicateClassRefactoringTest >> testDuplicateClassKeepsItsDefinition [
 ]
 
 { #category : 'tests' }
+ReDuplicateClassRefactoringTest >> testDuplicateClassLeavesTheSlotsOfTheSuperclassToIt [
+	"Asking whether the copy fits under an installed superclass changes nothing in that class"
+
+	(ReDuplicateClassRefactoring
+		 model: model
+		 copyClass: MyClassB
+		 withName: #RBModelOnlyClassCopy
+		 in: #'Refactoring-Transformations-Tests')
+		superclassName: #MyClassA;
+		generateChanges.
+
+	self deny: MyClassA slots isEmpty.
+	MyClassA slots do: [ :slot | self assert: slot owningClass identicalTo: MyClassA ]
+]
+
+{ #category : 'tests' }
 ReDuplicateClassRefactoringTest >> testDuplicateClassLeavesTheVariablesOfItsTraitsToThem [
 	"The copy uses the same traits, which give it their variables"
 
