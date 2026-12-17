@@ -49,6 +49,13 @@ ClyRowDecorationTest >> testKeepsTheExtraCheckboxes [
 ]
 
 { #category : 'tests' }
+ClyRowDecorationTest >> testKeepsTheFullIndentation [
+
+	decoration useFullIndentation.
+	self assert: decoration usesFullIndentation
+]
+
+{ #category : 'tests' }
 ClyRowDecorationTest >> testLastColorMeaningWins [
 
 	decoration colorMeaning: #computed.
@@ -73,8 +80,11 @@ ClyRowDecorationTest >> testNewDecorationIsPlain [
 	self assertEmpty: decoration extraIconNames.
 	self assertEmpty: decoration extraCheckboxes.
 	self deny: decoration isBold.
+	self deny: decoration isItalic.
 	self deny: decoration isStruckOut.
+	self deny: decoration isLighter.
 	self deny: decoration isSmaller.
+	self deny: decoration usesFullIndentation.
 	self assert: decoration colorMeaning equals: #normal
 ]
 
@@ -82,10 +92,14 @@ ClyRowDecorationTest >> testNewDecorationIsPlain [
 ClyRowDecorationTest >> testStylesAddUp [
 
 	decoration beBold.
+	decoration beItalic.
 	decoration beStruckOut.
+	decoration beLighter.
 	decoration beSmaller.
 	self assert: decoration isBold.
+	self assert: decoration isItalic.
 	self assert: decoration isStruckOut.
+	self assert: decoration isLighter.
 	self assert: decoration isSmaller
 ]
 

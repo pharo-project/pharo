@@ -1,5 +1,5 @@
 "
-I describe how a row of a browser looks, without drawing it: what is in front of its name (an icon or a checkbox), the icons and checkboxes after it, and the style and colour of the name. Decorators fill me, and each UI (the Morphic table, a Spec pane) draws me.
+I describe how a row of a browser looks, without drawing it: what is in front of its name (an icon or a checkbox), the icons and checkboxes after it, the style and colour of the name, and the indentation of the row. Decorators fill me, and each UI (the Morphic table, a Spec pane) draws me.
 
 In front of the name there is room for one thing: a new icon replaces the old one, and a checkbox wins over an icon. The icons and checkboxes after the name and the styles add up. A checkbox is any object that answers `isChecked` and `checked:`. The colour is a meaning, such as `#problem`, because each UI and theme picks its own colour for it: see `colorMeanings`.
 "
@@ -14,7 +14,10 @@ Class {
 		'colorMeaning',
 		'definitionIconName',
 		'definitionCheckbox',
-		'extraCheckboxes'
+		'extraCheckboxes',
+		'isItalic',
+		'isLighter',
+		'usesFullIndentation'
 	],
 	#category : 'Calypso-NavigationModel-Model',
 	#package : 'Calypso-NavigationModel',
@@ -44,6 +47,18 @@ ClyRowDecoration >> addExtraIcon: iconName [
 ClyRowDecoration >> beBold [
 
 	isBold := true
+]
+
+{ #category : 'decorating' }
+ClyRowDecoration >> beItalic [
+
+	isItalic := true
+]
+
+{ #category : 'decorating' }
+ClyRowDecoration >> beLighter [
+
+	isLighter := true
 ]
 
 { #category : 'decorating' }
@@ -130,8 +145,11 @@ ClyRowDecoration >> initialize [
 	extraIconNames := OrderedCollection new.
 	extraCheckboxes := OrderedCollection new.
 	isBold := false.
+	isItalic := false.
 	isStruckOut := false.
+	isLighter := false.
 	isSmaller := false.
+	usesFullIndentation := false.
 	colorMeaning := #normal
 ]
 
@@ -139,6 +157,18 @@ ClyRowDecoration >> initialize [
 ClyRowDecoration >> isBold [
 
 	^ isBold
+]
+
+{ #category : 'accessing' }
+ClyRowDecoration >> isItalic [
+
+	^ isItalic
+]
+
+{ #category : 'accessing' }
+ClyRowDecoration >> isLighter [
+
+	^ isLighter
 ]
 
 { #category : 'accessing' }
@@ -158,4 +188,17 @@ ClyRowDecoration >> noIconName [
 	"Means that there is no icon"
 
 	^ #noIcon
+]
+
+{ #category : 'decorating' }
+ClyRowDecoration >> useFullIndentation [
+	"The row is indented from its left edge, not only its name"
+
+	usesFullIndentation := true
+]
+
+{ #category : 'accessing' }
+ClyRowDecoration >> usesFullIndentation [
+
+	^ usesFullIndentation
 ]

@@ -81,6 +81,23 @@ ClyMainItemCellDecorationTest >> testShowsBoldAndStruckOut [
 ]
 
 { #category : 'tests' }
+ClyMainItemCellDecorationTest >> testShowsItalic [
+
+	decoration beItalic.
+	cell showDecoration: decoration.
+	self assert: (cell label emphasis anyMask: TextEmphasis italic emphasisCode)
+]
+
+{ #category : 'tests' }
+ClyMainItemCellDecorationTest >> testShowsLighter [
+	| color |
+	color := cell label color.
+	decoration beLighter.
+	cell showDecoration: decoration.
+	self assert: cell label color equals: color contrastingColorAdjustment contrastingColorAdjustment
+]
+
+{ #category : 'tests' }
 ClyMainItemCellDecorationTest >> testShowsSmaller [
 	| pointSize |
 	pointSize := cell label font pointSize.
@@ -131,4 +148,12 @@ ClyMainItemCellDecorationTest >> testShowsTheExtraIconsInOrder [
 	decoration addExtraIcon: #trait.
 	cell showDecoration: decoration.
 	self assert: cell allIconNames asArray equals: #( #hierarchy #trait )
+]
+
+{ #category : 'tests' }
+ClyMainItemCellDecorationTest >> testShowsTheFullIndentation [
+
+	decoration useFullIndentation.
+	cell showDecoration: decoration.
+	self assert: cell usesFullIndentation
 ]

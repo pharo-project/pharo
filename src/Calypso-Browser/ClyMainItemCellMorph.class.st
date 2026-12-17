@@ -98,6 +98,37 @@ ClyMainItemCellMorph >> addExtraTool: aMorph [
 	^aMorph
 ]
 
+{ #category : 'decorating' }
+ClyMainItemCellMorph >> beBold [
+
+	label clyAddEmphasis: TextEmphasis bold
+]
+
+{ #category : 'decorating' }
+ClyMainItemCellMorph >> beItalic [
+
+	label clyAddEmphasis: TextEmphasis italic
+]
+
+{ #category : 'decorating' }
+ClyMainItemCellMorph >> beLighter [
+
+	label color: label color contrastingColorAdjustment contrastingColorAdjustment
+]
+
+{ #category : 'decorating' }
+ClyMainItemCellMorph >> beSmaller [
+	| currentFont |
+	currentFont := label font.
+	label font: (LogicalFont familyName: currentFont familyName pointSize: currentFont pointSize - 1)
+]
+
+{ #category : 'decorating' }
+ClyMainItemCellMorph >> beStruckOut [
+
+	label clyAddEmphasis: TextEmphasis struckOut
+]
+
 { #category : 'accessing' }
 ClyMainItemCellMorph >> browser [
 	^item browser
@@ -275,13 +306,6 @@ ClyMainItemCellMorph >> itemDepth [
 	^itemDepth ifNil: [item depth]
 ]
 
-{ #category : 'decorating' }
-ClyMainItemCellMorph >> makeLabelSmaller [
-	| currentFont |
-	currentFont := label font.
-	label font: (LogicalFont familyName: currentFont familyName pointSize: currentFont pointSize - 1)
-]
-
 { #category : 'accessing' }
 ClyMainItemCellMorph >> overrideItemDepthByDelta: delta [
 	^itemDepth := item depth + delta
@@ -293,10 +317,8 @@ ClyMainItemCellMorph >> showDecoration: aRowDecoration [
 	self showDefinitionOf: aRowDecoration.
 	aRowDecoration extraIconNames do: [ :each | self addExtraIcon: each ].
 	aRowDecoration extraCheckboxes do: [ :each | self addExtraTool: (self checkboxMorphOn: each) ].
-	aRowDecoration isBold ifTrue: [ label clyAddEmphasis: TextEmphasis bold ].
-	aRowDecoration isStruckOut ifTrue: [ label clyAddEmphasis: TextEmphasis struckOut ].
-	aRowDecoration isSmaller ifTrue: [ self makeLabelSmaller ].
-	label color: (self colorOfMeaning: aRowDecoration colorMeaning)
+	self showStyleOf: aRowDecoration.
+	aRowDecoration usesFullIndentation ifTrue: [ self useFullIndentation ]
 ]
 
 { #category : 'decorating' }
@@ -306,6 +328,18 @@ ClyMainItemCellMorph >> showDefinitionOf: aRowDecoration [
 	aRowDecoration hasDefinitionCheckbox ifTrue: [
 		^ self definitionMorph: (self checkboxMorphOn: aRowDecoration definitionCheckbox) ].
 	aRowDecoration hasDefinitionIcon ifTrue: [ self definitionIcon: aRowDecoration definitionIconName ]
+]
+
+{ #category : 'decorating' }
+ClyMainItemCellMorph >> showStyleOf: aRowDecoration [
+
+	aRowDecoration isBold ifTrue: [ self beBold ].
+	aRowDecoration isItalic ifTrue: [ self beItalic ].
+	aRowDecoration isStruckOut ifTrue: [ self beStruckOut ].
+	aRowDecoration isSmaller ifTrue: [ self beSmaller ].
+	label color: (self colorOfMeaning: aRowDecoration colorMeaning).
+	"Lighter changes the colour of the meaning, so it comes after it"
+	aRowDecoration isLighter ifTrue: [ self beLighter ]
 ]
 
 { #category : 'accessing' }
