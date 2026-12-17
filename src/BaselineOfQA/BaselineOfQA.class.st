@@ -26,6 +26,8 @@ BaselineOfQA >> baseline: spec [
 			with: [ spec requires: #( 'QualityAssistant' ) ];
 			package: 'General-Rules-Tests'
 			with: [ spec requires: #( 'General-Rules' ) ];
+			package: 'Renraku-CLI-Tests'
+			with: [ spec requires: #( 'QualityAssistant' 'General-Rules' ) ];
 			package: 'Specific-Rules'
 			with: [ spec requires: #( 'QualityAssistant' ) ];
 			package: 'Specific-Rules-Tests'

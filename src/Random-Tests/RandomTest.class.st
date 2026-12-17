@@ -327,6 +327,17 @@ RandomTest >> testShuffledFollowsTheSeedSource [
 ]
 
 { #category : 'tests' }
+RandomTest >> testSharedRandomNextInto [
+	"The shared generator draws a batch under its mutex, which #next takes too: it must neither block nor change the numbers."
+
+	| expected |
+	self timeLimit: 2 seconds.
+	expected := (Random seed: 42) next: 5.
+	self assert: ((SharedRandom seed: 42) next: 5) equals: expected.
+	self assert: ((SharedRandom seed: 42) next: 5 into: (Array new: 5)) equals: expected
+]
+
+{ #category : 'tests' }
 RandomTest >> testUnixRandomGeneratorSeed [
 	"the test is very slow on the CI (>2 minutes)"
 	self skipOnPharoCITestingEnvironment.

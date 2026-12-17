@@ -18,7 +18,7 @@ SycFileOutClassCommand >> defaultFileName [
 	| codeObjects |
 	codeObjects := context selectedObjects.
 	^ codeObjects size = 1
-		  ifTrue: [ codeObjects first name ]
+		  ifTrue: [ codeObjects first name asString ]
 		  ifFalse: [ 'classfileout' ]
 ]
 
