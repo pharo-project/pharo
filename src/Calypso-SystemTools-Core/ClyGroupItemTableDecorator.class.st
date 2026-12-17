@@ -17,11 +17,21 @@ Class {
 
 { #category : 'decoration' }
 ClyGroupItemTableDecorator class >> decorateMainTableCell: anItemCellMorph of: groupItem [
+	"The groups fill a description of the row, and the cell shows it. The selectors decorateTableCell:of: and decorateMethodGroupTableCell:of: keep their names for the projects that extend Calypso, but they now receive the description instead of the cell"
 	super decorateMainTableCell: anItemCellMorph of: groupItem.
 
-	groupItem actualObject decorateTableCell: anItemCellMorph of: groupItem
+	anItemCellMorph showDecoration: (self decorationOf: groupItem)
 ]
 
 { #category : 'decoration' }
 ClyGroupItemTableDecorator class >> decorateTableCell: anItemCellMorph of: groupItem [
+]
+
+{ #category : 'decoration' }
+ClyGroupItemTableDecorator class >> decorationOf: groupItem [
+
+	| decoration |
+	decoration := ClyRowDecoration new.
+	groupItem actualObject decorateTableCell: decoration of: groupItem.
+	^ decoration
 ]

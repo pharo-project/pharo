@@ -6,21 +6,31 @@ Class {
 }
 
 { #category : 'helpers' }
-ClyMethodGroupDecorationTest >> colorOfRowOf: aMethodGroup [
+ClyMethodGroupDecorationTest >> colorMeaningOf: aMethodGroup [
 
-	^ (self decoratedCellOf: aMethodGroup) label color
+	^ (self decorationOf: aMethodGroup) colorMeaning
 ]
 
 { #category : 'helpers' }
 ClyMethodGroupDecorationTest >> decoratedCellOf: aMethodGroup [
-	"The method group pane decorates its rows this way"
 
 	| cell |
 	cell := ClyRecordingItemCellMorph new.
-	ClyGroupItemTableDecorator
-		decorateMainTableCell: cell
-		of: (ClyDataSourceItem new browserItem: (ClyBrowserItem named: aMethodGroup name with: aMethodGroup)).
+	ClyGroupItemTableDecorator decorateMainTableCell: cell of: (self itemOf: aMethodGroup).
 	^ cell
+]
+
+{ #category : 'helpers' }
+ClyMethodGroupDecorationTest >> decorationOf: aMethodGroup [
+	"The method group pane decorates its rows this way"
+
+	^ ClyGroupItemTableDecorator decorationOf: (self itemOf: aMethodGroup)
+]
+
+{ #category : 'helpers' }
+ClyMethodGroupDecorationTest >> definitionIconNameOf: aMethodGroup [
+
+	^ (self decorationOf: aMethodGroup) definitionIconName
 ]
 
 { #category : 'helpers' }
@@ -40,117 +50,112 @@ ClyMethodGroupDecorationTest >> groupsShownFor: aClass [
 ]
 
 { #category : 'helpers' }
-ClyMethodGroupDecorationTest >> iconNamesOfRowOf: aMethodGroup [
+ClyMethodGroupDecorationTest >> itemOf: aMethodGroup [
 
-	^ (self decoratedCellOf: aMethodGroup) allIconNames
+	^ ClyDataSourceItem new browserItem: (ClyBrowserItem named: aMethodGroup name with: aMethodGroup)
+]
+
+{ #category : 'tests' }
+ClyMethodGroupDecorationTest >> testCellShowsTheDecorationOfTheGroup [
+	| cell |
+	cell := self decoratedCellOf: (self groupNamed: 'undeclared' of: ClyClassWithUndeclares).
+	self assert: cell allIconNames asArray equals: #( #smallDebug ).
+	self assert: cell label color equals: Color red
 ]
 
 { #category : 'tests' }
 ClyMethodGroupDecorationTest >> testDeprecatedIsStruckOut [
-	| label |
-	label := (self decoratedCellOf: (self groupNamed: 'deprecated' of: ClyClassWithDeprecatedMethods)) label.
-	self assert: (label emphasis anyMask: TextEmphasis struckOut emphasisCode)
+
+	self assert: (self decorationOf: (self groupNamed: 'deprecated' of: ClyClassWithDeprecatedMethods)) isStruckOut
 ]
 
 { #category : 'tests' }
 ClyMethodGroupDecorationTest >> testExtensionsHaveTheExtensionIcon [
 
-	self
-		assert: (self iconNamesOfRowOf: (self groupNamed: 'extensions' of: ClySubclassLOfClass0FromPExtendedByP1Mock)) asArray
-		equals: #( #protocolExtension )
+	self assert: (self definitionIconNameOf: (self groupNamed: 'extensions' of: ClySubclassLOfClass0FromPExtendedByP1Mock)) equals: #protocolExtension
 ]
 
 { #category : 'tests' }
 ClyMethodGroupDecorationTest >> testFFIHasItsIcon [
 
-	self
-		assert: (self iconNamesOfRowOf: (self groupNamed: 'ffi calls' of: ClyClassWithFFIMethods)) asArray
-		equals: #( #recoverLostChanges )
+	self assert: (self definitionIconNameOf: (self groupNamed: 'ffi calls' of: ClyClassWithFFIMethods)) equals: #recoverLostChanges
 ]
 
 { #category : 'tests' }
 ClyMethodGroupDecorationTest >> testFlagsHaveTheFlagIcon [
 
-	self
-		assert: (self iconNamesOfRowOf: (self groupNamed: 'flags' of: ClyClassWithFlags)) asArray
-		equals: #( #flag )
+	self assert: (self definitionIconNameOf: (self groupNamed: 'flags' of: ClyClassWithFlags)) equals: #flag
 ]
 
 { #category : 'tests' }
-ClyMethodGroupDecorationTest >> testGroupThatCannotBeEditedHasTheFrozenColor [
-	| cell |
-	cell := self decoratedCellOf: (self groupNamed: 'ffi calls' of: ClyClassWithFFIMethods).
-	self assert: cell label color equals: cell theme calypsoFrozenItemColor
+ClyMethodGroupDecorationTest >> testGroupThatCannotBeEditedIsComputed [
+
+	self assert: (self colorMeaningOf: (self groupNamed: 'ffi calls' of: ClyClassWithFFIMethods)) equals: #computed
 ]
 
 { #category : 'tests' }
 ClyMethodGroupDecorationTest >> testInitializationProtocolHasTheProtectedIcon [
 
-	self
-		assert: (self iconNamesOfRowOf: (self groupNamed: 'initialization' of: ClyClassWithProtectedProtocolsMock)) asArray
-		equals: #( #protocolProtected )
+	self assert: (self definitionIconNameOf: (self groupNamed: 'initialization' of: ClyClassWithProtectedProtocolsMock)) equals: #protocolProtected
 ]
 
 { #category : 'tests' }
 ClyMethodGroupDecorationTest >> testPrivateProtocolHasThePrivateIcon [
 
-	self
-		assert: (self iconNamesOfRowOf: (self groupNamed: 'private' of: ClyClassWithProtectedProtocolsMock)) asArray
-		equals: #( #protocolPrivate )
+	self assert: (self definitionIconNameOf: (self groupNamed: 'private' of: ClyClassWithProtectedProtocolsMock)) equals: #protocolPrivate
 ]
 
 { #category : 'tests' }
 ClyMethodGroupDecorationTest >> testProtocolHasNoIcon [
-
-	self assertEmpty: (self iconNamesOfRowOf: (self groupNamed: 'accessing' of: ClyClassWithProtectedProtocolsMock))
+	| decoration |
+	decoration := self decorationOf: (self groupNamed: 'accessing' of: ClyClassWithProtectedProtocolsMock).
+	self deny: decoration hasDefinitionIcon.
+	self assertEmpty: decoration extraIconNames
 ]
 
 { #category : 'tests' }
-ClyMethodGroupDecorationTest >> testProtocolHasNotTheFrozenColor [
-	| cell |
-	cell := self decoratedCellOf: (self groupNamed: 'accessing' of: ClyClassWithProtectedProtocolsMock).
-	self deny: cell label color equals: cell theme calypsoFrozenItemColor
+ClyMethodGroupDecorationTest >> testProtocolHasTheNormalColor [
+
+	self assert: (self colorMeaningOf: (self groupNamed: 'accessing' of: ClyClassWithProtectedProtocolsMock)) equals: #normal
 ]
 
 { #category : 'tests' }
-ClyMethodGroupDecorationTest >> testShouldBeImplementedIsRedOnTheInstanceSideOnly [
+ClyMethodGroupDecorationTest >> testShouldBeImplementedIsAProblemOnTheInstanceSideOnly [
 	| classSideGroups |
 	classSideGroups := self groupsShownFor: ClyClassWhichInheritsAbstractSubclassMock class.
 	self
-		assert: (self colorOfRowOf: (self groupNamed: 'should be implemented' of: ClyClassWhichInheritsAbstractSubclassMock))
-		equals: Color red.
+		assert: (self colorMeaningOf: (self groupNamed: 'should be implemented' of: ClyClassWhichInheritsAbstractSubclassMock))
+		equals: #problem.
 	self deny: (classSideGroups anySatisfy: [ :each | each name = 'should be implemented' ])
 ]
 
 { #category : 'tests' }
-ClyMethodGroupDecorationTest >> testUnclassifiedIsRed [
+ClyMethodGroupDecorationTest >> testUnclassifiedIsAProblem [
 
-	self assert: (self colorOfRowOf: (self groupNamed: Protocol unclassified of: ClyClass2FromP1Mock)) equals: Color red
+	self assert: (self colorMeaningOf: (self groupNamed: Protocol unclassified of: ClyClass2FromP1Mock)) equals: #problem
 ]
 
 { #category : 'tests' }
 ClyMethodGroupDecorationTest >> testUndeclaredHasTheDebugIcon [
 
-	self
-		assert: (self iconNamesOfRowOf: (self groupNamed: 'undeclared' of: ClyClassWithUndeclares)) asArray
-		equals: #( #smallDebug )
+	self assert: (self definitionIconNameOf: (self groupNamed: 'undeclared' of: ClyClassWithUndeclares)) equals: #smallDebug
 ]
 
 { #category : 'tests' }
-ClyMethodGroupDecorationTest >> testUndeclaredIsRed [
+ClyMethodGroupDecorationTest >> testUndeclaredIsAProblem [
 
-	self assert: (self colorOfRowOf: (self groupNamed: 'undeclared' of: ClyClassWithUndeclares)) equals: Color red
+	self assert: (self colorMeaningOf: (self groupNamed: 'undeclared' of: ClyClassWithUndeclares)) equals: #problem
 ]
 
 { #category : 'tests' }
-ClyMethodGroupDecorationTest >> testVariableDefinitionIsGrayAndOnePointSmaller [
-	| scope definitionGroup label |
+ClyMethodGroupDecorationTest >> testVariableDefinitionIsSecondaryAndSmaller [
+	| scope definitionGroup decoration |
 	scope := ClyClassScope of: ClyClass2FromP1Mock in: ClyNavigationEnvironment currentImage.
 	definitionGroup := ClyVarDefinitionMethodGroup
 		withMethodsFrom: scope
 		referencedAny: ClyInstanceVariable
 		definedIn: ClyClass2FromP1Mock.
-	label := (self decoratedCellOf: definitionGroup) label.
-	self assert: label color equals: Color gray.
-	self assert: label font pointSize equals: StringMorph new font pointSize - 1
+	decoration := self decorationOf: definitionGroup.
+	self assert: decoration colorMeaning equals: #secondary.
+	self assert: decoration isSmaller
 ]

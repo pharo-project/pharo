@@ -1,8 +1,8 @@
 Extension { #name : 'ClyMethodGroup' }
 
 { #category : '*Calypso-Browser' }
-ClyMethodGroup >> decorateTableCell: anItemCellMorph of: groupItem [
-	super decorateTableCell: anItemCellMorph of: groupItem.
+ClyMethodGroup >> decorateTableCell: aRowDecoration of: groupItem [
+	super decorateTableCell: aRowDecoration of: groupItem.
 
-	methodQuery decorateMethodGroupTableCell: anItemCellMorph of: groupItem
+	methodQuery decorateMethodGroupTableCell: aRowDecoration of: groupItem
 ]

@@ -1,10 +1,10 @@
 Extension { #name : 'ClyFlaggingMethodsQuery' }
 
 { #category : '*Calypso-SystemPlugins-Flags-Browser' }
-ClyFlaggingMethodsQuery >> decorateMethodGroupTableCell: anItemCellMorph of: groupItem [
-	super decorateMethodGroupTableCell: anItemCellMorph of: groupItem.
+ClyFlaggingMethodsQuery >> decorateMethodGroupTableCell: aRowDecoration of: groupItem [
+	super decorateMethodGroupTableCell: aRowDecoration of: groupItem.
 
-	anItemCellMorph definitionIcon: #flag
+	aRowDecoration definitionIcon: #flag
 ]
 
 { #category : '*Calypso-SystemPlugins-Flags-Browser' }

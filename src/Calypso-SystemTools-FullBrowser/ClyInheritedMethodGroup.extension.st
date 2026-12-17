@@ -11,9 +11,9 @@ ClyInheritedMethodGroup class >> calypsoSystemToolsFullBrowserCommandsIn: aComma
 ]
 
 { #category : '*Calypso-SystemTools-FullBrowser' }
-ClyInheritedMethodGroup >> decorateTableCell: anItemCellMorph of: groupItem [
-	super decorateTableCell: anItemCellMorph of: groupItem.
+ClyInheritedMethodGroup >> decorateTableCell: aRowDecoration of: groupItem [
+	super decorateTableCell: aRowDecoration of: groupItem.
 
 	visibilityLevels do: [ :each |
-		each decorateMethodGroupTableCell: anItemCellMorph of: groupItem ]
+		each decorateMethodGroupTableCell: aRowDecoration of: groupItem ]
 ]
