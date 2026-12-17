@@ -315,6 +315,14 @@ RandomTest >> testShuffledFollowsTheSeedSource [
 	self
 		assert: first
 		equals: (#( 1 2 3 4 5 6 7 8 ) shuffledBy: (Random seed: 7))
+RandomTest >> testSharedRandomNextInto [
+	"The shared generator draws a batch under its mutex, which #next takes too: it must neither block nor change the numbers."
+
+	| expected |
+	self timeLimit: 2 seconds.
+	expected := (Random seed: 42) next: 5.
+	self assert: ((SharedRandom seed: 42) next: 5) equals: expected.
+	self assert: ((SharedRandom seed: 42) next: 5 into: (Array new: 5)) equals: expected
 ]
 
 { #category : 'tests' }
