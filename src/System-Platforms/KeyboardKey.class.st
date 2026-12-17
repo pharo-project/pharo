@@ -679,7 +679,7 @@ KeyboardKey class >> initializeKeyTable [
 		)
 			pairsDo: [ :keyCode :keyname |
 			|key|
-			key := self basicNew withValue: keyCode andName: keyname asString asUppercase asSymbol.
+			key := self basicNew withValue: keyCode andName: keyname asString asUppercase.
 			KeyCodeTable at: keyCode put: key.
 			KeyNameTable at: key name put: key.
 		]
@@ -1115,7 +1115,7 @@ KeyboardKey class >> named: aString [
 
 	"(KeyboardKey named: 'SHIFT_L') >>> (KeyboardKey value: 65505)"
 
-	^ KeyNameTable at: aString
+	^ KeyNameTable at: aString asString
 ]
 
 { #category : 'instance creation' }
@@ -1124,7 +1124,7 @@ KeyboardKey class >> named: aString ifNone: aBlock [
 
 	"(KeyboardKey named: 'SHIFT_L') >>> (KeyboardKey value: 65505)"
 
-	^ KeyNameTable at: aString ifAbsent: aBlock
+	^ KeyNameTable at: aString asString ifAbsent: aBlock
 ]
 
 { #category : 'accessing - keys - digits' }
@@ -1243,7 +1243,7 @@ KeyboardKey class >> unixVirtualKeyTable [
 
 { #category : 'unknownKeys' }
 KeyboardKey class >> unknownKeyName [
-	^#Unknown
+	^ 'Unknown'
 ]
 
 { #category : 'accessing - keys - navigation' }
@@ -1332,7 +1332,7 @@ KeyboardKey >> isArrowUp [
 
 { #category : 'testing' }
 KeyboardKey >> isUnkownKey [
-	 ^self name == self class unknownKeyName
+	 ^self name = self class unknownKeyName
 ]
 
 { #category : 'accessing' }
