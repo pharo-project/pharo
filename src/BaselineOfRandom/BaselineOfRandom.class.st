@@ -18,7 +18,6 @@ BaselineOfRandom >> baseline: spec [
 	spec for: #common do: [
 		spec baseline: 'CollectionsTests' with: [
 			spec
-				repository: (self packageRepositoryURLForSpec: spec);
 				className: 'BaselineOfCollections';
 				loads:
 					#( 'Collections-Abstract-Tests' 'Collections-Sequenceable-Tests' 'Collections-Unordered-Tests' 'Collections-Support-Tests' ) ].

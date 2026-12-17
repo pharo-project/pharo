@@ -32,7 +32,7 @@ DTMockPlugin class >> weight [
 	^ 40
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 DTMockPlugin >> hasBeenRun [
 	^ hasBeenRun
 ]

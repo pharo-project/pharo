@@ -12,7 +12,7 @@ Class {
 	#tag : 'Sets'
 }
 
-{ #category : 'building suites' }
+{ #category : 'testing' }
 IdentitySetTest class >> shouldInheritSelectors [
 
 ^true

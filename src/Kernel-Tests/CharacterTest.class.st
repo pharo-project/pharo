@@ -18,7 +18,7 @@ CharacterTest >> classToBeTested [
 	^ Character
 ]
 
-{ #category : 'tests - conversion' }
+{ #category : 'tests - converting' }
 CharacterTest >> testAsLowercaseBasicAsciiRange [
 	| lowercase uppercase |
 	lowercase  := 'abcdefghijklmnopqrstuvwxyz123456789'.
@@ -27,7 +27,7 @@ CharacterTest >> testAsLowercaseBasicAsciiRange [
 		self assert: char asLowercase equals: (lowercase at: index)]
 ]
 
-{ #category : 'tests - conversion' }
+{ #category : 'tests - converting' }
 CharacterTest >> testAsUppercaseBasicAsciiRange [
 	| lowercase uppercase |
 	lowercase  := 'abcdefghijklmnopqrstuvwxyz123456789'.

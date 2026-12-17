@@ -95,7 +95,7 @@ RBAddVariableAccessorTransformation >> getterMethod [
 	^ getterMethod
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 RBAddVariableAccessorTransformation >> privateTransform [
 
 	self

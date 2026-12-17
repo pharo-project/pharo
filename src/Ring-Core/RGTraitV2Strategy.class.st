@@ -13,7 +13,7 @@ Class {
 	#tag : 'Kernel'
 }
 
-{ #category : 'private - backend access' }
+{ #category : 'visiting' }
 RGTraitV2Strategy >> acceptVisitor: aVisitor [
 
 	^ aVisitor visitClass: self owner
@@ -91,19 +91,19 @@ RGTraitV2Strategy >> category: aString [
 	self announcer behaviorRecategorized: self."
 ]
 
-{ #category : 'private - backend access' }
+{ #category : 'accessing' }
 RGTraitV2Strategy >> classSide [
 
 	^ self owner metaclass
 ]
 
-{ #category : 'accessing' }
+{ #category : 'private - backend access' }
 RGTraitV2Strategy >> classTrait [
 
 	^ self backend forBehavior classTraitFor: self owner
 ]
 
-{ #category : 'accessing' }
+{ #category : 'private - backend access' }
 RGTraitV2Strategy >> classTrait: anRGMetatraitDefinition [
 
 	self backend forBehavior setClassTraitFor: self owner to: anRGMetatraitDefinition
@@ -177,7 +177,7 @@ RGTraitV2Strategy >> comment: anRGComment [
 	self owner announcer behaviorCommentModified: self
 ]
 
-{ #category : 'private - backend access' }
+{ #category : 'copying' }
 RGTraitV2Strategy >> copyForBehaviorDefinitionPostCopy [
 
 	| newVariables newSharedPools |
@@ -208,7 +208,7 @@ RGTraitV2Strategy >> defaultComment [
 	^ self owner defaultCommentStubIn: self owner
 ]
 
-{ #category : 'testing' }
+{ #category : 'default model values' }
 RGTraitV2Strategy >> defaultMetaClass [
 
 	^ self owner environment backend createNewUnresolvedMetaclassFor: self owner
@@ -304,7 +304,7 @@ RGTraitV2Strategy >> isTraitStrategy [
 	^ true
 ]
 
-{ #category : 'default model values' }
+{ #category : 'private - backend access' }
 RGTraitV2Strategy >> makeResolved [
 
 
@@ -453,7 +453,7 @@ RGTraitV2Strategy >> pvtRemoveSharedPool: anRGPoolVariableDefinition [
 	sharedPools remove: anRGPoolVariableDefinition
 ]
 
-{ #category : 'initialization' }
+{ #category : 'utilities' }
 RGTraitV2Strategy >> pvtResolvableProperties [
 
 	^ super pvtResolvableProperties, {
@@ -532,13 +532,13 @@ RGTraitV2Strategy >> sharedPoolsDo: aBlock [
 	self owner backend forBehavior sharedPoolsFor: self owner do: aBlock
 ]
 
-{ #category : 'private - backend access' }
+{ #category : 'utilities' }
 RGTraitV2Strategy >> sibling [
 
 	^ self owner metaclass
 ]
 
-{ #category : 'testing' }
+{ #category : 'utilities' }
 RGTraitV2Strategy >> storeName [
 
 	^ 'RGClass'

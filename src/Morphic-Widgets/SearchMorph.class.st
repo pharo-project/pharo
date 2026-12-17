@@ -156,7 +156,7 @@ SearchMorph >> showList [
 	super showList
 ]
 
-{ #category : 'protocol' }
+{ #category : 'event handling' }
 SearchMorph >> takeKeyboardFocus [
 	contentMorph takeKeyboardFocus
 ]

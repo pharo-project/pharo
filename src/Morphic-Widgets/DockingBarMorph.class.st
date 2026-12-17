@@ -334,7 +334,7 @@ DockingBarMorph >> color: aColor [
 	self updateColor
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 DockingBarMorph >> defaultBorderColor [
 	^ self theme menuBorderColor
 ]
@@ -344,7 +344,7 @@ DockingBarMorph >> defaultBorderWidth [
 	^ self theme dockingBarBorderWidth
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 DockingBarMorph >> defaultColor [
 	^ self theme settings derivedMenuColor
 ]
@@ -376,7 +376,7 @@ DockingBarMorph >> edgeToAdhereTo [
 		ifAbsent: [#none]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'geometry' }
 DockingBarMorph >> extent: aPoint [
 	"Change the receiver's extent.
 	optimized to not keep updating the (gradient) color!"
@@ -437,12 +437,12 @@ DockingBarMorph >> handleFocusEvent: evt [
 	selectedItem ifNotNil:[(selectedItem activateSubmenu: evt) ifTrue:[^self]]
 ]
 
-{ #category : 'events - processing' }
+{ #category : 'event handling' }
 DockingBarMorph >> handlesKeyboard: evt [
 	^ true
 ]
 
-{ #category : 'events - processing' }
+{ #category : 'event handling' }
 DockingBarMorph >> handlesMouseDown: evt [
 	^ true
 ]
@@ -545,7 +545,7 @@ DockingBarMorph >> justDroppedInto: aMorph event: anEvent [
 	self beFloating
 ]
 
-{ #category : 'events - processing' }
+{ #category : 'event handling' }
 DockingBarMorph >> keyDown: anEvent [
 	"Handle menu navigation"
 
@@ -565,7 +565,7 @@ DockingBarMorph >> morphicLayerNumber [
 	^ 11
 ]
 
-{ #category : 'events - processing' }
+{ #category : 'event handling' }
 DockingBarMorph >> mouseDown: anEvent [
 	"Release the mouse focus if clicked outside the receiver."
 
@@ -574,7 +574,7 @@ DockingBarMorph >> mouseDown: anEvent [
 	^super mouseDown: anEvent
 ]
 
-{ #category : 'events - processing' }
+{ #category : 'event handling' }
 DockingBarMorph >> mouseUp: evt [
 	"If we click on a selected item with an action we want to execute the action and deselect the menu item."
 
@@ -718,7 +718,7 @@ DockingBarMorph >> stayUp [
 	^ false
 ]
 
-{ #category : 'event handling' }
+{ #category : 'theme' }
 DockingBarMorph >> themeChanged [
 	self
 		color: self defaultColor;

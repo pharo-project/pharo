@@ -20,7 +20,7 @@ ReIfNotNilDoRule class >> ruleName [
 	^ 'Use "ifNotNil:" not "ifNotNilDo:"'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReIfNotNilDoRule class >> uniqueIdentifierName [
 
 	^ 'RuleIfNotNilDo'

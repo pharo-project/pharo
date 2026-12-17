@@ -53,7 +53,7 @@ ReChangeManager class >> counter [
 { #category : 'class initialization' }
 ReChangeManager class >> initialize [
 	"Renamed in Pharo 14"
-	self deprecatedAliases: { #RBRefactoryChangeManager }.
+	self deprecatedAliases: { #RBRefactoryChangeManager } in: #Pharo14.
 	
 	self nuke.
 	UndoSize := 20

@@ -27,6 +27,28 @@ MetacelloRepositorySpec >> acceptVisitor: aVisitor [
 	self error: 'Should not be visitable..'
 ]
 
+{ #category : 'private' }
+MetacelloRepositorySpec >> addedToGroup: aBlock [
+	"The repository aBlock creates, added to Monticello's default repository group. Its creation is timed when it is new to the group"
+
+	| repo group startTime |
+	
+	startTime := Time millisecondClockValue.
+	
+	repo := aBlock value.
+	group := MCRepositoryGroup default.
+	
+	"If it is a new repository we log the time to create it"
+
+	(group includes: repo) 
+		ifFalse: [ MetacelloNotification 
+			signal: 'Repository created for ' , self description 
+			milliSeconds: (Time millisecondClockValue - startTime)].
+	
+	group addRepository: repo.
+	^repo
+]
+
 { #category : 'mc support' }
 MetacelloRepositorySpec >> canUpgradeTo: aMetacelloRepositorySpec [
 
@@ -39,22 +61,7 @@ MetacelloRepositorySpec >> canUpgradeTo: aMetacelloRepositorySpec [
 { #category : 'mc support' }
 MetacelloRepositorySpec >> createRepository [
 
-	| repo group startTime |
-	
-	startTime := Time millisecondClockValue.
-	
-	repo := MetacelloPlatform current createRepository: self.
-	group := MCRepositoryGroup default.
-	
-	"If it is a new repository we log the time to create it"
-
-	(group includes: repo) 
-		ifFalse: [ MetacelloNotification 
-			signal: 'Repository created for ' , self description 
-			milliSeconds: (Time millisecondClockValue - startTime)].
-	
-	group addRepository: repo.
-	^repo
+	^ self addedToGroup: [ MetacelloPlatform current createRepository: self ]
 ]
 
 { #category : 'querying' }

@@ -11,7 +11,7 @@ Class {
 	#package : 'Athens-Morphic'
 }
 
-{ #category : 'drawing' }
+{ #category : 'rendering' }
 AthensCompositePaint >> athensFillPath: athensPath on: anAthensCanvas [
 
 	"This is a terminal method in rendering dispatch scheme
@@ -21,7 +21,7 @@ AthensCompositePaint >> athensFillPath: athensPath on: anAthensCanvas [
 				paint athensFillPath: athensPath on: anAthensCanvas ]
 ]
 
-{ #category : 'drawing' }
+{ #category : 'rendering' }
 AthensCompositePaint >> athensFillRectangle: aRect on: anAthensCanvas [
 	"This is a terminal method in rendering dispatch scheme
 	canvas->shape->paint. See AthensCanvas>>fillShape: "

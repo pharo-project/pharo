@@ -12,7 +12,7 @@ Class {
 	#tag : 'Kernel'
 }
 
-{ #category : 'private - backend access' }
+{ #category : 'visiting' }
 RGClassStrategy >> acceptVisitor: aVisitor [
 
 	^ aVisitor visitClass: self owner
@@ -90,7 +90,7 @@ RGClassStrategy >> category: aString [
 	self announcer behaviorRecategorized: self."
 ]
 
-{ #category : 'private - backend access' }
+{ #category : 'accessing' }
 RGClassStrategy >> classSide [
 
 	^ self owner metaclass
@@ -164,7 +164,7 @@ RGClassStrategy >> comment: anRGComment [
 	self owner announcer behaviorCommentModified: self
 ]
 
-{ #category : 'private - backend access' }
+{ #category : 'copying' }
 RGClassStrategy >> copyForBehaviorDefinitionPostCopy [
 
 	| newVariables newSharedPools |
@@ -190,7 +190,7 @@ RGClassStrategy >> defaultComment [
 	^ self owner defaultCommentStubIn: self owner
 ]
 
-{ #category : 'testing' }
+{ #category : 'default model values' }
 RGClassStrategy >> defaultMetaClass [
 
 	^ self owner environment backend createNewUnresolvedMetaclassFor: self owner
@@ -324,7 +324,7 @@ RGClassStrategy >> isClassStrategy [
 	^ true
 ]
 
-{ #category : 'default model values' }
+{ #category : 'private - backend access' }
 RGClassStrategy >> makeResolved [
 
 
@@ -464,7 +464,7 @@ RGClassStrategy >> pvtRemoveSharedPool: anRGPoolVariableDefinition [
 	sharedPools remove: anRGPoolVariableDefinition
 ]
 
-{ #category : 'initialization' }
+{ #category : 'utilities' }
 RGClassStrategy >> pvtResolvableProperties [
 
 	^ super pvtResolvableProperties, {
@@ -543,13 +543,13 @@ RGClassStrategy >> sharedPoolsDo: aBlock [
 	self owner backend forBehavior sharedPoolsFor: self owner do: aBlock
 ]
 
-{ #category : 'private - backend access' }
+{ #category : 'utilities' }
 RGClassStrategy >> sibling [
 
 	^ self owner metaclass
 ]
 
-{ #category : 'testing' }
+{ #category : 'utilities' }
 RGClassStrategy >> storeName [
 
 	^ 'RGClass'

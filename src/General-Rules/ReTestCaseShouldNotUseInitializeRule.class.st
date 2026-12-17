@@ -29,7 +29,7 @@ ReTestCaseShouldNotUseInitializeRule class >> ruleName [
 	^ 'Tests should not use initialize'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'running' }
 ReTestCaseShouldNotUseInitializeRule >> basicCheck: aClass [
 
 	| alteredVariables expectedVariables |

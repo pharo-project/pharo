@@ -14,7 +14,7 @@ Class {
 	#tag : 'Services'
 }
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 TKTMockService >> hasRun [
 
 	^ hasRun
@@ -29,13 +29,13 @@ TKTMockService >> initialize [
 	hasRun := false
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 TKTMockService >> isShutDown [
 
 	^ isShutDown
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 TKTMockService >> isStarted [
 
 	^ isStarted

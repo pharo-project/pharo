@@ -20,63 +20,63 @@ CoMockASTResultSetBuilder >> heuristic [
 	^ heuristic
 ]
 
-{ #category : 'accessing' }
+{ #category : 'visiting' }
 CoMockASTResultSetBuilder >> visitArrayNode: anArrayNode [
 
 	heuristic := #array.
 	^ super visitArrayNode: anArrayNode
 ]
 
-{ #category : 'accessing' }
+{ #category : 'visiting' }
 CoMockASTResultSetBuilder >> visitAssignmentNode: aAssignmentNode [
 
 	heuristic := #assignment.
 	^ super visitAssignmentNode: aAssignmentNode
 ]
 
-{ #category : 'accessing' }
+{ #category : 'visiting' }
 CoMockASTResultSetBuilder >> visitBlockNode: aNode [
 
 	heuristic := #block.
 	^ super visitBlockNode: aNode
 ]
 
-{ #category : 'accessing' }
+{ #category : 'visiting' }
 CoMockASTResultSetBuilder >> visitCascadeNode: aCascadeNode [
 
 	heuristic := #cascade.
 	^ super visitCascadeNode: aCascadeNode
 ]
 
-{ #category : 'accessing' }
+{ #category : 'visiting' }
 CoMockASTResultSetBuilder >> visitLiteralArrayNode: aNode [
 
 	heuristic := #literalArray.
 	^ super visitLiteralArrayNode: aNode
 ]
 
-{ #category : 'accessing' }
+{ #category : 'visiting' }
 CoMockASTResultSetBuilder >> visitLiteralValueNode: aNode [
 
 	heuristic := #literal.
 	^ super visitLiteralValueNode: aNode
 ]
 
-{ #category : 'accessing' }
+{ #category : 'visiting' }
 CoMockASTResultSetBuilder >> visitMessageNode: aNode [
 
 	heuristic := #message.
 	^ super visitMessageNode: aNode
 ]
 
-{ #category : 'accessing' }
+{ #category : 'visiting' }
 CoMockASTResultSetBuilder >> visitMethodNode: aNode [
 
 	heuristic := #method.
 	^ super visitMethodNode: aNode
 ]
 
-{ #category : 'accessing' }
+{ #category : 'visiting' }
 CoMockASTResultSetBuilder >> visitParseErrorNode: aNode [
 
 	heuristic := #error.
@@ -90,28 +90,28 @@ CoMockASTResultSetBuilder >> visitPragmaNode: aPragmaNode [
 	^ super visitPragmaNode: aPragmaNode
 ]
 
-{ #category : 'accessing' }
+{ #category : 'visiting' }
 CoMockASTResultSetBuilder >> visitReturnNode: aNode [
 
 	heuristic := #return.
 	^ super visitReturnNode: aNode
 ]
 
-{ #category : 'accessing' }
+{ #category : 'visiting' }
 CoMockASTResultSetBuilder >> visitSequenceNode: aNode [
 
 	heuristic := #sequence.
 	^ super visitSequenceNode: aNode
 ]
 
-{ #category : 'accessing' }
+{ #category : 'visiting' }
 CoMockASTResultSetBuilder >> visitThisContextNode: aNode [
 
 	heuristic := #thisContext.
 	^ super visitThisContextNode: aNode
 ]
 
-{ #category : 'accessing' }
+{ #category : 'visiting' }
 CoMockASTResultSetBuilder >> visitVariableNode: aNode [
 
 	heuristic := #variable.

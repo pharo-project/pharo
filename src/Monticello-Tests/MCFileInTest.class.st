@@ -73,7 +73,7 @@ MCFileInTest >> tearDown [
 	super tearDown
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MCFileInTest >> testStWriter [
 	
 	self

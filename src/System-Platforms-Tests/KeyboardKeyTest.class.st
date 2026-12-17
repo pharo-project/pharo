@@ -34,6 +34,14 @@ KeyboardKeyTest >> testNamed [
 ]
 
 { #category : 'tests' }
+KeyboardKeyTest >> testNamesAreStrings [
+	"The keys are named by Strings, the names they are looked up with"
+
+	self deny: (KeyboardKey named: 'A') name isSymbol.
+	self deny: (KeyboardKey value: 65505) name isSymbol
+]
+
+{ #category : 'tests' }
 KeyboardKeyTest >> testValue [
 	| key |
 	key := KeyboardKey value: 65505.

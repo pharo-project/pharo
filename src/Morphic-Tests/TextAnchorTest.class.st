@@ -15,7 +15,7 @@ TextAnchorTest >> setUp [
 		add: (TextAnchor new anchoredMorph: EllipseMorph new initialize)
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 TextAnchorTest >> testMorphInline [
 
 	| text morphTextAttribute |

@@ -231,7 +231,7 @@ Date >> addMonths: monthCount [
 	^ (Date year: year month: month day: day) translateTo: self offset
 ]
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 Date >> asDate [
 	"(Date year: 2018 month: 9 day: 28) asDate printString >>> '28 September 2018'"
 

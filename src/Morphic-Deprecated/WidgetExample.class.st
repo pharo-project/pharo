@@ -315,7 +315,7 @@ WidgetExample class >> exampleGroups [
 										newTabGroup:
 											{((dialog
 												newRow:
-													{(dialog newImage: (self iconNamed: #smallLeftFlushIcon)).
+													{(dialog newImage: (self iconNamed: #smallLeftFlush)).
 													(dialog newLabel: 'Page 1')})
 												->
 													(dialog

@@ -229,7 +229,7 @@ ClyActivityAnimationIconMorph >> currentIcon [
 	^ self class perform: (#refreshIcon , progress asString) asSymbol
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 ClyActivityAnimationIconMorph >> defaultColor [
 	^Color transparent
 ]

@@ -41,7 +41,7 @@ OSJoyAxisEvent >> axis: anObject [
 	axis := anObject
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 OSJoyAxisEvent >> hasMapping [
 	^ hasMapping
 ]

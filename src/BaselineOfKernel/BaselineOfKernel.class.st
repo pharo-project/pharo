@@ -21,44 +21,30 @@ BaselineOfKernel class >> testsPackageNames [
 BaselineOfKernel >> baseline: spec [
 
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
-
 	spec for: #common do: [
 		spec
-			baseline: 'Hermes' with: [
-				spec
-					repository: repository;
-					loads: #( 'Hermes' ) ];
+			baseline: 'Hermes' with: [ spec loads: #( 'Hermes' ) ];
 			baseline: 'Files-Tests' with: [
 				spec
 					className: 'BaselineOfFiles';
-					repository: repository;
 					loads: #( 'Tests' ) ];
 			baseline: 'Zinc-Character-Encoding-Tests' with: [
 				spec
 					className: 'BaselineOfZincCharacterEncoding';
-					repository: repository;
 					loads: #( 'Tests' ) ];
 			baseline: 'System-Platforms-Tests' with: [
 				spec
 					className: 'BaselineOfSystemPlatforms';
-					repository: repository;
 					loads: #( 'Tests' ) ];
 			baseline: 'Collections-Tests' with: [
 				spec
 					className: 'BaselineOfCollections';
-					repository: repository;
 					loads: #( 'KernelTests' ) ];
 			baseline: 'Announcements-Core-Tests' with: [
 				spec
 					className: 'BaselineOfAnnouncements';
-					repository: repository;
 					loads: #( 'Tests' ) ];
-			baseline: 'SystemFinalization' with: [
-				spec
-					repository: repository;
-					loads: #( 'Tests' ) ];
+			baseline: 'SystemFinalization' with: [ spec loads: #( 'Tests' ) ];
 			package: 'Announcements-Core';
 			package: 'Collections-Abstract';
 			package: 'Collections-DoubleLinkedList';
