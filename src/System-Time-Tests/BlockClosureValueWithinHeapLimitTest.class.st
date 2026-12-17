@@ -6,8 +6,8 @@ The heap limit is the number of bytes the heap may grow while the block runs, co
 Class {
 	#name : 'BlockClosureValueWithinHeapLimitTest',
 	#superclass : 'TestCase',
-	#category : 'System-Support-Tests-Base',
-	#package : 'System-Support-Tests',
+	#category : 'System-Time-Tests-Base',
+	#package : 'System-Time-Tests',
 	#tag : 'Base'
 }
 

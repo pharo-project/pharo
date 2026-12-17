@@ -6,8 +6,8 @@ I am signalled and caught by BlockClosure>>#valueWithinMilliseconds:withinHeapLi
 Class {
 	#name : 'HeapSpaceOut',
 	#superclass : 'Notification',
-	#category : 'System-Support-Exceptions',
-	#package : 'System-Support',
+	#category : 'System-Time-Exceptions',
+	#package : 'System-Time',
 	#tag : 'Exceptions'
 }
 
