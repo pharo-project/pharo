@@ -155,7 +155,7 @@ ClyMainItemCellMorph >> buildWithLabelIndentation [
 
 { #category : 'decorating' }
 ClyMainItemCellMorph >> checkboxMorphOn: aCheckbox [
-	"A checkbox without a label, in a transparent morph, as ClyMethodVisibilityMorph draws it"
+	"A checkbox without a label, in a transparent morph"
 
 	| checkboxMorph container |
 	checkboxMorph := CheckboxMorph on: aCheckbox selected: #isChecked changeSelected: #checked:.
