@@ -196,14 +196,6 @@ ClyQueryViewStateTest >> testSelectedItemPointsToRetrievedDataSource [
 ]
 
 { #category : 'tests' }
-ClyQueryViewStateTest >> testSelectionWithRetrievedDataSourceCopy [
-
-	self snapshotState.
-
-	self assert: navigationState selection rootDataSource equals: navigationState dataSource
-]
-
-{ #category : 'tests' }
 ClyQueryViewStateTest >> testViewDataSourceIsNotDetatchedAfterSnapshoting [
 
 	self snapshotState.

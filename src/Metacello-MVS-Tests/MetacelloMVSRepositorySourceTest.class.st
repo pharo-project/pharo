@@ -7,17 +7,26 @@ Class {
 	#instVars : [
 		'platform',
 		'repository',
-		'source'
+		'source',
+		'report'
 	],
 	#category : 'Metacello-MVS-Tests',
 	#package : 'Metacello-MVS-Tests'
 }
 
 { #category : 'helpers' }
-MetacelloMVSRepositorySourceTest >> fooAt: aVersionString [
-	"The baseline of Foo the source reads in github://acme/Foo at aVersionString"
+MetacelloMVSRepositorySourceTest >> fooAt: aVersionString ifFound: aBlock [
+	"Read the baseline of Foo in github://acme/Foo at aVersionString, given to aBlock when there is one; its problems are findings of report"
 
-	^ source baselineOf: 'Foo' in: 'github://acme/Foo' at: (MetacelloSemanticVersionNumber fromVersionString: aVersionString)
+	report := MetacelloMVSProjectVersion new
+		          request: MetacelloUserRequest new;
+		          yourself.
+	source
+		baselineOf: 'Foo'
+		in: 'github://acme/Foo'
+		at: (MetacelloSemanticVersionNumber fromVersionString: aVersionString)
+		into: report
+		ifFound: aBlock
 ]
 
 { #category : 'tests' }
@@ -54,23 +63,26 @@ MetacelloMVSRepositorySourceTest >> testAVersionInFileTreeFormatIsAWarning [
 	repository
 		version: 'v1.0.0' baseline: self fooBaseline;
 		fileFormat: #filetree.
-	self assert: ((self fooAt: 'v1.0.0') problems anySatisfy: [ :each |
-			 each first = #fileTreeFormat ])
+	self fooAt: 'v1.0.0' ifFound: [ :baseline | ].
+	self assert: (report findings anySatisfy: [ :each |
+			 each isWarning and: [ each kind = #fileTreeFormat ] ])
 ]
 
 { #category : 'tests' }
 MetacelloMVSRepositorySourceTest >> testAVersionInTonelFormatHasNoWarning [
 
 	repository version: 'v1.0.0' baseline: self fooBaseline.
-	self assert: (self fooAt: 'v1.0.0') problems isEmpty
+	self fooAt: 'v1.0.0' ifFound: [ :baseline | ].
+	self assert: report findings isEmpty
 ]
 
 { #category : 'tests' }
 MetacelloMVSRepositorySourceTest >> testAVersionWithoutBaselineIsAnError [
 
 	repository version: 'v1.0.0' baseline: nil.
-	self assert: ((self fooAt: 'v1.0.0') problems anySatisfy: [ :each |
-			 each first = #missingBaseline ])
+	self fooAt: 'v1.0.0' ifFound: [ :baseline | self fail: 'no baseline to read' ].
+	self assert: (report findings anySatisfy: [ :each |
+			 each isError and: [ each kind = #missingBaseline ] ])
 ]
 
 { #category : 'tests' }
@@ -85,11 +97,13 @@ MetacelloMVSRepositorySourceTest >> testAnswersTheVersionsOfTheRepository [
 { #category : 'tests' }
 MetacelloMVSRepositorySourceTest >> testReadsTheBaselineFromTheRepository [
 
-	| baseline |
+	| read |
 	repository version: 'v1.0.0' baseline: self fooBaseline.
-	baseline := self fooAt: 'v1.0.0'.
+	read := false.
+	self fooAt: 'v1.0.0' ifFound: [ :baseline |
+		read := true.
+		self assert: baseline repositoryDescription equals: 'github://acme/Foo:v1.0.0' ].
 	self
-		assert: baseline hasBaseline;
-		assert: baseline repositoryDescription equals: 'github://acme/Foo:v1.0.0';
-		assert: baseline problems isEmpty
+		assert: read;
+		assert: report findings isEmpty
 ]

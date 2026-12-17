@@ -72,6 +72,23 @@ MetacelloMVSBareNameTest >> setUp [
 ]
 
 { #category : 'tests' }
+MetacelloMVSBareNameTest >> testABareNameInAnUnreadableSiblingIsAnError [
+	"The repository of Foo cannot be read for Bar: the search cannot say Bar is not there, so it does not go on to the Pharo version"
+
+	| resolution |
+	self pharoVersionHoldsBar.
+	source
+		repository: 'github://acme/Foo'
+		at: 'v1.0.0'
+		unreadable: #( #( #repositoryFailure #error 'github://acme/Foo: network down' ) ).
+
+	resolution := self resolveFoo.
+
+	self deny: resolution resolves.
+	self assert: (resolution errors collect: [ :each | each kind ]) asArray equals: #( #repositoryFailure )
+]
+
+{ #category : 'tests' }
 MetacelloMVSBareNameTest >> testABareNameMissingFromItsRequesterTakesThePharoVersion [
 
 	| resolution |

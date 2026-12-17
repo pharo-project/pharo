@@ -21,6 +21,13 @@ MetacelloMVSRecordedRepositorySourceTest >> evaluate: aString [
 		   compileOrFail) valueWithReceiver: nil
 ]
 
+{ #category : 'helpers' }
+MetacelloMVSRecordedRepositorySourceTest >> fooIn: aRecordedSource [
+	"The project version of Foo v1.0.0 that aRecordedSource answers"
+
+	^ (MetacelloMVSResolver source: aRecordedSource) projectVersionOf: (self selectionOf: 'github://acme/Foo:v1.0.0' project: 'Foo')
+]
+
 { #category : 'tests' }
 MetacelloMVSRecordedRepositorySourceTest >> replayOf: aRootString [
 	"Resolve aRootString (github://acme/Name:version, whose project is Name) recording what the source written by hand answers, and answer the recorded source rebuilt from its code"
@@ -36,15 +43,14 @@ MetacelloMVSRecordedRepositorySourceTest >> replayOf: aRootString [
 { #category : 'tests' }
 MetacelloMVSRecordedRepositorySourceTest >> testReplaysAFailingBaseline [
 
-	| replayed projectVersion |
+	| replayed |
 	source repository: 'github://acme/Foo' versions: #( 'v1.0.0' ).
 	source
 		repository: 'github://acme/Foo'
 		at: 'v1.0.0'
-		baseline: (MetacelloBaselineDefinitions error: #missingBaseline text: 'github://acme/Foo v1.0.0 has no BaselineOfFoo').
+		unreadable: #( #( #missingBaseline #error 'github://acme/Foo v1.0.0 has no BaselineOfFoo' ) ).
 	replayed := self replayOf: 'github://acme/Foo:v1.0.0'.
-	projectVersion := (MetacelloMVSResolver source: replayed) projectVersionOf: (self selectionOf: 'github://acme/Foo:v1.0.0' project: 'Foo').
-	self assert: (projectVersion findings anySatisfy: [ :each | each isError and: [ each kind = #missingBaseline ] ])
+	self assert: ((self fooIn: replayed) findings anySatisfy: [ :each | each isError and: [ each kind = #missingBaseline ] ])
 ]
 
 { #category : 'tests' }
@@ -80,7 +86,7 @@ MetacelloMVSRecordedRepositorySourceTest >> testReplaysTheResolution [
 { #category : 'tests' }
 MetacelloMVSRecordedRepositorySourceTest >> testStoresItsBaselines [
 
-	| recorded copy baseline projectVersion |
+	| recorded copy fooVersion |
 	recorded := MetacelloMVSRecordedRepositorySource new
 		            repository: 'github://acme/Foo' versions: #( 'v1.0.0' );
 		            repository: 'github://acme/Bar' failsWith: 'no network';
@@ -96,22 +102,21 @@ MetacelloMVSRecordedRepositorySourceTest >> testStoresItsBaselines [
 		            repository: 'github://acme/Baz' at: 'v1.0.0' unreadable: #( #( #missingBaseline #error 'no baseline' ) );
 		            yourself.
 	copy := self evaluate: recorded storeString.
-	baseline := copy baselineOf: 'Foo' in: 'github://acme/Foo' at: (MetacelloSemanticVersionNumber fromVersionString: 'v1.0.0').
+	fooVersion := self fooIn: copy.
 	self
-		assert: baseline repositoryDescription equals: 'github://acme/Foo:v1.0.0/src';
-		assert: (baseline definitions detect: [ :each | each isClassDefinition ]) classVarNames asArray equals: #( #Version );
-		assert: baseline problems first equals: #( #writtenPath #warning 'writes the path src' );
+		assert: fooVersion repositoryDescription equals: 'github://acme/Foo:v1.0.0/src';
+		assert: (fooVersion findings collect: [ :each | { each kind. each severity. each text } ]) asArray
+		equals: #( #( #writtenPath #warning 'writes the path src' ) );
+		assert: (fooVersion references collect: [ :each | self descriptionOf: each ]) asArray equals: #( 'github://acme/Bar:v1.0.0' );
 		assert: (copy versionsOf: 'github://acme/Bar' ifFail: [ :text | text ]) equals: 'no network';
-		deny: (copy baselineOf: 'Baz' in: 'github://acme/Baz' at: (MetacelloSemanticVersionNumber fromVersionString: 'v1.0.0')) hasBaseline.
-	projectVersion := (MetacelloMVSResolver source: copy) projectVersionOf: (self selectionOf: 'github://acme/Foo:v1.0.0' project: 'Foo').
-	self assert: (projectVersion references collect: [ :each | self descriptionOf: each ]) asArray equals: #( 'github://acme/Bar:v1.0.0' )
+		assert: copy storeString equals: recorded storeString
 ]
 
 { #category : 'tests' }
 MetacelloMVSRecordedRepositorySourceTest >> testStoresOnlyTheMethodsOfTheBaselineClass [
 	"Like PCRE2: its baseline package also holds a formatter, which the reading of the baseline never compiles"
 
-	| recorded definitions copy baseline |
+	| recorded definitions copy |
 	definitions := (MetacelloBaselineDefinitions
 		                baselineClassNamed: 'BaselineOfFoo'
 		                method: (self baselineRequiring: {  })
@@ -129,8 +134,6 @@ MetacelloMVSRecordedRepositorySourceTest >> testStoresOnlyTheMethodsOfTheBaselin
 		            baseline: (MetacelloBaselineDefinitions definitions: definitions repository: 'github://acme/Foo:v1.0.0');
 		            yourself.
 	copy := self evaluate: recorded storeString.
-	baseline := copy baselineOf: 'Foo' in: 'github://acme/Foo' at: (MetacelloSemanticVersionNumber fromVersionString: 'v1.0.0').
-	self
-		assert: ((baseline definitions select: [ :each | each isMethodDefinition ]) collect: [ :each | each className ]) asArray
-		equals: #( 'BaselineOfFoo' )
+	self deny: (copy storeString includesSubstring: 'FooFormatter').
+	self assert: (copy storeString includesSubstring: 'BaselineOfFoo')
 ]
