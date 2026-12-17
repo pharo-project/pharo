@@ -547,7 +547,7 @@ MenuMorph >> addWithLabel: aLabelString enablement: anEnablementSelector action:
 		argumentList: EmptyArray
 ]
 
-{ #category : 'actions' }
+{ #category : 'accessing' }
 MenuMorph >> adoptPaneColor: paneColor [
 	"Change our color."
 
@@ -628,7 +628,7 @@ MenuMorph >> defaultTarget: anObject [
 	defaultTarget := anObject
 ]
 
-{ #category : 'initialization' }
+{ #category : 'submorphs - add/remove' }
 MenuMorph >> delete [
 
 	activeSubMenu ifNotNil:[activeSubMenu delete].
@@ -783,7 +783,7 @@ MenuMorph >> getFiltering: matchString [
 	^ self valueOfProperty: #matchString ifAbsentPut: [ String new ]
 ]
 
-{ #category : 'events' }
+{ #category : 'events - processing' }
 MenuMorph >> handleFocusEvent: evt [
 	"Handle focus events. Valid menu transitions are determined based on the menu currently holding the focus after the mouse went down on one of its children."
 	self processEvent: evt.
@@ -802,14 +802,14 @@ MenuMorph >> handleFocusEvent: evt [
 	popUpOwner ifNotNil:[(popUpOwner activateOwnerMenu: evt) ifTrue:[^self]]]
 ]
 
-{ #category : 'keyboard control' }
+{ #category : 'event handling' }
 MenuMorph >> handlesKeyboard: evt [
 	"Answer whether the receiver handles the keystroke represented by the event"
 
 	^ evt anyModifierKeyPressed not or: [evt commandKeyPressed and: [self commandKeyHandler isNotNil]]
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 MenuMorph >> handlesMouseDown: evt [
 	^true
 ]
@@ -907,7 +907,7 @@ MenuMorph >> justDroppedInto: aMorph event: evt [
 	stayUp ifFalse: [ evt hand newMouseFocus: self ]
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 MenuMorph >> keyDown: evt [
 	"Handle keboard item matching."
 
@@ -957,7 +957,7 @@ MenuMorph >> keyDown: evt [
 			self displayFiltered: evt ]
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 MenuMorph >> keyStroke: evt [
 	"Handle keboard item matching."
 
@@ -988,7 +988,7 @@ MenuMorph >> keyStroke: evt [
 	self displayFiltered: evt
 ]
 
-{ #category : 'keyboard control' }
+{ #category : 'event handling' }
 MenuMorph >> keyboardFocusChange: aBoolean [
 	"Notify change due to green border for keyboard focus"
 	super keyboardFocusChange: aBoolean.
@@ -1066,7 +1066,7 @@ MenuMorph >> morphicLayerNumber [
 	]
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 MenuMorph >> mouseDown: evt [
 	"Handle a mouse down event."
 	"Overridden to not grab on mouse down"
@@ -1082,7 +1082,7 @@ MenuMorph >> mouseDownInTitle: evt [
 	evt hand grabMorph: self
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 MenuMorph >> mouseUp: evt [
 	"Handle a mouse up event.
 	Note: This might be sent from a modal shell."
@@ -1405,14 +1405,14 @@ MenuMorph >> stayUp: aBoolean [
 	titleMorph ifNotNil: [ titleMorph updatePinForm ]
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 MenuMorph >> takesKeyboardFocus [
 	"Answer whether the receiver can normally take keyboard focus."
 
 	^true
 ]
 
-{ #category : 'menu' }
+{ #category : 'accessing' }
 MenuMorph >> target: aMorph [
 "Set defaultTarget since thats what we got.
 For the sake of targetSighting which assumes #target is a word we know."
@@ -1420,7 +1420,7 @@ For the sake of targetSighting which assumes #target is a word we know."
 	defaultTarget := aMorph
 ]
 
-{ #category : 'actions' }
+{ #category : 'theme' }
 MenuMorph >> themeChanged [
 	"Update the colour if specified."
 

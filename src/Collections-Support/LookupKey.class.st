@@ -19,7 +19,7 @@ LookupKey class >> key: aKey [
 	^self basicNew key: aKey
 ]
 
-{ #category : 'testing' }
+{ #category : 'comparing' }
 LookupKey >> < aLookupKey [
 	"Refer to the comment in Magnitude|<."
 

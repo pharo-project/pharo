@@ -6,7 +6,7 @@ Class {
 	#tag : 'Test'
 }
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBPullUpInstanceVariableRefactoringTest >> testShouldWarnWhenNotAllSubclassesDefineVariable [
 
 	self addClassHierarchy.

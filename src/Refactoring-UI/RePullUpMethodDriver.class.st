@@ -161,7 +161,7 @@ RePullUpMethodDriver >> gatherUserInput [
 	^ true
 ]
 
-{ #category : 'initialization' }
+{ #category : 'testing' }
 RePullUpMethodDriver >> hasFailedBehaviorPreservingPreconditions [
 
 	notOverrides := refactoring preconditionNoOverrides.

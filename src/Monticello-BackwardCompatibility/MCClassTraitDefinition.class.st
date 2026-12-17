@@ -174,7 +174,7 @@ MCClassTraitDefinition >> requirements [
 	^ { baseTrait }
 ]
 
-{ #category : 'accessing' }
+{ #category : 'comparing' }
 MCClassTraitDefinition >> sortKey [
 	^ self baseTrait , '.classTrait'
 ]

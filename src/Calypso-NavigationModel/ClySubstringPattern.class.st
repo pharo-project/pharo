@@ -52,7 +52,7 @@ ClySubstringPattern >> initialize [
 	isCaseSensitive := false
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ClySubstringPattern >> isCaseSensitive [
 	^ isCaseSensitive
 ]

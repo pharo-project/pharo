@@ -11,18 +11,15 @@ Class {
 	#package : 'BaselineOfFlashback'
 }
 
-{ #category : 'baseline' }
+{ #category : 'baselines' }
 BaselineOfFlashback >> baseline: spec [
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
 	spec
 		for: #common
 		do: [ 
 			"The tests decompile the examples of the compiler's tests"
 			spec baseline: 'CompilerTests' with: [
 				spec
-					repository: repository;
 					className: 'BaselineOfCompiler';
 					loads: #( 'OpalCompiler-Tests' ) ].
 

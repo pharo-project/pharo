@@ -157,7 +157,7 @@ RBAddParameterRefactoring >> newSelectorIsNotDefinedInTargetClassPrecondition [
 		  yourself
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 RBAddParameterRefactoring >> renameArgumentsIn: parseTree [
 	| newArgNames |
 	newArgNames := newArgs collect: [ :arg | arg name ].

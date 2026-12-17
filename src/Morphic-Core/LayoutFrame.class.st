@@ -239,7 +239,7 @@ LayoutFrame >> initialize [
 	rightFraction := bottomFraction := 1
 ]
 
-{ #category : 'printing' }
+{ #category : 'self evaluating' }
 LayoutFrame >> isSelfEvaluating [
 	^ false
 ]

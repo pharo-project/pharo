@@ -15,7 +15,7 @@ DTExpectedFailureResultType class >> backgroundColorStyle [
 	^ 'testExpectedFailure'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 DTExpectedFailureResultType >> isExpectedFailure [
 	^ true
 ]

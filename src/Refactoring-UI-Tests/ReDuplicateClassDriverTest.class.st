@@ -52,7 +52,7 @@ ReDuplicateClassDriverTest >> tearDown [
 
 { #category : 'tests' }
 ReDuplicateClassDriverTest >> testDuplicateClass [
-	| driver rbClass driverChanges methodChanges |
+	| driver rbClass driverChanges methodChanges classAddition |
 	
 	testingEnvironment := RBClassEnvironment classes: {
 			                      ReClassToBeDuplicated.
@@ -67,14 +67,35 @@ ReDuplicateClassDriverTest >> testDuplicateClass [
 
 	driver runRefactoring.
 	driverChanges := driver refactoring changes.
-	self assert: driverChanges changes size equals: 5.
+	self assert: driverChanges changes size equals: 4.
 
 	methodChanges := driverChanges changes select: [ :amc |
 		                 amc isKindOf: ReAddMethodChange ].
 	self
 		assert: (methodChanges select: [ :mc |
 				 mc selector = #hash or: [ mc selector = #= ] ]) size
-		equals: 2
+		equals: 2.
+
+	classAddition := driverChanges changes detect: [ :c |
+		                 c isKindOf: ReAddClassChange ].
+	self
+		assert: (classAddition builder slots collect: [ :each | each name ] as: Array)
+		equals: #( #instVar1 )
+]
+
+{ #category : 'tests' }
+ReDuplicateClassDriverTest >> testDuplicateClassDialogStartsOnTheSuperclassOfTheClass [
+	"Array makes ArrayedCollection the first superclass of the list"
+
+	| driver |
+	testingEnvironment := RBClassEnvironment classes: {
+		                      ReChangeMock.
+		                      ReChangeMock superclass.
+		                      Array }.
+	driver := ReDuplicateClassDriver className: ReChangeMock name.
+	driver scopes: { testingEnvironment }.
+
+	self assert: driver newRequestClassDialog selectedSuperclass equals: ReChangeMock superclass
 ]
 
 { #category : 'tests' }
@@ -110,7 +131,7 @@ ReDuplicateClassDriverTest >> testDuplicateClassWithTrait [
 
 	driver runRefactoring.
 	driverChanges := driver refactoring changes.
-	self assert: driverChanges changes size equals: 5.
+	self assert: driverChanges changes size equals: 4.
 
 	methodChanges := driverChanges changes select: [ :amc |
 		                 amc isKindOf: ReAddMethodChange ].
@@ -123,7 +144,10 @@ ReDuplicateClassDriverTest >> testDuplicateClassWithTrait [
 		                 c isKindOf: ReAddClassChange ].
 	self
 		assert: classAddition traitComposition asString
-		equals: ReClassToBeDuplicatedWithTraits traitCompositionString
+		equals: ReClassToBeDuplicatedWithTraits traitCompositionString.
+	self
+		assert: (classAddition builder slots collect: [ :each | each name ] as: Array)
+		equals: #( #instVar1 )
 ]
 
 { #category : 'tests' }
@@ -141,4 +165,18 @@ ReDuplicateClassDriverTest >> testDuplicateClassWithoutTagDoesNotCrash [
 		shouldnt: [ dialog := driver newRequestClassDialog ]
 		raise: NotFound.
 	self assert: dialog isNotNil
+]
+
+{ #category : 'tests' }
+ReDuplicateClassDriverTest >> testDuplicateTraitDialogStartsOnASuperclass [
+	"A trait has no superclass: the list keeps its first one, which Duplicate Class ignores for a trait"
+
+	| driver |
+	testingEnvironment := RBClassEnvironment classes: {
+		                      TReTraitToBeUsedInDuplication.
+		                      Object }.
+	driver := ReDuplicateClassDriver className: TReTraitToBeUsedInDuplication name.
+	driver scopes: { testingEnvironment }.
+
+	self assert: driver newRequestClassDialog selectedSuperclass isNotNil
 ]

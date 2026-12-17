@@ -987,6 +987,16 @@ OrderedCollectionTest >> testIncludesElementIsNotThere [
 	self deny: (self empty includes: self elementNotInForOccurrences)
 ]
 
+{ #category : 'tests - includes' }
+OrderedCollectionTest >> testIncludesInOrder [
+
+	self assert: (#( 1 5 2 8 3 ) includesInOrder: #( 1 2 3 )).
+	self assert: (#( 1 nil 2 ) includesInOrder: #( nil 2 )).
+	self assert: (#( 1 2 ) includesInOrder: #(  )).
+	self deny: (#( 1 5 2 8 3 ) includesInOrder: #( 3 2 )).
+	self deny: (#(  ) includesInOrder: #( 1 ))
+]
+
 { #category : 'tests - enumerating' }
 OrderedCollectionTest >> testIndexOfWithDuplicates [
 	| collection indices bagOfIndices |
@@ -1042,6 +1052,54 @@ OrderedCollectionTest >> testRemoveAt [
 OrderedCollectionTest >> testRemoveDuplicates [
 	self assert: #(7 42 7 42 9) asOrderedCollection removeDuplicates equals: #(7 42 9) asOrderedCollection.
 	self assert: #(1 2 3) asOrderedCollection removeDuplicates equals: #(1 2 3) asOrderedCollection
+]
+
+{ #category : 'tests - removing' }
+OrderedCollectionTest >> testRemoveDuplicatesAnswersTheReceiver [
+
+	| collection |
+	collection := #( 7 42 7 ) asOrderedCollection.
+	self assert: collection removeDuplicates identicalTo: collection.
+	self assert: collection equals: #( 7 42 ) asOrderedCollection
+]
+
+{ #category : 'tests - removing' }
+OrderedCollectionTest >> testRemoveDuplicatesKeepsTheFirstOccurrence [
+
+	| first second collection |
+	first := 'a' copy.
+	second := 'a' copy.
+	collection := OrderedCollection with: first with: 'b' with: second.
+	collection removeDuplicates.
+	self assert: collection size equals: 2.
+	self assert: collection first identicalTo: first
+]
+
+{ #category : 'tests - removing' }
+OrderedCollectionTest >> testRemoveDuplicatesOnCollectionOfEqualElements [
+
+	self assert: #( 5 5 5 5 ) asOrderedCollection removeDuplicates equals: #( 5 ) asOrderedCollection
+]
+
+{ #category : 'tests - removing' }
+OrderedCollectionTest >> testRemoveDuplicatesOnCollectionWithoutDuplicates [
+
+	self assert: #( 3 1 2 ) asOrderedCollection removeDuplicates equals: #( 3 1 2 ) asOrderedCollection
+]
+
+{ #category : 'tests - removing' }
+OrderedCollectionTest >> testRemoveDuplicatesOnEmptyCollection [
+
+	self assertEmpty: OrderedCollection new removeDuplicates
+]
+
+{ #category : 'tests - removing' }
+OrderedCollectionTest >> testRemoveDuplicatesOnLargeCollectionIsLinear [
+
+	| collection |
+	collection := (1 to: 200000) collect: [ :index | index \\ 100 ] as: OrderedCollection.
+	self should: [ collection removeDuplicates ] notTakeMoreThanMilliseconds: 1000.
+	self assert: collection size equals: 100
 ]
 
 { #category : 'tests - removing' }

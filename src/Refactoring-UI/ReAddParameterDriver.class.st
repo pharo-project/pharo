@@ -51,25 +51,25 @@ ReAddParameterDriver >> browseOverrides [
 	asImplementorsOf: newMessage selector
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ReAddParameterDriver >> canAddArgs [
 
 	^ true
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ReAddParameterDriver >> canEditName [
 
 	^ false
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ReAddParameterDriver >> canRemoveArgs [
 
 	^ false
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ReAddParameterDriver >> canRenameArgs [
 
 	^ true

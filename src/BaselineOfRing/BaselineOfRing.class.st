@@ -5,7 +5,7 @@ Class {
 	#package : 'BaselineOfRing'
 }
 
-{ #category : 'accessing' }
+{ #category : 'baselines' }
 BaselineOfRing >> baseline: spec [
 	<baseline>
 	spec for: #common

@@ -40,19 +40,19 @@ ModelMorph class >> mouseOverForKeyboardFocus: aBoolean [
 	MouseOverForKeyboardFocus := aBoolean
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 ModelMorph >> defaultBorderColor [
 	"answer the default border color/fill style for the receiver"
 	^ Color yellow
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 ModelMorph >> defaultBounds [
 "answer the default bounds for the receiver"
 	^ 0 @ 0 corner: 200 @ 100
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 ModelMorph >> defaultColor [
 	"answer the default color/fill style for the receiver"
 	^ Color transparent

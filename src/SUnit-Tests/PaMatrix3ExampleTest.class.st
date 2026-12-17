@@ -12,7 +12,7 @@ Class {
 	#tag : 'Parametrized'
 }
 
-{ #category : 'private' }
+{ #category : 'building suites' }
 PaMatrix3ExampleTest class >> testParameters [
 
 	^ ParametrizedTestMatrix new

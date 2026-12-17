@@ -166,7 +166,7 @@ RubTextSegmentMorph >> computeVertices [
 		ifFalse: [ self computeStraightVertices ]
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 RubTextSegmentMorph >> defaultColor [
 	^ Color red
 ]

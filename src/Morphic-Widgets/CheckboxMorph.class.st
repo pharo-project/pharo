@@ -349,7 +349,7 @@ CheckboxMorph >> setStateSelector: anObject [
 	setStateSelector := anObject
 ]
 
-{ #category : 'focus handling' }
+{ #category : 'event handling' }
 CheckboxMorph >> takesKeyboardFocus [
 	"Answer whether the receiver can normally take keyboard focus."
 

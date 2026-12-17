@@ -4,5 +4,5 @@ Extension { #name : 'ReClassRepackagingChange' }
 ReClassRepackagingChange class >> initialize [
 	"Renamed in Pharo 14"
 
-	self deprecatedAliases: { #RBClassRepackagingChange }
+	self deprecatedAliases: { #RBClassRepackagingChange } in: #Pharo14
 ]

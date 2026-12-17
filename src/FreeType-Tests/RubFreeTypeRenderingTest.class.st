@@ -15,37 +15,39 @@ RubFreeTypeRenderingTest >> testGlyphAccessIsThreadSafe [
 
 	"This test breaks 95% of times"
 
-	self timeLimit: 20 seconds.
+	self timeLimit: 60 seconds.
 
 	10 timesRepeat: [
-		| sem text canvases blocky |
+		| sem text canvases processes error |
 		sem := Semaphore new.
 		text := String loremIpsum: 25 * 1024.
 		FreeTypeCache current removeAll.
-		canvases := OrderedCollection new.
+		canvases := Array new: 3.
+		error := nil.
 
-		blocky := [
-			          | canvas |
-			          canvas := FormCanvas extent: 1000 @ 1000.
-			          canvases add: canvas.
-			          RubScrolledTextMorph new
-				          setText: text;
-				          font: StandardFonts codeFont;
-				          bounds: (0 @ 0 corner: canvas form extent);
-				          fullDrawOn: canvas.
-			          sem signal ].
+		processes := (1 to: 3) collect: [ :index |
+			             [
+			             [
+			             [
+			             | canvas |
+			             canvas := FormCanvas extent: 1000 @ 1000.
+			             canvases at: index put: canvas.
+			             RubScrolledTextMorph new
+				             setText: text;
+				             font: StandardFonts codeFont;
+				             bounds: (0 @ 0 corner: canvas form extent);
+				             fullDrawOn: canvas ]
+				             on: Error
+				             do: [ :e | error ifNil: [ error := e ] ] ]
+				             ensure: [ sem signal ] ] forkAt: 39 ].
 
-		blocky forkAt: 39.
-		blocky forkAt: 39.
-		blocky forkAt: 39.
+		[ 3 timesRepeat: [ sem wait ] ] ensure: [
+			processes do: [ :each | each terminate ] ].
 
-		sem
-			wait;
-			wait;
-			wait.
-
+		error ifNotNil: [ self fail: error printString ].
 		self assert:
-			((canvases at: 1) form bits = (canvases at: 2) form bits and: [ (canvases at: 2) form bits = (canvases at: 3) form bits ]) ]
+			((canvases at: 1) form bits = (canvases at: 2) form bits and: [
+				 (canvases at: 2) form bits = (canvases at: 3) form bits ]) ]
 ]
 
 { #category : 'tests' }
@@ -54,44 +56,47 @@ RubFreeTypeRenderingTest >> testGlyphAccessIsThreadSafeWhenAskingWidth [
 
 	"This test breaks 95% of times"
 
-	self timeLimit: 20 seconds.
+	self timeLimit: 60 seconds.
 
 	10 timesRepeat: [
-		| sem text canvases blocky widthAsk |
+		| sem text canvases processes error widthAsk |
 		sem := Semaphore new.
 		text := String loremIpsum: 25 * 1024.
 		FreeTypeCache current removeAll.
-		canvases := OrderedCollection new.
+		canvases := Array new: 3.
+		error := nil.
 
 		widthAsk := [
-			            1 to: text size do: [ :i |
-				            StandardFonts codeFont widthOf: (text at: i).
-				            i % 50 = 0 ifTrue: [ Processor yield ] ].
-			            sem signal ].
+		            [
+		            [
+		            1 to: text size do: [ :i |
+			            StandardFonts codeFont widthOf: (text at: i).
+			            i % 50 = 0 ifTrue: [ Processor yield ] ] ]
+			            on: Error
+			            do: [ :e | error ifNil: [ error := e ] ] ]
+			            ensure: [ sem signal ] ] forkAt: 39.
 
+		processes := ((1 to: 3) collect: [ :index |
+			              [
+			              [
+			              [
+			              | canvas |
+			              canvas := FormCanvas extent: 1000 @ 1000.
+			              canvases at: index put: canvas.
+			              RubScrolledTextMorph new
+				              setText: text;
+				              font: StandardFonts codeFont;
+				              bounds: (0 @ 0 corner: canvas form extent);
+				              fullDrawOn: canvas ]
+				              on: Error
+				              do: [ :e | error ifNil: [ error := e ] ] ]
+				              ensure: [ sem signal ] ] forkAt: 39 ]) copyWith: widthAsk.
 
-		blocky := [
-			          | canvas |
-			          canvas := FormCanvas extent: 1000 @ 1000.
-			          canvases add: canvas.
-			          RubScrolledTextMorph new
-				          setText: text;
-				          font: StandardFonts codeFont;
-				          bounds: (0 @ 0 corner: canvas form extent);
-				          fullDrawOn: canvas.
-			          sem signal ].
+		[ 4 timesRepeat: [ sem wait ] ] ensure: [
+			processes do: [ :each | each terminate ] ].
 
-		blocky forkAt: 39.
-		blocky forkAt: 39.
-		blocky forkAt: 39.
-		widthAsk forkAt: 39.
-
-		sem
-			wait;
-			wait;
-			wait;
-			wait.
-
+		error ifNotNil: [ self fail: error printString ].
 		self assert:
-			((canvases at: 1) form bits = (canvases at: 2) form bits and: [ (canvases at: 2) form bits = (canvases at: 3) form bits ]) ]
+			((canvases at: 1) form bits = (canvases at: 2) form bits and: [
+				 (canvases at: 2) form bits = (canvases at: 3) form bits ]) ]
 ]

@@ -9,7 +9,7 @@ Class {
 	#tag : 'Base'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGMetaclassDefinitionTest >> testAsMetaclassDefinition [
 	| rgClass class |
 	class := Class class.

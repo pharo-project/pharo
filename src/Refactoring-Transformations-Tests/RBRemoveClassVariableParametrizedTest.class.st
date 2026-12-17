@@ -23,7 +23,7 @@ RBRemoveClassVariableParametrizedTest >> setUp [
 	model := self modelOnClasses: { RBTransformationRuleTestData . RBLintRuleTestData }
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveClassVariableParametrizedTest >> testFailureNonExistantName [
 
 	self shouldFail: (self createRefactoringWithModel: model andArguments:
