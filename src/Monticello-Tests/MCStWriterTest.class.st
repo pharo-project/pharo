@@ -223,6 +223,27 @@ MCStWriterTest >> testInitializerDefinition [
 ]
 
 { #category : 'tests' }
+MCStWriterTest >> testInitializerOfAnAliasIsWritten [
+	"An alias is a name of the environment bound to a class with another name, like a deprecated class name. The writer must still write the initializer of a class definition with that name."
+
+	| initializer |
+	writer environment: (SystemDictionary new
+		 at: #MCMockAlias put: MCMockClassA;
+		 yourself).
+	initializer := MCMethodDefinition
+		               className: #MCMockAlias
+		               classIsMeta: true
+		               selector: #initialize
+		               category: 'class initialization'
+		               timeStamp: nil
+		               source: 'initialize'.
+
+	writer writeDefinitions: { initializer }.
+
+	self assert: (stream contents includesSubstring: 'MCMockAlias initialize')
+]
+
+{ #category : 'tests' }
 MCStWriterTest >> testMethodDefinition [
 
 	| line |

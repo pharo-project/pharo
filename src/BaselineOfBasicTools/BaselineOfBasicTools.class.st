@@ -41,7 +41,6 @@ BaselineOfBasicTools >> baseline: spec [
 				baseline: 'SUnit' with: [ spec loads: 'Core' ];
 				baseline: 'Debugging' with: [ spec loads: 'Core' ];
 				baseline: 'UnifiedFFI';
-				baseline: 'ThreadedFFI';
 				baseline: 'UIInfrastructure';
 				baseline: 'UI';
 				baseline: 'Reflectivity';

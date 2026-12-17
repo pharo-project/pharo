@@ -189,6 +189,13 @@ ClyDataSource >> expansionChanged [
 	self table resetFunction
 ]
 
+{ #category : 'queries' }
+ClyDataSource >> findBrowserItemsWith: actualObjects [
+	"Unlike #findItemsWith:, I return the browser items, with nil in place of each absent object"
+
+	^self itemCursor findItemsWith: actualObjects
+]
+
 { #category : 'private' }
 ClyDataSource >> findCachedElementWith: anEnvironmentItem ifAbsent: absentBlock [
 	self subclassResponsibility
