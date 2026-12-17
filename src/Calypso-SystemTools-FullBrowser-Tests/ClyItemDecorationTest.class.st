@@ -41,20 +41,21 @@ ClyItemDecorationTest >> package [
 ]
 
 { #category : 'tests' }
-ClyItemDecorationTest >> testAbstractClassIsItalicAndLighter [
-	| plainColor label |
+ClyItemDecorationTest >> testAbstractClassIsItalicAndFaded [
+	| cell plainColor |
 	plainColor := ClyRecordingItemCellMorph new label color.
-	label := self labelOf: ClyClass1FromP1Mock decoratedBy: ClyAbstractClassTableDecorator.
-	self assert: (label emphasis anyMask: TextEmphasis italic emphasisCode).
-	self assert: label color equals: plainColor contrastingColorAdjustment contrastingColorAdjustment
+	cell := self cellOf: ClyClass1FromP1Mock decoratedBy: ClyAbstractClassTableDecorator.
+	self assert: (cell label emphasis anyMask: TextEmphasis italic emphasisCode).
+	self assert: cell label color equals: (cell fadedColorOf: plainColor)
 ]
 
 { #category : 'tests' }
 ClyItemDecorationTest >> testAbstractClassKeepsTheStrikeOutOfDeprecation [
-	| label |
-	label := (self cellOf: ClyClass1FromP1Mock decoratedByAll: { ClyDeprecatedItemTableDecorator. ClyAbstractClassTableDecorator }) label.
-	self assert: (label emphasis anyMask: TextEmphasis struckOut emphasisCode).
-	self assert: (label emphasis anyMask: TextEmphasis italic emphasisCode)
+	| decorators cell |
+	decorators := { ClyDeprecatedItemTableDecorator. ClyAbstractClassTableDecorator }.
+	cell := self cellOf: ClyClass1FromP1Mock decoratedByAll: decorators.
+	self assert: (cell label emphasis anyMask: TextEmphasis struckOut emphasisCode).
+	self assert: (cell label emphasis anyMask: TextEmphasis italic emphasisCode)
 ]
 
 { #category : 'tests' }

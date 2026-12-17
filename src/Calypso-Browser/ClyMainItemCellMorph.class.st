@@ -105,15 +105,15 @@ ClyMainItemCellMorph >> beBold [
 ]
 
 { #category : 'decorating' }
-ClyMainItemCellMorph >> beItalic [
+ClyMainItemCellMorph >> beFaded [
 
-	label clyAddEmphasis: TextEmphasis italic
+	label color: (self fadedColorOf: label color)
 ]
 
 { #category : 'decorating' }
-ClyMainItemCellMorph >> beLighter [
+ClyMainItemCellMorph >> beItalic [
 
-	label color: label color contrastingColorAdjustment contrastingColorAdjustment
+	label clyAddEmphasis: TextEmphasis italic
 ]
 
 { #category : 'decorating' }
@@ -284,6 +284,13 @@ ClyMainItemCellMorph >> expandedButton [
 		borderWidth: 0
 ]
 
+{ #category : 'decorating' }
+ClyMainItemCellMorph >> fadedColorOf: aColor [
+	"A light colour becomes darker and a dark one lighter, so the name stands out less in any theme"
+
+	^ aColor contrastingColorAdjustment contrastingColorAdjustment
+]
+
 { #category : 'initialization' }
 ClyMainItemCellMorph >> initialize [
 	super initialize.
@@ -338,8 +345,8 @@ ClyMainItemCellMorph >> showStyleOf: aRowDecoration [
 	aRowDecoration isStruckOut ifTrue: [ self beStruckOut ].
 	aRowDecoration isSmaller ifTrue: [ self beSmaller ].
 	label color: (self colorOfMeaning: aRowDecoration colorMeaning).
-	"Lighter changes the colour of the meaning, so it comes after it"
-	aRowDecoration isLighter ifTrue: [ self beLighter ]
+	"Fading changes the colour of the meaning, so it comes after it"
+	aRowDecoration isFaded ifTrue: [ self beFaded ]
 ]
 
 { #category : 'accessing' }

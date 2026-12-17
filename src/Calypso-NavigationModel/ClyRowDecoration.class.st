@@ -16,8 +16,8 @@ Class {
 		'definitionCheckbox',
 		'extraCheckboxes',
 		'isItalic',
-		'isLighter',
-		'usesFullIndentation'
+		'usesFullIndentation',
+		'isFaded'
 	],
 	#category : 'Calypso-NavigationModel-Model',
 	#package : 'Calypso-NavigationModel',
@@ -50,15 +50,15 @@ ClyRowDecoration >> beBold [
 ]
 
 { #category : 'decorating' }
-ClyRowDecoration >> beItalic [
+ClyRowDecoration >> beFaded [
 
-	isItalic := true
+	isFaded := true
 ]
 
 { #category : 'decorating' }
-ClyRowDecoration >> beLighter [
+ClyRowDecoration >> beItalic [
 
-	isLighter := true
+	isItalic := true
 ]
 
 { #category : 'decorating' }
@@ -147,7 +147,7 @@ ClyRowDecoration >> initialize [
 	isBold := false.
 	isItalic := false.
 	isStruckOut := false.
-	isLighter := false.
+	isFaded := false.
 	isSmaller := false.
 	usesFullIndentation := false.
 	colorMeaning := #normal
@@ -160,15 +160,15 @@ ClyRowDecoration >> isBold [
 ]
 
 { #category : 'accessing' }
-ClyRowDecoration >> isItalic [
+ClyRowDecoration >> isFaded [
 
-	^ isItalic
+	^ isFaded
 ]
 
 { #category : 'accessing' }
-ClyRowDecoration >> isLighter [
+ClyRowDecoration >> isItalic [
 
-	^ isLighter
+	^ isItalic
 ]
 
 { #category : 'accessing' }

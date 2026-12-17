@@ -81,20 +81,20 @@ ClyMainItemCellDecorationTest >> testShowsBoldAndStruckOut [
 ]
 
 { #category : 'tests' }
+ClyMainItemCellDecorationTest >> testShowsFaded [
+	| color |
+	color := cell label color.
+	decoration beFaded.
+	cell showDecoration: decoration.
+	self assert: cell label color equals: (cell fadedColorOf: color)
+]
+
+{ #category : 'tests' }
 ClyMainItemCellDecorationTest >> testShowsItalic [
 
 	decoration beItalic.
 	cell showDecoration: decoration.
 	self assert: (cell label emphasis anyMask: TextEmphasis italic emphasisCode)
-]
-
-{ #category : 'tests' }
-ClyMainItemCellDecorationTest >> testShowsLighter [
-	| color |
-	color := cell label color.
-	decoration beLighter.
-	cell showDecoration: decoration.
-	self assert: cell label color equals: color contrastingColorAdjustment contrastingColorAdjustment
 ]
 
 { #category : 'tests' }

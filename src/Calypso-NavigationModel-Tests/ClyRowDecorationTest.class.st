@@ -82,7 +82,7 @@ ClyRowDecorationTest >> testNewDecorationIsPlain [
 	self deny: decoration isBold.
 	self deny: decoration isItalic.
 	self deny: decoration isStruckOut.
-	self deny: decoration isLighter.
+	self deny: decoration isFaded.
 	self deny: decoration isSmaller.
 	self deny: decoration usesFullIndentation.
 	self assert: decoration colorMeaning equals: #normal
@@ -94,12 +94,12 @@ ClyRowDecorationTest >> testStylesAddUp [
 	decoration beBold.
 	decoration beItalic.
 	decoration beStruckOut.
-	decoration beLighter.
+	decoration beFaded.
 	decoration beSmaller.
 	self assert: decoration isBold.
 	self assert: decoration isItalic.
 	self assert: decoration isStruckOut.
-	self assert: decoration isLighter.
+	self assert: decoration isFaded.
 	self assert: decoration isSmaller
 ]
 

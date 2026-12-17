@@ -18,7 +18,7 @@ ClyAbstractClassTableDecorator class >> browserPluginClass [
 ClyAbstractClassTableDecorator class >> decorateTableCell: anItemCellMorph of: aDataSourceItem [
 
 	anItemCellMorph beItalic.
-	anItemCellMorph beLighter.
+	anItemCellMorph beFaded.
 	super decorateTableCell: anItemCellMorph of: aDataSourceItem.
 ]
 
