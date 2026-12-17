@@ -227,7 +227,7 @@ TabManagerMorph >> initialize [
 	self addMorphs
 ]
 
-{ #category : 'initialization' }
+{ #category : 'layout' }
 TabManagerMorph >> minExtent [
 
 	^ (100@50) * self displayScaleFactor
@@ -375,7 +375,7 @@ TabManagerMorph >> tabsChanged [
 	"Nothing to do"
 ]
 
-{ #category : 'initialization' }
+{ #category : 'theme' }
 TabManagerMorph >> themeChanged [
 	super themeChanged.
 	toolbar themeChanged.

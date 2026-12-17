@@ -84,7 +84,7 @@ RBReplaceSubtreeTransformation >> checkPreconditions [
 	self eagerlyCheckApplicabilityPreconditions 
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 RBReplaceSubtreeTransformation >> privateTransform [
 	| tree oldTree newTree |
 	tree := self definingClass parseTreeForSelector: selector.

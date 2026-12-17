@@ -88,7 +88,7 @@ ReflectiveMethod >> destroyTwin [
 	self class codeChangeAnnouncer unsubscribe: self
 ]
 
-{ #category : 'forwarding' }
+{ #category : 'reflective operations' }
 ReflectiveMethod >> doesNotUnderstand: aMessage [
 	^aMessage sendTo: compiledMethod
 ]

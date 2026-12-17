@@ -11,7 +11,7 @@ Class {
 	#tag : 'Potential Bugs'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReMissingSuperSendsRule class >> checksMethod [
 	^ true
 ]
@@ -33,7 +33,7 @@ ReMissingSuperSendsRule class >> severity [
 	^ 'error'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReMissingSuperSendsRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

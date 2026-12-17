@@ -14,7 +14,7 @@ Class {
 	#tag : 'Base'
 }
 
-{ #category : 'stream protocol' }
+{ #category : 'accessing' }
 MemoryFileSystemFile >> at: index [
 	index > bytes size
 		ifTrue: [ SubscriptOutOfBounds
@@ -25,7 +25,7 @@ MemoryFileSystemFile >> at: index [
 	^ bytes at: index
 ]
 
-{ #category : 'stream protocol' }
+{ #category : 'accessing' }
 MemoryFileSystemFile >> at: index put: anObject [
 	index > bytes size
 		ifTrue: [ self grow ].

@@ -63,7 +63,7 @@ RGMetaclassStrategy >> comment [
 	^ self baseClass comment
 ]
 
-{ #category : 'private - backend access' }
+{ #category : 'default model values' }
 RGMetaclassStrategy >> defaultMetaClass [
 
 	"will be set correctly together with baseClass"
@@ -102,18 +102,18 @@ RGMetaclassStrategy >> innerBindingOf: varName [
 	^self instanceSide innerBindingOf: varName
 ]
 
-{ #category : 'private - backend access' }
+{ #category : 'accessing - parallel hierarchy' }
 RGMetaclassStrategy >> instanceSide [
 	^ self baseClass
 ]
 
-{ #category : 'private - backend access' }
+{ #category : 'testing' }
 RGMetaclassStrategy >> isMeta [
 
 	^true
 ]
 
-{ #category : 'private - backend access' }
+{ #category : 'testing' }
 RGMetaclassStrategy >> isMetaclass [
 
 	^true
@@ -184,7 +184,7 @@ RGMetaclassStrategy >> pvtBaseClass: anRGClass [
 	^ baseClass := anRGClass
 ]
 
-{ #category : 'private - backend access' }
+{ #category : 'utilities' }
 RGMetaclassStrategy >> pvtResolvableProperties [
 
 	^ super pvtResolvableProperties, {
@@ -198,13 +198,13 @@ RGMetaclassStrategy >> referencedBehaviors [
 	^ super referencedBehaviors, {self baseClass}
 ]
 
-{ #category : 'private - backend access' }
+{ #category : 'utilities' }
 RGMetaclassStrategy >> sibling [
 
 	^ self baseClass
 ]
 
-{ #category : 'testing' }
+{ #category : 'utilities' }
 RGMetaclassStrategy >> storeName [
 
 	^ 'RGMetaclass'

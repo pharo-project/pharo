@@ -13,13 +13,13 @@ Class {
 	#tag : 'Mocks'
 }
 
-{ #category : 'query' }
+{ #category : 'queries' }
 CoMockSystemNavigation >> allGlobalNamesDo: aBlock [
 
 	globals do: [ :e | aBlock value: e  ]
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 CoMockSystemNavigation >> allGlobalNamesStartingWith: aString do: aBlock caseSensitive: cs [
 
 	globals do: [ :e |

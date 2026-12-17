@@ -419,7 +419,7 @@ OCProgramNode >> clearReplacements [
 	parent clearReplacements
 ]
 
-{ #category : 'enumeration' }
+{ #category : 'enumerating' }
 OCProgramNode >> collect: aBlock [
 	"Hacked to fit collection protocols"
 
@@ -501,7 +501,7 @@ OCProgramNode >> debugHighlightStop [
 	^ self stop
 ]
 
-{ #category : 'enumeration' }
+{ #category : 'enumerating' }
 OCProgramNode >> do: aBlock [
 	"Hacked to fit collection protocols"
 
@@ -1093,7 +1093,7 @@ OCProgramNode >> parent: aProgramNode [
 	parent := aProgramNode
 ]
 
-{ #category : 'hook' }
+{ #category : 'hooks' }
 OCProgramNode >> parserClass [
 	^ OCParser
 ]
@@ -1260,7 +1260,7 @@ OCProgramNode >> replaceWith: aNode [
 	parent replaceNode: self withNode: aNode
 ]
 
-{ #category : 'enumeration' }
+{ #category : 'enumerating' }
 OCProgramNode >> reverseNodesDo: aBlock [
 	self children reverseDo: [ :each | each reverseNodesDo: aBlock ].
 	aBlock value: self
@@ -1286,7 +1286,7 @@ OCProgramNode >> sentMessages [
 				yourself ]
 ]
 
-{ #category : 'enumeration' }
+{ #category : 'accessing' }
 OCProgramNode >> size [
 	"Hacked to fit collection protocols"
 

@@ -30,7 +30,7 @@ FractionTest >> testAbs [
 	self assert: (-3 / 4) abs equals: 3 / 4
 ]
 
-{ #category : 'tests - conversions' }
+{ #category : 'tests - converting' }
 FractionTest >> testAsLargerPowerOfTwo [
 
 "SmallIntegers, Fraction value < 1"
@@ -86,7 +86,7 @@ FractionTest >> testAsLargerPowerOfTwo [
 	self should: [(Fraction numerator: (2 raisedTo: 80) denominator: (2 raisedTo: 160) negated) asLargerPowerOfTwo] raise: DomainError
 ]
 
-{ #category : 'tests - conversions' }
+{ #category : 'tests - converting' }
 FractionTest >> testAsSmallerPowerOfTwo [
 
 "SmallIntegers, Fraction value < 1"
@@ -142,7 +142,7 @@ FractionTest >> testAsSmallerPowerOfTwo [
 	self should: [(Fraction numerator: (2 raisedTo: 80) denominator: (2 raisedTo: 160) negated) asSmallerPowerOfTwo] raise: DomainError
 ]
 
-{ #category : 'tests - conversions' }
+{ #category : 'tests - converting' }
 FractionTest >> testCeiling [
 	self assert: (3 / 2) ceiling equals: 2.
 	self assert: (-3 / 2) ceiling equals: -1
@@ -155,7 +155,7 @@ FractionTest >> testDenominator [
 	self assert: 1 denominator  equals: 1
 ]
 
-{ #category : 'tests - conversions' }
+{ #category : 'tests - converting' }
 FractionTest >> testFloor [
 	self assert: (3 / 2) floor equals: 1.
 	self assert: (-3 / 2) floor equals: -2
@@ -241,7 +241,7 @@ FractionTest >> testFractionPrinting [
 	self assert: (5 / -7 storeStringBase: 3) equals: '(-3r12/3r21)'
 ]
 
-{ #category : 'tests - conversions' }
+{ #category : 'tests - converting' }
 FractionTest >> testIsPowerOfTwo [
 	"Negative fraction"
 	self deny: (1 / (2 raisedTo: 80) negated) isPowerOfTwo.
@@ -309,7 +309,7 @@ FractionTest >> testReciprocal [
 		assert: (-3 / 5) reciprocal equals: -5 / 3
 ]
 
-{ #category : 'tests - conversions' }
+{ #category : 'tests - converting' }
 FractionTest >> testRounded [
 	self assert: (4 / 5) rounded equals: 1.
 	self assert: (6 / 5) rounded equals: 1.
@@ -327,7 +327,7 @@ FractionTest >> testRounding [
 	self assert: ((6/90) round: 2) equals: 7/100
 ]
 
-{ #category : 'tests - conversions' }
+{ #category : 'tests - converting' }
 FractionTest >> testTruncated [
 	self assert: (3 / 2) truncated equals: 1.
 	self assert: (-3 / 2) truncated equals: -1

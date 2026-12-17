@@ -21,7 +21,7 @@ Class {
 	#tag : 'Potential Bugs'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReTempsReadBeforeWrittenRule class >> checksMethod [
 	^ true
 ]
@@ -37,7 +37,7 @@ ReTempsReadBeforeWrittenRule class >> ruleName [
 	^ 'Temporaries may be read before written'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReTempsReadBeforeWrittenRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

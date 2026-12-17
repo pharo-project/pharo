@@ -1324,6 +1324,26 @@ StringTest >> testIncludesElementIsNotThere [
 	self deny: (self empty includes: self elementNotInForOccurrences)
 ]
 
+{ #category : 'tests - includes' }
+StringTest >> testIncludesInOrder [
+
+	self assert: ('StDebugger' includesInOrder: 'SDe').
+	self assert: ('aab' includesInOrder: 'ab').
+	self assert: ('StDebugger' includesInOrder: '').
+	self deny: ('StDebugger' includesInOrder: 'sde').
+	self deny: ('ba' includesInOrder: 'ab').
+	self deny: ('ab' includesInOrder: 'abc').
+	self deny: ('' includesInOrder: 'a')
+]
+
+{ #category : 'tests - includes' }
+StringTest >> testIncludesInOrderCaseInsensitive [
+
+	self assert: ('StDebugger' includesInOrder: 'sde' caseSensitive: false).
+	self assert: ('StDebugger' includesInOrder: 'SDE' caseSensitive: false).
+	self deny: ('StDebugger' includesInOrder: 'sdx' caseSensitive: false)
+]
+
 { #category : 'tests' }
 StringTest >> testIncludesSubstring [
 

@@ -132,7 +132,7 @@ TKTConfiguration class >> profiles [
 	^ TKTProfile profiles
 ]
 
-{ #category : 'accessing' }
+{ #category : 'class initialization' }
 TKTConfiguration class >> resetSoleInstance [
 
 	TKTWatchDog reset.

@@ -13,7 +13,7 @@ Trait {
 	#tag : 'Traits'
 }
 
-{ #category : 'action' }
+{ #category : 'actions' }
 TClyGenerateTestClass >> addNewCommentForTestClass: aClass basedOn: baseClass [
 	aClass
 		comment:

@@ -116,7 +116,7 @@ OCAbstractMethodScope >> initialize [
 	isClean := false.
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 OCAbstractMethodScope >> isClean [
 
 	^ isClean

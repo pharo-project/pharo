@@ -94,13 +94,13 @@ SnapshotOperation >> handleSnapshotError: snapshotResult [
 	self error: message
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 SnapshotOperation >> hasError [
 
 	^ error isNotNil
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 SnapshotOperation >> hasSavedSuccessfully [
 
 	^ error isNil
@@ -118,7 +118,7 @@ SnapshotOperation >> initialize [
 	isImageStarting := false
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 SnapshotOperation >> isImageStarting [
 	
 	^ isImageStarting 

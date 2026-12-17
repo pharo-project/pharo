@@ -20,7 +20,7 @@ ReReturnInEnsureRule class >> ruleName [
 	^ 'Contains a return in an ensure: block'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReReturnInEnsureRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 
