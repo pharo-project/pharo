@@ -66,6 +66,13 @@ StClassAndMethodsSelectionPresenter >> basePackageTagName: aString [
 ]
 
 { #category : 'accessing' }
+StClassAndMethodsSelectionPresenter >> baseSuperclass: aClass [
+	"Start the superclass list on aClass, the superclass of the class to copy"
+
+	selectedSuperclassPresenter selectItem: aClass
+]
+
+{ #category : 'accessing' }
 StClassAndMethodsSelectionPresenter >> classMethods [
 
 	^ classMethods

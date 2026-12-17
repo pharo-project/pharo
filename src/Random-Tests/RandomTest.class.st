@@ -35,6 +35,13 @@ RandomTest >> setUp [
 	gen := Random seed: 112629
 ]
 
+{ #category : 'running' }
+RandomTest >> tearDown [
+
+	Random seedSource: nil.
+	super tearDown
+]
+
 { #category : 'tests' }
 RandomTest >> testClockBasedSeedFollowsTheWallClock [
 	"Copies of one saved image create their first generators as long after the VM started, with the same identity hashes: only the wall clock tells their seeds apart."
@@ -105,6 +112,22 @@ RandomTest >> testNextInto [
 	array := Array new: 8.
 	array := gen next: 8 into: array.
 	self assert: (array allSatisfy: [ :each | each isFloat and: [ each >= 0 and: [ each < 1 ] ] ])
+]
+
+{ #category : 'tests' }
+RandomTest >> testNilSeedSourceLeavesTheSeedToTheClock [
+	"A source that answers nil leaves the generator to the clock: its seed is not the one of the source, and generators created at different moments have different seeds."
+
+	| source first second third |
+	source := RandomTestSeedSource seeds: #( 42 ).
+	self withSeedSource: source do: [
+		first := Random new.
+		second := Random new ].
+	(Delay forMilliseconds: 2) wait.
+	self withSeedSource: source do: [ third := Random new ].
+	self assert: first seed equals: 42.
+	self deny: second seed = 42.
+	self deny: third seed = second seed
 ]
 
 { #category : 'tests' }
@@ -189,6 +212,121 @@ RandomTest >> testPrimitiveRandomGeneration3 [
 ]
 
 { #category : 'tests' }
+RandomTest >> testRandomIsRegisteredForTheSessionStartUp [
+
+	self assert: (SessionManager default systemCategory prioritizedList anySatisfy: [ :each | each handlerId = #Random ])
+]
+
+{ #category : 'tests' }
+RandomTest >> testSeedColonIgnoresTheSeedSource [
+
+	| source random |
+	source := RandomTestSeedSource seeds: #( 11 22 ).
+	self withSeedSource: source do: [ random := Random seed: 42 ].
+	self assert: random seed equals: 42.
+	self assert: source remaining equals: 2
+]
+
+{ #category : 'tests' }
+RandomTest >> testSeedSourceIsDroppedWhenTheImageStarts [
+
+	| previous |
+	previous := Random seedSource.
+	[ Random seedSource: (RandomTestSeedSource seeds: #( 5 )).
+	Random startUp: true.
+	self assert: Random seedSource isNil ] ensure: [ Random seedSource: previous ]
+]
+
+{ #category : 'tests' }
+RandomTest >> testSeedSourceSeedsNewGenerators [
+
+	| source first second |
+	source := RandomTestSeedSource seeds: #( 11 22 ).
+	self withSeedSource: source do: [
+		first := Random new.
+		second := Random new ].
+	self assert: first seed equals: 11.
+	self assert: second seed equals: 22.
+	self assert: (first next: 5) equals: ((Random seed: 11) next: 5).
+	self assert: (second next: 5) equals: ((Random seed: 22) next: 5)
+]
+
+{ #category : 'tests' }
+RandomTest >> testSeedSourceSeedsSharedRandom [
+
+	| source random expected |
+	source := RandomTestSeedSource seeds: #( 33 ).
+	self withSeedSource: source do: [ random := SharedRandom new ].
+	expected := SharedRandom seed: 33.
+	self assert: random seed equals: 33.
+	self
+		assert: ((1 to: 5) collect: [ :each | random next ])
+		equals: ((1 to: 5) collect: [ :each | expected next ])
+]
+
+{ #category : 'tests' }
+RandomTest >> testSeedSourceSurvivesASaveOfTheRunningImage [
+
+	| previous source |
+	previous := Random seedSource.
+	source := RandomTestSeedSource seeds: #( 5 ).
+	[ Random seedSource: source.
+	Random startUp: false.
+	self assert: Random seedSource identicalTo: source ] ensure: [ Random seedSource: previous ]
+]
+
+{ #category : 'tests' }
+RandomTest >> testSettingNilSeedSourceBringsTheClockBack [
+
+	| source random |
+	source := RandomTestSeedSource seeds: #( 5 5 ).
+	Random seedSource: source.
+	self assert: Random seedSource identicalTo: source.
+	Random seedSource: nil.
+	self assert: Random seedSource isNil.
+	random := Random new.
+	self deny: random seed = 5.
+	self assert: source remaining equals: 2
+]
+
+{ #category : 'tests' }
+RandomTest >> testSharedRandomStartUpDropsTheGlobalGenerator [
+
+	| before |
+	before := SharedRandom globalGenerator.
+	self assert: SharedRandom globalGenerator identicalTo: before.
+	SharedRandom startUp: false.
+	self deny: SharedRandom globalGenerator identicalTo: before.
+	before := SharedRandom globalGenerator.
+	SharedRandom startUp: true.
+	self deny: SharedRandom globalGenerator identicalTo: before
+]
+
+{ #category : 'tests' }
+RandomTest >> testSharedRandomStartUpDropsTheSeedSourceToo [
+
+	| previous |
+	previous := Random seedSource.
+	[ Random seedSource: (RandomTestSeedSource seeds: #( 5 )).
+	SharedRandom startUp: true.
+	self assert: Random seedSource isNil ] ensure: [ Random seedSource: previous ]
+]
+
+{ #category : 'tests' }
+RandomTest >> testShuffledFollowsTheSeedSource [
+
+	| source first second |
+	source := RandomTestSeedSource seeds: #( 7 7 ).
+	self withSeedSource: source do: [
+		first := #( 1 2 3 4 5 6 7 8 ) shuffled.
+		second := #( 1 2 3 4 5 6 7 8 ) shuffled ].
+	self assert: first equals: second.
+	self
+		assert: first
+		equals: (#( 1 2 3 4 5 6 7 8 ) shuffledBy: (Random seed: 7))
+]
+
+{ #category : 'tests' }
 RandomTest >> testSharedRandomNextInto [
 	"The shared generator draws a batch under its mutex, which #next takes too: it must neither block nor change the numbers."
 
@@ -218,4 +356,14 @@ RandomTest >> testWithFloatAsSeed [
 	r := Random seed: 10.5.
 	
 	self assert: r seed equals: 10.
+]
+
+{ #category : 'private' }
+RandomTest >> withSeedSource: aSeedSource do: aBlock [
+	"Keep the time the source is in place short: every generator created with #new in the image asks it. The source that was in place before comes back afterwards"
+
+	| previous |
+	previous := Random seedSource.
+	Random seedSource: aSeedSource.
+	^ aBlock ensure: [ Random seedSource: previous ]
 ]
