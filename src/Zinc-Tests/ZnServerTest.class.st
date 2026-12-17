@@ -94,7 +94,7 @@ ZnServerTest >> runningOnWindows [
 	^ false
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testAuthorizationFailed [
 	self
 		withServerDo: [ :server |
@@ -111,7 +111,7 @@ ZnServerTest >> testAuthorizationFailed [
 			self assert: ((response headers at: 'WWW-Authenticate') includesSubstring: 'Zinc') ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testAuthorizationSuccessful [
 	self
 		withServerDo: [ :server |
@@ -130,7 +130,7 @@ ZnServerTest >> testAuthorizationSuccessful [
 			self assert: (response entity string includesSubstring: 'foo') ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testCustomDefaultDelegate [
 	self withServerDo: [ :server | | customDelegate client |
 		customDelegate := ZnDefaultServerDelegate empty.
@@ -146,7 +146,7 @@ ZnServerTest >> testCustomDefaultDelegate [
 		client close	 ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testCustomServerString [
 	self withServerDo: [ :server | | client |
 		server localOptions at: #serverString put: 'foobar server'.
@@ -156,7 +156,7 @@ ZnServerTest >> testCustomServerString [
 		self assert: (client response headers at: 'Server') equals: 'foobar server' ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testDefault [
 	| port server initialDefaultServer wasRunning |
 	wasRunning := ZnServer default ifNil: [ false ] ifNotNil: [ ZnServer default isRunning ].
@@ -183,7 +183,7 @@ ZnServerTest >> testDefault [
 	wasRunning ifTrue: [ ZnServer default start ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testEcho [
 	self
 		withServerDo: [ :server |
@@ -200,7 +200,7 @@ ZnServerTest >> testEcho [
 			self assert: (response entity contents includesSubstring: server printString) ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testEchoBinary [
 	self
 		withServerDo: [ :server |
@@ -219,7 +219,7 @@ ZnServerTest >> testEchoBinary [
 			self assert: (response entity contents includesSubstring: entityOut printString) ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testEchoLocalInterface [
 	| server response |
 	(server := ZnServer on: self port) bindingAddress: NetNameResolver loopBackAddress.
@@ -237,7 +237,7 @@ ZnServerTest >> testEchoLocalInterface [
 		ensure: [ server stop ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testEntityTooLarge [
 	self usingClassicSocketStreamsOnWindowsDo: [
 		self withServerDo: [ :server |
@@ -246,7 +246,7 @@ ZnServerTest >> testEntityTooLarge [
 			self assertEntityTooLarge: server localUrl ] ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testError [
 	self withServerDo: [ :server | | url response |
 		self deny: server debugMode.
@@ -261,7 +261,7 @@ ZnServerTest >> testError [
 		self assert: (response entity contents includesSubstring: 'Test Error') ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testFormTest1 [
 	| inputs client |
 	inputs := #( '1+2=3 & 2+1=3' 'single ''' 'double " - cool ?' 'élèves français' 'Ελλάδα' ).
@@ -277,7 +277,7 @@ ZnServerTest >> testFormTest1 [
 			self assert: (client contents includesSubstring: each) ] ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testFormTest2 [
 	| inputs client |
 	inputs := #( '1+2=3 & 2+1=3' 'single ''' 'double " - cool ?' 'élèves français' 'Ελλάδα' ).
@@ -293,7 +293,7 @@ ZnServerTest >> testFormTest2 [
 			self assert: (client contents includesSubstring: each) ] ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testFormTest3 [
 	| inputs client part |
 	inputs := #( ('foo.txt' 'this is foo!') ('français.txt' 'Je te dis: élèves français') ('Ελλάδα.txt' 'Ελλάδα is it!') ).
@@ -316,7 +316,7 @@ ZnServerTest >> testFormTest3 [
 			self assert: (client contents includesSubstring: each second) ] ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testFormTest3Unspecified [
 	"Simulate what most browsers seem to do: upload text files utf-8 encoded
 	without specifying the charset in the mime type of the mime part"
@@ -342,7 +342,7 @@ ZnServerTest >> testFormTest3Unspecified [
 			self assert: (client contents includesSubstring: each second) ] ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testGetConflictingConnectionHeader [
 	self withServerDo: [ :server | | client |
 		client := ZnClient new.
@@ -357,7 +357,7 @@ ZnServerTest >> testGetConflictingConnectionHeader [
 		client close ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testGetConnectionClose [
 	self withServerDo: [ :server | | client |
 		client := ZnClient new.
@@ -370,7 +370,7 @@ ZnServerTest >> testGetConnectionClose [
 		client close ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testGetUnicodeUtf8 [
 	self
 		withServerDo: [ :server |
@@ -388,7 +388,7 @@ ZnServerTest >> testGetUnicodeUtf8 [
 			0 to: 16r024F do: [ :each | self assert: (html includes: each asCharacter) ] ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testGzipCompressionAndChunking [
 	self withServerDo: [ :server | | client |
 		server useGzipCompressionAndChunking: true.
@@ -404,7 +404,7 @@ ZnServerTest >> testGzipCompressionAndChunking [
 		self assert: (client response headers at: 'Transfer-Encoding') equals: 'chunked' ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testHeaderLineTooLong [
 	self usingClassicSocketStreamsOnWindowsDo: [
 		self withServerDo: [ :server |
@@ -412,7 +412,7 @@ ZnServerTest >> testHeaderLineTooLong [
 			self assertHeaderLineTooLong: server localUrl ] ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testIllegalContentLength [
 
 	self withServerDo: [ :server |
@@ -429,7 +429,7 @@ ZnServerTest >> testIllegalContentLength [
 		client close ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testLocalUrl [
 	self withServerDo: [ :server |
 		self assert: server localUrl scheme equals: #http.
@@ -437,7 +437,7 @@ ZnServerTest >> testLocalUrl [
 		self assert: server localUrl port equals: server port ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testOSAssignedPort [
 	| server |
 	server := ZnServer on: 0.
@@ -454,7 +454,7 @@ ZnServerTest >> testOSAssignedPort [
 		ensure: [ server stop ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testRequestLineTooLong [
 	self usingClassicSocketStreamsOnWindowsDo: [
 		self withServerDo: [ :server |
@@ -462,7 +462,7 @@ ZnServerTest >> testRequestLineTooLong [
 		self assertRequestLineTooLong: server localUrl ] ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testRespond [
 	self withServerDo: [ :server | | client |
 		server onRequestRespond: [ :request |
@@ -476,7 +476,7 @@ ZnServerTest >> testRespond [
 		client close ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testSession [
 	self
 		withServerDo: [ :server |
@@ -497,7 +497,7 @@ ZnServerTest >> testSession [
 			self assert: (client contents includesSubstring: sessionId) ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testSessionExpired [
 	self
 		withServerDo: [ :server |
@@ -520,7 +520,7 @@ ZnServerTest >> testSessionExpired [
 			self deny: client session cookieJar cookies anyOne value equals: sessionId ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testSessionRoute [
 	self
 		withServerDo: [ :server |
@@ -544,7 +544,7 @@ ZnServerTest >> testSessionRoute [
 			self assert: (client contents includesSubstring: sessionId) ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testSmall [
 	self withServerDo: [ :server |
 		| client |
@@ -559,7 +559,7 @@ ZnServerTest >> testSmall [
 		client close ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testTooManyConcurrentConnections [
 
 	"This test fails in windows, waiting for a fix"
@@ -591,7 +591,7 @@ ZnServerTest >> testTooManyConcurrentConnections [
 			client close ] ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testTooManyHeaders [
 	self usingClassicSocketStreamsOnWindowsDo: [
 		self withServerDo: [ :server |
@@ -599,7 +599,7 @@ ZnServerTest >> testTooManyHeaders [
 			self assertTooManyHeaders: server localUrl ] ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testUrl [
 	self withServerDo: [ :server |
 		self assert: server url equals: server localUrl.
@@ -617,7 +617,7 @@ ZnServerTest >> testUrl [
 		self assert: server url path equals: 'zn' ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnServerTest >> testZeroContentLength [
 	self withServerDo: [ :server |
 		| client |

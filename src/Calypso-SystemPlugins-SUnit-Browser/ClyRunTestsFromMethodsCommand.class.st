@@ -40,12 +40,9 @@ ClyRunTestsFromMethodsCommand >> iconName [
 { #category : 'execution' }
 ClyRunTestsFromMethodsCommand >> runTest: testSelector of: testClass [
 
-	| testResult |
-	testResult := testClass debug: testSelector.
-
 	self
-		notifyUserAboutResults: testResult
-		with: 'Method: ' , testClass asString , '>>#' , testSelector asString
+		debugSuite: (testClass suiteForSelector: testSelector)
+		named: 'Method: ' , testClass asString , '>>#' , testSelector asString
 ]
 
 { #category : 'accessing' }

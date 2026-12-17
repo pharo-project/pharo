@@ -86,12 +86,12 @@ OupsDummyDebugger >> handlesDebugSession: aContext [
 	^self isUsable
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 OupsDummyDebugger >> isError [
 	^ error ifNil: [ error := false ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 OupsDummyDebugger >> isUsable [
 	^ usable ifNil: [ usable := true ]
 ]

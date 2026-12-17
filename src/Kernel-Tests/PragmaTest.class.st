@@ -15,7 +15,7 @@ Class {
 	#tag : 'Pragmas'
 }
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 PragmaTest >> methodWithPragma [
 	<testPragmaArg1: #toto arg2: 2 arg3: true>
 ]
@@ -108,7 +108,7 @@ PragmaTest >> testPragmaAddingProperty [
 PragmaTest >> testRecompile [
 	self assert: (Pragma allNamed: #testPragmaArg1:arg2:arg3:) isNotEmpty.
 	self class compile: 'methodWithPragma
-	<testPragmaArg1: #toto arg2: 2 arg3: true>' classified: 'helper'.
+	<testPragmaArg1: #toto arg2: 2 arg3: true>' classified: 'helpers'.
 	Smalltalk garbageCollect.
 	self assert: (Pragma allNamed: #testPragmaArg1:arg2:arg3:) isNotEmpty.
 ]

@@ -17,7 +17,7 @@ Class {
 	#tag : 'Design Flaws'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReLongMethodsRule class >> checksMethod [
 	^ true
 ]
@@ -52,7 +52,7 @@ ReLongMethodsRule class >> ruleName [
 	^ 'Long methods'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReLongMethodsRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

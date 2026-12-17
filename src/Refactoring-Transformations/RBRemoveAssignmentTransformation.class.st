@@ -91,7 +91,7 @@ RBRemoveAssignmentTransformation >> checkPreconditions [
 	self eagerlyCheckApplicabilityPreconditions 
 ]
 
-{ #category : 'preconditions' }
+{ #category : 'condition definitions' }
 RBRemoveAssignmentTransformation >> classExist [
 
 	^ RBCondition
@@ -100,7 +100,7 @@ RBRemoveAssignmentTransformation >> classExist [
 		  ('Class named <1s> does not exist' expandMacrosWith: className)
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 RBRemoveAssignmentTransformation >> privateTransform [
 	| methodTree valueNode assignments nodeToRemove |
 	methodTree := self definingMethod.

@@ -14,11 +14,11 @@ SycFileOutMethodCommand >> defaultFileName [
 	^ self methods size = 1
 		ifTrue: [
 			method := self methods first.
-			method methodClass name , '-' , method selector ]
+			method methodClass name asString , '-' , method selector ]
 		ifFalse: [ 'methodsfileout' ]
 ]
 
-{ #category : 'execution' }
+{ #category : 'executing' }
 SycFileOutMethodCommand >> execute [
 
 	^ Fileouter fileoutNamed: self defaultFileName configureWith: [ :fileouter | self methods do: [ :method | fileouter addMethod: method ] ]

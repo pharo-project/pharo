@@ -31,7 +31,7 @@ MemoryFileSystemDirectory >> entries [
 	^ entries
 ]
 
-{ #category : 'enumeration' }
+{ #category : 'enumerating' }
 MemoryFileSystemDirectory >> fileEntriesDo: aBlock [
 
 	entries keys sort do: [ :fileName|

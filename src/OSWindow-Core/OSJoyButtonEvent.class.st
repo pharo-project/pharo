@@ -34,7 +34,7 @@ OSJoyButtonEvent >> button: anObject [
 	button := anObject
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 OSJoyButtonEvent >> hasMapping [
 	^ hasMapping
 ]

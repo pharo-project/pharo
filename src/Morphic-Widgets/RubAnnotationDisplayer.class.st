@@ -25,7 +25,7 @@ RubAnnotationDisplayer class >> key [
 	^ #annotation
 ]
 
-{ #category : 'menus' }
+{ #category : 'menu' }
 RubAnnotationDisplayer class >> tabWidthMenuOn: aBuilder [
 	"Specify the menu used to select the tab width"
 

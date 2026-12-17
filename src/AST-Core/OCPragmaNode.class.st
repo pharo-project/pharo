@@ -131,7 +131,7 @@ OCPragmaNode >> isBinary [
 	^ (self isUnary or: [self isKeyword]) not
 ]
 
-{ #category : 'errors' }
+{ #category : 'notice' }
 OCPragmaNode >> isFaulty [
 	self isError ifTrue: [ ^ true ].
 	^self arguments anySatisfy: [:each | each isFaulty]

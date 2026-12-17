@@ -82,7 +82,7 @@ HEClass >> instanceVariables: anObject [
 	instanceVariables := anObject
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 HEClass >> isTrait [
 	^ false
 ]

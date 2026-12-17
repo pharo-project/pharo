@@ -9,7 +9,7 @@ Class {
 	#tag : 'Commands'
 }
 
-{ #category : 'default' }
+{ #category : 'defaults' }
 DTInspectSelectedItemCommand class >> defaultName [
 
 	^ 'Inspect'

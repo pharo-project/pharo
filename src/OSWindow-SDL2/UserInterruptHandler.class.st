@@ -20,17 +20,17 @@ Class {
 	#tag : 'Base'
 }
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 UserInterruptHandler class >> cmdDotEnabled [
 	^ CmdDotEnabled ifNil: [CmdDotEnabled := true]
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 UserInterruptHandler class >> cmdDotEnabled: aBoolean [
 	CmdDotEnabled := aBoolean
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 UserInterruptHandler class >> settingsOn: aBuilder [
 
 	<systemsettings>

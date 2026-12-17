@@ -9,7 +9,7 @@ Class {
 	#tag : 'Base'
 }
 
-{ #category : 'tests-serialization' }
+{ #category : 'tests - serialization' }
 FLVersionTest >> testDifferentMajor [
 	self serializer
 		at: #version
@@ -30,7 +30,7 @@ FLVersionTest >> testDifferentMajor [
 		description: 'The materializer should raise an error when version differs of the expected one.'
 ]
 
-{ #category : 'tests-serialization' }
+{ #category : 'tests - serialization' }
 FLVersionTest >> testDifferentMinor [
 	self serializer
 		at: #version
@@ -47,7 +47,7 @@ FLVersionTest >> testDifferentMinor [
 	self assertSerializationEqualityOf: 'content'
 ]
 
-{ #category : 'tests-serialization' }
+{ #category : 'tests - serialization' }
 FLVersionTest >> testDifferentPatch [
 	self serializer
 		at: #version
@@ -177,7 +177,7 @@ FLVersionTest >> testNotEqual [
 	self deny: version1 equals: version2
 ]
 
-{ #category : 'tests-serialization' }
+{ #category : 'tests - serialization' }
 FLVersionTest >> testSameVersion [
 	self serializer
 		at: #version

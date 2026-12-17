@@ -19,7 +19,7 @@ TestInWorldMorph >> initialize [
 	outOfWorldCount := intoWorldCount := 0
 ]
 
-{ #category : 'accessing' }
+{ #category : 'initialization' }
 TestInWorldMorph >> intoWorld: aWorld [
 	aWorld ifNil:[^self].
 	super intoWorld: aWorld.
@@ -31,7 +31,7 @@ TestInWorldMorph >> intoWorldCount [
 	^intoWorldCount
 ]
 
-{ #category : 'accessing' }
+{ #category : 'initialization' }
 TestInWorldMorph >> outOfWorld: aWorld [
 	aWorld ifNil:[^self].
 	super outOfWorld: aWorld.

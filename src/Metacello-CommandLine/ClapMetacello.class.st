@@ -18,9 +18,12 @@ ClapMetacello class >> commandSpecification [
 		        commandClass: self;
 		        addHelp;
 		        add: ClapCommandSpec forHelp;
-		        addPositional: #repository description: 'URL of the repository to load code from';
+		        addPositional: #repository description: 'URL of the repository to load code from. Alone, the name of the project to load, found in the registry or else in the Pharo version';
 		        addPositional: #project description: 'Name of the project to load (i.e. the name coming after BaselineOf)';
 		        addFlagWithPositional: #groups description: 'Names of groups to load, comma-separated';
+		        addFlagWithPositional: #'pharo-version'
+		        description:
+			        'Repository of the Pharo version, where the projects named without a repository are found: a checkout of the Pharo repository, for instance. Default: the commit of this image on GitHub';
 		        addFlag: #strict
 		        description:
 			        'Perform a strict loading -- Avoid undeclared variables and syntax errors. Default: false, for compatibility';
@@ -28,6 +31,10 @@ ClapMetacello class >> commandSpecification [
 		        addFlag: #mvs
 		        description:
 			        'Choose the versions with minimal version selection: each project at the lowest version that meets every minimum asked for it';
+		        addFlag: #minvs description: 'The same as --mvs';
+		        addFlag: #maxvs
+		        description:
+			        'Choose the versions with maximal version selection: each project at the latest release of its major that meets every minimum asked for it';
 		        addFlag: #verbose description: 'Report each warning of the resolution, not only how many there are of each kind';
 		        add: ((ClapFlag id: #dev)
 				         description:
@@ -56,12 +63,27 @@ ClapMetacello class >> commandSpecification [
 ]
 
 { #category : 'execution' }
-ClapMetacello >> addProjectTo: aMetacello [
-	"Name the project of the positionals, when they name one, as aMetacello's baseline"
+ClapMetacello >> addPharoVersionTo: aMetacello [
+	"Give aMetacello the Pharo version --pharo-version names, if any; without it, the commit of the image holds (see MetacelloPharoVersion)"
 
-	aMetacello
-		baseline: (self projectNameIfAbsent: [ ^ self ]);
-		repository: self repositoryUrl
+	aMetacello pharoVersion: (self pharoVersionIfAbsent: [ ^ self ])
+]
+
+{ #category : 'execution' }
+ClapMetacello >> addProjectTo: aMetacello [
+	"Name the project of the positionals, when they name one, as aMetacello's baseline, from their repository when they name one (see namesRepository)"
+
+	aMetacello baseline: (self projectNameIfAbsent: [ ^ self ]).
+	self namesRepository ifTrue: [ aMetacello repository: self repositoryUrl ]
+]
+
+{ #category : 'execution' }
+ClapMetacello >> addVersionSelectionTo: aMetacello [
+	"Set aMetacello's version selection from the flags. --mvs (or --minvs) and --maxvs select opposite versions, so asking for both is an error"
+
+	(self usesMVS and: [ self usesMaxVS ]) ifTrue: [ ^ self exitFailure: '--mvs (or --minvs) and --maxvs cannot be used together' ].
+	self usesMVS ifTrue: [ aMetacello mvs ].
+	self usesMaxVS ifTrue: [ aMetacello maxvs ]
 ]
 
 { #category : 'accessing' }
@@ -86,7 +108,8 @@ ClapMetacello >> execute [
 		             silently;
 		             yourself.
 	self addProjectTo: metacello.
-	self usesMVS ifTrue: [ metacello mvs ].
+	self addPharoVersionTo: metacello.
+	self addVersionSelectionTo: metacello.
 	self devs do: [ :each | metacello dev: each first repository: each second loads: each third ].
 	self shouldSignalErrorOnWarning ifTrue: [ metacello onWarning: [ :e | Error signal: e messageText in: e signalerContext ] ].
 	self load: metacello.
@@ -102,7 +125,7 @@ ClapMetacello >> groups [
 		ifAbsent: [ #(  ) ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ClapMetacello >> isVerbose [
 
 	^ self hasFlag: #verbose
@@ -121,6 +144,20 @@ ClapMetacello >> load: aMetacello [
 	self printReportOf: aMetacello resolution
 ]
 
+{ #category : 'testing' }
+ClapMetacello >> namesRepository [
+	"Whether the positionals name the repository of their project: with two, a repository and a project. One alone is a project, found where Metacello finds a project named without a repository"
+
+	^ self positional: #project ifPresent: [ :project | true ] ifAbsent: [ false ]
+]
+
+{ #category : 'accessing' }
+ClapMetacello >> pharoVersionIfAbsent: aBlock [
+	"The repository of the Pharo version --pharo-version gives; aBlock's value without it (see MetacelloPharoVersion)"
+
+	^ self positional: #'pharo-version' ifAbsent: aBlock
+]
+
 { #category : 'printing' }
 ClapMetacello >> printReportOf: aResolution [
 
@@ -131,9 +168,9 @@ ClapMetacello >> printReportOf: aResolution [
 
 { #category : 'accessing' }
 ClapMetacello >> projectNameIfAbsent: aBlock [
-	"The project of the root the positionals name; aBlock's value when they name none (only --dev roots then)"
+	"The project of the root the positionals name: the second, or the only one (see namesRepository); aBlock's value when they name none (only --dev roots then)"
 
-	^ self positional: #project ifAbsent: aBlock
+	^ self positional: #project ifAbsent: [ self positional: #repository ifAbsent: aBlock ]
 ]
 
 { #category : 'accessing' }
@@ -160,6 +197,13 @@ ClapMetacello >> strict [
 
 { #category : 'accessing' }
 ClapMetacello >> usesMVS [
+	"--minvs is another name for --mvs"
 
-	^ self hasFlag: #mvs
+	^ (self hasFlag: #mvs) or: [ self hasFlag: #minvs ]
+]
+
+{ #category : 'accessing' }
+ClapMetacello >> usesMaxVS [
+
+	^ self hasFlag: #maxvs
 ]

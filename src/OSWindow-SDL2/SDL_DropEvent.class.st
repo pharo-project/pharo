@@ -20,7 +20,7 @@ SDL_DropEvent class >> eventType [
 	^ SDL_DROPFILE
 ]
 
-{ #category : 'fields description' }
+{ #category : 'field definition' }
 SDL_DropEvent class >> fieldsDesc [
 	"
 	self rebuildFieldAccessors

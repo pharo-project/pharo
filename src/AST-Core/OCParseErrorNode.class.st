@@ -100,7 +100,7 @@ OCParseErrorNode >> isError [
 	^true
 ]
 
-{ #category : 'errors' }
+{ #category : 'notice' }
 OCParseErrorNode >> isFaulty [
 	^true
 ]
