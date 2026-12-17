@@ -1,7 +1,8 @@
 "
-I check how a `WorldState` reacts when drawing its world fails.
+I check how a `WorldState` runs a cycle of its world, and how it reacts when drawing this world fails.
 
-I stand for the world that fails to draw and for the error handler, so the tests touch no global world or handler.
+In the drawing test, I stand for the world that fails to draw and for the error handler, so the tests touch no global world or handler.
+
 "
 Class {
 	#name : 'WorldStateTest',
@@ -26,6 +27,23 @@ WorldStateTest >> handleError: anError log: shouldLog [
 	"I stand for the error handler of the world state"
 
 	handledErrors add: anError
+]
+
+{ #category : 'tests' }
+WorldStateTest >> testActiveHandIsNeverNilDuringACycle [
+	"The UI process can be preempted anywhere in a cycle, and the other processes expect the world to have an active hand"
+
+	| state world |
+	world := WorldMorph new.
+	state := WorldStateActiveHandRecorder new.
+	world worldState worldRenderer: (NullWorldRenderer forWorld: world).
+	state worldRenderer: world worldState worldRenderer.
+	state addHand: HandMorph new.
+
+	state doOneCycleFor: world.
+
+	self assert: state activeHand identicalTo: state hands first.
+	self deny: (state recordedActiveHands includes: nil)
 ]
 
 { #category : 'tests' }
