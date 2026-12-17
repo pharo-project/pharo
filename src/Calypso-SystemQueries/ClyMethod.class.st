@@ -20,7 +20,7 @@ ClyMethod class >> checkCalypsoItem: aCompiledMethod isEqualTo: anotherCompiledM
 		and: [ aCompiledMethod selector == anotherCompiledMethod selector ]
 ]
 
-{ #category : 'item convertation' }
+{ #category : 'converting' }
 ClyMethod class >> convertToCalypsoBrowserItem: aMethod [
 
 	| item |

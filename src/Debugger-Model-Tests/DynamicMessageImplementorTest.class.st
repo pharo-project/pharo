@@ -19,7 +19,7 @@ DynamicMessageImplementorTest >> instVar [
 	^ instVar
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 DynamicMessageImplementorTest >> testBinaryMessage [
 
 	| messageImplementor sourceCode |
@@ -29,7 +29,7 @@ DynamicMessageImplementorTest >> testBinaryMessage [
 	self assert: sourceCode withSeparatorsCompacted equals: '+ anInteger self shouldBeImplemented.' withSeparatorsCompacted
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 DynamicMessageImplementorTest >> testConflictingArgumentNames [
 
 	| messageImplementor sourceCode |
@@ -39,7 +39,7 @@ DynamicMessageImplementorTest >> testConflictingArgumentNames [
 	self assert: sourceCode withSeparatorsCompacted equals: 'm1: anInteger m2: anInteger2 m3: anInteger3 self shouldBeImplemented.' withSeparatorsCompacted
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 DynamicMessageImplementorTest >> testGenerateBooleanArgumentNameForFalse [
 
 	| messageImplementor sourceCode |
@@ -49,7 +49,7 @@ DynamicMessageImplementorTest >> testGenerateBooleanArgumentNameForFalse [
 	self assert: sourceCode withSeparatorsCompacted equals: 'iReceiveABoolean: aBoolean self shouldBeImplemented.' withSeparatorsCompacted
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 DynamicMessageImplementorTest >> testGenerateBooleanArgumentNameForTrue [
 
 	| messageImplementor sourceCode |
@@ -59,7 +59,7 @@ DynamicMessageImplementorTest >> testGenerateBooleanArgumentNameForTrue [
 	self assert: sourceCode withSeparatorsCompacted equals: 'iReceiveABoolean: aBoolean self shouldBeImplemented.' withSeparatorsCompacted
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 DynamicMessageImplementorTest >> testGenerateGetter [
 
 	| messageImplementor sourceCode |
@@ -73,7 +73,7 @@ DynamicMessageImplementorTest >> testGenerateGetter [
 		equals: 'instVar	^ instVar' withSeparatorsCompacted
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 DynamicMessageImplementorTest >> testGenerateSetter [
 
 	| messageImplementor sourceCode |
@@ -87,7 +87,7 @@ DynamicMessageImplementorTest >> testGenerateSetter [
 		equals: 'instVar: anInteger instVar := anInteger' withSeparatorsCompacted
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 DynamicMessageImplementorTest >> testNonConflictingArgumentNames [
 
 	| messageImplementor sourceCode |
@@ -97,7 +97,7 @@ DynamicMessageImplementorTest >> testNonConflictingArgumentNames [
 	self assert: sourceCode withSeparatorsCompacted equals: 'm1: anInteger m2: aCharacter m3: aString self shouldBeImplemented.' withSeparatorsCompacted
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 DynamicMessageImplementorTest >> testOneArgumentNotMatchingAnInstanceVariable [
 
 	| messageImplementor sourceCode |
@@ -107,7 +107,7 @@ DynamicMessageImplementorTest >> testOneArgumentNotMatchingAnInstanceVariable [
 	self assert: sourceCode withSeparatorsCompacted equals: 'm1: anInteger self shouldBeImplemented.' withSeparatorsCompacted
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 DynamicMessageImplementorTest >> testUnaryMessageNotMatchingAnInstanceVariable [
 
 	| messageImplementor sourceCode |

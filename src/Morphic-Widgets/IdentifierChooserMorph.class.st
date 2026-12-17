@@ -106,8 +106,8 @@ IdentifierChooserMorph >> activate: evt [
 
 { #category : 'accessing' }
 IdentifierChooserMorph >> allowedArea [
-	
-	^ RealEstateAgent maximumUsableAreaInWorld: self currentWorld
+
+	^ RealEstateAgent maximumUsableAreaInWorld: self requestorWorld
 ]
 
 { #category : 'accessing' }
@@ -147,7 +147,7 @@ IdentifierChooserMorph >> choicesMorph: aMorph [
 	choicesMorph := aMorph
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 IdentifierChooserMorph >> choose: index [
 	"Set the given choice and ok."
 	| chosen |
@@ -162,7 +162,7 @@ IdentifierChooserMorph >> chooseBlock: aBlock [
 	chooseBlock := aBlock
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 IdentifierChooserMorph >> close [
 	self delete
 ]
@@ -407,8 +407,9 @@ IdentifierChooserMorph >> oneMenuOfWidth: anInteger [
 
 { #category : 'ui building' }
 IdentifierChooserMorph >> open [
+
 	self addMorph: self newContentMorph.
-	self openInWorld
+	self openInWorld: self requestorWorld
 ]
 
 { #category : 'event handling' }
@@ -428,6 +429,13 @@ IdentifierChooserMorph >> requestor [
 { #category : 'accessing' }
 IdentifierChooserMorph >> requestor: aTextMorph [
 	requestor := aTextMorph
+]
+
+{ #category : 'accessing' }
+IdentifierChooserMorph >> requestorWorld [
+	"Answer the world of my requestor, or the current world when the requestor is in no world."
+
+	^ requestor world ifNil: [ self currentWorld ]
 ]
 
 { #category : 'ui building' }

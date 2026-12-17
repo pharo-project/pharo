@@ -55,7 +55,7 @@ CompositeFillStyle >> direction: aPoint [
 			fs direction: fs direction + delta]]
 ]
 
-{ #category : 'action' }
+{ #category : 'operating' }
 CompositeFillStyle >> fillRectangle: aRectangle on: aCanvas [
 	"Fill the given rectangle on the given canvas with the receiver.
 	Render from bottom to top."

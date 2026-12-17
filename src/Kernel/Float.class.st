@@ -628,7 +628,7 @@ Float >> isPowerOfTwo [
 	^false
 ]
 
-{ #category : 'testing' }
+{ #category : 'self evaluating' }
 Float >> isSelfEvaluating [
     ^true
 ]

@@ -9,7 +9,7 @@ Class {
 	#tag : 'ForConvertingVariables'
 }
 
-{ #category : 'action' }
+{ #category : 'actions' }
 ReClassToConvertTemporaryToInstanceVariable >> doAction1 [
 
 	| temp |
@@ -18,7 +18,7 @@ ReClassToConvertTemporaryToInstanceVariable >> doAction1 [
 	^ temp
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 ReClassToConvertTemporaryToInstanceVariable >> doAction2 [
 
 	| instVar |

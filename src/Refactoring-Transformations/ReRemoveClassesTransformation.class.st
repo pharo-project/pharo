@@ -97,7 +97,7 @@ ReRemoveClassesTransformation >> prepareForExecution [
 	classesDictionary := (classNames collect: [ :cl | cl -> (self model classNamed: cl) ]) asDictionary
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 ReRemoveClassesTransformation >> privateTransform [
 
 	self

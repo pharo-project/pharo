@@ -38,7 +38,7 @@ Class {
 	#tag : 'Rules-Rewrite'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReNodeBasedRule class >> checksNode [
 
 	^ true

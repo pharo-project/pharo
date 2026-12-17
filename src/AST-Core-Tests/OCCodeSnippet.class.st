@@ -2915,7 +2915,7 @@ OCCodeSnippet >> hasUndeclared [
 	^ self notices anySatisfy: [ :n | n fourth beginsWith: 'Undeclared variable' ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 OCCodeSnippet >> hasValue [
 
 	^ hasValue ifNil: [ value isNotNil | isFaulty not ]
@@ -2942,7 +2942,7 @@ OCCodeSnippet >> inspectionSource: aBuilder [
 	^ self searchDefinition inspectionSource: aBuilder
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 OCCodeSnippet >> isFaulty [
 
 	^ isFaulty
@@ -2954,7 +2954,7 @@ OCCodeSnippet >> isFaulty: anObject [
 	isFaulty := anObject
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 OCCodeSnippet >> isFaultyMinusUndeclared [
 
 	^ isFaultyMinusUndeclared
@@ -2966,7 +2966,7 @@ OCCodeSnippet >> isFaultyMinusUndeclared: anObject [
 	isFaultyMinusUndeclared := anObject
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 OCCodeSnippet >> isParseFaulty [
 
 	^ isParseFaulty
@@ -2978,7 +2978,7 @@ OCCodeSnippet >> isParseFaulty: anObject [
 	isParseFaulty := anObject
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 OCCodeSnippet >> isScripting [
 
 	^ isScripting

@@ -27,12 +27,6 @@ UnifiedDiffChangesMorph class >> from: old to: new [
 		to: new
 ]
 
-{ #category : 'class initialization' }
-UnifiedDiffChangesMorph class >> initialize [
-
-	self deprecatedAliases: { #StUnifiedDiffChangesMorph }
-]
-
 { #category : 'actions' }
 UnifiedDiffChangesMorph >> calculatedJoinMappings [
 	"Calculate the join parameters between src and dst and answer"

@@ -13,7 +13,7 @@ RBPushDownInstanceVariableRefactoringTest >> setUp [
 	model := self modelOnClasses: { RBBasicLintRuleTestData . RBLintRuleTestData }
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBPushDownInstanceVariableRefactoringTest >> testShouldWarnWhenVariableReferenced [
 
 	self shouldWarn: (RBPushDownInstanceVariableRefactoring

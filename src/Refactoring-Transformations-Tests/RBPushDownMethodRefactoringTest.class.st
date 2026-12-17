@@ -6,7 +6,7 @@ Class {
 	#tag : 'Test'
 }
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBPushDownMethodRefactoringTest >> testFailurePushDownMethodOnNonAbstractClass [
 
 	| refactoring |
@@ -19,7 +19,7 @@ RBPushDownMethodRefactoringTest >> testFailurePushDownMethodOnNonAbstractClass [
 		raise: RBRefactoringWarning
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBPushDownMethodRefactoringTest >> testFailurePushDownMethodSubclassesReferToSelector [
 
 	| refactoring |

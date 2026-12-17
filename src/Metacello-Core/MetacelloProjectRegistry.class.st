@@ -102,7 +102,7 @@ MetacelloProjectRegistry >> initialize [
 	registrations := OrderedCollection new
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MetacelloProjectRegistry >> isEmpty [
 
 	^ self registrations isEmpty
@@ -125,6 +125,24 @@ MetacelloProjectRegistry >> projectSpecForClassNamed: aClassName ifAbsent: absen
 MetacelloProjectRegistry >> projects [
 
 	^ self registrations collect: [ :registration | registration projectSpec ]
+]
+
+{ #category : 'registration' }
+MetacelloProjectRegistry >> registerLoaded: aProjectSpec [
+	"The project aProjectSpec describes is in the image, at its version and with the groups of its loads: register it as loaded. An existing registration takes aProjectSpec, its groups included, and keeps its lock"
+
+	| spec |
+	spec := aProjectSpec copy.
+	self
+		registrationNamed: spec className
+		ifPresent: [ :existing |
+			existing
+				projectSpec: spec;
+				loadedInImage: true ]
+		ifAbsent: [
+			self registerProjectRegistration: (spec asProjectRegistration
+				 loadedInImage: true;
+				 yourself) ]
 ]
 
 { #category : 'registration' }

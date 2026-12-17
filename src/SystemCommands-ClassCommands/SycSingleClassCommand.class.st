@@ -20,7 +20,7 @@ Class {
 SycSingleClassCommand class >> initialize [
 	"SycClassExtraCmCommand was the root of the commands of the Extra menu of classes. It is merged into me, and its name is kept so that the projects which subclass it still load. Their commands are not shown until they are declared with <calypsoCommands> in SycClassExtraMenuGroup. To remove in Pharo 16."
 
-	self deprecatedAliases: #( #SycClassExtraCmCommand )
+	self deprecatedAliases: { #SycClassExtraCmCommand } in: #Pharo15
 ]
 
 { #category : 'testing' }

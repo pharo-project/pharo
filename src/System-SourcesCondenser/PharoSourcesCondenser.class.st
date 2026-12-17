@@ -10,7 +10,7 @@ Class {
 	#package : 'System-SourcesCondenser'
 }
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 PharoSourcesCondenser class >> condenseNewSources [
 	| fileName condenser arch |
 

@@ -44,7 +44,7 @@ SHA1Test >> testExample3 [
 	self assert: hash asInteger equals: 16r34AA973CD4C4DAA4F61EEB2BDBAD27316534016F
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SHA1Test >> testLargeCharacterStream [
 	"Regression test"
 

@@ -171,7 +171,7 @@ RubTextScrollPane >> handleWrappingPolicyChange: aBlock [
 			self updateScrollbars ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 RubTextScrollPane >> hasKeyboardFocus [
 	"Answer whether the receiver has keyboard focus."
 
@@ -213,7 +213,7 @@ RubTextScrollPane >> mouseMove: anEvent [
 		ifNotNil: [ self eventHandler mouseMove: anEvent fromMorph: self ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'instance creation' }
 RubTextScrollPane >> newHScrollbar [
 	"Answer a new horizontal scrollbar."
 
@@ -222,7 +222,7 @@ RubTextScrollPane >> newHScrollbar [
 		setValueSelector: #hScrollbarValue:
 ]
 
-{ #category : 'accessing' }
+{ #category : 'instance creation' }
 RubTextScrollPane >> newVScrollbar [
 	"Answer a new vertical scrollbar."
 

@@ -39,14 +39,14 @@ EmbeddedMenuMorph >> drawOn: aCanvas [
 	self hasKeyboardFocus ifTrue: [self drawKeyboardFocusOn: aCanvas]
 ]
 
-{ #category : 'keyboard control' }
+{ #category : 'event handling' }
 EmbeddedMenuMorph >> handlesKeyboard: evt [
 	"Answer whether the receiver handles the keystroke represented by the event"
 
 	^true
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 EmbeddedMenuMorph >> keyDown: evt [
 	"Handle tabbing and arrows and cr/space."
 
@@ -69,7 +69,7 @@ EmbeddedMenuMorph >> keyDown: evt [
 			(win keyDown: evt) ifTrue: [^true]]]
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 EmbeddedMenuMorph >> keyStroke: event [
 	"Handle tabbing and arrows and cr/space."
 
@@ -88,7 +88,7 @@ EmbeddedMenuMorph >> keyStroke: event [
 		^ self ]
 ]
 
-{ #category : 'keyboard control' }
+{ #category : 'event handling' }
 EmbeddedMenuMorph >> keyboardFocusChange: aBoolean [
 	"Nasty hack for scrolling upon keyboard focus."
 

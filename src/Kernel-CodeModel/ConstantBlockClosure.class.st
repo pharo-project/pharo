@@ -40,6 +40,28 @@ ConstantBlockClosure class >> numArgs: numArgs literal: aLiteral [
 		literal: aLiteral
 ]
 
+{ #category : 'evaluating' }
+ConstantBlockClosure >> cull: anArg [
+	"A constant block ignores its arguments: with at least as many as it takes, it answers its literal.
+	Subclasses taking more arguments than given override with the error."
+	^ literal
+]
+
+{ #category : 'evaluating' }
+ConstantBlockClosure >> cull: firstArg cull: secondArg [
+	^ literal
+]
+
+{ #category : 'evaluating' }
+ConstantBlockClosure >> cull: firstArg cull: secondArg cull: thirdArg [
+	^ literal
+]
+
+{ #category : 'evaluating' }
+ConstantBlockClosure >> cull: firstArg cull: secondArg cull: thirdArg cull: fourthArg [
+	^ literal
+]
+
 { #category : 'testing' }
 ConstantBlockClosure >> isConstant [
 

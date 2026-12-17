@@ -36,11 +36,6 @@ ExternalAddress >> copyFrom: startIndex to: endIndex [
 ]
 
 { #category : '*UnifiedFFI' }
-ExternalAddress >> copyFromOffset: startZeroBasedOffset to: endZeroBasedOffset [
-	^ self copyFrom: startZeroBasedOffset + 1 to: endZeroBasedOffset + 1
-]
-
-{ #category : '*UnifiedFFI' }
 ExternalAddress >> freeArrayOfStrings [
 	"this is used to free an array created with `arrayOfStringsFrom:`"
 	| string index |
@@ -218,6 +213,17 @@ ExternalAddress >> replaceFrom: start to: stop with: replacement startingAt: rep
 		ifTrue: [ replacement ]
 		ifFalse: [ replacement copyFrom: repStart to: repStart + repSize ].
 	LibC memCopy: srcAddress to: dstAddress size: repSize
+]
+
+{ #category : '*UnifiedFFI' }
+ExternalAddress >> tfPointerAddress [
+
+	^ self
+]
+
+{ #category : '*UnifiedFFI' }
+ExternalAddress >> thunk [
+	^ self
 ]
 
 { #category : '*UnifiedFFI-private' }

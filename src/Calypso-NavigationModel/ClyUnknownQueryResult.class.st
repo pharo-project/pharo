@@ -21,7 +21,7 @@ ClyUnknownQueryResult class >> instance [
 	^instance ifNil: [instance := ClyUnknownQueryResult new]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 ClyUnknownQueryResult >> adoptForBrowser [
 	^self
 ]

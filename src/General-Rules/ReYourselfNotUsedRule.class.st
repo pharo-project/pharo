@@ -20,14 +20,14 @@ ReYourselfNotUsedRule class >> ruleName [
 	^ 'Doesn''t use the result of a yourself message'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReYourselfNotUsedRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 
 	^ 'YourselfNotUsedRule'
 ]
 
-{ #category : 'enumerating' }
+{ #category : 'running' }
 ReYourselfNotUsedRule >> basicCheck: aNode [
 	aNode isMessage ifFalse: [ ^ false ].
 	aNode selector = #yourself ifFalse: [ ^ false ].

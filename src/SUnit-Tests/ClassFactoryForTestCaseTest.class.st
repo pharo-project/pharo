@@ -43,7 +43,7 @@ ClassFactoryForTestCaseTest >> tearDown [
 	super tearDown
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ClassFactoryForTestCaseTest >> testClassCreationInDifferentTags [
 
 	| firstThreeClasses lastTwoClasses |
@@ -55,7 +55,7 @@ ClassFactoryForTestCaseTest >> testClassCreationInDifferentTags [
 	self assert: (lastTwoClasses allSatisfy: [ :class | class package name = factory packageName and: [ class packageTag name = #Two ] ])
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ClassFactoryForTestCaseTest >> testMultipleClassCreation [
 
 	5 timesRepeat: [ factory newClass ].
@@ -64,7 +64,7 @@ ClassFactoryForTestCaseTest >> testMultipleClassCreation [
 	self assertCollection: (self organization packageNamed: factory packageName) definedClasses hasSameElements: factory createdClasses
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ClassFactoryForTestCaseTest >> testPackageCleanUp [
 
 	| createdClassNames allClasses |
@@ -78,7 +78,7 @@ ClassFactoryForTestCaseTest >> testPackageCleanUp [
 	self assertEmpty: (self organization packages select: [ :package | package name beginsWith: factory packageName ])
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ClassFactoryForTestCaseTest >> testPackageOfCreatedClassIsCleanedUp [
 
 	| class |
@@ -92,7 +92,7 @@ ClassFactoryForTestCaseTest >> testPackageOfCreatedClassIsCleanedUp [
 	self deny: (self organization packages anySatisfy: [ :package | package name = 'ClassFactoryForTestCaseGeneratedPackage' ])
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ClassFactoryForTestCaseTest >> testSingleClassCreation [
 
 	| class |
@@ -109,7 +109,7 @@ ClassFactoryForTestCaseTest >> testSingleClassCreation [
 	self assert: class classVarNames asSet equals: #( X Y ) asSet
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ClassFactoryForTestCaseTest >> testSingleTraitCreation [
 
 	| trait |
@@ -119,7 +119,7 @@ ClassFactoryForTestCaseTest >> testSingleTraitCreation [
 	self assertEmpty: trait traits
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ClassFactoryForTestCaseTest >> testTraitCreationInDifferentCategories [
 
 	| firstThreeTraits lastTwoTraits |
