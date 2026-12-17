@@ -52,7 +52,7 @@ TextAttribute >> dominatedByCmd0 [
 	^ false
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 TextAttribute >> dominates: another [
 	"Subclasses may override condense multiple attributes"
 	^ false

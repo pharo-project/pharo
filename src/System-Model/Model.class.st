@@ -121,13 +121,13 @@ Model >> hasUnacceptedEdits [
 	^ false
 ]
 
-{ #category : 'dependents-private' }
+{ #category : 'private - dependents' }
 Model >> myDependents [
 
 	^ dependents
 ]
 
-{ #category : 'dependents-private' }
+{ #category : 'private - dependents' }
 Model >> myDependents: aCollectionOrNil [
 
 	dependents := aCollectionOrNil

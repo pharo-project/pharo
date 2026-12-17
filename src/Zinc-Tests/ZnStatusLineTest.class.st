@@ -5,7 +5,7 @@ Class {
 	#package : 'Zinc-Tests'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnStatusLineTest >> testInitialization [
 	"Make sure everything is properly initialized"
 
@@ -16,7 +16,7 @@ ZnStatusLineTest >> testInitialization [
 		self assert: statusLine reason equals: reason ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnStatusLineTest >> testReading [
 	| statusLine string |
 	string := 'HTTP/1.1 200 OK' , String crlf.
@@ -26,7 +26,7 @@ ZnStatusLineTest >> testReading [
 	self assert: statusLine version equals: ZnConstants defaultHTTPVersion
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnStatusLineTest >> testReadingNonStandardCode [
 	| string statusLine |
 	"There exist non-standard codes out there, like those from cloudflare"
@@ -36,28 +36,28 @@ ZnStatusLineTest >> testReadingNonStandardCode [
 	self assert: statusLine reason equals: 'SSL Handshake Failed'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnStatusLineTest >> testReadingWrongCode [
 	| string |
 	string := 'HTTP/1.0 1000 OK', String crlf.
 	self should: [ ZnStatusLine readFrom: string readStream ] raise: ZnUnknownHttpStatusCode
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnStatusLineTest >> testReadingWrongVersion [
 	| string |
 	string := 'HTTP/0.9 200 OK', String crlf.
 	self should: [ ZnStatusLine readFrom: string readStream ] raise: ZnUnknownHttpVersion
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnStatusLineTest >> testReadingWrongVersion2 [
 	| string |
 	string := 'HTTP/0.9 Foo OK', String crlf.
 	self should: [ ZnStatusLine readFrom: string readStream ] raise: ZnUnknownHttpVersion
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnStatusLineTest >> testWriting [
 	| statusLine string |
 	statusLine := ZnStatusLine ok.

@@ -133,7 +133,7 @@ FBDBytecodeDecompilerExamplesTest >> testExampleEmptyMethod [
 		equals: instance exampleEmptyMethod
 ]
 
-{ #category : 'tests - blocks-optimized' }
+{ #category : 'tests - blocks - optimized' }
 FBDBytecodeDecompilerExamplesTest >> testExampleIfFalse [
 
 	| ir method newMethod instance |
@@ -149,7 +149,7 @@ FBDBytecodeDecompilerExamplesTest >> testExampleIfFalse [
 		equals: instance exampleIfFalse
 ]
 
-{ #category : 'tests - blocks-optimized' }
+{ #category : 'tests - blocks - optimized' }
 FBDBytecodeDecompilerExamplesTest >> testExampleIfFalseIfTrue [
 
 	| ir method newMethod instance |
@@ -165,7 +165,7 @@ FBDBytecodeDecompilerExamplesTest >> testExampleIfFalseIfTrue [
 		equals: instance exampleIfFalseIfTrue
 ]
 
-{ #category : 'tests - blocks-optimized' }
+{ #category : 'tests - blocks - optimized' }
 FBDBytecodeDecompilerExamplesTest >> testExampleIfIfNotNilReturnNil [
 
 	| ir method newMethod instance |
@@ -181,7 +181,7 @@ FBDBytecodeDecompilerExamplesTest >> testExampleIfIfNotNilReturnNil [
 		equals: instance exampleIfNotNilReturnNil
 ]
 
-{ #category : 'tests - blocks-optimized' }
+{ #category : 'tests - blocks - optimized' }
 FBDBytecodeDecompilerExamplesTest >> testExampleIfNotNilArg [
 
 	| ir method newMethod instance |
@@ -197,7 +197,7 @@ FBDBytecodeDecompilerExamplesTest >> testExampleIfNotNilArg [
 		equals: instance exampleIfNotNilArg
 ]
 
-{ #category : 'tests - blocks-optimized' }
+{ #category : 'tests - blocks - optimized' }
 FBDBytecodeDecompilerExamplesTest >> testExampleIfTrue [
 
 	| ir method newMethod instance |
@@ -212,7 +212,7 @@ FBDBytecodeDecompilerExamplesTest >> testExampleIfTrue [
 		equals: instance exampleIfTrue
 ]
 
-{ #category : 'tests - blocks-optimized' }
+{ #category : 'tests - blocks - optimized' }
 FBDBytecodeDecompilerExamplesTest >> testExampleIfTrueIfFalse [
 
 	| ir method newMethod instance |
@@ -244,7 +244,7 @@ FBDBytecodeDecompilerExamplesTest >> testExampleMethodTempInNestedBlock [
 		equals: instance exampleMethodTempInNestedBlock
 ]
 
-{ #category : 'tests - blocks-optimized' }
+{ #category : 'tests - blocks - optimized' }
 FBDBytecodeDecompilerExamplesTest >> testExampleMethodWithOptimizedBlocksA [
 
 	| ir method newMethod instance |
@@ -484,7 +484,7 @@ FBDBytecodeDecompilerExamplesTest >> testExampleSimpleBlockLocal [
 		equals: instance exampleSimpleBlockLocal
 ]
 
-{ #category : 'tests - blocks-optimized' }
+{ #category : 'tests - blocks - optimized' }
 FBDBytecodeDecompilerExamplesTest >> testExampleSimpleBlockLocalIf [
 
 	| ir method newMethod instance |
@@ -516,7 +516,7 @@ FBDBytecodeDecompilerExamplesTest >> testExampleSimpleBlockLocalNested [
 		equals: instance exampleSimpleBlockNested
 ]
 
-{ #category : 'tests - blocks-optimized' }
+{ #category : 'tests - blocks - optimized' }
 FBDBytecodeDecompilerExamplesTest >> testExampleSimpleBlockLocalWhile [
 
 	| ir method newMethod instance |
@@ -611,7 +611,7 @@ FBDBytecodeDecompilerExamplesTest >> testExampleThisContext [
 	self assert: instance result isContext
 ]
 
-{ #category : 'tests - blocks-optimized' }
+{ #category : 'tests - blocks - optimized' }
 FBDBytecodeDecompilerExamplesTest >> testExampleToDoArgument [
 
 	| ir method newMethod instance |
@@ -627,7 +627,7 @@ FBDBytecodeDecompilerExamplesTest >> testExampleToDoArgument [
 		equals: instance exampleToDoArgument
 ]
 
-{ #category : 'tests - blocks-optimized' }
+{ #category : 'tests - blocks - optimized' }
 FBDBytecodeDecompilerExamplesTest >> testExampleToDoArgumentNotInlined [
 
 	| ir method newMethod instance |
@@ -643,7 +643,7 @@ FBDBytecodeDecompilerExamplesTest >> testExampleToDoArgumentNotInlined [
 		equals: instance exampleToDoArgumentNotInlined
 ]
 
-{ #category : 'tests - blocks-optimized' }
+{ #category : 'tests - blocks - optimized' }
 FBDBytecodeDecompilerExamplesTest >> testExampleToDoInsideTemp [
 
 	| ir method newMethod instance |
@@ -659,7 +659,7 @@ FBDBytecodeDecompilerExamplesTest >> testExampleToDoInsideTemp [
 		equals: instance exampleToDoInsideTemp
 ]
 
-{ #category : 'tests - blocks-optimized' }
+{ #category : 'tests - blocks - optimized' }
 FBDBytecodeDecompilerExamplesTest >> testExampleToDoInsideTempNotInlined [
 
 	| ir method newMethod instance |
@@ -675,7 +675,7 @@ FBDBytecodeDecompilerExamplesTest >> testExampleToDoInsideTempNotInlined [
 		equals: instance exampleToDoInsideTempNotInlined
 ]
 
-{ #category : 'tests - blocks-optimized' }
+{ #category : 'tests - blocks - optimized' }
 FBDBytecodeDecompilerExamplesTest >> testExampleToDoOutsideTemp [
 
 	| ir method newMethod instance |
@@ -691,7 +691,7 @@ FBDBytecodeDecompilerExamplesTest >> testExampleToDoOutsideTemp [
 		equals: instance exampleToDoOutsideTemp
 ]
 
-{ #category : 'tests - blocks-optimized' }
+{ #category : 'tests - blocks - optimized' }
 FBDBytecodeDecompilerExamplesTest >> testExampleToDoOutsideTempNotInlined [
 
 	| ir method newMethod instance |
@@ -723,7 +723,7 @@ FBDBytecodeDecompilerExamplesTest >> testExampleToDoValue [
 		equals: instance exampleToDoValue
 ]
 
-{ #category : 'tests - blocks-optimized' }
+{ #category : 'tests - blocks - optimized' }
 FBDBytecodeDecompilerExamplesTest >> testExampleWhileModificationAfterNotInlined [
 
 	| ir method newMethod |
@@ -739,7 +739,7 @@ FBDBytecodeDecompilerExamplesTest >> testExampleWhileModificationAfterNotInlined
 		equals: OCOpalExamples new exampleWhileModificationAfterNotInlined
 ]
 
-{ #category : 'tests - blocks-optimized' }
+{ #category : 'tests - blocks - optimized' }
 FBDBytecodeDecompilerExamplesTest >> testExampleWhileModificationBefore [
 
 	| ir method newMethod instance |
@@ -755,7 +755,7 @@ FBDBytecodeDecompilerExamplesTest >> testExampleWhileModificationBefore [
 		equals: instance exampleWhileModificationBefore
 ]
 
-{ #category : 'tests - blocks-optimized' }
+{ #category : 'tests - blocks - optimized' }
 FBDBytecodeDecompilerExamplesTest >> testExampleWhileModificationBeforeNotInlined [
 
 	| ir method newMethod |
@@ -772,7 +772,7 @@ FBDBytecodeDecompilerExamplesTest >> testExampleWhileModificationBeforeNotInline
 		equals: OCOpalExamples new exampleWhileModificationBeforeNotInlined
 ]
 
-{ #category : 'tests - blocks-optimized' }
+{ #category : 'tests - blocks - optimized' }
 FBDBytecodeDecompilerExamplesTest >> testExampleWhileWithTemp [
 
 	| ir method newMethod |
@@ -788,7 +788,7 @@ FBDBytecodeDecompilerExamplesTest >> testExampleWhileWithTemp [
 		equals: OCOpalExamples new exampleWhileWithTemp
 ]
 
-{ #category : 'tests - blocks-optimized' }
+{ #category : 'tests - blocks - optimized' }
 FBDBytecodeDecompilerExamplesTest >> testExampleWhileWithTempNotInlined [
 
 	| ir method newMethod |

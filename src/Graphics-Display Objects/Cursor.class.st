@@ -159,7 +159,7 @@ Cursor class >> extent: extentPoint fromArray: anArray offset: offsetPoint [
 		ifFalse: [self error: 'cursors must be 16@16']
 ]
 
-{ #category : 'initialization - private' }
+{ #category : 'private - initialization' }
 Cursor class >> initBottomLeft [
 
 	BottomLeftCursor :=
@@ -184,7 +184,7 @@ Cursor class >> initBottomLeft [
 			offset: 0 @ -16)
 ]
 
-{ #category : 'initialization - private' }
+{ #category : 'private - initialization' }
 Cursor class >> initBottomRight [
 
 	BottomRightCursor :=
@@ -209,7 +209,7 @@ Cursor class >> initBottomRight [
 			offset: -16 @ -16)
 ]
 
-{ #category : 'initialization - private' }
+{ #category : 'private - initialization' }
 Cursor class >> initCorner [
 
 	CornerCursor :=
@@ -235,7 +235,7 @@ Cursor class >> initCorner [
 			offset: -16 @ -16)
 ]
 
-{ #category : 'initialization - private' }
+{ #category : 'private - initialization' }
 Cursor class >> initCrossHair [
 
 	CrossHairCursor :=
@@ -261,7 +261,7 @@ Cursor class >> initCrossHair [
 			offset: -7 @ -7)
 ]
 
-{ #category : 'initialization - private' }
+{ #category : 'private - initialization' }
 Cursor class >> initDown [
 
 	DownCursor  :=
@@ -287,7 +287,7 @@ Cursor class >> initDown [
 	offset: 0@0)
 ]
 
-{ #category : 'initialization - private' }
+{ #category : 'private - initialization' }
 Cursor class >> initMarker [
 
 	MarkerCursor :=
@@ -313,7 +313,7 @@ Cursor class >> initMarker [
 			offset: 0@0
 ]
 
-{ #category : 'initialization - private' }
+{ #category : 'private - initialization' }
 Cursor class >> initMenu [
 
 	MenuCursor  :=
@@ -338,7 +338,7 @@ Cursor class >> initMenu [
 	offset: 0@0)
 ]
 
-{ #category : 'initialization - private' }
+{ #category : 'private - initialization' }
 Cursor class >> initMove [
 
 	MoveCursor :=
@@ -363,7 +363,7 @@ Cursor class >> initMove [
 			offset: 0@0
 ]
 
-{ #category : 'initialization - private' }
+{ #category : 'private - initialization' }
 Cursor class >> initNormal [
 
 	NormalCursor :=
@@ -389,7 +389,7 @@ Cursor class >> initNormal [
 	offset: 0@0)
 ]
 
-{ #category : 'initialization - private' }
+{ #category : 'private - initialization' }
 Cursor class >> initNormalWithMask [    "Cursor initNormalWithMask.  Cursor normal show"
 	"Next two lines work simply for any cursor..."
 	self initNormal.
@@ -410,7 +410,7 @@ Cursor class >> initNormalWithMask [    "Cursor initNormalWithMask.  Cursor norm
 			offset: 0 @ 0)
 ]
 
-{ #category : 'initialization - private' }
+{ #category : 'private - initialization' }
 Cursor class >> initOrigin [
 
 	OriginCursor :=
@@ -436,7 +436,7 @@ Cursor class >> initOrigin [
 			offset: 0@0)
 ]
 
-{ #category : 'initialization - private' }
+{ #category : 'private - initialization' }
 Cursor class >> initOverEditableText [
 	OverEditableText := (Cursor extent: 16@16 fromArray: #(
 				2r0
@@ -458,7 +458,7 @@ Cursor class >> initOverEditableText [
 	       offset: (-7@ -8))
 ]
 
-{ #category : 'initialization - private' }
+{ #category : 'private - initialization' }
 Cursor class >> initRead [
 
 	ReadCursor :=
@@ -484,7 +484,7 @@ Cursor class >> initRead [
 	offset: 0@0)
 ]
 
-{ #category : 'initialization - private' }
+{ #category : 'private - initialization' }
 Cursor class >> initResizeLeft [
 
        ResizeLeftCursor :=
@@ -508,7 +508,7 @@ Cursor class >> initResizeLeft [
        offset: -7 @ -7 ) withMask
 ]
 
-{ #category : 'initialization - private' }
+{ #category : 'private - initialization' }
 Cursor class >> initResizeTop [
     "Cursor initResizeTop"
        ResizeTopCursor :=
@@ -531,7 +531,7 @@ Cursor class >> initResizeTop [
        offset: -7 @ -7) withMask
 ]
 
-{ #category : 'initialization - private' }
+{ #category : 'private - initialization' }
 Cursor class >> initResizeTopLeft [
 
        ResizeTopLeftCursor :=
@@ -555,7 +555,7 @@ Cursor class >> initResizeTopLeft [
        offset: -7 @ -7) withMask
 ]
 
-{ #category : 'initialization - private' }
+{ #category : 'private - initialization' }
 Cursor class >> initResizeTopRight [
 
        ResizeTopRightCursor :=
@@ -579,7 +579,7 @@ Cursor class >> initResizeTopRight [
        offset: -7 @ -7) withMask
 ]
 
-{ #category : 'initialization - private' }
+{ #category : 'private - initialization' }
 Cursor class >> initRightArrow [
 
 	RightArrowCursor  :=
@@ -607,7 +607,7 @@ Cursor class >> initRightArrow [
 	"Cursor initRightArrow"
 ]
 
-{ #category : 'initialization - private' }
+{ #category : 'private - initialization' }
 Cursor class >> initSquare [
 
 	SquareCursor :=
@@ -633,7 +633,7 @@ Cursor class >> initSquare [
 	offset: -8 @ -8)
 ]
 
-{ #category : 'initialization - private' }
+{ #category : 'private - initialization' }
 Cursor class >> initTarget [
 	^TargetCursor := Cursor
 				extent: 16 @ 16
@@ -641,7 +641,7 @@ Cursor class >> initTarget [
 				offset: -7 @ -7
 ]
 
-{ #category : 'initialization - private' }
+{ #category : 'private - initialization' }
 Cursor class >> initTopLeft [
 	TopLeftCursor :=
 		(Cursor extent: 16@16
@@ -665,7 +665,7 @@ Cursor class >> initTopLeft [
 			offset: 0@0)
 ]
 
-{ #category : 'initialization - private' }
+{ #category : 'private - initialization' }
 Cursor class >> initTopRight [
 	TopRightCursor :=
 		(Cursor extent: 16@16
@@ -689,7 +689,7 @@ Cursor class >> initTopRight [
 			offset: -16@0)
 ]
 
-{ #category : 'initialization - private' }
+{ #category : 'private - initialization' }
 Cursor class >> initUp [
 
 	UpCursor :=
@@ -715,7 +715,7 @@ Cursor class >> initUp [
 	offset: 0@0)
 ]
 
-{ #category : 'initialization - private' }
+{ #category : 'private - initialization' }
 Cursor class >> initWait [
 
 	WaitCursor :=
@@ -740,7 +740,7 @@ Cursor class >> initWait [
 			offset: 0@0)
 ]
 
-{ #category : 'initialization - private' }
+{ #category : 'private - initialization' }
 Cursor class >> initWrite [
 
 	WriteCursor := (Cursor
@@ -765,7 +765,7 @@ Cursor class >> initWrite [
 	offset: 0@0)
 ]
 
-{ #category : 'initialization - private' }
+{ #category : 'private - initialization' }
 Cursor class >> initXeq [
 
 	XeqCursor :=
@@ -799,7 +799,7 @@ Cursor class >> initialize [
 	SessionManager default registerGuiClassNamed: self name
 ]
 
-{ #category : 'initialization - private' }
+{ #category : 'private - initialization' }
 Cursor class >> makeCursorsWithMask [
 	"Cursor initialize;makeCursorsWithMask"
 

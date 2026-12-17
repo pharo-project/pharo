@@ -5,7 +5,7 @@ Class {
 	#package : 'Zinc-Tests'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnLineReaderTest >> testBinary [
 	| input reader |
 	input := ('Foo' , String crlf , 'Bar' , String crlf) asByteArray.
@@ -15,7 +15,7 @@ ZnLineReaderTest >> testBinary [
 	self assert: reader nextLine isEmpty
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnLineReaderTest >> testLineLengthIsConfigurable [
 	"A trusted API can send a header longer than the default limit, see svenvc/zinc#152"
 
@@ -33,7 +33,7 @@ ZnLineReaderTest >> testLineLengthIsConfigurable [
 					equals: input ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnLineReaderTest >> testLineTooLong [
 	| input reader |
 	input := (String new: 128) atAllPut: $X.
@@ -41,7 +41,7 @@ ZnLineReaderTest >> testLineTooLong [
 	self should: [ reader nextLine ] raise: ZnLineTooLong
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnLineReaderTest >> testLineTooLongDefault [
 	| input reader |
 	input := (String new: (ZnCurrentOptions at: #maximumLineLength) + 1) atAllPut: $X.
@@ -49,7 +49,7 @@ ZnLineReaderTest >> testLineTooLongDefault [
 	self should: [ reader nextLine ] raise: ZnLineTooLong
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnLineReaderTest >> testSimple [
 	| input reader |
 	input := 'Foo' , String crlf , 'Bar' , String crlf.

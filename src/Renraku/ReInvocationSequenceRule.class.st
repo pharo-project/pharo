@@ -21,7 +21,7 @@ Class {
 	#tag : 'Rules'
 }
 
-{ #category : 'examples' }
+{ #category : 'testing - interest' }
 ReInvocationSequenceRule class >> checksNode [
 	^ true
 ]

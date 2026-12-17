@@ -31,7 +31,7 @@ Class {
 	#tag : 'Bindings'
 }
 
-{ #category : 'fields description' }
+{ #category : 'field definition' }
 SDL_PixelFormat class >> fieldsDesc [
 	"
 	self initializeAccessors

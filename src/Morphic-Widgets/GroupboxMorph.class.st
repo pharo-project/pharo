@@ -156,7 +156,7 @@ GroupboxMorph >> labelMorph: anObject [
 	labelMorph := anObject
 ]
 
-{ #category : 'geometry - testing' }
+{ #category : 'layout' }
 GroupboxMorph >> minExtent [
 	"Answer the minmum extent of the receiver.
 	Based on label and rounding."

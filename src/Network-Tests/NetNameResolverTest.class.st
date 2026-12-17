@@ -19,7 +19,7 @@ NetNameResolverTest >> localHostNameIsLoopBackName [
 		^NetNameResolver localHostName = NetNameResolver loopBackName
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 NetNameResolverTest >> testLocalHostAddress [
 	self skip. "This test is currently broken"
 	NetNameResolver isConnected
@@ -27,7 +27,7 @@ NetNameResolverTest >> testLocalHostAddress [
 		ifFalse: [self assert: self localHostAddressIsLoopBackAddress]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 NetNameResolverTest >> testLocalHostName [
 	self deny: NetNameResolver localHostName isNil.
 	NetNameResolver isConnected

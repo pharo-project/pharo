@@ -11,7 +11,7 @@ Class {
 	#tag : 'Design Flaws'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReExcessiveVariablesRule class >> checksClass [
 	^ true
 ]
@@ -32,7 +32,7 @@ ReExcessiveVariablesRule class >> ruleName [
 	^ 'Excessive number of variables'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReExcessiveVariablesRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

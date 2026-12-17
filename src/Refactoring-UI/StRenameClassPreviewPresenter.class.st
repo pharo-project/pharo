@@ -56,7 +56,7 @@ StRenameClassPreviewPresenter class >> withChanges: changes scopes: scopes [
 		  yourself
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 StRenameClassPreviewPresenter >> accept [
 
 	(nameIsValid and: [ self isPreviewPending not and: [ selectedChanges isEmptyOrNil not ] ])
@@ -131,7 +131,7 @@ StRenameClassPreviewPresenter >> clearPreview [
 	self updateTablePresenter
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 StRenameClassPreviewPresenter >> closeWindow [
 
 	self invalidatePreview.
@@ -237,7 +237,7 @@ StRenameClassPreviewPresenter >> globalActiveScope [
 	^ ScopesManager activeScope
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 StRenameClassPreviewPresenter >> hideBehaviorPanel [
 
 	topLayout ifNil: [ ^ self ].
@@ -300,7 +300,7 @@ StRenameClassPreviewPresenter >> initializePresenters [
 		addStyle: 'dim';
 		yourself.
 
-	behaviorWarningIcon := self newImage image: (self iconNamed: #warningIcon) .
+	behaviorWarningIcon := self newImage image: (self iconNamed: #warning) .
 	behaviorWarningTitle := self newLabel label: 'Behavior-preserving warnings' .
 	behaviorMessageLabel := self newLabel label: ''.
 	behaviorPanel := SpPresenter new .
@@ -343,7 +343,7 @@ StRenameClassPreviewPresenter >> newNameInput [
 	^ newNameInput
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 StRenameClassPreviewPresenter >> performChanges [
 	"the following behavior should not be kept in the UI.
 	It should be moved to the driver or the refactoring itself because the driver is a model of interaction.

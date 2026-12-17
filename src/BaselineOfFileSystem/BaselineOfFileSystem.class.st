@@ -16,10 +16,7 @@ BaselineOfFileSystem >> baseline: spec [
 
 	<baseline>
 	spec for: #common do: [
-			spec baseline: 'Random' with: [
-				spec
-					repository: (self packageRepositoryURLForSpec: spec);
-					loads: #( 'Core' ) ].
+			spec baseline: 'Random' with: [ spec loads: #( 'Core' ) ].
 
 			spec
 				package: 'FileSystem-Path';

@@ -146,6 +146,42 @@ StartupPreferencesLoader class >> default [
 	^ UniqueInstance ifNil: [ UniqueInstance := super basicNew initialize ]
 ]
 
+{ #category : 'world menu' }
+StartupPreferencesLoader class >> defineStartUpGlobalActionMenuOn: aBuilder [
+
+	<worldMenu>
+	(aBuilder item: #SystemStartupCreator)
+		action: [
+				self default
+					addTemplateForStartupInDirectory: self preferencesGeneralFolder
+					named: 'PharoPreferences.st' ];
+		label: 'Define a global preference file';
+		parent: #SystemStartup;
+		order: 5;
+		help:
+			'Propose and define a startup action file in general preferences folder for the current version of Pharo.';
+		iconName: #scriptManager.
+
+]
+
+{ #category : 'world menu' }
+StartupPreferencesLoader class >> defineStartUpVersionActionMenuOn: aBuilder [
+
+	<worldMenu>
+	(aBuilder item: #SystemStartupCreator)
+		action: [
+				self default
+					addTemplateForStartupInDirectory: self preferencesVersionFolder
+					named: 'PharoPreferences.st' ];
+		label: 'Define a version preference file';
+		parent: #SystemStartup;
+		order: 3;
+		help:
+			'Propose and define a startup action file in version preferences folder for the current version of Pharo.';
+		iconName: #scriptManager.
+	aBuilder withSeparatorAfter
+]
+
 { #category : 'instance creation' }
 StartupPreferencesLoader class >> fromSton: stonReader [
 	"Create a new instance and delegate decoding to instance side.
@@ -165,18 +201,13 @@ StartupPreferencesLoader class >> new [
 { #category : 'private' }
 StartupPreferencesLoader class >> preferencesGeneralFolder [
 
-	^ [ FileLocator preferences asFileReference / 'pharo' ]
-		on: Error
-		do: [ :ex |
-			"Non NB-VMs will fail with a generic error"
-			StartupPreferencesLoadingError signal ]
+	^ self signalLoadingErrorIfNoFolderDuring: [ SettingsManager preferencesGeneralFolder ]
 ]
 
 { #category : 'private' }
 StartupPreferencesLoader class >> preferencesVersionFolder [
 
-	^ self preferencesGeneralFolder
-		ifNotNil: [ :folder | folder / SystemVersion current dottedMajorMinor ]
+	^ self signalLoadingErrorIfNoFolderDuring: [ SettingsManager preferencesVersionFolder ]
 ]
 
 { #category : 'class initialization' }
@@ -186,12 +217,47 @@ StartupPreferencesLoader class >> reset [
 ]
 
 { #category : 'private' }
+StartupPreferencesLoader class >> signalLoadingErrorIfNoFolderDuring: aBlock [
+	"Turn a missing preferences folder (for instance on Unix without HOME, where the file system signals a plain Error) into a StartupPreferencesLoadingError"
+
+	^ aBlock
+		  on: Error
+		  do: [ :ex | StartupPreferencesLoadingError signal ]
+]
+
+{ #category : 'private' }
 StartupPreferencesLoader class >> startupGeneralPreferencesFolderScriptName [
 
 	^ 'startupPharo.st'
 ]
 
-{ #category : 'setting' }
+{ #category : 'world menu' }
+StartupPreferencesLoader class >> startupGeneralPrefererencesFolderMenuOn: aBuilder [
+	<worldMenu>
+	(aBuilder item: #SystemStartupFolder)
+		action: [ self preferencesGeneralFolder inspect ];
+		label: 'General Preferences folder';
+		parent: #SystemStartup;
+		order: 4;
+		help: 'Open the folder with general preferences.';
+		iconName: #smallOpen
+]
+
+{ #category : 'world menu' }
+StartupPreferencesLoader class >> startupLoaderMenuOn: aBuilder [
+
+	<worldMenu>
+	(aBuilder item: #SystemStartupLoader)
+		action: [ self default loadFromDefaultLocations ];
+		label: 'Run startup scripts';
+		parent: #SystemStartup;
+		order: 1;
+		help: 'Run startup scripts.';
+		iconName: #scriptManager.
+	aBuilder withSeparatorAfter
+]
+
+{ #category : 'settings' }
 StartupPreferencesLoader class >> startupPreferencesSettingsOn: aBuilder [
 
 	<systemsettings>
@@ -201,6 +267,23 @@ StartupPreferencesLoader class >> startupPreferencesSettingsOn: aBuilder [
 		defaultValue: true;
 		target: self;
 		description: 'If true, the preferences will be loaded'
+]
+
+{ #category : 'world menu' }
+StartupPreferencesLoader class >> startupPreferencesVersionFolderMenuOn: aBuilder [
+
+	<worldMenu>
+	(aBuilder item: #SystemStartupFolder)
+		action: [
+				self preferencesVersionFolder
+					ensureCreateDirectory;
+					inspect ];
+		label: 'Version Preferences folder';
+		parent: #SystemStartup;
+		order: 2;
+		help: 'Open the preferences per version folder.';
+		iconName: #smallOpen.
+	
 ]
 
 { #category : 'private' }
@@ -213,6 +296,17 @@ StartupPreferencesLoader class >> startupPreferencesVersionFolderScriptName [
 StartupPreferencesLoader class >> startupScriptName [
 
 	^ 'startup.st'
+]
+
+{ #category : 'world menu' }
+StartupPreferencesLoader class >> systemStartupMenuOn: aBuilder [
+	<worldMenu>
+	(aBuilder item: #SystemStartup)
+		label: 'Startup';
+		parent: #Startup;
+		order: 2;
+		help: 'System startup related.';
+		iconName: #scriptManager
 ]
 
 { #category : 'accessing' }
@@ -443,95 +537,4 @@ StartupPreferencesLoader >> templateString [
 "
 			]. 
 }.'
-]
-
-
-{ #category : 'world menu' }
-StartupPreferencesLoader class >> defineStartUpGlobalActionMenuOn: aBuilder [
-
-	<worldMenu>
-	(aBuilder item: #SystemStartupCreator)
-		action: [
-				self default
-					addTemplateForStartupInDirectory: self preferencesGeneralFolder
-					named: 'PharoPreferences.st' ];
-		label: 'Define a global preference file';
-		parent: #SystemStartup;
-		order: 5;
-		help:
-			'Propose and define a startup action file in general preferences folder for the current version of Pharo.';
-		iconName: #scriptManager.
-
-]
-
-{ #category : 'world menu' }
-StartupPreferencesLoader class >> defineStartUpVersionActionMenuOn: aBuilder [
-
-	<worldMenu>
-	(aBuilder item: #SystemStartupCreator)
-		action: [
-				self default
-					addTemplateForStartupInDirectory: self preferencesVersionFolder
-					named: 'PharoPreferences.st' ];
-		label: 'Define a version preference file';
-		parent: #SystemStartup;
-		order: 3;
-		help:
-			'Propose and define a startup action file in version preferences folder for the current version of Pharo.';
-		iconName: #scriptManager.
-	aBuilder withSeparatorAfter
-]
-
-{ #category : 'world menu' }
-StartupPreferencesLoader class >> startupGeneralPrefererencesFolderMenuOn: aBuilder [
-	<worldMenu>
-	(aBuilder item: #SystemStartupFolder)
-		action: [ self preferencesGeneralFolder inspect ];
-		label: 'General Preferences folder';
-		parent: #SystemStartup;
-		order: 4;
-		help: 'Open the folder with general preferences.';
-		iconName: #smallOpen
-]
-
-{ #category : 'world menu' }
-StartupPreferencesLoader class >> startupLoaderMenuOn: aBuilder [
-
-	<worldMenu>
-	(aBuilder item: #SystemStartupLoader)
-		action: [ self default loadFromDefaultLocations ];
-		label: 'Run startup scripts';
-		parent: #SystemStartup;
-		order: 1;
-		help: 'Run startup scripts.';
-		iconName: #scriptManager.
-	aBuilder withSeparatorAfter
-]
-
-{ #category : 'world menu' }
-StartupPreferencesLoader class >> startupPreferencesVersionFolderMenuOn: aBuilder [
-
-	<worldMenu>
-	(aBuilder item: #SystemStartupFolder)
-		action: [
-				self preferencesVersionFolder
-					ensureCreateDirectory;
-					inspect ];
-		label: 'Version Preferences folder';
-		parent: #SystemStartup;
-		order: 2;
-		help: 'Open the preferences per version folder.';
-		iconName: #smallOpen.
-	
-]
-
-{ #category : 'world menu' }
-StartupPreferencesLoader class >> systemStartupMenuOn: aBuilder [
-	<worldMenu>
-	(aBuilder item: #SystemStartup)
-		label: 'Startup';
-		parent: #Startup;
-		order: 2;
-		help: 'System startup related.';
-		iconName: #scriptManager
 ]

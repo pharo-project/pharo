@@ -4,5 +4,5 @@ Extension { #name : 'ReAddMethodChange' }
 ReAddMethodChange class >> initialize [
 	"Renamed in Pharo 14"
 
-	self deprecatedAliases: { #RBAddMethodChange }
+	self deprecatedAliases: { #RBAddMethodChange } in: #Pharo14
 ]

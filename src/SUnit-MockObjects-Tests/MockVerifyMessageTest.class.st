@@ -19,7 +19,7 @@ MockVerifyMessageTest >> setUp [
 		verify: [ :arg | arg even ]
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 MockVerifyMessageTest >> testVerify [
 	<ignoreNotImplementedSelectors: #( meaningOfLife: )>
 	
@@ -27,7 +27,7 @@ MockVerifyMessageTest >> testVerify [
 	self should: [ self verify: mock] raise: TestFailure
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 MockVerifyMessageTest >> testVerify2 [
 	"When the arguments are correct, the verify block is executed and it should return true."
 

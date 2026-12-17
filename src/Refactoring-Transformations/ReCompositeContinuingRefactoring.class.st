@@ -8,7 +8,7 @@ Class {
 	#package : 'Refactoring-Transformations'
 }
 
-{ #category : 'preconditions' }
+{ #category : 'transforming' }
 ReCompositeContinuingRefactoring >> privateTransform [
 
 	refactorings do: [ :each | [ each generateChanges] on: RBRefactoringError do: [ :ex | ] ]

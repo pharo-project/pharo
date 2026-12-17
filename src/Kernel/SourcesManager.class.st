@@ -21,7 +21,7 @@ Class {
 	#tag : 'Sources'
 }
 
-{ #category : 'query' }
+{ #category : 'queries' }
 SourcesManager class >> beCurrent [
 
 	self isAbstract ifTrue: [ self error: 'Source manager cannot be abstract' ].

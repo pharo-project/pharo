@@ -483,7 +483,7 @@ Text >> replaceFrom: start to: stop with: aText [
 	runs := runs copyReplaceFrom: start to: stop with: txt runs
 ]
 
-{ #category : 'converting' }
+{ #category : 'accessing' }
 Text >> replaceFrom: start to: stop with: replacement startingAt: repStart [
  	"This destructively replaces elements from start to stop in the receiver starting at index, repStart, in replacementCollection. Do it to both the string and the runs."
 

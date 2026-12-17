@@ -159,7 +159,7 @@ WaitfreeQueue >> initializeWithAll: aCollection [
 	tail := aCollection last
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 WaitfreeQueue >> isEmpty [
 	"Answer true if queue contains at least one element.
 	Note, that answer is non-deterministic, because sender could be interrupted at any moment,

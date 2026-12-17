@@ -6,7 +6,7 @@ Class {
 	#tag : 'SingleParametrized'
 }
 
-{ #category : 'tests' }
+{ #category : 'building suites' }
 RBInlineMethodFromComponentParametrizedTest class >> testParameters [
 	^ ParametrizedTestMatrix new
 		addCase: { #rbClass -> RBInlineMethodFromComponentRefactoring };
@@ -18,7 +18,7 @@ RBInlineMethodFromComponentParametrizedTest >> constructor [
 	^ #inline:inMethod:forClass:
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBInlineMethodFromComponentParametrizedTest >> testFailureInlineMethodFromComponentFailure [
 
 	self shouldFail: (self createRefactoringWithArguments: {

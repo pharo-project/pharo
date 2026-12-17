@@ -18,7 +18,7 @@ AthensCompositeStrokePaint >> asStrokePaintOn: aCanvas [
 	^ self
 ]
 
-{ #category : 'drawing' }
+{ #category : 'rendering' }
 AthensCompositeStrokePaint >> athensFillRectangle: aRect on: anAthensCanvas [
 	"This is a terminal method in rendering dispatch scheme
 	canvas->shape->paint. See AthensCanvas>>fillShape: "

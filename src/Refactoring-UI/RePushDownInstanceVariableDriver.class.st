@@ -68,7 +68,7 @@ RePushDownInstanceVariableDriver >> gatherUserInput [
 	^ true 
 ]
 
-{ #category : 'initialization' }
+{ #category : 'testing' }
 RePushDownInstanceVariableDriver >> hasFailedBehaviorPreservingPreconditions [
 
 	referencesInstanceVariableCollection := refactoring refactorings collect: [ :r | r preconditionReferencesInstanceVariable ].
