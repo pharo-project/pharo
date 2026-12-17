@@ -329,7 +329,7 @@ Context >> belongsToDoIt [
 	^self homeMethod isDoIt
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 Context >> bottomContext [
 	"Return the last context (the first context invoked) in my sender chain"
 
@@ -406,13 +406,13 @@ Context >> contextTag [
 	^self
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 Context >> copyStack [
 
 	^ self copyTo: nil
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 Context >> copyTo: aContext [
 	"Copy self and my sender chain down to, but not including, aContext.  End of copied chain will have nil sender."
 
@@ -543,7 +543,7 @@ Context >> filterDebuggerStack [
 		  ifFalse: [ self ]
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 Context >> findContextSuchThat: testBlock [
 	"Search self and my sender chain for first one that satisfies testBlock.  Return nil if none satisfy"
 
@@ -556,7 +556,7 @@ Context >> findContextSuchThat: testBlock [
 	^ nil
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 Context >> findMethodContextSuchThat: testBlock [
 	"Search self and my sender chain for first one that satisfies testBlock. Ignore block contexts. Return nil if none satisfy"
 

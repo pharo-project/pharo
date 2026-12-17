@@ -92,7 +92,7 @@ PluggableMultiColumnListMorph >> listForSearching [
 	^ super listForSearching collect: [:each | each first ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'initialization' }
 PluggableMultiColumnListMorph >> listMorphClass [
 	^MulticolumnLazyListMorph
 ]

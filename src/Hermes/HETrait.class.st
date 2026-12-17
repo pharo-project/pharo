@@ -19,7 +19,7 @@ HETrait >> doReadHeaderFrom: aReader [
 	traitName := aReader readByteSymbol
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 HETrait >> isTrait [
 	^ true
 ]

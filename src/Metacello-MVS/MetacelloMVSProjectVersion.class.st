@@ -64,7 +64,7 @@ MetacelloMVSProjectVersion >> findings [
 	^ findings
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MetacelloMVSProjectVersion >> hasErrors [
 
 	^ findings anySatisfy: [ :each | each isError ]
@@ -83,7 +83,7 @@ MetacelloMVSProjectVersion >> initialize [
 MetacelloMVSProjectVersion >> newProject [
 	"A Metacello project of the baseline, whose packages come from where it was read: what Metacello records from"
 
-	^ baselineClass new initalizeProjectWithRepositoryDescription: { repositoryDescription }
+	^ baselineClass new projectFromRepositoryDescriptions: { repositoryDescription }
 ]
 
 { #category : 'accessing' }
@@ -151,6 +151,13 @@ MetacelloMVSProjectVersion >> request: aProjectRequest [
 	"The request of the first candidate that read me: the problems I find are about it"
 
 	request := aProjectRequest
+]
+
+{ #category : 'accessing' }
+MetacelloMVSProjectVersion >> severity: aSeverity kind: aKind text: aString [
+	"A finding given by its severity, as a recording replays it (see MetacelloMVSRecordedRepositorySource)"
+
+	^ self add: (MetacelloResolutionFinding severity: aSeverity kind: aKind text: aString request: request)
 ]
 
 { #category : 'groups' }

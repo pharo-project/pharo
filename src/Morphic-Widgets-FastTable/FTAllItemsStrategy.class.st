@@ -50,7 +50,7 @@ Class {
 	#tag : 'Tree'
 }
 
-{ #category : 'action' }
+{ #category : 'actions' }
 FTAllItemsStrategy >> filter [
 	| items |
 	items := OrderedCollection new.
@@ -64,13 +64,13 @@ FTAllItemsStrategy >> filter [
 		children: dataSource childrenBlock
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 FTAllItemsStrategy >> initializeNewSearch [
 	result := OrderedCollection new.
 	index := 1
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 FTAllItemsStrategy >> matchingFilter: anItem [
 	((anItem children collect: [ :it | self matchingFilter: it ]) reject: #isNil)
 		ifNotEmpty:
@@ -83,7 +83,7 @@ FTAllItemsStrategy >> matchingFilter: anItem [
 	^ (pattern matchesIn: (self dataSource toString: anItem)) ifEmpty: [ nil ] ifNotEmpty: [ self newStaticItemFrom: anItem ]
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 FTAllItemsStrategy >> newStaticItemFrom: anItem [
 	^ FTStaticBasicItem new
 		data: anItem data;
@@ -92,7 +92,7 @@ FTAllItemsStrategy >> newStaticItemFrom: anItem [
 		yourself
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 FTAllItemsStrategy >> optionalOperations [
 	^ pattern isEmptyOrNil
 		ifTrue: [ self unexpandAllChildOf: dataSource rootItem.
@@ -100,14 +100,14 @@ FTAllItemsStrategy >> optionalOperations [
 		ifFalse: [ nil ]
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 FTAllItemsStrategy >> realSearch [
 	self initializeNewSearch.
 	dataSource rootsItems do: [ :item | self searchIn: item ] displayingProgress: [ :each | 'Looking inside ' , each name ].
 	^ result asArray
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 FTAllItemsStrategy >> searchIn: item [
 	| selfOrChildMatch |
 	selfOrChildMatch := false.
@@ -127,7 +127,7 @@ FTAllItemsStrategy >> searchIn: item [
 	^ selfOrChildMatch
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 FTAllItemsStrategy >> unexpandAllChildOf: anItem [
 	anItem children
 		do: [ :item |

@@ -34,7 +34,7 @@ SystemProgressItemMorph >> beComplete [
 	self close
 ]
 
-{ #category : 'api' }
+{ #category : 'updating' }
 SystemProgressItemMorph >> changed [
 
 	| msRefreshRate isTimeForRefresh |

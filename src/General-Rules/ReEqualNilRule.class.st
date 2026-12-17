@@ -20,7 +20,7 @@ ReEqualNilRule class >> ruleName [
 	^ '= nil -> isNil AND ~= nil -> isNotNil'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReEqualNilRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

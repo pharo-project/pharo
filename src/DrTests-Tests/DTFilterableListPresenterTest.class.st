@@ -51,7 +51,7 @@ DTFilterableListPresenterTest >> testFilterWorks [
 	self assertCollection: filterableList allItems equals: filterableList visibleItems. "We want to show everything if no filter is written."
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 DTFilterableListPresenterTest >> testLabel [
 	self assert: filterableList label equals: ''.
 

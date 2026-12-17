@@ -4,5 +4,5 @@ Extension { #name : 'ReChangeFactory' }
 ReChangeFactory class >> initialize [
 	"Renamed in Pharo 14"
 
-	self deprecatedAliases: { #RBRefactoryChangeFactory }
+	self deprecatedAliases: { #RBRefactoryChangeFactory } in: #Pharo14
 ]

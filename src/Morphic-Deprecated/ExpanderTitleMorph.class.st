@@ -190,7 +190,7 @@ ExpanderTitleMorph >> normalFillStyle [
 	^self theme expanderTitleNormalFillStyleFor: self
 ]
 
-{ #category : 'style' }
+{ #category : 'theme' }
 ExpanderTitleMorph >> themeChanged [
 	"Update the button corner style from default
 	to match the receiver."

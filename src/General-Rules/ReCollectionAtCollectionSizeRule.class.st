@@ -21,7 +21,7 @@ ReCollectionAtCollectionSizeRule class >> ruleName [
 	^ 'Use "collection last"/"collection first" instead of "collection at: collection size"/"collection at: 1" '
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReCollectionAtCollectionSizeRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

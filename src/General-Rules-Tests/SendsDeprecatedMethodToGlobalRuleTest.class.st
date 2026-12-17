@@ -103,7 +103,7 @@ SendsDeprecatedMethodToGlobalRuleTest >> testBasicCheck3 [
 		eprop rule class = SendsDeprecatedMethodToGlobalRule ])
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 SendsDeprecatedMethodToGlobalRuleTest >> testSetUp [
 	| global |
 	global := testingEnvironment at: self globalName.

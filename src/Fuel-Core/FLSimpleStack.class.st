@@ -56,7 +56,7 @@ FLSimpleStack >> initialize: hintSize [
 	slotIndex := 1.
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 FLSimpleStack >> isEmpty [
 
 	^ 1 = slotIndex

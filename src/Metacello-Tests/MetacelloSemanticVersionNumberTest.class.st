@@ -9,6 +9,18 @@ Class {
 }
 
 { #category : 'tests' }
+MetacelloSemanticVersionNumberTest >> testAOneNumberVersionIsItsFirstMinor [
+
+	| version |
+	version := MetacelloSemanticVersionNumber fromVersionString: 'v16'.
+	self
+		assert: (MetacelloSemanticVersionNumber isSemanticVersion: 'v16');
+		assert: version equals: (MetacelloSemanticVersionNumber fromVersionString: 'v16.0.0');
+		assert: version < (MetacelloSemanticVersionNumber fromVersionString: 'v16.0.1');
+		assert: version string equals: 'v16'
+]
+
+{ #category : 'tests' }
 MetacelloSemanticVersionNumberTest >> testAPrereleaseComesBeforeItsRelease [
 
 	self
@@ -70,7 +82,7 @@ MetacelloSemanticVersionNumberTest >> testOnlyStrictSpellingsAreSemanticVersions
 	"Only what is no version at all; non-canonical versions are accepted, see testNonCanonicalTagsAreVersions"
 
 	self assert: (MetacelloSemanticVersionNumber isSemanticVersion: 'v10.20.30').
-	#( 'v3' 'v1.6.x' 'release-3' 'v1.2.3.4' 'master' 'v1.2.3-' 'v.2.0' 'vv1.2' ) do: [ :each | self deny: (MetacelloSemanticVersionNumber isSemanticVersion: each) ]
+	#( 'v1.6.x' 'release-3' 'v1.2.3.4' 'master' 'v1.2.3-' 'v.2.0' 'vv1.2' ) do: [ :each | self deny: (MetacelloSemanticVersionNumber isSemanticVersion: each) ]
 ]
 
 { #category : 'tests' }

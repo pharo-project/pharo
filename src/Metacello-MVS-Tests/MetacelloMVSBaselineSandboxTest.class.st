@@ -19,6 +19,20 @@ MetacelloMVSBaselineSandboxTest >> descriptionOf: aProjectSpec [
 ]
 
 { #category : 'running' }
+MetacelloMVSBaselineSandboxTest >> fooSandbox [
+
+	^ self sandboxOnTonel: (self tonelOf: { (self baselineMethod: #( 'spec for: #common do: [ spec package: ''Foo'' ]' )) })
+]
+
+{ #category : 'running' }
+MetacelloMVSBaselineSandboxTest >> fooSandboxWithRepository [
+
+	^ self
+		  sandboxOnTonel: (self tonelOf: { (self baselineMethod: #( 'spec for: #common do: [ spec package: ''Foo'' ]' )) })
+		  repository: 'github://o/foo:v1.0.0/src'
+]
+
+{ #category : 'running' }
 MetacelloMVSBaselineSandboxTest >> projectOf: aProjectSpec [
 	"The project a spec read from a baseline names: its baseline's"
 
@@ -35,13 +49,13 @@ MetacelloMVSBaselineSandboxTest >> requirementsOf: bodyLines [
 MetacelloMVSBaselineSandboxTest >> sandboxOnTonel: aString [
 	"A sandbox on the BaselineOf class of the Tonel file aString"
 
-	^ MetacelloMVSBaselineSandbox onDefinitions: (TonelParser parseString: aString)
+	^ MetacelloBaselineSandbox onDefinitions: (TonelParser parseString: aString)
 ]
 
 { #category : 'running' }
 MetacelloMVSBaselineSandboxTest >> sandboxOnTonel: aString repository: aRepositoryString [
 
-	^ MetacelloMVSBaselineSandbox onDefinitions: (TonelParser parseString: aString) repository: aRepositoryString
+	^ MetacelloBaselineSandbox onDefinitions: (TonelParser parseString: aString) repository: aRepositoryString
 ]
 
 { #category : 'tests' }
@@ -135,6 +149,36 @@ MetacelloMVSBaselineSandboxTest >> testAnAliasKeepsItsNameAndWhatItLoads [
 ]
 
 { #category : 'tests' }
+MetacelloMVSBaselineSandboxTest >> testAnnouncesNothing [
+	"Compiling the anonymous baseline class must not announce its methods to the system: Epicea and the tools would record them as changes of a class of that name"
+
+	| sandbox announcements |
+	sandbox := self fooSandbox.
+	announcements := OrderedCollection new.
+	SystemAnnouncer uniqueInstance
+		when: MethodAdded , ProtocolAdded
+		do: [ :announcement | announcements add: announcement ]
+		for: self.
+	[ sandbox baselineClass ] ensure: [ SystemAnnouncer uniqueInstance unsubscribe: self ].
+	self assertEmpty: announcements
+]
+
+{ #category : 'tests' }
+MetacelloMVSBaselineSandboxTest >> testAnnouncesNothingWhenItKnowsTheRepository [
+	"The superclass answering where the baseline is read from is installed nowhere either"
+
+	| sandbox announcements |
+	sandbox := self fooSandboxWithRepository.
+	announcements := OrderedCollection new.
+	SystemAnnouncer uniqueInstance
+		when: MethodAdded , ProtocolAdded
+		do: [ :announcement | announcements add: announcement ]
+		for: self.
+	[ sandbox baselineClass ] ensure: [ SystemAnnouncer uniqueInstance unsubscribe: self ].
+	self assertEmpty: announcements
+]
+
+{ #category : 'tests' }
 MetacelloMVSBaselineSandboxTest >> testFindsTheRemovedMetacelloAPI [
 
 	| sandbox |
@@ -188,8 +232,8 @@ MetacelloMVSBaselineSandboxTest >> testLeavesAClassOfTheSameNameUntouched [
 	| superclassBefore sourceBefore sandboxClass |
 	superclassBefore := BaselineOfTestToLock2 superclass.
 	sourceBefore := (BaselineOfTestToLock2 >> #baseline:) sourceCode.
-	sandboxClass := (MetacelloMVSBaselineSandbox
-		                 onDefinitions: (MetacelloMVSBaselineDefinitions
+	sandboxClass := (MetacelloBaselineSandbox
+		                 onDefinitions: (MetacelloBaselineDefinitions
 				                  baselineClassNamed: 'BaselineOfTestToLock2'
 				                  method: 'baseline: spec
 	<baseline>
@@ -204,6 +248,28 @@ MetacelloMVSBaselineSandboxTest >> testLeavesAClassOfTheSameNameUntouched [
 ]
 
 { #category : 'tests' }
+MetacelloMVSBaselineSandboxTest >> testLeavesTheChangesFileUntouched [
+	"The anonymous baseline class is installed nowhere: compiling its methods must not log them in the changes file"
+
+	| sandbox before |
+	sandbox := self fooSandbox.
+	before := SourceFiles changesFileStream size.
+	sandbox baselineClass.
+	self assert: SourceFiles changesFileStream size equals: before
+]
+
+{ #category : 'tests' }
+MetacelloMVSBaselineSandboxTest >> testLeavesTheChangesFileUntouchedWhenItKnowsTheRepository [
+	"The superclass answering where the baseline is read from is installed nowhere either"
+
+	| sandbox before |
+	sandbox := self fooSandboxWithRepository.
+	before := SourceFiles changesFileStream size.
+	sandbox baselineClass.
+	self assert: SourceFiles changesFileStream size equals: before
+]
+
+{ #category : 'tests' }
 MetacelloMVSBaselineSandboxTest >> testLeavesTheExtensionsOfTheBaselinePackageOut [
 	"A baseline package may extend other classes (BaselineOfAlexandrie extends SDL_Version with versionString): the sandbox compiles only the methods of the baseline class, so it neither gets the extension nor puts it in a package of the image"
 	| extension sandboxClass |
@@ -214,7 +280,7 @@ MetacelloMVSBaselineSandboxTest >> testLeavesTheExtensionsOfTheBaselinePackageOu
 		             category: '*BaselineOfFoo'
 		             timeStamp: ''
 		             source: 'metacelloSandboxExtension ^ 1'.
-	sandboxClass := (MetacelloMVSBaselineSandbox onDefinitions:
+	sandboxClass := (MetacelloBaselineSandbox onDefinitions:
 		                 (TonelParser parseString: (self tonelOf: { (self baselineMethod: #( 'spec for: #common do: [ spec package: ''Foo'' ]' )) })) , { extension })
 		                baselineClass.
 	self deny: (sandboxClass includesSelector: #metacelloSandboxExtension).

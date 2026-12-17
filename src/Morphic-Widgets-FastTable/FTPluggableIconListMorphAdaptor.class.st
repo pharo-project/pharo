@@ -113,7 +113,7 @@ FTPluggableIconListMorphAdaptor class >> on: anObject list: getListSel selected:
 		wrapSelector: wrapSel
 ]
 
-{ #category : 'drag and drop' }
+{ #category : 'dropping/grabbing' }
 FTPluggableIconListMorphAdaptor >> acceptDroppingMorph: aMorph event: event [
 	"I need to more or less copy this from old pluggable list because there
 	 is much bad code around :("
