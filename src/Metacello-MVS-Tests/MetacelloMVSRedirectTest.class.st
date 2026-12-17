@@ -36,7 +36,7 @@ MetacelloMVSRedirectTest >> repositoryOf: aString on: aPlatform [
 MetacelloMVSRedirectTest >> testARecordingKeepsItsRedirectsWhenStored [
 
 	| recorded |
-	recorded := MetacelloMVSRecordedSource new.
+	recorded := MetacelloMVSRecordedRepositorySource new.
 	recorded
 		redirect: 'github://olekscode/SingularizePluralize:v1.0/src'
 		to: 'github://pharo-contributions/SingularizePluralize:v1.0/src'.
@@ -48,8 +48,8 @@ MetacelloMVSRedirectTest >> testTheRecordingIgnoresAnotherDescriptionOfTheSamePl
 	"Iceberg describes a repository its own way: it was not moved"
 
 	| recorded wrapped platform |
-	recorded := MetacelloMVSRecordedSource new.
-	wrapped := MetacelloMVSTestPlatform new.
+	recorded := MetacelloMVSRecordedRepositorySource new.
+	wrapped := MetacelloTestPlatform new.
 	wrapped repository: 'github://acme/Foo:v1.0.0' is: (MCGitHubRepository location: 'github://acme/Foo:v1.0.0/src').
 	platform := MetacelloMVSRecordingPlatform on: wrapped recordingInto: recorded.
 	self assert: (self repositoryOf: 'github://acme/Foo:v1.0.0' on: platform) description equals: 'github://acme/Foo:v1.0.0/src'.
@@ -61,7 +61,7 @@ MetacelloMVSRedirectTest >> testTheRecordingKeepsOnlyMovedRepositories [
 	"The wrapped platform moves olekscode's repository, as GitHub's redirect does"
 
 	| recorded platform |
-	recorded := MetacelloMVSRecordedSource new.
+	recorded := MetacelloMVSRecordedRepositorySource new.
 	platform := MetacelloMVSRecordingPlatform on: (MetacelloMVSReplayPlatform redirects: self moved) recordingInto: recorded.
 	self
 		assert: (self repositoryOf: 'github://olekscode/SingularizePluralize:v1.0/src' on: platform) projectPath

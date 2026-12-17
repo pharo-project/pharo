@@ -6,7 +6,7 @@ Class {
 	#tag : 'Parametrized'
 }
 
-{ #category : 'tests' }
+{ #category : 'building suites' }
 RBMoveMethodToClassParametrizedTest class >> testParameters [
 	^ ParametrizedTestMatrix new
 		addCase: { #rbClass -> ReMoveMethodToClassRefactoring };
@@ -19,7 +19,7 @@ RBMoveMethodToClassParametrizedTest >> constructor [
 	^ #model:method:class:
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBMoveMethodToClassParametrizedTest >> testFailureMethodAlreadyDefined [
 
 	| method targetClass sourceClass |

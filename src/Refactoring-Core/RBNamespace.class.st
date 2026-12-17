@@ -385,8 +385,10 @@ RBNamespace >> defineClass: aBlock [
 					self rootClasses add: newClass.
 					newClass classSide superclass: (self classFor: Object class superclass) ]
 				ifNotNil: [ newClass classSide superclass: newClass superclass classSide ] ].
-	newClass instanceVariableNames: (change instanceVariableNames ifNil: [ '' ]).
-	newClass classVariableNames: (change classVariableNames ifNil: [ '' ]).
+	newClass layoutClass: change builder layoutClass.
+	newClass localSlots: change builder slots.
+	newClass classSide localSlots: change builder classSlots.
+	newClass classVariables: change builder sharedVariables.
 	newClass poolDictionaryNames: (change sharedPoolNames ifNil: [ '' ]).
 	newClass traitComposition: change traitComposition.
 	change comment ifNotNil: [ :comment | newClass comment: comment ].
@@ -737,13 +739,14 @@ RBNamespace >> reparentClasses: aRBClassCollection to: newClass [
 					aBuilder
 						superclassName: newClass name;
 						name: aClass name;
-						slots: aClass instanceVariableNames;
-						sharedVariables: aClass classVariableNames;
+						layout: aClass layoutClass;
+						slots: aClass localSlots;
+						sharedVariables: aClass classVariables;
 						sharedPools: aClass sharedPoolNames;
 						package: aClass packageName;
 						traits: aClass traitComposition;
 						tag: aClass tagName;
-						classSlots: aClass classSide instanceVariableNames ] ]
+						classSlots: aClass classSide localSlots ] ]
 ]
 
 { #category : 'accessing' }

@@ -21,38 +21,25 @@ BaselineOfMonticello >> baseline: spec [
 	spec for: #common do: [
 		spec baseline: 'Compression' with: [
 			spec
-				repository: (self packageRepositoryURLForSpec: spec);
 				className: 'BaselineOfCompression';
 				loads: #( 'Core' ) ].
 		spec baseline: 'Compression-Tests' with: [
 			spec
-				repository: (self packageRepositoryURLForSpec: spec);
 				className: 'BaselineOfCompression';
 				loads: #( 'Tests' ) ].
 
 		spec baseline: 'Zinc' with: [
 			spec
-				repository: (self packageRepositoryURLForSpec: spec);
 				className: 'BaselineOfZincHTTP';
 				loads: #( 'Core' ) ].
 
-		spec baseline: 'Zodiac' with: [
-			spec
-				repository: (self packageRepositoryURLForSpec: spec);
-				loads: #( 'Core' ) ].
+		spec baseline: 'Zodiac' with: [ spec loads: #( 'Core' ) ].
 
-		spec baseline: 'Network' with: [
-			spec
-				repository: (self packageRepositoryURLForSpec: spec);
-				loads: #( 'Core' ) ].
+		spec baseline: 'Network' with: [ spec loads: #( 'Core' ) ].
 
-		spec baseline: 'Random' with: [
-			spec
-				repository: (self packageRepositoryURLForSpec: spec);
-				loads: #( 'Core' ) ].
+		spec baseline: 'Random' with: [ spec loads: #( 'Core' ) ].
 		spec baseline: 'RandomTests' with: [
 			spec
-				repository: (self packageRepositoryURLForSpec: spec);
 				className: 'BaselineOfRandom';
 				loads: #( 'Tests' ) ].
 

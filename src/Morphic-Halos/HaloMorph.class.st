@@ -415,7 +415,7 @@ HaloMorph >> addGraphicalHandleFrom: formKey at: aPoint [
 	| handle aForm |
 	aForm := Smalltalk ui icons
 		iconNamed: formKey
-		ifNone: [ self iconNamed: #solidMenuIcon ].
+		ifNone: [ self iconNamed: #solidMenu ].
 	handle := ImageMorph new form: aForm; bounds: (Rectangle center: aPoint extent: aForm extent).
 	handle wantsYellowButtonMenu: false.
 	self addMorph: handle.
@@ -616,14 +616,14 @@ HaloMorph >> addSimpleHandlesTo: aHaloMorph box: aBox [
 	target shouldFlex
 		ifTrue: [
 			(self
-				 addGraphicalHandle: #scaleIcon
+				 addGraphicalHandle: #scale
 				 at: aBox bottomRight
 				 on: #mouseDown
 				 send: #startScale:with:
 				 to: self) on: #mouseMove send: #doScale:with: to: self ]
 		ifFalse: [
 			(self
-				 addGraphicalHandle: #scaleIcon
+				 addGraphicalHandle: #scale
 				 at: aBox bottomRight
 				 on: #mouseDown
 				 send: #startGrow:with:

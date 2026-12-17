@@ -40,7 +40,7 @@ ReRemoveMethodDriver >> breakingChoices [
 ReRemoveMethodDriver >> browseSenders [
 
 	(Smalltalk tools toolNamed: #messageList)
-		browseImplementorsOfAll: (haveNoSenders violators collect: [ :each | each value selector ])
+		browseSendersOfAll: (methods collect: [ :each | each selector ])
 ]
 
 { #category : 'execution' }
@@ -61,7 +61,7 @@ ReRemoveMethodDriver >> defaultSelectDialog [
 		yourself
 ]
 
-{ #category : 'execution' }
+{ #category : 'testing' }
 ReRemoveMethodDriver >> hasFailedBehaviorPreservingPreconditions [
 
 	haveNoSenders := refactoring preconditionHaveNoSenders.

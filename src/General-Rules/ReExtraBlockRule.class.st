@@ -26,14 +26,14 @@ ReExtraBlockRule class >> severity [
 	^ 'information'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReExtraBlockRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 
 	^'ExtraBlockRule'
 ]
 
-{ #category : 'enumerating' }
+{ #category : 'running' }
 ReExtraBlockRule >> basicCheck: node [
 	node isMessage ifFalse: [ ^ false ].
 	node receiver isBlock ifFalse: [ ^ false ].

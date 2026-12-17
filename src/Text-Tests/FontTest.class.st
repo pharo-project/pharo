@@ -10,7 +10,7 @@ Class {
 	#tag : 'Fonts'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 FontTest >> testDisplay [
 
 	| text font bb destPoint width |
@@ -28,7 +28,7 @@ FontTest >> testDisplay [
 	"bb destForm asMorph openInHand."
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 FontTest >> testParagraph [
 
 	| text p style height width |

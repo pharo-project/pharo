@@ -9,7 +9,7 @@ Class {
 	#package : 'Calypso-SystemPlugins-Undeclared-Queries'
 }
 
-{ #category : 'method groups' }
+{ #category : 'groups collecting' }
 ClyUndeclaredEnvironmentPlugin >> collectMethodGroupProviders [
 	^{ClyUndeclaredMethodGroupProvider new}
 ]

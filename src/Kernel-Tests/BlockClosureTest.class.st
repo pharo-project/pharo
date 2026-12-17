@@ -44,117 +44,255 @@ BlockClosureTest >> testCannotReturn [
 
 { #category : 'tests - evaluating' }
 BlockClosureTest >> testCull [
-	[  ] cull: 1.
-	[ :x |  ] cull: 1.
-	self should: [ [ :x :y |  ] cull: 1 ] raise: Error.
-	self should: [ [ :x :y :z |  ] cull: 1 ] raise: Error.
-	self should: [ [ :x :y :z :a |  ] cull: 1 ] raise: Error.
-	self should: [ [ :x :y :z :a :b |  ] cull: 1 ] raise: Error.
-	self assert: ([ 0 ] cull: 1) equals: 0.
-	self assert: ([ :x | x ] cull: 1) equals: 1
+	"cull: evaluates the block with the argument if it takes one, else without it.
+	Constant blocks implement it themselves, clean and full blocks use BlockClosure>>#cull:.
+	Each block checks its class, so that all three kinds stay covered."
+	| offset block |
+	offset := 10.
+
+	"Constant blocks: they only answer a literal"
+	block := [  ].
+	self assert: block class equals: ConstantBlockClosure.
+	self assert: (block cull: 1) isNil.
+	block := [ 0 ].
+	self assert: block class equals: ConstantBlockClosure.
+	self assert: (block cull: 1) equals: 0.
+	block := [ :x | 0 ].
+	self assert: block class equals: ConstantBlockClosure1Arg.
+	self assert: (block cull: 1) equals: 0.
+	block := [ :x :y | 0 ].
+	self assert: block class equals: ConstantBlockClosure2Arg.
+	self should: [ block cull: 1 ] raise: ArgumentsCountMismatch.
+	block := [ :x :y :z | 0 ].
+	self assert: block class equals: ConstantBlockClosure3Arg.
+	self should: [ block cull: 1 ] raise: ArgumentsCountMismatch.
+
+	"Clean blocks: no reference to self, instance variables or outer temporaries"
+	block := [ 1 + 2 ].
+	self assert: block class equals: CleanBlockClosure.
+	self assert: (block cull: 1) equals: 3.
+	block := [ :x | x + 2 ].
+	self assert: block class equals: CleanBlockClosure.
+	self assert: (block cull: 1) equals: 3.
+	block := [ :x :y | x + y ].
+	self assert: block class equals: CleanBlockClosure.
+	self should: [ block cull: 1 ] raise: ArgumentsCountMismatch.
+	"a constant block with more than 3 arguments is compiled as a clean block"
+	block := [ :x :y :z :a | 0 ].
+	self assert: block class equals: CleanBlockClosure.
+	self should: [ block cull: 1 ] raise: ArgumentsCountMismatch.
+
+	"Full blocks: they read the outer temporary offset"
+	block := [ offset ].
+	self assert: block class equals: FullBlockClosure.
+	self assert: (block cull: 1) equals: 10.
+	block := [ :x | x + offset ].
+	self assert: block class equals: FullBlockClosure.
+	self assert: (block cull: 1) equals: 11.
+	block := [ :x :y | x + offset ].
+	self assert: block class equals: FullBlockClosure.
+	self should: [ block cull: 1 ] raise: ArgumentsCountMismatch.
+	block := [ :x :y :z :a :b | x + offset ].
+	self assert: block class equals: FullBlockClosure.
+	self should: [ block cull: 1 ] raise: ArgumentsCountMismatch
 ]
 
 { #category : 'tests - evaluating' }
 BlockClosureTest >> testCullCull [
-	[  ] cull: 1 cull: 2.
-	[ :x |  ] cull: 1 cull: 2.
-	[ :x :y |  ] cull: 1 cull: 2.
-	self should: [ [ :x :y :z |  ] cull: 1 cull: 2 ] raise: Error.
-	self should: [ [ :x :y :z :a |  ] cull: 1 cull: 2 ] raise: Error.
-	self should: [ [ :x :y :z :a :b |  ] cull: 1 cull: 2 ] raise: Error.
-	self assert: ([ 0 ] cull: 1 cull: 2) equals: 0.
-	self assert: ([ :x | x ] cull: 1 cull: 2) equals: 1.
-	self assert: ([ :x :y | y ] cull: 1 cull: 2) equals: 2
+	"cull:cull: evaluates the block with as many of the two arguments as it takes.
+	Constant blocks implement it themselves, clean and full blocks use BlockClosure>>#cull:cull:.
+	Each block checks its class, so that all three kinds stay covered."
+	<compilerOptions: #(+ optionCleanBlockClosure)>
+	| offset block |
+	offset := 10.
+
+	"Constant blocks: they only answer a literal"
+	block := [  ].
+	self assert: block class equals: ConstantBlockClosure.
+	self assert: (block cull: 1 cull: 2) isNil.
+	block := [ 0 ].
+	self assert: block class equals: ConstantBlockClosure.
+	self assert: (block cull: 1 cull: 2) equals: 0.
+	block := [ :x | 0 ].
+	self assert: block class equals: ConstantBlockClosure1Arg.
+	self assert: (block cull: 1 cull: 2) equals: 0.
+	block := [ :x :y | 0 ].
+	self assert: block class equals: ConstantBlockClosure2Arg.
+	self assert: (block cull: 1 cull: 2) equals: 0.
+	block := [ :x :y :z | 0 ].
+	self assert: block class equals: ConstantBlockClosure3Arg.
+	self should: [ block cull: 1 cull: 2 ] raise: ArgumentsCountMismatch.
+
+	"Clean blocks: no reference to self, instance variables or outer temporaries"
+	block := [ 1 + 2 ].
+	self assert: block class equals: CleanBlockClosure.
+	self assert: (block cull: 1 cull: 2) equals: 3.
+	block := [ :x | x + 2 ].
+	self assert: block class equals: CleanBlockClosure.
+	self assert: (block cull: 1 cull: 2) equals: 3.
+	block := [ :x :y | x + y ].
+	self assert: block class equals: CleanBlockClosure.
+	self assert: (block cull: 1 cull: 2) equals: 3.
+	block := [ :x :y :z | x + y + z ].
+	self assert: block class equals: CleanBlockClosure.
+	self should: [ block cull: 1 cull: 2 ] raise: ArgumentsCountMismatch.
+	"a constant block with more than 3 arguments is compiled as a clean block"
+	block := [ :x :y :z :a | 0 ].
+	self assert: block class equals: CleanBlockClosure.
+	self should: [ block cull: 1 cull: 2 ] raise: ArgumentsCountMismatch.
+
+	"Full blocks: they read the outer temporary offset"
+	block := [ offset ].
+	self assert: block class equals: FullBlockClosure.
+	self assert: (block cull: 1 cull: 2) equals: 10.
+	block := [ :x | x + offset ].
+	self assert: block class equals: FullBlockClosure.
+	self assert: (block cull: 1 cull: 2) equals: 11.
+	block := [ :x :y | x + y + offset ].
+	self assert: block class equals: FullBlockClosure.
+	self assert: (block cull: 1 cull: 2) equals: 13.
+	block := [ :x :y :z | x + offset ].
+	self assert: block class equals: FullBlockClosure.
+	self should: [ block cull: 1 cull: 2 ] raise: ArgumentsCountMismatch.
+	block := [ :x :y :z :a :b | x + offset ].
+	self assert: block class equals: FullBlockClosure.
+	self should: [ block cull: 1 cull: 2 ] raise: ArgumentsCountMismatch
 ]
 
 { #category : 'tests - evaluating' }
 BlockClosureTest >> testCullCullCull [
-	[  ] cull: 1 cull: 2 cull: 3.
-	[ :x |  ] cull: 1 cull: 2 cull: 3.
-	[ :x :y |  ] cull: 1 cull: 2 cull: 3.
-	[ :x :y :z |  ] cull: 1 cull: 2 cull: 3.
-	self should: [ [ :x :y :z :a |  ] cull: 1 cull: 2 cull: 3 ] raise: Error.
-	self should: [ [ :x :y :z :a :b |  ] cull: 1 cull: 2 cull: 3 ] raise: Error.
-	self assert: ([ 0 ] cull: 1 cull: 2 cull: 3) equals: 0.
-	self assert: ([ :x | x ] cull: 1 cull: 2 cull: 3) equals: 1.
-	self assert: ([ :x :y | y ] cull: 1 cull: 2 cull: 3) equals: 2.
-	self assert: ([ :x :y :z | z ] cull: 1 cull: 2 cull: 3) equals: 3
+	"cull:cull:cull: evaluates the block with as many of the three arguments as it takes.
+	Constant blocks implement it themselves, clean and full blocks use BlockClosure>>#cull:cull:cull:.
+	Each block checks its class, so that all three kinds stay covered."
+	
+	| offset block |
+	offset := 10.
+
+	"Constant blocks: they only answer a literal, and take at most 3 arguments"
+	block := [  ].
+	self assert: block class equals: ConstantBlockClosure.
+	self assert: (block cull: 1 cull: 2 cull: 3) isNil.
+	block := [ 0 ].
+	self assert: block class equals: ConstantBlockClosure.
+	self assert: (block cull: 1 cull: 2 cull: 3) equals: 0.
+	block := [ :x | 0 ].
+	self assert: block class equals: ConstantBlockClosure1Arg.
+	self assert: (block cull: 1 cull: 2 cull: 3) equals: 0.
+	block := [ :x :y | 0 ].
+	self assert: block class equals: ConstantBlockClosure2Arg.
+	self assert: (block cull: 1 cull: 2 cull: 3) equals: 0.
+	block := [ :x :y :z | 0 ].
+	self assert: block class equals: ConstantBlockClosure3Arg.
+	self assert: (block cull: 1 cull: 2 cull: 3) equals: 0.
+
+	"Clean blocks: no reference to self, instance variables or outer temporaries"
+	block := [ 1 + 2 ].
+	self assert: block class equals: CleanBlockClosure.
+	self assert: (block cull: 1 cull: 2 cull: 3) equals: 3.
+	block := [ :x | x + 2 ].
+	self assert: block class equals: CleanBlockClosure.
+	self assert: (block cull: 1 cull: 2 cull: 3) equals: 3.
+	block := [ :x :y | x + y ].
+	self assert: block class equals: CleanBlockClosure.
+	self assert: (block cull: 1 cull: 2 cull: 3) equals: 3.
+	block := [ :x :y :z | x + y + z ].
+	self assert: block class equals: CleanBlockClosure.
+	self assert: (block cull: 1 cull: 2 cull: 3) equals: 6.
+	"a constant block with more than 3 arguments is compiled as a clean block"
+	block := [ :x :y :z :a | 0 ].
+	self assert: block class equals: CleanBlockClosure.
+	self should: [ block cull: 1 cull: 2 cull: 3 ] raise: ArgumentsCountMismatch.
+
+	"Full blocks: they read the outer temporary offset"
+	block := [ offset ].
+	self assert: block class equals: FullBlockClosure.
+	self assert: (block cull: 1 cull: 2 cull: 3) equals: 10.
+	block := [ :x | x + offset ].
+	self assert: block class equals: FullBlockClosure.
+	self assert: (block cull: 1 cull: 2 cull: 3) equals: 11.
+	block := [ :x :y | x + y + offset ].
+	self assert: block class equals: FullBlockClosure.
+	self assert: (block cull: 1 cull: 2 cull: 3) equals: 13.
+	block := [ :x :y :z | x + y + z + offset ].
+	self assert: block class equals: FullBlockClosure.
+	self assert: (block cull: 1 cull: 2 cull: 3) equals: 16.
+	block := [ :x :y :z :a | x + offset ].
+	self assert: block class equals: FullBlockClosure.
+	self should: [ block cull: 1 cull: 2 cull: 3 ] raise: ArgumentsCountMismatch.
+	block := [ :x :y :z :a :b | x + offset ].
+	self assert: block class equals: FullBlockClosure.
+	self should: [ block cull: 1 cull: 2 cull: 3 ] raise: ArgumentsCountMismatch
 ]
 
 { #category : 'tests - evaluating' }
 BlockClosureTest >> testCullCullCullCull [
-	[  ]
-		cull: 1
-		cull: 2
-		cull: 3
-		cull: 4.
-	[ :x |  ]
-		cull: 1
-		cull: 2
-		cull: 3
-		cull: 4.
-	[ :x :y |  ]
-		cull: 1
-		cull: 2
-		cull: 3
-		cull: 4.
-	[ :x :y :z |  ]
-		cull: 1
-		cull: 2
-		cull: 3
-		cull: 4.
-	[ :x :y :z :a |  ]
-		cull: 1
-		cull: 2
-		cull: 3
-		cull: 4.
-	self
-		should: [ [ :x :y :z :a :b |  ]
-				cull: 1
-				cull: 2
-				cull: 3
-				cull: 4 ]
-		raise: Error.
-	self
-		assert:
-			([ 0 ]
-				cull: 1
-				cull: 2
-				cull: 3
-				cull: 4)
-		equals: 0.
-	self
-		assert:
-			([ :x | x ]
-				cull: 1
-				cull: 2
-				cull: 3
-				cull: 4)
-		equals: 1.
-	self
-		assert:
-			([ :x :y | y ]
-				cull: 1
-				cull: 2
-				cull: 3
-				cull: 4)
-		equals: 2.
-	self
-		assert:
-			([ :x :y :z | z ]
-				cull: 1
-				cull: 2
-				cull: 3
-				cull: 4)
-		equals: 3.
-	self
-		assert:
-			([ :x :y :z :a | a ]
-				cull: 1
-				cull: 2
-				cull: 3
-				cull: 4)
-		equals: 4
+	"cull:cull:cull:cull: evaluates the block with as many of the four arguments as it takes.
+	Constant blocks implement it themselves, clean and full blocks use BlockClosure>>#cull:cull:cull:cull:.
+	Each block checks its class, so that all three kinds stay covered."
+
+	| offset block |
+	offset := 10.
+
+	"Constant blocks: they only answer a literal, and take at most 3 arguments"
+	block := [  ].
+	self assert: block class equals: ConstantBlockClosure.
+	self assert: (block cull: 1 cull: 2 cull: 3 cull: 4) isNil.
+	block := [ 0 ].
+	self assert: block class equals: ConstantBlockClosure.
+	self assert: (block cull: 1 cull: 2 cull: 3 cull: 4) equals: 0.
+	block := [ :x | 0 ].
+	self assert: block class equals: ConstantBlockClosure1Arg.
+	self assert: (block cull: 1 cull: 2 cull: 3 cull: 4) equals: 0.
+	block := [ :x :y | 0 ].
+	self assert: block class equals: ConstantBlockClosure2Arg.
+	self assert: (block cull: 1 cull: 2 cull: 3 cull: 4) equals: 0.
+	block := [ :x :y :z | 0 ].
+	self assert: block class equals: ConstantBlockClosure3Arg.
+	self assert: (block cull: 1 cull: 2 cull: 3 cull: 4) equals: 0.
+
+	"Clean blocks: no reference to self, instance variables or outer temporaries"
+	block := [ 1 + 2 ].
+	self assert: block class equals: CleanBlockClosure.
+	self assert: (block cull: 1 cull: 2 cull: 3 cull: 4) equals: 3.
+	block := [ :x | x + 2 ].
+	self assert: block class equals: CleanBlockClosure.
+	self assert: (block cull: 1 cull: 2 cull: 3 cull: 4) equals: 3.
+	block := [ :x :y | x + y ].
+	self assert: block class equals: CleanBlockClosure.
+	self assert: (block cull: 1 cull: 2 cull: 3 cull: 4) equals: 3.
+	block := [ :x :y :z | x + y + z ].
+	self assert: block class equals: CleanBlockClosure.
+	self assert: (block cull: 1 cull: 2 cull: 3 cull: 4) equals: 6.
+	block := [ :x :y :z :a | x + y + z + a ].
+	self assert: block class equals: CleanBlockClosure.
+	self assert: (block cull: 1 cull: 2 cull: 3 cull: 4) equals: 10.
+	"a constant block with more than 3 arguments is compiled as a clean block"
+	block := [ :x :y :z :a | 0 ].
+	self assert: block class equals: CleanBlockClosure.
+	self assert: (block cull: 1 cull: 2 cull: 3 cull: 4) equals: 0.
+	block := [ :x :y :z :a :b | x ].
+	self assert: block class equals: CleanBlockClosure.
+	self should: [ block cull: 1 cull: 2 cull: 3 cull: 4 ] raise: ArgumentsCountMismatch.
+
+	"Full blocks: they read the outer temporary offset"
+	block := [ offset ].
+	self assert: block class equals: FullBlockClosure.
+	self assert: (block cull: 1 cull: 2 cull: 3 cull: 4) equals: 10.
+	block := [ :x | x + offset ].
+	self assert: block class equals: FullBlockClosure.
+	self assert: (block cull: 1 cull: 2 cull: 3 cull: 4) equals: 11.
+	block := [ :x :y | x + y + offset ].
+	self assert: block class equals: FullBlockClosure.
+	self assert: (block cull: 1 cull: 2 cull: 3 cull: 4) equals: 13.
+	block := [ :x :y :z | x + y + z + offset ].
+	self assert: block class equals: FullBlockClosure.
+	self assert: (block cull: 1 cull: 2 cull: 3 cull: 4) equals: 16.
+	block := [ :x :y :z :a | x + y + z + a + offset ].
+	self assert: block class equals: FullBlockClosure.
+	self assert: (block cull: 1 cull: 2 cull: 3 cull: 4) equals: 20.
+	block := [ :x :y :z :a :b | x + offset ].
+	self assert: block class equals: FullBlockClosure.
+	self should: [ block cull: 1 cull: 2 cull: 3 cull: 4 ] raise: ArgumentsCountMismatch
 ]
 
 { #category : 'tests - loops' }

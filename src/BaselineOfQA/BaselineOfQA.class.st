@@ -9,9 +9,6 @@ Class {
 BaselineOfQA >> baseline: spec [
 
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
-
 	spec for: #common do: [
 		
 		spec package: 'Refactoring-UI'.
@@ -20,16 +17,17 @@ BaselineOfQA >> baseline: spec [
 			with: [ spec requires: #( 'Refactoring-UI' ) ].
 
 		spec package: 'Refactoring-Critics'.
-		spec baseline: 'Manifest' with: [ spec repository: repository ].
+		spec baseline: 'Manifest'.
 
 		spec
-			baseline: 'QualityAssistant'
-			with: [ spec repository: repository ].
+			baseline: 'QualityAssistant'.
 		spec
 			package: 'General-Rules'
 			with: [ spec requires: #( 'QualityAssistant' ) ];
 			package: 'General-Rules-Tests'
 			with: [ spec requires: #( 'General-Rules' ) ];
+			package: 'Renraku-CLI-Tests'
+			with: [ spec requires: #( 'QualityAssistant' 'General-Rules' ) ];
 			package: 'Specific-Rules'
 			with: [ spec requires: #( 'QualityAssistant' ) ];
 			package: 'Specific-Rules-Tests'
@@ -41,8 +39,5 @@ BaselineOfQA >> baseline: spec [
 			package: 'ReleaseTests';
 			package: 'NautilusRefactoring-Tests'.
 
-		spec baseline: 'Reflectivity' with: [
-			spec
-				repository: repository;
-				loads: #( 'tools' ) ] ]
+		spec baseline: 'Reflectivity' with: [ spec loads: #( 'tools' ) ] ]
 ]

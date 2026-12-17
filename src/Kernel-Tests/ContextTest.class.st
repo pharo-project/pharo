@@ -29,13 +29,13 @@ Class {
 	#tag : 'Methods'
 }
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 ContextTest class >> createBlock [
 	"we reference self to force a full block"
 	^ [ self . thisContext ]
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 ContextTest class >> returnNonActiveContextOfBlock [
 	Block := self createBlock.
 	^ Block value

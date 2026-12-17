@@ -18,23 +18,23 @@ ClyCritiqueMenuItemMorph >> activateSubmenu: evt [
 ClyCritiqueMenuItemMorph >> deselect: sth [
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ClyCritiqueMenuItemMorph >> hasIcon [
 	^ false
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ClyCritiqueMenuItemMorph >> hasIconOrMarker [
 	^ true
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ClyCritiqueMenuItemMorph >> hasSubMenu [
 
 	^ false
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ClyCritiqueMenuItemMorph >> isEnabled [
 
 	^ true

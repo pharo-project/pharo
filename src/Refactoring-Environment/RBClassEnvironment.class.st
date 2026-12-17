@@ -68,7 +68,7 @@ RBClassEnvironment >> addClassAndMetaClassFor: aClassOrMetaClass [
 		addClass: aClassOrMetaClass instanceSide
 ]
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 RBClassEnvironment >> asSelectorEnvironment [
 
 	^RBSelectorEnvironment new

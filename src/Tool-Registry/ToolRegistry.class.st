@@ -62,7 +62,7 @@ ToolRegistry >> announcer [
 	^ announcer
 ]
 
-{ #category : 'handling DNU' }
+{ #category : 'reflective operations' }
 ToolRegistry >> doesNotUnderstand: aMessage [
 	"Return a tool identified by a message selector.
 	We need to handle special case, when no debugger registered.

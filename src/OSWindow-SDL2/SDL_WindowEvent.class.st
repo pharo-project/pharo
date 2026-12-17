@@ -25,7 +25,7 @@ SDL_WindowEvent class >> eventType [
 	^ SDL_WINDOWEVENT
 ]
 
-{ #category : 'fields description' }
+{ #category : 'field definition' }
 SDL_WindowEvent class >> fieldsDesc [
 	"
 	self initializeAccessors
