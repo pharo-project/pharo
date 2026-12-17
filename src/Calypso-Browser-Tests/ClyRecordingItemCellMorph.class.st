@@ -44,3 +44,9 @@ ClyRecordingItemCellMorph >> initialize [
 	allIconNames := OrderedCollection new.
 	super initialize
 ]
+
+{ #category : 'accessing' }
+ClyRecordingItemCellMorph >> usesFullIndentation [
+
+	^ fullIndentation
+]
