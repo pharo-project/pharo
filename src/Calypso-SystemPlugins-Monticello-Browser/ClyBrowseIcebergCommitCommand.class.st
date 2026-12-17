@@ -20,7 +20,7 @@ ClyBrowseIcebergCommitCommand class >> defaultName [
 	^ 'Browse this version in Calypso'
 ]
 
-{ #category : 'execution' }
+{ #category : 'executing' }
 ClyBrowseIcebergCommitCommand >> execute [
 
 	| env snapshot methodHistoryLogEntry |

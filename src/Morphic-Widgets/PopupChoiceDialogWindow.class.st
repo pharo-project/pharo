@@ -107,7 +107,7 @@ PopupChoiceDialogWindow >> deleteIfPopUp: evt [
 	"For compatibility with MenuMorph."
 ]
 
-{ #category : 'accessing' }
+{ #category : 'geometry' }
 PopupChoiceDialogWindow >> extent: aPoint [
 	"Make the choices area at least fill the scroll area."
 

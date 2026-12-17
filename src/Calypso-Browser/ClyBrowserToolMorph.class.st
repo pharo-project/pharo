@@ -322,7 +322,7 @@ ClyBrowserToolMorph >> defaultBorderWidth [
 	^0
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 ClyBrowserToolMorph >> defaultColor [
 	^Color transparent
 ]
@@ -417,7 +417,7 @@ ClyBrowserToolMorph >> isExtraSelectionRequested [
 		and: [lastEvent metaKeyPressed ]]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ClyBrowserToolMorph >> isManagedByUser [
 	^ isManagedByUser
 ]

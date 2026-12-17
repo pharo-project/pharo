@@ -75,7 +75,7 @@ RBPackageEnvironment >> addPackage: aSymbol [
 	packages add: aSymbol
 ]
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 RBPackageEnvironment >> asSelectorEnvironment [
 	| result |
 	result := RBSelectorEnvironment onEnvironment: environment.

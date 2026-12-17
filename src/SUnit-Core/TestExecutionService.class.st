@@ -75,12 +75,12 @@ TestExecutionService class >> enabledServiceClasses [
 			each isAbstract not & each isEnabled ifTrue: [s nextPut: each ]]]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 TestExecutionService class >> isAbstract [
 	^self = TestExecutionService
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 TestExecutionService class >> isEnabled [
 	^isEnabled ifNil: [ isEnabled := self isEnabledByDefault ]
 ]
@@ -157,7 +157,7 @@ TestExecutionService >> initialize [
 	isEnabled := self isEnabledByDefault
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 TestExecutionService >> isEnabled [
 	^isEnabled
 ]

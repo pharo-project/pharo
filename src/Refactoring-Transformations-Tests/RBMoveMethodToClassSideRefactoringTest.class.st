@@ -23,7 +23,7 @@ RBMoveMethodToClassSideRefactoringTest >> testFailureCompositeMoveDetectsExistin
 	self assert: ((model classNamed: RBClassDataForRefactoringTest name) directlyDefinesMethod: #caller)
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBMoveMethodToClassSideRefactoringTest >> testFailureExistsMethodInClassSide [
 
 	| method aMetaClass refactoring |
@@ -44,7 +44,7 @@ RBMoveMethodToClassSideRefactoringTest >> testFailureExistsMethodInClassSide [
 		raise: RBRefactoringWarning
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBMoveMethodToClassSideRefactoringTest >> testMoveMethodToClassSideIsOk [
 
 	| method refactoring changes |

@@ -31,13 +31,6 @@ MetacelloMVSCandidateVersion >> appliesReplaces [
 	^ false
 ]
 
-{ #category : 'accessing' }
-MetacelloMVSCandidateVersion >> baselineFrom: aSource [
-	"The Monticello definitions of my baseline, read from my repository as my version says"
-
-	^ version baselineOf: self from: aSource
-]
-
 { #category : 'pins' }
 MetacelloMVSCandidateVersion >> beLocked [
 
@@ -81,13 +74,6 @@ MetacelloMVSCandidateVersion >> displayName [
 	^ self project , ' ' , version printString
 ]
 
-{ #category : 'accessing' }
-MetacelloMVSCandidateVersion >> fileFormatFrom: aSource [
-	"The format of my packages, read from my repository as my version says"
-
-	^ version fileFormatOf: self from: aSource
-]
-
 { #category : 'requiring' }
 MetacelloMVSCandidateVersion >> isAboutProject: aProjectName [
 
@@ -107,7 +93,7 @@ MetacelloMVSCandidateVersion >> isInstalled [
 	^ requiredBy requiresInstalledVersions
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MetacelloMVSCandidateVersion >> isLocked [
 
 	^ resolvedProject isLocked
@@ -159,7 +145,7 @@ MetacelloMVSCandidateVersion >> mustReplace [
 	^ requiredBy appliesReplaces
 ]
 
-{ #category : 'accessing' }
+{ #category : 'printing' }
 MetacelloMVSCandidateVersion >> printOn: aStream [
 
 	aStream
@@ -196,6 +182,13 @@ MetacelloMVSCandidateVersion >> repositoryDescription [
 	"The Metacello repository description to load me from, as my version says, which also names the project version the graph keeps: my repository at my version (github://o/b:v1.0.0), or for a project in dev mode the description of its dev root as written. A project in dev mode replaces every request of it, so it is never read at a version too: the two kinds of keys never meet"
 
 	^ version descriptionOf: self
+]
+
+{ #category : 'accessing' }
+MetacelloMVSCandidateVersion >> repositoryDescriptionDo: aBlock [
+	"Give aBlock the description of the repository I am loaded from"
+
+	aBlock value: self repositoryDescription
 ]
 
 { #category : 'accessing' }

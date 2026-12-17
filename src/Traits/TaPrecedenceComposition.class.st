@@ -16,7 +16,7 @@ TaPrecedenceComposition >> classComposition [
 		yourself
 ]
 
-{ #category : 'accessing' }
+{ #category : 'copying' }
 TaPrecedenceComposition >> copyTraitExpression [
 
 	^ (self class withAll: (members collect: [:each | each copyTraitExpression]))
@@ -24,7 +24,7 @@ TaPrecedenceComposition >> copyTraitExpression [
 		yourself
 ]
 
-{ #category : 'accessing' }
+{ #category : 'copying' }
 TaPrecedenceComposition >> copyWithoutTrait: aTrait [
 	| newMembers |
 
@@ -67,7 +67,7 @@ TaPrecedenceComposition >> preferedTrait: anObject [
 	preferedTrait := anObject
 ]
 
-{ #category : 'accessing' }
+{ #category : 'printing' }
 TaPrecedenceComposition >> traitCompositionExpression [
 
 	^  '(' , (super traitCompositionExpression) , ' withPrecedenceOf: ' , preferedTrait traitCompositionExpression , ')'

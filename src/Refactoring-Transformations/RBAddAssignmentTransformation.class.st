@@ -82,7 +82,7 @@ RBAddAssignmentTransformation >> checkPreconditions [
 	self eagerlyCheckApplicabilityPreconditions 
 ]
 
-{ #category : 'preconditions' }
+{ #category : 'condition definitions' }
 RBAddAssignmentTransformation >> classExist [
 
 	^ RBCondition
@@ -91,7 +91,7 @@ RBAddAssignmentTransformation >> classExist [
 		  ('Class named <1s> does not exist' expandMacrosWith: className)
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 RBAddAssignmentTransformation >> privateTransform [
 	"if the variable was previously assigned, the transformation adds
 	 this assignment as the last one"

@@ -118,7 +118,7 @@ RubScrolledTextModel >> hasBindingOf: aString [
 	^ interactionModel ifNil: [ false ] ifNotNil: [ interactionModel hasBindingOf: aString ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 RubScrolledTextModel >> hasUnacceptedEdits [
 	^ hasUnacceptedEdits ifNil: [ hasUnacceptedEdits := false ]
 ]

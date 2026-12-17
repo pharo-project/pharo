@@ -8,7 +8,7 @@ Class {
 	#package : 'Ring-Core-Tests'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGPackageTest >> testAddingClass [
 
 	| newPackage newClass env |
@@ -22,7 +22,7 @@ RGPackageTest >> testAddingClass [
 	newPackage addDefinedBehavior: newClass
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGPackageTest >> testAddingPackage [
 "	| newPackage childPackage |
 
@@ -37,7 +37,7 @@ RGPackageTest >> testAddingPackage [
 	self assert: (childPackage package = newPackage)."
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGPackageTest >> testCategories [
 	| package env class1 class2 |
 	package := RGPackage named: 'SomePackage'.
@@ -62,7 +62,7 @@ RGPackageTest >> testCategories [
 	self assert: package categories asArray sorted equals: #('SomePackage-tag1' 'SomePackage-tag2')
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGPackageTest >> testClasses [
 
 	| package env class1 class2 trait1 |
@@ -108,7 +108,7 @@ RGPackageTest >> testClasses [
 	self assert: (package definedClasses includes: trait1)
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGPackageTest >> testDefinedBehaviorsCollection [
 
 	| package env behavior1 behavior2 behavior3 |
@@ -141,7 +141,7 @@ RGPackageTest >> testDefinedBehaviorsCollection [
 	self assert: (package hasResolved: #definedBehaviors)
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGPackageTest >> testDefinedBehaviorsOfUnresolvedPackages [
 
 	| env class |
@@ -200,7 +200,7 @@ RGPackageTest >> testPrinting [
 	self assert: newPackage printString equals: ('RGPackage(Collections-Sequenceable)')
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGPackageTest >> testResolvingConsistency [
 
 	| anObject |
@@ -224,7 +224,7 @@ RGPackageTest >> testStubPackage [
 	self assert: (env ask packages size = 3)."
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGPackageTest >> testTagsForClasses [
 
 	| package env class1 class2 |
@@ -279,7 +279,7 @@ RGPackageTest >> testTagsForClasses [
 	self assert: (package classesTaggedWith: #tag3) isEmpty
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGPackageTest >> testTagsForClassesCollection [
 
 	| package env tag1 tag2 tag3 |

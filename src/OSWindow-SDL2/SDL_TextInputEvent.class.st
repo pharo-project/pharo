@@ -51,7 +51,7 @@ SDL_TextInputEvent class >> eventType [
 	^ SDL_TEXTINPUT
 ]
 
-{ #category : 'fields description' }
+{ #category : 'field definition' }
 SDL_TextInputEvent class >> fieldsDesc [
 	"
 	self initializeAccessors

@@ -15,7 +15,7 @@ ZnMagicCookieTest >> cookieStringSubpath [
 	^ 'PREF=ID=18ae67ce302b6317:TM=1285696140:LM=1285696140:S=hqroFGlRQR1j4Yhy; expires={1}; path=/test/; domain=.google.com' format: { ZnUtils httpDate: DateAndTime now + 60 days }
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnMagicCookieTest >> testFromString [
 	| cookie |
 	cookie := ZnCookie fromString: self cookieString for: 'www.google.com' asZnUrl.
@@ -25,7 +25,7 @@ ZnMagicCookieTest >> testFromString [
 	self assert: cookie isExpired not
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnMagicCookieTest >> testInDomain [
 	| cookie |
 	cookie := ZnCookie fromString: self cookieString for: 'http://www.google.com' asZnUrl.
@@ -34,7 +34,7 @@ ZnMagicCookieTest >> testInDomain [
 	self assert: ((cookie isInDomain: 'http://pharo-project.org' asZnUrl) not)
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnMagicCookieTest >> testInPath [
 	| cookie |
 	cookie := ZnCookie fromString: self cookieStringSubpath for: 'www.google.com' asZnUrl.

@@ -4,5 +4,5 @@ Extension { #name : 'ReAddClassChange' }
 ReAddClassChange class >> initialize [
 	"Renamed in Pharo 14"
 
-	self deprecatedAliases: { #RBAddClassChange }
+	self deprecatedAliases: { #RBAddClassChange } in: #Pharo14
 ]

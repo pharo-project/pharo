@@ -24,7 +24,7 @@ FLBlockClosureSerializationTest class >> blockClosureWithTempVariableRead [
 	^ [ string asUppercase ].
 ]
 
-{ #category : 'tests-change' }
+{ #category : 'tests - change' }
 FLBlockClosureSerializationTest >> testBlockClosureChangeDifferentBytecodesClean [
 	"Raise an error when materializing a clean closure whose method has changed bytecodes.
 	Send #yourself to prevent ConstantBlockClosure optmization."
@@ -48,7 +48,7 @@ FLBlockClosureSerializationTest >> testBlockClosureChangeDifferentBytecodesClean
 	self materialized
 ]
 
-{ #category : 'tests-change' }
+{ #category : 'tests - change' }
 FLBlockClosureSerializationTest >> testBlockClosureChangeDifferentBytecodesConstant [
 	"Tolerate materializing a clean closure whose method has changed but not the bytecodes."
 
@@ -72,7 +72,7 @@ FLBlockClosureSerializationTest >> testBlockClosureChangeDifferentBytecodesConst
 	self assert: materializedClosure value equals: 41
 ]
 
-{ #category : 'tests-change' }
+{ #category : 'tests - change' }
 FLBlockClosureSerializationTest >> testBlockClosureChangeDifferentBytecodesFull [
 	"Raise an error when materializing a clean closure whose method has changed bytecodes.
 	Send #yourself to prevent ConstantBlockClosure optmization."
@@ -96,7 +96,7 @@ FLBlockClosureSerializationTest >> testBlockClosureChangeDifferentBytecodesFull 
 	self materialized
 ]
 
-{ #category : 'tests-change' }
+{ #category : 'tests - change' }
 FLBlockClosureSerializationTest >> testBlockClosureChangeSameBytecodesClean [
 	"Tolerate materializing a clean closure whose method has changed but not the bytecodes.
 	Send #yourself to prevent ConstantBlockClosure optmization."
@@ -119,7 +119,7 @@ FLBlockClosureSerializationTest >> testBlockClosureChangeSameBytecodesClean [
 	self assert: materializedClosure value equals: 42
 ]
 
-{ #category : 'tests-change' }
+{ #category : 'tests - change' }
 FLBlockClosureSerializationTest >> testBlockClosureChangeSameBytecodesConstant [
 	"Tolerate materializing a clean closure whose method has changed but not the bytecodes.
 	In constant closure, the closure is replaced by the literal, so when
@@ -144,7 +144,7 @@ FLBlockClosureSerializationTest >> testBlockClosureChangeSameBytecodesConstant [
 	self assert: materializedClosure value equals: 41
 ]
 
-{ #category : 'tests-change' }
+{ #category : 'tests - change' }
 FLBlockClosureSerializationTest >> testBlockClosureChangeSameBytecodesFull [
 	"Tolerate materializing a clean closure whose method has changed but not the bytecodes.
 	Send #yourself to prevent ConstantBlockClosure optmization."
@@ -167,7 +167,7 @@ FLBlockClosureSerializationTest >> testBlockClosureChangeSameBytecodesFull [
 	self assert: materializedClosure value class equals: aClass
 ]
 
-{ #category : 'tests-change' }
+{ #category : 'tests - change' }
 FLBlockClosureSerializationTest >> testBlockClosureMaterializesClassVariablesCorrectly [
 
 	| class closure method |
@@ -185,7 +185,7 @@ FLBlockClosureSerializationTest >> testBlockClosureMaterializesClassVariablesCor
 	self deny: (self materialized compiledBlock literalAt: 1) identicalTo: (class bindingOf: 'ClassVariableForTesting')
 ]
 
-{ #category : 'tests-change' }
+{ #category : 'tests - change' }
 FLBlockClosureSerializationTest >> testBlockClosureRemovedClean [
 	"Raise an error when materializing a clean closure whose method was removed.
 	Send #yourself to prevent ConstantBlockClosure optmization."
@@ -204,7 +204,7 @@ FLBlockClosureSerializationTest >> testBlockClosureRemovedClean [
 	self should: [ self materialized ] raise: FLMethodNotFound
 ]
 
-{ #category : 'tests-change' }
+{ #category : 'tests - change' }
 FLBlockClosureSerializationTest >> testBlockClosureRemovedConstant [
 	"Raise no error when materializing a constant closure whose method was removed."
 
@@ -223,7 +223,7 @@ FLBlockClosureSerializationTest >> testBlockClosureRemovedConstant [
 	self should: [ self materialized ] raise: FLMethodNotFound
 ]
 
-{ #category : 'tests-change' }
+{ #category : 'tests - change' }
 FLBlockClosureSerializationTest >> testBlockClosureRemovedFull [
 	"Raise an error when materializing a non-clean closure whose method was removed."
 
@@ -241,7 +241,7 @@ FLBlockClosureSerializationTest >> testBlockClosureRemovedFull [
 	self should: [ self materialized ] raise: FLMethodNotFound
 ]
 
-{ #category : 'tests-clean' }
+{ #category : 'tests - clean' }
 FLBlockClosureSerializationTest >> testBlockClosureWithClassVariableRead [
 	| closure materializedClosure |
 	ClassVariableForTesting := nil.
@@ -255,7 +255,7 @@ FLBlockClosureSerializationTest >> testBlockClosureWithClassVariableRead [
 	self deny: materializedClosure value
 ]
 
-{ #category : 'tests-clean' }
+{ #category : 'tests - clean' }
 FLBlockClosureSerializationTest >> testBlockClosureWithGlobalVariable [
 	| closure materializedClosure |
 	closure := [ Smalltalk ].
@@ -264,7 +264,7 @@ FLBlockClosureSerializationTest >> testBlockClosureWithGlobalVariable [
 	self assert: materializedClosure value equals: Smalltalk
 ]
 
-{ #category : 'tests-unclean' }
+{ #category : 'tests - unclean' }
 FLBlockClosureSerializationTest >> testBlockClosureWithSelfSend [
 	| closure materializedClosure |
 	closure := self class blockClosureWithSelfSend.
@@ -273,7 +273,7 @@ FLBlockClosureSerializationTest >> testBlockClosureWithSelfSend [
 	self assert: materializedClosure value equals: closure value
 ]
 
-{ #category : 'tests-clean' }
+{ #category : 'tests - clean' }
 FLBlockClosureSerializationTest >> testBlockClosureWithTempVariableRead [
 	| closure materializedClosure |
 	closure := self class blockClosureWithTempVariableRead.
@@ -282,7 +282,7 @@ FLBlockClosureSerializationTest >> testBlockClosureWithTempVariableRead [
 	self assert: materializedClosure value equals: 'TEST'
 ]
 
-{ #category : 'tests-clean' }
+{ #category : 'tests - clean' }
 FLBlockClosureSerializationTest >> testBlockClosureWithThreeArguments [
 	| closure materializedClosure |
 	closure := [ :a :b :c | a + b + c ].
@@ -329,7 +329,7 @@ FLBlockClosureSerializationTest >> testNestedBlockClosureClean [
 	self assert: meterialized equals: 87
 ]
 
-{ #category : 'tests-clean' }
+{ #category : 'tests - clean' }
 FLBlockClosureSerializationTest >> testNestedBlockClosureConstant [
 	| closure materializedClosure |
 	closure := [ [ 42 ] ].

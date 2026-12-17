@@ -161,7 +161,7 @@ PragmaMenuAndShortcutRegistrationItem >> initialize [
 	withSeparatorAfter := false
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 PragmaMenuAndShortcutRegistrationItem >> isWithSeparatorAfter [
 
 	^ withSeparatorAfter

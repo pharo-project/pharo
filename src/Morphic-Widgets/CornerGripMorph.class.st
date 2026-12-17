@@ -35,7 +35,7 @@ CornerGripMorph >> initialize [
 	self layoutFrame: self gripLayoutFrame
 ]
 
-{ #category : 'event' }
+{ #category : 'event handling' }
 CornerGripMorph >> mouseDown: anEvent [
 	"Remember the receiver and target offsets too."
 
@@ -44,7 +44,7 @@ CornerGripMorph >> mouseDown: anEvent [
 	lastMouse := {cp. cp - self position. cp - self targetPoint}
 ]
 
-{ #category : 'event' }
+{ #category : 'event handling' }
 CornerGripMorph >> mouseMove: anEvent [
 	"Track the mouse for resizing."
 
