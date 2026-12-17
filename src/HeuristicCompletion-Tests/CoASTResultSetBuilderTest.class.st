@@ -6,6 +6,21 @@ Class {
 	#tag : 'Core'
 }
 
+{ #category : 'helpers' }
+CoASTResultSetBuilderTest >> filterConfiguredWithCaseSensitive: aBoolean [
+	"Answer the filter of a completion configured by the builder while the Code Completion case setting is aBoolean. The setting is restored afterwards."
+
+	| previous builder |
+	previous := NECPreferences caseSensitive.
+	^ [
+		  NECPreferences caseSensitive: aBoolean.
+		  builder := CoASTHeuristicsResultSetBuilder new
+			             completionContext: self newCompletionContext;
+			             yourself.
+		  (builder configureFetcher: (CoCollectionFetcher onCollection: #(  )) forNode: nil) filter ] ensure: [
+		  NECPreferences caseSensitive: previous ]
+]
+
 { #category : 'tests' }
 CoASTResultSetBuilderTest >> newCompletionContext [
 
@@ -259,4 +274,24 @@ CoASTResultSetBuilderTest >> testBuildVariableUndeclaredHeuristic [
 		buildCompletion.
 
 	self assert: builder heuristic equals: #variable
+]
+
+{ #category : 'tests' }
+CoASTResultSetBuilderTest >> testConfiguredFilterIgnoresCaseWhenSettingIsCaseInsensitive [
+
+	| filter |
+	filter := self filterConfiguredWithCaseSensitive: false.
+
+	self deny: filter isCaseSensitive.
+	self assert: (filter accepts: (CoGlobalEntry contents: 'TokenStream' node: nil))
+]
+
+{ #category : 'tests' }
+CoASTResultSetBuilderTest >> testConfiguredFilterRespectsCaseWhenSettingIsCaseSensitive [
+
+	| filter |
+	filter := self filterConfiguredWithCaseSensitive: true.
+
+	self assert: filter isCaseSensitive.
+	self deny: (filter accepts: (CoGlobalEntry contents: 'TokenStream' node: nil))
 ]

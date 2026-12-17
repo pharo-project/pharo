@@ -6,7 +6,7 @@ Class {
 	#tag : 'IO'
 }
 
-{ #category : 'util' }
+{ #category : 'utilities' }
 MCStReaderTest >> commentWithStyle [
 	^ '!AEDesc commentStamp: ''<historical>'' prior: 0!
 I represent an Apple Event Descriptor.  I am a low-level representation of Apple Event (and hence Applescript) information.  For further Information, see Apple''s Inside Macintosh: Interapplication Communications, at
@@ -18,7 +18,7 @@ Essentially, I represent a record comprising a one-word "string" (treating the w
 '
 ]
 
-{ #category : 'util' }
+{ #category : 'utilities' }
 MCStReaderTest >> commentWithoutStyle [
 	^ '
 CharacterScanner subclass: #CanvasCharacterScanner
@@ -40,7 +40,7 @@ setStopConditions
 		put: (alignment = Justified ifTrue: [#paddedSpace])! !'
 ]
 
-{ #category : 'util' }
+{ #category : 'utilities' }
 MCStReaderTest >> methodWithStyle [
 	^ '!EventHandler methodsFor: ''copying'' stamp: ''tk 1/22/2001 17:39''!
 veryDeepInner: deepCopier

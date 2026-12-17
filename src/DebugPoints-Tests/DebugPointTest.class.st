@@ -18,7 +18,7 @@ Class {
 	#tag : 'Model'
 }
 
-{ #category : 'utils' }
+{ #category : 'utilities' }
 DebugPointTest >> compileTestClass [
 
 	testClass := ((DummyTestClass << #DummyTestSubclass)
@@ -939,27 +939,29 @@ DebugPointTest >> testTwoDebugPointsOnSameTargetBothActivate [
 	self assertCollection: dp2 history equals: his
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 DebugPointTest >> testUpdateNodesForVariableDebugPointAfterRecompilingMethod [
 
+	<ignoreNotImplementedSelectors: #( accessingId )>
 	| ast |
+	self compileTestClass.
 	"We get the variable node one which the variable breakpoint will be installed"
-	ast := (DummyTestClass >> #id) ast withAllChildren last.
+	ast := (testClass >> #accessingId) ast withAllChildren last.
 
 	"Removing a variable breakpoint should not uninstall the breakpoint"
 	dp := DebugPointManager
 		      installNew: BreakDebugPoint
-		      inClass: DummyTestClass
+		      inClass: testClass
 		      onVariableAccessNamed: #id.
 
-	"Let us recompile a method touching id in the super class of our test class.
+	"Let us recompile a method of our test class touching id, which is defined in its superclass.
 	This is meant so simulate, e.g., a modification in the debugger after a break in that method."
-	DummyTestClass compile: (DummyTestClass >> #id) sourceCode , ' '.
+	testClass compile: 'accessingId ^ id'.
 
 	self assert: (DebugPoint all includes: dp).
 
 	"First, the breakpoint should still be installed in that method"
-	self should: [ DummyTestClass basicNew id ] raise: Break.
+	self should: [ testClass basicNew accessingId ] raise: Break.
 
 	"Second, the old method ast's is not referenced by the breakpoint's link anymore"
 	self assert: (dp link nodes noneSatisfy: [ :n | n == ast ])

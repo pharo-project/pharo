@@ -15,7 +15,8 @@ Class {
 	#superclass : 'MCWriter',
 	#instVars : [
 		'initializers',
-		'writeInitializers'
+		'writeInitializers',
+		'environment'
 	],
 	#category : 'Monticello-Storing',
 	#package : 'Monticello',
@@ -38,6 +39,26 @@ MCStWriter >> chunkContents: aBlock [
 		cr;
 		nextPut: (String streamContents: aBlock);
 		cr
+]
+
+{ #category : 'accessing' }
+MCStWriter >> environment [
+	"Where I look the classes up, to file their initializers in superclass order"
+
+	^ environment ifNil: [ environment := self class environment ]
+]
+
+{ #category : 'accessing' }
+MCStWriter >> environment: aSystemDictionary [
+
+	environment := aSystemDictionary
+]
+
+{ #category : 'private' }
+MCStWriter >> isLoadedClassNamed: aSymbol [
+	"Whether my environment holds the class of that name. An alias, like a deprecated class name, holds a class with another name: that is not the class I write."
+
+	^ (self environment classOrTraitNamed: aSymbol) ifNil: [ false ] ifNotNil: [ :class | class name = aSymbol ]
 ]
 
 { #category : 'initialization' }
@@ -125,10 +146,10 @@ MCStWriter >> writeDefinitions: aCollection [
 
 	(MCDependencySorter sortItems: aCollection) do: [:ea | ea accept: self].
 		
-	presentInitializers := initializers select: [:each | Smalltalk hasClassNamed: each key ].
-	notPresentInitializers := initializers reject: [:each | Smalltalk hasClassNamed: each key ].
+	presentInitializers := initializers select: [:each | self isLoadedClassNamed: each key ].
+	notPresentInitializers := initializers reject: [:each | self isLoadedClassNamed: each key ].
 	
-	orderedClasses := (Class superclassOrder: (presentInitializers collect: [:each | Smalltalk classOrTraitNamed: each key]))
+	orderedClasses := (Class superclassOrder: (presentInitializers collect: [:each | self environment classOrTraitNamed: each key]))
 		collect: [:each | each name ].
 				
 	orderedClasses do: [:className |

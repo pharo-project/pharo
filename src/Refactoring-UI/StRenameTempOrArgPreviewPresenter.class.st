@@ -54,7 +54,7 @@ StRenameTempOrArgPreviewPresenter class >> withChanges: changes scopes: scopes [
 		  yourself
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 StRenameTempOrArgPreviewPresenter >> accept [
 
 	(self okToChange not or: [ selectedChanges isEmptyOrNil ]) ifTrue: [
@@ -152,7 +152,7 @@ StRenameTempOrArgPreviewPresenter >> changesFrom: aCompositeChange scopes: aColl
 	self changesFrom: aCompositeChange.
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 StRenameTempOrArgPreviewPresenter >> closeWindow [
 
 	self withWindowDo: [ :window | window close ]
@@ -263,7 +263,7 @@ StRenameTempOrArgPreviewPresenter >> globalActiveScope [
 	^ ScopesManager activeScope
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 StRenameTempOrArgPreviewPresenter >> hasWarning [
 
 	^ driver isNotNil and: [ driver hasFailedBehaviorPreservingPreconditions ]
@@ -331,7 +331,7 @@ StRenameTempOrArgPreviewPresenter >> initializePresenters [
 		                   yourself.
 
 	behaviorWarningTitle := self newLabel label: 'Behavior-preserving warnings'.
-	behaviorWarningIcon := self newImage image: (self iconNamed: #warningIcon).
+	behaviorWarningIcon := self newImage image: (self iconNamed: #warning).
 
 	behaviorMessageLabel := self newLabel label: ''.
 	behaviorPanel := SpPresenter new.
@@ -343,6 +343,13 @@ StRenameTempOrArgPreviewPresenter >> initializePresenters [
 
 	buttonApplyTransformation := self instantiate: SpRadioButtonPresenter.
 	buttonApplyTransformation label: 'Migrate it to existing instance variable'
+]
+
+{ #category : 'initialization' }
+StRenameTempOrArgPreviewPresenter >> initializeWindow: aWindowPresenter [
+
+	super initializeWindow: aWindowPresenter.
+	aWindowPresenter whenOpenedDo: [ newNameInput takeKeyboardFocus; selectAll ]
 ]
 
 { #category : 'accessing' }
@@ -363,7 +370,7 @@ StRenameTempOrArgPreviewPresenter >> newNameInput [
     ^ newNameInput
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 StRenameTempOrArgPreviewPresenter >> performChanges [
 	"the following behavior should not be kept in the UI. 
 	It should be moved to the driver or the refactoring itself because the driver is a model of interaction.

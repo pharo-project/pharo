@@ -100,7 +100,7 @@ KMKeymap >> executeActionTargetting: target [
 	^ self action cull: target cull: target
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 KMKeymap >> hasName [
 	^name isNotNil
 ]

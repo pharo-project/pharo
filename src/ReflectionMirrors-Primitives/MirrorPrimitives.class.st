@@ -14,7 +14,7 @@ Class {
 	#tag : 'Base'
 }
 
-{ #category : 'comparison' }
+{ #category : 'comparing' }
 MirrorPrimitives class >> check: anObject identicalTo: anotherObject [
 	"Answer whether the first and second arguments are the same object (have the
 	 same object pointer) without sending a message to the first argument.  This

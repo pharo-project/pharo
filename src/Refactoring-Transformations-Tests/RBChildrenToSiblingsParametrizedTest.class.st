@@ -60,7 +60,7 @@ RBChildrenToSiblingsParametrizedTest >> setUp [
 		each last do: [ :meth | class compile: meth first classified: meth last ] ]
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBChildrenToSiblingsParametrizedTest >> testFailureBadName [
 
 	self shouldFail: (self createRefactoringWithArguments:
@@ -69,7 +69,7 @@ RBChildrenToSiblingsParametrizedTest >> testFailureBadName [
 					with: RBCompositeLintRuleTestData)})
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBChildrenToSiblingsParametrizedTest >> testFailureExistingName [
 
 	self shouldFail: (self createRefactoringWithArguments: {
@@ -86,7 +86,7 @@ RBChildrenToSiblingsParametrizedTest >> testFailureExistingName [
 					  with: RBCompositeLintRuleTestData) })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBChildrenToSiblingsParametrizedTest >> testFailureInvalidSubclass [
 
 	self shouldFail: (self createRefactoringWithArguments: {
@@ -97,7 +97,7 @@ RBChildrenToSiblingsParametrizedTest >> testFailureInvalidSubclass [
 					  with: RBCompositeLintRuleTestData) })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBChildrenToSiblingsParametrizedTest >> testFailureMetaClassFailure [
 
 	self shouldFail: (self createRefactoringWithArguments: {

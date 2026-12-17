@@ -25,7 +25,7 @@ TabGroupMorph class >> example [
 	page1 := (builder
 		newStack:
 		{((builder
-		newAlphaImage: (self iconNamed: #warningIcon)
+		newAlphaImage: (self iconNamed: #warning)
 		help: nil) alpha: 0.5).
 	(CircleMorph new
 		hResizing: #spaceFill;
@@ -179,7 +179,7 @@ TabGroupMorph >> labelsAndPages: assocs [
 	assocs do: [:a | self addPage: a value label: a key]
 ]
 
-{ #category : 'drawing' }
+{ #category : 'layout' }
 TabGroupMorph >> minExtent [
 	"Calculate the min extent of the receiver based on all pages."
 

@@ -874,7 +874,7 @@ OrderedDictionaryTest >> testEqualsWhenKeyArentInTheSameOrder [
 		assertDictionary: dictionaryOne doesNotEqual: dictionaryTwo.
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 OrderedDictionaryTest >> testFlatCollect [
 
 	| res |

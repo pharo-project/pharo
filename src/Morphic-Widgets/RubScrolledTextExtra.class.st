@@ -56,7 +56,7 @@ RubScrolledTextExtra >> defaultBackgroundColor [
 	^ Color transparent
 ]
 
-{ #category : 'defaults' }
+{ #category : 'accessing - defaults' }
 RubScrolledTextExtra >> defaultColor [
 	^ self defaultBackgroundColor
 ]

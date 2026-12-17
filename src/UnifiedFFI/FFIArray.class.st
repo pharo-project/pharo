@@ -156,7 +156,7 @@ FFIArray class >> ofType: aTypeName size: aSize requestor: aRequestor [
 		requestor: aRequestor
 ]
 
-{ #category : 'initialization' }
+{ #category : 'class initialization' }
 FFIArray class >> reset [
 	<script>
 	

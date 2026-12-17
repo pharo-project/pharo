@@ -33,7 +33,7 @@ ClyStatusBarItemMorph >> build [
 	self subclassResponsibility
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 ClyStatusBarItemMorph >> defaultColor [
 	^Color transparent
 ]

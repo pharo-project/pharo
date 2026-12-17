@@ -6,7 +6,7 @@ Class {
 	#tag : 'SingleParametrized'
 }
 
-{ #category : 'tests' }
+{ #category : 'building suites' }
 RBAddTemporaryVariableParametrizedTest class >> testParameters [
 	^ ParametrizedTestMatrix new
 		addCase: { #rbClass -> RBAddTemporaryVariableTransformation };
@@ -33,14 +33,14 @@ RBAddTemporaryVariableParametrizedTest >> testAddTemporaryRefactoring [
 	self assert: (class parseTreeForSelector: #methodBefore) temporaries size equals: 2
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAddTemporaryVariableParametrizedTest >> testFailureClassDoesNotExist [
 
 	self shouldFail: (self createRefactoringWithArguments:
 			 { 'variable2'. #methodBefore. #RBReturnStatementTransformationTest })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAddTemporaryVariableParametrizedTest >> testFailureMethodDoesNotExist [
 
 	self shouldFail: (self createRefactoringWithArguments:

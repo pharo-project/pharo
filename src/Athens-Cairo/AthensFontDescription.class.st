@@ -34,7 +34,7 @@ AthensFontDescription class >> example [
 	^ fDesc
 ]
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 AthensFontDescription >> asString [
 	"[FAMILY-LIST] [STYLE-OPTIONS] [SIZE]"
 

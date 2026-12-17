@@ -262,7 +262,7 @@ RGElementDefinition >> isDefined [
 	^self realClass isNotNil
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 RGElementDefinition >> isMeta [
 	"Even thought several class elements do not define this property (ie. class variables, pool variables) they understand it"
 	"This is a derived property from the class definining the receiver and thus its value is kept as an annotation"
