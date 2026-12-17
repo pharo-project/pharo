@@ -6,7 +6,7 @@ Class {
 	#tag : 'SingleParametrized'
 }
 
-{ #category : 'tests' }
+{ #category : 'building suites' }
 ReReplaceMessageSendParametrizedTest class >> testParameters [
 	^ ParametrizedTestMatrix new
 		addCase: { #rbClass -> ReReplaceMessageSendTransformation };
@@ -21,7 +21,7 @@ ReReplaceMessageSendParametrizedTest >> setUp [
 	model := self defaultNamespaceClass onEnvironment: classEnv
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 ReReplaceMessageSendParametrizedTest >> testFailureIncompleteInitializers [
 	"please note that this strange way to create symbol is because some tests are counting symbol
 	and rewriting the code in a bad way so for now do not change them."
@@ -36,7 +36,7 @@ ReReplaceMessageSendParametrizedTest >> testFailureIncompleteInitializers [
 				inAllClasses: true)
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 ReReplaceMessageSendParametrizedTest >> testFailureNotUnderstandNewSelector [
 	self shouldFail: (rbClass
 			replaceCallMethod: #checkClass:
@@ -45,7 +45,7 @@ ReReplaceMessageSendParametrizedTest >> testFailureNotUnderstandNewSelector [
 			permutation: (1 to: 1))
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 ReReplaceMessageSendParametrizedTest >> testFailureNotUnderstandSelector [
 	self shouldFail: (rbClass
 			replaceCallMethod: #checkClass123:
@@ -60,7 +60,7 @@ ReReplaceMessageSendParametrizedTest >> testModelReplaceMethodOnlyInClass [
 	selector := ('result', 'Class:') asSymbol.
 	newSelector := ('method', 'Block:') asSymbol.
 	sendersNewSelector := (model allReferencesTo: newSelector) size.
-	sendersLastSelector := ((model allReferencesTo: selector) select: [ :e | e modelClass name = 'RBBasicLintRuleTestData' ] ) size.
+	sendersLastSelector := ((model allReferencesTo: selector) select: [ :e | e modelClass name = #RBBasicLintRuleTestData ] ) size.
 	refactoring := rbClass
 				model: model
 				replaceMethod: selector
@@ -167,7 +167,7 @@ ReReplaceMessageSendParametrizedTest >> testReplaceMethodOnlyInClass [
 				permutation: (1 to: 1)
 				inAllClasses: false.
 	sendersNewSelector := (refactoring model allReferencesTo: newSelector) size.
-	sendersLastSelector := ((refactoring model allReferencesTo: selector) select: [ :e | e modelClass name = 'RBBasicLintRuleTestData' ]) size.
+	sendersLastSelector := ((refactoring model allReferencesTo: selector) select: [ :e | e modelClass name = #RBBasicLintRuleTestData ]) size.
 	self proceedThroughWarning: [ refactoring generateChanges ].
 	self assert: sendersNewSelector + sendersLastSelector
 		equals: (refactoring model allReferencesTo: newSelector) size

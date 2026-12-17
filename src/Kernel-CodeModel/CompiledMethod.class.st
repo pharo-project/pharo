@@ -398,7 +398,7 @@ CompiledMethod >> isReturnField [
 	^ self primitive between: 264 and: 519
 ]
 
-{ #category : 'printing' }
+{ #category : 'self evaluating' }
 CompiledMethod >> isSelfEvaluating [
 
 	^self methodClass isNotNil and: [self isDoIt not]
@@ -516,7 +516,7 @@ CompiledMethod >> postCopy [
 CompiledMethod >> pragmaAt: aKey [
 	"Answer the first pragma with selector aKey, or nil if none."
 	<reflection: 'Class structural inspection - Pragma'>
-	^ self pragmas detect: [ :pragma | pragma selector == aKey ] ifNone: nil
+	^ self pragmas detect: [ :pragma | pragma selector = aKey ] ifNone: nil
 ]
 
 { #category : 'accessing - pragmas & properties' }

@@ -6,7 +6,7 @@ Class {
 	#tag : 'Parametrized'
 }
 
-{ #category : 'tests' }
+{ #category : 'building suites' }
 RBAbstractInstanceVariableParametrizedTest class >> testParameters [
 	^ ParametrizedTestMatrix new
 		addCase: { #rbClass -> ReAbstractInstanceVariableRefactoring .
@@ -98,14 +98,14 @@ RBAbstractInstanceVariableParametrizedTest >> testAbstractWithDefaultNamesUsed [
 						self instVarName11: self instVarName11 + instVarName2 + ClassVarName1')"
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAbstractInstanceVariableParametrizedTest >> testFailureInheritedName [
 
 	self shouldFail: (self createRefactoringWithModel: model andArguments:
 			 { 'name'. #RBBasicLintRuleTestData })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAbstractInstanceVariableParametrizedTest >> testFailureNonExistantName [
 
 	self shouldFail: (self createRefactoringWithModel: model andArguments:

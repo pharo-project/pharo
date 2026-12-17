@@ -197,6 +197,23 @@ RBNamespaceTest >> testDefineClassChange [
 ]
 
 { #category : 'tests - classes' }
+RBNamespaceTest >> testDefineTrait [
+
+	| change trait |
+	change := namespace defineTrait: [ :builder |
+		builder
+			name: #TNamespaceDefinedTrait;
+			traitComposition: TReTraitToBeUsedInDuplication;
+			package: #'Refactoring-Core-Tests' ].
+	trait := namespace classNamed: #TNamespaceDefinedTrait.
+	self assert: trait isTrait.
+	self assert: trait superclass isNil.
+	self assertCollection: trait traitComposition traits
+		hasSameElements: { TReTraitToBeUsedInDuplication }.
+	self assert: change builder isTrait
+]
+
+{ #category : 'tests - classes' }
 RBNamespaceTest >> testImplementors [
 
 	self assert: ((namespace allImplementorsOf: #printString)
@@ -240,7 +257,7 @@ RBNamespaceTest >> testModelImplementorsSenders [
 	self assert: found
 ]
 
-{ #category : 'class tests' }
+{ #category : 'tests - classes' }
 RBNamespaceTest >> testPopulateModel [
 
 	| newModel |
@@ -252,9 +269,9 @@ RBNamespaceTest >> testPopulateModel [
 	newModel name: 'Test'.
 
 
-	self assert: (newModel classNamed: #MyClassA) name equals: 'MyClassA'.
-	self assert: (newModel classNamed: #MyClassB) superclass name equals: 'MyClassA'.
-	self assert: (newModel classNamed: #MyClassC) superclass name equals: 'MyClassA'
+	self assert: (newModel classNamed: #MyClassA) name equals: #MyClassA.
+	self assert: (newModel classNamed: #MyClassB) superclass name equals: #MyClassA.
+	self assert: (newModel classNamed: #MyClassC) superclass name equals: #MyClassA
 ]
 
 { #category : 'tests - classes' }
@@ -366,7 +383,7 @@ RBNamespaceTest >> testReparentSuperclassChange [
 	subclasses do: [:each | self assert: each superclass equals: superclass]
 ]
 
-{ #category : 'class tests' }
+{ #category : 'tests - classes' }
 RBNamespaceTest >> testRoots [
 
 	self
@@ -376,21 +393,4 @@ RBNamespaceTest >> testRoots [
 		equals:
 			(({ ProtoObject} collect: [ :each | namespace classFor: each ])
 				 asSortedCollection: [ :a :b | a name < b name ]) asArray
-]
-
-{ #category : 'tests - classes' }
-RBNamespaceTest >> testDefineTrait [
-
-	| change trait |
-	change := namespace defineTrait: [ :builder |
-		builder
-			name: #TNamespaceDefinedTrait;
-			traitComposition: TReTraitToBeUsedInDuplication;
-			package: #'Refactoring-Core-Tests' ].
-	trait := namespace classNamed: #TNamespaceDefinedTrait.
-	self assert: trait isTrait.
-	self assert: trait superclass isNil.
-	self assertCollection: trait traitComposition traits
-		hasSameElements: { TReTraitToBeUsedInDuplication }.
-	self assert: change builder isTrait
 ]

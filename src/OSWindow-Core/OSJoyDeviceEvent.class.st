@@ -18,7 +18,7 @@ Class {
 	#tag : 'Events'
 }
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 OSJoyDeviceEvent >> hasMapping [
 	^ hasMapping
 ]

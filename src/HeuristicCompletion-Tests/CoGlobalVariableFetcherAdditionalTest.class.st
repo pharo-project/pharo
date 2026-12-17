@@ -1,9 +1,6 @@
 Class {
 	#name : 'CoGlobalVariableFetcherAdditionalTest',
 	#superclass : 'CoBasicFetcherWithElementsTest',
-	#instVars : [
-		'rate'
-	],
 	#category : 'HeuristicCompletion-Tests-Core',
 	#package : 'HeuristicCompletion-Tests',
 	#tag : 'Core'
@@ -13,32 +10,23 @@ Class {
 CoGlobalVariableFetcherAdditionalTest >> setUp [
 
 	super setUp.
-	rate := CoToleranceFilter rate.
-	CoToleranceFilter disable.
 	systemNavigation := CoMockSystemNavigation new
-		globals: {'Ab' . 'B' . 'AIGlobal' . 'AIa' };
-		yourself.
+		                    globals: { 'Ab'. 'B'. 'AIGlobal'. 'AIa' };
+		                    yourself.
 
 	fetcher := CoGlobalVariableFetcher new.
-	
+
 	fetcher systemNavigation: systemNavigation.
 	fetcher filter: (CoBeginsWithFilter caseSensitive: false filterString: 'AI').
 
-	completionClass := CoMockClass new name: 'CoInP1'. 
-	
+	completionClass := CoMockClass new name: 'CoInP1'.
+
 	expectedElements := {
-		CoGlobalEntry contents: 'AIGlobal' node: nil .
-		CoGlobalEntry contents: 'AIa' node: nil.
-		  }
+		                    (CoGlobalEntry contents: 'AIGlobal' node: nil).
+		                    (CoGlobalEntry contents: 'AIa' node: nil) }
 ]
 
-{ #category : 'running' }
-CoGlobalVariableFetcherAdditionalTest >> tearDown [ 
-	CoToleranceFilter rate: rate.
-	super tearDown 
-]
-
-{ #category : 'running' }
+{ #category : 'tests' }
 CoGlobalVariableFetcherAdditionalTest >> testCaseSensitive [ 
 
 	"Tests that a case-sensitive filter 'AI' does not return e.g. 'aiGlobal'"
@@ -66,7 +54,7 @@ CoGlobalVariableFetcherAdditionalTest >> testCaseSensitive [
 		self assertEntry: each equals: (expected at: index) ].
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoGlobalVariableFetcherAdditionalTest >> testEmptyPrefixShouldReturnEverything [
 	"Tests fetching with an empty prefix, which should return everything in the environment."
 	
@@ -95,7 +83,7 @@ CoGlobalVariableFetcherAdditionalTest >> testEmptyPrefixShouldReturnEverything [
 		equals: globals asSet
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoGlobalVariableFetcherAdditionalTest >> testEnvironment [ 
 
 	| o | 
@@ -109,7 +97,7 @@ CoGlobalVariableFetcherAdditionalTest >> testEnvironment [
 
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoGlobalVariableFetcherAdditionalTest >> testFirst [
 
 	| fetchedElements expected |
@@ -120,7 +108,7 @@ CoGlobalVariableFetcherAdditionalTest >> testFirst [
 	self assert: fetchedElements size equals: expected size
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoGlobalVariableFetcherAdditionalTest >> testFirstThreeButOnlyTwo [
 
 	| fetchedElements  |
@@ -130,7 +118,7 @@ CoGlobalVariableFetcherAdditionalTest >> testFirstThreeButOnlyTwo [
 	self assert: fetchedElements size equals: expectedElements size
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoGlobalVariableFetcherAdditionalTest >> testNoGlobalsInEnvironment [ 
 
 	"Tests behavior when the environment is empty"
@@ -149,7 +137,7 @@ CoGlobalVariableFetcherAdditionalTest >> testNoGlobalsInEnvironment [
 	self assert: fetchedElements isEmpty
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoGlobalVariableFetcherAdditionalTest >> testNoMatches [
 	"Tests when there is no global matching the prefix."
 	

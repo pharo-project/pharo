@@ -58,7 +58,7 @@ FLGZippedBasicSerializationTest >> testPairs [
 	self assertSerializationEqualityOf: pairs
 ]
 
-{ #category : 'tests-strings' }
+{ #category : 'tests - strings' }
 FLGZippedBasicSerializationTest >> testWideString [
 	| wideString collection |
 	wideString := WideString streamContents: [ :stream |

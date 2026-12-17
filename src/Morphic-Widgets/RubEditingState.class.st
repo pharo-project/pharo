@@ -43,7 +43,7 @@ RubEditingState >> exploreUndoManager: aKeyboardEvent [
 	^ true
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 RubEditingState >> hasFocus [
 	^ hasFocus ifNil: [ hasFocus := false ]
 ]

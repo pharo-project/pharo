@@ -325,7 +325,7 @@ RGMethodDefinition >> isErrorTest [
 		and: [ self methodClass methodRaisedError: self selector ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 RGMethodDefinition >> isExtension [
 	"The receiver is an extension when is defined in a different package to the one of its parent.
 	Ring allows to set this property. If not assigned tries to find its value "

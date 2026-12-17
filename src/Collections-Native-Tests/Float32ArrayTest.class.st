@@ -386,7 +386,7 @@ Float32ArrayTest >> testDotProduct [
 	self assert: (a dot: b) equals: 54
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 Float32ArrayTest >> testFloatArrayPluginPrimitiveAt [
 	"if FloatArrayPlugin primitive are not here, this test is dumb.
 	Otherwise, it will compare primitive and #fromIEEE32Bit:"
@@ -419,7 +419,7 @@ Float32ArrayTest >> testFloatArrayPluginPrimitiveAt [
 	(Array with: Float nan) do: [ :e | self assert: (Float fromIEEE32Bit: ((Float32Array with: e) basicAt: 1)) isNaN ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 Float32ArrayTest >> testFloatArrayPluginPrimitiveAtPut [
 	"if FloatArrayPlugin primitive are not here, this test is dumb.
 	Otherwise, it will compare primitive and #asIEEE32BitWord"

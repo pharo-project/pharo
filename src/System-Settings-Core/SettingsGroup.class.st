@@ -34,7 +34,7 @@ SettingsGroup >> initializeBlocks [
 	writeBlock ifNil: [ writeBlock := [ :value | self settingReceiver perform: self name , ':' withArguments: { value } ] ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 SettingsGroup >> isActivable [
 
 	^ isActivable
@@ -47,7 +47,7 @@ SettingsGroup >> isActivable: aBoolean [
 	isActivable ifTrue: [ self initializeBlocks ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 SettingsGroup >> isActive [
 
 	^ isActive

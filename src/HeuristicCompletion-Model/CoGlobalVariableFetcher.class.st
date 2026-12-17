@@ -17,6 +17,22 @@ CoGlobalVariableFetcher >> completionClass: aClass [
 
 { #category : 'enumerating' }
 CoGlobalVariableFetcher >> entriesDo: aBlock [
+	"Enumerate the global names that start with the first character of the completion token, whatever their case, and let the bins of the result set choose among them: exact prefixes, abbreviations (Sde for StDebugger) and typos (SpPreseny for SpPresenter).
+	A stricter enumeration, such as the names containing all the typed characters in order, would hide every typo with a wrong or swapped character."
+
+	| token |
+	token := filter completionString.
+	self systemNavigation
+		allGlobalNamesStartingWith: (token first: (token size min: 1))
+		do: [ :e |
+			aBlock value: ((CoGlobalEntry contents: e node: astNode)
+				 fetcherName: self class name;
+				 yourself) ]
+		caseSensitive: false
+]
+
+{ #category : 'enumerating' }
+CoGlobalVariableFetcher >> entriesDoWithToken: aBlock [
 
 	| compl size |
 	compl := filter completionString.

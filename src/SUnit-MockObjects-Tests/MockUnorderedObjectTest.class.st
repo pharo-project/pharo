@@ -22,7 +22,7 @@ MockUnorderedObjectTest >> setUp [
 	
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 MockUnorderedObjectTest >> testMeaningOfLife [
 
 	<ignoreNotImplementedSelectors: #(meaningOfLife secondMeaning)>

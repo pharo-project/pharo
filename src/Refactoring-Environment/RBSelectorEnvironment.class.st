@@ -175,7 +175,7 @@ RBSelectorEnvironment >> addMethod: aMethod [
 	self addClass: aMethod methodClass selector: aMethod selector
 ]
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 RBSelectorEnvironment >> asSelectorEnvironment [
 	^ self
 ]

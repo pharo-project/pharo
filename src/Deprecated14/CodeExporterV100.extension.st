@@ -4,5 +4,5 @@ Extension { #name : 'CodeExporterV100' }
 CodeExporterV100 class >> initialize [
 	"Renamed in Pharo 14"
 
-	self deprecatedAliases: { #CodeExporter }
+	self deprecatedAliases: { #CodeExporter } in: #Pharo14
 ]

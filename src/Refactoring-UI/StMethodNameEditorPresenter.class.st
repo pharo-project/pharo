@@ -27,7 +27,7 @@ Class {
 	#tag : 'UI'
 }
 
-{ #category : 'action' }
+{ #category : 'actions' }
 StMethodNameEditorPresenter >> addArgumentToKeywordSelector: anArgument [
 	"The argument is an instance of RBArgumentName"
 	| newKeyword newArgName insertIndex newArg |
@@ -45,7 +45,7 @@ StMethodNameEditorPresenter >> addArgumentToKeywordSelector: anArgument [
 	self updateLabel
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 StMethodNameEditorPresenter >> addArgumentToUnarySelector [
 	| newArgName newArg |
 
@@ -92,7 +92,7 @@ StMethodNameEditorPresenter >> argumentsListActions [
 		yourself
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 StMethodNameEditorPresenter >> canAddArgs [
 	^ canAddArgs ifNil: [ canAddArgs := false ]
 ]
@@ -103,7 +103,7 @@ StMethodNameEditorPresenter >> canAddArgs: aBoolean [
 	addButton enabled: canAddArgs
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 StMethodNameEditorPresenter >> canEditName [
 	^ canEditName ifNil: [ canEditName := true ]
 ]
@@ -132,7 +132,7 @@ StMethodNameEditorPresenter >> cancelled [
 	^ self withWindowDo: #cancelled
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 StMethodNameEditorPresenter >> cleanedKeywordPart [
 	"Answer the keyword part entered by the user, sanitized. 'with' is used
 	when nothing usable was entered."
@@ -143,7 +143,7 @@ StMethodNameEditorPresenter >> cleanedKeywordPart [
 	^ keyword ifEmpty: [ 'with' ]
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 StMethodNameEditorPresenter >> computePermutation [
 
 	| index |
@@ -152,7 +152,7 @@ StMethodNameEditorPresenter >> computePermutation [
 		args indexOf: e name ifAbsent: [ index := index -1. index ] ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'initialization' }
 StMethodNameEditorPresenter >> connectPresenters [
 
 	selectorInput
@@ -195,12 +195,12 @@ StMethodNameEditorPresenter >> downButton [
 	^ downButton
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 StMethodNameEditorPresenter >> getNewArgumentName [
 	^ self request: 'Enter argument name' initialAnswer: 'arg'.
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 StMethodNameEditorPresenter >> getNewKeywordPartBodyName [
 	^ self request: 'Enter keyword part name without the ending :' initialAnswer: 'with'.
 ]
@@ -293,7 +293,7 @@ StMethodNameEditorPresenter >> initializePresenters [
 		initializeAddButton.
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 StMethodNameEditorPresenter >> insertionIndexAfter: anArgument [
 	"Answer the index where a new argument is inserted after anArgument,
 	matching the copyUpThrough:/copyAfter: semantics (end of the list when
@@ -347,7 +347,7 @@ StMethodNameEditorPresenter >> previewResult [
 	^ previewResult
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 StMethodNameEditorPresenter >> pushDownSelectedArgument [
 	| selectedIndex |
 	
@@ -368,7 +368,7 @@ StMethodNameEditorPresenter >> pushDownSelectedArgument [
 	self updateLabel
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 StMethodNameEditorPresenter >> pushUpSelectedArgument [
 	| selectedIndex |
 	
@@ -401,7 +401,7 @@ StMethodNameEditorPresenter >> removeArgument: anItem [
 
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 StMethodNameEditorPresenter >> renameArgument: anItem [
 
 	| argName selectedIndex |
@@ -424,7 +424,7 @@ StMethodNameEditorPresenter >> renameMap [
 	^ argumentsList items select: [ :arg | arg hasNewName ]
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 StMethodNameEditorPresenter >> renameMethodAndClose: presenter [
 
 	methodName
@@ -439,7 +439,7 @@ StMethodNameEditorPresenter >> renameMethodAndClose: presenter [
 		close
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 StMethodNameEditorPresenter >> request: aString initialAnswer: aSecondString [
 
 	^ requestor
@@ -457,7 +457,7 @@ StMethodNameEditorPresenter >> requestor: aMockObject [
 	requestor := aMockObject
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 StMethodNameEditorPresenter >> requestorLabel: aString text: aSecondString [
 
 	^ requestor 
@@ -480,7 +480,7 @@ StMethodNameEditorPresenter >> selectorInput [
 	^ selectorInput
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 StMethodNameEditorPresenter >> selectorTextWithKeywordPart: aKeywordPart insertedBefore: anIndex [
 	"Answer the current selector text with aKeywordPart inserted at anIndex
 	among its keyword parts, so the keyword sits next to its argument."
@@ -497,7 +497,7 @@ StMethodNameEditorPresenter >> setModelBeforeInitialization: aRBMethodName [
 	args := methodName arguments copy
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 StMethodNameEditorPresenter >> swapSelectorKeywords: aFirst with: aSecond [
 	"Swap two keyword parts of the current selector so the keyword order follows the reordered arguments."
 	| selectorText parts |
@@ -516,7 +516,7 @@ StMethodNameEditorPresenter >> upButton [
 	^ upButton
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 StMethodNameEditorPresenter >> updateLabel [
 	"Update the new method name to display to the user when the user change 
 	 its name or order of the arguments."

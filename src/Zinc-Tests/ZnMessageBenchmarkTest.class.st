@@ -5,7 +5,7 @@ Class {
 	#package : 'Zinc-Tests'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnMessageBenchmarkTest >> testRequests [
 	ZnMessageBenchmark requests do: [ :each |
 		| bench |
@@ -17,7 +17,7 @@ ZnMessageBenchmarkTest >> testRequests [
 		self assert: bench read equals: bench message ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnMessageBenchmarkTest >> testResponses [
 	ZnMessageBenchmark responses do: [ :each |
 		| bench |

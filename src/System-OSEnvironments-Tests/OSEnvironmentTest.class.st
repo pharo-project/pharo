@@ -8,13 +8,13 @@ Class {
 	#package : 'System-OSEnvironments-Tests'
 }
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 OSEnvironmentTest >> envNameForTest [
 
 	^ 'PHAROTEST'
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 OSEnvironmentTest >> instance [
 	^ OSEnvironment current
 ]

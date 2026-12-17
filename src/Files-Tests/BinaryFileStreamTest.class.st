@@ -39,7 +39,7 @@ BinaryFileStreamTest >> tearDown [
 	super tearDown
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 BinaryFileStreamTest >> testEmptyFileIsAtEnd [
 
 	| file |
@@ -47,7 +47,7 @@ BinaryFileStreamTest >> testEmptyFileIsAtEnd [
 	self assert: file atEnd
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 BinaryFileStreamTest >> testFileWithSomeBytesSizeIsNotZero [
 
 	| file |
@@ -60,7 +60,7 @@ BinaryFileStreamTest >> testFileWithSomeBytesSizeIsNotZero [
 	self assert: file position equals: 5
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 BinaryFileStreamTest >> testFullFileIsAtEnd [
 
 	| file |
@@ -69,7 +69,7 @@ BinaryFileStreamTest >> testFullFileIsAtEnd [
 	self assert: file atEnd
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 BinaryFileStreamTest >> testOpenFile [
 
 	self fileStreamForFileNamed: 'testFile'.
@@ -77,7 +77,7 @@ BinaryFileStreamTest >> testOpenFile [
 	self assert: (File named: 'testFile') exists
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 BinaryFileStreamTest >> testPeekDoesNotAdvanceTheStream [
 
 	| file |
@@ -93,7 +93,7 @@ BinaryFileStreamTest >> testPeekDoesNotAdvanceTheStream [
 	self assert: file position equals: 0
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 BinaryFileStreamTest >> testReadFullFileIsAtEnd [
 
 	| file |
@@ -106,7 +106,7 @@ BinaryFileStreamTest >> testReadFullFileIsAtEnd [
 	self assert: file atEnd
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 BinaryFileStreamTest >> testReadLessThanAvailableYieldsJustRead [
 
 	| file |
@@ -120,7 +120,7 @@ BinaryFileStreamTest >> testReadLessThanAvailableYieldsJustRead [
 	self assert: (file next:2) equals: #[1 2]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 BinaryFileStreamTest >> testReadMoreThanAvailableYieldsOnlyAvailable [
 
 	| file |
@@ -135,7 +135,7 @@ BinaryFileStreamTest >> testReadMoreThanAvailableYieldsOnlyAvailable [
 	self assert: (file next:2) equals: #[1]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 BinaryFileStreamTest >> testReadMultipleBytes [
 
 	| file |
@@ -148,7 +148,7 @@ BinaryFileStreamTest >> testReadMultipleBytes [
 	self assert: (file next: 2) equals: #[1 2]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 BinaryFileStreamTest >> testReadWhenNothingAvailableYieldsNil [
 
 	| file |
@@ -156,7 +156,7 @@ BinaryFileStreamTest >> testReadWhenNothingAvailableYieldsNil [
 	self assert: file next equals: nil
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 BinaryFileStreamTest >> testSkipLecture [
 
 	| file |
@@ -171,7 +171,7 @@ BinaryFileStreamTest >> testSkipLecture [
 	self assert: file next equals: 3
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 BinaryFileStreamTest >> testWriteFromStartingAtCount [
 
 	| file |
@@ -184,7 +184,7 @@ BinaryFileStreamTest >> testWriteFromStartingAtCount [
 	self assert: file next equals: 3
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 BinaryFileStreamTest >> testWriteMultipleBytes [
 
 	| file |
@@ -197,7 +197,7 @@ BinaryFileStreamTest >> testWriteMultipleBytes [
 	self assert: file next equals: 2
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 BinaryFileStreamTest >> testWriteReadInt [
 
 	| file |
@@ -209,7 +209,7 @@ BinaryFileStreamTest >> testWriteReadInt [
 	self assert: file next equals: 1
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 BinaryFileStreamTest >> testWriteToClosedFileFails [
 
 	| fileStream |
