@@ -9,7 +9,7 @@ Class {
 	#tag : 'UI'
 }
 
-{ #category : 'default' }
+{ #category : 'defaults' }
 StClassAndMethodsSelectAllCommand class >> defaultDescription [
 
 	^ 'Select all methods'
@@ -21,7 +21,7 @@ StClassAndMethodsSelectAllCommand class >> defaultIconName [
 	^ #checkedBox
 ]
 
-{ #category : 'default' }
+{ #category : 'defaults' }
 StClassAndMethodsSelectAllCommand class >> defaultName [
 
 	^ 'Select All'

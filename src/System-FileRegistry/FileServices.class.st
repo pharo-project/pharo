@@ -48,7 +48,7 @@ FileServices class >> itemsForFile: fullName [
 	^ services
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 FileServices class >> suffixOf: aName [
 	"Answer the file extension of the given file"
 	^ aName

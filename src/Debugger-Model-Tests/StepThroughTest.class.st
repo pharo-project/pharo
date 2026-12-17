@@ -11,7 +11,7 @@ Class {
 	#tag : 'Core'
 }
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepThroughTest >> evalBlock: aBlockClosure afterLoop: remainingCount [
 
 	remainingCount = 1 ifTrue: [ ^ aBlockClosure value ].
@@ -19,7 +19,7 @@ StepThroughTest >> evalBlock: aBlockClosure afterLoop: remainingCount [
 	^ self evalBlock: aBlockClosure afterLoop: remainingCount - 1
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepThroughTest >> evalBlockThenReturnOne: block [
 	block value.
 	^1
@@ -33,45 +33,45 @@ StepThroughTest >> settingUpSessionAndProcessAndContextForBlock: block [
 	super settingUpSessionAndProcessAndContextForBlock: block
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepThroughTest >> stepA1 [
 	self evalBlockThenReturnOne: [ self stepA2 ]
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepThroughTest >> stepA2 [
 	^ 2+2
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepThroughTest >> stepB1 [
 	self stepB2.
 	self stepB3
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepThroughTest >> stepB2 [
 	^ 42
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepThroughTest >> stepB3 [
 	^ 43
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepThroughTest >> stepC1 [
 
 	self evalBlock: [ self stepC2 ] afterLoop: 10000
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepThroughTest >> stepC2 [
 
 	^ 5
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepThroughTest >> stepD1 [
 
 	aBlock := [ 2 + 3 ].
@@ -79,13 +79,13 @@ StepThroughTest >> stepD1 [
 	self stepD2
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepThroughTest >> stepD2 [
 
 	aBlock value
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepThroughTest >> stepE1 [
 
 	| tmpBlock |
@@ -94,7 +94,7 @@ StepThroughTest >> stepE1 [
 	self evalBlockThenReturnOne: tmpBlock
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepThroughTest >> stepF1 [
 
 	| tmpBlock |
@@ -103,7 +103,7 @@ StepThroughTest >> stepF1 [
 	tmpBlock value
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepThroughTest >> stepG1 [
 
 	| sem |
@@ -112,7 +112,7 @@ StepThroughTest >> stepG1 [
 	self stepG2: [ 1 + 3 ] sem: sem
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepThroughTest >> stepG2: aTmp sem: sem [
 
 	[
@@ -128,7 +128,7 @@ StepThroughTest >> stepG2: aTmp sem: sem [
 	[ failed isNil ] whileTrue: [ Processor yield ]
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepThroughTest >> stepH1 [
 
 	| tmpBlock |
@@ -137,25 +137,25 @@ StepThroughTest >> stepH1 [
 	tmpBlock value: 1
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepThroughTest >> stepI1 [
 
 	^ self stepI2: [ :i | i + 1 ]
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepThroughTest >> stepI2: someBlock [
 
 	^ someBlock value: 24
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepThroughTest >> stepJ1 [
 
 	^ self stepJ2 value
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 StepThroughTest >> stepJ2 [ 
 
 	^ [ 1 printString ]

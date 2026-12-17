@@ -8,7 +8,7 @@ Class {
 	#package : 'FFI-Kernel'
 }
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 NullFFIBackend class >> isAvailable [
 
 	^ true

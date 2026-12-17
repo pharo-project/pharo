@@ -25,7 +25,7 @@ SDL_MouseMotionEvent class >> eventType [
 	^ SDL_MOUSEMOTION
 ]
 
-{ #category : 'fields description' }
+{ #category : 'field definition' }
 SDL_MouseMotionEvent class >> fieldsDesc [
 	"
 	self initializeAccessors

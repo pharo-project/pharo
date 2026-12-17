@@ -116,7 +116,7 @@ PluggableListMorph class >> on: anObject list: getListSel selected: getSelection
 		keystroke: keyActionSel
 ]
 
-{ #category : 'drag and drop' }
+{ #category : 'dropping/grabbing' }
 PluggableListMorph >> acceptDroppingMorph: aMorph event: evt [
 	"This message is sent when a morph is dropped onto a morph that has
 	agreed to accept the dropped morph by responding 'true' to the
@@ -139,7 +139,7 @@ PluggableListMorph >> acceptDroppingMorph: aMorph event: evt [
 	Cursor normal show
 ]
 
-{ #category : 'drawing' }
+{ #category : 'accessing' }
 PluggableListMorph >> adoptPaneColor: paneColor [
 	"Pass on to the border too."
 
@@ -288,7 +288,7 @@ PluggableListMorph >> commandKeyTypedIntoMenu: evt [
 	^ self modifierKeyPressed: evt
 ]
 
-{ #category : 'menus' }
+{ #category : 'menu' }
 PluggableListMorph >> copyListToClipboard [
 	"Copy my items to the clipboard as a multi-line string"
 
@@ -298,7 +298,7 @@ PluggableListMorph >> copyListToClipboard [
 	Clipboard clipboardText: stream contents
 ]
 
-{ #category : 'menus' }
+{ #category : 'menu' }
 PluggableListMorph >> copySelectionToClipboard [
 	"Copy my selected item to the clipboard as a string"
 
@@ -343,7 +343,7 @@ PluggableListMorph >> disable [
 	self enabled: false
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 PluggableListMorph >> doubleClick: event [
 	| index |
 	doubleClickSelector ifNil: [^super doubleClick: event].
@@ -567,7 +567,7 @@ PluggableListMorph >> handleBasicKeys: aBoolean [
 	handlesBasicKeys := aBoolean
 ]
 
-{ #category : 'event handling' }
+{ #category : 'events - processing' }
 PluggableListMorph >> handleFocusEvent: anEvent [
 	"Handle the given event. This message is sent if the receiver currently has the focus and is therefore receiving events directly from some hand."
 
@@ -579,7 +579,7 @@ PluggableListMorph >> handleFocusEvent: anEvent [
 		ifNotNil: [self eventHandler mouseDown: anEvent fromMorph: self]
 ]
 
-{ #category : 'event handling' }
+{ #category : 'events - processing' }
 PluggableListMorph >> handleMouseMove: anEvent [
 	"Reimplemented because we really want #mouseMove when a morph is dragged around"
 	anEvent wasHandled ifTrue:[^self]. "not interested"
@@ -1073,7 +1073,7 @@ PluggableListMorph >> multipleSelection [
 	^ multipleSelection ifNil: [ multipleSelection := self defaultMultipleSelectionValue ]
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 PluggableListMorph >> navigationKey: anEvent [
 
 	self isMultipleSelection
@@ -1513,7 +1513,7 @@ PluggableListMorph >> specialKeyPressed: anEvent [
 	^ self changeModelSelection: nextSelection
 ]
 
-{ #category : 'drag and drop' }
+{ #category : 'event handling' }
 PluggableListMorph >> startDrag: evt [
 	| transferMorph draggedItem passenger |
 
@@ -1596,7 +1596,7 @@ PluggableListMorph >> textHighlightColor: aColor [
 	self setProperty: #textHighlightColor toValue: aColor
 ]
 
-{ #category : 'updating' }
+{ #category : 'theme' }
 PluggableListMorph >> themeChanged [
 
 	self setProperty: #textColor toValue: self theme textColor; updateList.

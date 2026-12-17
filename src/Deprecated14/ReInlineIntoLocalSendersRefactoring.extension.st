@@ -4,5 +4,5 @@ Extension { #name : 'ReInlineIntoLocalSendersRefactoring' }
 ReInlineIntoLocalSendersRefactoring class >> initialize [
 	"Renamed in Pharo 14"
 
-	self deprecatedAliases: { #RBInlineAllSendersRefactoring }
+	self deprecatedAliases: { #RBInlineAllSendersRefactoring } in: #Pharo14
 ]

@@ -206,7 +206,7 @@ MultistateButtonMorph >> handlesMouseDown: evt [
 	^true
 ]
 
-{ #category : 'recategorized' }
+{ #category : 'event handling' }
 MultistateButtonMorph >> handlesMouseOver: anEvent [
 	"Answer true, otherwise what is all that
 	#mouseEnter:/#mouseLeave: stuff about?"
@@ -380,7 +380,7 @@ MultistateButtonMorph >> passiveEnabledOverUpFillStyle: aFillStyle [
 	self changed
 ]
 
-{ #category : 'recategorized' }
+{ #category : 'private' }
 MultistateButtonMorph >> privateMoveBy: delta [
 	"Adjust all the fill styles"
 

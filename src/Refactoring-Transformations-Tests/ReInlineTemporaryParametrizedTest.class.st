@@ -6,7 +6,7 @@ Class {
 	#tag : 'Parametrized'
 }
 
-{ #category : 'tests' }
+{ #category : 'building suites' }
 ReInlineTemporaryParametrizedTest class >> testParameters [
 	^ ParametrizedTestMatrix new
 		addCase: { #rbClass -> ReInlineTemporaryRefactoring };
@@ -18,7 +18,7 @@ ReInlineTemporaryParametrizedTest >> constructor [
 	^ #inline:from:in:
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 ReInlineTemporaryParametrizedTest >> testFailureInlineTemporaryBadInterval [
 
 	self shouldFail: (self createRefactoringWithArguments: {
@@ -27,7 +27,7 @@ ReInlineTemporaryParametrizedTest >> testFailureInlineTemporaryBadInterval [
 				 RBClassDataForRefactoringTest })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 ReInlineTemporaryParametrizedTest >> testFailureInlineTemporaryMultipleRead [
 
 	self shouldFail: (self createRefactoringWithArguments: {
@@ -36,7 +36,7 @@ ReInlineTemporaryParametrizedTest >> testFailureInlineTemporaryMultipleRead [
 				 RBClassDataForRefactoringTest })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 ReInlineTemporaryParametrizedTest >> testFailureInlineTemporaryMutlipleAssignment [
 
 	self shouldFail: (self createRefactoringWithArguments: {
@@ -45,7 +45,7 @@ ReInlineTemporaryParametrizedTest >> testFailureInlineTemporaryMutlipleAssignmen
 				 RBClassDataForRefactoringTest })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 ReInlineTemporaryParametrizedTest >> testFailureInlineTemporaryReadBeforeWritten [
 
 	self shouldFail: (self createRefactoringWithArguments: {

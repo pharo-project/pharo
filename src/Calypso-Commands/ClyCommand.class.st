@@ -133,7 +133,7 @@ ClyCommand >> dropContext: aToolContext [
 	dropContext := aToolContext
 ]
 
-{ #category : 'execution' }
+{ #category : 'executing' }
 ClyCommand >> execute [
 
 	(prepared or: [ self context isNil ])

@@ -224,13 +224,13 @@ SelectionMorph >> bounds: newBounds [
 	self position: newBounds topLeft; extent: newBounds extent
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 SelectionMorph >> defaultBorderColor [
 	"answer the default border color/fill style for the receiver"
 	^ (self defaultColor) twiceDarker alpha: 0.75
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 SelectionMorph >> defaultColor [
 	"answer the default color/fill style for the receiver"
 
@@ -456,7 +456,7 @@ SelectionMorph >> justDroppedInto: newOwner event: evt [
 	evt wasHandled: true
 ]
 
-{ #category : 'menus' }
+{ #category : 'menu' }
 SelectionMorph >> maybeAddCollapseItemTo: aMenu [
 	"... don't "
 ]

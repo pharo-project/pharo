@@ -125,7 +125,7 @@ OCClosureCompilerTest class >> methodWithVariousTemps [
 		class: self class"
 ]
 
-{ #category : 'tests-block collection' }
+{ #category : 'tests - block collection' }
 OCClosureCompilerTest >> testInlineBlockCollectionEM1 [
 
 	| a1 b1 i1 a2 b2 i2 we wb |
@@ -147,7 +147,7 @@ OCClosureCompilerTest >> testInlineBlockCollectionEM1 [
 	self assert: b1 equals: b2
 ]
 
-{ #category : 'tests-block collection' }
+{ #category : 'tests - block collection' }
 OCClosureCompilerTest >> testInlineBlockCollectionLR1 [
 
 	| col | 
@@ -158,7 +158,7 @@ OCClosureCompilerTest >> testInlineBlockCollectionLR1 [
 		equals: (1 to: 11) asArray
 ]
 
-{ #category : 'tests-block collection' }
+{ #category : 'tests - block collection' }
 OCClosureCompilerTest >> testInlineBlockCollectionLR2 [
 
 	| col |
@@ -169,7 +169,7 @@ OCClosureCompilerTest >> testInlineBlockCollectionLR2 [
 		equals: (1 to: 11) asArray
 ]
 
-{ #category : 'tests-block collection' }
+{ #category : 'tests - block collection' }
 OCClosureCompilerTest >> testInlineBlockCollectionLR3 [
 
 	| col |
@@ -184,7 +184,7 @@ OCClosureCompilerTest >> testInlineBlockCollectionLR3 [
 		equals: (2 to: 12) asArray
 ]
 
-{ #category : 'tests-block collection' }
+{ #category : 'tests - block collection' }
 OCClosureCompilerTest >> testInlineBlockCollectionSD1 [
 
 	| a1 b1 a2 b2 |
@@ -204,7 +204,7 @@ OCClosureCompilerTest >> testInlineBlockCollectionSD1 [
 		equals: b2
 ]
 
-{ #category : 'tests-block shadow' }
+{ #category : 'tests - block shadow' }
 OCClosureCompilerTest >> testInlineBlockShadowVariableAssignedInside [
 
 	| a |
@@ -214,7 +214,7 @@ OCClosureCompilerTest >> testInlineBlockShadowVariableAssignedInside [
 	self assert: a equals: 23
 ]
 
-{ #category : 'tests-block shadow' }
+{ #category : 'tests - block shadow' }
 OCClosureCompilerTest >> testInlineBlockShadowVariableInnerBlocks [
 
 	| n |
@@ -227,7 +227,7 @@ OCClosureCompilerTest >> testInlineBlockShadowVariableInnerBlocks [
 	self assert: n equals: 1
 ]
 
-{ #category : 'tests-block shadow' }
+{ #category : 'tests - block shadow' }
 OCClosureCompilerTest >> testInlineBlockShadowVariableParameter [
 	| a |
 	a := 23.
@@ -235,7 +235,7 @@ OCClosureCompilerTest >> testInlineBlockShadowVariableParameter [
 	self assert: a equals: 23
 ]
 
-{ #category : 'tests-block shadow' }
+{ #category : 'tests - block shadow' }
 OCClosureCompilerTest >> testInlineBlockShadowVariableParameterAndVariable [
 
 	| result |
@@ -243,7 +243,7 @@ OCClosureCompilerTest >> testInlineBlockShadowVariableParameterAndVariable [
 	self assert: result equals: 1 
 ]
 
-{ #category : 'tests-block shadow' }
+{ #category : 'tests - block shadow' }
 OCClosureCompilerTest >> testInlineBlockShadowVariableParameterUsedInInnerBlock [
 	| a result |
 	a := 23.
@@ -253,7 +253,7 @@ OCClosureCompilerTest >> testInlineBlockShadowVariableParameterUsedInInnerBlock 
 	self assert: result equals: 17  
 ]
 
-{ #category : 'tests-block shadow' }
+{ #category : 'tests - block shadow' }
 OCClosureCompilerTest >> testInlineBlockShadowVariableTemporary [
 	| a |
 	a := 23.
@@ -261,7 +261,7 @@ OCClosureCompilerTest >> testInlineBlockShadowVariableTemporary [
 	self assert: a equals: 23 
 ]
 
-{ #category : 'tests-block shadow' }
+{ #category : 'tests - block shadow' }
 OCClosureCompilerTest >> testInlineBlockShadowVariableTwoBlocksParameter [
 
 	| first second |
@@ -271,7 +271,7 @@ OCClosureCompilerTest >> testInlineBlockShadowVariableTwoBlocksParameter [
 	self assert: second equals: 2 
 ]
 
-{ #category : 'tests-block shadow' }
+{ #category : 'tests - block shadow' }
 OCClosureCompilerTest >> testInlineBlockShadowVariableTwoBlocksTemporary [
 	| a |
 	a := 23.
@@ -283,7 +283,7 @@ OCClosureCompilerTest >> testInlineBlockShadowVariableTwoBlocksTemporary [
 	self assert: a equals: 23 
 ]
 
-{ #category : 'tests-block shadow' }
+{ #category : 'tests - block shadow' }
 OCClosureCompilerTest >> testInlineBlockShadowVariableUsedInBlock [
 	| a result |
 	a := 23.
@@ -295,7 +295,7 @@ OCClosureCompilerTest >> testInlineBlockShadowVariableUsedInBlock [
 
 ]
 
-{ #category : 'tests-block shadow' }
+{ #category : 'tests - block shadow' }
 OCClosureCompilerTest >> testInlineBlockShadowVariableUsedInInnerBlock [
 	| a result |
 	a := 23.
@@ -305,7 +305,7 @@ OCClosureCompilerTest >> testInlineBlockShadowVariableUsedInInnerBlock [
 	self assert: result isNil 
 ]
 
-{ #category : 'tests-block shadow' }
+{ #category : 'tests - block shadow' }
 OCClosureCompilerTest >> testInlineBlockShadowVariableUsedInInnerInnerBlock [
 
 	| a result |

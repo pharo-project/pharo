@@ -13,5 +13,5 @@ Class {
 ManifestMetacelloMVS class >> ruleExcessiveArgumentsRuleV1FalsePositive [
 
 	<ignoreForCoverage>
-	^ #(#(#(#RGMethodDefinition #(#MetacelloMVSRecordedSource #repository:at:class:methods:readFrom:problems: #false)) #'2026-11-10T10:35:09.800145+01:00') )
+	^ #(#(#(#RGMethodDefinition #(#MetacelloMVSRecordedRepositorySource #repository:at:class:methods:readFrom:problems: #false)) #'2026-11-10T10:35:09.800145+01:00') )
 ]

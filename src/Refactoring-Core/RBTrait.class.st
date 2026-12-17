@@ -30,7 +30,7 @@ RBTrait class >> instanceTComparable [
 	^ self existingNamed: #TComparable model: self modelOnWholeSystem
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 RBTrait >> definesInstanceVariable: aString [
 	^ self directlyDefinesInstanceVariable: aString
 ]

@@ -12,7 +12,7 @@ Class {
 	#tag : 'Domain'
 }
 
-{ #category : 'item convertation' }
+{ #category : 'converting' }
 ClyClass class >> convertToCalypsoBrowserItem: aClass [
 
 	| item |

@@ -39,7 +39,7 @@ RBExtractMethodToComponentRefactoringTest >> testExtractMethodAtEndOfMethodThatN
 	self assert: class selectors size equals: selectorsSize
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBExtractMethodToComponentRefactoringTest >> testFailureBadInterval [
 	self shouldFail: (RBExtractMethodToComponentRefactoring
 		extract: (24 to: 30) from: #testMethod in: RBClassDataForRefactoringTest).
@@ -47,7 +47,7 @@ RBExtractMethodToComponentRefactoringTest >> testFailureBadInterval [
 		extract: (80 to: 147) from: #subclassOf:overrides: in: RBBasicLintRuleTestData class)
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBExtractMethodToComponentRefactoringTest >> testFailureExtract [
 	self shouldFail: (RBExtractMethodToComponentRefactoring
 		extract: (80 to: 269) from: #subclassOf:overrides: in: RBBasicLintRuleTestData class).
@@ -57,7 +57,7 @@ RBExtractMethodToComponentRefactoringTest >> testFailureExtract [
 		extract: (77 to: 222) from: #subclassResponsibilityNotDefined in: RBBasicLintRuleTestData class)
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBExtractMethodToComponentRefactoringTest >> testFailureNonExistantSelector [
 	self shouldFail: (RBExtractMethodToComponentRefactoring
 		extract: (10 to: 20) from: #checkClass1: in: RBBasicLintRuleTestData)

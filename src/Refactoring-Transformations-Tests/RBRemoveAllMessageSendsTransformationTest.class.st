@@ -6,7 +6,7 @@ Class {
 	#tag : 'Test'
 }
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveAllMessageSendsTransformationTest >> testClassDoesNotExist [
 
 	| trans |
@@ -17,7 +17,7 @@ RBRemoveAllMessageSendsTransformationTest >> testClassDoesNotExist [
 	self should: [ trans generateChanges ] raise: trans refactoringErrorClass.
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveAllMessageSendsTransformationTest >> testFailureNonExistantSelector [
 
 	| trans |
@@ -28,7 +28,7 @@ RBRemoveAllMessageSendsTransformationTest >> testFailureNonExistantSelector [
 	self should: [ trans generateChanges ] raise: trans refactoringErrorClass.
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveAllMessageSendsTransformationTest >> testMethodDoesNotExist [
 		
 	| trans |

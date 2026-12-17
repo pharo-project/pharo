@@ -20,7 +20,7 @@ VTermTestRunner >> createStdout [
 	^ VTermOutputDriver stdout
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 VTermTestRunner >> print: aLongErrorMesssage short: aShortErrorMesssage of: aTestCase [
 	| testCaseString longMessage shortMessage offset cr |
 
@@ -62,17 +62,17 @@ VTermTestRunner >> printTestCase: aTestCase [
 	self printProgress
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 VTermTestRunner >> recordPassOf: aTestCase [
 ]
 
-{ #category : 'helper' }
+{ #category : 'private' }
 VTermTestRunner >> writeError: anError of: aTestCase [
 	self stderr red.
 	super writeError: anError of: aTestCase
 ]
 
-{ #category : 'helper' }
+{ #category : 'private' }
 VTermTestRunner >> writeFailure: anError of: aTestCase [
 	self stderr yellow.
 	^ super writeFailure: anError of: aTestCase
