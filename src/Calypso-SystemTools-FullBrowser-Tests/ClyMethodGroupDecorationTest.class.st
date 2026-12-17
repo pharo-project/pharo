@@ -34,6 +34,12 @@ ClyMethodGroupDecorationTest >> definitionIconNameOf: aMethodGroup [
 ]
 
 { #category : 'helpers' }
+ClyMethodGroupDecorationTest >> groupNamed: aString in: aClassScope [
+
+	^ (self groupsShownIn: aClassScope) detect: [ :each | each name = aString ]
+]
+
+{ #category : 'helpers' }
 ClyMethodGroupDecorationTest >> groupNamed: aString of: aClass [
 
 	^ (self groupsShownFor: aClass) detect: [ :each | each name = aString ]
@@ -42,10 +48,16 @@ ClyMethodGroupDecorationTest >> groupNamed: aString of: aClass [
 { #category : 'helpers' }
 ClyMethodGroupDecorationTest >> groupsShownFor: aClass [
 	"Answer the method groups the browser shows for aClass. Some providers always build their group, and the class scope keeps it only when a method of aClass belongs to it"
-	| scope groups |
-	scope := ClyClassScope of: aClass in: ClyNavigationEnvironment currentImage.
+
+	^ self groupsShownIn: (ClyClassScope of: aClass in: ClyNavigationEnvironment currentImage)
+]
+
+{ #category : 'helpers' }
+ClyMethodGroupDecorationTest >> groupsShownIn: aClassScope [
+
+	| groups |
 	groups := OrderedCollection new.
-	scope methodGroupsDo: [ :each | groups add: each ].
+	aClassScope methodGroupsDo: [ :each | groups add: each ].
 	^ groups
 ]
 
@@ -61,6 +73,14 @@ ClyMethodGroupDecorationTest >> testCellShowsTheDecorationOfTheGroup [
 	cell := self decoratedCellOf: (self groupNamed: 'undeclared' of: ClyClassWithUndeclares).
 	self assert: cell allIconNames asArray equals: #( #smallDebug ).
 	self assert: cell label color equals: Color red
+]
+
+{ #category : 'tests' }
+ClyMethodGroupDecorationTest >> testClassSideIsBold [
+	| classSide classSideGroup |
+	classSide := ClyClassSideScope of: ClyClass1FromP1Mock in: ClyNavigationEnvironment currentImage.
+	classSideGroup := self groupNamed: 'class side' in: classSide.
+	self assert: (self decorationOf: classSideGroup) isBold
 ]
 
 { #category : 'tests' }
@@ -98,6 +118,14 @@ ClyMethodGroupDecorationTest >> testGroupThatCannotBeEditedIsComputed [
 ClyMethodGroupDecorationTest >> testInitializationProtocolHasTheProtectedIcon [
 
 	self assert: (self definitionIconNameOf: (self groupNamed: 'initialization' of: ClyClassWithProtectedProtocolsMock)) equals: #protocolProtected
+]
+
+{ #category : 'tests' }
+ClyMethodGroupDecorationTest >> testInstanceSideIsNotBold [
+	| instanceSide instanceSideGroup |
+	instanceSide := ClyInstanceSideScope of: ClyClass1FromP1Mock in: ClyNavigationEnvironment currentImage.
+	instanceSideGroup := self groupNamed: 'instance side' in: instanceSide.
+	self deny: (self decorationOf: instanceSideGroup) isBold
 ]
 
 { #category : 'tests' }

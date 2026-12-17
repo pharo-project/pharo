@@ -4,6 +4,6 @@ Extension { #name : 'ClyAllMethodGroup' }
 ClyAllMethodGroup >> decorateTableCell: aRowDecoration of: groupItem [
 	super decorateTableCell: aRowDecoration of: groupItem.
 
-	groupItem browser metaLevelScope = ClyClassSideScope ifTrue: [
+	self isClassSide ifTrue: [
 		aRowDecoration beBold]
 ]
