@@ -7,12 +7,18 @@ Class {
 
 { #category : 'helpers' }
 ClyItemDecorationTest >> cellOf: anObject decoratedBy: aDecorator [
-	"The browser decorates a row this way, once aDecorator wants to"
+
+	^ self cellOf: anObject decoratedByAll: { aDecorator }
+]
+
+{ #category : 'helpers' }
+ClyItemDecorationTest >> cellOf: anObject decoratedByAll: decorators [
+	"The browser runs the decorators of a row one after the other, on the same cell"
 
 	| cell item |
 	cell := ClyRecordingItemCellMorph new.
 	item := ClyDataSourceItem new browserItem: (ClyBrowserItem named: anObject name with: anObject).
-	aDecorator decorateMainTableCell: cell of: item.
+	decorators do: [ :each | each decorateMainTableCell: cell of: item ].
 	^ cell
 ]
 
@@ -44,9 +50,23 @@ ClyItemDecorationTest >> testAbstractClassIsItalicAndLighter [
 ]
 
 { #category : 'tests' }
+ClyItemDecorationTest >> testAbstractClassKeepsTheStrikeOutOfDeprecation [
+	| label |
+	label := (self cellOf: ClyClass1FromP1Mock decoratedByAll: { ClyDeprecatedItemTableDecorator. ClyAbstractClassTableDecorator }) label.
+	self assert: (label emphasis anyMask: TextEmphasis struckOut emphasisCode).
+	self assert: (label emphasis anyMask: TextEmphasis italic emphasisCode)
+]
+
+{ #category : 'tests' }
 ClyItemDecorationTest >> testClassCommentHasTheCommentsIcon [
 
 	self assert: (self iconNamesOf: ClyClass1FromP1Mock decoratedBy: ClyClassCommentTableDecorator) equals: #( #comments )
+]
+
+{ #category : 'tests' }
+ClyItemDecorationTest >> testClassHasItsSystemIcon [
+
+	self assert: (self iconNamesOf: ClyClass1FromP1Mock decoratedBy: ClyClassIconTableDecorator) equals: { ClyClass1FromP1Mock systemIconName }
 ]
 
 { #category : 'tests' }
