@@ -89,8 +89,9 @@ ClyMethodGroupDecorationTest >> testFlagsHaveTheFlagIcon [
 
 { #category : 'tests' }
 ClyMethodGroupDecorationTest >> testGroupThatCannotBeEditedIsComputed [
-
-	self assert: (self colorMeaningOf: (self groupNamed: 'ffi calls' of: ClyClassWithFFIMethods)) equals: #computed
+	| ffiGroup |
+	ffiGroup := self groupNamed: 'ffi calls' of: ClyClassWithFFIMethods.
+	self assert: (self colorMeaningOf: ffiGroup) equals: #computed
 ]
 
 { #category : 'tests' }
@@ -115,24 +116,25 @@ ClyMethodGroupDecorationTest >> testProtocolHasNoIcon [
 
 { #category : 'tests' }
 ClyMethodGroupDecorationTest >> testProtocolHasTheNormalColor [
-
-	self assert: (self colorMeaningOf: (self groupNamed: 'accessing' of: ClyClassWithProtectedProtocolsMock)) equals: #normal
+	| accessingGroup |
+	accessingGroup := self groupNamed: 'accessing' of: ClyClassWithProtectedProtocolsMock.
+	self assert: (self colorMeaningOf: accessingGroup) equals: #normal
 ]
 
 { #category : 'tests' }
 ClyMethodGroupDecorationTest >> testShouldBeImplementedIsAProblemOnTheInstanceSideOnly [
-	| classSideGroups |
+	| instanceSideMeaning classSideGroups |
+	instanceSideMeaning := self colorMeaningOf: (self groupNamed: 'should be implemented' of: ClyClassWhichInheritsAbstractSubclassMock).
 	classSideGroups := self groupsShownFor: ClyClassWhichInheritsAbstractSubclassMock class.
-	self
-		assert: (self colorMeaningOf: (self groupNamed: 'should be implemented' of: ClyClassWhichInheritsAbstractSubclassMock))
-		equals: #problem.
+	self assert: instanceSideMeaning equals: #problem.
 	self deny: (classSideGroups anySatisfy: [ :each | each name = 'should be implemented' ])
 ]
 
 { #category : 'tests' }
 ClyMethodGroupDecorationTest >> testUnclassifiedIsAProblem [
-
-	self assert: (self colorMeaningOf: (self groupNamed: Protocol unclassified of: ClyClass2FromP1Mock)) equals: #problem
+	| unclassifiedGroup |
+	unclassifiedGroup := self groupNamed: Protocol unclassified of: ClyClass2FromP1Mock.
+	self assert: (self colorMeaningOf: unclassifiedGroup) equals: #problem
 ]
 
 { #category : 'tests' }
@@ -143,8 +145,9 @@ ClyMethodGroupDecorationTest >> testUndeclaredHasTheDebugIcon [
 
 { #category : 'tests' }
 ClyMethodGroupDecorationTest >> testUndeclaredIsAProblem [
-
-	self assert: (self colorMeaningOf: (self groupNamed: 'undeclared' of: ClyClassWithUndeclares)) equals: #problem
+	| undeclaredGroup |
+	undeclaredGroup := self groupNamed: 'undeclared' of: ClyClassWithUndeclares.
+	self assert: (self colorMeaningOf: undeclaredGroup) equals: #problem
 ]
 
 { #category : 'tests' }
