@@ -216,15 +216,18 @@ WaitfreeQueue >> nextIfNone: aBlock [
 		just give a quick answer that item not found"
 		 ^ aBlock value  ].
 
-	[ (result := item object) == dummy ] whileTrue: [
-		item isCircular ifTrue: [
-			self signalNoMoreItems.
-			dummy next: item. ^ aBlock value ].
-		item := item next.
-	].
+	"The queue is locked from here. A process that is terminated in the block below gives the queue back: the chain from item has all the items that are left. The unlink and the unlock are after the block, so the curtail block never runs on a queue that another reader has changed."
+	[
+		[ (result := item object) == dummy and: [ item isCircular not ] ] whileTrue: [ item := item next ].
+		"only removed items are left"
+		result == dummy ifTrue: [ self signalNoMoreItems ] ]
+		ifCurtailed: [ dummy next: item ].
+
+	result == dummy ifTrue: [
+		dummy next: item.
+		^ aBlock value ].
 
 	item object: dummy.
-
 	dummy next: item next.
 	^ result
 ]

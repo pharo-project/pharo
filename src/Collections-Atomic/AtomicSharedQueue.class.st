@@ -31,8 +31,22 @@ AtomicSharedQueue >> next [
 	[ | keepWaiting |
 		keepWaiting := false.
 		result := self nextIfNone: [ keepWaiting := true ].
-		keepWaiting ] whileTrue: [ self waitForNewItems ].
+		"Look again before the wait: a writer can have put an item in after this reader reset the signals. #isEmpty answers true for a locked queue, and the reader that has the lock gives a signal after its read."
+		keepWaiting ] whileTrue: [ self isEmpty ifTrue: [ self waitForNewItems ] ].
 
+	^ result
+]
+
+{ #category : 'accessing' }
+AtomicSharedQueue >> nextIfNone: aBlock [
+	"A reader that woke for a later item can have found the queue locked by this reader. That reader waits again, and the signal for its item is used. Give a signal when items are left."
+
+	| failed result |
+
+	failed := false.
+	result := super nextIfNone: [ failed := true ].
+	failed ifTrue: [ ^ aBlock value ].
+	self isEmpty ifFalse: [ self signalAddedNewItem ].
 	^ result
 ]
 
