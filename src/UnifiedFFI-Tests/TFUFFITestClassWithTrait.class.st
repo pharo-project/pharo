@@ -11,7 +11,7 @@ Class {
 { #category : 'accessing - platform' }
 TFUFFITestClassWithTrait >> macLibraryName [
 
-	^ 'libTestLibrary.dylib'
+	^ FFIMacLibraryFinder findLibrary: 'libTestLibrary.dylib'
 ]
 
 { #category : 'accessing' }
@@ -21,13 +21,19 @@ TFUFFITestClassWithTrait >> shortCallout [
 ]
 
 { #category : 'accessing - platform' }
-TFUFFITestClassWithTrait >> unixLibraryName [
+TFUFFITestClassWithTrait >> unix32LibraryName [
 
-	^ 'libTestLibrary.so'
+	^ FFIUnix32LibraryFinder findLibrary: 'libTestLibrary.so'
+]
+
+{ #category : 'accessing - platform' }
+TFUFFITestClassWithTrait >> unix64LibraryName [
+
+	^ FFIUnix64LibraryFinder findLibrary: 'libTestLibrary.so'
 ]
 
 { #category : 'accessing - platform' }
 TFUFFITestClassWithTrait >> win32LibraryName [
 
-	^ 'TestLibrary.dll'
+	^ FFIWindowsLibraryFinder findLibrary: 'TestLibrary.dll'
 ]
