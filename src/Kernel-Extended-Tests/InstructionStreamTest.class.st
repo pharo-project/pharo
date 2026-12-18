@@ -43,7 +43,7 @@ InstructionStreamTest >> fullClosureFlagsIn: aCompiledMethod [
 	| stream client |
 	stream := InstructionStream on: aCompiledMethod.
 	client := MessageCatcher new.
-	[ stream atEnd ] whileFalse: [
+	[ stream pc <= aCompiledMethod endPC ] whileTrue: [
 		| message |
 		message := stream interpretNextInstructionFor: client.
 		message selector = #pushFullClosure:numCopied:receiverOnStack:ignoreOuterContext:
@@ -126,16 +126,19 @@ InstructionStreamTest >> testNextPcAnswerNextBytecodePcInCaseOfExtension [
 { #category : 'tests - example' }
 InstructionStreamTest >> testSimulatePushFullClosureWithoutOuterContext [
 	"Simulating the creation of a block without outer context gives the same block as the VM does"
-	| method run |
+	| method context block |
 	method := self compileWithOptionalOuter: 'probe ^ [ self ]'.
-	run := [ | block |
-		block := method valueWithReceiver: 42 arguments: #(  ).
-		{ block outerContext. block receiver. block value } ].
+	block := method valueWithReceiver: 42 arguments: #(  ).
+	self assert: block outerContext isNil.
+	self assert: block receiver equals: 42.
 
-	self assert: run value equals: { nil. 42. 42 }.
-	self
-		assert: (thisContext runSimulated: run contextAtEachStep: [ :each | ])
-		equals: { nil. 42. 42 }
+	context := Context sender: nil receiver: 42 method: method arguments: #(  ).
+	"push the full closure"
+	context step.
+	block := context top.
+	self assert: block outerContext isNil.
+	self assert: block receiver equals: 42.
+	self assert: block value equals: 42
 ]
 
 { #category : 'tests - example' }
