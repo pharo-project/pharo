@@ -21,9 +21,9 @@ Week class >> dayNames [
 ]
 
 { #category : 'accessing' }
-Week class >> indexOfDay: aSymbol [
+Week class >> indexOfDay: dayName [
 
-	^ DayNames indexOf: aSymbol
+	^ DayNames indexOf: dayName asString
 ]
 
 { #category : 'accessing' }
@@ -39,11 +39,13 @@ Week class >> startDay [
 ]
 
 { #category : 'accessing' }
-Week class >> startDay: aSymbol [
+Week class >> startDay: dayName [
 
-	(DayNames includes: aSymbol)
-		ifTrue: [ StartDay := aSymbol ]
-		ifFalse: [ self error: aSymbol, ' is not a recognised day name' ]
+	| day |
+	day := dayName asString.
+	(DayNames includes: day)
+		ifTrue: [ StartDay := day ]
+		ifFalse: [ self error: day , ' is not a recognised day name' ]
 ]
 
 { #category : 'instance creation' }

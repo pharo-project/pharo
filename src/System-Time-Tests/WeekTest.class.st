@@ -76,7 +76,8 @@ WeekTest >> testByWeekNumberInCurrentYear [
 
 { #category : 'tests' }
 WeekTest >> testDayNames [
-	self assert: Week dayNames equals: #(#Sunday #Monday #Tuesday #Wednesday #Thursday #Friday #Saturday)
+	self assert: Week dayNames equals: #('Sunday' 'Monday' 'Tuesday' 'Wednesday' 'Thursday' 'Friday' 'Saturday').
+	self deny: (Week dayNames anySatisfy: [ :each | each isSymbol ])
 ]
 
 { #category : 'tests' }
@@ -117,7 +118,7 @@ WeekTest >> testInquiries [
 { #category : 'tests' }
 WeekTest >> testNameOfDay [
 	| days |
-	days := #(#Sunday #Monday #Tuesday #Wednesday #Thursday #Friday #Saturday).
+	days := #('Sunday' 'Monday' 'Tuesday' 'Wednesday' 'Thursday' 'Friday' 'Saturday').
 
 	days withIndexDo: [ :item :index | self assert: (Week nameOfDay: index) equals: item ].
 
