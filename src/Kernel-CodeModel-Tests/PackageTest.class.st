@@ -239,7 +239,7 @@ PackageTest >> testDemoteToPackageNamedWithExtension [
 	self assert: (packageDemoted classes includes: class).
 	self assert: ((packageDemoted tagNamed: 'TAG1') classes includes: class).
 	self assert: (packageDemoted extensionMethods includes: classOther >> #bar).
-	self assert: (classOther >> #bar) protocolName equals: '*Test1-TAG1'.
+	self assert: (classOther >> #bar) protocolName equals: #'*Test1-TAG1'.
 	self assert: (packageDemoted classes includesAll: {
 				 class.
 				 classOther })
@@ -692,9 +692,9 @@ PackageTest >> testRenamePackageAlsoRenameAllExtensionProtocols [
 	p1 renameTo: #NewPackageName.
 
 	self assert: p1 name equals: #NewPackageName.
-	self assert: (classInY >> #extensionFromXInClassInY) protocolName equals: '*' , p1 name.
-	self assert: (classInY >> #longNameExtensionFromXInClassInY) protocolName equals: '*' , p1 name , '-subcategory'.
-	self assert: (classInZ >> #extensionFromXInClassInZ) protocolName equals: '*' , p1 name
+	self assert: (classInY >> #extensionFromXInClassInY) protocolName equals: ('*' , p1 name) asSymbol.
+	self assert: (classInY >> #longNameExtensionFromXInClassInY) protocolName equals: ('*' , p1 name , '-subcategory') asSymbol.
+	self assert: (classInZ >> #extensionFromXInClassInZ) protocolName equals: ('*' , p1 name) asSymbol
 ]
 
 { #category : 'tests' }
