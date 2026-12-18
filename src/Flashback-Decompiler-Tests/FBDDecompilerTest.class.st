@@ -965,6 +965,12 @@ FBDDecompilerTest >> testToDoOutsideTempNotInlined [
 ]
 
 { #category : 'tests' }
+FBDDecompilerTest >> testToDoReceiverEvaluatedFirst [
+
+	self checkCorrectDecompilation: #exampleToDoReceiverEvaluatedFirst
+]
+
+{ #category : 'tests' }
 FBDDecompilerTest >> testToDoValue [
 
 	self checkCorrectDecompilation: #exampleToDoValue
@@ -973,6 +979,12 @@ FBDDecompilerTest >> testToDoValue [
 { #category : 'tests' }
 FBDDecompilerTest >> testToDoValueLimitExpression [
 	self checkCorrectDecompilation: #exampleToDoValueLimitExpression
+]
+
+{ #category : 'tests' }
+FBDDecompilerTest >> testToDoValueReceiverEvaluatedFirst [
+
+	self checkCorrectDecompilation: #exampleToDoValueReceiverEvaluatedFirst
 ]
 
 { #category : 'tests' }

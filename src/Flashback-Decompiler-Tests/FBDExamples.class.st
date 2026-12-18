@@ -1360,6 +1360,17 @@ FBDExamples >> exampleToDoOutsideTempNotInlined [
 	^collection "#(5 5 5 5 5)"
 ]
 
+{ #category : 'examples - loops' }
+FBDExamples >> exampleToDoReceiverEvaluatedFirst [
+	<sampleInstance>
+
+	| stream results |
+	results := OrderedCollection new.
+	stream := #( 1 5 ) readStream.
+	stream next to: stream next do: [ :i | results add: i ].
+	^ results
+]
+
 { #category : 'examples - misc' }
 FBDExamples >> exampleToDoValue [
 	<sampleInstance>
@@ -1372,6 +1383,15 @@ FBDExamples >> exampleToDoValueLimitExpression [
 	<sampleInstance>
 
 	^ 2 to: 3+4 do: [:each | each]
+]
+
+{ #category : 'examples - loops' }
+FBDExamples >> exampleToDoValueReceiverEvaluatedFirst [
+	<sampleInstance>
+
+	| stream |
+	stream := #( 2 5 ) readStream.
+	^ (stream next to: stream next do: [ :i | i ]) -> stream atEnd
 ]
 
 { #category : 'examples - loops' }
