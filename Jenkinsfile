@@ -278,6 +278,7 @@ def bootstrapImage(){
         isoTesters['Keymapping'] = { defineIsoTestStage("Keymapping") }
         isoTesters['MorphicCore'] = { defineIsoTestStage("MorphicCore") }
         isoTesters['MorphicWidgets'] = { defineIsoTestStage("MorphicWidgets") }
+        isoTesters['Settings'] = { defineIsoTestStage("Settings") }
         isoTesters['Metacello'] = { defineIsoTestStage("Metacello") }
         isoTesters['Hermes'] = { defineIsoTestStage("Hermes") }
         isoTesters['Random'] = { defineIsoTestStage("Random") }
@@ -285,6 +286,7 @@ def bootstrapImage(){
         isoTesters['Network'] = { defineIsoTestStage("Network") }
         isoTesters['ZincHTTP'] = { defineIsoTestStage("ZincHTTP") }
         isoTesters['ZincHTTPGraphics'] = { defineIsoTestStage("ZincHTTPGraphics") }
+        isoTesters['UnifiedFFI'] = { defineIsoTestStage("UnifiedFFI") }
         parallel isoTesters
 
         stage ("Full Image") {

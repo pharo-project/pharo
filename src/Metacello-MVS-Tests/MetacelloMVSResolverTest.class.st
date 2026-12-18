@@ -298,7 +298,7 @@ MetacelloMVSResolverTest >> testAFloatingVersionIsTheFirstOfItsSeriesWithAWarnin
 	self assert: report resolves.
 	self
 		assert: (report descriptionOf: report warnings first)
-		equals: (String lf join: #( 'dictionary v1.6.x, taken as v1.6.0'
+		equals: (String lf join: #( 'dictionary v1.6.x, read as the minimum v1.6.0'
 				    'Required by: root v1.0.0' )).
 	self assert: (self selected: 'dictionary' in: (self resolve: 'root:v1.0.0') buildList) equals: 'v1.6.0'
 ]

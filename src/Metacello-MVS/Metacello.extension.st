@@ -19,6 +19,20 @@ Metacello >> dev: aProjectName repository: aRepositoryString loads: aCollectionO
 ]
 
 { #category : '*Metacello-MVS' }
+Metacello >> maxvs [
+	"Resolve with maximal version selection: semantic versions are minimums within their major, and each project takes the latest release of its major that meets them. Versions and baselines come from the repositories Metacello creates. Metacello then records and loads the versions selected"
+
+	self resolver: (MetacelloMaxVSResolver source: MetacelloRepositorySource new)
+]
+
+{ #category : '*Metacello-MVS' }
+Metacello >> minvs [
+	"The same as mvs, named beside maxvs"
+
+	self mvs
+]
+
+{ #category : '*Metacello-MVS' }
 Metacello >> mvs [
 	"Resolve with minimal version selection: semantic versions are minimums, the highest minimum of each repository wins. Versions and baselines come from the repositories Metacello creates. Metacello then records and loads the versions selected"
 

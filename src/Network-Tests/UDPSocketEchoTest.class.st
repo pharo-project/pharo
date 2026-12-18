@@ -15,6 +15,9 @@ The server runs until it receives quit as message. If necessary, use the Process
 Class {
 	#name : 'UDPSocketEchoTest',
 	#superclass : 'TestCase',
+	#instVars : [
+		'port'
+	],
 	#category : 'Network-Tests-Kernel',
 	#package : 'Network-Tests',
 	#tag : 'Kernel'
@@ -43,7 +46,7 @@ UDPSocketEchoTest >> localhost [
 UDPSocketEchoTest >> port [
 	"Return the port where the UDP echo service runs"
 
-	^ 6666
+	^ port ifNil: [ 6666 ]
 ]
 
 { #category : 'private' }
@@ -72,7 +75,7 @@ UDPSocketEchoTest >> runServer [
 { #category : 'tests' }
 UDPSocketEchoTest >> testEcho [
 	| socket message result |
-
+	port := 0.
 	socket := Socket newUDP.
 	[
 		self withUDPEchoServer: [ :process |
@@ -93,6 +96,7 @@ UDPSocketEchoTest >> withUDPEchoServer: block [
 
 	| socket loop result process |
 	socket := Socket newUDP setPort: self port; yourself.
+	port := socket localPort.
 	loop := true.
 	process := [
 		[ [ loop ] whileTrue: [

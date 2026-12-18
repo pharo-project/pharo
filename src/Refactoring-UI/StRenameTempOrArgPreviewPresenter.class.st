@@ -345,6 +345,13 @@ StRenameTempOrArgPreviewPresenter >> initializePresenters [
 	buttonApplyTransformation label: 'Migrate it to existing instance variable'
 ]
 
+{ #category : 'initialization' }
+StRenameTempOrArgPreviewPresenter >> initializeWindow: aWindowPresenter [
+
+	super initializeWindow: aWindowPresenter.
+	aWindowPresenter whenOpenedDo: [ newNameInput takeKeyboardFocus; selectAll ]
+]
+
 { #category : 'accessing' }
 StRenameTempOrArgPreviewPresenter >> name [
 

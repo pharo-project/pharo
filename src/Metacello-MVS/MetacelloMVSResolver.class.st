@@ -1,6 +1,8 @@
 "
 I resolve with minimal version selection. In a baseline, a version is a minimum; for each repository I keep the highest minimum anyone asks, and two majors of one repository are an error. What the image has installed counts as a requirement, so nothing is downgraded; a version locked in the registry is never changed.
 
+A prerelease (v1.1.0-rc1) is a candidate only when it is the minimum itself: a minimum of v1.0.1 never selects v1.1.0-rc1, a minimum of v1.1.0-rc1 does. A floating version (v1.6.x) is read as the minimum of its series (v1.6.0), with a warning.
+
 I walk the requirements from a root as far as I can. Each version is read for the union of the groups asked of its repository, and read again when that union grows. I never signal: what I find becomes findings of the `MetacelloMVSResolution` I answer, and an error skips the requirement it is about.
 
 I ask my source (a `MetacelloRepositorySource`) for versions, dates and baseline definitions, and my `MetacelloMVSGraph` runs the baselines (see projectVersionOf:). `MetacelloMVSResolver source:` gives me a graph of my own; on:source: takes a graph holding project versions given by hand.
@@ -115,10 +117,10 @@ MetacelloMVSResolver >> ask: aProjectSpec [
 ]
 
 { #category : 'reading' }
-MetacelloMVSResolver >> baselineOf: aCandidate [
-	"The baseline definitions my source reads for aCandidate's project, in its repository at its version"
+MetacelloMVSResolver >> baselineOf: aCandidate into: aReport ifFound: aBlock [
+	"Read the baseline definitions of aCandidate's project, in its repository at its version, and give them to aBlock when there are some. The problems of reading them go to aReport, the project version of aCandidate"
 
-	^ source baselineOf: aCandidate project in: aCandidate repository at: aCandidate version
+	^ source baselineOf: aCandidate project in: aCandidate repository at: aCandidate version into: aReport ifFound: aBlock
 ]
 
 { #category : 'versions' }
@@ -562,11 +564,15 @@ MetacelloMVSResolver >> repositoryUrlOf: aProjectSpec [
 
 { #category : 'resolving' }
 MetacelloMVSResolver >> require: aRequiredSpec by: aCandidate [
-	"Resolve one requirement, recorded as a MetacelloMVSRequirement and passed to what it calls, which attach their findings to it. aCandidate asked for it: a candidate version, or the user for a root. A project named without a repository is looked for first (see locate:by:ifUnknown:). A project in dev mode is taken at its dev version (see requireDev:by:in:), and so is one from the Pharo version. An error stops it there"
+	"Resolve one requirement, recorded as a MetacelloMVSRequirement and passed to what it calls, which attach their findings to it. aCandidate asked for it: a candidate version, or the user for a root. A project named without a repository is looked for first (see locate:by:ifUnknown:ifFail:). A project in dev mode is taken at its dev version (see requireDev:by:in:), and so is one from the Pharo version. An error stops it there"
 
 	| requirement located replaced spec repository version grew |
 	requirement := resolution addRequirement: (MetacelloMVSRequirement from: aCandidate asked: aRequiredSpec).
-	located := self locate: aRequiredSpec by: aCandidate ifUnknown: [ :text | ^ self error: #unknownProject text: text about: aCandidate in: requirement ].
+	located := self
+		           locate: aRequiredSpec
+		           by: aCandidate
+		           ifUnknown: [ :text | ^ self error: #unknownProject text: text about: aCandidate in: requirement ]
+		           ifFail: [ :text | ^ self error: #repositoryFailure text: text about: aCandidate in: requirement ].
 	"replacements holds both the root's replaces (spec replace:with:, an exact version) and the projects in dev mode: what comes back is located when nothing replaces it, a replace, or a dev spec"
 	replaced := self replacementFor: located by: aCandidate in: requirement.
 	replaced shouldSelectVersion ifFalse: [ ^ self requireDev: replaced by: aCandidate in: requirement ].
@@ -603,7 +609,7 @@ MetacelloMVSResolver >> require: aRequiredSpec by: aCandidate [
 		ifTrue: [
 				self
 					warning: #floatingVersion
-					text: (graph projectOf: spec) , ' ' , (self versionStringOf: spec) , ', taken as ' , (self minimumOf: spec) string
+					text: (graph projectOf: spec) , ' ' , (self versionStringOf: spec) , ', read as the minimum ' , (self minimumOf: spec) string
 					about: aCandidate
 					in: requirement ]
 		ifFalse: [
@@ -813,6 +819,13 @@ MetacelloMVSResolver >> select: aCandidate in: aRequirement [
 	pending add: aCandidate
 ]
 
+{ #category : 'resolving' }
+MetacelloMVSResolver >> selectedVersionAmong: candidates [
+	"The version I select among candidates, the versions in the major that meet the minimum: the lowest, as minimal version selection does"
+
+	^ candidates detectMin: [ :each | each ]
+]
+
 { #category : 'initialization' }
 MetacelloMVSResolver >> setGraph: aGraph [
 	"A resolver resolves once: make another one to resolve again. aGraph runs the baselines my source reads (see projectVersionOf:)"
@@ -917,9 +930,9 @@ MetacelloMVSResolver >> usedIn: aBuildList [
 
 { #category : 'resolving' }
 MetacelloMVSResolver >> versionFor: aProjectSpec requiredBy: aCandidate in: aRequirement ifNone: aBlock [
-	"The lowest version at least the minimum, in its major. A prerelease only when it is the minimum itself. Between two spellings of one version (v1.2 and v1.2.0), the canonical one. When there is none, the error is recorded and aBlock answers"
+	"The version I select among those at least the minimum, in its major (see selectedVersionAmong:). A prerelease only when it is the minimum itself. Between two spellings of one version (v1.2 and v1.2.0), the canonical one. When there is none, the error is recorded and aBlock answers"
 
-	| repository minimum candidates lowest |
+	| repository minimum candidates version |
 	repository := self repositoryUrlOf: aProjectSpec.
 	minimum := self minimumOf: aProjectSpec.
 	candidates := ((self versionsOf: repository ifFail: [ :text |
@@ -935,8 +948,8 @@ MetacelloMVSResolver >> versionFor: aProjectSpec requiredBy: aCandidate in: aReq
 				text: (graph descriptionOf: aProjectSpec) , ' has no version at least ' , minimum string , ' in major ' , minimum major printString
 				about: aCandidate in: aRequirement.
 			^ aBlock value ].
-	lowest := candidates detectMin: [ :each | each ].
-	^ (candidates select: [ :each | each = lowest ]) detect: [ :each | each isCanonical ] ifNone: [ lowest ]
+	version := self selectedVersionAmong: candidates.
+	^ (candidates select: [ :each | each = version ]) detect: [ :each | each isCanonical ] ifNone: [ version ]
 ]
 
 { #category : 'reading' }

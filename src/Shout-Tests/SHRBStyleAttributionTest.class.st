@@ -441,7 +441,7 @@ SHRBStyleAttributionTest >> testDefaultStyle [
 	aText := 'm thisContext senders' asText.
 	self style: aText.
 
-	self assertStyleOf: aText at: 2 shouldBe: #default
+	self assertStyleOf: aText at: 2 shouldBe: 'default'
 ]
 
 { #category : 'tests' }
@@ -493,19 +493,19 @@ SHRBStyleAttributionTest >> testErrorStyle [
 		assertStyleOf: aText
 		between: 5
 		and: 5
-		shouldBe: #invalid. "closing ]"
+		shouldBe: 'invalid'. "closing ]"
 
 	self
 		assertStyleOf: aText
 		between: 9
 		and: 9
-		shouldBe: #invalid. "f of foo: because missing receiver"
+		shouldBe: 'invalid'. "f of foo: because missing receiver"
 
 	self
 		assertStyleOf: aText
 		between: 16
 		and: 16
-		shouldBe: #invalid. "opening ["
+		shouldBe: 'invalid'. "opening ["
 ]
 
 { #category : 'tests' }
@@ -587,7 +587,7 @@ SHRBStyleAttributionTest >> testInvalidStyle [
 	aText := 'm ^ #(' asText.
 	self style: aText.
 
-	self assertStyleOf: aText at: 6 shouldBe: #invalid
+	self assertStyleOf: aText at: 6 shouldBe: 'invalid'
 ]
 
 { #category : 'tests' }
@@ -801,7 +801,7 @@ SHRBStyleAttributionTest >> testSelfStyle [
 		assertStyleOf: aText
 		between: 3
 		and: 7
-		shouldBe: #self
+		shouldBe: 'self'
 ]
 
 { #category : 'tests' }
@@ -857,6 +857,17 @@ SHRBStyleAttributionTest >> testStringSymbolStyle [
 ]
 
 { #category : 'tests' }
+SHRBStyleAttributionTest >> testStyleNamesAreStrings [
+	"The styler asks for its styles by String names, as the style tables name them"
+
+	| aText |
+	aText := 'm: arg <pragma: #sym> | t | t := [ :x | self. super. thisContext. thisProcess. Foo ] value: $a. ^ { 1. ''s''. true. false. nil. arg. t } ]' asText.
+	self style: aText.
+
+	1 to: aText size do: [ :index | self deny: (aText attributesAt: index) anyOne name isSymbol ]
+]
+
+{ #category : 'tests' }
 SHRBStyleAttributionTest >> testSuperStyle [
 
 	| aText |
@@ -867,7 +878,7 @@ SHRBStyleAttributionTest >> testSuperStyle [
 		assertStyleOf: aText
 		between: 3
 		and: 7
-		shouldBe: #super
+		shouldBe: 'super'
 ]
 
 { #category : 'tests' }
@@ -905,7 +916,7 @@ SHRBStyleAttributionTest >> testThisContextStyle [
 		assertStyleOf: aText
 		between: 3
 		and: 12
-		shouldBe: #thisContext
+		shouldBe: 'thisContext'
 ]
 
 { #category : 'tests' }
@@ -919,7 +930,7 @@ SHRBStyleAttributionTest >> testThisProcessStyle [
 		assertStyleOf: aText
 		between: 3
 		and: 12
-		shouldBe: #thisProcess
+		shouldBe: 'thisProcess'
 ]
 
 { #category : 'tests' }
@@ -1007,5 +1018,5 @@ SHRBStyleAttributionTest >> testUnfinishedCommentStyle [
 		assertStyleOf: aText
 		between: 3
 		and: 42
-		shouldBe: #invalid
+		shouldBe: 'invalid'
 ]

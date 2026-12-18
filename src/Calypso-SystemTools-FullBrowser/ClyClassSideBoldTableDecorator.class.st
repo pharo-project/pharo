@@ -12,7 +12,7 @@ Class {
 { #category : 'decoration' }
 ClyClassSideBoldTableDecorator class >> decorateTableCell: anItemCellMorph of: aDataSourceItem [
 
-	anItemCellMorph label clyAddEmphasis: TextEmphasis bold
+	anItemCellMorph beBold
 ]
 
 { #category : 'testing' }
