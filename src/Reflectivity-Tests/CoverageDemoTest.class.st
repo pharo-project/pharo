@@ -48,7 +48,7 @@ CoverageDemoTest >> testCoverageControlFlow [
 	self
 		deny:
 			((ReflectivityExamples >> #exampleIfTrueIfFalse) ast sendNodes
-				select: [ :each | each selector = 'bar' ]) first hasBeenExecuted.
+				select: [ :each | each selector = #bar ]) first hasBeenExecuted.
 	self
 		deny:
 			(ReflectivityExamples >> #exampleIfTrueIfFalse) blockNodes first
