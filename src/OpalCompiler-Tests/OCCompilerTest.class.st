@@ -213,23 +213,29 @@ OCCompilerTest >> testNoShadowing [
 OCCompilerTest >> testOptimizedToDoEvaluatesReceiverBeforeLimit [
 	"https://github.com/pharo-project/pharo/issues/16927"
 
-	| results |
-	results := OpalCompiler new evaluate: '| stream results |
-		results := OrderedCollection new.
-		stream := #( 1 5 ) readStream.
-		stream next to: stream next do: [ :i | results add: i ].
-		results'.
-	self assert: results equals: (1 to: 5) asOrderedCollection
+	| method |
+	method := OpalCompiler new
+		          source: 'toDo
+			| stream results |
+			results := OrderedCollection new.
+			stream := #( 1 5 ) readStream.
+			stream next to: stream next do: [ :i | results add: i ].
+			^ results';
+		          compileOrFail.
+	self assert: (method valueWithReceiver: nil) equals: (1 to: 5) asOrderedCollection
 ]
 
 { #category : 'tests' }
 OCCompilerTest >> testOptimizedToDoValueIsReceiver [
 
-	| result |
-	result := OpalCompiler new evaluate: '| stream |
-		stream := #( 2 5 ) readStream.
-		stream next to: stream next do: [ :i | i ]'.
-	self assert: result equals: 2
+	| method |
+	method := OpalCompiler new
+		          source: 'toDo
+			| stream |
+			stream := #( 2 5 ) readStream.
+			^ stream next to: stream next do: [ :i | i ]';
+		          compileOrFail.
+	self assert: (method valueWithReceiver: nil) equals: 2
 ]
 
 { #category : 'tests - shadowing' }
