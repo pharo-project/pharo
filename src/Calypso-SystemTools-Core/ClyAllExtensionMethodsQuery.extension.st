@@ -1,8 +1,8 @@
 Extension { #name : 'ClyAllExtensionMethodsQuery' }
 
 { #category : '*Calypso-SystemTools-Core' }
-ClyAllExtensionMethodsQuery >> decorateMethodGroupTableCell: anItemCellMorph of: groupItem [
-	super decorateMethodGroupTableCell: anItemCellMorph of: groupItem.
+ClyAllExtensionMethodsQuery >> decorateMethodGroupTableCell: aRowDecoration of: groupItem [
+	super decorateMethodGroupTableCell: aRowDecoration of: groupItem.
 
-	anItemCellMorph definitionIcon: #protocolExtension
+	aRowDecoration definitionIcon: #protocolExtension
 ]
