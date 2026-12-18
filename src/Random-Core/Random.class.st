@@ -17,6 +17,11 @@ Then use it every time you need another number between 0.0 and 1.0 (excluding)
 You can also generate a positive integer
 		myGenerator nextInteger: 10
 
+For tests, simulations and other runs that have to be reproducible, an object can answer the seed of every generator created with #new:
+		Random seedSource: aSeedSource.
+The seed source has to understand #nextSeed and answer an integer, or nil to leave that generator to the clock. Without a seed source (nil) every new generator is seeded from the clock. Random seed: is not affected by it.
+The seed source is dropped when the image starts, so that the copies of a saved image do not all draw the same numbers. It stays when the image is only saved in the running image. Set it again after the start if it is still needed.
+
 
 The implementation used here is the minimal implementation:
 
@@ -56,17 +61,31 @@ Class {
 		'state',
 		'seed'
 	],
+	#classVars : [
+		'SeedSource'
+	],
 	#category : 'Random-Core-Base',
 	#package : 'Random-Core',
 	#tag : 'Base'
 }
 
+{ #category : 'class initialization' }
+Random class >> initialize [
+
+	SessionManager default registerSystemClassNamed: self name
+]
+
 { #category : 'instance creation' }
 Random class >> new [
+	"Answer a generator seeded by the seed source, or from the clock when there is none or it answers nil"
 
-	^ super new
-		  useClockBasedSeed;
-		  yourself
+	| random seed |
+	random := super new.
+	seed := SeedSource ifNotNil: [ :source | source nextSeed ].
+	seed
+		ifNil: [ random useClockBasedSeed ]
+		ifNotNil: [ random seed: seed ].
+	^ random
 ]
 
 { #category : 'private' }
@@ -98,6 +117,29 @@ Random class >> seed: anInteger [
 	^ super new
 		  seed: anInteger;
 		  yourself
+]
+
+{ #category : 'accessing' }
+Random class >> seedSource [
+	"Answer the object that answers the seed of a new generator, or nil when new generators are seeded from the clock. It is dropped when the image starts, see #seedSource:."
+
+	^ SeedSource
+]
+
+{ #category : 'accessing' }
+Random class >> seedSource: anObject [
+	"Let anObject answer the seed of every generator created with #new. It has to understand #nextSeed and answer an integer, or nil to leave that generator to the clock. nil here brings the clock back for all.
+	The seed source does not survive an image start: it is dropped by #startUp: when the image resumes, so that the copies of a saved image do not all draw the same numbers. It does survive a save in the running image."
+
+	SeedSource := anObject
+]
+
+{ #category : 'system startup' }
+Random class >> startUp: resuming [
+	"Drop the seed source when the image really starts: it survives the save, so every copy of the image would seed its generators from the same source. A save in the running image does not resume, the source stays. Go on with the inherited behavior, so that the subclasses (SharedRandom) get their #startUp."
+
+	resuming ifTrue: [ SeedSource := nil ].
+	^ super startUp: resuming
 ]
 
 { #category : 'initialization' }
