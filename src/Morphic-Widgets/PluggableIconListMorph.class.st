@@ -12,7 +12,7 @@ Class {
 	#tag : 'Lists'
 }
 
-{ #category : 'event' }
+{ #category : 'event handling' }
 PluggableIconListMorph >> basicKeyPressed: aChar [
 
 	^ aChar == Character space
@@ -56,7 +56,7 @@ PluggableIconListMorph >> getListItem: index [
 	^ self wrapItem: (self getList at: index) index: index
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 PluggableIconListMorph >> interactWithSelectedItem [
 
 	self selection

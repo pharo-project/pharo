@@ -16,7 +16,7 @@ RubHoverHighlightSegmentMorph >> defaultBorderColor [
 	^ self defaultColor muchDarker
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 RubHoverHighlightSegmentMorph >> defaultColor [
 	^ self theme secondarySelectionColor
 ]

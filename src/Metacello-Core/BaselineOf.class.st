@@ -85,7 +85,7 @@ BaselineOf class >> deepPackagesOfGroupNamed: aName [
 BaselineOf class >> initialize [
 	"Deprecation added during the development of Pharo 14. Can be removed in a few versions of Pharo."
 
-	self deprecatedAliases: { #ConfigurationOf }
+	self deprecatedAliases: { #ConfigurationOf } in: #Pharo14
 ]
 
 { #category : 'testing' }
@@ -235,6 +235,14 @@ BaselineOf >> project: aProject [
 { #category : 'accessing' }
 BaselineOf >> projectClass [
     ^ MetacelloProject
+]
+
+{ #category : 'accessing' }
+BaselineOf >> projectFromRepositoryDescriptions: aListOfRepositoryDescriptions [
+	"My project, whose packages come from aListOfRepositoryDescriptions, as project answers it: subclasses override project to change it, such as its load type to #atomic"
+
+	self initalizeProjectWithRepositoryDescription: aListOfRepositoryDescriptions.
+	^ self project
 ]
 
 { #category : 'queries' }

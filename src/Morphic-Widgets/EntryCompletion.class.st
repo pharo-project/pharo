@@ -118,6 +118,21 @@ EntryCompletion >> filteredValuesWith: aToken [
 		select: [:v | aToken isNil or: [aToken isEmpty or: [v isNil or: [self filterBlock value: v value: aToken]]]]
 ]
 
+{ #category : 'accessing' }
+EntryCompletion >> fitChooserNextTo: aFieldMorph [
+	"Keep the open chooser in the usable area: when its choices do not fit below the field, show them above it if there is more room there, shortened if needed, or else shorten them below it"
+
+	| area fieldBounds roomBelow roomAbove |
+	area := chooser allowedArea.
+	chooser bottom > area bottom ifFalse: [ ^ self ].
+	fieldBounds := aFieldMorph boundsInWorld.
+	roomBelow := area bottom - fieldBounds bottom - 2.
+	roomAbove := fieldBounds top - area top - 2.
+	roomAbove > roomBelow ifFalse: [ ^ chooser forcesHeight: roomBelow ].
+	chooser height > roomAbove ifTrue: [ chooser forcesHeight: roomAbove ].
+	chooser position: chooser left @ (fieldBounds top - chooser height)
+]
+
 { #category : 'event handling' }
 EntryCompletion >> handlesKeyboard: anEvent [
 	^ anEvent keyCharacter = Character arrowDown
@@ -170,9 +185,8 @@ EntryCompletion >> openChooserWith: aToken from: aFieldMorph [
 		chooser requestor: aFieldMorph.
 		chooser position:
 			aFieldMorph bottomLeft + (aFieldMorph borderWidth @ 0).
-		chooser boundsInWorld bottomLeft y > chooser allowedArea bottom
-				ifTrue: [ chooser forcesHeight: chooser allowedArea bottom - (chooser boundsInWorld topLeft y + 2) ].
-		chooser open ].
+		chooser open.
+		self fitChooserNextTo: aFieldMorph ].
 	^ chooser
 ]
 

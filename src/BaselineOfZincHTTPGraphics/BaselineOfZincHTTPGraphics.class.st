@@ -12,13 +12,11 @@ Class {
 BaselineOfZincHTTPGraphics >> baseline: spec [
 
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
 	spec for: #common do: [
 		spec
-			baseline: 'ZincHTTP' with: [ spec loads: #( 'Core' ) from: repository ];
+			baseline: 'ZincHTTP' with: [ spec loads: #( 'Core' ) ];
 			"ImageReadWriter is in Graphics-Files, part of the default group"
-			baseline: 'Display' with: [ spec loads: #( 'default' ) from: repository ].
+			baseline: 'Display' with: [ spec loads: #( 'default' ) ].
 
 		spec
 			package: 'Zinc-HTTP-Graphics' with: [ spec requires: #( 'ZincHTTP' 'Display' ) ];

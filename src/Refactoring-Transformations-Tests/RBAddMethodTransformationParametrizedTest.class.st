@@ -38,7 +38,7 @@ RBAddMethodTransformationParametrizedTest >> testAddMethod [
 		equals: (self parseMethod: 'printString1 ^super printString')
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAddMethodTransformationParametrizedTest >> testFailureBadMethod [
 	self shouldFail: (self createRefactoringWithModel: model andArguments: {
 				 'asdf ^super ^printString'.

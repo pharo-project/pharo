@@ -75,12 +75,12 @@ TestServiceExample >> initialize [
 	isCompletedTestHandled := false
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 TestServiceExample >> isCleanUpDone [
 	^ isCleanUpDone
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 TestServiceExample >> isCompletedTestHandled [
 	^ isCompletedTestHandled
 ]

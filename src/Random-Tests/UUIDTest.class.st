@@ -8,7 +8,7 @@ Class {
 	#package : 'Random-Tests'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 UUIDTest >> testBasic [
 	| uuid |
 	uuid := UUID new.
@@ -16,7 +16,7 @@ UUIDTest >> testBasic [
 	self deny: uuid equals: UUID new
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 UUIDTest >> testComparison [
 	| a b |
 	a := UUID fromString: '0608b9dc-02e4-4dd0-9f8a-ea45160df641'.
@@ -40,7 +40,7 @@ UUIDTest >> testComparison [
 
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 UUIDTest >> testNilUUID [
 
 	| nilUUIDRepresentation |
@@ -53,7 +53,7 @@ UUIDTest >> testNilUUID [
 	self deny: UUID new isNilUUID
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 UUIDTest >> testString [
 
 	| s1 s2 s3 |
@@ -70,7 +70,7 @@ UUIDTest >> testString [
 	self assert: UUID nilUUID asString equals: s3
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 UUIDTest >> testString36 [
 	| uuid |
 	uuid := UUID new.

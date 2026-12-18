@@ -23,6 +23,12 @@ CoFilter >> accepts: aCandidate [
 ]
 
 { #category : 'testing' }
+CoFilter >> isCaseSensitive [
+
+	^ false
+]
+
+{ #category : 'testing' }
 CoFilter >> isLessNarrowThanCaseInsensitive: anotherFilter [
 
 	^ self subclassResponsibility

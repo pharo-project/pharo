@@ -20,7 +20,7 @@ Class {
 	#tag : 'Paints'
 }
 
-{ #category : 'drawing' }
+{ #category : 'rendering' }
 AthensCairoStrokePaint >> athensFillPath: aPath on: aCanvas [
 
 	self prepareForDrawingOn: aCanvas.
@@ -31,7 +31,7 @@ AthensCairoStrokePaint >> athensFillPath: aPath on: aCanvas [
 		stroke
 ]
 
-{ #category : 'drawing' }
+{ #category : 'rendering' }
 AthensCairoStrokePaint >> athensFillRectangle: aRect on: aCanvas [
 
 	self prepareForDrawingOn: aCanvas.

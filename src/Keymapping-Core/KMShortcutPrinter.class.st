@@ -17,12 +17,12 @@ Class {
 KMShortcutPrinter class >> createSymbolTable [
 
 	^ Dictionary newFromPairs: {
-		#Cmd. 		(Character value: 16r2318) asString.
-		#Meta. 	(Character value: 16r2318) asString.
-		#Alt. 		(Character value: 16r2325) asString.
-		#Ctrl.  	(Character value: 16r2303) asString.
-		#Shift. 	(Character value: 16r21E7) asString.
-		#Enter. 	(Character value: 16r23ce) asString }
+		'Cmd'. 		(Character value: 16r2318) asString.
+		'Meta'. 	(Character value: 16r2318) asString.
+		'Alt'. 		(Character value: 16r2325) asString.
+		'Ctrl'.  	(Character value: 16r2303) asString.
+		'Shift'. 	(Character value: 16r21E7) asString.
+		'Enter'. 	(Character value: 16r23ce) asString }
 ]
 
 { #category : 'private' }

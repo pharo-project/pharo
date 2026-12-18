@@ -19,7 +19,7 @@ Class {
 	#tag : 'Paints'
 }
 
-{ #category : 'drawing' }
+{ #category : 'rendering' }
 AthensCairoSolidPaint >> athensFillPath: path on: aCanvas [
 
 	aCanvas
@@ -29,7 +29,7 @@ AthensCairoSolidPaint >> athensFillPath: path on: aCanvas [
 		fill
 ]
 
-{ #category : 'drawing' }
+{ #category : 'rendering' }
 AthensCairoSolidPaint >> athensFillRectangle: aRect on: aCanvas [
 	"This is a terminal method in rendering dispatch scheme
 	canvas->shape->paint. See AthensCanvas>>fillShape: "

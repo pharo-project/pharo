@@ -9,7 +9,7 @@ Class {
 	#tag : 'Core'
 }
 
-{ #category : 'tests-analyzing' }
+{ #category : 'tests - analyzing' }
 RottenTestsFinderTest >> testAnalyze [
 	| rottenTestsFound |
 	rottenTestsFound := RottenTestsFinder analyze: RTFFakeTestClassTest suite.

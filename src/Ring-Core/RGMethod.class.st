@@ -216,7 +216,7 @@ RGMethod >> hasSelector: selector specialSelectorIndex: specialOrNil [
 	^ self ast sentMessages includes: selector
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 RGMethod >> hasSourceCode [
 
 	^ self backend forMethod hasSourceCodeFor: self
@@ -258,7 +258,7 @@ RGMethod >> isClassified [
 	^ self protocol ~= Protocol unclassified
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 RGMethod >> isExtension [
 	"The receiver is an extension when is defined in a different package to the one of its parent"
 

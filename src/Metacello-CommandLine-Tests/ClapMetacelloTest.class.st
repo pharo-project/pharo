@@ -10,7 +10,7 @@ ClapMetacelloTest >> fooRequiringBar: aBarVersion loader: aLoader [
 	"An offline MVS load of Foo v1.0.0, which requires Bar at aBarVersion: the recorded source only has Bar v1.1.0"
 
 	| source |
-	source := MetacelloMVSRecordedSource new.
+	source := MetacelloMVSRecordedRepositorySource new.
 	source
 		repository: 'github://acme/Foo'
 		version: 'v1.0.0'
@@ -29,7 +29,7 @@ ClapMetacelloTest >> fooRequiringBar: aBarVersion loader: aLoader [
 	^ Metacello new
 		  baseline: 'Foo';
 		  repository: 'github://acme/Foo:v1.0.0';
-		  resolver: (MetacelloMVSResolver on: (MetacelloMVSGraph on: source));
+		  resolver: (MetacelloMVSResolver source: source);
 		  loader: aLoader;
 		  yourself
 ]
@@ -121,6 +121,17 @@ ClapMetacelloTest >> testCanGetOneGroup [
 ]
 
 { #category : 'tests' }
+ClapMetacelloTest >> testCanGiveThePharoVersion [
+
+	| command |
+	context := ClapMetacello commandSpecification activationWith:
+		           #( 'metacello' 'install' 'SUnit' '--pharo-version' 'filetree://../src' ).
+	command := context command.
+
+	self assert: (command pharoVersionIfAbsent: [ self fail ]) equals: 'filetree://../src'
+]
+
+{ #category : 'tests' }
 ClapMetacelloTest >> testCanKeepAlive [
 
 	| command |
@@ -179,6 +190,46 @@ ClapMetacelloTest >> testCanUseMVS [
 		           #( 'metacello' 'install' '--mvs' 'github://myorg/myproject:v1.0.0/src' 'MyProject' ).
 	command := context command.
 	self assert: command usesMVS
+]
+
+{ #category : 'tests' }
+ClapMetacelloTest >> testCanUseMaxVS [
+
+	| command |
+	context := ClapMetacello commandSpecification activationWith:
+		           #( 'metacello' 'install' '--maxvs' 'github://myorg/myproject:v1.0.0/src' 'MyProject' ).
+	command := context command.
+	self assert: command usesMaxVS.
+	self deny: command usesMVS
+]
+
+{ #category : 'tests' }
+ClapMetacelloTest >> testCanUseMinVSForMVS [
+
+	| command |
+	context := ClapMetacello commandSpecification activationWith:
+		           #( 'metacello' 'install' '--minvs' 'github://myorg/myproject:v1.0.0/src' 'MyProject' ).
+	command := context command.
+	self assert: command usesMVS.
+	self deny: command usesMaxVS
+]
+
+{ #category : 'tests' }
+ClapMetacelloTest >> testCannotUseMVSAndMaxVSTogether [
+
+	| command exit |
+	context := ClapMetacello commandSpecification activationWith:
+		           #( 'metacello' 'install' '--mvs' '--maxvs' 'github://myorg/myproject:v1.0.0/src'
+		              'MyProject' ).
+	command := context command.
+	exit := [
+		        command addVersionSelectionTo: Metacello new.
+		        nil ]
+		        on: Exit
+		        do: [ :e | e ].
+
+	self deny: exit isSuccess.
+	self assert: exit messageText equals: '--mvs (or --minvs) and --maxvs cannot be used together'
 ]
 
 { #category : 'tests' }
@@ -255,6 +306,18 @@ ClapMetacelloTest >> testNoProjectIsInDevModeByDefault [
 ]
 
 { #category : 'tests' }
+ClapMetacelloTest >> testOnePositionalIsAProjectNamedOnly [
+	"Found where Metacello finds a project named without a repository: the registry, then the Pharo version"
+
+	| command |
+	context := ClapMetacello commandSpecification activationWith: #( 'metacello' 'install' 'SUnit' '--groups' 'Core' ).
+	command := context command.
+
+	self assert: (command projectNameIfAbsent: [ self fail ]) equals: 'SUnit'.
+	self deny: command namesRepository
+]
+
+{ #category : 'tests' }
 ClapMetacelloTest >> testQuitByDefault [
 
 	| command |
@@ -312,4 +375,26 @@ ClapMetacelloTest >> testTheLoadSaysWhatItLoadsBeforeLoadingIt [
 	self assert: (texts includes: 'Loading the packages').
 	self assert: (texts includes: 'Loading -> Bar-Core (BaselineOfBar)').
 	self assert: (texts includes: 'Loading -> Foo-Core (BaselineOfFoo)')
+]
+
+{ #category : 'tests' }
+ClapMetacelloTest >> testThePharoVersionIsTheImageCommitByDefault [
+
+	| command |
+	context := ClapMetacello commandSpecification activationWith: #( 'metacello' 'install' 'SUnit' ).
+	command := context command.
+
+	self assert: (command pharoVersionIfAbsent: [ #none ]) equals: #none
+]
+
+{ #category : 'tests' }
+ClapMetacelloTest >> testTwoPositionalsAreARepositoryAndAProject [
+
+	| command |
+	context := ClapMetacello commandSpecification activationWith:
+		           #( 'metacello' 'install' 'github://myorg/myproject:main/src' 'MyProject' ).
+	command := context command.
+
+	self assert: (command projectNameIfAbsent: [ self fail ]) equals: 'MyProject'.
+	self assert: command namesRepository
 ]

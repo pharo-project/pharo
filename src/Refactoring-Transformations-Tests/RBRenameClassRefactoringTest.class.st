@@ -52,7 +52,7 @@ RBRenameClassRefactoringTest >> testExecuteRenameClassReferencingItself [
 	self deny: ((ReClassReferencingItself class >> #build) sourceCode includesSubstring: 'ReRenamedClassForTest')
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRenameClassRefactoringTest >> testFailureBadName [
 
 	self shouldFail: (ReRenameClassRefactoring
@@ -62,14 +62,14 @@ RBRenameClassRefactoringTest >> testFailureBadName [
 		(ReRenameClassRefactoring rename: #RBLintRuleTestData to: #'Ob ject')
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRenameClassRefactoringTest >> testFailureExistingName [
 
 	self shouldFail:
 		(ReRenameClassRefactoring rename: self class name to: #Object)
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRenameClassRefactoringTest >> testFailureMetaClassFailure [
 
 	self shouldFail:
@@ -171,7 +171,7 @@ RBRenameClassRefactoringTest >> testRenameClassFromTrait [
 	self assert: ((refactoring model classNamed: #RBClassUsingSharedPoolForTestData) methodFor: #methodFromTrait) modelClass name equals: #RBTDummy
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRenameClassRefactoringTest >> testSharedVariableNameExpectWarning [
 
 	self shouldWarn:

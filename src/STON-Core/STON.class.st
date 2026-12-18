@@ -193,7 +193,7 @@ STON class >> classNameKey [
 	^ #className
 ]
 
-{ #category : 'convencience' }
+{ #category : 'convenience' }
 STON class >> fromStream: readStream [
 	"Parse and materialize the STON representation in the character readStream"
 
@@ -206,7 +206,7 @@ STON class >> fromStream: readStream [
 	^ (self reader on: readStream) next
 ]
 
-{ #category : 'convencience' }
+{ #category : 'convenience' }
 STON class >> fromStreamWithComments: readStream [
 	"Parse and materialize the STON representation in the character readStream,
 	skipping C-style comments"
@@ -216,7 +216,7 @@ STON class >> fromStreamWithComments: readStream [
 	^ (self reader on: (STONCStyleCommentsSkipStream on: readStream)) next
 ]
 
-{ #category : 'convencience' }
+{ #category : 'convenience' }
 STON class >> fromString: string [
 	"Parse and materialize the STON representation in string"
 
@@ -225,7 +225,7 @@ STON class >> fromString: string [
 	^ self fromStream: string readStream
 ]
 
-{ #category : 'convencience' }
+{ #category : 'convenience' }
 STON class >> fromStringWithComments: string [
 	"Parse and materialize the STON representation in string,
 	skipping C-style comments"
@@ -263,7 +263,7 @@ STON class >> mapClass [
 	^ Dictionary
 ]
 
-{ #category : 'convencience' }
+{ #category : 'convenience' }
 STON class >> put: object asJsonOnStream: writeStream [
 	"Write the JSON serialization of object to the character writeStream.
 	Note that the object graph can only contain lists (Array) and maps (Dictionary)"
@@ -274,7 +274,7 @@ STON class >> put: object asJsonOnStream: writeStream [
 	(self jsonWriter on: writeStream) nextPut: object
 ]
 
-{ #category : 'convencience' }
+{ #category : 'convenience' }
 STON class >> put: object asJsonOnStreamPretty: writeStream [
 	"Write the pretty printed JSON serialization of object to the character writeStream.
 	Note that the object graph can only contain lists (Array) and maps (Dictionary)"
@@ -287,7 +287,7 @@ STON class >> put: object asJsonOnStreamPretty: writeStream [
 		nextPut: object
 ]
 
-{ #category : 'convencience' }
+{ #category : 'convenience' }
 STON class >> put: object onStream: writeStream [
 	"Write the STON serialization of object to the character writeStream"
 
@@ -300,7 +300,7 @@ STON class >> put: object onStream: writeStream [
 	(self writer on: writeStream) nextPut: object
 ]
 
-{ #category : 'convencience' }
+{ #category : 'convenience' }
 STON class >> put: object onStreamPretty: writeStream [
 	"Write the pretty printed STON serialization of object to the character writeStream"
 
@@ -318,7 +318,7 @@ STON class >> reader [
 	^ STONReader new
 ]
 
-{ #category : 'convencience' }
+{ #category : 'convenience' }
 STON class >> toJsonString: object [
 	"Return a String with the JSON serialization of object.
 	Note that the object graph can only contain lists (Array) and maps (Dictionary)"
@@ -329,7 +329,7 @@ STON class >> toJsonString: object [
 			self put: object asJsonOnStream: stream ]
 ]
 
-{ #category : 'convencience' }
+{ #category : 'convenience' }
 STON class >> toJsonStringPretty: object [
 	"Return a String with the pretty printed JSON serialization of object.
 	Note that the object graph can only contain lists (Array) and maps (Dictionary)"
@@ -340,7 +340,7 @@ STON class >> toJsonStringPretty: object [
 			self put: object asJsonOnStreamPretty: stream ]
 ]
 
-{ #category : 'convencience' }
+{ #category : 'convenience' }
 STON class >> toString: object [
 	"Return a String with the STON serialization of object"
 
@@ -350,7 +350,7 @@ STON class >> toString: object [
 			self put: object onStream: stream ]
 ]
 
-{ #category : 'convencience' }
+{ #category : 'convenience' }
 STON class >> toStringPretty: object [
 	"Return a String with the pretty printed STON serialization of object"
 

@@ -257,7 +257,7 @@ RBNamespaceTest >> testModelImplementorsSenders [
 	self assert: found
 ]
 
-{ #category : 'class tests' }
+{ #category : 'tests - classes' }
 RBNamespaceTest >> testPopulateModel [
 
 	| newModel |
@@ -269,9 +269,9 @@ RBNamespaceTest >> testPopulateModel [
 	newModel name: 'Test'.
 
 
-	self assert: (newModel classNamed: #MyClassA) name equals: 'MyClassA'.
-	self assert: (newModel classNamed: #MyClassB) superclass name equals: 'MyClassA'.
-	self assert: (newModel classNamed: #MyClassC) superclass name equals: 'MyClassA'
+	self assert: (newModel classNamed: #MyClassA) name equals: #MyClassA.
+	self assert: (newModel classNamed: #MyClassB) superclass name equals: #MyClassA.
+	self assert: (newModel classNamed: #MyClassC) superclass name equals: #MyClassA
 ]
 
 { #category : 'tests - classes' }
@@ -383,7 +383,7 @@ RBNamespaceTest >> testReparentSuperclassChange [
 	subclasses do: [:each | self assert: each superclass equals: superclass]
 ]
 
-{ #category : 'class tests' }
+{ #category : 'tests - classes' }
 RBNamespaceTest >> testRoots [
 
 	self

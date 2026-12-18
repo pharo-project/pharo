@@ -23,7 +23,7 @@ RBPushDownClassVariableParametrizedTest >> setUp [
 	model := self modelOnClasses: { Object . RBBasicLintRuleTestData . RBLintRuleTestData }
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBPushDownClassVariableParametrizedTest >> testFailureModelNonExistantName [
 
 	model defineClass: [ :aBuilder |
@@ -34,7 +34,7 @@ RBPushDownClassVariableParametrizedTest >> testFailureModelNonExistantName [
 	self shouldFail: (self createRefactoringWithModel: model andArguments: { #UndefinedName . #RootOrigin })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBPushDownClassVariableParametrizedTest >> testFailureNonExistantName [
 	
 	self shouldFail: (self createRefactoringWithModel: model andArguments:

@@ -35,7 +35,7 @@ OCEnvironmentScopeTest >> testCompileWithEnvironment [
 	self should: [ method valueWithReceiver: nil ] raise: UndeclaredVariableRead
 ]
 
-{ #category : 'test - production - environment' }
+{ #category : 'tests - production - environment' }
 OCEnvironmentScopeTest >> testCompileWithProductionEnvironment [
 	| environment method return |
 	environment := {#CompiledMethod -> MyCompiledMethodForTesting} asDictionary.

@@ -100,7 +100,7 @@ RBExtractMethodAndOccurrencesTest >> testExtractSimpleMethodAndOcurrences [
 	^ nil')
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBExtractMethodAndOccurrencesTest >> testFailureBadInterval [
 	|class|
 	class := model classNamed: #MyClassA.

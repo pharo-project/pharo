@@ -17,15 +17,13 @@ Class {
 	#package : 'BaselineOfDisplay'
 }
 
-{ #category : 'baseline' }
+{ #category : 'baselines' }
 BaselineOfDisplay >> baseline: spec [
 
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
 	spec for: #common do: [
 			"The BMP tests decode their images from Base64"
-			spec baseline: 'ZincCharacterEncoding' with: [ spec loads: #Core from: repository ].
+			spec baseline: 'ZincCharacterEncoding' with: [ spec loads: #Core ].
 
 			spec
 				package: 'Colors';
