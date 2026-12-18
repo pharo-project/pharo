@@ -802,6 +802,17 @@ EncoderForSistaV1 class >> readsThisContextFor: compiledMethod [
 		[:instr |  instr = 82 ]
 ]
 
+{ #category : 'instruction stream support' }
+EncoderForSistaV1 class >> readsThisProcessFor: compiledMethod [
+	"Answer whether compiledMethod reads thisProcess: push thisContext (82) with Extend B = 1"
+	| scanner |
+	scanner := InstructionStream on: compiledMethod.
+	^ scanner scanFor: [ :instr |
+		  instr = 225 and: [
+			  (compiledMethod at: scanner pc + 1) = 1 and: [
+				  (compiledMethod at: scanner pc + 2) = 82 ] ] ]
+]
+
 { #category : 'bytecode decoding' }
 EncoderForSistaV1 class >> selectorToSendOrItselfFor: anInstructionStream in: method at: pc [
 	"If anInstructionStream is at a send bytecode then answer the send's selector,

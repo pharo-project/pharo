@@ -133,6 +133,12 @@ CleanBlockClosure >> readsThisContext [
 	^self compiledBlock readsThisContext
 ]
 
+{ #category : 'scanning' }
+CleanBlockClosure >> readsThisProcess [
+	"Clean blocks can access thisProcess, we have to forward to the compiled block to check"
+	^ self compiledBlock readsThisProcess
+]
+
 { #category : 'accessing' }
 CleanBlockClosure >> receiver [
 	"Clean blocks do not know the receiver"

@@ -126,6 +126,12 @@ CompiledCodeTest >> methodReturningThisContext [
 ]
 
 { #category : 'private - test support' }
+CompiledCodeTest >> methodReturningThisProcess [
+
+	^ thisProcess
+]
+
+{ #category : 'private - test support' }
 CompiledCodeTest >> methodSendingDoitToSelf [
 	<ignoreNotImplementedSelectors: #(doit)>
 	^ self doit
@@ -136,6 +142,12 @@ CompiledCodeTest >> methodSendingDoitToSelfWithUnusedBloc [
 	<ignoreNotImplementedSelectors: #(doit)>
 	self doit.
 	[ Object class ]
+]
+
+{ #category : 'private - test support' }
+CompiledCodeTest >> methodWithBlockReadingThisProcess [
+
+	^ [ thisProcess ]
 ]
 
 { #category : 'tests - testing' }
@@ -509,6 +521,20 @@ CompiledCodeTest >> testReadsThisContext [
 	self assert: method readsThisContext.
 	method := self class >> #methodReturningSelf.
 	self deny: method readsThisContext
+]
+
+{ #category : 'tests - scanning' }
+CompiledCodeTest >> testReadsThisProcess [
+	| method |
+	method := self class >> #methodReturningThisProcess.
+	self assert: method readsThisProcess.
+	self deny: method readsThisContext.
+	method := self class >> #methodWithBlockReadingThisProcess.
+	self assert: method readsThisProcess.
+	method := self class >> #methodReturningThisContext.
+	self deny: method readsThisProcess.
+	method := self class >> #methodReturningSelf.
+	self deny: method readsThisProcess
 ]
 
 { #category : 'tests - literals' }
