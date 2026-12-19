@@ -55,6 +55,7 @@ EntryCompletionTest >> setUp [
 	super setUp.
 	"A world of the test only: the UI process draws the current world, and would draw the chooser while the test types in it."
 	world := WorldMorph new.
+	world addHand: HandMorph new.
 	world extent: 1024 @ 768.
 	completion := EntryCompletion new
 		              dataSourceBlock: [ :text | #( 'pharo' 'spec' ) ];
