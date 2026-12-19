@@ -24,7 +24,8 @@ Class {
 	#superclass : 'TestCase',
 	#instVars : [
 		'field',
-		'completion'
+		'completion',
+		'world'
 	],
 	#category : 'Morphic-Tests',
 	#package : 'Morphic-Tests'
@@ -39,7 +40,7 @@ EntryCompletionTest >> arrowDownEvent [
 		  position: 0 @ 0
 		  keyValue: Character arrowDown asInteger
 		  charCode: Character arrowDown asInteger
-		  hand: self currentWorld activeHand
+		  hand: world activeHand
 		  stamp: 0
 ]
 
@@ -52,13 +53,18 @@ EntryCompletionTest >> selectedChoice [
 { #category : 'running' }
 EntryCompletionTest >> setUp [
 	super setUp.
+	"A world of the test only: the UI process draws the current world, and would draw the chooser while the test types in it."
+	world := WorldMorph new.
+	world addHand: HandMorph new.
+	world extent: 1024 @ 768.
 	completion := EntryCompletion new
 		              dataSourceBlock: [ :text | #( 'pharo' 'spec' ) ];
 		              filterBlock: [ :each :text | true ];
 		              yourself.
 	field := RubTextFieldMorph new.
 	field entryCompletion: completion.
-	field setText: 'p'
+	field setText: 'p'.
+	field openInWorld: world
 ]
 
 { #category : 'running' }
@@ -68,11 +74,20 @@ EntryCompletionTest >> tearDown [
 ]
 
 { #category : 'tests' }
+EntryCompletionTest >> testArrowDownInTheFieldSelectsTheFirstChoice [
+	"While the chooser is open, the down arrow typed in the field moves into the list of choices"
+
+	field openChooser.
+	completion keystroke: self arrowDownEvent from: field.
+	self assert: self selectedChoice equals: 'pharo'
+]
+
+{ #category : 'tests' }
 EntryCompletionTest >> testChooserOpensAboveAFieldAtTheBottomOfTheUsableArea [
 	"Below the field there is no room for the choices: the chooser opens above it, whole"
 
 	| area |
-	area := RealEstateAgent maximumUsableAreaInWorld: self currentWorld.
+	area := RealEstateAgent maximumUsableAreaInWorld: world.
 	field position: area left @ (area bottom - field height).
 	field openChooser.
 	self assert: completion chooser bottom <= field top.
@@ -83,7 +98,7 @@ EntryCompletionTest >> testChooserOpensAboveAFieldAtTheBottomOfTheUsableArea [
 EntryCompletionTest >> testChooserOpensBelowAFieldWithRoomBelow [
 
 	| area |
-	area := RealEstateAgent maximumUsableAreaInWorld: self currentWorld.
+	area := RealEstateAgent maximumUsableAreaInWorld: world.
 	field position: area topLeft.
 	field openChooser.
 	self assert: completion chooser top >= field bottom.
@@ -91,10 +106,8 @@ EntryCompletionTest >> testChooserOpensBelowAFieldWithRoomBelow [
 ]
 
 { #category : 'tests' }
-EntryCompletionTest >> testArrowDownInTheFieldSelectsTheFirstChoice [
-	"While the chooser is open, the down arrow typed in the field moves into the list of choices"
+EntryCompletionTest >> testChooserOpensInTheWorldOfTheField [
 
 	field openChooser.
-	completion keystroke: self arrowDownEvent from: field.
-	self assert: self selectedChoice equals: 'pharo'
+	self assert: completion chooser world identicalTo: world
 ]
