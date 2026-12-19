@@ -5,7 +5,7 @@ I declare which context class a browser creates for its selected items. A contex
 		^ ClySelectionContextDeclaration browser: ClyFullBrowserMorph itemType: ClyMethod
 The context is created for the selections of the browsers which are kinds of my browser class, when the selected items are of my item type, or whatever their type when I have none (#browser:).
 A browser tries the declarations of its context classes by descending priority, then by name of the context class, and creates the context of the first one which applies (#selectContextOf:for:). When none applies, it gets a ClyUnknownBrowserContext. A higher priority lets a declaration go before another one whose item type includes its own, such as ClyVariableMethodGroup, which is a kind of ClyMethodGroup.
-The declarations are collected once, and collected again when a method with the pragma changes.
+The declarations are collected once, and collected again when a method with the pragma changes, or when a context class is rebuilt or removed.
 "
 Class {
 	#name : 'ClySelectionContextDeclaration',
@@ -66,14 +66,14 @@ ClySelectionContextDeclaration class >> ensureSystemSubscription [
 
 	self codeChangeAnnouncer unsubscribe: self.
 	self codeChangeAnnouncer weak
-		when: ClassRemoved send: #handleClassChange: to: self;
+		when: ClassRemoved , ClassModificationApplied send: #handleClassChange: to: self;
 		when: MethodAdded , MethodRemoved , MethodModified send: #handleMethodChange: to: self;
 		when: MethodModified send: #handleOldMethodChange: to: self
 ]
 
 { #category : 'system changes' }
 ClySelectionContextDeclaration class >> handleClassChange: aClassAnnouncement [
-	"A removed context class takes its declarations with it."
+	"A removed context class takes its declarations with it, and a rebuilt one recompiles the methods which declare them."
 
 	default ifNil: [ ^ self ].
 	(default anySatisfy: [ :declaration | declaration contextClass == aClassAnnouncement classAffected instanceSide ]) ifTrue: [ self reset ]
