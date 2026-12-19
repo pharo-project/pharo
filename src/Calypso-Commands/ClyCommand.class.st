@@ -120,7 +120,7 @@ ClyCommand >> description [
 	lines := self class comment ifEmpty: [ ^ nil ] ifNotEmpty: [ :comment | comment trimBoth lines ].
 	separatorIndex := lines findFirst: [ :line | line isAllSeparators ].
 	separatorIndex > 0 ifTrue: [ lines := lines first: separatorIndex - 1 ].
-	^ String cr join: lines
+	^ String newLine join: lines
 ]
 
 { #category : 'accessing' }

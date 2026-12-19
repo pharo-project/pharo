@@ -30,7 +30,7 @@ RBMoveMethodToClassParametrizedTest >> testFailureMethodAlreadyDefined [
 	self proceedThroughWarning: [
 		(self createRefactoringWithArguments: { model . method . targetClass }) generateChanges].
 	self deny: (sourceClass definesMethod: #foo).
-	self assert: (targetClass methodFor: #foo) source equals: 'foo' , String cr , String tab , '^ foo'
+	self assert: (targetClass methodFor: #foo) source equals: 'foo' , String newLine , String tab , '^ foo'
 	
 ]
 

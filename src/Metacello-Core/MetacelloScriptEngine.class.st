@@ -60,7 +60,7 @@ MetacelloScriptEngine >> ensureRecorded [
 	directive ifNotNil: [ ^ directive ].
 	self ensureResolved hasErrors ifTrue: [ MetacelloResolutionError signalFor: resolution ].
 	directive := self recordDirective.
-	MetacelloNotification signal: 'Load plan:' , String cr , directive printString.
+	MetacelloNotification signal: 'Load plan:' , String newLine , directive printString.
 	^ directive
 ]
 

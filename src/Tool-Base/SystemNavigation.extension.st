@@ -258,7 +258,7 @@ SystemNavigation >> browseMessageList: messageList name: labelString autoSelect:
 	| methods |
 	"Do not show trait methods"
 	methods := messageList reject: [ :each | each isFromTrait ].
-	methods isEmpty ifTrue: [ ^ InformativeNotification signal: 'There are no ' , String cr , labelString ].
+	methods isEmpty ifTrue: [ ^ InformativeNotification signal: 'There are no ' , String newLine , labelString ].
 
 	^ (self tools toolNamed: #messageList) new
 		  methods: methods;

@@ -240,7 +240,7 @@ ReAbstractTransformation >> failedApplicabilityMessage [
 	failedConditions := self failedApplicabilityPreconditions.
 	failedConditions ifEmpty: [ ^ nil ].
 	
-	^ String cr join:
+	^ String newLine join:
 		(failedConditions collect: [ :condition | condition errorString ])
 ]
 
