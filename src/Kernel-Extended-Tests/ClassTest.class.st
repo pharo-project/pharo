@@ -285,16 +285,29 @@ ClassTest >> testCommentStamp [
 
 { #category : 'tests' }
 ClassTest >> testCommonSuperclassWith [
+
 	self assert: (OrderedCollection commonSuperclassWith: Array) equals: SequenceableCollection.
-	self assert: (OrderedCollection commonSuperclassWith: OrderedCollection) equals: SequenceableCollection.
-	"if the reveiver is the common superclass, return it"
+	self assert: (Array commonSuperclassWith: OrderedCollection) equals: SequenceableCollection.
+	"a class is its own common superclass"
+	self assert: (OrderedCollection commonSuperclassWith: OrderedCollection) equals: OrderedCollection.
+	"if one class inherits from the other, the answer is the superclass, whichever is the receiver"
 	self assert: (ProtoObject commonSuperclassWith: Object) equals: ProtoObject.
-	"but the other way this is not true"
-	self assert: (Object commonSuperclassWith: ProtoObject) equals: nil.
+	self assert: (Object commonSuperclassWith: ProtoObject) equals: ProtoObject.
+	self assert: (Collection commonSuperclassWith: String) equals: Collection.
+	self assert: (String commonSuperclassWith: Collection) equals: Collection.
 	"as nil is the terminator of the hierarchy, we have to support it"
 	self assert: (nil commonSuperclassWith: ProtoObject) equals: nil.
 	"metaclass case"
-   self assert: (Array class commonSuperclassWith: Interval class) equals: SequenceableCollection class.
+	self assert: (Array class commonSuperclassWith: Interval class) equals: SequenceableCollection class
+]
+
+{ #category : 'tests' }
+ClassTest >> testCommonSuperclassWithIsSymmetric [
+
+	self assert: (String commonSuperclassWith: Collection) equals: (Collection commonSuperclassWith: String).
+	self assert: (Symbol commonSuperclassWith: String) equals: (String commonSuperclassWith: Symbol).
+	self assert: (Symbol commonSuperclassWith: String) equals: String.
+	self assert: (Array commonSuperclassWith: OrderedCollection) equals: (OrderedCollection commonSuperclassWith: Array)
 ]
 
 { #category : 'tests' }
