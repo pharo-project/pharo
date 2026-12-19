@@ -186,13 +186,18 @@ TKTFutureTest >> testFutureFailureCallbackExecutesInSameNewProcessRunner [
 
 { #category : 'tests - callbacks' }
 TKTFutureTest >> testFutureFailureCallbackExecutesInSameWorker [
-	| runner future currentRunner |
+	| runner future currentRunner callbackExecuted |
 	runner := TKTWorker new start.
-	future := runner future: [ Error signal ].
-	future onFailureDo: [ :r | currentRunner := TKTConfiguration runner ].
-	future waitForCompletion: 1 second.
-	100 milliSeconds wait.
-	self assert: currentRunner equals: runner
+	[
+		callbackExecuted := Semaphore new.
+		future := runner future: [ Error signal ].
+		future onFailureDo: [ :r |
+			currentRunner := TKTConfiguration runner.
+			callbackExecuted signal ].
+		future waitForCompletion: 1 second.
+		callbackExecuted waitTimeoutSeconds: 1.
+		self assert: currentRunner equals: runner ]
+		ensure: [ runner stop ]
 ]
 
 { #category : 'tests - callbacks' }
@@ -579,28 +584,32 @@ TKTFutureTest >> testFutureSuccessCallbackExecutesInSameNewProcessRunner [
 TKTFutureTest >> testFutureSuccessCallbackExecutesInSameWorker [
 	| runner future currentRunner callbackExecuted |
 	runner := TKTWorker new start.
-	callbackExecuted := Semaphore new.
-	future := runner future: [ 1 + 1 ].
-	future onSuccessDo: [ :result |
-		currentRunner := TKTConfiguration runner.
-		callbackExecuted signal ].
-	future waitForCompletion: 1 second.
-	callbackExecuted waitTimeoutSeconds: 1.
-	self assert: currentRunner equals: runner
+	[
+		callbackExecuted := Semaphore new.
+		future := runner future: [ 1 + 1 ].
+		future onSuccessDo: [ :result |
+			currentRunner := TKTConfiguration runner.
+			callbackExecuted signal ].
+		future waitForCompletion: 1 second.
+		callbackExecuted waitTimeoutSeconds: 1.
+		self assert: currentRunner equals: runner ]
+		ensure: [ runner stop ]
 ]
 
 { #category : 'tests - callbacks' }
 TKTFutureTest >> testFutureSuccessCallbackExecutesInSameWorkerRunner [
 	| runner future currentRunner callbackExecuted |
 	runner := TKTWorker new start.
-	callbackExecuted := Semaphore new.
-	future := runner future: [ 1 + 1 ].
-	future onSuccessDo: [ :result |
-		currentRunner := TKTConfiguration runner.
-		callbackExecuted signal ].
-	future waitForCompletion: 1 second.
-	callbackExecuted waitTimeoutSeconds: 1.
-	self assert: currentRunner equals: runner
+	[
+		callbackExecuted := Semaphore new.
+		future := runner future: [ 1 + 1 ].
+		future onSuccessDo: [ :result |
+			currentRunner := TKTConfiguration runner.
+			callbackExecuted signal ].
+		future waitForCompletion: 1 second.
+		callbackExecuted waitTimeoutSeconds: 1.
+		self assert: currentRunner equals: runner ]
+		ensure: [ runner stop ]
 ]
 
 { #category : 'tests - callbacks' }
