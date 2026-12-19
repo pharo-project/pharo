@@ -20,13 +20,13 @@ ClySelectionContextDeclarationTest >> testDeclarationAppliesToKindsOfItsBrowser 
 	| declaration |
 	declaration := self declarationOf: ClyFullBrowserMethodContext itemType: ClyMethod.
 	self assert: (declaration isForBrowser: ClyFullBrowserMorph basicNew).
-	self deny: (declaration isForBrowser: ClyQueryBrowserMorph basicNew)
+	self deny: (declaration isForBrowser: ClyBrowserMorph basicNew)
 ]
 
 { #category : 'tests' }
 ClySelectionContextDeclarationTest >> testDeclarationWithoutItemTypeAppliesToAnySelection [
 
-	self assert: ((ClySelectionContextDeclaration browser: ClyQueryBrowserMorph) shouldBeAppliedFor: nil)
+	self assert: ((ClySelectionContextDeclaration browser: ClyFullBrowserMorph) shouldBeAppliedFor: nil)
 ]
 
 { #category : 'tests' }
