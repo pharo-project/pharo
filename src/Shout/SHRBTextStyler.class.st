@@ -4,7 +4,7 @@ Style options are organised in style tables, in methods with the pragma `<styleT
 ```
 (name  foregroundColor [text-attribute] [backgroundColor])
 ```
-1. `name`: a symbol identifying the AST type attribute (e.g. `comment` `string`...)
+1. `name`: a string identifying the AST type attribute (e.g. `comment` `string`...)
 2. `foregroundColor`: a foreground color for the code text. This can be an hex string (RGBA), following CSS color convention. 
 	- Colors can be also specified with an array (color modifiers...), e.g. `('ff0000' lighter)`. This allows for fine tuning of the desired color.
 	- This value can be `nil` meaning no color will be applied. 
@@ -780,13 +780,13 @@ SHRBTextStyler >> resolveVariableAttributesFor: aVariableNode [
 SHRBTextStyler >> style: aText ast: ast [
 
 	aText ifEmpty: [ ^ self ].
-	charAttr := Array new: aText size withAll: (self attributesFor: #default).
+	charAttr := Array new: aText size withAll: (self attributesFor: 'default').
 	bracketLevel := 0.
 	parentheseLevel := 0.
 	braceLevel := 0.
 	self visitNode: ast.
 	"Second pass to ensure that all syntax errors are visible"
-	ast allErrorNotices do: [ :notice | notice isSyntaxError ifTrue: [ self addStyle: #invalid from: notice position to: notice position ] ].
+	ast allErrorNotices do: [ :notice | notice isSyntaxError ifTrue: [ self addStyle: 'invalid' from: notice position to: notice position ] ].
 	^ aText runs: (RunArray newFrom: charAttr)
 ]
 

@@ -171,17 +171,19 @@ ShiftClassInstaller >> installingEnvironment: anEnvironment [
 
 { #category : 'migrating' }
 ShiftClassInstaller >> invalidateBlockClosuresWithReceivers: receivers [
-
 	| blocksToInvalidate errorCompiledBlock |
-	blocksToInvalidate := OrderedCollection streamContents: [ :s |
-		                      FullBlockClosure allSubInstancesDo: [ :aBlock |
-			                      (receivers includes: aBlock receiver) ifTrue: [ s nextPut: aBlock ] ] ].
-
-	blocksToInvalidate ifEmpty: [ ^ self ].
-
-	errorCompiledBlock := [ self error: 'Receiver is invalid. Original Block cannot be evaluated' ] compiledBlock.
-
-	blocksToInvalidate do: [ :e | e compiledBlock: errorCompiledBlock ]
+	blocksToInvalidate := OrderedCollection streamContents: 
+					[:s |
+					| receiverSet |
+					receiverSet := receivers asIdentitySet.
+					FullBlockClosure allSubInstancesDo: 
+							[:aBlock |
+							(receiverSet includes: aBlock receiver) ifTrue: [s nextPut: aBlock]]].
+	blocksToInvalidate ifEmpty: [^self].
+	errorCompiledBlock := 
+			[self error: 'Receiver is invalid. Original Block cannot be evaluated']
+					compiledBlock.
+	blocksToInvalidate do: [:e | e compiledBlock: errorCompiledBlock]
 ]
 
 { #category : 'building' }

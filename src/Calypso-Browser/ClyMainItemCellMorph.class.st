@@ -98,6 +98,37 @@ ClyMainItemCellMorph >> addExtraTool: aMorph [
 	^aMorph
 ]
 
+{ #category : 'decorating' }
+ClyMainItemCellMorph >> beBold [
+
+	label clyAddEmphasis: TextEmphasis bold
+]
+
+{ #category : 'decorating' }
+ClyMainItemCellMorph >> beFaded [
+
+	label color: (self fadedColorOf: label color)
+]
+
+{ #category : 'decorating' }
+ClyMainItemCellMorph >> beItalic [
+
+	label clyAddEmphasis: TextEmphasis italic
+]
+
+{ #category : 'decorating' }
+ClyMainItemCellMorph >> beSmaller [
+	| currentFont |
+	currentFont := label font.
+	label font: (LogicalFont familyName: currentFont familyName pointSize: currentFont pointSize - 1)
+]
+
+{ #category : 'decorating' }
+ClyMainItemCellMorph >> beStruckOut [
+
+	label clyAddEmphasis: TextEmphasis struckOut
+]
+
 { #category : 'accessing' }
 ClyMainItemCellMorph >> browser [
 	^item browser
@@ -153,6 +184,29 @@ ClyMainItemCellMorph >> buildWithLabelIndentation [
 			 self addMorphBack: each  ] ]
 ]
 
+{ #category : 'decorating' }
+ClyMainItemCellMorph >> checkboxMorphOn: aCheckbox [
+	"A checkbox without a label, in a transparent morph"
+
+	| checkboxMorph container |
+	checkboxMorph := CheckboxMorph on: aCheckbox selected: #isChecked changeSelected: #checked:.
+	checkboxMorph
+		borderWidth: 0;
+		vResizing: #shrinkWrap;
+		hResizing: #shrinkWrap.
+	checkboxMorph labelMorph delete.
+	container := Morph new.
+	container
+		color: Color transparent;
+		changeTableLayout;
+		vResizing: #shrinkWrap;
+		hResizing: #shrinkWrap;
+		minWidth: 0;
+		minHeight: 0.
+	container addMorph: checkboxMorph.
+	^ container
+]
+
 { #category : 'buttons' }
 ClyMainItemCellMorph >> collapsedButton [
 	^ IconicButtonMorph new
@@ -163,6 +217,18 @@ ClyMainItemCellMorph >> collapsedButton [
 		color: Color transparent;
 		helpText: 'Expand Item';
 		borderWidth: 0
+]
+
+{ #category : 'decorating' }
+ClyMainItemCellMorph >> colorOfMeaning: aMeaning [
+	"The colours of the Morphic browser. The Spec browser asks its theme instead"
+
+	^ {
+		  (#normal -> label color).
+		  (#computed -> self theme calypsoFrozenItemColor).
+		  (#extension -> self theme classExtensionColor).
+		  (#problem -> Color red).
+		  (#secondary -> Color gray) } asDictionary at: aMeaning
 ]
 
 { #category : 'buttons' }
@@ -218,6 +284,13 @@ ClyMainItemCellMorph >> expandedButton [
 		borderWidth: 0
 ]
 
+{ #category : 'decorating' }
+ClyMainItemCellMorph >> fadedColorOf: aColor [
+	"A light colour becomes darker and a dark one lighter, so the name stands out less in any theme"
+
+	^ aColor contrastingColorAdjustment contrastingColorAdjustment
+]
+
 { #category : 'initialization' }
 ClyMainItemCellMorph >> initialize [
 	super initialize.
@@ -243,6 +316,37 @@ ClyMainItemCellMorph >> itemDepth [
 { #category : 'accessing' }
 ClyMainItemCellMorph >> overrideItemDepthByDelta: delta [
 	^itemDepth := item depth + delta
+]
+
+{ #category : 'decorating' }
+ClyMainItemCellMorph >> showDecoration: aRowDecoration [
+
+	self showDefinitionOf: aRowDecoration.
+	aRowDecoration extraIconNames do: [ :each | self addExtraIcon: each ].
+	aRowDecoration extraCheckboxes do: [ :each | self addExtraTool: (self checkboxMorphOn: each) ].
+	self showStyleOf: aRowDecoration.
+	aRowDecoration usesFullIndentation ifTrue: [ self useFullIndentation ]
+]
+
+{ #category : 'decorating' }
+ClyMainItemCellMorph >> showDefinitionOf: aRowDecoration [
+	"A checkbox wins over an icon"
+
+	aRowDecoration hasDefinitionCheckbox ifTrue: [
+		^ self definitionMorph: (self checkboxMorphOn: aRowDecoration definitionCheckbox) ].
+	aRowDecoration hasDefinitionIcon ifTrue: [ self definitionIcon: aRowDecoration definitionIconName ]
+]
+
+{ #category : 'decorating' }
+ClyMainItemCellMorph >> showStyleOf: aRowDecoration [
+
+	aRowDecoration isBold ifTrue: [ self beBold ].
+	aRowDecoration isItalic ifTrue: [ self beItalic ].
+	aRowDecoration isStruckOut ifTrue: [ self beStruckOut ].
+	aRowDecoration isSmaller ifTrue: [ self beSmaller ].
+	label color: (self colorOfMeaning: aRowDecoration colorMeaning).
+	"Fading changes the colour of the meaning, so it comes after it"
+	aRowDecoration isFaded ifTrue: [ self beFaded ]
 ]
 
 { #category : 'accessing' }

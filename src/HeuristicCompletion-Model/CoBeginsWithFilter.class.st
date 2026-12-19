@@ -16,24 +16,9 @@ Class {
 { #category : 'instance creation' }
 CoBeginsWithFilter class >> caseSensitive: aBoolean filterString: aString [
 
-	aBoolean ifTrue: [
-		^ CoToleranceFilter new 
-			decoree: (CoCaseSensitiveBeginsWithFilter new
-				completionString: aString; yourself) 
-				; yourself ]
-		ifFalse: [
-		^ CoToleranceFilter new 
-			decoree: (CoCaseInsensitiveBeginsWithFilter new
-			completionString: aString;
-			yourself); yourself 	]
-]
-
-{ #category : 'testing' }
-CoBeginsWithFilter >> complementResults: aCollection [
-	"give a chance to the filter to complement results after the fact.
-	Called by fetch:. By default do nothing."
-	
-	^ aCollection
+	^ (aBoolean
+		   ifTrue: [ CoCaseSensitiveBeginsWithFilter ]
+		   ifFalse: [ CoCaseInsensitiveBeginsWithFilter ]) filterString: aString
 ]
 
 { #category : 'accessing' }

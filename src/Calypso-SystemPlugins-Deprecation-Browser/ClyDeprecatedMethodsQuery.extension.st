@@ -1,8 +1,8 @@
 Extension { #name : 'ClyDeprecatedMethodsQuery' }
 
 { #category : '*Calypso-SystemPlugins-Deprecation-Browser' }
-ClyDeprecatedMethodsQuery >> decorateMethodGroupTableCell: anItemCellMorph of: groupItem [
-	super decorateMethodGroupTableCell: anItemCellMorph of: groupItem.
+ClyDeprecatedMethodsQuery >> decorateMethodGroupTableCell: aRowDecoration of: groupItem [
+	super decorateMethodGroupTableCell: aRowDecoration of: groupItem.
 
-	anItemCellMorph label clyAddEmphasis: TextEmphasis struckOut
+	aRowDecoration beStruckOut
 ]

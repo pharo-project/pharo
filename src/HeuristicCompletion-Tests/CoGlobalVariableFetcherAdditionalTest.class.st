@@ -1,9 +1,6 @@
 Class {
 	#name : 'CoGlobalVariableFetcherAdditionalTest',
 	#superclass : 'CoBasicFetcherWithElementsTest',
-	#instVars : [
-		'rate'
-	],
 	#category : 'HeuristicCompletion-Tests-Core',
 	#package : 'HeuristicCompletion-Tests',
 	#tag : 'Core'
@@ -13,29 +10,20 @@ Class {
 CoGlobalVariableFetcherAdditionalTest >> setUp [
 
 	super setUp.
-	rate := CoToleranceFilter rate.
-	CoToleranceFilter disable.
 	systemNavigation := CoMockSystemNavigation new
-		globals: {'Ab' . 'B' . 'AIGlobal' . 'AIa' };
-		yourself.
+		                    globals: { 'Ab'. 'B'. 'AIGlobal'. 'AIa' };
+		                    yourself.
 
 	fetcher := CoGlobalVariableFetcher new.
-	
+
 	fetcher systemNavigation: systemNavigation.
 	fetcher filter: (CoBeginsWithFilter caseSensitive: false filterString: 'AI').
 
-	completionClass := CoMockClass new name: 'CoInP1'. 
-	
-	expectedElements := {
-		CoGlobalEntry contents: 'AIGlobal' node: nil .
-		CoGlobalEntry contents: 'AIa' node: nil.
-		  }
-]
+	completionClass := CoMockClass new name: 'CoInP1'.
 
-{ #category : 'running' }
-CoGlobalVariableFetcherAdditionalTest >> tearDown [ 
-	CoToleranceFilter rate: rate.
-	super tearDown 
+	expectedElements := {
+		                    (CoGlobalEntry contents: 'AIGlobal' node: nil).
+		                    (CoGlobalEntry contents: 'AIa' node: nil) }
 ]
 
 { #category : 'tests' }

@@ -1,11 +1,11 @@
 Extension { #name : 'ClyActiveBreakpointsQuery' }
 
 { #category : '*Calypso-SystemPlugins-Reflectivity-Browser' }
-ClyActiveBreakpointsQuery >> decorateMethodGroupTableCell: anItemCellMorph of: groupItem [
-	super decorateMethodGroupTableCell: anItemCellMorph of: groupItem.
+ClyActiveBreakpointsQuery >> decorateMethodGroupTableCell: aRowDecoration of: groupItem [
+	super decorateMethodGroupTableCell: aRowDecoration of: groupItem.
 
-	anItemCellMorph label color: Color red.
-	anItemCellMorph definitionIcon: #smallDebug
+	aRowDecoration colorMeaning: #problem.
+	aRowDecoration definitionIcon: #smallDebug
 ]
 
 { #category : '*Calypso-SystemPlugins-Reflectivity-Browser' }

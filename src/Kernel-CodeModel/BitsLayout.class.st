@@ -52,14 +52,6 @@ BitsLayout >> extendDoubleWord [
 ]
 
 { #category : 'extending' }
-BitsLayout >> extendWeak: aLayoutClassScope [
-	IncompatibleLayoutConflict new
-		layout: self;
-		subType: #weak;
-		signal
-]
-
-{ #category : 'extending' }
 BitsLayout >> extendWord [
 	IncompatibleLayoutConflict new
 		layout: self;
