@@ -142,6 +142,51 @@ AAAAAAAAAAAAAAD/AAAA/wAAAP8AAAD/AAAAAAAAAAAAAAAAAAAAAAAAAP8AAAD/AAAA/wAA
 AP8AAA=='
 ]
 
+{ #category : 'helpers' }
+BMPReadWriterTest >> bmpRedBlueWithInfoHeaderSize: aSize bitCount: bitCount [
+	"Answer the bytes of a 2x1 BMP showing red then blue, whose info header is aSize bytes long. An 8-bit image has a palette of red then blue; a 24-bit image stores the colors in its pixels"
+
+	| paletteSize offset |
+	paletteSize := bitCount = 8
+		               ifTrue: [ 8 ]
+		               ifFalse: [ 0 ].
+	offset := 14 + aSize + paletteSize.
+	^ ByteArray streamContents: [ :stream |
+		  | littleEndian |
+		  littleEndian := [ :value :count | 0 to: count - 1 do: [ :i | stream nextPut: ((value bitShift: -8 * i) bitAnd: 255) ] ].
+		  stream nextPutAll: 'BM' asByteArray.
+		  littleEndian value: offset + 8 value: 4.
+		  littleEndian value: 0 value: 4.
+		  littleEndian value: offset value: 4.
+		  littleEndian value: aSize value: 4.
+		  littleEndian value: 2 value: 4.
+		  littleEndian value: 1 value: 4.
+		  littleEndian value: 1 value: 2.
+		  littleEndian value: bitCount value: 2.
+		  littleEndian value: 0 value: 4.
+		  littleEndian value: 8 value: 4.
+		  littleEndian value: 2835 value: 4.
+		  littleEndian value: 2835 value: 4.
+		  littleEndian value: paletteSize // 4 value: 4.
+		  littleEndian value: 0 value: 4.
+		  aSize - 40 timesRepeat: [ stream nextPut: 0 ].
+		  bitCount = 8
+			  ifTrue: [
+				  stream nextPutAll: #[ 0 0 255 0 255 0 0 0 ].
+				  stream nextPutAll: #[ 0 1 0 0 0 0 0 0 ] ]
+			  ifFalse: [ stream nextPutAll: #[ 0 0 255 255 0 0 0 0 ] ] ]
+]
+
+{ #category : 'helpers' }
+BMPReadWriterTest >> colorsOfBmpWithInfoHeaderSize: aSize bitCount: bitCount [
+
+	| form |
+	form := (BMPReadWriter on: (self bmpRedBlueWithInfoHeaderSize: aSize bitCount: bitCount) readStream) nextImage.
+	^ {
+		  (form colorAt: 0 @ 0).
+		  (form colorAt: 1 @ 0) }
+]
+
 { #category : 'tests - reading' }
 BMPReadWriterTest >> testBmp16Bit [
 	| reader form |
@@ -201,4 +246,52 @@ BMPReadWriterTest >> testBmp8Bit [
 	self assert: (form colorAt: 1 @ 7) equals: Color green.
 	self assert: (form colorAt: 7 @ 7) equals: Color blue.
 	self assert: (form colorAt: 4 @ 4) equals: Color white
+]
+
+{ #category : 'tests - reading' }
+BMPReadWriterTest >> testRead24BitBmpWithBasicInfoHeader [
+
+	self assert: (self colorsOfBmpWithInfoHeaderSize: 40 bitCount: 24) equals: {
+		Color red.
+		Color blue }
+]
+
+{ #category : 'tests - reading' }
+BMPReadWriterTest >> testRead24BitBmpWithV4InfoHeader [
+
+	self assert: (self colorsOfBmpWithInfoHeaderSize: 108 bitCount: 24) equals: {
+		Color red.
+		Color blue }
+]
+
+{ #category : 'tests - reading' }
+BMPReadWriterTest >> testRead24BitBmpWithV5InfoHeader [
+
+	self assert: (self colorsOfBmpWithInfoHeaderSize: 124 bitCount: 24) equals: {
+		Color red.
+		Color blue }
+]
+
+{ #category : 'tests - reading' }
+BMPReadWriterTest >> testRead8BitBmpWithBasicInfoHeader [
+
+	self assert: (self colorsOfBmpWithInfoHeaderSize: 40 bitCount: 8) equals: {
+		Color red.
+		Color blue }
+]
+
+{ #category : 'tests - reading' }
+BMPReadWriterTest >> testRead8BitBmpWithV4InfoHeader [
+
+	self assert: (self colorsOfBmpWithInfoHeaderSize: 108 bitCount: 8) equals: {
+		Color red.
+		Color blue }
+]
+
+{ #category : 'tests - reading' }
+BMPReadWriterTest >> testRead8BitBmpWithV5InfoHeader [
+
+	self assert: (self colorsOfBmpWithInfoHeaderSize: 124 bitCount: 8) equals: {
+		Color red.
+		Color blue }
 ]
