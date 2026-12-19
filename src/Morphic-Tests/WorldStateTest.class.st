@@ -29,21 +29,29 @@ WorldStateTest >> handleError: anError log: shouldLog [
 	handledErrors add: anError
 ]
 
+{ #category : 'helpers' }
+WorldStateTest >> newNullWorld [
+	"A world with a null renderer: it is not on screen and its cycles draw nothing"
+
+	| world |
+	world := WorldMorph new.
+	world worldState worldRenderer: (NullWorldRenderer forWorld: world).
+	^ world
+]
+
 { #category : 'tests' }
 WorldStateTest >> testActiveHandIsNeverNilDuringACycle [
-	"The UI process can be preempted anywhere in a cycle, and the other processes expect the world to have an active hand"
+	"The UI process can be preempted anywhere in a cycle, and the other processes expect the world to have an active hand. The world state records each active hand the cycle gives it"
 
-	| state world |
-	world := WorldMorph new.
+	| hand state |
+	hand := HandMorph new.
 	state := WorldStateActiveHandRecorder new.
-	world worldState worldRenderer: (NullWorldRenderer forWorld: world).
-	state worldRenderer: world worldState worldRenderer.
-	state addHand: HandMorph new.
+	state addHand: hand.
 
-	state doOneCycleFor: world.
+	state doOneCycleFor: self newNullWorld.
 
-	self assert: state activeHand identicalTo: state hands first.
-	self deny: (state recordedActiveHands includes: nil)
+	self deny: (state recordedActiveHands includes: nil).
+	self assert: state activeHand identicalTo: hand
 ]
 
 { #category : 'tests' }
