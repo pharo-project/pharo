@@ -74,14 +74,15 @@ ClyBrowserMorph >> browseUppercasedReferencesTo: aSymbol inNameRespolver: anEnvi
 ClyBrowserMorph >> spawnQueryBrowserOn: aQuery [
 	| targetQuery methods |
 	targetQuery := aQuery.
-	aQuery isBoundToEnvironment ifFalse: [ targetQuery := aQuery withScope: self defaultNavigationScope ].
+	aQuery isBoundToEnvironment ifFalse: [
+		targetQuery := aQuery withScope: self defaultNavigationScope].
 
 	targetQuery scope = self systemScope ifTrue: [
 		"If query is empty in system (global) scope then it is empty in any other scope.
 		In that case we do not need a query browser because it will be always empty and useless"
 		targetQuery semiAsync hasEmptyResult ifTrue: [
 			"For slow queries we will not wait and open a browser to indicate execution progress"
-			^ InformativeNotification signal:  'There are no ', targetQuery description ] ].
+			^ InformativeNotification signal:  'There are no ', targetQuery description ]  ].
 
 	methods := targetQuery execute allItems.
 	^ (Smalltalk tools toolNamed: #messageList)
