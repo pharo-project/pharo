@@ -208,6 +208,21 @@ OCProgramNodeTest >> testAllComments [
 ]
 
 { #category : 'tests' }
+OCProgramNodeTest >> testAllNoticesOfCascadeReceiverOnce [
+	"The messages of a cascade share their receiver node: its notices are reported once.
+	https://github.com/pharo-project/pharo/issues/15015"
+
+	| ast receiver |
+	ast := OCParser parseMethod: 'foo ^ Undeclared15015 a; b; c'.
+	receiver := ast body statements first value receiver.
+	receiver addError: 'an error'.
+	receiver addWarning: 'a warning'.
+
+	self assert: ast allNotices size equals: 2.
+	self assert: ast allErrorNotices size equals: 1
+]
+
+{ #category : 'tests' }
 OCProgramNodeTest >> testAllParents [
 	"check that we get all parents of a program node"
 
