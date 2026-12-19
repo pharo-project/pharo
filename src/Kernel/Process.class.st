@@ -158,18 +158,23 @@ Process >> doTerminationFromAnotherProcess [
 	It assumes that self is not the active process and the termination is requested from another process.
 	It assumes the terminator process won't resume before the process represented by self is terminated."	
 
-	[ ] ensure: [ | oldList context terminator |
+	[ ] ensure: [ | oldList context terminator unhandled |
 		terminating := true.
 		oldList := self suspend.
 		suspendedContext ifNil: [^self].
 		context := oldList handleProcessTerminationOfWaitingContext: suspendedContext.
 		terminator := Semaphore new.
-		context bottomContext insertSender: 
-			(Context contextOn: UnhandledException do: [:ex | terminator signal. ex pass]).
+		unhandled := false.
+		context bottomContext insertSender:
+			(Context contextOn: UnhandledException do: [:ex | unhandled := true. terminator signal. ex pass]).
 		context bottomContext insertSender: (Context contextEnsure: [terminator signal]).
 		suspendedContext := context unwindAndStop: self.
 		self priority: Processor activePriority; resume.
-		terminator wait
+		terminator wait.
+		[ unhandled not and: [ self isReady ] ] whileTrue: [
+			priority < Processor activePriority ifTrue: [
+				self priority: Processor activePriority ].
+			Processor yield ]
 	]
 ]
 

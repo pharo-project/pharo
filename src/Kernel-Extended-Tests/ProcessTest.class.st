@@ -820,6 +820,23 @@ ProcessTest >> testTerminateAnswersSelf [
 ]
 
 { #category : 'tests - termination' }
+ProcessTest >> testTerminateCompletesEvenWhenUnwindLowersPriority [
+	"A terminating process signals the terminator semaphore during unwind before entering #endProcess.
+	If the caller resumes before #endProcess runs (e.g. due to preemption or priority change in an unwind block),
+	#terminate must still wait until the process reaches #endProcess."
+
+	| sema process |
+	sema := Semaphore new.
+	process := [
+		[ sema signal. Processor activeProcess suspend ]
+			ensure: [ Processor activeProcess priority: Processor activePriority - 1 ] ]
+		forkAt: Processor activePriority.
+	sema wait.
+	process terminate.
+	self assert: process isTerminated
+]
+
+{ #category : 'tests - termination' }
 ProcessTest >> testTerminateInTerminate [
 	"Terminating a terminator process should unwind both the terminator and its terminatee process"
 	
