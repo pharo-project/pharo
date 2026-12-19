@@ -15,10 +15,8 @@ ClyMethod class >> calypsoSystemPluginsSUnitBrowserCommandsIn: aCommandMap [
 		add: ClyDebugTestCommand key: $d meta;
 		add: ClyDebugTestSetupCommand key: $d shift meta;
 		add: ClyJumpToTestMethodCommand key: $h meta , $j meta;
-		add: ClyOpenTestMethodCommand key: $t meta , $o meta;
 		add: ClyRunCoveringTestMethodsCommand key: $t meta;
 		add: ClyRunTestsFromMethodsCommand key: $t meta.
 	(aCommandMap contextMenu group: ClySUnitMethodMenuGroup)
-		add: ClyJumpToTestMethodCommand;
-		add: ClyOpenTestMethodCommand
+		add: ClyJumpToTestMethodCommand
 ]
