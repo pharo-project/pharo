@@ -6,6 +6,35 @@ Class {
 	#tag : 'Layouts'
 }
 
+{ #category : 'running' }
+TableLayoutTest >> run [
+
+	| result |
+	self runInUIProcess: [ result := super run ].
+	^ result
+]
+
+{ #category : 'running' }
+TableLayoutTest >> run: aResult [
+
+	| result |
+	self runInUIProcess: [ result := super run: aResult ].
+	^ result
+]
+
+{ #category : 'private' }
+TableLayoutTest >> runInUIProcess: aBlock [
+	"I run in the Morphic UI process. Otherwise it would draw and step the world concurrently with openInWorld and doOneCycle."
+
+	| uiProcess finished |
+	uiProcess := MorphicUIManager uiProcess.
+	(uiProcess isNil or: [ uiProcess isTerminated or: [ uiProcess == Processor activeProcess ] ]) ifTrue: [ ^ aBlock value ].
+
+	finished := Semaphore new.
+	self currentWorld defer: [ aBlock ensure: [ finished signal ] ].
+	finished wait
+]
+
 { #category : 'tests' }
 TableLayoutTest >> testNotVisibleMorphIsNotGettingAnExtent [
 
