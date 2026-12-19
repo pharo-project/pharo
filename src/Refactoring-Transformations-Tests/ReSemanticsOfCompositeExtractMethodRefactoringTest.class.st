@@ -270,6 +270,60 @@ withNewSelector: #extractedMethod.
 				instVar := self extractedMethod')
 ]
 
+{ #category : 'tests - failures' }
+ReSemanticsOfCompositeExtractMethodRefactoringTest >> testExtractLiteralArrayElementExpectFailure [
+
+	| transformation |
+	transformation := self 
+extractSource: '#x' 
+fromSource: 'm 
+		^ #( #x )'
+withNewSelector: #extractedMethod.
+
+	self should: [ transformation prepareForExecution ]
+		raise: RBRefactoringError.
+	self should: [ transformation generateChanges ]
+		raise: RBRefactoringError.
+	self deny: (class directlyDefinesMethod: #extractedMethod)
+]
+
+{ #category : 'tests - failures' }
+ReSemanticsOfCompositeExtractMethodRefactoringTest >> testExtractNestedLiteralArrayExpectFailure [
+
+	| transformation |
+	transformation := self 
+extractSource: '#( 2 )' 
+fromSource: 'm 
+		^ #( 1 #( 2 ) )'
+withNewSelector: #extractedMethod.
+
+	self should: [ transformation generateChanges ]
+		raise: RBRefactoringError.
+	self deny: (class directlyDefinesMethod: #extractedMethod)
+]
+
+{ #category : 'tests' }
+ReSemanticsOfCompositeExtractMethodRefactoringTest >> testExtractWholeLiteralArrayExpectExtracted [
+
+	| transformation |
+	transformation := self 
+extractSource: '#( #x )' 
+fromSource: 'm 
+		^ #( #x )'
+withNewSelector: #extractedMethod.
+	transformation generateChanges.
+
+	self 
+		assert: (class parseTreeForSelector: #extractedMethod)
+		equals: (self parseMethod: 'extractedMethod 
+					^ #( #x )').
+
+	self 
+		assert: (class parseTreeForSelector: #m)
+		equals: (self parseMethod: 'm 
+				^ self extractedMethod')
+]
+
 { #category : 'tests' }
 ReSemanticsOfCompositeExtractMethodRefactoringTest >> testExtractSequenceEndingWithReturnExpectExtracted [
 
@@ -316,6 +370,65 @@ self
 		assert: (class parseTreeForSelector: #m)
 		equals: (self parseMethod: 'm 
 				^ self extractedMethod someMethod')
+]
+
+{ #category : 'tests - failures' }
+ReSemanticsOfCompositeExtractMethodRefactoringTest >> testExtractFirstMessageOfCascadeExpectFailure [
+
+	| transformation |
+	transformation := self 
+extractSource: 'instVar foo' 
+fromSource: 'm 
+		instVar foo; bar'
+withNewSelector: #extractedMethod.
+
+	self should: [ transformation prepareForExecution ]
+		raise: RBRefactoringError.
+	self should: [ transformation generateChanges ]
+		raise: RBRefactoringError.
+	self deny: (class directlyDefinesMethod: #extractedMethod)
+]
+
+{ #category : 'tests - failures' }
+ReSemanticsOfCompositeExtractMethodRefactoringTest >> testExtractLeftSideOfAssignmentExpectFailure [
+
+	| transformation |
+	transformation := self 
+extractSource: 'instVar' 
+fromSource: 'm 
+		instVar := ByteArray new: 16.
+		^ instVar'
+withNewSelector: #extractedMethod.
+
+	self should: [ transformation prepareForExecution ]
+		raise: RBRefactoringError.
+	self should: [ transformation generateChanges ]
+		raise: RBRefactoringError.
+	self deny: (class directlyDefinesMethod: #extractedMethod)
+]
+
+{ #category : 'tests' }
+ReSemanticsOfCompositeExtractMethodRefactoringTest >> testExtractRightSideOfAssignmentExpectExtracted [
+
+	| transformation |
+	transformation := self 
+extractSource: 'ByteArray new: 16' 
+fromSource: 'm 
+		instVar := ByteArray new: 16.
+		^ instVar'
+withNewSelector: #extractedMethod.
+	transformation generateChanges.
+
+	self 
+		assert: (class parseTreeForSelector: #extractedMethod)
+		equals: (self parseMethod: 'extractedMethod 
+					^ ByteArray new: 16').
+
+	self 
+		assert: (class parseTreeForSelector: #m)
+		equals: (self parseMethod: 'm 
+				instVar := self extractedMethod.
+				^ instVar')
 ]
 
 { #category : 'tests - failures' }

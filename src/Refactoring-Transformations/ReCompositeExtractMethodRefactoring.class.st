@@ -109,7 +109,6 @@ ReCompositeExtractMethodRefactoring >> applicabilityPreconditions [
 
 	^ {
 		  self preconditionParsableSubtree.
-		  self preconditionNotInCascadedMessage.
 		  self preconditionTemporariesAreNotReadBeforeWritten.
 		  self preconditionOneAssignmentMaximum.
 		  self preconditionAssignmentsNotReadBeforeWritten.
@@ -396,12 +395,6 @@ ReCompositeExtractMethodRefactoring >> preconditionNoOverrides [
 ]
 
 { #category : 'preconditions' }
-ReCompositeExtractMethodRefactoring >> preconditionNotInCascadedMessage [
-
-	^ ReNotInCascadedMessageCondition new subtree: subtree
-]
-
-{ #category : 'preconditions' }
 ReCompositeExtractMethodRefactoring >> preconditionOneAssignmentMaximum [
 	"When we have one assignment to temp or arg we don't need to worry about other references,
 	since we can return newly assigned value from the extracted method and preserve behavior.
@@ -440,11 +433,12 @@ ReCompositeExtractMethodRefactoring >> prepareForExecution [
 
 	sourceCode ifNil: [ sourceCode := self getSourceFromInterval ].
 	subtree := self calculateSubtree.
-	subtree ifNotNil: [  
-		temporaries := self calculateTemporaries.
-		assignments := self calculateAssignments.
-		arguments := self calculateArguments.
-		needsReturn := self calculateIfReturnIsNeededInCaller]
+	subtree ifNil: [ ^ self ].
+	self validateSelectedNode.
+	temporaries := self calculateTemporaries.
+	assignments := self calculateAssignments.
+	arguments := self calculateArguments.
+	needsReturn := self calculateIfReturnIsNeededInCaller
 ]
 
 { #category : 'accessing' }
@@ -459,6 +453,20 @@ ReCompositeExtractMethodRefactoring >> selectorStartingFrom: aString argumentsSi
 	str := aString.
 	aNumber timesRepeat: [ str := str, '_:' ].
 	^ str asSymbol		
+]
+
+{ #category : 'transforming' }
+ReCompositeExtractMethodRefactoring >> validateSelectedNode [
+
+	| parent |
+	parent := subtree parent.
+	parent ifNil: [ ^ self ].
+	parent isCascade ifTrue: [
+		self refactoringError: 'Cannot extract code in a cascaded message.' ].
+	(parent isAssignment and: [ parent variable == subtree ]) ifTrue: [
+		self refactoringError: 'Cannot extract the left hand side of an assignment.' ].
+	parent isLiteralArray ifTrue: [
+		self refactoringError: 'Cannot extract an element of a literal array.' ]
 ]
 
 { #category : 'querying' }
