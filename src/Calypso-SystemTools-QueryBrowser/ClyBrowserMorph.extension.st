@@ -72,28 +72,23 @@ ClyBrowserMorph >> browseUppercasedReferencesTo: aSymbol inNameRespolver: anEnvi
 
 { #category : '*Calypso-SystemTools-QueryBrowser' }
 ClyBrowserMorph >> spawnQueryBrowserOn: aQuery [
-
-	self spawnQueryBrowserOn: aQuery withState: []
-]
-
-{ #category : '*Calypso-SystemTools-QueryBrowser' }
-ClyBrowserMorph >> spawnQueryBrowserOn: aQuery withState: navigationBlock [
-	| targetQuery |
+	| targetQuery methods |
 	targetQuery := aQuery.
-	aQuery isBoundToEnvironment ifFalse: [
-		targetQuery := aQuery withScope: self defaultNavigationScope].
+	aQuery isBoundToEnvironment ifFalse: [ targetQuery := aQuery withScope: self defaultNavigationScope ].
 
 	targetQuery scope = self systemScope ifTrue: [
 		"If query is empty in system (global) scope then it is empty in any other scope.
 		In that case we do not need a query browser because it will be always empty and useless"
 		targetQuery semiAsync hasEmptyResult ifTrue: [
 			"For slow queries we will not wait and open a browser to indicate execution progress"
-			^ InformativeNotification signal:  'There are no ', targetQuery description ]  ].
+			^ InformativeNotification signal:  'There are no ', targetQuery description ] ].
 
-	self 
-		spawnBrowser: (Smalltalk tools toolNamed: #messageList)
-		withState: [ :browser |
-			browser queryScopes: self allNavigationScopes.
-			browser showResultOf: targetQuery.
-			navigationBlock valueWithPossibleArgs: {browser} ]
+	methods := targetQuery execute allItems.
+	^ (Smalltalk tools toolNamed: #messageList)
+		browse: methods
+		withInitializationBlock: [ :browser |
+			browser
+				methods: methods;
+				title: targetQuery description;
+				acceptBlock: [ :method | targetQuery selectsMethod: method ] ]
 ]
