@@ -8,7 +8,8 @@ Class {
 		'store',
 		'anEntry',
 		'aReference',
-		'otherStore'
+		'otherStore',
+		'directoryForTests'
 	],
 	#category : 'Ombu-Tests',
 	#package : 'Ombu-Tests'
@@ -30,7 +31,8 @@ OmStoreTest >> beforeAndAfterFlushStore: aBlock [
 { #category : 'resources' }
 OmStoreTest >> directoryForTests [
 
-	^ FileLocator temp asFileReference / 'ombu-tests'
+	^ directoryForTests ifNil: [
+		directoryForTests := FileLocator temp asFileReference / ('ombu-tests-', UUID new asString36) ]
 ]
 
 { #category : 'running' }
@@ -56,6 +58,7 @@ OmStoreTest >> tearDown [
 
 	store flush.
 	otherStore flush.
+	directoryForTests ifNotNil: [ directoryForTests ensureDeleteAll ].
 	super tearDown
 ]
 
