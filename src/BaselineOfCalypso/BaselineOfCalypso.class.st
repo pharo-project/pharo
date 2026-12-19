@@ -166,9 +166,7 @@ BaselineOfCalypso >> baseline: spec [
 			with: [ spec requires: #( #'Calypso-SystemTools-FullBrowser' ) ];
 			package: #'Calypso-SystemTools-QueryBrowser-Tests' with: [
 				spec requires: #( #'Calypso-SystemTools-QueryBrowser'
-						   #'Calypso-SystemTools-FullBrowser-Tests' ) ];
-			package: #'Calypso-SystemTools-OldToolCompatibillity'
-			with: [ spec requires: #( #'Calypso-SystemTools-QueryBrowser' ) ].
+						   #'Calypso-SystemTools-FullBrowser-Tests' ) ].
 
 		spec
 			group: 'CoreEnvironment' with: #( #'CalypsoNavigationModel' );
@@ -193,7 +191,6 @@ BaselineOfCalypso >> baseline: spec [
 				   #'Calypso-SystemTools-QueryBrowser'
 				   #'Calypso-SystemPlugins-Traits-Browser'
 				   #'Calypso-SystemPlugins-SUnit-Browser'
-				   #'Calypso-SystemTools-OldToolCompatibillity'
 				   #'Calypso-SystemPlugins-Critic-Browser'
 				   'Calypso-SystemPlugins-InheritanceAnalysis-Browser'
 				   #'Calypso-SystemPlugins-MethodDiffTool'
