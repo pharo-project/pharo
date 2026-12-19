@@ -367,7 +367,13 @@ ZipArchiveMember >> extractInDirectory: aDirectory [
 ZipArchiveMember >> extractInDirectory: dir withoutInformingOverwrite: overwrite [
 	"Extract myself to dir without informing user whether to overwrite existing file"
 
-	self extractToFileNamed: self localFileName inDirectory: dir overwrite: overwrite
+	| path |
+	path := self splitFileName.
+	path ifEmpty: [ ^ self ensureExtractionTarget: dir isInside: dir ].
+	self
+		extractToFileNamed: ('/' join: path)
+		inDirectory: dir
+		overwrite: overwrite
 ]
 
 { #category : 'extraction' }
@@ -418,7 +424,7 @@ ZipArchiveMember >> extractToFileNamed: aLocalFileName inDirectory: dir overwrit
 
 	| file |
 	self isEncrypted ifTrue: [ ^ self error: 'encryption unsupported' ].
-	file := dir / aLocalFileName.
+	file := (aLocalFileName findTokens: '/\') inject: dir into: [ :base :part | base / part ].
 	self ensureExtractionTarget: file isInside: dir.
 	self isDirectory
 		ifTrue: [ file ensureCreateDirectory ]
@@ -431,6 +437,7 @@ ZipArchiveMember >> extractToFileNamed: aLocalFileName inDirectory: dir overwrit
 										ensureCreateFile;
 										binaryWriteStreamDo: [ :stream | self extractTo: stream ] ] ]
 					ifFalse: [
+							file parent ensureCreateDirectory.
 							file
 								ensureCreateFile;
 								binaryWriteStreamDo: [ :stream | self extractTo: stream ] ] ]
