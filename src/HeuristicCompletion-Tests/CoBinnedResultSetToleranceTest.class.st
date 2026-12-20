@@ -13,6 +13,16 @@ Class {
 	#tag : 'Core'
 }
 
+{ #category : 'private' }
+CoBinnedResultSetToleranceTest >> selectorResultSet [
+	"As built by CoASTResultSetBuilder, the fetcher keeps a narrow history."
+
+	systemNavigation selectors: #( portion printOn: ).
+	^ CoBinnedResultSet fetcher: (CoGlobalSelectorFetcher new
+		   systemNavigation: systemNavigation;
+		   yourself) withoutRepetition withNarrowHistory
+]
+
 { #category : 'running' }
 CoBinnedResultSetToleranceTest >> setUp [
 
@@ -97,9 +107,40 @@ CoBinnedResultSetToleranceTest >> testApproximateMatchesLimitStopsTheScan [
 ]
 
 { #category : 'tests' }
+CoBinnedResultSetToleranceTest >> testBinsHaveTheirOwnSettings [
+
+	| filter entry disabled |
+	filter := CoCaseSensitiveBeginsWithFilter filterString: 'drgee'.
+	entry := CoSelectorEntry contents: 'degree' node: nil.
+	disabled := CoToleranceBin new
+		            enabled: false;
+		            yourself.
+
+	self deny: (disabled accepts: entry for: filter).
+	self assert: (CoToleranceBin new accepts: entry for: filter)
+]
+
+{ #category : 'tests' }
+CoBinnedResultSetToleranceTest >> testChangingTheDefaultsKeepsTheSettingsOfABin [
+
+	| tolerance subsequence |
+	tolerance := CoToleranceBin new.
+	subsequence := CoSubsequenceBin new.
+	CoToleranceBin disable.
+	CoToleranceBin rate: 0.1.
+	CoSubsequenceBin abbreviationMatchingEnabled: false.
+
+	self assert: tolerance enabled.
+	self assert: tolerance rate equals: CoToleranceBin defaultRate.
+	self assert: subsequence enabled
+]
+
+{ #category : 'tests' }
 CoBinnedResultSetToleranceTest >> testDisabledToleranceFindsNoTypo [
 
-	CoToleranceBin disable.
+	completion bins: { (CoToleranceBin new
+		 enabled: false;
+		 yourself) }.
 	completion filter: (CoBeginsWithFilter caseSensitive: true filterString: 'SpPresneter').
 
 	self assertEmpty: (completion first: 20)
@@ -122,7 +163,11 @@ CoBinnedResultSetToleranceTest >> testExactAndFuzzyMatchesOrder [
 	"Exact matches appear before approximate ones"
 
 	| candidates |
-	CoToleranceBin rate: 0.3.
+	completion bins: {
+		CoBeginsWithBin new.
+		(CoToleranceBin new
+			 rate: 0.3;
+			 yourself) }.
 	completion filter: (CoBeginsWithFilter caseSensitive: true filterString: 'SpPresenter').
 	candidates := (completion fetch: 20) results.
 	self assert: ((candidates first: 2) collect: [ :e | e contents ] as: Array) equals: #( 'SpPresenter' 'SpPresenterBuilder' )
@@ -133,7 +178,9 @@ CoBinnedResultSetToleranceTest >> testFuzzyMatchesOrder [
 	"Approximate matches are ordered from the closest"
 
 	| candidates |
-	CoToleranceBin rate: 0.8.
+	completion bins: { (CoToleranceBin new
+		 rate: 0.8;
+		 yourself) }.
 	completion filter: (CoBeginsWithFilter caseSensitive: true filterString: 'SpPreseny').
 	candidates := (completion fetch: 20) results.
 	self assert: ((candidates first: 2) collect: [ :e | e contents ] as: Array) equals: #( 'SpPresenter' 'SpPresenterBuilder' )
@@ -147,6 +194,28 @@ CoBinnedResultSetToleranceTest >> testMissingLetterRanksBeforeFurtherMatches [
 	filter := CoCaseSensitiveBeginsWithFilter filterString: 'dgree'.
 	#( dareToCompare deregisterSemaphore degrees ) do: [ :each | bin add: (CoSelectorEntry contents: each node: nil) for: filter ].
 	self assert: (bin results collect: [ :each | each contents ] as: Array) equals: #( degrees dareToCompare deregisterSemaphore )
+]
+
+{ #category : 'tests' }
+CoBinnedResultSetToleranceTest >> testSelectorTypoIsFoundWithoutAbbreviations [
+
+	CoSubsequenceBin abbreviationMatchingEnabled: false.
+	completion := self selectorResultSet.
+	completion filter: (CoBeginsWithFilter caseSensitive: true filterString: 'porintOn:').
+
+	self assert: ((completion first: 20) collect: [ :each | each contents ] as: Array) equals: #( printOn: )
+]
+
+{ #category : 'tests' }
+CoBinnedResultSetToleranceTest >> testSelectorTypoIsFoundWithoutAbbreviationsWhileTyping [
+
+	CoSubsequenceBin abbreviationMatchingEnabled: false.
+	completion := self selectorResultSet.
+	completion filter: (CoBeginsWithFilter caseSensitive: true filterString: 'por').
+	self assert: ((completion first: 20) collect: [ :each | each contents ] as: Array) equals: #( portion ).
+	completion replaceFilterWith: (CoBeginsWithFilter caseSensitive: true filterString: 'porintOn:').
+
+	self assert: ((completion first: 20) collect: [ :each | each contents ] as: Array) equals: #( printOn: )
 ]
 
 { #category : 'tests' }
