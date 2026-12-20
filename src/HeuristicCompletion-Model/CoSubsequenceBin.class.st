@@ -18,7 +18,7 @@ CoSubsequenceBin instanceOnMistypedDegree
 
 ## Usage
 
-The setting *Code Completion > Abbreviation matching* turns me on or off; it is off by default (`CoSubsequenceBin abbreviationMatchingEnabled:`). When I am off, I accept no entry, and `CoGlobalSelectorFetcher` goes back to its shortened prefix instead of scanning every selector with the first letter of the token.
+The setting *Code Completion > Abbreviation matching* turns me on or off; it is on by default (`CoSubsequenceBin abbreviationMatchingEnabled:`). When I am off, I accept no entry, and `CoGlobalSelectorFetcher` goes back to its shortened prefix instead of scanning every selector with the first letter of the token.
 
 ## Implementation Notes
 
@@ -38,7 +38,7 @@ Class {
 { #category : 'settings' }
 CoSubsequenceBin class >> abbreviationMatchingEnabled [
 
-	^ AbbreviationMatchingEnabled ifNil: [ AbbreviationMatchingEnabled := false ]
+	^ AbbreviationMatchingEnabled ifNil: [ AbbreviationMatchingEnabled := true ]
 ]
 
 { #category : 'settings' }
@@ -156,7 +156,7 @@ CoSubsequenceBin class >> settingsOn: aBuilder [
 	(aBuilder setting: #abbreviationMatchingEnabled)
 		parentName: #'Code Completion';
 		target: self;
-		defaultValue: false;
+		defaultValue: true;
 		label: 'Abbreviation matching';
 		description:
 			'Also propose entries whose letters contain the typed token in order, starting with the same letter, such as SpPresenterBuilder for SPB or degree for dgr. With 2 typed characters, only the starts of words count, such as OrderedCollection for OC.'

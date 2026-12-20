@@ -11,21 +11,22 @@ CoToleranceBin instanceOnMistypedDegree
 
 - Only the start of the entry counts: the untyped rest of a name is irrelevant to what was typed so far.
 - I reject entries with a different number of colons than the token, so that keyword selectors keep their arity.
-- I accept nothing for tokens shorter than `minimumTokenSize` (2 by default): one or two characters would match almost everything.
+- I accept nothing for tokens shorter than `minimumTokenSize` (4 by default): on 3 characters one edit is a third of the token, so `BlL` would match every name starting with `Bl` plus any letter.
 
 ## Usage
 
-My settings are global, on the class side: `rate:` (0.4 by default), `minimumTokenSize:`, `enable`, `disable` and `reset`. They apply to every completion at once.
+My settings are global, on the class side: `enable` and `disable` (I am enabled by default), `rate:` (0.4 by default), `minimumTokenSize:` and `reset`. Disabling me keeps my rate. They apply to every completion at once.
 
 ## Implementation Notes
 
 - The distance computation stops as soon as a row exceeds the allowed number of edits.
-- I sort my entries again at each addition; bins hold few entries (the menu shows 20), so this stays cheap.
+- The scores of my entries are kept by `CoResultBin>>insert:score:before:`, so adding an entry does not sort the others again.
 "
 Class {
 	#name : 'CoToleranceBin',
 	#superclass : 'CoResultBin',
 	#classVars : [
+		'Enabled',
 		'MinimumTokenSize',
 		'Rate'
 	],
@@ -81,19 +82,25 @@ CoToleranceBin class >> defaultRate [
 { #category : 'configuration' }
 CoToleranceBin class >> disable [
 
-	Rate := 0
+	self enabled: false
 ]
 
 { #category : 'configuration' }
 CoToleranceBin class >> enable [
 
-	Rate := self defaultRate
+	self enabled: true
 ]
 
 { #category : 'configuration' }
 CoToleranceBin class >> enabled [
 
-	^ Rate > 0
+	^ Enabled ifNil: [ Enabled := true ]
+]
+
+{ #category : 'configuration' }
+CoToleranceBin class >> enabled: aBoolean [
+
+	Enabled := aBoolean
 ]
 
 { #category : 'class initialization' }
@@ -139,6 +146,7 @@ CoToleranceBin class >> rate: aNumber [
 { #category : 'class initialization' }
 CoToleranceBin class >> reset [
 
+	self enable.
 	Rate := self defaultRate.
 	MinimumTokenSize := self defaultMinimumTokenSize
 ]

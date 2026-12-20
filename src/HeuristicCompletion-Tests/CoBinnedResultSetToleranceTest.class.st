@@ -5,7 +5,8 @@ Class {
 		'completion',
 		'rate',
 		'abbreviationMatching',
-		'caseSensitive'
+		'caseSensitive',
+		'toleranceEnabled'
 	],
 	#category : 'HeuristicCompletion-Tests-Core',
 	#package : 'HeuristicCompletion-Tests',
@@ -16,8 +17,10 @@ Class {
 CoBinnedResultSetToleranceTest >> setUp [
 
 	super setUp.
-	rate := CoToleranceBin rate.
+	toleranceEnabled := CoToleranceBin enabled.
 	CoToleranceBin enable.
+	rate := CoToleranceBin rate.
+	CoToleranceBin rate: CoToleranceBin defaultRate.
 	abbreviationMatching := CoSubsequenceBin abbreviationMatchingEnabled.
 	CoSubsequenceBin abbreviationMatchingEnabled: true.
 	caseSensitive := NECPreferences caseSensitive.
@@ -36,6 +39,7 @@ CoBinnedResultSetToleranceTest >> setUp [
 { #category : 'running' }
 CoBinnedResultSetToleranceTest >> tearDown [
 
+	CoToleranceBin enabled: toleranceEnabled.
 	CoToleranceBin rate: rate.
 	CoSubsequenceBin abbreviationMatchingEnabled: abbreviationMatching.
 	NECPreferences caseSensitive: caseSensitive.
@@ -93,6 +97,27 @@ CoBinnedResultSetToleranceTest >> testApproximateMatchesLimitStopsTheScan [
 ]
 
 { #category : 'tests' }
+CoBinnedResultSetToleranceTest >> testDisabledToleranceFindsNoTypo [
+
+	CoToleranceBin disable.
+	completion filter: (CoBeginsWithFilter caseSensitive: true filterString: 'SpPresneter').
+
+	self assertEmpty: (completion first: 20)
+]
+
+{ #category : 'tests' }
+CoBinnedResultSetToleranceTest >> testDisablingToleranceKeepsItsRate [
+
+	CoToleranceBin rate: 0.3.
+	CoToleranceBin disable.
+	self deny: CoToleranceBin enabled.
+
+	CoToleranceBin enable.
+	self assert: CoToleranceBin enabled.
+	self assert: CoToleranceBin rate equals: 0.3
+]
+
+{ #category : 'tests' }
 CoBinnedResultSetToleranceTest >> testExactAndFuzzyMatchesOrder [
 	"Exact matches appear before approximate ones"
 
@@ -140,6 +165,15 @@ CoBinnedResultSetToleranceTest >> testSubsequenceIgnoresOneCharacterTokens [
 	self deny: (CoSubsequenceBin new
 		 accepts: (CoGlobalEntry contents: 'OrderedCollection' node: nil)
 		 for: (CoCaseSensitiveBeginsWithFilter filterString: 'C'))
+]
+
+{ #category : 'tests' }
+CoBinnedResultSetToleranceTest >> testSubsequenceIsEnabledByDefault [
+	"nil is the value of the setting before anyone changes it. tearDown restores the setting."
+
+	CoSubsequenceBin abbreviationMatchingEnabled: nil.
+
+	self assert: CoSubsequenceBin abbreviationMatchingEnabled
 ]
 
 { #category : 'tests' }
@@ -192,6 +226,15 @@ CoBinnedResultSetToleranceTest >> testToleranceIgnoresCaseWhenSettingIsCaseInsen
 	self assert: (CoToleranceBin new
 		 accepts: (CoGlobalEntry contents: 'StDebugger' node: nil)
 		 for: (CoCaseSensitiveBeginsWithFilter filterString: 'Sdeb'))
+]
+
+{ #category : 'tests' }
+CoBinnedResultSetToleranceTest >> testToleranceIsEnabledByDefault [
+	"nil is the value before anyone changes it. tearDown restores it."
+
+	CoToleranceBin enabled: nil.
+
+	self assert: CoToleranceBin enabled
 ]
 
 { #category : 'tests' }
