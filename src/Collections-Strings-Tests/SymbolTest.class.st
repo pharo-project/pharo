@@ -405,6 +405,47 @@ SymbolTest >> testEndsWithAColon [
 	self deny: #fred endsWithAColon
 ]
 
+{ #category : 'tests - interning' }
+SymbolTest >> testInternConcurrently [
+	"Processes that intern the same new strings while the tables grow must all get the same Symbols."
+
+	| prefix strings results done processes |
+	prefix := 'testInternConcurrently' , Time microsecondClockValue printString , '_'.
+	strings := (1 to: 3000) collect: [ :i | prefix , i printString ].
+	results := Array new: 4.
+	done := Semaphore new.
+	processes := (1 to: results size) collect: [ :p |
+		             [
+			             results at: p put: (strings collect: [ :each |
+				              each size \\ 7 = 0 ifTrue: [ Processor yield ].
+				              each asSymbol ]).
+			             done signal ] newProcess ].
+	processes do: [ :each | each resume ].
+	processes do: [ :each | self deny: (done waitTimeoutSeconds: 10) ].
+	results allButFirst do: [ :each | each with: results first do: [ :a :b | self assert: a identicalTo: b ] ].
+	results first with: strings do: [ :symbol :string |
+		self assert: symbol isSymbol.
+		self assert: symbol asString equals: string ]
+]
+
+{ #category : 'tests - interning' }
+SymbolTest >> testInternExistingAnswersSameSymbol [
+
+	self assert: 'testInternExistingAnswersSameSymbol' copy asSymbol identicalTo: #testInternExistingAnswersSameSymbol.
+	self assert: (Symbol intern: #testInternExistingAnswersSameSymbol) identicalTo: #testInternExistingAnswersSameSymbol
+]
+
+{ #category : 'tests - interning' }
+SymbolTest >> testInternOctetWideStringAnswersByteSymbol [
+
+	| string symbol |
+	string := ('testInternOctetWideString' , Time microsecondClockValue printString) asWideString.
+	symbol := string asSymbol.
+	self assert: symbol class equals: ByteSymbol.
+	self assert: symbol asString equals: string.
+	self assert: string asByteString asSymbol identicalTo: symbol
+]
+
 { #category : 'tests' }
 SymbolTest >> testIsLiteralSymbol [
 
