@@ -230,6 +230,24 @@ ShClassInstallerTest >> testChangingTheLayoutOfABitsClassMigratesItsInstances [
 ]
 
 { #category : 'tests' }
+ShClassInstallerTest >> testChangingTheSuperclassLooksUpInheritedMethodsAgain [
+	"The virtual machine must not run the methods found before the change, see https://github.com/pharo-project/pharo-vm/issues/1250"
+
+	| send |
+	superClass := self newClass: #ShCITestClass slots: #(  ).
+	superClass compile: 'printString ^ ''old'''.
+	superClass2 := self newClass: #ShCITestClass2 slots: #(  ).
+	superClass2 compile: 'printString ^ ''new'''.
+	subClass := self newClass: #ShCISubTestClass superclass: superClass slots: #(  ).
+	send := [ :object | object printString ].
+	10 timesRepeat: [ self assert: (send value: subClass new) equals: 'old' ].
+
+	subClass := self newClass: #ShCISubTestClass superclass: superClass2 slots: #(  ).
+
+	self assert: (send value: subClass new) equals: 'new'
+]
+
+{ #category : 'tests' }
 ShClassInstallerTest >> testChangingToABitsLayoutInvalidatesBlockClosures [
 	"A bits class has no fixed field: a block that reads a slot of the old class must not run on a migrated instance.
 	The rebuild leaves the method #block with an undeclared variable, which the test removes."
