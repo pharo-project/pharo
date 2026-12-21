@@ -175,6 +175,30 @@ WeakSet >> like: anObject [
 ]
 
 { #category : 'accessing' }
+WeakSet >> like: anObject hash: aHash [
+	"Like #like:, for a sender that knows the hash of anObject already and looks it up more than once"
+
+	| element |
+	^ (element := array at: (self scanFor: anObject hash: aHash)) == flag
+		  ifFalse: [ element enclosedElement ]
+]
+
+{ #category : 'accessing' }
+WeakSet >> like: anObject hash: aHash ifAbsentAdd: aBlock [
+	"Answer the element that is equal to anObject, whose hash is aHash. If there is none, add the value of aBlock and answer it.
+	This scans once. The value of aBlock has to be equal to anObject, and aBlock must not change the receiver."
+
+	| index element newElement |
+	index := self scanFor: anObject hash: aHash.
+	element := array at: index.
+	"The garbage collector can clear the slot after the scan found it"
+	(element == flag or: [ element == nil ]) ifFalse: [ ^ element enclosedElement ].
+	newElement := aBlock value.
+	self atNewIndex: index put: newElement asCollectionElement.
+	^ newElement
+]
+
+{ #category : 'accessing' }
 WeakSet >> like: anObject ifAbsent: aBlock [
 	"Answer an object in the receiver that is equal to anObject,
 	or evaluate the block if not found. Relies heavily on hash properties"
@@ -237,10 +261,17 @@ WeakSet >> remove: oldObject ifAbsent: aBlock [
 
 { #category : 'private' }
 WeakSet >> scanFor: anObject [
-	"Scan the key array for the first slot containing either flag (indicating an empty slot) or an element that matches anObject. Answer the index of that slot or raise an error if no slot is found. This method will be overridden in various subclasses that have different interpretations for matching elements."
+	"Scan the key array for the first slot containing either flag (indicating an empty slot) or an element that matches anObject. Answer the index of that slot or raise an error if no slot is found."
+
+	^ self scanFor: anObject hash: anObject hash
+]
+
+{ #category : 'private' }
+WeakSet >> scanFor: anObject hash: aHash [
+	"Scan the key array for the first slot containing either flag (indicating an empty slot) or an element that matches anObject, whose hash is aHash. Answer the index of that slot or raise an error if no slot is found. This method will be overridden in various subclasses that have different interpretations for matching elements."
 
 	| index start |
-	index := start := anObject hash \\ array size + 1.
+	index := start := aHash \\ array size + 1.
 	[
 		| element |
 		((element := array at: index) == flag or: [ element enclosedElement = anObject ])
