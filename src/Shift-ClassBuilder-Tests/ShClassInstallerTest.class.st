@@ -561,6 +561,30 @@ ShClassInstallerTest >> testModifyingSuperclassInOtherOrder [
 ]
 
 { #category : 'tests' }
+ShClassInstallerTest >> testRebuildingAClassKeepsTheClassBindingOfSuperSendsInBlocks [
+	"A super send in a block keeps a copy of the class binding, so that the references to the class do not find the method. After a rebuild, it must be the copy that a compilation in the installed class gives, not the temporary binding without name of the build."
+
+	| bindings binding |
+	newClass := self newClass: #ShCITestClass slots: #( a ).
+	newClass compile: 'printString
+		^ ''overridden'''.
+	newClass compile: 'superSendInBlock
+		^ [ [ super printString ] value ] value'.
+
+	newClass := self newClass: #ShCITestClass slots: #( a b ).
+
+	bindings := OrderedCollection new.
+	newClass >> #superSendInBlock allBlocksDo: [ :block | bindings addAll: (block literals select: [ :literal | literal isVariableBinding ]) ].
+	self assert: bindings size equals: 1.
+	binding := bindings first.
+	self assert: binding class identicalTo: newClass binding class.
+	self assert: binding key equals: newClass name.
+	self assert: binding value identicalTo: newClass.
+	self deny: binding identicalTo: newClass binding.
+	self assert: newClass new superSendInBlock equals: 'a ShCITestClass'
+]
+
+{ #category : 'tests' }
 ShClassInstallerTest >> testRecompilingAClassKeepExtensionMethodsAsExtension [
 	"This is a regression test were recompiling a class was considering that all extension method became defined methods."
 
