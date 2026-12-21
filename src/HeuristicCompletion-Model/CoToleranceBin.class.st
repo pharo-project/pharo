@@ -11,21 +11,27 @@ CoToleranceBin instanceOnMistypedDegree
 
 - Only the start of the entry counts: the untyped rest of a name is irrelevant to what was typed so far.
 - I reject entries with a different number of colons than the token, so that keyword selectors keep their arity.
-- I accept nothing for tokens shorter than `minimumTokenSize` (2 by default): one or two characters would match almost everything.
+- I accept nothing for tokens shorter than `minimumTokenSize` (4 by default): on 3 characters one edit is a third of the token, so `BlL` would match every name starting with `Bl` plus any letter.
 
 ## Usage
 
-My settings are global, on the class side: `rate:` (0.4 by default), `minimumTokenSize:`, `enable`, `disable` and `reset`. They apply to every completion at once.
+I have my own settings: `enabled:`, `rate:` and `minimumTokenSize:`. Set them before my result set reads its first entry. Their defaults are on the class side: `enable` and `disable` (enabled by default), `rate:` (0.4), `minimumTokenSize:` (4) and `reset`. Disabling me keeps my rate. Changing a default applies to the bins created after it.
 
 ## Implementation Notes
 
 - The distance computation stops as soon as a row exceeds the allowed number of edits.
-- I sort my entries again at each addition; bins hold few entries (the menu shows 20), so this stays cheap.
+- The scores of my entries are kept by `CoResultBin>>insert:score:before:`, so adding an entry does not sort the others again.
 "
 Class {
 	#name : 'CoToleranceBin',
 	#superclass : 'CoResultBin',
+	#instVars : [
+		'enabled',
+		'rate',
+		'minimumTokenSize'
+	],
 	#classVars : [
+		'Enabled',
 		'MinimumTokenSize',
 		'Rate'
 	],
@@ -81,19 +87,25 @@ CoToleranceBin class >> defaultRate [
 { #category : 'configuration' }
 CoToleranceBin class >> disable [
 
-	Rate := 0
+	self enabled: false
 ]
 
 { #category : 'configuration' }
 CoToleranceBin class >> enable [
 
-	Rate := self defaultRate
+	self enabled: true
 ]
 
 { #category : 'configuration' }
 CoToleranceBin class >> enabled [
 
-	^ Rate > 0
+	^ Enabled ifNil: [ Enabled := true ]
+]
+
+{ #category : 'configuration' }
+CoToleranceBin class >> enabled: aBoolean [
+
+	Enabled := aBoolean
 ]
 
 { #category : 'class initialization' }
@@ -139,42 +151,9 @@ CoToleranceBin class >> rate: aNumber [
 { #category : 'class initialization' }
 CoToleranceBin class >> reset [
 
+	self enable.
 	Rate := self defaultRate.
 	MinimumTokenSize := self defaultMinimumTokenSize
-]
-
-{ #category : 'algorithms' }
-CoToleranceBin class >> scoreForCandidate: aCandidateString token: aTokenString caseSensitive: aBoolean [
-	"Answer how far the start of aCandidateString is from aTokenString, between 0 (excluded) and 1, or nil when the candidate is not an approximate match: it begins with the token, it does not begin with the first character of the token, it is too far, or the tolerance does not apply.
-	The first character is never an edit: a typo rarely hits the first letter, and allowing it brought names such as IdentityBag for Sde."
-
-	| candidate token maxEdits distance |
-	candidate := aCandidateString asString.
-	token := aTokenString asString.
-	aBoolean ifFalse: [
-		candidate := candidate asLowercase.
-		token := token asLowercase ].
-	(self shouldTryFuzzyFor: token candidate: candidate) ifFalse: [ ^ nil ].
-	candidate first = token first ifFalse: [ ^ nil ].
-	(candidate beginsWith: token) ifTrue: [ ^ nil ].
-	maxEdits := (Rate * token size) floor.
-	maxEdits <= 0 ifTrue: [ ^ nil ].
-	"Only the start of the candidate counts: its untyped suffix is irrelevant. A prefix longer than token size + maxEdits cannot be closer."
-	distance := self
-		            damerauLevenshteinPrefixDistanceOf: token
-		            in: (candidate first: (token size + maxEdits min: candidate size))
-		            maxDistance: maxEdits.
-	(distance isNil or: [ distance isZero ]) ifTrue: [ ^ nil ].
-	^ distance / token size
-]
-
-{ #category : 'algorithms' }
-CoToleranceBin class >> shouldTryFuzzyFor: token candidate: candidate [
-
-	self enabled ifFalse: [ ^ false ].
-	(token size < self minimumTokenSize or: [ candidate isEmpty ]) ifTrue: [ ^ false ].
-	"Keep keyword arity stable"
-	^ (token occurrencesOf: $:) = (candidate occurrencesOf: $:)
 ]
 
 { #category : 'testing' }
@@ -193,12 +172,95 @@ CoToleranceBin >> add: anEntry for: aFilter [
 		before: [ :score :other | score < other ]
 ]
 
+{ #category : 'accessing' }
+CoToleranceBin >> enabled [
+
+	^ enabled
+]
+
+{ #category : 'accessing' }
+CoToleranceBin >> enabled: aBoolean [
+
+	enabled := aBoolean
+]
+
+{ #category : 'initialization' }
+CoToleranceBin >> initialize [
+
+	super initialize.
+	enabled := self class enabled.
+	rate := self class rate.
+	minimumTokenSize := self class minimumTokenSize
+]
+
+{ #category : 'testing' }
+CoToleranceBin >> matchesBeyondPrefix [
+
+	^ enabled
+]
+
+{ #category : 'accessing' }
+CoToleranceBin >> minimumTokenSize [
+
+	^ minimumTokenSize
+]
+
+{ #category : 'accessing' }
+CoToleranceBin >> minimumTokenSize: anInteger [
+
+	minimumTokenSize := anInteger max: 1
+]
+
+{ #category : 'accessing' }
+CoToleranceBin >> rate [
+
+	^ rate
+]
+
+{ #category : 'accessing' }
+CoToleranceBin >> rate: aNumber [
+	"The part of the token that can be wrong, between 0 and 1."
+
+	rate := (aNumber max: 0) min: 1
+]
+
+{ #category : 'private' }
+CoToleranceBin >> scoreForCandidate: aCandidateString token: aTokenString caseSensitive: aBoolean [
+	"Answer how far the start of aCandidateString is from aTokenString, between 0 (excluded) and 1, or nil when the candidate is not an approximate match: it begins with the token, it does not begin with the first character of the token, it is too far, or the tolerance does not apply.
+	The first character is never an edit: a typo rarely hits the first letter, and allowing it brought names such as IdentityBag for Sde."
+
+	| candidate token maxEdits distance |
+	candidate := aCandidateString asString.
+	token := aTokenString asString.
+	aBoolean ifFalse: [
+		candidate := candidate asLowercase.
+		token := token asLowercase ].
+	(self shouldTryFuzzyFor: token candidate: candidate) ifFalse: [ ^ nil ].
+	candidate first = token first ifFalse: [ ^ nil ].
+	(candidate beginsWith: token) ifTrue: [ ^ nil ].
+	maxEdits := (rate * token size) floor.
+	maxEdits <= 0 ifTrue: [ ^ nil ].
+	"Only the start of the candidate counts: its untyped suffix is irrelevant. A prefix longer than token size + maxEdits cannot be closer."
+	distance := self class
+		            damerauLevenshteinPrefixDistanceOf: token
+		            in: (candidate first: (token size + maxEdits min: candidate size))
+		            maxDistance: maxEdits.
+	(distance isNil or: [ distance isZero ]) ifTrue: [ ^ nil ].
+	^ distance / token size
+]
+
 { #category : 'private' }
 CoToleranceBin >> scoreOf: anEntry for: aFilter [
 	"Compare with the case sensitivity of the Code Completion settings, not with the one of aFilter: the result set builders may give a case-sensitive filter whatever the setting."
 
-	^ self class 
-		scoreForCandidate: anEntry contents 
-		token: aFilter completionString 
-		caseSensitive: NECPreferences caseSensitive
+	^ self scoreForCandidate: anEntry contents token: aFilter completionString caseSensitive: NECPreferences caseSensitive
+]
+
+{ #category : 'private' }
+CoToleranceBin >> shouldTryFuzzyFor: token candidate: candidate [
+
+	enabled ifFalse: [ ^ false ].
+	(token size < minimumTokenSize or: [ candidate isEmpty ]) ifTrue: [ ^ false ].
+	"Keep keyword arity stable"
+	^ (token occurrencesOf: $:) = (candidate occurrencesOf: $:)
 ]
