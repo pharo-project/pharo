@@ -66,6 +66,38 @@ TraitCompositionTest >> testEmptyTrait [
 	self assertEmpty: composition traits
 ]
 
+{ #category : 'tests' }
+TraitCompositionTest >> testEqualsComparesAliases [
+
+	self deny: self t1 @ { (#first -> #m11) } equals: self t1 @ { (#second -> #m11) }.
+	self assert: self t1 @ { (#first -> #m11) } equals: self t1 @ { (#first -> #m11) }.
+	self assert: (self t1 @ { (#first -> #m11) }) hash equals: (self t1 @ { (#first -> #m11) }) hash
+]
+
+{ #category : 'tests' }
+TraitCompositionTest >> testEqualsComparesExclusions [
+
+	self deny: self t1 - { #m11 } equals: self t1 - { #m12 }.
+	self assert: self t1 - { #m11. #m12 } equals: self t1 - { #m12. #m11 }.
+	self assert: (self t1 - { #m11. #m12 }) hash equals: (self t1 - { #m12. #m11 }) hash
+]
+
+{ #category : 'tests' }
+TraitCompositionTest >> testEqualsComparesPrecedence [
+
+	self deny: (self t1 + self t2 withPrecedenceOf: self t1) equals: (self t1 + self t2 withPrecedenceOf: self t2).
+	self assert: (self t1 + self t2 withPrecedenceOf: self t1) equals: (self t1 + self t2 withPrecedenceOf: self t1)
+]
+
+{ #category : 'tests' }
+TraitCompositionTest >> testEqualsComparesRemovedAndRenamedSlots [
+
+	self deny: self t1 -- #( first ) equals: self t1 -- #( second ).
+	self assert: self t1 -- #( first second ) equals: self t1 -- #( second first ).
+	self deny: self t1 @@ { (#first -> #renamed) } equals: self t1 @@ { (#first -> #other) }.
+	self assert: self t1 @@ { (#first -> #renamed) } equals: self t1 @@ { (#first -> #renamed) }
+]
+
 { #category : 'tests - basic' }
 TraitCompositionTest >> testInvalidComposition [
 	self t1 @ {(#a -> #b)} @ {(#x -> #y)}.
