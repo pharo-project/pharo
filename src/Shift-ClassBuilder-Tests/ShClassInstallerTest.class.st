@@ -203,6 +203,54 @@ ShClassInstallerTest >> testChangingSuperclassToOther [
 ]
 
 { #category : 'tests' }
+ShClassInstallerTest >> testChangingTheLayoutOfABitsClassMigratesItsInstances [
+	"The migration asked the size of the layout, which a bits layout does not answer: the instances were not migrated and the error was lost.
+	The installer copies the indexed fields one by one, so a byte becomes a word of the same value. This test fixes that choice."
+
+	| instance |
+	newClass := ShiftClassInstaller make: [ :builder |
+		            builder
+			            name: #ShCITestClass;
+			            layout: ByteLayout;
+			            package: self generatedClassesPackageName ].
+	instance := newClass new: 2.
+	instance
+		basicAt: 1 put: 10;
+		basicAt: 2 put: 20.
+
+	newClass := ShiftClassInstaller make: [ :builder |
+		            builder
+			            name: #ShCITestClass;
+			            layout: WordLayout;
+			            package: self generatedClassesPackageName ].
+
+	self assert: instance class identicalTo: newClass.
+	self assert: newClass isWords.
+	self assert: (instance basicAt: 2) equals: 20
+]
+
+{ #category : 'tests' }
+ShClassInstallerTest >> testChangingToABitsLayoutInvalidatesBlockClosures [
+	"A bits class has no fixed field: a block that reads a slot of the old class must not run on a migrated instance.
+	The rebuild leaves the method #block with an undeclared variable, which the test removes."
+
+	| block |
+	newClass := self newClass: #ShCITestClass slots: #( slotReadByABlock ).
+	newClass compile: 'block
+		^ [ slotReadByABlock ]'.
+	block := newClass new block.
+
+	[
+		newClass := ShiftClassInstaller make: [ :builder |
+			            builder
+				            name: #ShCITestClass;
+				            layout: ByteLayout;
+				            package: self generatedClassesPackageName ].
+
+		self should: [ block value ] raise: Error ] ensure: [ self class environment undeclaredRegistry removeKey: #slotReadByABlock ifAbsent: [ nil ] ]
+]
+
+{ #category : 'tests' }
 ShClassInstallerTest >> testClassWithComment [
 
 	newClass := ShiftClassInstaller make: [ :builder |
