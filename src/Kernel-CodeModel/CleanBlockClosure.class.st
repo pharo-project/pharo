@@ -122,6 +122,12 @@ CleanBlockClosure >> readsField: varIndex [
 ]
 
 { #category : 'scanning' }
+CleanBlockClosure >> readsRef: literalAssociation [
+	"Clean blocks can access Literal Variables"
+	^self compiledBlock readsRef: literalAssociation
+]
+
+{ #category : 'scanning' }
 CleanBlockClosure >> readsSelf [
 	"Clean blocks by definition do not access self"
 	^false

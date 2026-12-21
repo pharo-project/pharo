@@ -487,6 +487,20 @@ CompiledCodeTest >> testReadsRef [
 ]
 
 { #category : 'tests - scanning' }
+CompiledCodeTest >> testReadsRefInACleanBlock [
+
+	| method |
+	method := OpalCompiler new
+		          class: Object;
+		          source: 'foo ^ [ Array ]';
+		          compile.
+
+	self assert: method literals first isClean.
+	self assert: (method readsRef: Array binding).
+	self deny: (method readsRef: Object binding)
+]
+
+{ #category : 'tests - scanning' }
 CompiledCodeTest >> testReadsSelf [
 	| method |
 	method := self class >> #methodSendingDoitToSelf.
