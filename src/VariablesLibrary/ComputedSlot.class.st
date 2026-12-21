@@ -27,6 +27,11 @@ ComputedSlot >> = other [
 	^ super = other and: [block = other block]
 ]
 
+{ #category : 'accessing' }
+ComputedSlot >> block [
+	^ block
+]
+
 { #category : 'code generation' }
 ComputedSlot >> emitValue: methodBuilder [
 	"generate the bytecode for 'block cull: self'"
@@ -40,7 +45,7 @@ ComputedSlot >> emitValue: methodBuilder [
 ComputedSlot >> hasSameDefinitionAs: otherSlot [
 	"other then #=, we use string comparision for the blocks here"
 	^ (super hasSameDefinitionAs: otherSlot)
-		and: [ block printString = otherSlot block printString ]
+		and: [ self definitionString = otherSlot definitionString ]
 ]
 
 { #category : 'comparing' }
@@ -54,8 +59,10 @@ ComputedSlot >> printOn: aStream [
 		store: self name;
 		nextPutAll: ' => ';
 		nextPutAll: self class name;
-		nextPutAll: ' with: ';
-		print: block
+		nextPutAll: ' with: '.
+	block isBlock
+		ifTrue: [ aStream nextPutAll: block sourceNode formattedCode ]
+		ifFalse: [ aStream print: block ]
 ]
 
 { #category : 'meta-object-protocol' }
