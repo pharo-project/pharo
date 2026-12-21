@@ -94,6 +94,13 @@ ClyVariable >> actualVariable: anObject [
 	actualVariable := anObject
 ]
 
+{ #category : 'testing' }
+ClyVariable >> actualVariableIn: aMethod [
+	"Answer the variable that aMethod accesses when it uses me."
+
+	^ actualVariable
+]
+
 { #category : 'accessing' }
 ClyVariable >> definingClass [
 	^ definingClass
@@ -120,9 +127,9 @@ ClyVariable >> hash [
 { #category : 'testing' }
 ClyVariable >> isAccessedIn: aMethod [
 
-	(self isAccessibleFrom: aMethod origin)	ifFalse: [ ^false ].
+	(self isAccessibleFrom: aMethod origin) ifFalse: [ ^ false ].
 
-	^actualVariable isAccessedIn: aMethod
+	^ (self actualVariableIn: aMethod) isAccessedIn: aMethod
 ]
 
 { #category : 'testing' }
@@ -144,17 +151,17 @@ ClyVariable >> isLive [
 { #category : 'testing' }
 ClyVariable >> isReadIn: aMethod [
 
-	(self isAccessibleFrom: aMethod origin)	ifFalse: [ ^false ].
+	(self isAccessibleFrom: aMethod origin) ifFalse: [ ^ false ].
 
-	^actualVariable isReadIn: aMethod
+	^ (self actualVariableIn: aMethod) isReadIn: aMethod
 ]
 
 { #category : 'testing' }
 ClyVariable >> isWrittenIn: aMethod [
 
-	(self isAccessibleFrom: aMethod origin)	ifFalse: [ ^false ].
+	(self isAccessibleFrom: aMethod origin) ifFalse: [ ^ false ].
 
-	^actualVariable isWrittenIn: aMethod
+	^ (self actualVariableIn: aMethod) isWrittenIn: aMethod
 ]
 
 { #category : 'accessing' }

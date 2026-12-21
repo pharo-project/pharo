@@ -262,15 +262,15 @@ ClyAbstractClassScope >> instanceVariablesDo: aBlock [
 
 { #category : 'private' }
 ClyAbstractClassScope >> instanceVariablesOf: definingClass do: aBlock [
+	"A variable coming from a trait is defined in this trait, as the ones coming from a superclass are defined in this superclass."
 
-	| slots |
 	self metaLevelsOf: definingClass do: [ :concreteMetaLevelClass |
-		"Ugly way to support Pharo7 slots from traits"
-		slots := (concreteMetaLevelClass respondsTo: #localSlots)
-			ifTrue: [ concreteMetaLevelClass localSlots]
-			ifFalse: [ concreteMetaLevelClass slots ].
-		slots do: [:var |
-			aBlock value: (ClyInstanceVariable on: var definedIn: definingClass) ]]
+		concreteMetaLevelClass slots do: [ :slot |
+			| owner |
+			owner := slot isDefinedByOwningClass
+				         ifTrue: [ definingClass ]
+				         ifFalse: [ slot definingClass ].
+			aBlock value: (ClyInstanceVariable on: slot definedIn: owner) ] ]
 ]
 
 { #category : 'meta level' }

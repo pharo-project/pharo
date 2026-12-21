@@ -30,10 +30,24 @@ RGSlot >> defaultParentStub [
 ]
 
 { #category : 'accessing' }
+RGSlot >> definingClass [
+	"Same protocol as Slot. Ring does not know that a slot comes from a trait."
+
+	^ self parent parent
+]
+
+{ #category : 'accessing' }
 RGSlot >> definitionString [
 
 	^ String streamContents: [ :aStream |
 		aStream nextPutAll: '#'; nextPutAll: self name]
+]
+
+{ #category : 'testing' }
+RGSlot >> isDefinedByOwningClass [
+	"Same protocol as Slot. Ring does not know that a slot comes from a trait."
+
+	^ true
 ]
 
 { #category : 'testing' }
