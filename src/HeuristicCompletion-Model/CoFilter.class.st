@@ -53,6 +53,13 @@ CoFilter >> isMoreNarrowThan: anotherFilter [
 ]
 
 { #category : 'testing' }
+CoFilter >> matchesBeyondPrefix [
+	"Answer whether I can accept a name that does not begin with the token."
+
+	^ false
+]
+
+{ #category : 'testing' }
 CoFilter >> negated [
 
 	^ CoNegationFilter new

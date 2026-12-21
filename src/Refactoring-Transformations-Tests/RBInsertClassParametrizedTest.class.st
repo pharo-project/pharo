@@ -225,6 +225,28 @@ RBInsertClassParametrizedTest >> testModelInsertClassFromBehaviorSuperclass [
 ]
 
 { #category : 'tests' }
+RBInsertClassParametrizedTest >> testModelInsertClassKeepsTheKindsOfTheSubclassClassVariables [
+
+	| subclass variable |
+	model defineClass: [ :aBuilder |
+		aBuilder
+			superclassName: #Foo;
+			name: #RBReparentedClass;
+			sharedVariables: { (ReChangeMockClassVariable named: #Shared tag: 5) };
+			package: #'Refactory-Test data' ].
+	subclass := model classNamed: #RBReparentedClass.
+
+	self executeRefactoring: ((rbClass model: model className: #InsertedClass)
+			 superclass: #Foo;
+			 subclasses: { subclass };
+			 packageName: #'Refactoring-Testing').
+
+	variable := subclass classVariables first.
+	self assert: variable class equals: ReChangeMockClassVariable.
+	self assert: variable tag equals: 5
+]
+
+{ #category : 'tests' }
 RBInsertClassParametrizedTest >> testModelInsertClassKeepsTheKindsOfTheSubclassSlots [
 	"Inserting a class redefines each subclass, with the slots of both its sides"
 

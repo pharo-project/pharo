@@ -98,6 +98,14 @@ ObjectLayout >> extendDoubleWord [
 ]
 
 { #category : 'extending' }
+ObjectLayout >> extendEphemeron: aScope [
+	IncompatibleLayoutConflict new
+		layout: self;
+		subType: #ephemeron;
+		signal
+]
+
+{ #category : 'extending' }
 ObjectLayout >> extendSmallInteger [
 	self hasFields ifTrue: [
 		IncompatibleLayoutConflict new
@@ -112,6 +120,14 @@ ObjectLayout >> extendVariable: aScope [
 	IncompatibleLayoutConflict new
 		layout: self;
 		subType: #variable;
+		signal
+]
+
+{ #category : 'extending' }
+ObjectLayout >> extendWeak: aScope [
+	IncompatibleLayoutConflict new
+		layout: self;
+		subType: #weak;
 		signal
 ]
 

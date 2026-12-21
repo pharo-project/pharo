@@ -14,7 +14,7 @@ SycFileOutMethodCommand >> defaultFileName [
 	^ self methods size = 1
 		ifTrue: [
 			method := self methods first.
-			method methodClass name , '-' , method selector ]
+			method methodClass name asString , '-' , method selector ]
 		ifFalse: [ 'methodsfileout' ]
 ]
 

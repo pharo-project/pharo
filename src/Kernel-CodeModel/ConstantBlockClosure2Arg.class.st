@@ -12,6 +12,11 @@ Class {
 }
 
 { #category : 'evaluating' }
+ConstantBlockClosure2Arg >> cull: anArg [
+	self numArgsError: 1
+]
+
+{ #category : 'evaluating' }
 ConstantBlockClosure2Arg >> value [
 	self numArgsError: 0
 ]
