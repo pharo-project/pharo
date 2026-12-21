@@ -34,6 +34,19 @@ TraitBuilderEnhancer class >> isApplicableFor: aBuilder [
 	^ false
 ]
 
+{ #category : 'reading' }
+TraitBuilderEnhancer class >> readClassSideOf: aClass into: aDefinition [
+	"We use #basicTraitComposition and not #traitComposition because #traitComposition adds TraitedClass to the trait composition and we do not have it in the definition"
+
+	aDefinition classTraitComposition: aClass class basicTraitComposition
+]
+
+{ #category : 'reading' }
+TraitBuilderEnhancer class >> readInstanceSideOf: aClass into: aDefinition [
+
+	aDefinition traitComposition: aClass traitComposition
+]
+
 { #category : 'class modifications' }
 TraitBuilderEnhancer >> afterMethodsCompiled: aBuilder [
 	"we need to remove the categories leftover after removing Traits"

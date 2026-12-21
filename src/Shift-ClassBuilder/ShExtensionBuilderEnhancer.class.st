@@ -1,3 +1,8 @@
+"
+I build extensions: classes that add to another class, the one they extend.
+
+I apply when the superclass of the metaclass is `Extension`, as `ShiftClassBuilder>>#beExtension` sets it. The class that an extension extends is data that I add to its definition: `ShClassDefinition>>#extendedClass`.
+"
 Class {
 	#name : 'ShExtensionBuilderEnhancer',
 	#superclass : 'ShDefaultBuilderEnhancer',
@@ -16,6 +21,13 @@ ShExtensionBuilderEnhancer class >> isApplicableFor: aBuilder [
 	aBuilder oldClass class superclass = Extension ifTrue: [ ^ true ].
 
 	^ false
+]
+
+{ #category : 'reading' }
+ShExtensionBuilderEnhancer class >> readInstanceSideOf: aClass into: aDefinition [
+	"An extension knows the class it extends"
+
+	aClass isExtension ifTrue: [ aDefinition extendedClass: aClass extendedClass ]
 ]
 
 { #category : 'events' }
