@@ -564,6 +564,7 @@ ShClassInstallerTest >> testModifyingSuperclassInOtherOrder [
 ShClassInstallerTest >> testRebuildingAClassKeepsTheClassBindingOfSuperSendsInBlocks [
 	"A super send in a block keeps a copy of the class binding, so that the references to the class do not find the method. After a rebuild, it must be the copy that a compilation in the installed class gives, not the temporary binding without name of the build."
 
+	<ignoreNotImplementedSelectors: #( superSendInBlock )>
 	| bindings binding |
 	newClass := self newClass: #ShCITestClass slots: #( a ).
 	newClass compile: 'printString
