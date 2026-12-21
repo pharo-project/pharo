@@ -295,3 +295,29 @@ BMPReadWriterTest >> testRead8BitBmpWithV5InfoHeader [
 		Color red.
 		Color blue }
 ]
+
+{ #category : 'tests - testing' }
+BMPReadWriterTest >> testUnderstandsImageFormatAcceptsV4AndV5Headers [
+
+	#( 40 108 124 ) do: [ :headerSize |
+		| bytes posStream |
+		bytes := self bmpRedBlueWithInfoHeaderSize: headerSize bitCount: 24.
+		posStream := ZnPositionableReadStream on: bytes readStream.
+		self assert: (posStream savingPositionDo: [
+				 (BMPReadWriter on: posStream) understandsImageFormat ]).
+		self assert: posStream position equals: 0 ]
+]
+
+{ #category : 'tests - testing' }
+BMPReadWriterTest >> testUnderstandsImageFormatDoesNotOverflowPositionableStreamForNonBmp [
+
+	| nonBmpBytes posStream |
+	"Simulate a PNG-like stream whose bytes at offset 14..17 decode as a huge little-endian biSize (> 256)"
+	nonBmpBytes := ByteArray new: 512 withAll: 16r42.
+	nonBmpBytes at: 1 put: 16r89; at: 2 put: 16r50; at: 3 put: 16r4E; at: 4 put: 16r47.
+	posStream := ZnPositionableReadStream on: nonBmpBytes readStream.
+
+	self deny: (posStream savingPositionDo: [
+			 (BMPReadWriter on: posStream) understandsImageFormat ]).
+	self assert: posStream position equals: 0
+]

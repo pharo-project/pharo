@@ -18,7 +18,7 @@ CoSubsequenceBin instanceOnMistypedDegree
 
 ## Usage
 
-The setting *Code Completion > Abbreviation matching* turns me on or off; it is off by default (`CoSubsequenceBin abbreviationMatchingEnabled:`). When I am off, I accept no entry, and `CoGlobalSelectorFetcher` goes back to its shortened prefix instead of scanning every selector with the first letter of the token.
+The setting *Code Completion > Abbreviation matching* is the default of my instances; it is on (`CoSubsequenceBin abbreviationMatchingEnabled:`). It applies to the bins created after it changes; `enabled:` changes one bin. When I am off, I accept no entry.
 
 ## Implementation Notes
 
@@ -27,6 +27,9 @@ The setting *Code Completion > Abbreviation matching* turns me on or off; it is 
 Class {
 	#name : 'CoSubsequenceBin',
 	#superclass : 'CoResultBin',
+	#instVars : [
+		'enabled'
+	],
 	#classVars : [
 		'AbbreviationMatchingEnabled'
 	],
@@ -38,7 +41,7 @@ Class {
 { #category : 'settings' }
 CoSubsequenceBin class >> abbreviationMatchingEnabled [
 
-	^ AbbreviationMatchingEnabled ifNil: [ AbbreviationMatchingEnabled := false ]
+	^ AbbreviationMatchingEnabled ifNil: [ AbbreviationMatchingEnabled := true ]
 ]
 
 { #category : 'settings' }
@@ -156,7 +159,7 @@ CoSubsequenceBin class >> settingsOn: aBuilder [
 	(aBuilder setting: #abbreviationMatchingEnabled)
 		parentName: #'Code Completion';
 		target: self;
-		defaultValue: false;
+		defaultValue: true;
 		label: 'Abbreviation matching';
 		description:
 			'Also propose entries whose letters contain the typed token in order, starting with the same letter, such as SpPresenterBuilder for SPB or degree for dgr. With 2 typed characters, only the starts of words count, such as OrderedCollection for OC.'
@@ -190,18 +193,41 @@ CoSubsequenceBin >> add: anEntry for: aFilter [
 	self insert: anEntry score: (self scoreOf: anEntry for: aFilter) before: [ :score :other | score > other ]
 ]
 
+{ #category : 'accessing' }
+CoSubsequenceBin >> enabled [
+
+	^ enabled
+]
+
+{ #category : 'accessing' }
+CoSubsequenceBin >> enabled: aBoolean [
+
+	enabled := aBoolean
+]
+
+{ #category : 'initialization' }
+CoSubsequenceBin >> initialize [
+
+	super initialize.
+	enabled := self class abbreviationMatchingEnabled
+]
+
+{ #category : 'testing' }
+CoSubsequenceBin >> matchesBeyondPrefix [
+
+	^ enabled
+]
+
 { #category : 'private' }
 CoSubsequenceBin >> scoreOf: anEntry for: aFilter [
 	"Answer the abbreviation score of anEntry for the token of aFilter, or nil when I do not accept it."
 
 	| token score |
-	self class abbreviationMatchingEnabled ifFalse: [ ^ nil ].
+	enabled ifFalse: [ ^ nil ].
 	token := aFilter completionString asString.
 	token size < self class minimumTokenSize ifTrue: [ ^ nil ].
 	(token size < self class wordStartsOnlyTokenSize and: [ (self class is: token wordStartsOf: anEntry contents asString) not ])
 		ifTrue: [ ^ nil ].
 	score := self class scoreForCandidate: anEntry contents token: token.
-	^ (score isNotNil and: [ score >= (self class thresholdFor: token) ])
-		  ifTrue: [ score ]
-		  ifFalse: [ nil ]
+	^ (score isNotNil and: [ score >= (self class thresholdFor: token) ]) ifTrue: [ score ]
 ]
