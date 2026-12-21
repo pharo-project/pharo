@@ -4,6 +4,8 @@ I am notified of all the events and modifications performed by the ShiftClassBui
 I am the point of extension to add new features to it in a modular way.
 Also I can configure the builder to add more comparers or do additional things.
 
+One enhancer at most applies to a class: `ShiftClassBuilder>>#detectBuilderEnhancer` uses the subclass whose `isApplicableFor:` answers true, the most specific one when a subclass of it applies too, and me when none does. It signals an error when unrelated enhancers apply, because none of them knows how to build what the others add.
+
 A package that adds data to a class definition, such as Traits, reads it from an existing class in my class side `readInstanceSideOf:into:` and `readClassSideOf:into:`. See `ShClassDefinition`.
 "
 Class {

@@ -139,13 +139,6 @@ ShiftClassBuilder >> builderEnhancer [
 ]
 
 { #category : 'accessing' }
-ShiftClassBuilder >> builderEnhancer: anObject [
-	builderEnhancer := anObject.
-
-	builderEnhancer initializeBuilder: self
-]
-
-{ #category : 'accessing' }
 ShiftClassBuilder >> changeComparers [
 	^ changeComparers
 ]
@@ -280,10 +273,18 @@ ShiftClassBuilder >> definition: aDefinition [
 
 { #category : 'initialization' }
 ShiftClassBuilder >> detectBuilderEnhancer [
+	"The enhancer that applies to my definition, the most specific one when an enhancer and its subclasses apply, the default one when none applies. Several unrelated enhancers that apply are an error: none of them knows how to build what the others add"
 
-	| builderEnhancerClass |
+	| applicableEnhancerClasses builderEnhancerClass |
 
-	builderEnhancerClass := ShDefaultBuilderEnhancer allSubclasses detect: [ :e | e isApplicableFor: self ] ifNone: [ self class defaultBuildEnhancer ].
+	applicableEnhancerClasses := ShDefaultBuilderEnhancer allSubclasses select: [ :e | e isApplicableFor: self ].
+	"A subclass of an applicable enhancer specializes it: it is used instead"
+	applicableEnhancerClasses := applicableEnhancerClasses reject: [ :enhancerClass | applicableEnhancerClasses anySatisfy: [ :another | another inheritsFrom: enhancerClass ] ].
+	applicableEnhancerClasses size > 1 ifTrue: [
+		^ self error: ('Several builder enhancers apply to {1}: {2}' format: {
+				   self name printString.
+				   (applicableEnhancerClasses collect: [ :enhancerClass | enhancerClass name ] as: Array) printString }) ].
+	builderEnhancerClass := applicableEnhancerClasses ifEmpty: [ self class defaultBuildEnhancer ] ifNotEmpty: [ applicableEnhancerClasses first ].
 	builderEnhancer := builderEnhancerClass new.
 
 	builderEnhancer initializeBuilder: self.

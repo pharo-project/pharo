@@ -67,3 +67,21 @@ ShiftClassBuilderDefinitionTest >> testExtensionDataAreNotLookedUpByName [
 	self deny: (ShiftClassBuilder includesSelector: #doesNotUnderstand:).
 	self should: [ ShiftClassBuilder new perform: #extensionThatDoesNotExist ] raise: MessageNotUnderstood
 ]
+
+{ #category : 'tests - enhancers' }
+ShiftClassBuilderDefinitionTest >> testSeveralApplicableEnhancersAreAnError [
+	"Both an extension and a class built by the enhancer mock: no enhancer knows how to build what the other adds"
+
+	self
+		should: [ (Extension << #ShClassBuiltByTheEnhancerMock) builderEnhancer ]
+		raise: Error
+		whoseDescriptionIncludes: 'Several builder enhancers apply'
+		description: 'Two applicable enhancers must be an error'
+]
+
+{ #category : 'tests - enhancers' }
+ShiftClassBuilderDefinitionTest >> testTheMostSpecificApplicableEnhancerIsSelected [
+	"ShSpecializedEnhancerMock inherits when ShEnhancerMock applies: it specializes it"
+
+	self assert: (Object << #ShClassBuiltByTheEnhancerMock) builderEnhancer class identicalTo: ShSpecializedEnhancerMock
+]

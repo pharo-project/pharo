@@ -1,6 +1,16 @@
 Extension { #name : 'ShiftClassBuilder' }
 
 { #category : '*Deprecated15-Kernel' }
+ShiftClassBuilder >> builderEnhancer: anObject [
+	"The enhancer is selected again when the class is built: the one set here is replaced"
+
+	self deprecated: 'The enhancer is selected by the class-side #isApplicableFor: of the enhancers' in: #Pharo15.
+	builderEnhancer := anObject.
+
+	builderEnhancer initializeBuilder: self
+]
+
+{ #category : '*Deprecated15-Kernel' }
 ShiftClassBuilder >> layoutDefinition [
 	"I answer the definition of the class, which holds the layout with the rest. Its API differs from the old layout definition"
 
