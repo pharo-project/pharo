@@ -103,7 +103,7 @@ TraitBuilderEnhancer >> allSlotsToInstallForBuilder: aBuilder [
 
 	| resultingSlots |
 	resultingSlots := self
-		                  eliminateDuplicates: aBuilder layoutDefinition slots , aBuilder traitComposition asTraitComposition slotsCopy
+		                  eliminateDuplicates: aBuilder slots , aBuilder traitComposition asTraitComposition slotsCopy
 		                  withSuperclassSlots: (aBuilder superclass
 				                   ifNil: [ #(  ) ]
 				                   ifNotNil: [ :x | x allSlots ]).
@@ -194,15 +194,6 @@ TraitBuilderEnhancer >> eliminateDuplicates: aSlotCollection withSuperclassSlots
 
 
 	^ resultingSlots asArray
-]
-
-{ #category : 'initialization' }
-TraitBuilderEnhancer >> fillBuilder: aBuilder from: aClass [
-
-	(aBuilder superclass isNil and: [ aClass superclass isNil ]) ifTrue: [ aBuilder metaSuperclass: aClass class superclass ].
-
-	aBuilder traitComposition: aClass traitComposition.
-	aBuilder classTraitComposition: aClass class basicTraitComposition
 ]
 
 { #category : 'initialization' }

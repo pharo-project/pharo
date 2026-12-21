@@ -81,6 +81,22 @@ ShClassDefinitionTest >> testClassVariablesAreComparedInAnyOrder [
 ]
 
 { #category : 'tests - copying' }
+ShClassDefinitionTest >> testClassesBuiltFromOneDefinitionShareNoVariable [
+
+	| definition first second |
+	definition := self newDefinitionNamed: classFactory newBehaviorName.
+	first := classFactory make: [ :builder | builder definition: definition ].
+	second := classFactory make: [ :builder |
+		          builder
+			          definition: definition;
+			          name: classFactory newBehaviorName ].
+	self deny: (first classVariableNamed: #First) identicalTo: (second classVariableNamed: #First).
+	self deny: (first slotNamed: #a) identicalTo: (second slotNamed: #a).
+	self assert: (first slotNamed: #a) owningClass identicalTo: first.
+	self assert: (second slotNamed: #a) owningClass identicalTo: second
+]
+
+{ #category : 'tests - copying' }
 ShClassDefinitionTest >> testCopyIsIndependent [
 
 	| definition copy |
@@ -237,6 +253,16 @@ ShClassDefinitionTest >> testPackageAndTagNamesCanBeSymbolsOrStrings [
 		 yourself)
 ]
 
+{ #category : 'tests - reading' }
+ShClassDefinitionTest >> testRootClassGivenASuperclassGetsItsMetaclass [
+
+	| root |
+	root := classFactory make: [ :builder | builder superclass: nil ].
+	root superclass: Object.
+	self assert: root superclass identicalTo: Object.
+	self assert: root class superclass identicalTo: Object class
+]
+
 { #category : 'tests - comparing' }
 ShClassDefinitionTest >> testSlotsAndClassVariablesAreComparedByTheirDefinition [
 	"Not by Slot>>#=, which compares the index of an installed slot, nor by the value of a class variable"
@@ -257,4 +283,19 @@ ShClassDefinitionTest >> testSlotsAndClassVariablesAreComparedByTheirDefinition 
 		#a.
 		(#b => InitializedSlot default: 1) }.
 	self deny: (ShClassDefinition fromClass: class) equals: definition
+]
+
+{ #category : 'tests - comparing' }
+ShClassDefinitionTest >> testUnchangedClassHasTheStructureOfItsFluidDefinition [
+
+	| class |
+	class := classFactory make: [ :builder |
+		         builder
+			         slots: #( a );
+			         sharedVariables: #( Zeta Alpha Mu ) ].
+	self assert: ((ShClassDefinition fromClass: class) hasSameStructureAs: (ShiftClassBuilder new
+			  fillFor: class;
+			  sharedVariables: #( Alpha Mu Zeta );
+			  comment: nil;
+			  definition))
 ]

@@ -1,0 +1,26 @@
+Extension { #name : 'ShiftClassBuilder' }
+
+{ #category : '*Deprecated15-Kernel' }
+ShiftClassBuilder >> layoutDefinition [
+	"I answer the definition of the class, which holds the layout with the rest. Its API differs from the old layout definition"
+
+	self deprecated: 'The layout is part of the class definition: use the accessors of the builder, such as #slots, #classSlots, #sharedVariables, #sharedPools and #layoutClass' in: #Pharo15.
+	^ self definition
+]
+
+{ #category : '*Deprecated15-Kernel' }
+ShiftClassBuilder >> propertyAt: aKey [
+
+	self deprecated: 'The data that a package adds to a class definition have accessors in this package, such as #traitComposition or #extendedClass' in: #Pharo15.
+	^ self definition extensionAt: aKey ifAbsent: [ KeyNotFound signalFor: aKey ]
+]
+
+{ #category : '*Deprecated15-Kernel' }
+ShiftClassBuilder >> propertyAt: aKey put: aValue [
+
+	self
+		deprecated: 'The data that a package adds to a class definition have accessors in this package, such as #traitComposition: or #extendedClass:'
+		in: #Pharo15
+		transformWith: '`@receiver propertyAt: `@key put: `@value' -> '`@receiver definition extensionAt: `@key put: `@value'.
+	self definition extensionAt: aKey put: aValue
+]

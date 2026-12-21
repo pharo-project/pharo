@@ -7,7 +7,7 @@ ShiftClassBuilder >> buildFromAST: aCDClassDefinitionNode [
 
 	self superclass: (aCDClassDefinitionNode superclassName = #nil
 			 ifTrue: [ nil ]
-			 ifFalse: [ superclassResolver resolve: aCDClassDefinitionNode superclassName inEnv: buildEnvironment ]).
+			 ifFalse: [ superclassResolver resolve: aCDClassDefinitionNode superclassName inEnv: self buildEnvironment ]).
 
 	self layoutClass: aCDClassDefinitionNode layoutClass.
 

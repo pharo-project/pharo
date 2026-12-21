@@ -40,13 +40,13 @@ ShDefaultBuilderEnhancer >> afterMigratingClass: aBuilder installer: anInstaller
 { #category : 'accessing' }
 ShDefaultBuilderEnhancer >> allSlotsForBuilder: aBuilder [
 
-	^ aBuilder layoutDefinition allSlots
+	^ aBuilder definition allSlots
 ]
 
 { #category : 'accessing' }
 ShDefaultBuilderEnhancer >> allSlotsToInstallForBuilder: aBuilder [
 
-	^ aBuilder layoutDefinition allSlots
+	^ aBuilder definition allSlots
 ]
 
 { #category : 'migrating' }
@@ -70,10 +70,6 @@ ShDefaultBuilderEnhancer >> configureClass: newClass superclass: superclass with
 { #category : 'class modifications' }
 ShDefaultBuilderEnhancer >> configureMetaclass: newMetaclass superclass: superclass withLayoutType: aLayoutType slots: classSlots [
 	newMetaclass superclass: superclass withLayoutType: aLayoutType slots: classSlots
-]
-
-{ #category : 'initialization' }
-ShDefaultBuilderEnhancer >> fillBuilder: aBuilder from: aClass [
 ]
 
 { #category : 'migrating' }
