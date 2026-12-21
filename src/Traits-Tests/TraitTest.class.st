@@ -770,6 +770,23 @@ TraitTest >> testSubclasses [
 ]
 
 { #category : 'tests' }
+TraitTest >> testSuperSendInABlockUsesTheClass [
+	"The block pushes the class whose superclass gets the message. It must not be the trait: the virtual machine would crash."
+
+	| t1 t2 class |
+	t1 := self newTrait: #T1.
+	t1 compile: 'superPrint ^ [ super printString ]'.
+	t2 := self newTrait: #T2.
+
+	{ t1. { t1 }. t1 + t2. t1 - { #other }. t1 @ { #aliased -> #superPrint } } do: [ :composition |
+		class := self newClass: #C1 traits: composition.
+		(class selectors select: [ :selector | #( superPrint aliased ) includes: selector ]) do: [ :selector |
+			(class >> selector) allBlocksDo: [ :block |
+				self assert: ((block literals select: [ :literal | literal isVariableBinding ]) allSatisfy: [ :binding | binding value == class ]) ] ].
+		self assert: (class new perform: #superPrint) value equals: 'a C1' ]
+]
+
+{ #category : 'tests' }
 TraitTest >> testTraitHaveUsersInstanceVariable [
 	| t1 aClass |
 

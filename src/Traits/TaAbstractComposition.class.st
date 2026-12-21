@@ -357,9 +357,11 @@ TaAbstractComposition >> name [
 
 { #category : 'testing' }
 TaAbstractComposition >> needsRecompilation: aSelector [
-	"Checks if a selector should be compiled because it uses new slots or if its code has been rewritten."
+	"Checks if a selector should be compiled because it uses new slots, its code has been rewritten or it sends to super in a block: this block pushes its class."
 
-	^ self slots isNotEmpty or: [ self changesSourceCode: aSelector ]
+	^ self slots isNotEmpty or: [
+		  (self changesSourceCode: aSelector) or: [
+			  (self compiledMethodAt: aSelector ifAbsent: [ ^ true ]) innerCompiledBlocksAnySatisfy: [ :block | block sendsToSuper ] ] ]
 ]
 
 { #category : 'querying' }
