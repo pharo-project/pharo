@@ -55,3 +55,20 @@ KMKeymapTest >> testMatching [
 	self deny: (category matches: {a. p. p}).
 	self deny: (category matches: {self eventKey: $l. self eventKey: $m. self eventKey: $n. self eventKey: $o})
 ]
+
+
+{ #category : 'tests' }
+KMKeymapTest >> testKeymapDescription [
+
+	self
+		assert: ($k meta named: #foo do: [ ] withDescription: 'Kill') description
+		equals: 'Kill'
+]
+
+{ #category : 'tests' }
+KMKeymapTest >> testKeymapWithoutDescriptionHasEmptyDescription [
+
+	self
+		assert: ($k meta named: #foo do: [ ] withDescription: nil) description
+		equals: ''
+]
