@@ -10,6 +10,31 @@ Class {
 }
 
 { #category : 'tests' }
+ReGuardClauseRuleTest >> testChangeKeepsComments [
+	"Regression test for https://github.com/pharo-project/pharo/issues/10005"
+
+	| method critique newTree |
+	method := self generateMethod: 'method
+	"Method comment"
+
+	| arg |
+	arg := 1.
+	"Condition comment"
+	arg > 2 ifTrue: [
+		self hash.
+		"Block comment"
+		self size ]'.
+	critique := (ReCriticEngine nodeCritiquesOf: method) detect: [ :each | each rule isKindOf: self subjectUnderTest ].
+
+	newTree := OCParser parseMethod: critique change source.
+
+	self assert: newTree statements second selector equals: #ifFalse:.
+	self
+		assertCollection: (newTree allComments collect: [ :each | each contents ])
+		hasSameElements: #( 'Method comment' 'Condition comment' 'Block comment' )
+]
+
+{ #category : 'tests' }
 ReGuardClauseRuleTest >> testRule [
 
 	self generateMethod: 'method | arg | arg := 1. arg > 2 ifTrue: [ 1. 1. ] '.
