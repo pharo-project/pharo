@@ -16,6 +16,8 @@ WriteStream >> nextBytesPutAll: aCollection [
 		to: newEnd
 		with: aCollection
 		startingAt: 1.
+	"#position: does not allow to go beyond the readLimit"
+	self readLimit: (self readLimit max: newEnd).
 	self position: newEnd.
 
 	^ aCollection
