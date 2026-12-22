@@ -214,22 +214,23 @@ ZipArchiveTest >> testCanUnzipFromFileName [
 	nestedFileToZip := (subdir / '_test-zip-file.txt')
 		writeStreamDo: [ :stream | stream nextPutAll: 'file contents' ];
 		yourself.
-	zipFile := FileLocator temp / ('pharo_test_ZipArchive_testCanUnzipFromFileName' , '.zip').
-	zipFile binaryWriteStreamDo: [ :stream |
-		zip
-			addDirectory: subdir as: subdir basename;
-			addDirectory: subsubdir as: (subsubdir relativeTo: subdir parent) fullName;
-			addFile: nestedFileToZip as: nestedFileToZip basename;
-			writeTo: stream;
-			close. ].
+	zipFile := FileLocator temp / ('pharo_test_ZipArchive_testCanUnzipFromFileName-' , UUID new asString36 , '.zip').
+	[
+		zipFile binaryWriteStreamDo: [ :stream |
+			zip
+				addDirectory: subdir as: subdir basename;
+				addDirectory: subsubdir as: (subsubdir relativeTo: subdir parent) fullName;
+				addFile: nestedFileToZip as: nestedFileToZip basename;
+				writeTo: stream;
+				close. ].
 
-	extracted := fs root / 'extracted'.
-	extracted ensureCreateDirectory.
-	ZipArchive new
-		readFrom: zipFile fullName;
-		extractAllTo: extracted overwrite: true;
-		close.
-	zipFile ensureDelete
+		extracted := fs root / 'extracted'.
+		extracted ensureCreateDirectory.
+		ZipArchive new
+			readFrom: zipFile fullName;
+			extractAllTo: extracted overwrite: true;
+			close ]
+		ensure: [ zipFile ensureDelete ]
 ]
 
 { #category : 'tests' }

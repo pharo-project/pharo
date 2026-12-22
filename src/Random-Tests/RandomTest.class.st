@@ -17,6 +17,15 @@ RandomTest >> classToBeTested [
 	^ Random
 ]
 
+{ #category : 'private' }
+RandomTest >> deviationOf: aCollection [
+	"Answer the standard deviation of the numbers of aCollection."
+
+	| mean |
+	mean := aCollection average.
+	^ (aCollection collect: [ :each | (each - mean) squared ]) average sqrt
+]
+
 { #category : 'tests' }
 RandomTest >> generateNewSequenceOfSize: aNumber withGenerator: aRandom [
 
@@ -112,6 +121,42 @@ RandomTest >> testNextInto [
 	array := Array new: 8.
 	array := gen next: 8 into: array.
 	self assert: (array allSatisfy: [ :each | each isFloat and: [ each >= 0 and: [ each < 1 ] ] ])
+]
+
+{ #category : 'tests' }
+RandomTest >> testNextNormalFollowsTheBellCurve [
+	"About 68% of the values are within one deviation of the mean, 95% within two."
+
+	| samples |
+	samples := (1 to: 20000) collect: [ :_ | gen nextNormal ].
+	self assert: ((samples count: [ :each | each abs < 1 ]) / samples size closeTo: 0.6827 precision: 0.02).
+	self assert: ((samples count: [ :each | each abs < 2 ]) / samples size closeTo: 0.9545 precision: 0.01)
+]
+
+{ #category : 'tests' }
+RandomTest >> testNextNormalHasMeanZeroAndDeviationOne [
+
+	| samples |
+	samples := (1 to: 20000) collect: [ :_ | gen nextNormal ].
+	self assert: (samples average closeTo: 0 precision: 0.03).
+	self assert: ((self deviationOf: samples) closeTo: 1 precision: 0.03)
+]
+
+{ #category : 'tests' }
+RandomTest >> testNextNormalIsReproducibleWithASeed [
+
+	| other |
+	other := Random seed: 112629.
+	10 timesRepeat: [ self assert: gen nextNormal equals: other nextNormal ]
+]
+
+{ #category : 'tests' }
+RandomTest >> testNextNormalMeanDeviationScalesTheSamples [
+
+	| samples |
+	samples := (1 to: 20000) collect: [ :_ | gen nextNormalMean: 200 deviation: 25 ].
+	self assert: (samples average closeTo: 200 precision: 1).
+	self assert: ((self deviationOf: samples) closeTo: 25 precision: 1)
 ]
 
 { #category : 'tests' }
