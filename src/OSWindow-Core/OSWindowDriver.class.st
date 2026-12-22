@@ -25,6 +25,12 @@ Class {
 }
 
 { #category : 'accessing' }
+OSWindowDriver class >> allWindows [
+
+	^ #()
+]
+
+{ #category : 'accessing' }
 OSWindowDriver class >> current [
 
 	Session == Smalltalk session ifTrue: [
@@ -158,6 +164,10 @@ OSWindowDriver >> createWindowWithAttributes: anOSWindowAttributes osWindow: osW
 { #category : 'testing' }
 OSWindowDriver >> isNullDriver [
 	^ false
+]
+
+{ #category : 'window creation' }
+OSWindowDriver >> registerWindow: aBackendWindow [
 ]
 
 { #category : 'system startup' }

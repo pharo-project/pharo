@@ -427,7 +427,8 @@ OSSDL2BackendWindow >> isTextInputActive [
 
 { #category : 'testing' }
 OSSDL2BackendWindow >> isValid [
-	^ sdl2Window isValid
+
+	^ sdl2Window isNotNil and: [ sdl2Window isValid ]
 ]
 
 { #category : 'testing' }
