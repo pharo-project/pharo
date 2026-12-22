@@ -52,8 +52,8 @@ MetacelloResolver >> initialize [
 ]
 
 { #category : 'locating' }
-MetacelloResolver >> locate: aProjectSpec by: aRequester ifUnknown: aBlock [
-	"aProjectSpec when it names a repository. Otherwise the project it names, looked for in the order below. aBlock is given why when none has it. Each resolver says how it writes a spec and checks a baseline"
+MetacelloResolver >> locate: aProjectSpec by: aRequester ifUnknown: aBlock ifFail: aFailBlock [
+	"aProjectSpec when it names a repository. Otherwise the project it names, looked for in the order below. aBlock is given why when none has it. aFailBlock is given why when a repository to look in cannot be read: the search stops there, it cannot say the project is not there. Each resolver says how it writes a spec and checks a baseline"
 
 	| pharoSpec |
 	aProjectSpec hasRepository ifTrue: [ ^ aProjectSpec ].
@@ -64,21 +64,27 @@ MetacelloResolver >> locate: aProjectSpec by: aRequester ifUnknown: aBlock [
 		description = MetacelloPharoVersion repositoryDescription ifFalse: [
 			| siblingSpec |
 			siblingSpec := self spec: aProjectSpec in: description.
-			(self repositoryHoldsBaselineOf: siblingSpec) ifTrue: [ ^ siblingSpec ] ] ].
+			(self repositoryHoldsBaselineOf: siblingSpec ifFail: aFailBlock) ifTrue: [ ^ siblingSpec ] ] ].
 	"3. The Pharo version (see MetacelloPharoVersion), when it holds the baseline"
 	pharoSpec := self spec: aProjectSpec in: MetacelloPharoVersion repositoryDescription.
-	(self repositoryHoldsBaselineOf: pharoSpec) ifTrue: [ ^ pharoSpec ].
+	(self repositoryHoldsBaselineOf: pharoSpec ifFail: aFailBlock) ifTrue: [ ^ pharoSpec ].
 	^ aBlock value: 'Unknown project ' , aProjectSpec name , ': neither the registry nor the Pharo version have it'
 ]
 
 { #category : 'locating' }
 MetacelloResolver >> locateRoots: someProjectSpecs ifUnknown: aBlock [
-	"The projects of the roots someProjectSpecs name, in order, the user asking for each (see locate:by:ifUnknown:). When one is found nowhere, the error is reported and aBlock answers"
+	"The projects of the roots someProjectSpecs name, in order, the user asking for each (see locate:by:ifUnknown:ifFail:). When one is found nowhere, or a repository to look in cannot be read, the error is reported and aBlock answers"
 
 	^ someProjectSpecs collect: [ :each |
-		  self locate: each by: user ifUnknown: [ :text |
-			  self error: #unknownProject text: text on: user.
-			  ^ aBlock value ] ]
+		  self
+			  locate: each
+			  by: user
+			  ifUnknown: [ :text |
+				  self error: #unknownProject text: text on: user.
+				  ^ aBlock value ]
+			  ifFail: [ :text |
+				  self error: #repositoryFailure text: text on: user.
+				  ^ aBlock value ] ]
 ]
 
 { #category : 'repositories' }
@@ -145,10 +151,10 @@ MetacelloResolver >> repositoryFor: aRepositorySpec [
 ]
 
 { #category : 'locating' }
-MetacelloResolver >> repositoryHoldsBaselineOf: aProjectSpec [
-	"Whether the repository aProjectSpec names holds its baseline, read as its description is written (see MetacelloRepositorySource>>repositoryHoldsBaselineOf:)"
+MetacelloResolver >> repositoryHoldsBaselineOf: aProjectSpec ifFail: aBlock [
+	"Whether the repository aProjectSpec names holds its baseline, read as its description is written (see MetacelloRepositorySource>>repositoryHoldsBaselineOf:ifFail:)"
 
-	^ self source repositoryHoldsBaselineOf: aProjectSpec
+	^ self source repositoryHoldsBaselineOf: aProjectSpec ifFail: aBlock
 ]
 
 { #category : 'resolving' }
