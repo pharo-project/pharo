@@ -84,6 +84,12 @@ ReChangeFactory >> addPoolVariable: variableName to: aClass [
 	^ ReAddPoolVariableChange add: variableName to: aClass
 ]
 
+{ #category : 'refactory changes - protocols' }
+ReChangeFactory >> addProtocolNamed: aString in: aClass [
+
+	^ ReAddProtocolChange addProtocolNamed: aString in: aClass
+]
+
 { #category : 'refactory changes - variables' }
 ReChangeFactory >> addSlot: aSlot to: aClass [
 	"A slot its name defines alone is a plain instance variable, added by name"
@@ -148,6 +154,12 @@ ReChangeFactory >> removePoolVariable: variableName from: aClass [
 	^ ReRemovePoolVariableChange remove: variableName from: aClass
 ]
 
+{ #category : 'refactory changes - protocols' }
+ReChangeFactory >> removeProtocolNamed: aString in: aClass [
+
+	^ ReRemoveProtocolChange removeProtocolNamed: aString in: aClass
+]
+
 { #category : 'refactory changes - classes' }
 ReChangeFactory >> renameClass: aRBClass to: newName [
 
@@ -176,4 +188,19 @@ ReChangeFactory >> renamePackage: aRBPackage to: newName [
 ReChangeFactory >> renamePackageNamed: aRBPackage to: newName [
 
 	^ ReRenamePackageChange rename: aRBPackage to: newName
+]
+
+{ #category : 'refactory changes - classes' }
+ReChangeFactory >> repackage: aClass in: aPackage tag: aTag [
+
+	^ ReClassRepackagingChange repackage: aClass in: aPackage tag: aTag
+]
+
+{ #category : 'refactory changes - methods' }
+ReChangeFactory >> selector: aSelector in: aClass classified: aProtocol [
+
+	^ ReMethodProtocolChange
+		  selector: aSelector
+		  in: aClass
+		  classified: aProtocol
 ]
