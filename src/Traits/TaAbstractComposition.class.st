@@ -145,6 +145,7 @@ TaAbstractComposition >> compile: selector into: aClass [
 
 	newMethod := aClass compiler
 		             source: sourceCode;
+		             package: (aClass packageToRecompile: method);
 		             permitUndeclared: true;
 		             compileOrFail.
 

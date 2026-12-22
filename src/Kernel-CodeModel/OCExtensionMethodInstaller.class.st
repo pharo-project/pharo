@@ -75,11 +75,12 @@ OCExtensionMethodInstaller >> install: method into: extension compiler: compiler
 	shouldRecompileDependencies ifFalse: [ ^ self ].
 	packagesToRecompile := { extension package }.
 	extension hasUserPackages ifTrue: [ packagesToRecompile := packagesToRecompile , extension userPackages asArray ].
-	(packagesToRecompile flatCollect: [ :p | p methods ]) do: [ :m |
-			m methodClass compile: m sourceCode methodInstaller: (m methodClass methodInstaller
-					 logged: false;
-					 changeStamp: changeStamp;
-					 protocol: m protocol) ]
+	packagesToRecompile do: [ :p |
+			p methods do: [ :m |
+					m methodClass compile: m sourceCode package: p methodInstaller: (m methodClass methodInstaller
+							 logged: false;
+							 changeStamp: changeStamp;
+							 protocol: m protocol) ] ]
 ]
 
 { #category : 'accessing' }

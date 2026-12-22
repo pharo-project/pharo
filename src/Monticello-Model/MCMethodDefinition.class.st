@@ -228,6 +228,7 @@ MCMethodDefinition >> loadWithLoader: aLoader [
 	compiler := actualClass compiler
 		            permitFaulty: aLoader isStrict not;
 		            permitUndeclared: aLoader isStrict not;
+		            package: (actualClass packageToCompile: source protocol: category);
 		            source: source.
 
 	method := compiler compileOrFail.
