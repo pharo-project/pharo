@@ -1267,7 +1267,6 @@ OCCodeSnippet class >> badMethods [
 				         #( #( 5 10 11 '''>'' expected' )
 				            #( 11 10 11 'Variable or expression expected' )
 				            #( 11 10 11 'Message expected' )
-				            #( 11 10 11 'Variable or expression expected' )
 				            #( 11 16 17 'End of statement expected' )
 				            #( 17 16 17 'Variable or expression expected' )
 				            #( 19 18 19 'Variable or expression expected' ) )).
