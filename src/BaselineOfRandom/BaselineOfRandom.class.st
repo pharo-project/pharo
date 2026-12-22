@@ -16,15 +16,9 @@ BaselineOfRandom >> baseline: spec [
 
 	<baseline>
 	spec for: #common do: [
-		spec baseline: 'CollectionsTests' with: [
-			spec
-				className: 'BaselineOfCollections';
-				loads:
-					#( 'Collections-Abstract-Tests' 'Collections-Sequenceable-Tests' 'Collections-Unordered-Tests' 'Collections-Support-Tests' ) ].
-
 		spec
 			package: 'Random-Core';
-			package: 'Random-Tests' with: [ spec requires: #( 'Random-Core' 'CollectionsTests' ) ].
+			package: 'Random-Tests' with: [ spec requires: #( 'Random-Core' ) ].
 
 		spec
 			group: 'Core' with: #( 'Random-Core' );
