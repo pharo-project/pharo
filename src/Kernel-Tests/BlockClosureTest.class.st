@@ -577,7 +577,7 @@ BlockClosureTest >> testSetUp [
 BlockClosureTest >> testSourceNodeOptimized [
 	| block |
 	block := [ :ctx | [ ctx atEnd ] whileTrue: [ 1 + 2 ] ].
-	self assert: block sourceNode printString equals: 'OCBlockNode([ :ctx | [ ctx atEnd ] whileTrue: [ 1 + 2 ] ])'
+	self assert: block sourceNode sourceCode equals: '[ :ctx | [ ctx atEnd ] whileTrue: [ 1 + 2 ] ]'
 ]
 
 { #category : 'tests - evaluating' }

@@ -15,7 +15,7 @@ StoreStringRoundTripTest >> testAssociationWithNegativeInteger [
 
 	storeString := String streamContents: [ :s | association storeOn: s ].
 
-	evaluated := Smalltalk compiler evaluate: storeString.
+	evaluated := OpalEvaluator new evaluate: storeString.
 
 	self assert: association equals: evaluated
 ]
@@ -26,7 +26,7 @@ StoreStringRoundTripTest >> testAssociationWithPositiveInteger [
 	association := 'a'-> 1.
 	storeString := String streamContents: [ :s | association storeOn: s ].
 
-	evaluated := Smalltalk compiler evaluate: storeString.
+	evaluated := OpalEvaluator new evaluate: storeString.
 
 	self assert: association equals: evaluated
 ]
