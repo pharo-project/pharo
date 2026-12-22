@@ -493,7 +493,7 @@ CompiledCodeTest >> testReadsRefInACleanBlock [
 	method := OpalCompiler new
 		          class: Object;
 		          source: 'foo ^ [ Array ]';
-		          compile.
+		          compileOrFail.
 
 	self assert: method literals first isClean.
 	self assert: (method readsRef: Array binding).
