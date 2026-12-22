@@ -24,7 +24,7 @@ ReGuardClauseRuleTest >> testChangeKeepsComments [
 		self hash.
 		"Block comment"
 		self size ]'.
-	critique := (ReCriticEngine nodeCritiquesOf: method) detect: [ :each | each rule isKindOf: self subjectUnderTest ].
+	critique := (self myCritiquesOnMethod: method) first.
 
 	newTree := OCParser parseMethod: critique change source.
 
