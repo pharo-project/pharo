@@ -441,6 +441,16 @@ ExceptionTest >> testSimpleResume [
 	self assertSuccess: (ExceptionTester new runTest: #simpleResumeTest )
 ]
 
+{ #category : 'tests' }
+ExceptionTest >> testSimpleRetry [
+	self assertSuccess: (ExceptionTester new runTest: #simpleRetryTest)
+]
+
+{ #category : 'tests' }
+ExceptionTest >> testSimpleRetryUsing [
+	self assertSuccess: (ExceptionTester new runTest: #simpleRetryUsingTest)
+]
+
 { #category : 'tests - exceptiontester' }
 ExceptionTest >> testSimpleReturn [
 	self assertSuccess: (ExceptionTester new runTest: #simpleReturnTest )

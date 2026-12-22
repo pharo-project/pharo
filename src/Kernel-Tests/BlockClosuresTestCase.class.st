@@ -403,6 +403,11 @@ BlockClosuresTestCase >> testContinuationExample3 [
 ]
 
 { #category : 'tests' }
+BlockClosuresTestCase >> testExample1 [
+	self assert: (self example1: 5) equals: 120
+]
+
+{ #category : 'tests' }
 BlockClosuresTestCase >> testExample2 [
 	self assert: (self example2: 5) equals: (1 to: 5) asOrderedCollection
 ]
