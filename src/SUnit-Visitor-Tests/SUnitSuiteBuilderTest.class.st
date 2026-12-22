@@ -42,7 +42,7 @@ SUnitSuiteBuilderTest >> testVisitingPackageReturnsSuiteOfSuites [
 		equals: self class package name.
 	self
 		assertCollection: (result tests collect: [:each | each name])
-		hasSameElements: (testClasses collect: [:each | each name]).
+		hasSameElements: (testClasses collect: [:each | each name asString]).
 	self
 		assertCollection: (result tests flatCollect: [:each | each tests collect: [:t | t selector]])
 		hasSameElements: (testClasses flatCollect: [:each | each testSelectors])
