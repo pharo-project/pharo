@@ -466,7 +466,9 @@ ReCompositeExtractMethodRefactoring >> validateSelectedNode [
 	(parent isAssignment and: [ parent variable == subtree ]) ifTrue: [
 		self refactoringError: 'Cannot extract the left hand side of an assignment.' ].
 	parent isLiteralArray ifTrue: [
-		self refactoringError: 'Cannot extract an element of a literal array.' ]
+		self refactoringError: 'Cannot extract an element of a literal array.' ].
+	parent isPragma ifTrue: [
+		self refactoringError: 'Cannot extract a pragma argument.' ]
 ]
 
 { #category : 'querying' }

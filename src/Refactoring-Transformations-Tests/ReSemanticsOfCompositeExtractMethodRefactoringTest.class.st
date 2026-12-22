@@ -408,6 +408,94 @@ withNewSelector: #extractedMethod.
 ]
 
 { #category : 'tests' }
+ReSemanticsOfCompositeExtractMethodRefactoringTest >> testExtractLiteralAlsoInLiteralArrayExpectLiteralArrayKept [
+
+	| transformation |
+	transformation := self 
+extractSource: '#x' 
+fromSource: 'm 
+		^ self foo: #x with: #( #x )'
+withNewSelector: #extractedMethod.
+	transformation generateChanges.
+
+	self 
+		assert: (class parseTreeForSelector: #extractedMethod)
+		equals: (self parseMethod: 'extractedMethod 
+					^ #x').
+
+	self 
+		assert: (class parseTreeForSelector: #m)
+		equals: (self parseMethod: 'm 
+				^ self foo: self extractedMethod with: #( #x )')
+]
+
+{ #category : 'tests' }
+ReSemanticsOfCompositeExtractMethodRefactoringTest >> testExtractVariableAlsoAssignedExpectAssignmentKept [
+
+	| transformation |
+	transformation := self 
+extractSource: 'instVar' 
+fromSource: 'm 
+		self foo: instVar.
+		instVar := 3'
+withNewSelector: #extractedMethod.
+	transformation generateChanges.
+
+	self 
+		assert: (class parseTreeForSelector: #extractedMethod)
+		equals: (self parseMethod: 'extractedMethod 
+					^ instVar').
+
+	self 
+		assert: (class parseTreeForSelector: #m)
+		equals: (self parseMethod: 'm 
+				self foo: self extractedMethod.
+				instVar := 3')
+]
+
+{ #category : 'tests' }
+ReSemanticsOfCompositeExtractMethodRefactoringTest >> testExtractMessageAlsoInCascadeExpectCascadeKept [
+
+	| transformation |
+	transformation := self 
+extractSource: 'instVar bar' 
+fromSource: 'm 
+		self foo: instVar bar.
+		instVar bar; baz'
+withNewSelector: #extractedMethod.
+	transformation generateChanges.
+
+	self 
+		assert: (class parseTreeForSelector: #extractedMethod)
+		equals: (self parseMethod: 'extractedMethod 
+					^ instVar bar').
+
+	self 
+		assert: (class parseTreeForSelector: #m)
+		equals: (self parseMethod: 'm 
+				self foo: self extractedMethod.
+				instVar bar; baz')
+]
+
+{ #category : 'tests - failures' }
+ReSemanticsOfCompositeExtractMethodRefactoringTest >> testExtractPragmaArgumentExpectFailure [
+
+	| transformation |
+	transformation := self 
+extractSource: '#x' 
+fromSource: 'm 
+		<foo: #x>
+		^ self bar: #x'
+withNewSelector: #extractedMethod.
+
+	self should: [ transformation prepareForExecution ]
+		raise: RBRefactoringError.
+	self should: [ transformation generateChanges ]
+		raise: RBRefactoringError.
+	self deny: (class directlyDefinesMethod: #extractedMethod)
+]
+
+{ #category : 'tests' }
 ReSemanticsOfCompositeExtractMethodRefactoringTest >> testExtractRightSideOfAssignmentExpectExtracted [
 
 	| transformation |
