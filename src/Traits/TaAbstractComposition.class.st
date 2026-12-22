@@ -160,6 +160,7 @@ TaAbstractComposition >> compile: selector into: aClass [
 		ifFalse: [ newMethod sourcePointer: method sourcePointer ].
 
 	aClass >> selector propertyAt: #traitSource put: traitDefining.
+	newMethod cachePragmas.
 	^ true
 ]
 
@@ -218,6 +219,7 @@ TaAbstractComposition >> copyMethod: aSelector into: aClass replacing: replacing
 	aClass addSelectorSilently: aSelector withMethod: newMethod.
 
 	aClass >> aSelector propertyAt: #traitSource put: traitDefining.
+	newMethod cachePragmas.
 
 	^ true
 ]
