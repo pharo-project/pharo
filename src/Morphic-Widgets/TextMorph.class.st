@@ -733,7 +733,7 @@ TextMorph >> font: aFont [
 { #category : 'accessing' }
 TextMorph >> fontName: fontName pointSize: fontSize [
 	| newTextStyle |
-	newTextStyle := ((TextStyle named: fontName asSymbol) ifNil: [ TextStyle default ]) copy.
+	newTextStyle := ((TextStyle named: fontName) ifNil: [ TextStyle default ]) copy.
 	newTextStyle ifNil: [self error: 'font ', fontName, ' not found.'].
 
 	textStyle := newTextStyle.
@@ -744,7 +744,7 @@ TextMorph >> fontName: fontName pointSize: fontSize [
 { #category : 'accessing' }
 TextMorph >> fontName: fontName size: fontSize [
 	| newTextStyle |
-	newTextStyle := ((TextStyle named: fontName asSymbol) ifNil: [ TextStyle default ]) copy.
+	newTextStyle := ((TextStyle named: fontName) ifNil: [ TextStyle default ]) copy.
 	textStyle := newTextStyle.
 	text addAttribute: (TextFontChange fontNumber: (newTextStyle fontIndexOfSize: fontSize)).
 	paragraph ifNotNil: [paragraph textStyle: newTextStyle]

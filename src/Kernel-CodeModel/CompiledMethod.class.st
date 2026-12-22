@@ -522,7 +522,8 @@ CompiledMethod >> pragmaAt: aKey [
 { #category : 'accessing - pragmas & properties' }
 CompiledMethod >> pragmaRefersToLiteral: literal [
 
-	^ self pragmas anySatisfy: [ :pragma | pragma refersToLiteral: literal ]
+	self pragmasDo: [ :pragma | (pragma refersToLiteral: literal) ifTrue: [ ^ true ] ].
+	^ false
 ]
 
 { #category : 'accessing - pragmas & properties' }

@@ -17,6 +17,7 @@ I am immutable once created and cheap to replace.
 ## Design Rationale
 
 - I delegate the completion string, the case sensitivity and the narrowing comparisons (`isMoreNarrowThan:` and the `isLessNarrowThan…:` double dispatch) to the begins-with filter, so fetchers decide when to reset exactly as before.
+- I ask the bins `matchesBeyondPrefix`, so that a fetcher knows if the first letter of the token is all it can rely on, without reading the settings of a bin.
 "
 Class {
 	#name : 'CoBinsFilter',
@@ -109,4 +110,10 @@ CoBinsFilter >> isLessNarrowThanNegation: anotherFilter [
 CoBinsFilter >> isMoreNarrowThan: anotherFilter [
 
 	^ decoree isMoreNarrowThan: anotherFilter
+]
+
+{ #category : 'testing' }
+CoBinsFilter >> matchesBeyondPrefix [
+
+	^ bins anySatisfy: [ :bin | bin matchesBeyondPrefix ]
 ]
