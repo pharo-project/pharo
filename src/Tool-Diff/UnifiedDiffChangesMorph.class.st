@@ -30,7 +30,7 @@ UnifiedDiffChangesMorph class >> from: old to: new [
 { #category : 'class initialization' }
 UnifiedDiffChangesMorph class >> initialize [
 
-	self deprecatedAliases: { #StUnifiedDiffChangesMorph }
+	self deprecatedAliases: { #StUnifiedDiffChangesMorph } in: #Pharo13
 ]
 
 { #category : 'actions' }

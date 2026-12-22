@@ -32,22 +32,22 @@ CoEntry class >> contents: aString node: aNode [
 { #category : 'class initialization' }
 CoEntry class >> initialize [
 
-	CoEntry deprecatedAliases: { #NECEntry }.
-	CoGlobalEntry deprecatedAliases: {#NECGlobalEntry}.
-CoSelectorEntry deprecatedAliases: {#NECSelectorEntry}.
-CoEntry deprecatedAliases: {#NECEntry}.
-CoTypingVisitor deprecatedAliases: {#NECTypingVisitor}.
-CoLocalEntry deprecatedAliases: {#NECLocalEntry}.
-CoClassVarEntry deprecatedAliases: {#NECClassVarEntry}.
-CoSymbolEntry deprecatedAliases: {#NECSymbolEntry}.
-CoCompletionSorter deprecatedAliases: {#NECNECmpletionSorter}.
-CoEntryDescription deprecatedAliases: {#NECEntryDescription}.
-CoInstVarEntry deprecatedAliases: {#NECInstVarEntry}.
-CoVariableEntry deprecatedAliases: {#NECVariableEntry}.
-CoSnippetEntry deprecatedAliases: {#NECSnippetEntry}.
-CoCompletionItemSelected deprecatedAliases: {#NECNECmpletionItemSelected}.
-CoAdHocUsageTracker deprecatedAliases: {#NECAdHocUsageTracker}.
-CoSpecialVariableEntry deprecatedAliases: {#NECSpecialVariableEntry}.
+	CoEntry deprecatedAliases: { #NECEntry } in: #Pharo14.
+	CoGlobalEntry deprecatedAliases: { #NECGlobalEntry } in: #Pharo14.
+CoSelectorEntry deprecatedAliases: { #NECSelectorEntry } in: #Pharo14.
+CoEntry deprecatedAliases: { #NECEntry } in: #Pharo14.
+CoTypingVisitor deprecatedAliases: { #NECTypingVisitor } in: #Pharo14.
+CoLocalEntry deprecatedAliases: { #NECLocalEntry } in: #Pharo14.
+CoClassVarEntry deprecatedAliases: { #NECClassVarEntry } in: #Pharo14.
+CoSymbolEntry deprecatedAliases: { #NECSymbolEntry } in: #Pharo14.
+CoCompletionSorter deprecatedAliases: { #NECNECmpletionSorter } in: #Pharo14.
+CoEntryDescription deprecatedAliases: { #NECEntryDescription } in: #Pharo14.
+CoInstVarEntry deprecatedAliases: { #NECInstVarEntry } in: #Pharo14.
+CoVariableEntry deprecatedAliases: { #NECVariableEntry } in: #Pharo14.
+CoSnippetEntry deprecatedAliases: { #NECSnippetEntry } in: #Pharo14.
+CoCompletionItemSelected deprecatedAliases: { #NECNECmpletionItemSelected } in: #Pharo14.
+CoAdHocUsageTracker deprecatedAliases: { #NECAdHocUsageTracker } in: #Pharo14.
+CoSpecialVariableEntry deprecatedAliases: { #NECSpecialVariableEntry } in: #Pharo14.
 ]
 
 { #category : 'accessing' }
@@ -150,8 +150,10 @@ CoEntry >> fetcher [
 
 { #category : 'accessing' }
 CoEntry >> fetcher: anObject [
-	self 
-		deprecated: 'Use fetcherName: instead' 
+	self
+		deprecated: 'Use fetcherName: instead'
+		on: '2026-04-11'
+		in: #Pharo14
 		transformWith: '`@rec fetcher: `@arg' -> '`@rec fetcherName: `@arg class name'.
 	self fetcherName: anObject class name
 ]

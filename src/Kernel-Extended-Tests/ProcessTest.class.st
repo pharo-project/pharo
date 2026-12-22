@@ -701,13 +701,13 @@ ProcessTest >> testResumeAfterBCR [
 	executedReturnTwo := false.
 	error := false.
 	sync := Semaphore new.
-	[[sync signal.
-	      [expr ifTrue: [^1].
+	[[[[expr ifTrue: [^1].
 	       executedReturnTwo := true. ^2]
 	        on: BlockCannotReturn
 	        do: #resume]
 			on: Error
-			do: [error := true]] fork.
+			do: [error := true]]
+		ensure: [sync signal]] fork.
 	sync wait.
 	self deny: executedReturnTwo.
 	self assert: error

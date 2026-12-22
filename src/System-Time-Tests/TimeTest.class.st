@@ -9,7 +9,8 @@ Class {
 	#instVars : [
 		'time',
 		'aTime',
-		'localTimeZoneToRestore'
+		'localTimeZoneToRestore',
+		'clockToRestore'
 	],
 	#category : 'System-Time-Tests',
 	#package : 'System-Time-Tests'
@@ -29,7 +30,7 @@ TimeTest >> selectorsToBeIgnored [
 	deprecated := #().
 	private := #( #print24:on: #print24:showSeconds:on: ).
 	special := #( #< #= #new #printOn: #storeOn: ).
-	primitives := #( #primMillisecondClock #primSecondsClock #primUTCSecondsClock #primUTCMicrosecondsClock #primUTCMillisecondsClock).
+	primitives := #( #primMillisecondClock #primSecondsClock #primUTCSecondsClock #primUTCMicrosecondsClock #primUTCMillisecondsClock #primMillisecondClockValue ).
 	timing := #( #millisecondClockValue #milliseconds:since: #millisecondsSince: ).
 	benchmarks := #( #benchmarkMillisecondClock #benchmarkPrimitiveResponseDelay ).
 
@@ -39,6 +40,7 @@ TimeTest >> selectorsToBeIgnored [
 { #category : 'running' }
 TimeTest >> setUp [
 	super setUp.
+	clockToRestore := Time clock.
 	localTimeZoneToRestore := DateAndTime localTimeZone.
 	DateAndTime localTimeZone: TimeZone default.
 	time := self timeClass fromSeconds: 14567.		"4:02:47 am"
@@ -47,6 +49,7 @@ TimeTest >> setUp [
 
 { #category : 'running' }
 TimeTest >> tearDown [
+	Time clock: clockToRestore.
 	DateAndTime localTimeZone: localTimeZoneToRestore.
 	super tearDown
 ]
@@ -148,6 +151,103 @@ TimeTest >> testAsWeek [
 { #category : 'tests' }
 TimeTest >> testAsYear [
 	self assert: aTime asYear equals: (DateAndTime current midnight + aTime) asYear
+]
+
+{ #category : 'tests' }
+TimeTest >> testClockMicrosecondsToRun [
+	"A clock that advances by 250 microseconds per read: the block is timed with two reads."
+
+	Time clock: (TimeTestClock microseconds: 1000000 step: 250).
+	self assert: [  ] microsecondsToRun equals: 250
+]
+
+{ #category : 'tests' }
+TimeTest >> testClockMillisecondClock [
+	"The milliseconds of the clock stay near the real ones: other processes read them while the clock is set."
+
+	| base |
+	base := Time millisecondClockValue.
+	Time clock: (TimeTestClock microseconds: 5000000 step: 0 milliseconds: base + 1000).
+	self assert: Time millisecondClockValue equals: base + 1000.
+	self assert: (Time millisecondsSince: base) equals: 1000
+]
+
+{ #category : 'tests' }
+TimeTest >> testClockNilBringsSystemClockBack [
+	"3755387045123456 is 2020-01-02 03:04:05.123456 UTC, in microseconds since 1901."
+
+	Time clock: (TimeTestClock microseconds: 3755387045123456 step: 0).
+	self assert: Time microsecondClockValue equals: 3755387045123456.
+	Time clock: nil.
+	self assert: Time clock isNil.
+	self assert: Time microsecondClockValue > 3755387045123456
+]
+
+{ #category : 'tests' }
+TimeTest >> testClockSetAnswersTime [
+	"3755387045123456 is 2020-01-02 03:04:05.123456 UTC, in microseconds since 1901."
+
+	| clock |
+	clock := TimeTestClock microseconds: 3755387045123456 step: 0.
+	Time clock: clock.
+	self assert: Time clock identicalTo: clock.
+	self assert: Time microsecondClockValue equals: 3755387045123456.
+	self assert: Time totalSeconds equals: 3755387045.
+	self assert: Time nowUTC equals: (Time seconds: 11045 nanoSeconds: 123456000).
+	"The local time zone of the test is UTC (see #setUp)"
+	self assert: Time now equals: (Time seconds: 11045 nanoSeconds: 123456000).
+	self
+		assert: DateAndTime now asUTC
+		equals: (DateAndTime year: 2020 month: 1 day: 2 hour: 3 minute: 4 second: 5 nanoSecond: 123456000 offset: Duration zero).
+	"Two hours east of UTC"
+	DateAndTime localTimeZone: (TimeZone offset: 2 hours name: 'Test Time' abbreviation: 'TT').
+	self assert: Time now equals: (Time seconds: 11045 + 7200 nanoSeconds: 123456000).
+	self
+		assert: DateAndTime now asUTC
+		equals: (DateAndTime year: 2020 month: 1 day: 2 hour: 3 minute: 4 second: 5 nanoSecond: 123456000 offset: Duration zero)
+]
+
+{ #category : 'tests' }
+TimeTest >> testClockStartUpFalseKeepsTheClock [
+	"A save in the running image starts the session again without resuming: the clock stays."
+
+	| clock |
+	clock := TimeTestClock microseconds: 3755387045123456 step: 0.
+	Time clock: clock.
+	Time startUp: false.
+	self assert: Time clock identicalTo: clock.
+	self assert: Time microsecondClockValue equals: 3755387045123456
+]
+
+{ #category : 'tests' }
+TimeTest >> testClockStartUpKeepsTheStartUpOfASubclass [
+	"Time class >> #startUp: goes on with the inherited behavior, which sends #startUp."
+
+	| subclass |
+	subclass := Time newAnonymousSubclass.
+	subclass class compile: 'startUp ^ #subclassStartUp'.
+	Time clock: (TimeTestClock microseconds: 3755387045123456 step: 0).
+	self assert: (subclass startUp: true) equals: #subclassStartUp.
+	self assert: Time clock isNil
+]
+
+{ #category : 'tests' }
+TimeTest >> testClockStartUpTrueDropsTheClock [
+	"The image really starts: the clock does not survive it."
+
+	Time clock: (TimeTestClock microseconds: 3755387045123456 step: 0).
+	Time startUp: true.
+	self assert: Time clock isNil.
+	self assert: Time microsecondClockValue > 3755387045123456
+]
+
+{ #category : 'tests' }
+TimeTest >> testClockSystemByDefault [
+	| first second |
+	self assert: Time clock isNil.
+	first := Time microsecondClockValue.
+	second := Time microsecondClockValue.
+	self assert: second >= first
 ]
 
 { #category : 'tests' }
@@ -382,6 +482,19 @@ TimeTest >> testSeconds [
 { #category : 'tests' }
 TimeTest >> testSecondsFromReadFrom [
 	self assert: (Time readFrom: '20:33:14.321-05:00' readStream) seconds equals: 14
+]
+
+{ #category : 'tests' }
+TimeTest >> testStartUpIsRegisteredBeforeTheDefaultPriority [
+	"The clock is dropped before the handlers of the default priority, among them the one that handles the command line."
+
+	| manager startUpList position |
+	manager := SessionManager default.
+	startUpList := manager startupList collect: [ :each | each handlerId ].
+	self assert: (manager hasRegistered: #Time).
+	position := startUpList indexOf: #Time.
+	(manager systemCategory listAtPriority: manager defaultPriority) do: [ :each |
+		self assert: position < (startUpList indexOf: each handlerId) ]
 ]
 
 { #category : 'tests' }

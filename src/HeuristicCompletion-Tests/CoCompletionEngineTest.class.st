@@ -17,15 +17,28 @@ CoCompletionEngineTest >> hasBindingOf: aSymbol [
 	^ false
 ]
 
+{ #category : 'helpers' }
+CoCompletionEngineTest >> openDetail [
+	"Open the completion menu with its detail, and answer the detail. It gets its position when the menu is drawn."
+
+	| menu |
+	editor textArea openInWorld: world.
+	interactionEngine openMenu.
+	menu := world submorphs detect: [ :morph | morph isKindOf: NECMenuMorph ].
+	NECPreferences showCompletionDetails ifFalse: [ menu showDetail ].
+	self drawWorld.
+	^ menu submorphs detect: [ :morph | morph isKindOf: NECDetailMorph ]
+]
+
 { #category : 'tests - interaction' }
 CoCompletionEngineTest >> testCmdCtrlLeft [
 
 	self setEditorTextWithCaret: 'self asOrder|ed'.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 	"Force the drawing of the menu, so the detail can get its position..."
-	WorldMorph doOneCycle.
+	self drawWorld.
 
 	editor keyDown:
 		((self keyboardEventFor: Character arrowLeft) buttons:
@@ -47,10 +60,10 @@ CoCompletionEngineTest >> testCmdCtrlRight [
 
 	self setEditorTextWithCaret: 'self asOrder|ed trac'.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 	"Force the drawing of the menu, so the detail can get its position..."
-	WorldMorph doOneCycle.
+	self drawWorld.
 
 	editor keyDown:
 		((self keyboardEventFor: Character arrowRight) buttons:
@@ -147,6 +160,31 @@ CoCompletionEngineTest >> testCompleteSuper [
 ]
 
 { #category : 'tests - interaction' }
+CoCompletionEngineTest >> testDetailStaysInTheWorldOfTheEditor [
+	"The detail is placed against the bottom of the world of the test, not of the current world."
+
+	world extent: 1024 @ 600.
+	self setEditorTextWithCaret: 'self asOrder|ed'.
+	editor textArea position: 10 @ (world height - NECDetailMorph height + 50).
+
+	self assert: self openDetail bounds bottom <= world bottom
+]
+
+{ #category : 'tests - interaction' }
+CoCompletionEngineTest >> testDetailUsesTheRoomOfTheWorldOfTheEditor [
+	"The world of the test is wider than the current world, so the detail has room on the right of the menu only in the world of the test."
+
+	| detail |
+	world extent: self currentWorld width + 2000 @ 768.
+	self setEditorTextWithCaret: 'self asOrder|ed'.
+	editor textArea position: self currentWorld width @ 10.
+
+	detail := self openDetail.
+
+	self assert: detail left > detail owner left
+]
+
+{ #category : 'tests - interaction' }
 CoCompletionEngineTest >> testEndClosesCompletionContext [
 
 	| text |
@@ -155,7 +193,7 @@ CoCompletionEngineTest >> testEndClosesCompletionContext [
 		setEditorText: text;
 		selectAt: text size - 5.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 
 	editor keystroke: (self keyboardEventFor: Character end).
@@ -172,7 +210,7 @@ CoCompletionEngineTest >> testEndGoesToEndOfLine [
 		setEditorText: text;
 		selectAt: text size - 5.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 
 	editor keyDown: (self keyboardEventFor: Character end).
@@ -185,7 +223,7 @@ CoCompletionEngineTest >> testExitingWordClosesCompletionContext [
 
 	self setEditorTextWithCaret: 'self mEthOdThatDoesNotExis|t toto'.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 
 	self assert: interactionEngine hasCompletionContext.
@@ -225,7 +263,7 @@ CoCompletionEngineTest >> testHomeClosesCompletionContext [
 		setEditorText: text;
 		selectAt: text size - 5.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 
 	editor keystroke: (self keyboardEventFor: Character home).
@@ -242,7 +280,7 @@ CoCompletionEngineTest >> testHomeGoesToStartOfLine [
 		setEditorText: text;
 		selectAt: text size - 5.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 
 	editor keyDown: (self keyboardEventFor: Character home).
@@ -273,7 +311,7 @@ CoCompletionEngineTest >> testLeftWithoutResultsBroadensSelection [
 		setEditorText: text;
 		selectAt: text size + 1.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 
 	editor keyDown: (self keyboardEventFor: Character arrowLeft).
@@ -290,7 +328,7 @@ CoCompletionEngineTest >> testLeftWithoutResultsDoesNotCloseContext [
 		setEditorText: text;
 		selectAt: text size + 1.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 	firstContext := interactionEngine context.
 
@@ -308,7 +346,7 @@ CoCompletionEngineTest >> testOpenMenuCreatesCompletionContext [
 		setEditorText: text;
 		selectAt: text size + 1.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 
 	self assert: interactionEngine hasCompletionContext
@@ -323,7 +361,7 @@ CoCompletionEngineTest >> testTypeCharacterWithoutResultsDoesNotCloseContext [
 		setEditorText: text;
 		selectAt: text size + 1.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 	firstContext := interactionEngine context.
 
@@ -341,7 +379,7 @@ CoCompletionEngineTest >> testTypeCharacterWithoutResultsNarrowsSelection [
 		setEditorText: text;
 		selectAt: text size + 1.
 
-	editor textArea openInWorld.
+	editor textArea openInWorld: world.
 	interactionEngine openMenu.
 
 	editor keystroke: (self keyboardEventFor: $a).

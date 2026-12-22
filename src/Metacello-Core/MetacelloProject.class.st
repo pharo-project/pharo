@@ -40,7 +40,7 @@ Class {
 MetacelloProject class >> initialize [
 	"Deprecation added during the development of Pharo 14."
 
-	self deprecatedAliases: #( #MetacelloMCBaselineProject #MetacelloBaselineProject #MetacelloCypressBaselineProject )
+	self deprecatedAliases: { #MetacelloMCBaselineProject. #MetacelloBaselineProject. #MetacelloCypressBaselineProject } in: #Pharo14
 ]
 
 { #category : 'private' }
