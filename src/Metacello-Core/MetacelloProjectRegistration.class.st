@@ -1,3 +1,12 @@
+"
+I am the registry's entry for a project: what the image knows about it.
+
+- projectSpec: the project spec registered: its repository (and so its version) and its loads (the groups).
+- loadedInImage: true when the project is in the image, root or dependency of a load (see MetacelloLoadTarget>>#registerResolvedProjectsAsLoaded). My project spec then tells the version in the image, and its loads are the groups the last load that reached it loaded. False when the project was registered without loading it (register, lock, get): my project spec then tells what was asked, not what the image has.
+- locked: a load that reaches this project keeps the version of my project spec.
+
+isInstalled tells whether the image has the project's code: loaded in image, or else by the legacy rule (isInstalledByLegacyRule).
+"
 Class {
 	#name : 'MetacelloProjectRegistration',
 	#superclass : 'Object',
@@ -88,8 +97,25 @@ MetacelloProjectRegistration >> hash [
 	^ String stringHash: projectSpec metacelloRegistrationHash printString initialHash: 0
 ]
 
+{ #category : 'testing' }
+MetacelloProjectRegistration >> isInstalled [
+	"The image has this project's code: loads register every project they load as loaded (see MetacelloLoadTarget>>#registerResolvedProjectsAsLoaded), or the legacy rule says so (see isInstalledByLegacyRule)"
+
+	^ self loadedInImage or: [ self isInstalledByLegacyRule ]
+]
+
+{ #category : 'testing' }
+MetacelloProjectRegistration >> isInstalledByLegacyRule [
+	"Not registered as loaded, but a package its baseline declares is in the image. Images loaded before loads registered every project they load have such registrations, and so do projects only registered, fetched or locked. This tells that some code is there, not which version: resolvers relying on it should say so. To be revisited once images have been reloaded"
+
+	self loadedInImage ifTrue: [ ^ false ].
+	^ (Smalltalk globals at: self className asSymbol ifAbsent: [ ^ false ]) allPackageNames anySatisfy: [ :each |
+		  self packageOrganizer hasPackage: each ]
+]
+
 { #category : 'accessing' }
 MetacelloProjectRegistration >> loadedInImage [
+	"True: the project is in the image, at the version of my project spec, and its loads are the groups the last load that reached it loaded. False: my project spec was registered without loading it (register, lock, get) and tells what was asked, not what the image has"
 
 	^ loadedInImage ifNil: [ loadedInImage := false ]
 ]
