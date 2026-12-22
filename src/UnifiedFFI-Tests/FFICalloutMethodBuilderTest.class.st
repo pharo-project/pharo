@@ -44,7 +44,7 @@ FFICalloutMethodBuilderTest >> testAllAtomicTypesCall [
 
 	tfFunction := result literals second.
 
-	self assert: tfFunction functionName equals: 'method1'.
+	self assert: tfFunction functionName equals: #method1.
 	self assert: tfFunction definition parameterTypes asArray equals: {
 		TFDerivedType boolean.
 		TFBasicType uint8.
@@ -78,7 +78,7 @@ FFICalloutMethodBuilderTest >> testCallCreateObject [
 	self assert: result isNotNil.
 	self assert: result isCompiledMethod.
 	self assert: result primitive equals: 0.
-	self assert: result literals second functionName equals: 'method1'.
+	self assert: result literals second functionName equals: #method1.
 	self assert: result literals second definition returnType equals: TFBasicType pointer.
 	self assert: result literals second definition parameterTypes first equals: TFBasicType sint32
 ]
@@ -103,7 +103,7 @@ FFICalloutMethodBuilderTest >> testCallReturningEnumeration [
 
 	tfFunction := result literals second.
 
-	self assert: tfFunction functionName equals: 'method1'.
+	self assert: tfFunction functionName equals: #method1.
 	self assert: tfFunction definition returnType equals: TFBasicType uint32
 ]
 
@@ -125,7 +125,7 @@ FFICalloutMethodBuilderTest >> testCallSimple [
 	self assert: result primitive equals: 0.
 	tfFunction := result literals second.
 
-	self assert: tfFunction functionName equals: 'method1'.
+	self assert: tfFunction functionName equals: #method1.
 	self assert: tfFunction definition returnType equals: TFBasicType void.
 	self assert: tfFunction definition parameterTypes asArray equals: { TFBasicType sint32 }
 ]
@@ -149,7 +149,7 @@ FFICalloutMethodBuilderTest >> testCallWithConstant [
 
 	tfFunction := result literals second.
 
-	self assert: tfFunction functionName equals: 'method1'.
+	self assert: tfFunction functionName equals: #method1.
 	self assert: tfFunction definition returnType equals: TFBasicType void.
 	self assert: tfFunction definition parameterTypes asArray equals: { TFBasicType sint32. TFBasicType uint32 }
 ]
@@ -194,7 +194,7 @@ FFICalloutMethodBuilderTest >> testCallWithObject [
 	self assert: result primitive equals: 0.
 	tfFunction := result literals second.
 
-	self assert: tfFunction functionName equals: 'method1'.
+	self assert: tfFunction functionName equals: #method1.
 	self assert: tfFunction definition returnType equals: TFBasicType void.
 	self assert: tfFunction definition parameterTypes last equals: TFBasicType pointer
 ]
@@ -218,7 +218,7 @@ FFICalloutMethodBuilderTest >> testCallWithPointer [
 
 	tfFunction := result literals second.
 
-	self assert: tfFunction functionName equals: 'method1'.
+	self assert: tfFunction functionName equals: #method1.
 	self assert: tfFunction definition returnType equals: TFBasicType void.
 	self assert: tfFunction definition parameterTypes last equals: TFBasicType pointer
 ]
@@ -242,7 +242,7 @@ FFICalloutMethodBuilderTest >> testCallWithPointerPointer [
 
 	tfFunction := result literals second.
 
-	self assert: tfFunction functionName equals: 'method1'.
+	self assert: tfFunction functionName equals: #method1.
 	self assert: tfFunction definition returnType equals: TFBasicType void.
 	self assert: tfFunction definition parameterTypes last equals: TFBasicType pointer
 ]
@@ -267,7 +267,7 @@ FFICalloutMethodBuilderTest >> testCallWithSelf [
 
 	tfFunction := result literals second.
 
-	self assert: tfFunction functionName equals: 'method1'.
+	self assert: tfFunction functionName equals: #method1.
 	self assert: tfFunction definition returnType equals: TFBasicType void.
 	self assert: tfFunction definition parameterTypes asArray equals: { TFBasicType pointer. TFBasicType pointer }
 ]

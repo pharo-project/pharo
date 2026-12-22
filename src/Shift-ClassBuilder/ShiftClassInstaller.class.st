@@ -171,17 +171,19 @@ ShiftClassInstaller >> installingEnvironment: anEnvironment [
 
 { #category : 'migrating' }
 ShiftClassInstaller >> invalidateBlockClosuresWithReceivers: receivers [
-
 	| blocksToInvalidate errorCompiledBlock |
-	blocksToInvalidate := OrderedCollection streamContents: [ :s |
-		                      FullBlockClosure allSubInstancesDo: [ :aBlock |
-			                      (receivers includes: aBlock receiver) ifTrue: [ s nextPut: aBlock ] ] ].
-
-	blocksToInvalidate ifEmpty: [ ^ self ].
-
-	errorCompiledBlock := [ self error: 'Receiver is invalid. Original Block cannot be evaluated' ] compiledBlock.
-
-	blocksToInvalidate do: [ :e | e compiledBlock: errorCompiledBlock ]
+	blocksToInvalidate := OrderedCollection streamContents: 
+					[:s |
+					| receiverSet |
+					receiverSet := receivers asIdentitySet.
+					FullBlockClosure allSubInstancesDo: 
+							[:aBlock |
+							(receiverSet includes: aBlock receiver) ifTrue: [s nextPut: aBlock]]].
+	blocksToInvalidate ifEmpty: [^self].
+	errorCompiledBlock := 
+			[self error: 'Receiver is invalid. Original Block cannot be evaluated']
+					compiledBlock.
+	blocksToInvalidate do: [:e | e compiledBlock: errorCompiledBlock]
 ]
 
 { #category : 'building' }
@@ -336,6 +338,17 @@ ShiftClassInstaller >> recordSuperclassBindingIn: aClass [
 		ifFalse: [ aClass removeProperty: #superclassBinding ifAbsent: [  ] ]
 ]
 
+{ #category : 'building' }
+ShiftClassInstaller >> replaceSuperSendBindingIn: aCompiledBlock of: aClass by: aBinding [
+	"A super send in a block pushes a copy of the class binding (see OCIRBytecodeGenerator>>#send:toSuperOf:). The methods of a class are compiled before the class is installed, so this copy is a temporary binding without name. I replace it with a copy of the binding of the installed class, as a compilation in the installed class gives.
+	The methods of a metaclass share the anonymous binding of the metaclass (see Metaclass>>#binding): their blocks need no replacement."
+
+	1 to: aCompiledBlock numLiterals - aCompiledBlock literalsToSkip do: [ :index |
+		| literal |
+		literal := aCompiledBlock literalAt: index.
+		(literal isVariableBinding and: [ literal key isNil and: [ literal value == aClass ] ]) ifTrue: [ aCompiledBlock literalAt: index put: aBinding copy ] ]
+]
+
 { #category : 'accessing' }
 ShiftClassInstaller >> sourcesManager [
 
@@ -350,7 +363,8 @@ ShiftClassInstaller >> storeSourceCodeOf: newClass [
 
 { #category : 'building' }
 ShiftClassInstaller >> updateBindings: aBinding of: newClass [
-	newClass methods do: [ :e | e classBinding: aBinding ]
+	newClass methods do: [ :e | e classBinding: aBinding ].
+	newClass methods do: [ :method | method allBlocksDo: [ :block | self replaceSuperSendBindingIn: block of: newClass by: aBinding ] ]
 ]
 
 { #category : 'notifications' }

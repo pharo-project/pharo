@@ -105,12 +105,14 @@ Symbol class >> initialize [
 
 { #category : 'symbol table' }
 Symbol class >> intern: aStringOrSymbol [
+	"Most interns find a Symbol that exists already: look for it without the lock.
+	A lookup that runs while another process grows a table may miss, never find a wrong Symbol,
+	so a miss looks again under the lock in #rawIntern: before it creates one."
 
-	SymbolTableSemaphore enabled ifFalse: [
-		^ self rawIntern: aStringOrSymbol ].
-	^ SymbolTableSemaphore singleInstance
-		critical: [ self rawIntern: aStringOrSymbol ]
-		ifError: [ :err | err signal ]
+	^ (self findInterned: aStringOrSymbol) ifNil: [
+		  SymbolTableSemaphore enabled
+			  ifTrue: [ SymbolTableSemaphore singleInstance critical: [ self rawIntern: aStringOrSymbol ] ifError: [ :err | err signal ] ]
+			  ifFalse: [ self rawIntern: aStringOrSymbol ] ]
 ]
 
 { #category : 'instance creation' }

@@ -122,6 +122,12 @@ CleanBlockClosure >> readsField: varIndex [
 ]
 
 { #category : 'scanning' }
+CleanBlockClosure >> readsRef: literalAssociation [
+	"Clean blocks can access Literal Variables"
+	^self compiledBlock readsRef: literalAssociation
+]
+
+{ #category : 'scanning' }
 CleanBlockClosure >> readsSelf [
 	"Clean blocks by definition do not access self"
 	^false
@@ -131,6 +137,12 @@ CleanBlockClosure >> readsSelf [
 CleanBlockClosure >> readsThisContext [
 	"Clean blocks can access thisContext, we have to forward to the compiled block to check"
 	^self compiledBlock readsThisContext
+]
+
+{ #category : 'scanning' }
+CleanBlockClosure >> readsThisProcess [
+	"Clean blocks can access thisProcess, we have to forward to the compiled block to check"
+	^ self compiledBlock readsThisProcess
 ]
 
 { #category : 'accessing' }

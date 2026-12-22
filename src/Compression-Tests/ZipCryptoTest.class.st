@@ -312,12 +312,18 @@ ZipCryptoTest >> testWriteAndReadStoredEncryptedMember [
 
 { #category : 'tests - writing' }
 ZipCryptoTest >> testWrittenMemberRejectsWrongPassword [
+	"Traditional ZipCrypto's 1-byte check byte has a 1/256 false-positive rate per random encryption header, so pick a wrong password whose decrypted check byte does not collide."
 
-	| archive member |
+	| archive bytes member wrongPassword |
 	archive := ZipArchive new.
 	(archive addDeflateString: self bigText as: 'big.txt') password: 'secret'.
-	member := self firstMemberOf: (self write: archive).
-	member password: 'Secret'.
+	bytes := self write: archive.
+	member := self firstMemberOf: bytes.
+	wrongPassword := #( 'Secret' 'Wrong' 'Other' ) detect: [ :candidate |
+		| header |
+		header := (ZipCrypto password: candidate) decrypt: (bytes copyFrom: 30 + 7 + 1 to: 30 + 7 + 12).
+		(header at: 12) ~= (member crc32 bitShift: -24) ].
+	member password: wrongPassword.
 	self should: [ member contents ] raise: ZipPasswordError withMessageIncluding: 'wrong password'
 ]
 

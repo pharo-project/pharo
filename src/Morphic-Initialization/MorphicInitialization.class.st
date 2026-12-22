@@ -84,7 +84,7 @@ MorphicInitialization class >> loadBitmapDejaVuSans [
 	dejaVu := self loadBitmapFontFamily: 'Bitmap DejaVu Sans' sizes: #(7 9 12 14 18 24).
 
 	TextConstants TextSharedInformation at: #'DefaultTextStyle' put: dejaVu.
-	TextConstants TextSharedInformation at: #'Bitmap DejaVu Sans' put: dejaVu.
+	TextConstants TextSharedInformation at: 'Bitmap DejaVu Sans' put: dejaVu.
 	TextConstants TextSharedInformation at: #'DefaultMultiStyle' put: dejaVu.
 	TextConstants TextSharedInformation at: #'DefaultFixedTextStyle' put: dejaVu.
 ]
@@ -112,10 +112,10 @@ MorphicInitialization class >> loadBitmapSourcePro [
 	| sansPro codePro |
 
 	sansPro := self loadBitmapFontFamily: 'Bitmap Source Sans Pro' sizes: #(9 10 11 12 14 18 24).
-	TextConstants TextSharedInformation at: #'Bitmap Source Sans Pro' put: sansPro.
+	TextConstants TextSharedInformation at: 'Bitmap Source Sans Pro' put: sansPro.
 
 	codePro := self loadBitmapFontFamily: 'Bitmap Source Code Pro' sizes: #(9 10 11 12 14 18 24).
-	TextConstants TextSharedInformation at: #'Bitmap Source Code Pro' put: codePro.
+	TextConstants TextSharedInformation at: 'Bitmap Source Code Pro' put: codePro.
 ]
 
 { #category : 'initialization' }

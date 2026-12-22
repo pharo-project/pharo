@@ -12,16 +12,14 @@ Class {
 { #category : 'accessing - platform' }
 SDL2Library >> macLibraryName [
 
-	^ FFIMacLibraryFinder
-		findAnyLibrary: #(
-			'libSDL2.dylib'
-			'libSDL2-2.0.0.dylib')
+	^ FFIMacLibraryFinder findAnyLibrary: #( 'libSDL2.dylib' 'libSDL2-2.0.0.dylib' )
 ]
 
 { #category : 'accessing - platform' }
 SDL2Library >> unix32LibraryName [
 
 	^ FFIUnix32LibraryFinder findAnyLibrary: #(
+		'libSDL2-2.0.so'
 		'libSDL2-2.0.so.0.2.1'
 		'libSDL2-2.0.so.0')
 ]
@@ -30,14 +28,9 @@ SDL2Library >> unix32LibraryName [
 SDL2Library >> unix64LibraryName [
 
 	^ FFIUnix64LibraryFinder findAnyLibrary: #(
+		'libSDL2-2.0.so'
 		'libSDL2-2.0.so.0.2.1'
 		'libSDL2-2.0.so.0')
-]
-
-{ #category : 'accessing - platform' }
-SDL2Library >> unixLibraryName [
-	"Backward compatibility"
-	^ self unix32LibraryName
 ]
 
 { #category : 'accessing - platform' }

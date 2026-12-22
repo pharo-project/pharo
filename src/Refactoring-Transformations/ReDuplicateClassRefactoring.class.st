@@ -191,14 +191,14 @@ ReDuplicateClassRefactoring >> instanceMethods: anObject [
 
 { #category : 'preconditions' }
 ReDuplicateClassRefactoring >> layoutFitsUnder: aSuperclass [
-	"Whether the class builder can give the copy its layout under aSuperclass. Only an installed superclass, with the layout the model gives it, has a layout to ask"
+	"Whether the class builder can give the copy its layout under aSuperclass. Only an installed superclass, with the layout the model gives it, has a layout to ask. The layout to try gets an empty scope, because a layout sets the owning class of the slots in its scope"
 
 	| superclassLayout |
 	(aSuperclass isDefined and: [ aSuperclass layoutClass = aSuperclass realClass classLayout class ]) ifFalse: [ ^ true ].
 	aSuperclass realClass isImmediateClass ifTrue: [ ^ false ].
 	superclassLayout := aSuperclass realClass classLayout.
 	^ [
-	  aClass layoutClass extending: superclassLayout scope: superclassLayout slotScope host: nil.
+	  aClass layoutClass extending: superclassLayout scope: superclassLayout slotScope extend host: nil.
 	  true ]
 		  on: IncompatibleLayoutConflict
 		  do: [ false ]
