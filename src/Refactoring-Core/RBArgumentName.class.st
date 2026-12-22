@@ -32,7 +32,7 @@ RBArgumentName >> argValue [
 	^ value
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 RBArgumentName >> canBeRemoved [
 
 	^ canBeRemoved ifNil: [ canBeRemoved := true ]
@@ -44,7 +44,7 @@ RBArgumentName >> canBeRemoved: anObject [
 	canBeRemoved := anObject
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 RBArgumentName >> canBeRenamed [
 
 	^ canBeRenamed ifNil: [ canBeRenamed := true ]

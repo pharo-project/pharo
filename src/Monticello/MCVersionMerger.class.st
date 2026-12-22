@@ -13,7 +13,7 @@ Class {
 	#tag : 'Versioning'
 }
 
-{ #category : 'action' }
+{ #category : 'actions' }
 MCVersionMerger class >> mergeVersion: aVersion [
 
 	self new

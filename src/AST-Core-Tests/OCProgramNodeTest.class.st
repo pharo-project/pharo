@@ -178,9 +178,9 @@ OCProgramNodeTest >> testAddTemporariesNamed [
 	tree := self parseExpression: '| a | a'.
 	variables := tree addTemporariesNamed: #('b' 'c').
 	self assert: variables first isVariable.
-	self assert: variables first name equals: 'b'.
+	self assert: variables first name equals: #b.
 	self assert: variables second isVariable.
-	self assert: variables second name equals: 'c'.
+	self assert: variables second name equals: #c.
 	self assert: tree temporaries second equals: variables first.
 	self assert: tree temporaries last equals: variables second
 ]
@@ -191,7 +191,7 @@ OCProgramNodeTest >> testAddTemporaryNamed [
 	tree := self parseExpression: '| a | a'.
 	variable := tree addTemporaryNamed: 'b'.
 	self assert: variable isVariable.
-	self assert: variable name equals: 'b'.
+	self assert: variable name equals: #b.
 	self assert: tree temporaries last equals: variable
 ]
 
@@ -205,6 +205,21 @@ OCProgramNodeTest >> testAllComments [
 	self
 		assert: (OCProgramNodeTest >> #testAllComments) ast allComments second isString
 		equals: false
+]
+
+{ #category : 'tests' }
+OCProgramNodeTest >> testAllNoticesOfCascadeReceiverOnce [
+	"The messages of a cascade share their receiver node: its notices are reported once.
+	https://github.com/pharo-project/pharo/issues/15015"
+
+	| ast receiver |
+	ast := OCParser parseMethod: 'foo ^ Undeclared15015 a; b; c'.
+	receiver := ast body statements first value receiver.
+	receiver addError: 'an error'.
+	receiver addWarning: 'a warning'.
+
+	self assert: ast allNotices size equals: 2.
+	self assert: ast allErrorNotices size equals: 1
 ]
 
 { #category : 'tests' }
@@ -536,7 +551,7 @@ OCProgramNodeTest >> testBestNodeInsideAssignementGivesSelectedVariable [
 	start := self getMethodString findString: string.
 	ast := (OCParser parseMethod: self getMethodString) bestNodeFor: (start to: start + string size - 1).
 	self assert: ast isVariable.
-	self assert: ast name equals: 'assignement'
+	self assert: ast name equals: #assignement
 ]
 
 { #category : 'tests - bestNodeFor' }

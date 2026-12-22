@@ -9,7 +9,7 @@ Class {
 	#tag : 'Base'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGTraitDefinitionTest >> testAddingMethods [
 	| newMethod newClass |
 	newClass := RGTraitDefinition named: #TIsEmpty.
@@ -49,7 +49,7 @@ RGTraitDefinitionTest >> testAddingMethods [
 	self assert: (newClass compiledMethodNamed: #foo) isNil
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGTraitDefinitionTest >> testAsTraitDefinition [
 
 	| newTrait |
@@ -67,7 +67,7 @@ RGTraitDefinitionTest >> testAsTraitDefinition [
 	self assert: newTrait classSide traitCompositionSource equals: '{}'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGTraitDefinitionTest >> testExistingTrait [
 	| newClass metaClass |
 	newClass := RGTraitDefinition named: #TEmpty.
@@ -85,7 +85,7 @@ RGTraitDefinitionTest >> testExistingTrait [
 	self assert: metaClass realClass equals: TEmpty classSide
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGTraitDefinitionTest >> testNonExistingClass [
 
 	| newClass |
@@ -104,7 +104,7 @@ RGTraitDefinitionTest >> testNonExistingClass [
 	self assert: newClass hasProtocols not
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGTraitDefinitionTest >> testTraitEquality [
 
 	| newClass |

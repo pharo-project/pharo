@@ -11,6 +11,7 @@ MCFileBasedRepository >> baselineOf: aProjectName [
 
 { #category : '*Metacello-Core' }
 MCFileBasedRepository >> versionInfoFromVersionNamed: aString [
+	"The info of my latest version whose name begins with aString. I ask for the file of that version: its name depends on my format (an .mcz file, a FileTree .package directory)"
 
 	| versions |
 	versions := self allVersionNames
@@ -19,5 +20,5 @@ MCFileBasedRepository >> versionInfoFromVersionNamed: aString [
 	versions := versions asSortedCollection: [ :a :b |
 		([ (a copyAfterLast: $.) asNumber ] on: Error do: [:ex | ex return: 0 ]) <= 
 			([ (b copyAfterLast: $.) asNumber ] on: Error do: [:ex | ex return: 0 ]) ].
-	^ self versionInfoFromFileNamed: versions last , '.mcz'
+	^ self versionInfoFromFileNamed: (self allFileNamesForVersionNamed: versions last) first
 ]

@@ -147,7 +147,7 @@ MCTestCase >> mockVersion [
 
 { #category : 'mocks' }
 MCTestCase >> mockVersionInfo [
-	^ self treeFrom: #(d ((b ((a))) (c)))
+	^ self treeFrom: #('d' (('b' (('a'))) ('c')))
 ]
 
 { #category : 'mocks' }

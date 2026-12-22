@@ -22,7 +22,7 @@ StandardWindow class >> newWithTheme: aUITheme [
 		initialize
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 StandardWindow >> defaultColor [
 	"Answer the default color/fill style for the receiver"
 
@@ -36,7 +36,7 @@ StandardWindow >> defaultLabel [
 	^'Window'
 ]
 
-{ #category : 'open/close' }
+{ #category : 'submorphs - add/remove' }
 StandardWindow >> delete [
 	"If fullscreen remove the owner too."
 
@@ -127,7 +127,7 @@ StandardWindow >> model: anObject [
 	self title: self title
 ]
 
-{ #category : 'morphic ui' }
+{ #category : 'event handling' }
 StandardWindow >> mouseMove: evt [
 	"Handle a mouse-move event"
 

@@ -26,3 +26,16 @@ CoGlobalSelectorFetcherTest >> setUp [
 			                     fetcherName: fetcher class name;
 			                     yourself) }
 ]
+
+{ #category : 'tests' }
+CoGlobalSelectorFetcherTest >> testWideSearchUsesFirstLetterOnly [
+
+	self systemNavigation selectors: #( degree dgx digger size ).
+	fetcher filter: (CoBinsFilter
+		 bins: { (CoSubsequenceBin new
+			  enabled: true;
+			  yourself) }
+		 decoree: (CoCaseSensitiveBeginsWithFilter filterString: 'dgre')).
+
+	self assertCollection: ((fetcher next: 10) collect: [ :each | each contents ]) hasSameElements: #( degree )
+]

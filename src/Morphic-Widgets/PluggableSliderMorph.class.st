@@ -67,7 +67,7 @@ PluggableSliderMorph >> borderStyleToUse [
 		ifFalse: [self theme sliderDisabledBorderStyleFor: self]
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 PluggableSliderMorph >> defaultColor [
 	"Answer the default color/fill style for the receiver."
 

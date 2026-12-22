@@ -271,7 +271,7 @@ TabSelectorMorph >> leftButtonLabel [
 			color: self paneColor darker)
 ]
 
-{ #category : 'geometry' }
+{ #category : 'layout' }
 TabSelectorMorph >> minExtent [
 	"Add a bit for the round corner of the group."
 
@@ -540,7 +540,7 @@ TabSelectorMorph >> tabsAndControls [
 	^visibleTabs
 ]
 
-{ #category : 'operations' }
+{ #category : 'event handling' }
 TabSelectorMorph >> takesKeyboardFocus [
 	"Answer whether the receiver can normally take keyboard focus."
 
@@ -567,7 +567,7 @@ TabSelectorMorph >> updateTabs [
 	self tabs do: [:t |
 		t selected: (t == selectedTab)].
 	self
-		addAllMorphs: self tabsAndControls;
+		addAllMorphs: tabsAndControls;
 		adoptPaneColor
 ]
 

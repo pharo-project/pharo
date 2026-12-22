@@ -15,7 +15,7 @@ Class {
 	#tag : 'Bindings'
 }
 
-{ #category : 'fields descriptions' }
+{ #category : 'field definition' }
 SDL_Color class >> fieldsDesc [
 	"
 	self initializeAccessors

@@ -9,10 +9,8 @@ Class {
 BaselineOfKeymapping >> baseline: spec [
 
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
 	spec for: #common do: [
-			spec baseline: 'MenuRegistration' with: [ spec repository: repository ].
+			spec baseline: 'MenuRegistration'.
 
 			spec
 				package: 'Keymapping-Core';

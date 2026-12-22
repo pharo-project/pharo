@@ -5,7 +5,7 @@ TextStyle >> addNewFontSize: pointSize [
 	"Add a font in specified size to the array of fonts."
 	| f d newArray t  |
 	self fontArray first emphasis ~= 0 ifTrue: [
-		t := TextSharedInformation at: self fontArray first familyName asSymbol.
+		t := TextSharedInformation at: self fontArray first familyName.
 		t fonts first emphasis = 0 ifTrue: [
 			^ t addNewFontSize: pointSize.
 		].

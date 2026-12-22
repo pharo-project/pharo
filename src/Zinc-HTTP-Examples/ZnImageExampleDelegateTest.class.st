@@ -16,7 +16,7 @@ ZnImageExampleDelegateTest >> image [
 		entity
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnImageExampleDelegateTest >> testDefaultImage [
 	self withServerDo: [ :server |
 		| client |
@@ -29,7 +29,7 @@ ZnImageExampleDelegateTest >> testDefaultImage [
 		client close ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnImageExampleDelegateTest >> testMainPage [
 	self withServerDo: [ :server |
 		| client |
@@ -42,7 +42,7 @@ ZnImageExampleDelegateTest >> testMainPage [
 		client close ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnImageExampleDelegateTest >> testUpload [
 	self withServerDo: [ :server |
 		| image client |

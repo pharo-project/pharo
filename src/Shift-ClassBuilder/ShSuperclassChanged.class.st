@@ -17,7 +17,7 @@ ShSuperclassChanged >> hasToMigrateInstances [
 { #category : 'testing' }
 ShSuperclassChanged >> instancesHasShrinked [
 	
-	^ builder oldClass classLayout size > builder newClass classLayout size
+	^ builder oldClass instSize > builder newClass instSize
 ]
 
 { #category : 'testing' }

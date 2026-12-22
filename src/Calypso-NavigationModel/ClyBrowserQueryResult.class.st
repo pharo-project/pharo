@@ -30,7 +30,7 @@ Class {
 	#tag : 'Result'
 }
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 ClyBrowserQueryResult >> adoptForBrowser [
 	^self
 ]

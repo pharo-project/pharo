@@ -16,11 +16,9 @@ ClyAbstractClassTableDecorator class >> browserPluginClass [
 
 { #category : 'decoration' }
 ClyAbstractClassTableDecorator class >> decorateTableCell: anItemCellMorph of: aDataSourceItem [
-	| nameMorph |
 
-	nameMorph := anItemCellMorph label.
-	nameMorph emphasis: TextEmphasis italic emphasisCode.
-	nameMorph color: (nameMorph color contrastingColorAdjustment) contrastingColorAdjustment.
+	anItemCellMorph beItalic.
+	anItemCellMorph beFaded.
 	super decorateTableCell: anItemCellMorph of: aDataSourceItem.
 ]
 

@@ -17,6 +17,11 @@ Here are some unsurprising messages to access time parts.
 
 If you need a point in time on a particular day, use `DateAndTime`.
 
+For tests and simulations that need a fixed or steerable time, an object can answer the clock in place of the system:
+		Time clock: aClock.
+It has to understand `#microsecondClockValue` and `#millisecondClockValue`, and `Time clock: nil` brings the system clock back. `Time now`, `DateAndTime now` and the other readings of the time follow it.
+The clock is dropped when the image starts, so that the copies of a saved image do not all read the time from the same clock. It stays when the image is only saved in the running image. Set it again after the start if it is still needed.
+
 ### Implementation
 
 As shown in `Time class >> #nowUTC` instances of my classes are represented using seconds and nano seconds.
@@ -34,12 +39,30 @@ Class {
 		'seconds',
 		'nanos'
 	],
+	#classVars : [
+		'Clock'
+	],
 	#pools : [
 		'ChronologyConstants'
 	],
 	#category : 'System-Time',
 	#package : 'System-Time'
 }
+
+{ #category : 'accessing' }
+Time class >> clock [
+	"Answer the object that answers the clock in place of the system, or nil when the system clock is read. It is dropped when the image starts, see #clock:."
+
+	^ Clock
+]
+
+{ #category : 'accessing' }
+Time class >> clock: anObject [
+	"Let anObject answer the clock in place of the system. It has to understand #microsecondClockValue and #millisecondClockValue. nil brings the system clock back.
+	The clock does not survive an image start: it is dropped by #startUp: when the image resumes, so that the copies of a saved image do not all read the time from the same clock. It does survive a save in the running image."
+
+	Clock := anObject
+]
 
 { #category : 'instance creation' }
 Time class >> current [
@@ -102,11 +125,20 @@ Time class >> hour: hour minute: minute second: second  nanoSecond: nanoCount [
 		nanoSeconds: nanoCount
 ]
 
+{ #category : 'class initialization' }
+Time class >> initialize [
+	"The clock is dropped early in the start-up of the system, before the handlers that read the time and before the command line is handled: priority 90 puts me ahead of the handlers of the default priority."
+
+	SessionManager default registerSystemClassNamed: self name atPriority: 90
+]
+
 { #category : 'primitives' }
 Time class >> microsecondClockValue [
 	"Answer the number of microseconds since Epoch"
 
-	^self primUTCMicrosecondsClock
+	^ Clock
+			ifNil: [ self primUTCMicrosecondsClock ]
+			ifNotNil: [ :clock | clock microsecondClockValue ]
 ]
 
 { #category : 'accessing' }
@@ -127,8 +159,9 @@ Time class >> millisecondClockValue [
 	"Answer the number of milliseconds since the millisecond clock was last reset or rolled over.
 	Answer 0 if the primitive fails."
 
-	<primitive: 135>
-	^ 0
+	^ Clock
+			ifNil: [ self primMillisecondClockValue ]
+			ifNotNil: [ :clock | clock millisecondClockValue ]
 ]
 
 { #category : 'instance creation' }
@@ -185,7 +218,7 @@ Time class >> nowLocal [
 	"Answer the time since midnight in local timezone"
 
 	| microSecondsToday |
-	microSecondsToday := self primUTCMicrosecondsClock.
+	microSecondsToday := self microsecondClockValue.
 	^ self
 		seconds: microSecondsToday // 1000000 + DateAndTime localTimeZone offset asSeconds \\ SecondsInDay
 		nanoSeconds: microSecondsToday \\ 1000000 * 1000
@@ -196,10 +229,19 @@ Time class >> nowUTC [
 	"Answer the time since midnight in UTC timezone"
 
 	| microSecondsToday |
-	microSecondsToday := self primUTCMicrosecondsClock \\ MicrosecondsInDay.
+	microSecondsToday := self microsecondClockValue \\ MicrosecondsInDay.
 	^ self
 		seconds: microSecondsToday // 1000000
 		nanoSeconds: microSecondsToday \\ 1000000 * 1000
+]
+
+{ #category : 'primitives' }
+Time class >> primMillisecondClockValue [
+	"Answer the number of milliseconds since the millisecond clock was last reset or rolled over.
+	Answer 0 if the primitive fails."
+
+	<primitive: 135>
+	^ 0
 ]
 
 { #category : 'primitives' }
@@ -288,11 +330,19 @@ Time class >> seconds: seconds nanoSeconds: nanoCount [
 		ticks: (Duration seconds: seconds nanoSeconds: nanoCount) ticks
 ]
 
+{ #category : 'system startup' }
+Time class >> startUp: resuming [
+	"Drop the clock when the image really starts: it survives the save, so every copy of the image would read the time from it. A save in the running image does not resume, the clock stays. Go on with the inherited behavior, so that the subclasses keep their own #startUp."
+
+	resuming ifTrue: [ Clock := nil ].
+	^ super startUp: resuming
+]
+
 { #category : 'accessing' }
 Time class >> totalSeconds [
 	"Answer the total seconds ellapsed since the epoch: 1 January 1901 00:00 UTC"
 
-	^ self primUTCSecondsClock
+	^ self microsecondClockValue // 1e6
 ]
 
 { #category : 'comparing' }

@@ -90,7 +90,7 @@ PanelMorph >> defaultBorderWidth [
 	^0
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 PanelMorph >> defaultColor [
 	"Answer the default color for the receiver."
 

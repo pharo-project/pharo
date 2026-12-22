@@ -60,7 +60,7 @@ ReCreateAccessorsForVariableTransformation class >> instanceVariable: aVarName c
 	^ self variable: aVarName class: aClass classVariable: false
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ReCreateAccessorsForVariableTransformation class >> isTransformation [
 
 	^ true

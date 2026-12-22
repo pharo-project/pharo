@@ -23,7 +23,7 @@ OCEnvironmentScopeTest >> testCompileWithEnvironment [
 					source: 'tt ^MyClass';
 					compileOrFail.
 	return := method valueWithReceiver: nil.
-	self assert: return name equals: 'Point'.
+	self assert: return name equals: #Point.
 
 	"I d not know about anything else"
 	method := OpalCompiler new
@@ -35,7 +35,7 @@ OCEnvironmentScopeTest >> testCompileWithEnvironment [
 	self should: [ method valueWithReceiver: nil ] raise: UndeclaredVariableRead
 ]
 
-{ #category : 'test - production - environment' }
+{ #category : 'tests - production - environment' }
 OCEnvironmentScopeTest >> testCompileWithProductionEnvironment [
 	| environment method return |
 	environment := {#CompiledMethod -> MyCompiledMethodForTesting} asDictionary.

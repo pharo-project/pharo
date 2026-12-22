@@ -106,7 +106,7 @@ array would"
 	self deny: nonArrayNode isDynamicArray
 ]
 
-{ #category : 'tests - Array' }
+{ #category : 'tests - array' }
 OCParserTest >> testArrayNodesContainRightAmountOfStatementsAndPeriods [
 	"1. The array to be parsed into an array node.
 	 2. The number of statements in the array node.
@@ -125,13 +125,13 @@ OCParserTest >> testArrayNodesContainRightAmountOfStatementsAndPeriods [
 			self assert: tree periods size equals: each last. ]
 ]
 
-{ #category : 'garbage tests' }
+{ #category : 'tests - garbage' }
 OCParserTest >> testAssignToMessageRaisesSyntaxError [
 	"Raising a syntax exception when trying to do an assignement on a message."
 	self should: [self parserClass parseExpression: 'receiver selector := 1 + 2'] raise: OCCodeError
 ]
 
-{ #category : 'garbage tests' }
+{ #category : 'tests - garbage' }
 OCParserTest >> testAssignementRightValueWithUnfortunatePontuationRaisesSyntaxError [
 	"The idea is for the parser to realise the first dot isn't supposed to be here and select it. Also add a side note to give suggestion     on the provenance of the error."
 	self should: [self parserClass parseExpression: 'temp := .1 + 2.'] raise: OCCodeError.
@@ -485,7 +485,7 @@ OCParserTest >> testCreationVariableNodeWithExpression [
 		  to: (OCVariableNode named: #variable start: 1)
 ]
 
-{ #category : 'tests - Array' }
+{ #category : 'tests - array' }
 OCParserTest >> testDelimitationsOfArrayNodesAreBrackets [
 	| tree |
 	#('{}' '{.}' '{..}' '{foo. bar}' '{foo. bar.}' '{foo. bar. .}' '{. foo. bar}' '{foo.. bar}')
@@ -585,7 +585,7 @@ OCParserTest >> testFormatter [
 			to: (self parserClass parseMethod: (class parseTreeForSelector: selector) printString) ] ]
 ]
 
-{ #category : 'garbage tests' }
+{ #category : 'tests - garbage' }
 OCParserTest >> testGarbageForgottenDotAfterAssignement [
 	| tree child error |
 	self shouldnt: [self parserClass parseExpression: '|temp | temp := 1 + 2 temp + 3'] raise: OCCodeError.
@@ -605,7 +605,7 @@ OCParserTest >> testGarbageForgottenDotAfterAssignement [
 	self assert: error selectorNode equals: (OCSelectorNode value: #temp)
 ]
 
-{ #category : 'garbage tests' }
+{ #category : 'tests - garbage' }
 OCParserTest >> testGarbageForgottenReceiver [
 	"Test made in sight of implementing the search of previous litterals when encountering an unknown
 	 variable in case it is, in fact, a selector. This works for cascade (forgotten ;) or missing
@@ -613,7 +613,7 @@ OCParserTest >> testGarbageForgottenReceiver [
 	self should: [self parserClass parseExpression: '|temp | temp := 1 + 2. + 3'] raise: OCCodeError
 ]
 
-{ #category : 'garbage tests' }
+{ #category : 'tests - garbage' }
 OCParserTest >> testGarbageTemporaryVariable [
 	| tree |
 	tree := self parseFaultyExpression: '| temp'.
@@ -621,7 +621,7 @@ OCParserTest >> testGarbageTemporaryVariable [
 	self assert: tree errorMessage equals: '''|'' or variable expected'
 ]
 
-{ #category : 'garbage tests' }
+{ #category : 'tests - garbage' }
 OCParserTest >> testGarbageTemporaryVariableHasMissingClosure [
 	| tree |
 	tree := self parseFaultyExpression: '| temp'.
@@ -629,7 +629,7 @@ OCParserTest >> testGarbageTemporaryVariableHasMissingClosure [
 	self assert: tree errorMessage equals: '''|'' or variable expected'
 ]
 
-{ #category : 'garbage tests' }
+{ #category : 'tests - garbage' }
 OCParserTest >> testGarbageTemporaryVariableIsWrong [
 	"The parser doesn't recognise the 2 because it is not an identifier."
 	| tree errorNode |
@@ -854,7 +854,7 @@ OCParserTest >> testGeneralMethodIntervalsReturn [
 	self assert: ((tree body statements at: 8) stop) equals: ((tree source findString: str) + (str size - 1))
 ]
 
-{ #category : 'tests - Pragma' }
+{ #category : 'tests - pragma' }
 OCParserTest >> testIdentificationOfPrimitiveMethods [
 	"Verify if there is the pragma primitive in the parsed method."
 	"The string is the element to be parsed.
@@ -895,7 +895,7 @@ OCParserTest >> testInvalidPragmaPosition [
 	do: [ :each | self should: [ self parserClass parseMethod: each ] raise: OCCodeError ]
 ]
 
-{ #category : 'garbage tests' }
+{ #category : 'tests - garbage' }
 OCParserTest >> testInvalidSelectorRaisesSyntaxError [
 	"Could propose multiple reparations like assignement, period, array..."
 	self should: [self parserClass parseExpression: 'temp 1 + 3'] raise: OCCodeError
@@ -955,7 +955,7 @@ OCParserTest >> testIsUsedWhenNonLocalReturnExpectNotUsed [
 	self deny: tree body statements last isUsedAsReturnValue.
 ]
 
-{ #category : 'foreign use of test' }
+{ #category : 'tests - foreign use' }
 OCParserTest >> testLiteralArray [
 	"Test the good parsing of the elements of a literal array which means treating each as a literal."
 	| tree collection |
@@ -986,7 +986,7 @@ OCParserTest >> testLiteralArray [
 		self assert: node value equals: value ]
 ]
 
-{ #category : 'tests - Array' }
+{ #category : 'tests - array' }
 OCParserTest >> testLiteralArrayContainsLiteralValues [
 	"Test the good parsing of the elements of a literal array which means treating each as a literal."
 	| tree collection |
@@ -1107,12 +1107,12 @@ OCParserTest >> testModifying [
 	self
 		assertEmpty:
 			(tree argumentNames asSet
-				removeAll: #('a' 'b');
+				removeAll: #(#a #b);
 				yourself).
 	self
 		assertEmpty:
 			(tree allDefinedVariables asSet
-				removeAll: #('a' 'b' 'd');
+				removeAll: #(#a #b #d);
 				yourself).
 	tree := self parserClass parseExpression: 'self foo: 0'.
 	tree selector: (OCSelectorNode value: #+).
@@ -1349,7 +1349,7 @@ OCParserTest >> testParseGivesMethod [
 	self assert: tree isMethod
 ]
 
-{ #category : 'tests - Pragma' }
+{ #category : 'tests - pragma' }
 OCParserTest >> testParseIsPrimitive [
 
 	| aRBMethod |
@@ -1397,7 +1397,7 @@ OCParserTest >> testParseLiterals [
 		raise: OCCodeError
 ]
 
-{ #category : 'tests - Pattern' }
+{ #category : 'tests - pattern' }
 OCParserTest >> testParseMethodPatternGivesSelector [
 	#(#('+ a ^self + a' 				#+)
 	  #('foo ^self foo' 				#foo)
@@ -1550,7 +1550,7 @@ OCParserTest >> testParserErrorsWithErrorBlock [
 				self assert: errorCount equals: each last ]
 ]
 
-{ #category : 'tests - Array' }
+{ #category : 'tests - array' }
 OCParserTest >> testParsingArrayGivesArrayNode [
 	| tree |
 	#('{}' '{foo}' '{foo. bar.}')
@@ -1571,7 +1571,7 @@ OCParserTest >> testParsingLiteralMessages [
 	self assert: (self parserClass parseMethod: 'false') isMethod
 ]
 
-{ #category : 'tests - Pragma' }
+{ #category : 'tests - pragma' }
 OCParserTest >> testParsingPragmaRecogniseAndStorePragmas [
 	"Tests that the pragmas are correctly interpreted.
 	 1. The string to be parsed.
@@ -1600,7 +1600,7 @@ OCParserTest >> testParsingPragmaRecogniseAndStorePragmas [
 	self assert: (self parserClass parseMethod: 'foo |t| <pragma1> <pragma2>') pragmas size equals: 2
 ]
 
-{ #category : 'tests - Pragma' }
+{ #category : 'tests - pragma' }
 OCParserTest >> testParsingPragmaRecogniseArguments [
 	"Tests that the pragmas are correctly interpreted.
 	 1. The string to be parsed.
@@ -1631,7 +1631,7 @@ OCParserTest >> testParsingPragmaRecogniseArguments [
 			self assert: (node arguments at: i) value equals: (each last at: i) ].]
 ]
 
-{ #category : 'tests - Pragma' }
+{ #category : 'tests - pragma' }
 OCParserTest >> testParsingPragmaRecogniseSelector [
 	"Tests that the pragmas are correctly interpreted.
 	 1. The string to be parsed.
@@ -1936,7 +1936,7 @@ OCParserTest >> testStatements [
 		self assert: tree periods size equals: each last ]
 ]
 
-{ #category : 'foreign use of test' }
+{ #category : 'tests - foreign use' }
 OCParserTest >> testString [
 	self assert: (self parserClass parseMethod: 'selector ^ ''<''') isMethod.
 	self assert: (self parserClass parseMethod: 'selector ^ ''<'', self') isMethod.
@@ -2031,7 +2031,7 @@ OCParserTest >> testUnclosedParenthesesErrorNodeContainsRightValue [
 	self assert: tree formattedCode equals: '( faulty parentheses message node'
 ]
 
-{ #category : 'garbage tests' }
+{ #category : 'tests - garbage' }
 OCParserTest >> testUnclosedParenthesesRaiseSyntaxError [
 	"Should propose a closing parenthese before the end of the statement. Should also offer possibility to quickly erase it."
 	self should: [self parserClass parseExpression: '(temp := 1 + 3 .'] raise: OCCodeError
@@ -2073,11 +2073,11 @@ OCParserTest >> testVariableCollections [
 	| tree aNode |
 	tree := self parsedTestMethod.
 	aNode := tree whichNodeIsContainedBy: (112 to: 112).
-	self assert: aNode blockVariables asSortedCollection asArray equals: #('arg1').
-	self assert: aNode temporaryVariables asSortedCollection asArray equals: #('b').
-	self assert: tree allDefinedVariables asSortedCollection asArray equals: #('a' 'arg1' 'b').
-	self assert: tree allArgumentVariables asSortedCollection asArray equals: #('a' 'arg1').
-	self assert: tree allTemporaryVariables asSortedCollection asArray equals: #('b').
+	self assert: aNode blockVariables asSortedCollection asArray equals: #(#arg1).
+	self assert: aNode temporaryVariables asSortedCollection asArray equals: #(#b).
+	self assert: tree allDefinedVariables asSortedCollection asArray equals: #(#a #arg1 #b).
+	self assert: tree allArgumentVariables asSortedCollection asArray equals: #(#a #arg1).
+	self assert: tree allTemporaryVariables asSortedCollection asArray equals: #(#b).
 ]
 
 { #category : 'tests' }
@@ -2085,11 +2085,11 @@ OCParserTest >> testWhichNodeIsContainedByReturnsCorrectVariableNodes [
 	| tree aNode bNode arg1Node |
 	tree := self parsedTestMethod.
 	aNode := tree whichNodeIsContainedBy: (112 to: 112).
-	self assert: aNode name equals: 'a'.
+	self assert: aNode name equals: #a.
 	bNode := tree whichNodeIsContainedBy: (119 to: 119).
-	self assert: bNode name equals: 'b'.
+	self assert: bNode name equals: #b.
 	arg1Node := tree whichNodeIsContainedBy: (102 to: 105).
-	self assert: arg1Node name equals: 'arg1'.
+	self assert: arg1Node name equals: #arg1.
 ]
 
 { #category : 'tests' }

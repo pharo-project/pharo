@@ -203,6 +203,54 @@ ShClassInstallerTest >> testChangingSuperclassToOther [
 ]
 
 { #category : 'tests' }
+ShClassInstallerTest >> testChangingTheLayoutOfABitsClassMigratesItsInstances [
+	"The migration asked the size of the layout, which a bits layout does not answer: the instances were not migrated and the error was lost.
+	The installer copies the indexed fields one by one, so a byte becomes a word of the same value. This test fixes that choice."
+
+	| instance |
+	newClass := ShiftClassInstaller make: [ :builder |
+		            builder
+			            name: #ShCITestClass;
+			            layout: ByteLayout;
+			            package: self generatedClassesPackageName ].
+	instance := newClass new: 2.
+	instance
+		basicAt: 1 put: 10;
+		basicAt: 2 put: 20.
+
+	newClass := ShiftClassInstaller make: [ :builder |
+		            builder
+			            name: #ShCITestClass;
+			            layout: WordLayout;
+			            package: self generatedClassesPackageName ].
+
+	self assert: instance class identicalTo: newClass.
+	self assert: newClass isWords.
+	self assert: (instance basicAt: 2) equals: 20
+]
+
+{ #category : 'tests' }
+ShClassInstallerTest >> testChangingToABitsLayoutInvalidatesBlockClosures [
+	"A bits class has no fixed field: a block that reads a slot of the old class must not run on a migrated instance.
+	The rebuild leaves the method #block with an undeclared variable, which the test removes."
+
+	| block |
+	newClass := self newClass: #ShCITestClass slots: #( slotReadByABlock ).
+	newClass compile: 'block
+		^ [ slotReadByABlock ]'.
+	block := newClass new block.
+
+	[
+		newClass := ShiftClassInstaller make: [ :builder |
+			            builder
+				            name: #ShCITestClass;
+				            layout: ByteLayout;
+				            package: self generatedClassesPackageName ].
+
+		self should: [ block value ] raise: Error ] ensure: [ self class environment undeclaredRegistry removeKey: #slotReadByABlock ifAbsent: [ nil ] ]
+]
+
+{ #category : 'tests' }
 ShClassInstallerTest >> testClassWithComment [
 
 	newClass := ShiftClassInstaller make: [ :builder |
@@ -264,7 +312,7 @@ ShClassInstallerTest >> testCreatedClassWithAllElements [
 	self assert: newClass classVarNames equals: #( AAA ).
 	self assertCollection: newClass sharedPools hasSameElements: { TestPool }.
 	self assert: newClass package name equals: self generatedClassesPackageName.
-	self assert: newClass packageTag name equals: 'boring'
+	self assert: newClass packageTag name equals: #boring
 ]
 
 { #category : 'tests' }
@@ -510,6 +558,31 @@ ShClassInstallerTest >> testModifyingSuperclassInOtherOrder [
 
 	self assert: (obj instVarNamed: #anInstanceVariable) equals: 7.
 	self assert: (obj instVarNamed: #anSubInstanceVariable) equals: 17
+]
+
+{ #category : 'tests' }
+ShClassInstallerTest >> testRebuildingAClassKeepsTheClassBindingOfSuperSendsInBlocks [
+	"A super send in a block keeps a copy of the class binding, so that the references to the class do not find the method. After a rebuild, it must be the copy that a compilation in the installed class gives, not the temporary binding without name of the build."
+
+	<ignoreNotImplementedSelectors: #( superSendInBlock )>
+	| bindings binding |
+	newClass := self newClass: #ShCITestClass slots: #( a ).
+	newClass compile: 'printString
+		^ ''overridden'''.
+	newClass compile: 'superSendInBlock
+		^ [ [ super printString ] value ] value'.
+
+	newClass := self newClass: #ShCITestClass slots: #( a b ).
+
+	bindings := OrderedCollection new.
+	newClass >> #superSendInBlock allBlocksDo: [ :block | bindings addAll: (block literals select: [ :literal | literal isVariableBinding ]) ].
+	self assert: bindings size equals: 1.
+	binding := bindings first.
+	self assert: binding class identicalTo: newClass binding class.
+	self assert: binding key equals: newClass name.
+	self assert: binding value identicalTo: newClass.
+	self deny: binding identicalTo: newClass binding.
+	self assert: newClass new superSendInBlock equals: 'a ShCITestClass'
 ]
 
 { #category : 'tests' }

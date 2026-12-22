@@ -183,25 +183,19 @@ BaselineOfPharo class >> toploRepository [
 BaselineOfPharo >> baseline: spec [
 
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
-
 	spec for: #common do: [
 			spec postLoadDoIt: #postload:package:.
-			spec baseline: 'Monticello' with: [ spec loads: 'RemoteRepositories' from: repository ].
-			spec baseline: 'BaseLibraries' with: [ spec repository: repository ].
+			spec baseline: 'Monticello' with: [ spec loads: 'RemoteRepositories' ].
+			spec baseline: 'BaseLibraries'.
 
-			spec baseline: 'IDE' with: [ spec repository: repository ].
-			spec baseline: 'Calypso' with: [
-					spec
-						repository: repository;
-						loads: #( 'IcebergSupport' ) ].
+			spec baseline: 'IDE'.
+			spec baseline: 'Calypso' with: [ spec loads: #( 'IcebergSupport' ) ].
 					
 			"ClassAnnotation is deprecated. Only Commander v1 and Commander-Calypso-Compatibility use it, and it will be removed with them in Pharo 16."
-			spec baseline: 'ClassAnnotation' with: [ spec repository: repository ].
+			spec baseline: 'ClassAnnotation'.
 
 			"Commander v1 is deprecated and should not be used anymore. Pharo now uses Commander2."
-			spec baseline: 'Commander' with: [ spec repository: repository ].
+			spec baseline: 'Commander'.
 
 			spec
 				package: 'Morphic-Deprecated';

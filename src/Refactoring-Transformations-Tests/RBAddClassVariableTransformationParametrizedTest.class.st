@@ -36,14 +36,14 @@ RBAddClassVariableTransformationParametrizedTest >> testAddClassVariable [
 		directlyDefinesClassVariable: #Asdf)
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAddClassVariableTransformationParametrizedTest >> testFailureMetaClassFailure [
 
 	self shouldFail: (self createRefactoringWithModel: model andArguments:
 			 { #VariableName. #'RBTransformationRuleTestData class' })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAddClassVariableTransformationParametrizedTest >> testFailureMetaclass [
 
 	| refactoring |
@@ -53,7 +53,7 @@ RBAddClassVariableTransformationParametrizedTest >> testFailureMetaclass [
 	self shouldFail: refactoring
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAddClassVariableTransformationParametrizedTest >> testFailureModelMetaclass [
 
 	| refactoring |

@@ -15,7 +15,7 @@ Class {
 	#tag : 'Pragmas'
 }
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 PragmaTest >> methodWithPragma [
 	<testPragmaArg1: #toto arg2: 2 arg3: true>
 ]
@@ -34,6 +34,23 @@ PragmaTest >> testAllNamed [
 	self assert: ((Pragma allNamed: #primitive:) first selector) equals: #primitive:.
 	"does it work when asking for a non existing Pragma?"
 	self assert: (Pragma allNamed: #nonExistingPragma) isEmpty
+]
+
+{ #category : 'tests - cache' }
+PragmaTest >> testAllNamedIgnoresMethodsOfRemovedClasses [
+	"A removed class keeps its methods, but they are no longer part of the system."
+
+	| classFactory class pragmaName |
+	classFactory := ClassFactoryForTestCase environment: SystemEnvironment new.
+	[
+	class := classFactory newClass.
+	pragmaName := ('pragmaOf' , class name) asSymbol.
+	class compile: 'methodOfRemovedClass <' , pragmaName , '>'.
+	class classSide compile: 'classMethodOfRemovedClass <' , pragmaName , '>'.
+	self assert: (Pragma allNamed: pragmaName) size equals: 2.
+	classFactory delete: class.
+	self assertEmpty: (Pragma allNamed: pragmaName) ]
+		ensure: [ classFactory cleanUp ]
 ]
 
 { #category : 'tests' }
@@ -108,7 +125,7 @@ PragmaTest >> testPragmaAddingProperty [
 PragmaTest >> testRecompile [
 	self assert: (Pragma allNamed: #testPragmaArg1:arg2:arg3:) isNotEmpty.
 	self class compile: 'methodWithPragma
-	<testPragmaArg1: #toto arg2: 2 arg3: true>' classified: 'helper'.
+	<testPragmaArg1: #toto arg2: 2 arg3: true>' classified: 'helpers'.
 	Smalltalk garbageCollect.
 	self assert: (Pragma allNamed: #testPragmaArg1:arg2:arg3:) isNotEmpty.
 ]

@@ -19,7 +19,7 @@ DebuggerTestCaseForRestartTest >> setUp [
 	testedValue := Object new
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 DebuggerTestCaseForRestartTest >> testPushingValuesOnActivation [
 
 	| oldValue |

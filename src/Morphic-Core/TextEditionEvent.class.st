@@ -11,7 +11,7 @@ Class {
 	#tag : 'Events'
 }
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 TextEditionEvent >> isTextEditionEvent [
 
 	^true

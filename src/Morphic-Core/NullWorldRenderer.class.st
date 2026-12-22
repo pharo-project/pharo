@@ -10,7 +10,7 @@ Class {
 	#tag : 'Worlds'
 }
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 NullWorldRenderer class >> isApplicableFor: aWorld [
 	"This worldRenderer is always applicable"
 

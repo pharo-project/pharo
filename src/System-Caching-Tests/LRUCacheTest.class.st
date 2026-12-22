@@ -14,7 +14,7 @@ LRUCacheTest >> newCache [
 	^ LRUCache new
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 LRUCacheTest >> test5kKeys [
 	| cache data |
 	(cache := self newCache)
@@ -35,7 +35,7 @@ LRUCacheTest >> test5kKeys [
 	cache validateInvariantWith: self
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 LRUCacheTest >> test6k [
 	| cache |
 	(cache := self newCache)
@@ -48,7 +48,7 @@ LRUCacheTest >> test6k [
 	cache validateInvariantWith: self
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 LRUCacheTest >> testAdditionInIfAbsentPut [
 	| cache |
 	cache := self newCache.
@@ -60,7 +60,7 @@ LRUCacheTest >> testAdditionInIfAbsentPut [
 	cache validateInvariantWith: self
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 LRUCacheTest >> testAt [
 	| cache |
 	cache := self newCache.
@@ -71,7 +71,7 @@ LRUCacheTest >> testAt [
 	self should: [ cache at: #foo ] raise: KeyNotFound
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 LRUCacheTest >> testCustomWeight [
 	| cache |
 	(cache := self newCache)
@@ -89,7 +89,7 @@ LRUCacheTest >> testCustomWeight [
 	self deny: (cache includesKey: 1)
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 LRUCacheTest >> testEmpty [
 	| emptyCache |
 	emptyCache := self newCache.
@@ -103,7 +103,7 @@ LRUCacheTest >> testEmpty [
 	emptyCache keysAndValuesDo: [ :key :value | self fail ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 LRUCacheTest >> testEnumeration [
 	| cache data keys values |
 	cache := self newCache.
@@ -122,7 +122,7 @@ LRUCacheTest >> testEnumeration [
 	cache validateInvariantWith: self
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 LRUCacheTest >> testEviction [
 	| cache |
 	cache := self newCache.
@@ -139,7 +139,7 @@ LRUCacheTest >> testEviction [
 	cache validateInvariantWith: self
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 LRUCacheTest >> testFactory [
 	| cache |
 	cache := self newCache.
@@ -152,7 +152,7 @@ LRUCacheTest >> testFactory [
 	cache validateInvariantWith: self
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 LRUCacheTest >> testFactoryStyle [
 	| cache factory |
 	cache := self newCache.
@@ -165,7 +165,7 @@ LRUCacheTest >> testFactoryStyle [
 	cache validateInvariantWith: self
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 LRUCacheTest >> testFibonacci [
 	"After an idea by Jan Vrany.
 	Recursively enter the cache and its access protection"
@@ -182,7 +182,7 @@ LRUCacheTest >> testFibonacci [
 	self assert: (fibCache at: 40) equals: 102334155
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 LRUCacheTest >> testFixedAccess [
 	| cache data keys |
 	(cache := self newCache)
@@ -202,7 +202,7 @@ LRUCacheTest >> testFixedAccess [
 	cache validateInvariantWith: self
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 LRUCacheTest >> testOne [
 	| cache |
 	cache := self newCache.
@@ -218,7 +218,7 @@ LRUCacheTest >> testOne [
 	cache validateInvariantWith: self
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 LRUCacheTest >> testOneHit [
 	| cache value |
 	cache := self newCache.
@@ -233,7 +233,7 @@ LRUCacheTest >> testOneHit [
 	cache validateInvariantWith: self
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 LRUCacheTest >> testOneHitTwice [
 	| cache value |
 	cache := self newCache.
@@ -246,7 +246,7 @@ LRUCacheTest >> testOneHitTwice [
 	cache validateInvariantWith: self
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 LRUCacheTest >> testPopulate [
 	| cache data |
 	cache := self newCache.
@@ -268,7 +268,7 @@ LRUCacheTest >> testPopulate [
 		self assert: (cache at: key) equals: value ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 LRUCacheTest >> testPrimeFactors [
 
 	| cache data |
@@ -286,7 +286,7 @@ LRUCacheTest >> testPrimeFactors [
 	cache validateInvariantWith: self
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 LRUCacheTest >> testRandomAccess [
 	| cache data random keys |
 	(cache := self newCache)
@@ -307,7 +307,7 @@ LRUCacheTest >> testRandomAccess [
 	cache validateInvariantWith: self
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 LRUCacheTest >> testRemoveAll [
 	| cache |
 	cache := self newCache.
@@ -323,7 +323,7 @@ LRUCacheTest >> testRemoveAll [
 	cache validateInvariantWith: self
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 LRUCacheTest >> testRemoveOne [
 	| cache |
 	cache := self newCache.
@@ -336,7 +336,7 @@ LRUCacheTest >> testRemoveOne [
 	cache validateInvariantWith: self
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 LRUCacheTest >> testRemoveOneOfThree [
 	| cache |
 	cache := self newCache.
@@ -352,7 +352,7 @@ LRUCacheTest >> testRemoveOneOfThree [
 	cache validateInvariantWith: self
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 LRUCacheTest >> testTen [
 	| cache |
 	cache := self newCache.
@@ -369,7 +369,7 @@ LRUCacheTest >> testTen [
 	cache validateInvariantWith: self
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 LRUCacheTest >> testTenThreadSafe [
 	| cache |
 	cache := self newCache.
@@ -385,7 +385,7 @@ LRUCacheTest >> testTenThreadSafe [
 	cache validateInvariantWith: self
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 LRUCacheTest >> testThree [
 	| cache |
 	cache := self newCache.
@@ -403,7 +403,7 @@ LRUCacheTest >> testThree [
 	cache validateInvariantWith: self
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 LRUCacheTest >> testThreeHitSameOne [
 	| cache |
 	cache := self newCache.
@@ -419,7 +419,7 @@ LRUCacheTest >> testThreeHitSameOne [
 	cache validateInvariantWith: self
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 LRUCacheTest >> testTwo [
 	| cache |
 	cache := self newCache.

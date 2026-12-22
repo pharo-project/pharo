@@ -20,7 +20,7 @@ ReUnoptimizedAndOrRule class >> ruleName [
 	^ 'Uses "(a and: [b]) and: [c]" instead of "a and: [b and: [c]]"'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReUnoptimizedAndOrRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

@@ -519,7 +519,7 @@ MCClassDefinition >> sharedPoolsString [
 	^ self stringForSortedVariablesOfType: #isPoolImport
 ]
 
-{ #category : 'accessing' }
+{ #category : 'comparing' }
 MCClassDefinition >> sortKey [
 	^ self className
 ]

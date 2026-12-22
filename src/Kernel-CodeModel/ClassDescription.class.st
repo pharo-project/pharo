@@ -277,9 +277,10 @@ ClassDescription >> commentStamp [
 
 { #category : 'accessing - class hierarchy' }
 ClassDescription >> commonSuperclassWith: aClass [
-	"return the next common superclass between me and aClass. If I am the superclass of aClass, that is me"
+	"Return the closest class that is both in my hierarchy and in the one of aClass, both included. This is symmetric: if one of the two inherits from the other, that is the answer"
+
 	<reflection: 'Class structural inspection - Iterating and querying hierarchy'>
-	^ self withAllSuperclasses detect: [ :class | (aClass allSuperclasses includes: class) ] ifNone: nil
+	^ self withAllSuperclasses detect: [ :class | aClass withAllSuperclasses includes: class ] ifNone: nil
 ]
 
 { #category : 'slots' }
@@ -313,41 +314,6 @@ ClassDescription >> dependentClasses [
 			(literal isVariableBinding and: [ literal isGlobalClassNameBinding and: [ method isExtension not ] ]) ifTrue: [ classes add: literal value ] ] ].
 
 	^ classes asArray
-]
-
-{ #category : 'accessing' }
-ClassDescription >> deprecatedAliases [
-	"I return a potential list of alias names for myself that are deprecated."
-
-	^ self propertyAt: #deprecatedAliases ifAbsent: [ {  } ]
-]
-
-{ #category : 'accessing' }
-ClassDescription >> deprecatedAliases: aCollection [
-	"I allow one to declare deperecated names for myself. Typically, in case I get renamed, I can be used to declare the old name as a deprecated name.
-	Compared to the use of #isDeprecated, I have some advantages such as:
-	- Not needing to maintain a deprecated class
-	- Keep #isKindOf: working
-	- Keep #on:do: working
-	- And more cases like the previous two.
-	
-	In the future this should be improved so that we can declare the deprecated aliases in the FluidClassBuilder. But it requires a way to persist this information in Tonel.
-	Maybe we should also do another improvement that is to remove from the system dectionary the aliases if we set some aliases while I already had some set before."
-
-	| environment |
-	environment := self class environment.
-	
-	"If a global already has the name of an alias then we should warn the user."
-	aCollection do: [ :alias |
-		environment at: alias asSymbol ifPresent: [ :class |
-			"If the global exists but points to the same class then it means that we are just reaaplying the aliases."
-			class ~= self ifTrue: [
-				self notify: alias , ' is been applied as a deprecated alias for ' , self class name , ' but a global already exists under this name.' ] ] ].
-
-	self propertyAt: #deprecatedAliases put: (aCollection collect: [ :name | name asSymbol ]).
-	self deprecatedAliases do: [ :deprecatedName |
-		environment at: deprecatedName put: self.
-		(environment lookupVar: deprecatedName) isDeprecated: true ]
 ]
 
 { #category : 'queries - protocols' }
