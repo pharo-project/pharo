@@ -334,8 +334,9 @@ ShiftClassInstaller >> recordSuperclassBindingIn: aClass [
 	| binding |
 	binding := builder superclassBinding.
 	(binding isNotNil and: [ binding isDeprecated and: [ binding value == aClass superclass ] ])
-		ifTrue: [ aClass propertyAt: #superclassBinding put: binding ]
-		ifFalse: [ aClass removeProperty: #superclassBinding ifAbsent: [  ] ]
+		ifTrue: [ ^ aClass propertyAt: #superclassBinding put: binding ].
+	"Only a rebuilt class can have a binding to drop. A new class has none: the bootstrap builds the first classes before the class properties exist"
+	builder isRebuild ifTrue: [ aClass removeProperty: #superclassBinding ifAbsent: [  ] ]
 ]
 
 { #category : 'building' }
