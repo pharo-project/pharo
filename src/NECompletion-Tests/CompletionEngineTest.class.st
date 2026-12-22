@@ -7,8 +7,8 @@ Class {
 	#instVars : [
 		'editor',
 		'interactionEngine',
-		'toleranceRate',
-		'world'
+		'world',
+		'toleranceEnabled'
 	],
 	#category : 'NECompletion-Tests',
 	#package : 'NECompletion-Tests'
@@ -154,7 +154,7 @@ CompletionEngineTest >> setEditorTextWithCaret: aString [
 CompletionEngineTest >> setUp [
 
 	super setUp.
-	
+
 	"A world of the test only: the UI process draws the current world, and would ask the completion for entries while the test does."
 	world := WorldMorph new.
 	world extent: 1024 @ 768.
@@ -164,7 +164,7 @@ CompletionEngineTest >> setUp [
 	editor completionEngine: interactionEngine.
 	editor textArea model: self.
 
-	toleranceRate := CoToleranceBin rate.
+	toleranceEnabled := CoToleranceBin enabled.
 	CoToleranceBin disable
 ]
 
@@ -174,7 +174,7 @@ CompletionEngineTest >> tearDown [
 	interactionEngine closeMenu.
 	editor textArea delete.
 
-	CoToleranceBin rate: toleranceRate.
+	CoToleranceBin enabled: toleranceEnabled.
 	super tearDown
 ]
 

@@ -296,14 +296,12 @@ OSSDL2Driver >> registerWindow: aBackendWindow [
 
 { #category : 'global events' }
 OSSDL2Driver >> sendEventWithoutWindow: event [
-	| converted |
+	| converted windows |
 	converted := event accept: self.
 	converted ifNil: [ ^ self ].
 	globalListeners do: [ :list | list handleEvent: converted ].
-	self flag: #pharoFixMe. "Avoid holding the mutex for so long".
-	WindowMapMutex critical: [
-		WindowMap valuesDo: [ :window | window deliverGlobalEvent: converted ].
-	]
+	windows := WindowMapMutex critical: [ WindowMap values ].
+	windows do: [ :window | window deliverGlobalEvent: converted ]
 ]
 
 { #category : 'window creation and deletion' }

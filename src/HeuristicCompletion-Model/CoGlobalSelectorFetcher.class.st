@@ -41,18 +41,17 @@ CoGlobalSelectorFetcher >> entriesDo: aBlock [
 						 fetcherName: self class name;
 						 selector: e) ] ] ] ].
 	"Otherwise, just go wide"
-	compl := filter completionString.
-	size := compl size.
+	self systemNavigation allSelectorsStartingWith: (self prefixToFetchFor: filter completionString) do: [ :e |
+		aBlock value: ((CoSelectorEntry contents: e node: astNode)
+			 fetcherName: self class name;
+			 yourself) ]
+]
 
-	"Go wide on the first letter only: the bins (begins-with, tolerance, subsequence) decide what to keep.
-	A longer prefix would hide candidates such as degree for dgre, since only the first letter of a subsequence
-	match is fixed. When abbreviation matching is disabled or the token is shorter than CoSubsequenceBin minimumTokenSize, the subsequence bin does not apply, so we keep the shortened prefix."
-	self systemNavigation
-		allSelectorsStartingWith: ((CoSubsequenceBin abbreviationMatchingEnabled and: [ size >= CoSubsequenceBin minimumTokenSize ])
-			 ifTrue: [ compl first: 1 ]
-			 ifFalse: [ self tokenToCheckFrom: compl withSize: size ])
-		do: [ :e |
-			aBlock value: ((CoSelectorEntry contents: e node: astNode)
-				 fetcherName: self class name;
-				 yourself) ]
+{ #category : 'private' }
+CoGlobalSelectorFetcher >> prefixToFetchFor: aToken [
+	"The first letter is enough when a bin accepts abbreviations or typos: a longer prefix would hide printOn: for porintOn:, or degree for dgre. The bins decide what to keep."
+
+	^ filter matchesBeyondPrefix
+		  ifTrue: [ aToken first: (aToken size min: 1) ]
+		  ifFalse: [ self tokenToCheckFrom: aToken withSize: aToken size ]
 ]

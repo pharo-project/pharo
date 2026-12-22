@@ -160,7 +160,7 @@ BMPReadWriter >> read24BmpLine: pixelLine into: formBits startingAt: formBitsInd
 BMPReadWriter >> readColorMap [
 	"Read colorCount BMP color map entries from the given binary stream. Answer an array of Colors."
 	| colorCount colors maxLevel b g r ccStream |
-	colorCount := (bfOffBits - 54) // 4.
+	colorCount := (bfOffBits - 14 - biSize) // 4.
 	"Note: some programs (e.g. Photoshop 4.0) apparently do not set colorCount; assume that any data between the end of the header and the start of the pixel data is the color map"
 	biBitCount >= 16 ifTrue: [ ^ nil ].
 	colorCount = 0 ifTrue:
@@ -197,6 +197,7 @@ BMPReadWriter >> readColorMap [
 BMPReadWriter >> readHeader [
 
 	bfType := self nextLittleEndianNumber: 2.
+	bfType = 19778 "BM" ifFalse: [ ^ self ].
 	bfSize := self nextLittleEndianNumber: 4.
 	self nextLittleEndianNumber: 4. "reserved, do nothing with it"
 	bfOffBits := self nextLittleEndianNumber: 4.
@@ -210,7 +211,9 @@ BMPReadWriter >> readHeader [
 	biXPelsPerMeter := self nextLittleEndianNumber: 4.
 	biYPelsPerMeter := self nextLittleEndianNumber: 4.
 	biClrUsed := self nextLittleEndianNumber: 4.
-	biClrImportant := self nextLittleEndianNumber: 4
+	biClrImportant := self nextLittleEndianNumber: 4.
+	"Newer info headers (BITMAPV4HEADER: 108 bytes, BITMAPV5HEADER: 124 bytes) extend the 40 bytes read above; skip the rest"
+	(biSize > 40 and: [ biSize <= 124 ]) ifTrue: [ stream next: biSize - 40 ]
 ]
 
 { #category : 'reading' }
@@ -286,7 +289,7 @@ BMPReadWriter >> store24BitBmpLine: pixelLine from: formBits startingAt: formBit
 BMPReadWriter >> understandsImageFormat [
 	self readHeader.
 	bfType = 19778 "BM" ifFalse:[^false].
-	biSize = 40 ifFalse:[^false].
+	(#(40 52 56 108 124) includes: biSize) ifFalse:[^false].
 	biPlanes = 1 ifFalse:[^false].
 	biCompression = 0 ifFalse:[^false].
 	^true

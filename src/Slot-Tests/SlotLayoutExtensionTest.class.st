@@ -73,6 +73,24 @@ SlotLayoutExtensionTest >> testCompiledMethodCanBeExtended [
 ]
 
 { #category : 'tests - invalid extensions' }
+SlotLayoutExtensionTest >> testEphemeronCannotExtendByte [
+
+	self shouldnt: [ :builder |
+			builder layoutClass: ByteLayout ]
+		extendWith: [ :builder |
+			builder layoutClass: EphemeronLayout ]
+]
+
+{ #category : 'tests - invalid extensions' }
+SlotLayoutExtensionTest >> testEphemeronCannotExtendCompiledMethod [
+
+	self shouldnt: [ :builder |
+			builder layoutClass: CompiledMethodLayout ]
+		extendWith: [ :builder |
+			builder layoutClass: EphemeronLayout ]
+]
+
+{ #category : 'tests - invalid extensions' }
 SlotLayoutExtensionTest >> testInstanceVariableNamesMetaclassInterface [
 	"Add instance variables using the Metaclass interface"
 
@@ -185,6 +203,24 @@ SlotLayoutExtensionTest >> testVariableCannotExtendWord [
 			builder layoutClass: WordLayout ]
 		extendWith: [ :builder |
 			builder layoutClass: VariableLayout ]
+]
+
+{ #category : 'tests - invalid extensions' }
+SlotLayoutExtensionTest >> testWeakCannotExtendByte [
+
+	self shouldnt: [ :builder |
+			builder layoutClass: ByteLayout ]
+		extendWith: [ :builder |
+			builder layoutClass: WeakLayout ]
+]
+
+{ #category : 'tests - invalid extensions' }
+SlotLayoutExtensionTest >> testWeakCannotExtendCompiledMethod [
+
+	self shouldnt: [ :builder |
+			builder layoutClass: CompiledMethodLayout ]
+		extendWith: [ :builder |
+			builder layoutClass: WeakLayout ]
 ]
 
 { #category : 'tests - valid extensions' }
