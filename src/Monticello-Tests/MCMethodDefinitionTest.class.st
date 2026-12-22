@@ -163,6 +163,34 @@ MCMethodDefinitionTest >> testLoadAndUnload [
 ]
 
 { #category : 'tests' }
+MCMethodDefinitionTest >> testLoadExtensionMethodsInAnyOrder [
+
+	| class |
+	"Its own announcer, for the system not to register the packages"
+	testingEnvironment codeChangeAnnouncer: SystemAnnouncer new.
+	"An anonymous superclass, for Object not to keep the class as a subclass"
+	class := (Object newAnonymousSubclass << #ExtendedClass)
+		         installingEnvironment: testingEnvironment;
+		         package: 'Extended';
+		         install.
+	(Extension << #ExtensionOfClass)
+		extendedClass: class;
+		installingEnvironment: testingEnvironment;
+		package: 'Definer';
+		install.
+
+	#( sender 'sender ^ self extension' extension 'extension ^ 42' ) pairsDo: [ :selector :source |
+			(MCMethodDefinition
+				 className: #ExtensionOfClass
+				 selector: selector
+				 category: 'tests'
+				 timeStamp: ''
+				 source: source) loadWithLoader: loader ].
+
+	self assert: (class new perform: ((testingEnvironment organization packageNamed: 'Definer') visibleSelectorForSymbol: #sender)) equals: 42
+]
+
+{ #category : 'tests' }
 MCMethodDefinitionTest >> testLoadInvalidCodeInLegacyMode [
 
 	| definition mockClass |

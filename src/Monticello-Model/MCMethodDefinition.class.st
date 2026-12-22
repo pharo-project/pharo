@@ -235,6 +235,7 @@ MCMethodDefinition >> loadWithLoader: aLoader [
 			   logged: true;
 			   changeStamp: timeStamp;
 			   protocol: category).
+	actualClass isExtension ifTrue: [ methodInstaller shouldRecompileDependencies: true ].
 	methodInstaller install: method into: actualClass compiler: compiler.
 
 	selector := method selector
