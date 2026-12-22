@@ -2,7 +2,7 @@ Class {
 	#name : 'MCExtensionDefinition',
 	#superclass : 'MCClassDefinition',
 	#instVars : [
-		'extendedClass'
+		'extendedClassName'
 	],
 	#category : 'Monticello-Model',
 	#package : 'Monticello-Model'
@@ -19,7 +19,7 @@ MCExtensionDefinition >> createClassInEnvironment: anEnvironent [
 
 	^ [
 		  | theActualExtendedclass |
-		  theActualExtendedclass := (anEnvironent ifNil: [ self class environment ]) at: extendedClass asSymbol.
+		  theActualExtendedclass := (anEnvironent ifNil: [ self class environment ]) at: extendedClassName asSymbol.
 		  self class classInstaller make: [ :aBuilder |
 				  aBuilder
 					  name: name;
@@ -34,15 +34,15 @@ MCExtensionDefinition >> createClassInEnvironment: anEnvironent [
 ]
 
 { #category : 'accessing' }
-MCExtensionDefinition >> extendedClass [
+MCExtensionDefinition >> extendedClassName [
 
-	^ extendedClass
+	^ extendedClassName
 ]
 
 { #category : 'accessing' }
-MCExtensionDefinition >> extendedClass: anObject [
+MCExtensionDefinition >> extendedClassName: aString [
 
-	extendedClass := anObject
+	extendedClassName := aString
 ]
 
 { #category : 'testing' }
@@ -59,7 +59,7 @@ MCExtensionDefinition >> printDefinitionOn: stream [
 		cr;
 		tab;
 		nextPutAll: 'extendedClass: #';
-		nextPutAll: extendedClass;
+		nextPutAll: extendedClassName;
 		cr.
 
 	stream

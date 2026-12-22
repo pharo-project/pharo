@@ -237,6 +237,32 @@ MCClassDefinitionTest >> testLoadAndUnload [
 ]
 
 { #category : 'tests' }
+MCClassDefinitionTest >> testLoadExtensionFromTheNameOfItsExtendedClass [
+
+	| environment class definition extension |
+	"Its own announcer, for the system not to register the packages"
+	environment := SystemEnvironment new.
+	environment codeChangeAnnouncer: SystemAnnouncer new.
+	"The class builder looks for the default layout in the environment"
+	environment at: #FixedLayout put: FixedLayout.
+	"An anonymous superclass, for Object not to keep the class as a subclass"
+	class := (Object newAnonymousSubclass << #ExtendedClass)
+		         installingEnvironment: environment;
+		         package: 'Extended';
+		         install.
+	definition := (MCExtensionDefinition named: #ExtensionOfClass)
+		              extendedClassName: #ExtendedClass;
+		              packageName: 'Definer';
+		              yourself.
+
+	definition createClassInEnvironment: environment.
+
+	extension := environment at: #ExtensionOfClass.
+	self assert: extension extendedClass identicalTo: class.
+	self assert: extension asClassDefinition extendedClassName equals: #ExtendedClass
+]
+
+{ #category : 'tests' }
 MCClassDefinitionTest >> testValidTraitComposition [
 	"Related to http://code.google.com/p/pharo/issues/detail?id=2148"
 
