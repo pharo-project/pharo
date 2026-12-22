@@ -113,6 +113,15 @@ OCIRBuilder >> addTemp: tempKey [
 ]
 
 { #category : 'initialization' }
+OCIRBuilder >> addTempForVariable: aVariable [
+	"Reserve a slot for an already resolved local variable, without looking up its name in the current source scope"
+
+	| tempMap |
+	tempMap := self currentScope tempMap.
+	aVariable index: (tempMap at: aVariable name ifAbsentPut: [ tempMap size + 1 ])
+]
+
+{ #category : 'initialization' }
 OCIRBuilder >> addTemps: newKeys [
 	newKeys do: [ :key | self addTemp: key ]
 ]

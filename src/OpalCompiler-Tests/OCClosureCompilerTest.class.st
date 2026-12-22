@@ -228,6 +228,44 @@ OCClosureCompilerTest >> testInlineBlockShadowVariableInnerBlocks [
 ]
 
 { #category : 'tests - block shadow' }
+OCClosureCompilerTest >> testInlineBlockShadowVariableNestedBlocksParameter [
+	"An inlined block argument shadows the argument of a sibling inlined block nested in the other branch.
+	https://github.com/pharo-project/pharo/issues/20302"
+
+	| anArray result |
+	anArray := #( true ).
+	anArray first
+		ifNil: [
+			anArray second
+				ifNil: [ result := 2 ]
+				ifNotNil: [ :const | result := 1 ] ]
+		ifNotNil: [ :const |
+			const
+				ifTrue: [ result := 3 ]
+				ifFalse: [ result := 4 ] ].
+	self assert: result equals: 3
+]
+
+{ #category : 'tests - block shadow' }
+OCClosureCompilerTest >> testInlineBlockShadowVariableNestedBlocksParameterInnerBranch [
+	"The argument of the nested inlined block keeps its own value.
+	https://github.com/pharo-project/pharo/issues/20302"
+
+	| anArray result |
+	anArray := #( nil 7 ).
+	anArray first
+		ifNil: [
+			anArray second
+				ifNil: [ result := 2 ]
+				ifNotNil: [ :const | result := const ] ]
+		ifNotNil: [ :const |
+			const
+				ifTrue: [ result := 3 ]
+				ifFalse: [ result := 4 ] ].
+	self assert: result equals: 7
+]
+
+{ #category : 'tests - block shadow' }
 OCClosureCompilerTest >> testInlineBlockShadowVariableParameter [
 	| a |
 	a := 23.
