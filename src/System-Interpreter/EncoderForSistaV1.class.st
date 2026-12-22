@@ -796,10 +796,12 @@ EncoderForSistaV1 class >> readsSelfFor: compiledMethod [
 { #category : 'instruction stream support' }
 EncoderForSistaV1 class >> readsThisContextFor: compiledMethod [
 	"Answer whether compiledMethod reads thisContext"
-	| scanner |
+	| scanner extended |
 	scanner := InstructionStream on: compiledMethod.
+	"With an extension, this bytecode pushes thisProcess"
+	extended := false.
 	^ scanner scanFor:
-		[:instr |  instr = 82 ]
+		[:instr | (instr = 82 and: [ extended not ]) or: [ extended := instr = 225. false ] ]
 ]
 
 { #category : 'bytecode decoding' }

@@ -567,7 +567,7 @@ TabSelectorMorph >> updateTabs [
 	self tabs do: [:t |
 		t selected: (t == selectedTab)].
 	self
-		addAllMorphs: self tabsAndControls;
+		addAllMorphs: tabsAndControls;
 		adoptPaneColor
 ]
 

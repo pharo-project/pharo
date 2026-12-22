@@ -196,6 +196,23 @@ Random >> nextIntegerBetween: lowerBound and: higherBound [
 	^ lowerBound + (self nextInteger: (higherBound - lowerBound + 1)) - 1
 ]
 
+{ #category : 'accessing' }
+Random >> nextNormal [
+	"Answer a random Float of the standard normal distribution (mean 0, standard deviation 1), using the Box-Muller transform of two uniform values. The first one is in (0 to 1], since the logarithm of 0 is not defined."
+
+	| u1 u2 |
+	u1 := 1 - self next.
+	u2 := self next.
+	^ (-2 * u1 ln) sqrt * (2 * Float pi * u2) cos
+]
+
+{ #category : 'accessing' }
+Random >> nextNormalMean: aMean deviation: aDeviation [
+	"Answer a random Float of the normal distribution with aMean as mean and aDeviation as standard deviation."
+
+	^ aMean + (aDeviation * self nextNormal)
+]
+
 { #category : 'private' }
 Random >> privateNextValue [
 	"Answer a random Float in the interval [0 to 1)."
