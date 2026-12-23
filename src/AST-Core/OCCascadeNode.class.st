@@ -182,8 +182,17 @@ OCCascadeNode >> removeNode: aNode [
 
 { #category : 'replacing' }
 OCCascadeNode >> replaceNode: aNode withNode: anotherNode [
-	self messages: (messages
-				collect: [:each | each == aNode ifTrue: [anotherNode] ifFalse: [each]])
+
+	| newMessages |
+	anotherNode isCascade ifFalse: [
+		self messages: (messages collect: [ :each | each == aNode ifTrue: [ anotherNode ] ifFalse: [ each ] ]).
+		^ self ].
+	newMessages := OrderedCollection new: messages size + anotherNode messages size - 1.
+	messages do: [ :each |
+		each == aNode
+			ifTrue: [ newMessages addAll: anotherNode messages ]
+			ifFalse: [ newMessages add: each ] ].
+	self messages: newMessages
 ]
 
 { #category : 'accessing - token' }
