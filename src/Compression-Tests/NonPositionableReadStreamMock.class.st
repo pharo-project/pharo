@@ -15,7 +15,7 @@ Class {
 { #category : 'instance creation' }
 NonPositionableReadStreamMock class >> on: aCollection [
 
-	^ self new
+	^ self basicNew
 		  on: aCollection;
 		  yourself
 ]
