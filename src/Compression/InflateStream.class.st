@@ -326,12 +326,6 @@ InflateStream >> errorBadBlock [
 ]
 
 { #category : 'private' }
-InflateStream >> errorBadBlock [
-
-	^ self error: 'Bad block format'
-]
-
-{ #category : 'private' }
 InflateStream >> getFirstBuffer [
 	"Get the first source buffer after initialization has been done"
 
