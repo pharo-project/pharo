@@ -350,6 +350,18 @@ NumberParserTest >> testIntegerReadFrom [
 ]
 
 { #category : 'tests - Integer' }
+NumberParserTest >> testIntegerReadFromIfFailWithUnderscores [
+
+	self assert: (Integer readFrom: '_1' ifFail: [ nil ]) isNil.
+	self assert: (Integer readFrom: '-_1' ifFail: [ nil ]) isNil.
+	self assert: (Integer readFrom: '1_' ifFail: [ nil ]) isNil.
+	self assert: (Integer readFrom: '1__2' ifFail: [ nil ]) isNil.
+	self assert: (Integer readFrom: '1_234' ifFail: [ nil ]) equals: 1234.
+	self assert: ((NumberParser on: '_1') nextUnsignedIntegerBase: 10 ifFail: [ nil ]) isNil.
+	self assert: ((NumberParser on: '1_') nextUnsignedIntegerBase: 10 ifFail: [ nil ]) isNil
+]
+
+{ #category : 'tests - Integer' }
 NumberParserTest >> testIntegerReadWithRadix [
 	"This covers parsing in Number>>readFrom:
 	Note: In most Smalltalk dialects, the radix notation is not used for numbers
