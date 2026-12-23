@@ -23,6 +23,13 @@ TaAliasMethod class >> alias:anArrayOfAssociations to: aTrait [
 		yourself
 ]
 
+{ #category : 'comparing' }
+TaAliasMethod >> = anotherComposition [
+	"The aliases are part of the composition"
+
+	^ super = anotherComposition and: [ aliases = anotherComposition aliases ]
+]
+
 { #category : 'transforming selectors' }
 TaAliasMethod >> aliasSelector: aSelector [
 	^ (self hasAliasForOld: aSelector)
@@ -102,6 +109,12 @@ TaAliasMethod >> hasAliasForNew: aSelector [
 TaAliasMethod >> hasAliasForOld: aSelector [
 	"Check if there is a alias for a old selector"
 	^ aliases values includes: aSelector
+]
+
+{ #category : 'comparing' }
+TaAliasMethod >> hash [
+
+	^ super hash bitXor: aliases hash
 ]
 
 { #category : 'testing' }
