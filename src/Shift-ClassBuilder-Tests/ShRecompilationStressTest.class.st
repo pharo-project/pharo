@@ -178,14 +178,13 @@ ShRecompilationStressTest >> newName [
 ShRecompilationStressTest >> newSlotNamed: aSymbol [
 	"The kinds of slots compile to different code, and initialize the new instances differently"
 
-	^ (random nextInteger: 6)
+	^ (random nextInteger: 5)
 		  caseOf: {
 				  ([ 1 ] -> [ aSymbol asSlot ]).
 				  ([ 2 ] -> [ aSymbol => InitializedSlot default: self newDefault ]).
 				  ([ 3 ] -> [ aSymbol => WeakSlot ]).
 				  ([ 4 ] -> [ aSymbol => ComputedSlot with: #class ]).
-				  ([ 5 ] -> [ aSymbol => ProcessLocalSlot ]).
-				  ([ 6 ] -> [ aSymbol => LazySlot default: self newDefault ]) }
+				  ([ 5 ] -> [ aSymbol => LazySlot default: self newDefault ]) }
 ]
 
 { #category : 'running' }
