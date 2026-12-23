@@ -11,8 +11,8 @@ A package that extends the class builder, such as Traits, adds its data to a def
 
 - I am mutable. `ShiftClassBuilder>>#definition:` copies the definition it is given.
 - The slots and the class variables I read are copies: I never share them with the class. A copy of me has its own copies, so that two classes built from one definition share none.
-- `=` answers whether two definitions build the same class, with the same package, tag, comment and environments. Slots and class variables are compared with `hasSameDefinitionAs:`, because `=` on slots also compares the index of an installed slot. Class variables are compared in any order. The value of a class variable is not part of the definition.
-- A package, a comment or a comment stamp that is nil is not given: the class keeps its own when it is rebuilt. `=` compares nil as any other value; `hasSameStructureAs:` ignores the package, the tag, the comment, the stamp and the environments.
+- `=` answers whether two definitions build the same class, with the same package, tag, comment, environments and alias of the superclass. Slots and class variables are compared with `hasSameDefinitionAs:`, because `=` on slots also compares the index of an installed slot. Class variables are compared in any order. The value of a class variable is not part of the definition.
+- A package, a comment or a comment stamp that is nil is not given: the class keeps its own when it is rebuilt. `=` compares nil as any other value; `hasSameStructureAs:` ignores the package, the tag, the comment, the stamp, the environments and the alias of the superclass.
 
 ## Variables
 
@@ -21,6 +21,7 @@ A package that extends the class builder, such as Traits, adds its data to a def
 - **name** (`Symbol`): the name of the class. nil for an anonymous class.
 - **superclass** (`Class`): the superclass, when it was given as a class. nil for a root class, or when only its name is known.
 - **superclassName** (`Symbol`): the name of the superclass. When `superclass` is nil, it is looked up in the build environment.
+- **superclassBinding** (`GlobalVariable`): the global that the definition names the superclass by. It differs from the name of the superclass when it is a deprecated alias. nil when only the superclass was given.
 - **metaSuperclass** (`Class`): the superclass of the metaclass, set only when the superclass does not imply it, for a trait or an extension. When nil, it is the class of the superclass, or `Class` for a root class.
 - **layoutClass** (`Class`): the layout class. `FixedLayout` when nil.
 - **slots** (`Array` of `Slot`): the slots the class defines.
@@ -42,6 +43,7 @@ Class {
 		'name',
 		'superclass',
 		'superclassName',
+		'superclassBinding',
 		'metaSuperclass',
 		'layoutClass',
 		'slots',
@@ -191,12 +193,13 @@ ShClassDefinition >> extensionData [
 
 { #category : 'comparing' }
 ShClassDefinition >> hasSameMetadataAs: aDefinition [
-	"Answer whether aDefinition has the same package, tag, comment, comment stamp and environments. They do not change the class itself. A package, a comment or a stamp that is not given (nil) differs from a given one, although the class keeps its own when it is built"
+	"Answer whether aDefinition has the same package, tag, comment, comment stamp, environments and alias of the superclass. They do not change the class itself. A package, a comment or a stamp that is not given (nil) differs from a given one, although the class keeps its own when it is built"
 
 	(self name: package isSameAs: aDefinition package) ifFalse: [ ^ false ].
 	(self name: tag isSameAs: aDefinition tag) ifFalse: [ ^ false ].
 	comment = aDefinition comment ifFalse: [ ^ false ].
 	commentStamp = aDefinition commentStamp ifFalse: [ ^ false ].
+	self superclassAlias == aDefinition superclassAlias ifFalse: [ ^ false ].
 	^ self installingEnvironment == aDefinition installingEnvironment and: [ buildEnvironment == aDefinition buildEnvironment ]
 ]
 
@@ -360,6 +363,7 @@ ShClassDefinition >> readInstanceSideFrom: aClass [
 		slots: (aClass localSlots collect: [ :slot | slot copy ]);
 		classVariables: (aClass classVariables collect: [ :variable | variable copy ]);
 		sharedPools: aClass sharedPools.
+	self superclassBinding: (aClass propertyAt: #superclassBinding ifAbsent: [ nil ]).
 	aClass class superclass == self metaSuperclass ifFalse: [ self metaSuperclass: aClass class superclass ].
 	aClass package ifNotNil: [ :aPackage | aPackage isUndefined ifFalse: [ self package: aPackage name ] ].
 	aClass packageTag ifNotNil: [ :aTag | aTag isRoot ifFalse: [ self tag: aTag name ] ].
@@ -420,6 +424,27 @@ ShClassDefinition >> superclass: aClass [
 
 	superclass := aClass.
 	superclassName := aClass ifNotNil: [ aClass name ]
+]
+
+{ #category : 'accessing' }
+ShClassDefinition >> superclassAlias [
+	"The deprecated alias that the definition names the superclass by, or nil when it names it by its own name or gives only the superclass"
+
+	^ (superclassBinding isNotNil and: [ superclassBinding isDeprecated ]) ifTrue: [ superclassBinding ] ifFalse: [ nil ]
+]
+
+{ #category : 'accessing' }
+ShClassDefinition >> superclassBinding [
+	"The global the definition names the superclass by, or nil when the definition gives only the superclass"
+
+	^ superclassBinding
+]
+
+{ #category : 'accessing' }
+ShClassDefinition >> superclassBinding: aBinding [
+	"The class keeps it when it is a deprecated alias of the superclass (see ShiftClassInstaller>>#recordSuperclassBindingIn:)"
+
+	superclassBinding := aBinding
 ]
 
 { #category : 'accessing' }

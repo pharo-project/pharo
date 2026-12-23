@@ -1,7 +1,15 @@
-Extension { #name : 'ZnUrlTest' }
+"
+I test reading the contents of a ZnUrl over HTTP.
+"
+Class {
+	#name : 'ZnUrlContentsTest',
+	#superclass : 'TestCase',
+	#category : 'Zinc-Tests',
+	#package : 'Zinc-Tests'
+}
 
-{ #category : '*Zinc-Tests' }
-ZnUrlTest >> testRetrieveContents [
+{ #category : 'tests' }
+ZnUrlContentsTest >> testRetrieveContents [
 	| numbers |
 	numbers := 'http://zn.stfx.eu/zn/numbers.txt' asZnUrl retrieveContents.
 	numbers := numbers lines collect: [ :each | each asInteger ].
@@ -9,8 +17,8 @@ ZnUrlTest >> testRetrieveContents [
 	self should: [ 'http://zn.stfx.eu/zn/numbers-wrong.txt' asZnUrl retrieveContents ] raise: Error
 ]
 
-{ #category : '*Zinc-Tests' }
-ZnUrlTest >> testSaveContentsToFile [
+{ #category : 'tests' }
+ZnUrlContentsTest >> testSaveContentsToFile [
 	| url target result numbers |
 	url := 'http://zn.stfx.eu/zn/numbers.txt' asZnUrl.
 	target := Path * 'numbers.txt'.

@@ -22,7 +22,7 @@ BaselineOfZincHTTP >> baseline: spec [
 			package: 'Zinc-HTTP-Examples' with: [ spec requires: #( 'Zinc-HTTP' 'Zinc-Resource-Meta-Core' ) ];
 			package: 'Zinc-Resource-Meta-Core';
 			package: 'Zinc-Resource-Meta-Tests' with: [ spec requires: #( 'Zinc-HTTP' 'Zinc-Resource-Meta-Core' ) ];
-			package: 'Zinc-Tests' with: [ spec requires: #( 'Zinc-HTTP' 'Zinc-Resource-Meta-Core' 'Zinc-Resource-Meta-Tests' ) ].
+			package: 'Zinc-Tests' with: [ spec requires: #( 'Zinc-HTTP' 'Zinc-Resource-Meta-Core' ) ].
 
 		spec
 			group: 'Core' with: #( 'Zinc-HTTP' 'Zinc-Resource-Meta-Core' );

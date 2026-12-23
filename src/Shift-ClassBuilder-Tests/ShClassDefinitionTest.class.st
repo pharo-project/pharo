@@ -130,6 +130,7 @@ ShClassDefinitionTest >> testEachPartOfTheDefinitionIsCompared [
 	{
 		[ :copy | copy name: #ShOtherDefinition ].
 		[ :copy | copy superclass: Error ].
+		[ :copy | copy superclassBinding: (DeprecatedVariable key: #ShOldObject value: Object) ].
 		[ :copy | copy metaSuperclass: Extension ].
 		[ :copy | copy layoutClass: VariableLayout ].
 		[ :copy | copy slots: #( b a ) ].

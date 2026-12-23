@@ -277,9 +277,10 @@ ClassDescription >> commentStamp [
 
 { #category : 'accessing - class hierarchy' }
 ClassDescription >> commonSuperclassWith: aClass [
-	"return the next common superclass between me and aClass. If I am the superclass of aClass, that is me"
+	"Return the closest class that is both in my hierarchy and in the one of aClass, both included. This is symmetric: if one of the two inherits from the other, that is the answer"
+
 	<reflection: 'Class structural inspection - Iterating and querying hierarchy'>
-	^ self withAllSuperclasses detect: [ :class | (aClass allSuperclasses includes: class) ] ifNone: nil
+	^ self withAllSuperclasses detect: [ :class | aClass withAllSuperclasses includes: class ] ifNone: nil
 ]
 
 { #category : 'slots' }

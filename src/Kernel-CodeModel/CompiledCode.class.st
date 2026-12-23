@@ -757,6 +757,13 @@ CompiledCode >> readsThisContext [
 	^ self innerCompiledBlocksAnySatisfy: [ :cb | cb readsThisContext]
 ]
 
+{ #category : 'scanning' }
+CompiledCode >> readsThisProcess [
+	"Answer whether compiledMethod reads thisProcess, look into embedded blocks, too"
+	self localReadsThisProcess ifTrue: [ ^ true ].
+	^ self innerCompiledBlocksAnySatisfy: [ :cb | cb readsThisProcess ]
+]
+
 { #category : 'testing' }
 CompiledCode >> refersToLiteral: aLiteral [
 	"Answer true if any literal in this method is literal,

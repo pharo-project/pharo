@@ -88,6 +88,14 @@ RecursionStopperTest >> testNoRecursion [
 ]
 
 { #category : 'tests' }
+RecursionStopperTest >> testThreadSafe [
+
+	self threadSafe.
+
+	self assert: self fork isNil
+]
+
+{ #category : 'tests' }
 RecursionStopperTest >> testWithRecursion [
 
 	self recursion

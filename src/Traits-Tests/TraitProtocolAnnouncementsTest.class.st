@@ -1,7 +1,15 @@
-Extension { #name : 'ProtocolAnnouncementsTest' }
+"
+I test the protocol announcements of a class that uses a trait.
+"
+Class {
+	#name : 'TraitProtocolAnnouncementsTest',
+	#superclass : 'AbstractClassDescriptionAnnouncementTest',
+	#category : 'Traits-Tests',
+	#package : 'Traits-Tests'
+}
 
-{ #category : '*Traits-Tests' }
-ProtocolAnnouncementsTest >> testAddProtocolAnnouncedOnlyInTrait [
+{ #category : 'tests' }
+TraitProtocolAnnouncementsTest >> testAddProtocolAnnouncedOnlyInTrait [
 
 	| trait |
 	[

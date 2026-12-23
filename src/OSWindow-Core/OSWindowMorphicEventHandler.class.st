@@ -298,6 +298,7 @@ OSWindowMorphicEventHandler >> visitMouseWheelEvent: anEvent [
 	| vertical horizontal direction |
 	vertical := anEvent scrollVertical.
 	horizontal := anEvent scrollHorizontal.
+	(vertical isZero and: [ horizontal isZero ]) ifTrue: [ ^ nil ].
 
 	direction := vertical isZero
 		             ifTrue: [

@@ -44,6 +44,16 @@ TraitCompositionTest >> testClassMethodsTakePrecedenceOverTraitsMethods [
 		equals: 'm11 ^41'
 ]
 
+{ #category : 'tests - enquiries' }
+TraitCompositionTest >> testCompositionElementSelectorsHasNoDuplicates [
+
+	| selectors |
+	"t4 uses t1 and t2 and locally overrides #m11"
+	selectors := self t4 asTraitComposition selectors.
+	self assert: selectors size equals: selectors asSet size.
+	self assert: (selectors occurrencesOf: #m11) equals: 1
+]
+
 { #category : 'tests - basic' }
 TraitCompositionTest >> testCompositionFromArray [
 	| composition |

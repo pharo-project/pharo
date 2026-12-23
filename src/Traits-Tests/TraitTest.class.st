@@ -87,6 +87,40 @@ TraitTest >> testAddingATraitToAClassWithSubclasses [
 ]
 
 { #category : 'tests' }
+TraitTest >> testAddingTraitWithPragmaUpdatesPragmaCache [
+
+	| trait aClass pragmas |
+	trait := self newTrait: #TWithPragma with: #(  ).
+	trait compile: 'aMethod
+		<testTraitPragmaCache>
+		^ 42'.
+	trait class compile: 'aClassMethod
+		<testTraitPragmaCache>
+		^ 42'.
+
+	aClass := self newClass: #CWithPragmaTrait superclass: Object traits: { trait }.
+
+	pragmas := Pragma allNamed: #testTraitPragmaCache.
+	self assert: (pragmas anySatisfy: [ :each | each method == (aClass >> #aMethod) ]).
+	self assert: (pragmas anySatisfy: [ :each | each method == (aClass class >> #aClassMethod) ])
+]
+
+{ #category : 'tests' }
+TraitTest >> testAddingTraitWithRecompiledPragmaMethodUpdatesPragmaCache [
+
+	| trait aClass pragmas |
+	trait := self newTrait: #TWithSlotAndPragma with: #( x ).
+	trait compile: 'aMethodWithSlot
+		<testRecompiledTraitPragmaCache>
+		^ x'.
+
+	aClass := self newClass: #CWithSlotPragmaTrait superclass: Object traits: { trait }.
+
+	pragmas := Pragma allNamed: #testRecompiledTraitPragmaCache.
+	self assert: (pragmas anySatisfy: [ :each | each method == (aClass >> #aMethodWithSlot) ])
+]
+
+{ #category : 'tests' }
 TraitTest >> testClassHavingAnInstanceVariableUsersDifferenThanUsers [
 
 	| t1 aClass |

@@ -608,6 +608,20 @@ ShiftClassBuilder >> superclass: aSuperclass [
 ]
 
 { #category : 'accessing' }
+ShiftClassBuilder >> superclassBinding [
+	"The global the definition names the superclass by, or nil when the definition gives only the superclass (see #superclassBinding:)"
+
+	^ self definition superclassBinding
+]
+
+{ #category : 'accessing' }
+ShiftClassBuilder >> superclassBinding: aBinding [
+	"aBinding is the global the definition names the superclass by, as a method keeps the globals it reads in its literals. When it is a deprecated alias of the superclass, the class I build keeps it (see ShiftClassInstaller>>#recordSuperclassBindingIn:)"
+
+	self definition superclassBinding: aBinding
+]
+
+{ #category : 'accessing' }
 ShiftClassBuilder >> superclassName [
 	^ self definition superclassName
 ]

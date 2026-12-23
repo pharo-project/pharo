@@ -369,7 +369,7 @@ ShiftClassBuilderTest >> testExistingClassWithSuperclassName [
 
 	class := self class classInstaller update: class to: [ :b | b superclassName: 'TestCase' ].
 
-	self assert: class superclass name equals: 'TestCase'
+	self assert: class superclass name equals: #TestCase
 ]
 
 { #category : 'tests - classBuilder generation' }
@@ -386,7 +386,7 @@ ShiftClassBuilderTest >> testFillShiftClassBuilder [
 	self assert: builder slots size equals: 2.
 	self assert: builder sharedPools equals: { #ChronologyConstants }.
 	self assert: builder package equals: self packageNameForTest.
-	self assert: builder tag equals: #Mafia
+	self assert: builder tag equals: 'Mafia'
 ]
 
 { #category : 'tests - mandatory' }
