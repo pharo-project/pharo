@@ -613,7 +613,7 @@ OCParseTreeSearcherTest >> testSearching [
 		assert:
 			(searcher
 				executeTree:
-					(RBParser
+					(OCParser
 						parseExpression: 'self at: 1 at: 3; at: 1 put: 32; at: 2; foo; at: 1 at: 1 at: 2')
 				initialAnswer: 0)
 		equals: 1.
@@ -626,7 +626,7 @@ OCParseTreeSearcherTest >> testSearching [
 	self
 		assert:
 			(searcher
-				executeTree: (RBParser parseMethod: 'at: a put: b self foo put: 1')
+				executeTree: (OCParser parseMethod: 'at: a put: b self foo put: 1')
 				initialAnswer: false)"
 ]
 
