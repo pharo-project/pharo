@@ -86,7 +86,7 @@ ReTemporaryNeitherReadNorWrittenRuleTest >> testChangeRemovesUnusedTemporaryShad
 ReTemporaryNeitherReadNorWrittenRuleTest >> testCritiqueOnUninstalledMethodProvidesNoChange [
 
 	| ast critiques rule |
-	ast := (RBParser parseMethod: 'methodNotInstalled |unused|')
+	ast := (OCParser parseMethod: 'methodNotInstalled |unused|')
 		       doSemanticAnalysis;
 		       yourself.
 	self deny: (ast methodClass includesSelector: #methodNotInstalled).

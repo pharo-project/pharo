@@ -543,7 +543,7 @@ UIManager >> showWaitCursorWhile: aBlock [
 						stream << char.
 						0.1 second wait.
 						stream << Character backspace ] ] ] ] fork.
-	[ aBlock value ]
+	^ [ aBlock value ]
 		ensure: [ process terminate ]
 ]
 

@@ -2,7 +2,7 @@ Class {
 	#name : 'MCExtensionDefinition',
 	#superclass : 'MCClassDefinition',
 	#instVars : [
-		'extendedClass'
+		'extendedClassName'
 	],
 	#category : 'Monticello-Model',
 	#package : 'Monticello-Model'
@@ -14,41 +14,45 @@ MCExtensionDefinition >> accept: aVisitor [
 	^ aVisitor visitExtensionDefinition: self
 ]
 
-{ #category : 'installing' }
-MCExtensionDefinition >> createClassInEnvironment: anEnvironent [
+{ #category : 'accessing' }
+MCExtensionDefinition >> extendedClassName [
 
-	^ [
-		  | theActualExtendedclass |
-		  theActualExtendedclass := (anEnvironent ifNil: [ self class environment ]) at: extendedClass asSymbol.
-		  self class classInstaller make: [ :aBuilder |
-				  aBuilder
-					  name: name;
-					  extendedClass: theActualExtendedclass;
-					  tag: self tagName;
-					  package: self packageName;
-					  comment: comment stamp: self commentStamp;
-					  beExtension.
-				  anEnvironent ifNotNil: [ aBuilder environment: anEnvironent ] ] ]
-		  on: Warning , DuplicatedVariableError
-		  do: [ :ex | ex resume ]
+	^ extendedClassName
 ]
 
 { #category : 'accessing' }
-MCExtensionDefinition >> extendedClass [
+MCExtensionDefinition >> extendedClassName: aString [
 
-	^ extendedClass
-]
-
-{ #category : 'accessing' }
-MCExtensionDefinition >> extendedClass: anObject [
-
-	extendedClass := anObject
+	extendedClassName := aString
 ]
 
 { #category : 'testing' }
 MCExtensionDefinition >> isExtensionDefinition [
 
 	^ true
+]
+
+{ #category : 'installing' }
+MCExtensionDefinition >> loadWithLoader: aLoader [
+
+	| targetEnvironment extendedClass |
+	targetEnvironment := aLoader targetEnvironment ifNil: [ self class environment ].
+	extendedClass := targetEnvironment at: extendedClassName asSymbol.
+	[
+	self class classInstaller make: [ :builder |
+		builder
+			name: name;
+			extendedClass: extendedClass;
+			tag: self tagName;
+			package: self packageName;
+			comment: comment stamp: self commentStamp;
+			beExtension;
+			environment: targetEnvironment ] ]
+		on: Warning , DuplicatedVariableError
+		do: [ :ex |
+			aLoader isStrict
+				ifTrue: [ ex pass ]
+				ifFalse: [ ex resume ] ]
 ]
 
 { #category : 'printing' }
@@ -59,11 +63,17 @@ MCExtensionDefinition >> printDefinitionOn: stream [
 		cr;
 		tab;
 		nextPutAll: 'extendedClass: #';
-		nextPutAll: extendedClass;
+		nextPutAll: extendedClassName;
 		cr.
 
 	stream
 		tab;
 		nextPutAll: 'package: ';
 		store: self category asString
+]
+
+{ #category : 'comparing' }
+MCExtensionDefinition >> requirements [
+
+	^ { extendedClassName asSymbol }
 ]

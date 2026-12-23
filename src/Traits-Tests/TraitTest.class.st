@@ -87,6 +87,40 @@ TraitTest >> testAddingATraitToAClassWithSubclasses [
 ]
 
 { #category : 'tests' }
+TraitTest >> testAddingTraitWithPragmaUpdatesPragmaCache [
+
+	| trait aClass pragmas |
+	trait := self newTrait: #TWithPragma with: #(  ).
+	trait compile: 'aMethod
+		<testTraitPragmaCache>
+		^ 42'.
+	trait class compile: 'aClassMethod
+		<testTraitPragmaCache>
+		^ 42'.
+
+	aClass := self newClass: #CWithPragmaTrait superclass: Object traits: { trait }.
+
+	pragmas := Pragma allNamed: #testTraitPragmaCache.
+	self assert: (pragmas anySatisfy: [ :each | each method == (aClass >> #aMethod) ]).
+	self assert: (pragmas anySatisfy: [ :each | each method == (aClass class >> #aClassMethod) ])
+]
+
+{ #category : 'tests' }
+TraitTest >> testAddingTraitWithRecompiledPragmaMethodUpdatesPragmaCache [
+
+	| trait aClass pragmas |
+	trait := self newTrait: #TWithSlotAndPragma with: #( x ).
+	trait compile: 'aMethodWithSlot
+		<testRecompiledTraitPragmaCache>
+		^ x'.
+
+	aClass := self newClass: #CWithSlotPragmaTrait superclass: Object traits: { trait }.
+
+	pragmas := Pragma allNamed: #testRecompiledTraitPragmaCache.
+	self assert: (pragmas anySatisfy: [ :each | each method == (aClass >> #aMethodWithSlot) ])
+]
+
+{ #category : 'tests' }
 TraitTest >> testClassHavingAnInstanceVariableUsersDifferenThanUsers [
 
 	| t1 aClass |
@@ -471,6 +505,22 @@ TraitTest >> testPackageIsUpdatedInInstanceSide [
 	self assert: self packageNameForTests asPackage methods size equals: 2.
 	(c1 >> #msg) removeFromSystem.
 	self assert: self packageNameForTests asPackage methods size equals: 1
+]
+
+{ #category : 'tests' }
+TraitTest >> testRebuildingWithAnotherExclusionChangesTheClass [
+
+	| t1 c1 |
+	t1 := self newTrait: #T1 with: #(  ).
+	t1 compile: 'first ^ 1'.
+	t1 compile: 'second ^ 2'.
+	c1 := self newClass: #C1 with: #(  ) traits: t1 - { #first }.
+	self deny: (c1 includesSelector: #first).
+
+	self class classInstaller update: c1 to: [ :builder | builder traitComposition: t1 - { #second } ].
+
+	self assert: (c1 includesSelector: #first).
+	self deny: (c1 includesSelector: #second)
 ]
 
 { #category : 'tests' }
