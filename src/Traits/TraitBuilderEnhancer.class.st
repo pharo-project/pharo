@@ -22,8 +22,8 @@ Class {
 { #category : 'testing' }
 TraitBuilderEnhancer class >> isApplicableFor: aBuilder [
 
-	aBuilder metaSuperclass = Trait ifTrue: [ ^ true ].
-	aBuilder oldClass class superclass = Trait ifTrue: [ ^ true ].
+	(aBuilder metaSuperclass includesBehavior: Trait) ifTrue: [ ^ true ].
+	(aBuilder oldClass class inheritsFrom: Trait) ifTrue: [ ^ true ].
 
 	aBuilder oldClass class class = TraitedMetaclass ifTrue: [ ^ true ].
 	aBuilder superclass class class = TraitedMetaclass ifTrue: [ ^ true ].
@@ -216,7 +216,7 @@ TraitBuilderEnhancer >> isTraitedMetaclass: aBuilder [
 { #category : 'accessing' }
 TraitBuilderEnhancer >> metaclassClassFor: aBuilder [
 
-	aBuilder metaSuperclass = Trait ifTrue: [ ^ MetaclassForTraits ].
+	(aBuilder metaSuperclass includesBehavior: Trait) ifTrue: [ ^ MetaclassForTraits ].
 
 	(aBuilder traitComposition asTraitComposition isNotEmpty or: [
 		 aBuilder classTraitComposition asTraitComposition isNotEmpty or: [ aBuilder superclass class class = TraitedMetaclass ] ]) ifTrue: [ ^ TraitedMetaclass ].
