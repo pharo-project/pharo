@@ -337,6 +337,10 @@ RGReadOnlyImageBackend >> traitCompositionFor: anRGBehavior [
 
 	realClass := self realBehaviorFor: anRGBehavior.
 	realTraitComposition := realClass traitComposition.
+	realTraitComposition isEmpty ifTrue: [
+		^ self
+			  definitionFor: ('emptyTraitComposition:' , anRGBehavior name) asSymbol
+			  ifAbsentRegister: [ RGTraitComposition parent: anRGBehavior ] ].
 	def := self 	definitionFor: realTraitComposition ifAbsentRegister: [
 			realTraitComposition asRingMinimalDefinitionIn: anRGBehavior environment ].
 	^ def

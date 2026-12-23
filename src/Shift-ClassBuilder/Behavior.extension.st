@@ -3,7 +3,7 @@ Extension { #name : 'Behavior' }
 { #category : '*Shift-ClassBuilder' }
 Behavior >> << aClassNameSymbol [
 	"Return a <classBuilder> of class named <aClassNameSymbol>. To get a class, this builder should be sent the message `#build`.
-This way we can manipulate and test class definition without being forced to get them added to the environment. If you are looking for a way to define classes in a playground or in a script use `<<<`"
+This way we can manipulate and test class definition without being forced to get them added to the environment. If you are looking for a way to define classes in a playground or in a script, send `#install` to the builder."
 
 	^ ShiftClassBuilder new
 		  superclass: self;

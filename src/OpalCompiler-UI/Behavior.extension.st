@@ -14,13 +14,18 @@ Behavior >> compile: sourceCode classified: protocol withStamp: changeStamp noti
 Behavior >> compile: sourceCode notifying: requestor methodInstaller: methodInstaller [
 	"Return the selector of the compiled method"
 
-	| compilerFacade method |
+	| compiler compilerFacade method |
+	compiler := self compiler
+		            package: (self packageToCompile: sourceCode protocol: methodInstaller protocol);
+		            permitUndeclared: false;
+		            permitFaulty: false.
 	compilerFacade := OCInteractiveAPI new.
+	compilerFacade compiler: compiler.
 
 	method := compilerFacade compile: sourceCode notifying: requestor in: self.
 	method ifNil: [ ^ nil ].
 
-	methodInstaller install: method into: self compiler: compilerFacade compiler.
+	methodInstaller install: method into: self compiler: compiler.
 	^ method selector
 ]
 

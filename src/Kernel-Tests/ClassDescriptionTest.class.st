@@ -38,6 +38,17 @@ ClassDescriptionTest >> tearDown [
 	super tearDown
 ]
 
+{ #category : 'tests' }
+ClassDescriptionTest >> testAllLocalCallsOn [
+
+	self assert: (( Point allLocalCallsOn: #asPoint )  isNotEmpty).
+	self assert: (( Point allLocalCallsOn: #asPoint )  size) equals: 4.
+	self assert: (( Point allLocalCallsOn: #asPoint )  includes: (Point>> #roundDownTo:) ).
+	self assert: (( Point allLocalCallsOn: #asPoint )  includes: (Point >> #roundUpTo:) ).
+	self assert: (( Point allLocalCallsOn: #asPoint )  includes: (Point >> #roundTo:) ).
+	self assert: (( Point allLocalCallsOn: #asPoint )  includes: (Point >> #truncateTo: ) )
+]
+
 { #category : 'tests - slots' }
 ClassDescriptionTest >> testAllSlots [
 	self assert: Context allSlots size equals: 6

@@ -184,6 +184,17 @@ MCClassDefinitionTest >> testEqualsWithTraitDefinition [
 ]
 
 { #category : 'tests' }
+MCClassDefinitionTest >> testExtensionRequiresItsExtendedClass [
+
+	| definition |
+	definition := (MCExtensionDefinition named: #ExtensionOfClass)
+		              extendedClassName: 'ExtendedClass';
+		              yourself.
+
+	self assertCollection: definition requirements hasSameElements: #( #ExtendedClass )
+]
+
+{ #category : 'tests' }
 MCClassDefinitionTest >> testHashAgreesWithEquality [
 	"Equality sorts the variables, so their order must not change the hash either. Tonel reads a class's class variables before its pools, while the class definition of the same class in the image lists them the other way round."
 
@@ -234,6 +245,33 @@ MCClassDefinitionTest >> testLoadAndUnload [
 		equals: (self commentStampForClass: 'MCMockClassC').
 	d unload.
 	self deny: (testingEnvironment hasClassNamed: 'MCMockClassC')
+]
+
+{ #category : 'tests' }
+MCClassDefinitionTest >> testLoadExtensionFromTheNameOfItsExtendedClass [
+
+	| environment class definition extension |
+	"Its own announcer, for the system not to register the packages"
+	environment := SystemEnvironment new.
+	environment codeChangeAnnouncer: SystemAnnouncer new.
+	"The class builder looks for the default layout in the environment"
+	environment at: #FixedLayout put: FixedLayout.
+	"An anonymous superclass, for Object not to keep the class as a subclass"
+	class := (Object newAnonymousSubclass << #ExtendedClass)
+		         installingEnvironment: environment;
+		         package: 'Extended';
+		         install.
+	definition := (MCExtensionDefinition named: #ExtensionOfClass)
+		              extendedClassName: #ExtendedClass;
+		              packageName: 'Definer';
+		              yourself.
+	loader targetEnvironment: environment.
+
+	definition loadWithLoader: loader.
+
+	extension := environment at: #ExtensionOfClass.
+	self assert: extension extendedClass identicalTo: class.
+	self assert: extension asClassDefinition extendedClassName equals: #ExtendedClass
 ]
 
 { #category : 'tests' }

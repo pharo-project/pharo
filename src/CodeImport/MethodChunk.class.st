@@ -55,19 +55,22 @@ MethodChunk >> handleMissingBehavior [
 { #category : 'importing' }
 MethodChunk >> importWithLogSource: logSource [
 
-	| compiler method |
+	| compiler method methodInstaller |
 	self existsBehavior ifFalse: [ self handleMissingBehavior ].
 
 	compiler := self targetClass compiler.
-	compiler source: contents.
+	compiler
+		package: (self targetClass packageToCompile: contents protocol: protocol);
+		source: contents.
 	
 	method := compiler compileOrFail.
 
-	(self targetClass methodInstaller
+	methodInstaller := self targetClass methodInstaller
 		logged: logSource;
 		changeStamp: stamp;
-		protocol: protocol)
-			install: method into: self targetClass compiler: compiler.
+		protocol: protocol.
+	self targetClass isExtension ifTrue: [ methodInstaller shouldRecompileDependencies: true ].
+	methodInstaller install: method into: self targetClass compiler: compiler.
 
 	^ method selector
 ]

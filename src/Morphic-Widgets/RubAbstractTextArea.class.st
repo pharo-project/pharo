@@ -2190,8 +2190,8 @@ RubAbstractTextArea >> updateTextWith: aStringOrText [
 		self beEditableWhile: [
 			| s |
 			s := self validateTextFrom: aStringOrText.
-			"Text can = String, but String never = Text"
-			s = self text asString ifFalse: [
+			"Text can = String, but String never = Text; also compare runs when given a Text"
+			(s = self text asString and: [ s isText not or: [ s runs = self text runs ] ]) ifFalse: [
 				| wasAtEnd |
 				wasAtEnd := self hasSelection not and: [
 					            self markIndex > self text size ].
