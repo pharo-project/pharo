@@ -1,7 +1,17 @@
-Extension { #name : 'ScaledDecimalTest' }
+"
+I test the operations that Math-Operations-Extensions adds to numbers.
+Kernel-Tests can't have my tests, because it doesn't depend on that package.
+"
+Class {
+	#name : 'ScaledDecimalMathTest',
+	#superclass : 'TestCase',
+	#category : 'Kernel-Extended-Tests-Math',
+	#package : 'Kernel-Extended-Tests',
+	#tag : 'Math'
+}
 
-{ #category : '*Kernel-Extended-Tests' }
-ScaledDecimalTest >> testExactNthRoot [
+{ #category : 'tests' }
+ScaledDecimalMathTest >> testExactNthRoot [
 	| eight thousandth tenth two |
 	eight := 8.0s1.
 	two := eight raisedTo: 1 / 3.
@@ -13,8 +23,8 @@ ScaledDecimalTest >> testExactNthRoot [
 	self assert: (tenth class = thousandth class and: [ tenth scale = thousandth scale ])
 ]
 
-{ #category : '*Kernel-Extended-Tests' }
-ScaledDecimalTest >> testExactSqrt [
+{ #category : 'tests' }
+ScaledDecimalMathTest >> testExactSqrt [
 	| four hundredth tenth two |
 	four := 4.0s1.
 	two := four sqrt.
@@ -26,8 +36,8 @@ ScaledDecimalTest >> testExactSqrt [
 	self assert: (tenth class = hundredth class and: [ tenth scale = hundredth scale ])
 ]
 
-{ #category : '*Kernel-Extended-Tests' }
-ScaledDecimalTest >> testInexactNthRoot [
+{ #category : 'tests' }
+ScaledDecimalMathTest >> testInexactNthRoot [
 	| tenth cubicRoot3 fifthRootTenth three |
 	three := 3.0s1.
 	cubicRoot3 := three raisedTo: 1 / 3.
@@ -39,8 +49,8 @@ ScaledDecimalTest >> testInexactNthRoot [
 	self deny: fifthRootTenth squared equals: tenth
 ]
 
-{ #category : '*Kernel-Extended-Tests' }
-ScaledDecimalTest >> testInexactSqrt [
+{ #category : 'tests' }
+ScaledDecimalMathTest >> testInexactSqrt [
 	| tenth sqrt3 sqrtTenth three |
 	three := 3.0s1.
 	sqrt3 := three sqrt.

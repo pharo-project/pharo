@@ -1,7 +1,17 @@
-Extension { #name : 'LargePositiveIntegerTest' }
+"
+I test the operations that Math-Operations-Extensions adds to numbers.
+Kernel-Tests can't have my tests, because it doesn't depend on that package.
+"
+Class {
+	#name : 'IntegerMathTest',
+	#superclass : 'TestCase',
+	#category : 'Kernel-Extended-Tests-Math',
+	#package : 'Kernel-Extended-Tests',
+	#tag : 'Math'
+}
 
-{ #category : '*Kernel-Extended-Tests' }
-LargePositiveIntegerTest >> testLargeSqrtFloor [
+{ #category : 'tests' }
+IntegerMathTest >> testLargeSqrtFloor [
 	"This test fails if a careless implementation naivly factors out the power of two (remove the trailing zeroes up to lowBit).
 	This was the case in a previous implementation, so this is a non regression test."
 
@@ -12,8 +22,8 @@ LargePositiveIntegerTest >> testLargeSqrtFloor [
 	self assert: (root + 1) squared > large
 ]
 
-{ #category : '*Kernel-Extended-Tests' }
-LargePositiveIntegerTest >> testMultDicAddSub [
+{ #category : 'tests' }
+IntegerMathTest >> testMultDicAddSub [
 	| n f f1 |
 	n := 100.
 	f := 100 factorial.

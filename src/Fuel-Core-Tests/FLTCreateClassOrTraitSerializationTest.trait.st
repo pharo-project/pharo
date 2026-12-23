@@ -130,7 +130,7 @@ FLTCreateClassOrTraitSerializationTest >> testCreateWithClassSideMethod [
 
 	self assert: (materializedClassOrTrait classSide includesSelector: #fortyTwo).
 	self assertCollection: #(fortyTwo) hasSameElements: materializedClassOrTrait classSide localSelectors.
-	self assert: category equals: (materializedClassOrTrait classSide protocolNameOfSelector: #fortyTwo).
+	self assert: category asSymbol equals: (materializedClassOrTrait classSide protocolNameOfSelector: #fortyTwo).
 	self assert: 42 equals: ((self newInstanceFrom: materializedClassOrTrait) class perform: #fortyTwo)
 ]
 
@@ -252,7 +252,7 @@ FLTCreateClassOrTraitSerializationTest >> testCreateWithMethod [
 
 	self assert: (materializedClassOrTrait includesSelector: #fortyTwo).
 	self assertCollection: #(fortyTwo) hasSameElements: materializedClassOrTrait localSelectors.
-	self assert: category equals: (materializedClassOrTrait protocolNameOfSelector: #fortyTwo).
+	self assert: category asSymbol equals: (materializedClassOrTrait protocolNameOfSelector: #fortyTwo).
 	self assert: 42 equals: ((self newInstanceFrom: materializedClassOrTrait) perform: #fortyTwo).
 ]
 

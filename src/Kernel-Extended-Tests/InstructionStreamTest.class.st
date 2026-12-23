@@ -22,6 +22,15 @@ InstructionStreamTest >> classUnderTest [
 ]
 
 { #category : 'helpers' }
+InstructionStreamTest >> compile: aSource in: aClass [
+
+	^ (OpalCompiler new
+		   class: aClass;
+		   source: aSource;
+		   doCompile) compiledMethod
+]
+
+{ #category : 'helpers' }
 InstructionStreamTest >> compileWithOptionalOuter: aSource [
 	"Compile without installing, creating full blocks without outer context unless they need it for a ^"
 	^ (OpalCompiler new
@@ -88,6 +97,31 @@ InstructionStreamTest >> setUp [
 	operations := OrderedCollection new
 ]
 
+{ #category : 'helpers' }
+InstructionStreamTest >> sourceWithManyLiterals [
+	"The bytecodes that use the literals after the 32nd one have an extension"
+
+	^ String streamContents: [ :stream |
+		  1 to: 40 do: [ :index | stream << 'self name: #literal' << index printString << '. ' ] ]
+]
+
+{ #category : 'tests' }
+InstructionStreamTest >> testAccessesFieldAfterAnExtension [
+
+	| factory class method |
+	factory := ClassFactoryForTestCase environment: SystemEnvironment new.
+	[
+	class := factory make: [ :aBuilder | aBuilder slots: ((1 to: 300) collect: [ :index | ('slot' , index printString) asSymbol ]) ].
+
+	method := self compile: 'foo ' , self sourceWithManyLiterals , ' slot10 := slot20 reversed' in: class.
+	self assert: ((1 to: 300) select: [ :index | method writesField: index ]) equals: #( 10 ).
+	self assert: ((1 to: 300) select: [ :index | method readsField: index ]) equals: #( 20 ).
+
+	method := self compile: 'foo slot290 := slot280' in: class.
+	self assert: ((1 to: 300) select: [ :index | method writesField: index ]) equals: #( 290 ).
+	self assert: ((1 to: 300) select: [ :index | method readsField: index ]) equals: #( 280 ) ] ensure: [ factory cleanUp ]
+]
+
 { #category : 'tests' }
 InstructionStreamTest >> testDecodePushFullClosureFlags [
 	"The full closure bytecode encodes receiverOnStack in the high bit (128) and ignoreOuterContext in the next one (64): siyyyyyy"
@@ -102,6 +136,15 @@ InstructionStreamTest >> testDecodePushFullClosureFlags [
 	"without the option, every full block gets its outer context"
 	method := (OpalCompiler new class: Object; source: 'probe ^ [ self ]'; doCompile) compiledMethod.
 	self assert: (self fullClosureFlagsIn: method) equals: #( false false )
+]
+
+{ #category : 'tests' }
+InstructionStreamTest >> testMessagesOfASendWithTwoExtensions [
+
+	| method |
+	method := self compile: 'foo ^ [ ' , self sourceWithManyLiterals , ' super printString ]' in: Object.
+
+	self assertCollection: method messages hasSameElements: #( #name: #printString )
 ]
 
 { #category : 'tests' }
@@ -121,6 +164,21 @@ InstructionStreamTest >> testNextPcAnswerNextBytecodePcInCaseOfExtension [
 	In our case we have 1 extension and the bytecode so the next pc is at the size of this extension plus the size of the bytecode extended (2 + 2)"
 
 	self assert: (stream nextPc: 16rE0) equals: startingPc + 4
+]
+
+{ #category : 'tests' }
+InstructionStreamTest >> testReadsThisContextIsFalseForThisProcess [
+
+	self assert: (self compile: 'foo ^ thisContext' in: Object) readsThisContext.
+	self deny: (self compile: 'foo ^ thisProcess' in: Object) readsThisContext
+]
+
+{ #category : 'tests' }
+InstructionStreamTest >> testSendsToSuperWithAnExtension [
+
+	self assert: (self compile: 'foo ^ [ super foo ]' in: Object) sendsToSuper.
+	self assert: (self compile: 'foo ' , self sourceWithManyLiterals , ' super foo' in: Object) sendsToSuper.
+	self deny: (self compile: 'foo ' , self sourceWithManyLiterals in: Object) sendsToSuper
 ]
 
 { #category : 'tests - example' }
