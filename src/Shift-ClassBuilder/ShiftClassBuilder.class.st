@@ -227,10 +227,19 @@ ShiftClassBuilder >> compileMethods [
 ]
 
 { #category : 'building' }
-ShiftClassBuilder >> copyProtocols [
+ShiftClassBuilder >> copyProtocol: aProtocol for: aBehavior [
 
-	newClass protocols: oldClass protocols copy.
-	newClass class protocols: oldClass class protocols copy
+	^ (Protocol named: aProtocol name class: aBehavior)
+		  methodSelectors: aProtocol methodSelectors copy;
+		  yourself
+]
+
+{ #category : 'building' }
+ShiftClassBuilder >> copyProtocols [
+	"The new class gets its own protocols: building it must not change the ones of the old class, whose methods are still to copy"
+
+	newClass protocols: (oldClass protocols collect: [ :protocol | self copyProtocol: protocol for: newClass ]).
+	newClass class protocols: (oldClass class protocols collect: [ :protocol | self copyProtocol: protocol for: newClass class ])
 ]
 
 { #category : 'installing' }
