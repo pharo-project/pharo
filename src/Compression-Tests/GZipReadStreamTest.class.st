@@ -37,6 +37,32 @@ GZipReadStreamTest >> testGzipDataStartsWithGzipMagic [
 ]
 
 { #category : 'tests' }
+GZipReadStreamTest >> testReadFromNonPositionableStream [
+
+	| stream |
+	stream := NonPositionableReadStreamMock on: self class gzFileBytes.
+	self deny: (stream respondsTo: #position).
+	self assert: (GZipReadStream on: stream) upToEnd asString equals: 'This is a test text'
+]
+
+{ #category : 'tests' }
+GZipReadStreamTest >> testReadLargeDataFromNonPositionableStream [
+	"Verify decompression across multiple 64k source buffer refills from a stream that does not understand #position."
+
+	| random data writer compressed stream |
+	random := Random seed: 42.
+	data := (ByteArray new: 100000) collect: [ :each | (random nextInteger: 256) - 1 ].
+	writer := GZipWriteStream on: ByteArray new.
+	writer nextPutAll: data.
+	writer close.
+	compressed := writer encodedStream contents.
+	self assert: compressed size > (1 << 16).
+	stream := NonPositionableReadStreamMock on: compressed.
+	self deny: (stream respondsTo: #position).
+	self assert: (GZipReadStream on: stream) upToEnd equals: data
+]
+
+{ #category : 'tests' }
 GZipReadStreamTest >> testUnzipTo [
 	| gzFile txtFile return |
 	[ (gzFile := filesystem workingDirectory / self class gzFileName)
