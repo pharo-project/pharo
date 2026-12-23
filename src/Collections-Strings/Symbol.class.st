@@ -197,7 +197,7 @@ Symbol class >> rehash [
    "Symbol rehash"
 	"Rebuild the hash table, reclaiming unreferenced Symbols."
 
-	SymbolTable := self symbolTableWithAll: self allSubInstances.
+	SymbolTable := WeakSet withAll: self allSubInstances.
 	NewSymbols := WeakSet new.
 	self resetSelectorTable
 ]
@@ -242,25 +242,14 @@ Symbol class >> selectorThatStartsCaseSensitive: leadingCharacters skipping: ski
 
 { #category : 'system startup' }
 Symbol class >> shutDown: aboutToQuit [
-	"Build a new table instead of adding to the old one, to keep it about half full"
 
-	SymbolTable := self symbolTableWithAll: self allSymbols.
+	SymbolTable addAll: NewSymbols.
 	NewSymbols := WeakSet new
 ]
 
 { #category : 'accessing' }
 Symbol class >> streamSpecies [
 	^ String
-]
-
-{ #category : 'symbol table' }
-Symbol class >> symbolTableWithAll: aCollection [
-	"Answer a table that is about half full. #withAll: would make it three quarters full,
-	where a lookup that finds nothing compares with more than 8 Symbols instead of 2 or 3."
-
-	^ (WeakSet new: aCollection size * 3 // 2)
-		  addAll: aCollection;
-		  yourself
 ]
 
 { #category : 'symbol table' }
