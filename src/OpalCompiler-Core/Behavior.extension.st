@@ -53,6 +53,7 @@ Behavior >> compile: selector from: oldClass [
 	compiler := oldClass compiler
 		            source: method sourceCode;
 		            class: self;
+		            package: (self packageToRecompile: method);
 		            priorMethod: method;
 		            permitFaulty: true;
 		            logged: false.
@@ -74,10 +75,21 @@ Behavior >> compile: selector from: oldClass [
 Behavior >> compile: sourceCode methodInstaller: methodInstaller [
 	"Return the selector of the compiled method"
 
+	^ self
+		  compile: sourceCode
+		  package: (self packageToCompile: sourceCode protocol: methodInstaller protocol)
+		  methodInstaller: methodInstaller
+]
+
+{ #category : '*OpalCompiler-Core' }
+Behavior >> compile: sourceCode package: aPackage methodInstaller: methodInstaller [
+	"Compile a method that belongs to aPackage. Return the selector of the compiled method"
+
 	| method compiler |
 	sourceCode ifEmpty: [ Error signal: 'The source code should not be empty' ].
 	compiler := self compiler
 		            source: sourceCode;
+		            package: aPackage;
 		            "compatibility: permit undeclared if no requestor"
 		            permitUndeclared: false;
 		            permitFaulty: false.
@@ -137,6 +149,35 @@ Behavior >> compilerClass [
 { #category : '*OpalCompiler-Core' }
 Behavior >> outerScope [
 	^self environment
+]
+
+{ #category : '*OpalCompiler-Core' }
+Behavior >> packageToCompile: sourceCode protocol: aProtocol [
+	"The package that a method will belong to once installed in me under aProtocol. Without a protocol, an existing method stays in its package."
+
+	| protocol |
+	aProtocol ifNil: [
+		^ self
+			  compiledMethodAt: (self compiler parseSelector: sourceCode)
+			  ifPresent: [ :method | self packageToRecompile: method ]
+			  ifAbsent: [ self package ] ].
+
+	protocol := aProtocol isString
+		            ifTrue: [ Protocol named: aProtocol ]
+		            ifFalse: [ aProtocol ].
+	protocol isExtensionProtocol ifFalse: [ ^ self package ].
+
+	"The package may not exist yet: installing the method creates it. Do not create it here, the compilation can fail. A package out of the system sees no extension, like a new one."
+	^ (self packageOrganizer packageForProtocol: protocol) ifNil: [ Package named: protocol name allButFirst ]
+]
+
+{ #category : '*OpalCompiler-Core' }
+Behavior >> packageToRecompile: aMethod [
+	"The package of a method that I recompile. The method may come from my previous version or from a trait: if it is not an extension, it belongs to my package."
+
+	^ aMethod isExtension
+		  ifTrue: [ aMethod package ]
+		  ifFalse: [ self package ]
 ]
 
 { #category : '*OpalCompiler-Core' }
