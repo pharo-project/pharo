@@ -1,7 +1,17 @@
-Extension { #name : 'ClyCompositeScopeTest' }
+"
+I test how a composite scope of classes converts to other class scopes.
+I only reuse the setup of my superclass: SUnit doesn't inherit tests from a concrete class.
+"
+Class {
+	#name : 'ClyCompositeScopeConversionTest',
+	#superclass : 'ClyCompositeScopeTest',
+	#category : 'Calypso-SystemQueries-Tests-Scopes',
+	#package : 'Calypso-SystemQueries-Tests',
+	#tag : 'Scopes'
+}
 
-{ #category : '*Calypso-SystemQueries-Tests' }
-ClyCompositeScopeTest >> testConvertingToInheritedScope [
+{ #category : 'tests' }
+ClyCompositeScopeConversionTest >> testConvertingToInheritedScope [
 
 	| convertedScope |
 	self scope: (ClyCompositeScope on: {
@@ -19,8 +29,8 @@ ClyCompositeScopeTest >> testConvertingToInheritedScope [
 	self assert: convertedScope name equals: ClyClassScope inheritedScopeName
 ]
 
-{ #category : '*Calypso-SystemQueries-Tests' }
-ClyCompositeScopeTest >> testConvertingToInheritingScope [
+{ #category : 'tests' }
+ClyCompositeScopeConversionTest >> testConvertingToInheritingScope [
 
 	| convertedScope |
 	self scope: (ClyCompositeScope on: {
@@ -39,8 +49,8 @@ ClyCompositeScopeTest >> testConvertingToInheritingScope [
 	self assert: convertedScope name equals: ClyClassScope inheritingScopeName
 ]
 
-{ #category : '*Calypso-SystemQueries-Tests' }
-ClyCompositeScopeTest >> testConvertingToInterestingClassScope [
+{ #category : 'tests' }
+ClyCompositeScopeConversionTest >> testConvertingToInterestingClassScope [
 
 	| convertedScope |
 	self scope: (ClyCompositeScope on: {
@@ -56,8 +66,8 @@ ClyCompositeScopeTest >> testConvertingToInterestingClassScope [
 	self assert: convertedScope environment equals: self environment
 ]
 
-{ #category : '*Calypso-SystemQueries-Tests' }
-ClyCompositeScopeTest >> testConvertingToInterestingClassScopeShouldKeepScopeName [
+{ #category : 'tests' }
+ClyCompositeScopeConversionTest >> testConvertingToInterestingClassScopeShouldKeepScopeName [
 
 	| convertedScope |
 	self scope: (ClyCompositeScope on: {
@@ -70,8 +80,8 @@ ClyCompositeScopeTest >> testConvertingToInterestingClassScopeShouldKeepScopeNam
 	self assert: convertedScope name equals: 'test scope'
 ]
 
-{ #category : '*Calypso-SystemQueries-Tests' }
-ClyCompositeScopeTest >> testConvertingToNewMetaLevel [
+{ #category : 'tests' }
+ClyCompositeScopeConversionTest >> testConvertingToNewMetaLevel [
 
 	| convertedScope |
 	self scope: (ClyCompositeScope on: {
@@ -88,8 +98,8 @@ ClyCompositeScopeTest >> testConvertingToNewMetaLevel [
 	self assert: (convertedScope subscopes collect: #environment as: Set) equals: { self environment } asSet
 ]
 
-{ #category : '*Calypso-SystemQueries-Tests' }
-ClyCompositeScopeTest >> testConvertingToNewMetaLevelShouldKeepScopeName [
+{ #category : 'tests' }
+ClyCompositeScopeConversionTest >> testConvertingToNewMetaLevelShouldKeepScopeName [
 
 	| convertedScope |
 	self scope: (ClyCompositeScope on: {

@@ -25,6 +25,16 @@ OCIRBuilderTest class >> testToPush: anObject [
 	TestToPush := anObject
 ]
 
+{ #category : 'helpers' }
+OCIRBuilderTest >> compiledBlockIn: aSource [
+	"Answer the compiled block of the first full block of aSource, compiled without installing"
+
+	^ (OpalCompiler new
+		   class: Object;
+		   source: aSource;
+		   doCompile) compiledMethod literals detect: [ :each | each isCompiledBlock ]
+]
+
 { #category : 'tests - builder' }
 OCIRBuilderTest >> testBuildMethod [
 	|  aCompiledMethod |
@@ -348,6 +358,64 @@ OCIRBuilderTest >> testPushConsArray2 [
 	self assert: (aCompiledMethod isKindOf: CompiledMethod).
 	self assert: (aCompiledMethod valueWithReceiver: receiver) equals: #('hi!').
 	^ iRMethod
+]
+
+{ #category : 'tests' }
+OCIRBuilderTest >> testPushFullClosureReceiverNotOnStack [
+	| iRMethod block |
+	iRMethod := OCIRBuilder new
+		pushFullClosureCompiledBlock: (self compiledBlockIn: 'probe ^ [ self ]')
+			copiedValues: #(  )
+			outerContextNeeded: true
+			receiverOnStack: false;
+		returnTop;
+		ir.
+
+	block := iRMethod compiledMethod valueWithReceiver: 3.
+	self assert: block receiver equals: 3.
+	self assert: block outerContext isNotNil.
+	self assert: block value equals: 3
+]
+
+{ #category : 'tests' }
+OCIRBuilderTest >> testPushFullClosureReceiverOnStack [
+	| iRMethod block |
+	iRMethod := OCIRBuilder new
+		pushLiteral: 42;
+		pushFullClosureCompiledBlock: (self compiledBlockIn: 'probe ^ [ self ]')
+			copiedValues: #(  )
+			outerContextNeeded: false
+			receiverOnStack: true;
+		returnTop;
+		ir.
+
+	block := iRMethod compiledMethod valueWithReceiver: 3.
+	self assert: block receiver equals: 42.
+	self assert: block outerContext isNil.
+	self assert: block value equals: 42
+]
+
+{ #category : 'tests' }
+OCIRBuilderTest >> testPushFullClosureReceiverOnStackWithCopiedValues [
+	"The receiver is pushed before the copied values"
+	| iRMethod block |
+	iRMethod := OCIRBuilder new
+		addTemps: #( t );
+		pushLiteral: 7;
+		storeTemp: #t;
+		popTop;
+		pushLiteral: 42;
+		pushFullClosureCompiledBlock: (self compiledBlockIn: 'probe | t | t := 7. ^ [ { self. t } ]')
+			copiedValues: #( t )
+			outerContextNeeded: true
+			receiverOnStack: true;
+		returnTop;
+		ir.
+
+	block := iRMethod compiledMethod valueWithReceiver: 3.
+	self assert: block receiver equals: 42.
+	self assert: block outerContext isNotNil.
+	self assert: block value equals: #( 42 7 )
 ]
 
 { #category : 'tests' }

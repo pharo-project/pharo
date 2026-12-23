@@ -91,3 +91,10 @@ UndefinedObjectTest >> testPrintOn [
 UndefinedObjectTest >> testShallowCopy [
 	self assert: nil shallowCopy isNil
 ]
+
+{ #category : 'tests' }
+UndefinedObjectTest >> testStoreOnRoundTrip [
+	| string |
+	string := String streamContents: [ :stream | nil storeOn: stream ].
+	self assert: (OpalEvaluator new evaluate: string) isNil
+]

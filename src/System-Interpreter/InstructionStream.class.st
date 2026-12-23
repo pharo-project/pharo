@@ -131,7 +131,6 @@ InstructionStream >> interpretNext3ByteSistaV1Instruction: bytecode for: client 
 	 This method handles the three-byte codes.
 	 For a table of the bytecode set, see EncoderForSistaV1's class comment."
 
-	<ignoreNotImplementedSelectors: #( jumpOrPopIfNotInstanceOf:distance: )>
 	| method byte2 byte3 |
 	method := self compiledCode.
 	byte2 := method at: pc.
@@ -339,7 +338,8 @@ InstructionStream >> peekInstruction [
 InstructionStream >> scanFor: scanBlock [
 	"Check all bytecode instructions with scanBlock, answer true if scanBlock answers true.
 	This can be used to, e.g., check whether a method contains 'push closure' bytecodes like this:
-	aMethod scanFor: [ :b | b = 143 ]"
+	aMethod scanFor: [ :b | b = 143 ]
+	The block gets the extensions too, each one before the bytecode it extends."
 
 	| method encoderClass end byte |
 	method := self method.
@@ -348,7 +348,7 @@ InstructionStream >> scanFor: scanBlock [
 	[pc <= end] whileTrue:
 		[(scanBlock value: (byte := method at: pc)) ifTrue:
 			[^true].
-		 pc := pc + (encoderClass instructionSizeAt: pc of: method)].
+		 pc := pc + (encoderClass bytecodeSize: byte)].
 	^false
 ]
 
