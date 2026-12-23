@@ -326,6 +326,12 @@ InflateStream >> errorBadBlock [
 ]
 
 { #category : 'private' }
+InflateStream >> errorBadBlock [
+
+	^ self error: 'Bad block format'
+]
+
+{ #category : 'private' }
 InflateStream >> getFirstBuffer [
 	"Get the first source buffer after initialization has been done"
 
@@ -679,7 +685,10 @@ InflateStream >> reset [
 	position := readLimit := 0.
 	sourcePos := 0.
 	bitBuf := bitPos := 0.
-	state := 0
+	state := StateNewBlock.
+	sourceStream ifNotNil: [
+		sourceStream reset.
+		self getFirstBuffer ]
 ]
 
 { #category : 'accessing' }
