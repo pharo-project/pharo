@@ -74,9 +74,15 @@ ReRemoveMethodDriver >> instantiateRefactoring [
 	| classSelectorMapping |
 	classSelectorMapping := methods collect: [ :m | m origin -> m selector ].
 
+	^ self refactoringClass
+		  model: model
+		  classSelectorMapping: classSelectorMapping
+]
+
+{ #category : 'configuration' }
+ReRemoveMethodDriver >> refactoringClass [
+
 	^ ReRemoveMethodsRefactoring
-       model: model
-       classSelectorMapping: classSelectorMapping
 ]
 
 { #category : 'initialization' }

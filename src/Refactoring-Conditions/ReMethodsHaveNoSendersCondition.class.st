@@ -12,8 +12,9 @@ Class {
 
 { #category : 'accessing' }
 ReMethodsHaveNoSendersCondition >> allSelectors [
+	"A selector can be defined by several of the classes, I only want to look for its senders once."
 
-	^ allSelectors ifNil: [ allSelectors := classSelectorsMapping flatCollect: #value ]
+	^ allSelectors ifNil: [ allSelectors := (classSelectorsMapping flatCollect: #value) asSet ]
 ]
 
 { #category : 'initialization' }
