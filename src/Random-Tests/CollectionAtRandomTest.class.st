@@ -1,7 +1,15 @@
-Extension { #name : 'CollectionTest' }
+"
+I test the random access that Random-Core adds to collections.
+"
+Class {
+	#name : 'CollectionAtRandomTest',
+	#superclass : 'TestCase',
+	#category : 'Random-Tests',
+	#package : 'Random-Tests'
+}
 
-{ #category : '*Random-Tests' }
-CollectionTest >> testAtRandomWeighting [
+{ #category : 'tests' }
+CollectionAtRandomTest >> testAtRandomWeighting [
 
 	| random collection hits |
 	collection := { 0. 1. 4. 3. 2. }.
@@ -22,8 +30,8 @@ CollectionTest >> testAtRandomWeighting [
 	self assert: (hits occurrencesOf: 4) equals: 412. "approx 40%"
 ]
 
-{ #category : '*Random-Tests' }
-CollectionTest >> testAtRandomWeightingEmpty [
+{ #category : 'tests' }
+CollectionAtRandomTest >> testAtRandomWeightingEmpty [
 
 	| random collection |
 	collection := { }.
@@ -34,8 +42,8 @@ CollectionTest >> testAtRandomWeightingEmpty [
 	self should: [  collection atRandom: random weighting: [ :x | x ] ] raise: Error.
 ]
 
-{ #category : '*Random-Tests' }
-CollectionTest >> testAtRandomWeightingMultiple [
+{ #category : 'tests' }
+CollectionAtRandomTest >> testAtRandomWeightingMultiple [
 
 	| random collection hits |
 	collection := { 0. 1. 0. 1. 0. 1. 5. 0. 1. 0. 1. 0. }.
@@ -54,8 +62,8 @@ CollectionTest >> testAtRandomWeightingMultiple [
 	self assert: (hits occurrencesOf: 5) equals: 495. "approx 50%"
 ]
 
-{ #category : '*Random-Tests' }
-CollectionTest >> testAtRandomWeightingNegative [
+{ #category : 'tests' }
+CollectionAtRandomTest >> testAtRandomWeightingNegative [
 
 	| random collection |
 	collection := { -5 }.
@@ -64,4 +72,15 @@ CollectionTest >> testAtRandomWeightingNegative [
 	random := Random seed: 42.
 
 	self should: [  collection atRandom: random weighting: [ :x | x ] ] raise: Error.
+]
+
+{ #category : 'tests' }
+CollectionAtRandomTest >> testSetsAtRandom [
+
+	| rand |
+	rand := Random new.
+	{ Set. IdentitySet. PluggableSet } do: [ :each |
+		| set |
+		set := each with: 1 with: 2 with: 3 with: 4.
+		self assert: (set includes: (set atRandom: rand)) ]
 ]
