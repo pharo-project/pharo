@@ -10,7 +10,6 @@ Class {
 		'form',
 		'port',
 		'transform',
-		'colorTransform',
 		'engine'
 	],
 	#classVars : [
@@ -291,7 +290,6 @@ FormCanvas >> ensuredEngine [
 	engine clipRect: clipRect.
 	engine deferred: false.
 
-	engine colorTransform: colorTransform.
 	engine edgeTransform: self transform.
 	^engine
 ]

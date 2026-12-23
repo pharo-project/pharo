@@ -60,7 +60,7 @@ CNSelectorExtractor >> extractSelectorFromNode: aNode [
 	node isMethod ifFalse: [
 		(node isValue and: [ node value isSymbol ]) ifTrue: [ ^ node value ].
 
-		[ node isMessage or: [ node isMethod ] ] whileFalse: [
+		[ node isMessage or: [ node isMethod or: [ node isPragma ] ] ] whileFalse: [
 			(node := node parent) ifNil: [ ^ nil ] ].
 
 		"This is a strange case with cascades.
