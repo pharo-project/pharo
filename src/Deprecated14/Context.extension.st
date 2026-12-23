@@ -73,3 +73,14 @@ Context >> shortStack [
 		transformWith: '`@rcvr shortStack' -> '`@rcvr stackTraceString'.
 	^ self stackTraceString
 ]
+
+{ #category : '*Deprecated14' }
+Context >> tempNames [
+
+	self
+		deprecated: 'Use temporaryVariableNames instead'
+		in: #Pharo14
+		transformWith: '`@receiver tempNames' -> '`@receiver temporaryVariableNames'.
+
+	^ self temporaryVariableNames
+]
