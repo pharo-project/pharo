@@ -690,8 +690,11 @@ String >> asLowercase [
 	"'PhaRo' asLowercase >>> 'pharo'"
 	"'' asLowercase >>> ''"
 	"' ' asLowercase >>> ' '"
-	
-	^ self copy asString translateToLowercase
+
+	| result |
+	result := self copy asString.
+	result class translate: result from: 1 to: result size table: LowercasingTable.
+	^ result
 ]
 
 { #category : 'converting' }
@@ -780,7 +783,10 @@ String >> asUppercase [
 	"'' asUppercase >>> ''"
 	"' ' asUppercase >>> ' '"
 
-	^self copy asString translateToUppercase
+	| result |
+	result := self copy asString.
+	result class translate: result from: 1 to: result size table: UppercasingTable.
+	^ result
 ]
 
 { #category : 'converting' }
@@ -2639,32 +2645,6 @@ String >> surroundedBySingleQuotes [
 	"'  hello  ' surroundedBySingleQuotes >>>  '''  hello  '''"
 
 	^ self surroundedBy: ($' asString)
-]
-
-{ #category : 'converting' }
-String >> translateFrom: start  to: stop  table: table [
-	"translate the characters in the string by the given table, in place"
-	self class translate: self from: start to: stop table: table
-]
-
-{ #category : 'converting' }
-String >> translateToLowercase [
-	"Translate all characters to lowercase, in place"
-
-	self translateWith: LowercasingTable
-]
-
-{ #category : 'converting' }
-String >> translateToUppercase [
-	"Translate all characters to lowercase, in place"
-
-	self translateWith: UppercasingTable
-]
-
-{ #category : 'converting' }
-String >> translateWith: table [
-	"translate the characters in the string by the given table, in place"
-	^ self translateFrom: 1 to: self size table: table
 ]
 
 { #category : 'copying' }

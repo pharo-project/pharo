@@ -460,7 +460,9 @@ StringTest >> testAsLowercase [
 
 	self assert: '1 2 3 É È À Ô Ü Ö ẞ t e s T' asLowercase equals: '1 2 3 é è à ô ü ö ß t e s t'.
 	self assert: '!@#$' asLowercase equals: '!@#$'.
-	self assert: '' asLowercase equals: ''
+	self assert: '' asLowercase equals: ''.
+	self assert: ' Test THIS sTRing' asLowercase equals: ' test this string'.
+	self assert: 'ÔÜÖ' asLowercase equals: 'ôüö'
 ]
 
 { #category : 'tests' }
@@ -546,7 +548,9 @@ StringTest >> testAsUppercase [
 
 	self assert: ('éèàôütest' asUppercase) equals: 'ÉÈÀÔÜTEST'.
 	self assert: ('123éàôüößTEST' asUppercase) equals: '123ÉÀÔÜÖẞTEST'.
-	self assert: ('' asUppercase) equals: ''
+	self assert: ('' asUppercase) equals: ''.
+	self assert: ' Test THIS sTRing' asUppercase equals: ' TEST THIS STRING'.
+	self assert: 'ÔÜÖ' asUppercase equals: 'ÔÜÖ'
 ]
 
 { #category : 'tests - accessing' }
@@ -1971,26 +1975,6 @@ StringTest >> testSubstrings [
 		(substring, separators, substring, separators) -> {substring. substring}.
 		(separators, substring, separators, substring) -> {substring. substring}}
 		do: [:each | self assert: each key substrings equals: each value]
-]
-
-{ #category : 'tests' }
-StringTest >> testTranslateToLowercase [
-
-	self assert: 'test this string' copy translateToLowercase equals: 'test this string'.
-	self assert: ' Test THIS sTRing' copy translateToLowercase equals: ' test this string'.
-	self assert: '' copy translateToLowercase equals: ''.
-	self assert: 'ÔÜÖ' copy translateToLowercase equals: 'ôüö'.
-	self assert: '123éàôüÖẞ' copy translateToLowercase equals: '123éàôüöẞ'
-]
-
-{ #category : 'tests' }
-StringTest >> testTranslateToUppercase [
-
-	self assert: 'test this string' copy translateToUppercase equals: 'TEST THIS STRING'.
-	self assert: ' Test THIS sTRing' copy translateToUppercase equals: ' TEST THIS STRING'.
-	self assert: '' copy translateToUppercase equals: ''.
-	self assert: 'ÔÜÖ' copy translateToUppercase equals: 'ÔÜÖ'.
-	self assert: '123éàôüÖẞ' copy translateToUppercase equals: '123ÉÀÔÜÖẞ'
 ]
 
 { #category : 'tests - converting' }
