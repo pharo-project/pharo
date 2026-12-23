@@ -285,12 +285,20 @@ RxParser >> inputUpTo: aCharacter nestedOn: anotherCharacter errorMessage: aStri
 	| accumulator nestLevel |
 	accumulator := WriteStream on: (String new: 20).
 	nestLevel := 0.
-	[lookahead ~= aCharacter or: [nestLevel > 0]] whileTrue:
-			[#epsilon = lookahead ifTrue: [self signalParseError: aString].
-			accumulator nextPut: lookahead.
-			lookahead = anotherCharacter ifTrue: [nestLevel := nestLevel + 1].
-			lookahead = aCharacter ifTrue: [nestLevel := nestLevel - 1].
-			self next].
+	[lookahead ~= aCharacter or: [nestLevel > 0]] whileTrue: [
+		#epsilon = lookahead ifTrue: [self signalParseError: aString].
+		lookahead = $\
+			ifTrue: [
+				accumulator nextPut: lookahead.
+				self next.
+				#epsilon = lookahead ifTrue: [self signalParseError: aString].
+				accumulator nextPut: lookahead.
+				self next ]
+			ifFalse: [
+				accumulator nextPut: lookahead.
+				lookahead = anotherCharacter ifTrue: [nestLevel := nestLevel + 1].
+				lookahead = aCharacter ifTrue: [nestLevel := nestLevel - 1].
+				self next ] ].
 	^accumulator contents
 ]
 
