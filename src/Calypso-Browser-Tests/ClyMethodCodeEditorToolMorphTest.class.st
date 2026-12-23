@@ -13,7 +13,6 @@ ClyMethodCodeEditorToolMorphTest >> testCancelChangesRestoresCompiledMethodAST [
 
 	| tool |
 	tool := self findBrowserTool: ClyMethodCodeEditorToolMorph.
-	tool waitBuildCompletion.
 	self assert: tool selectedSourceNode methodNode compiledMethod equals: tool editingMethod.
 
 	tool pendingText: tool editingText , ' '.
@@ -31,7 +30,6 @@ ClyMethodCodeEditorToolMorphTest >> testTextChangedWhenNoUnacceptedEditsRestores
 
 	| tool |
 	tool := self findBrowserTool: ClyMethodCodeEditorToolMorph.
-	tool waitBuildCompletion.
 	self assert: tool selectedSourceNode methodNode compiledMethod equals: tool editingMethod.
 
 	tool pendingText: tool editingText , ' '.
