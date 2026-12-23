@@ -48,8 +48,8 @@ CNSelectorExtractorTest >> testExtractSelectorFromSourceAtPositionBorderCasesRet
 CNSelectorExtractorTest >> testExtractSelectorFromSourceAtPositionGeneralCasesExtractsSelector [
 
 	"Note that the tested method (#extractSelectorFromSource:atPosition:) uses internally #extractSelectorFromAST:atPosition:"
-	"Also uses RBParser >> #parseFaultyExpression: "
-	"This means, that by covering only the border cases, there is full code coverage, assumming extractSelectorFromAST:atPosition: and RBParser >> #parseFaultyExpression:  tests are ok."
+	"Also uses OCParser >> #parseFaultyExpression: "
+	"This means, that by covering only the border cases, there is full code coverage, assumming extractSelectorFromAST:atPosition: and OCParser >> #parseFaultyExpression:  tests are ok."
 
 	| source position |
 	"Empty source, invalid position, returns nil"
