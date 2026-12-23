@@ -1,7 +1,16 @@
-Extension { #name : 'ProcessMonitorTestServiceTest' }
+"
+I test how ProcessMonitorTestService handles a Halt.
+I only reuse the setup of my superclass: SUnit doesn't inherit tests from a concrete class.
+"
+Class {
+	#name : 'ProcessMonitorTestServiceHaltTest',
+	#superclass : 'ProcessMonitorTestServiceTest',
+	#category : 'Debugging-Utils-Tests',
+	#package : 'Debugging-Utils-Tests'
+}
 
-{ #category : '*Debugging-Utils-Tests' }
-ProcessMonitorTestServiceTest >> testAlwaysPassBackgroundHalt [
+{ #category : 'tests' }
+ProcessMonitorTestServiceHaltTest >> testAlwaysPassBackgroundHalt [
 
 	| process haltWasPassed halt |
 	haltWasPassed := false.
@@ -24,8 +33,8 @@ ProcessMonitorTestServiceTest >> testAlwaysPassBackgroundHalt [
 	self deny: (self testService suspendedBackgroundFailures includesKey: process)
 ]
 
-{ #category : '*Debugging-Utils-Tests' }
-ProcessMonitorTestServiceTest >> testResumeFailedProcessesWhenHaltIsSignaled [
+{ #category : 'tests' }
+ProcessMonitorTestServiceHaltTest >> testResumeFailedProcessesWhenHaltIsSignaled [
 
 	| executed |
 	executed := false.
@@ -39,8 +48,8 @@ ProcessMonitorTestServiceTest >> testResumeFailedProcessesWhenHaltIsSignaled [
 	self deny: self testService shouldSuspendBackgroundFailures
 ]
 
-{ #category : '*Debugging-Utils-Tests' }
-ProcessMonitorTestServiceTest >> testResumeFailedProcessesWhenHaltIsSignaledInBackground [
+{ #category : 'tests' }
+ProcessMonitorTestServiceHaltTest >> testResumeFailedProcessesWhenHaltIsSignaledInBackground [
 
 	| processWithHalt executed |
 	executed := false.

@@ -191,6 +191,29 @@ MCMethodDefinitionTest >> testLoadExtensionMethodsInAnyOrder [
 ]
 
 { #category : 'tests' }
+MCMethodDefinitionTest >> testLoadExtensionUsesTheScopedSelectorsOfItsPackage [
+
+	| class scopedSelector |
+	"Its own announcer, for the system not to register the packages"
+	testingEnvironment codeChangeAnnouncer: SystemAnnouncer new.
+	"An anonymous superclass, for Object not to keep the class as a subclass"
+	class := (Object newAnonymousSubclass << #ExtendedClass)
+		         installingEnvironment: testingEnvironment;
+		         package: 'Extended';
+		         install.
+	scopedSelector := (testingEnvironment organization ensurePackage: 'Definer') internScopedSelector: #extension.
+
+	(MCMethodDefinition
+		 className: class name
+		 selector: #legacy
+		 category: '*Definer'
+		 timeStamp: ''
+		 source: 'legacy ^ self extension') loadWithLoader: loader.
+
+	self assert: ((class >> #legacy) literals identityIncludes: scopedSelector)
+]
+
+{ #category : 'tests' }
 MCMethodDefinitionTest >> testLoadInvalidCodeInLegacyMode [
 
 	| definition mockClass |

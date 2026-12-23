@@ -476,6 +476,99 @@ ExtensionTest >> test21ExtensionMethodCanNotAccessInstanceVariable [
 	self should: [ self compile: 'getX ^ x' on: extensionOnPoint ] raise: OCCompilationError
 ]
 
+{ #category : 'tests - legacy extensions' }
+ExtensionTest >> test22LegacyExtensionSeesExtensionsOfItsPackage [
+
+	self compile: 'extension ^ 42' on: extensionOnPoint.
+	self compile: 'legacy ^ self extension' on: pointClass extensionOf: definerPackage.
+
+	self assert: (pointClass new perform: #legacy) equals: 42
+]
+
+{ #category : 'tests - legacy extensions' }
+ExtensionTest >> test23LegacyExtensionSeesExtensionsOfItsPackageIfDefinedBackwards [
+
+	self compile: 'legacy ^ self extension' on: pointClass extensionOf: definerPackage.
+	self compile: 'extension ^ 42' on: extensionOnPoint.
+
+	self assert: (pointClass new perform: #legacy) equals: 42
+]
+
+{ #category : 'tests - legacy extensions' }
+ExtensionTest >> test24LegacyExtensionDoesNotSeeExtensionsOfThePackageOfItsClass [
+
+	self compile: 'extension ^ 42' on: extensionOnPoint.
+	userPackage addExtensionImport: extensionOnPoint.
+	self compile: 'legacy ^ self extension' on: pointClass extensionOf: extendedPackage.
+
+	self should: [ pointClass new perform: #legacy ] raise: MessageNotUnderstood
+]
+
+{ #category : 'tests - legacy extensions' }
+ExtensionTest >> test25LegacyExtensionSeesExtensionsOfItsPackageAfterRecompilation [
+
+	self compile: 'extension ^ 42' on: extensionOnPoint.
+	self compile: 'legacy ^ self extension' on: pointClass extensionOf: definerPackage.
+
+	(pointClass >> #legacy) recompile.
+
+	self assert: (pointClass new perform: #legacy) equals: 42
+]
+
+{ #category : 'tests - legacy extensions' }
+ExtensionTest >> test26LegacyExtensionSeesExtensionsOfItsPackageAfterCompilingWithoutProtocol [
+	"Compiling an existing method without a protocol keeps the one it has"
+
+	self compile: 'extension ^ 42' on: extensionOnPoint.
+	self compile: 'legacy ^ 0' on: pointClass extensionOf: definerPackage.
+	self compile: 'legacy ^ self extension' on: pointClass.
+
+	self assert: (pointClass new perform: #legacy) equals: 42
+]
+
+{ #category : 'tests - legacy extensions' }
+ExtensionTest >> test27LegacyExtensionSeesExtensionsOfItsPackageAfterRebuildingItsClass [
+	"Changing the slots of a class recompiles its methods in a new class"
+
+	self compile: 'extension ^ 42' on: extensionOnPoint.
+	self compile: 'legacy ^ self extension' on: pointClass extensionOf: definerPackage.
+
+	pointClass := pointClass addSlot: #x asSlot.
+
+	self assert: ((pointClass >> #legacy) literals identityIncludes: (definerPackage visibleSelectorForSymbol: #extension))
+]
+
+{ #category : 'tests - legacy extensions' }
+ExtensionTest >> test28ASTOfLegacyExtensionUsesTheScopedSelector [
+
+	self compile: 'extension ^ 42' on: extensionOnPoint.
+	self compile: 'legacy ^ self extension' on: pointClass extensionOf: definerPackage.
+
+	self
+		assert: (pointClass >> #legacy) parseTree sendNodes first selector
+		identicalTo: (definerPackage visibleSelectorForSymbol: #extension)
+]
+
+{ #category : 'tests - legacy extensions' }
+ExtensionTest >> test29FailingToCompileALegacyExtensionDoesNotCreateItsPackage [
+
+	self should: [ self compile: 'legacy ^ ' on: pointClass extensionOf: (Package named: 'New') ] raise: OCCompilationError.
+
+	self deny: (environment organization hasPackage: 'New')
+]
+
+{ #category : 'tests - migration' }
+ExtensionTest >> test30CallerSeesMethodMigratedToAnExtensionOfItsPackage [
+
+	self compile: 'callee ^ 42' on: pointClass extensionOf: definerPackage.
+	self compile: 'caller ^ self callee' on: pointClass extensionOf: definerPackage.
+
+	self compile: 'callee ^ 42' on: extensionOnPoint.
+	pointClass removeSelector: #callee.
+
+	self assert: (pointClass new perform: #caller) equals: 42
+]
+
 { #category : 'tests - semantic' }
 ExtensionTest >> test31StringEqualToTheSelectorIsKept [
 

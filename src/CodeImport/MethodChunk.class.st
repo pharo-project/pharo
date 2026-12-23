@@ -59,7 +59,9 @@ MethodChunk >> importWithLogSource: logSource [
 	self existsBehavior ifFalse: [ self handleMissingBehavior ].
 
 	compiler := self targetClass compiler.
-	compiler source: contents.
+	compiler
+		package: (self targetClass packageToCompile: contents protocol: protocol);
+		source: contents.
 	
 	method := compiler compileOrFail.
 

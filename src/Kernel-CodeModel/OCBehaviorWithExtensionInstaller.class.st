@@ -64,6 +64,12 @@ OCBehaviorWithExtensionInstaller >> priorMethod: anObject [
 ]
 
 { #category : 'accessing' }
+OCBehaviorWithExtensionInstaller >> protocol [
+
+	^ behaviorInstaller protocol
+]
+
+{ #category : 'accessing' }
 OCBehaviorWithExtensionInstaller >> protocol: anObject [
 
 	behaviorInstaller protocol: anObject

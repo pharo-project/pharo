@@ -69,11 +69,12 @@ OCExtensionMethodInstaller >> install: method into: extension compiler: compiler
 	packagesToRecompile := { extension package }.
 	extension hasUserPackages ifTrue: [ packagesToRecompile := packagesToRecompile , extension userPackages asArray ].
 	"Only the methods that still send the symbol: the others do not see the extension, or already use the scoped selector"
-	(packagesToRecompile flatCollect: [ :p | p methods select: [ :m | m hasSelector: selectorSymbol ] ]) do: [ :m |
-			m methodClass compile: m sourceCode methodInstaller: (m methodClass methodInstaller
-					 logged: false;
-					 changeStamp: changeStamp;
-					 protocol: m protocol) ]
+	packagesToRecompile do: [ :p |
+			(p methods select: [ :m | m hasSelector: selectorSymbol ]) do: [ :m |
+					m methodClass compile: m sourceCode package: p methodInstaller: (m methodClass methodInstaller
+							 logged: false;
+							 changeStamp: changeStamp;
+							 protocol: m protocol) ] ]
 ]
 
 { #category : 'accessing' }

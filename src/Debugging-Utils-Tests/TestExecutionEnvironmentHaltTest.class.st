@@ -1,7 +1,16 @@
-Extension { #name : 'TestExecutionEnvironmentTest' }
+"
+I test that the test services are told about a Halt.
+I only reuse the setup of my superclass: SUnit doesn't inherit tests from a concrete class.
+"
+Class {
+	#name : 'TestExecutionEnvironmentHaltTest',
+	#superclass : 'TestExecutionEnvironmentTest',
+	#category : 'Debugging-Utils-Tests',
+	#package : 'Debugging-Utils-Tests'
+}
 
-{ #category : '*Debugging-Utils-Tests' }
-TestExecutionEnvironmentTest >> testNotifyTestServicesAboutHalt [
+{ #category : 'tests' }
+TestExecutionEnvironmentHaltTest >> testNotifyTestServicesAboutHalt [
 
 	| errorPassed expectedException |
 	errorPassed := false.
