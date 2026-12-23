@@ -639,6 +639,17 @@ SymbolTest >> testReadFrom [
 	self expectedBehavior do: [ :association | self assert: association key value identicalTo: association value ]
 ]
 
+{ #category : 'tests - interning' }
+SymbolTest >> testSymbolTableIsAboutHalfFull [
+
+	| symbols table |
+	symbols := Symbol allSymbols first: 1000.
+	table := Symbol symbolTableWithAll: symbols.
+	self assert: table size equals: 1000.
+	self assert: table capacity >= 1900.
+	self assert: (symbols allSatisfy: [ :each | (table like: each asString) == each ])
+]
+
 { #category : 'tests' }
 SymbolTest >> testUncapitalized [
 	| uc lc |
