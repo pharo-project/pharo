@@ -19,20 +19,13 @@ OCExtensionMethodInstaller >> initialize [
 { #category : 'installing' }
 OCExtensionMethodInstaller >> install: method into: extension compiler: compiler [
 
-	| literalIndex scopedSelector visibleExtensions methodCopyInExtendedClass selectorSymbol packagesToRecompile existingMethod isLegacyExtension |
+	| scopedSelector visibleExtensions methodCopyInExtendedClass selectorSymbol packagesToRecompile existingMethod isLegacyExtension |
 
 	selectorSymbol := method selector.
 	scopedSelector := extension internScopedSelector: selectorSymbol.
 	
-	"If this is the first appearance of the selector, we just created it, and we need to patch the selector."
-	literalIndex := method literals indexOf: selectorSymbol.
-	
-	"We need to set the selector, which is sometimes in a method properties and sometimes in the literal frame.
-	Thus, patching the literal will not be enough."
+	"The sends to this selector in the method itself are not changed here: the method is recompiled below with the other senders."
 	method selector: scopedSelector.
-	literalIndex > 0 ifTrue: [
-		"Then, patching the literal should fix also sends to this selector in the method"
-		method literalAt: literalIndex put: scopedSelector ].
 	"Also set the extension class into the method.
 	The method belongs to the extension and not to the extended class."
 	method methodClass: extension.
@@ -75,8 +68,9 @@ OCExtensionMethodInstaller >> install: method into: extension compiler: compiler
 	shouldRecompileDependencies ifFalse: [ ^ self ].
 	packagesToRecompile := { extension package }.
 	extension hasUserPackages ifTrue: [ packagesToRecompile := packagesToRecompile , extension userPackages asArray ].
+	"Only the methods that still send the symbol: the others do not see the extension, or already use the scoped selector"
 	packagesToRecompile do: [ :p |
-			p methods do: [ :m |
+			(p methods select: [ :m | m hasSelector: selectorSymbol ]) do: [ :m |
 					m methodClass compile: m sourceCode package: p methodInstaller: (m methodClass methodInstaller
 							 logged: false;
 							 changeStamp: changeStamp;

@@ -568,3 +568,84 @@ ExtensionTest >> test30CallerSeesMethodMigratedToAnExtensionOfItsPackage [
 
 	self assert: (pointClass new perform: #caller) equals: 42
 ]
+
+{ #category : 'tests - semantic' }
+ExtensionTest >> test31StringEqualToTheSelectorIsKept [
+
+	| selector |
+	selector := self compile: 'foo ^ ''foo''' on: extensionOnObject.
+
+	self assert: (objectClass new perform: selector) equals: 'foo'
+]
+
+{ #category : 'tests - semantic' }
+ExtensionTest >> test32SymbolEqualToTheSelectorIsKept [
+
+	| selector |
+	selector := self compile: 'foo ^ #foo' on: extensionOnObject.
+
+	self assert: (objectClass new perform: selector) == #foo
+]
+
+{ #category : 'tests - semantic' }
+ExtensionTest >> test33SymbolIsKeptWhenTheMethodIsAlsoRecursive [
+
+	| selector |
+	selector := self compile: 'foo: n ^ n = 0 ifTrue: [ #foo: ] ifFalse: [ self foo: n - 1 ]' on: extensionOnObject.
+
+	self assert: (objectClass new perform: selector with: 1) == #foo:
+]
+
+{ #category : 'tests - semantic' }
+ExtensionTest >> test34RecursiveExtensionSeesItselfInABlock [
+
+	| selector |
+	selector := self compile: 'foo: n ^ n = 0 ifTrue: [ 42 ] ifFalse: [ (#( 1 ) collect: [ :each | self foo: n - each ]) first ]' on: extensionOnObject.
+
+	self assert: (objectClass new perform: selector with: 1) equals: 42
+]
+
+{ #category : 'tests - runtime' }
+ExtensionTest >> test35InstallingAnExtensionRecompilesOnlyItsSenders [
+
+	| senderSelector otherSelector sender other |
+	senderSelector := self compile: 'sender ^ self foo' on: extensionOnObject.
+	otherSelector := self compile: 'other ^ 1' on: extensionOnObject.
+	sender := objectClass methodDict at: senderSelector.
+	other := objectClass methodDict at: otherSelector.
+
+	self compile: 'foo ^ 42' on: extensionOnObject.
+
+	self deny: (objectClass methodDict at: senderSelector) == sender.
+	self assert: (objectClass methodDict at: otherSelector) == other
+]
+
+{ #category : 'tests - semantic' }
+ExtensionTest >> test36RecompilingALegacyExtensionKeepsTheNewOne [
+
+	| selector |
+	"Both classes have the extension foo"
+	selector := self compile: 'foo ^ ''object''' on: extensionOnObject.
+	pointClass compile: 'foo ^ ''point''' classified: '*Definer' withStamp: DateAndTime now logSource: false.
+	self compile: 'foo ^ ''point''' on: extensionOnPoint.
+	self assert: (pointClass new perform: selector) equals: 'point'.
+
+	"The migration recompiles the legacy method, then removes it"
+	pointClass compile: 'foo ^ ''point''' classified: '*Definer' withStamp: DateAndTime now logSource: false.
+	pointClass removeSelector: #foo.
+
+	self assert: (pointClass new perform: selector) equals: 'point'
+]
+
+{ #category : 'tests - semantic' }
+ExtensionTest >> test37AliasFollowsTheRecompiledMethod [
+
+	| selector |
+	selector := self compile: 'foo ^ ''object''' on: extensionOnObject.
+	self compile: 'foo ^ 1' on: pointClass.
+	self assert: (pointClass new perform: selector) equals: 1.
+
+	self compile: 'foo ^ 2' on: pointClass.
+
+	self assert: (pointClass new perform: selector) equals: 2
+]

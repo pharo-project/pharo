@@ -45,7 +45,10 @@ OCBehaviorWithExtensionInstaller >> install: method into: behavior compiler: com
 	aliasingSelectors := (behavior allSuperclasses flatCollect: [ :aSuperclass |
 		                      aSuperclass methodDict keys select: [ :selector |
 			                      selector isScopedSelector and: [ selector asSymbol = method selector ] ] ]) asSet.
-	aliasingSelectors do: [ :k | behavior methodDict at: k put: method ].
+	"This lets the new and the old extension mechanisms coexist.
+	During a migration, the class can have the same extension twice: as an old *Package method and as a scoped extension.
+	Recompiling the old method must not overwrite the scoped extension. The selectors already in the class were bound above."
+	aliasingSelectors do: [ :k | behavior methodDict at: k ifAbsentPut: [ method ] ].
 ]
 
 { #category : 'accessing' }
