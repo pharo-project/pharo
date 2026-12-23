@@ -72,6 +72,17 @@ TCPSocketTest >> testDataSending [
 ]
 
 { #category : 'tests' }
+TCPSocketTest >> testLingerOption [
+
+	<expectedFailure>
+	clientSocket := Socket newTCP.
+	clientSocket setOption: 'SO_LINGER' value: 5.
+	self assert: (clientSocket getOption: 'SO_LINGER') equals: #( 0 5 ).
+	clientSocket setOption: 'SO_LINGER' value: 0.
+	self assert: (clientSocket getOption: 'SO_LINGER') equals: #( 0 0 )
+]
+
+{ #category : 'tests' }
 TCPSocketTest >> testLocalAddress [
 	"Tests the various localAddress values for sockets"
 
@@ -90,6 +101,22 @@ TCPSocketTest >> testLocalPort [
 	self assert: listenerSocket localPort equals: self listenerPort.
 	self assert: clientSocket localPort > 0.
 	self assert: serverSocket localPort > 0
+]
+
+{ #category : 'tests' }
+TCPSocketTest >> testReceiveBufferSizeWithHexadecimalValue [
+	"The OS can adjust the buffer size. Compare two requests for the same size."
+
+	<expectedFailure>
+	| decimalSize hexadecimalSize |
+	clientSocket := Socket newTCP.
+	serverSocket := Socket newTCP.
+	self assert: (clientSocket setOption: 'SO_RCVBUF' value: 2048) first equals: 0.
+	self assert: (serverSocket setOption: 'SO_RCVBUF' value: '0x800') first equals: 0.
+	decimalSize := clientSocket getOption: 'SO_RCVBUF'.
+	hexadecimalSize := serverSocket getOption: 'SO_RCVBUF'.
+	self assert: decimalSize first equals: 0.
+	self assert: hexadecimalSize equals: decimalSize
 ]
 
 { #category : 'tests' }
