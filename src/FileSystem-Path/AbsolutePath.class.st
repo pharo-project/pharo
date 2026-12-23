@@ -23,8 +23,10 @@ AbsolutePath class >> addParentElementTo: result on: filesystem [
 		parentReference := filesystem referenceTo: (self withAll: result).
 		entry := parentReference symlinkEntry.
 		entry isSymlink ifTrue:
-			[ result removeAll.
-			result addAll: entry targetPath segments ] ].
+			[ | resolvedTarget |
+			resolvedTarget := (parentReference path parent resolve: entry targetPath) canonicalize.
+			result removeAll.
+			result addAll: resolvedTarget segments ] ].
 
 	(result isEmpty or: [ result last = '..' ])
 		ifTrue: [ result add: '..' ]

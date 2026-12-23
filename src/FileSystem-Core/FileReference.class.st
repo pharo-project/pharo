@@ -527,7 +527,7 @@ FileReference >> symlinkUid: uid gid: gid [
 { #category : 'accessing' }
 FileReference >> targetFileReference [
 	"Return the target file of the File described by aPath.  For a regular file, this is itself, for a symbolic link, it is the file pointed to by the symbolic link"
-	^ self class fileSystem: filesystem path: self symlinkEntry targetPath
+	^ self symlinkEntry targetFileReference
 ]
 
 { #category : 'accessing' }

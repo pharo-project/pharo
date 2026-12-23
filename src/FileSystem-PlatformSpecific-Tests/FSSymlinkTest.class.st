@@ -35,6 +35,76 @@ FSSymlinkTest >> testDeleteSymbolicLink [
 ]
 
 { #category : 'tests' }
+FSSymlinkTest >> testRelativeSymbolicLinkCanonicalize [
+	| tempDir dDir symbolicLink symlinkCommand status |
+
+	OSPlatform current isWindows ifTrue: [ ^ self ].
+
+	[ tempDir := FileReference newTempFilePrefix: 'testRelativeSymlinkCanon' suffix: 'dir'.
+	tempDir ensureCreateDirectory.
+	dDir := tempDir / 'a/b/c/d'.
+	dDir ensureCreateDirectory.
+	symbolicLink := tempDir / 'a/sl'.
+
+	symlinkCommand := 'cd ', (tempDir / 'a') fullName, ' && ln -s b/c/d sl'.
+	status := LibC uniqueInstance system: symlinkCommand.
+	status = 0 ifFalse: [ self error: 'Unable to create symbolic link' ].
+
+	self assert: symbolicLink isSymlink.
+	self assert: (tempDir / 'a/sl/../abc') canonicalize path
+		equals: (tempDir / 'a/b/c/abc') path.
+
+	"Symbolic link operations shouldn't raise an error if the target doesn't exist"
+	dDir deleteAll.
+	self assert: symbolicLink isSymlink.
+	self assert: (tempDir / 'a/sl/../abc') canonicalize path
+		equals: (tempDir / 'a/b/c/abc') path ]
+			ensure: [ tempDir ensureDeleteAll ]
+]
+
+{ #category : 'tests' }
+FSSymlinkTest >> testRelativeSymbolicLinkTargetPath [
+	| tempDir file subDir linkAbs linkDotRel linkRel linkParentRel command status |
+
+	OSPlatform current isWindows ifTrue: [ ^ self ].
+
+	[ tempDir := FileReference newTempFilePrefix: 'testRelativeSymlinkTarget' suffix: 'dir'.
+	tempDir ensureCreateDirectory.
+	file := (tempDir / 'file') ensureCreateFile.
+	subDir := (tempDir / 'sub') ensureCreateDirectory.
+	linkAbs := tempDir / 'linkAbs'.
+	linkDotRel := tempDir / 'linkDotRel'.
+	linkRel := tempDir / 'linkRel'.
+	linkParentRel := subDir / 'linkParentRel'.
+
+	command := 'cd ', tempDir fullName,
+		' && ln -s ', file fullName, ' linkAbs',
+		' && ln -s ./file linkDotRel',
+		' && ln -s file linkRel',
+		' && ln -s ../file sub/linkParentRel'.
+	status := LibC uniqueInstance system: command.
+	status = 0 ifFalse: [ self error: 'Unable to create symbolic links' ].
+
+	self assert: linkAbs symlinkEntry targetPath equals: file path.
+	self assert: linkAbs symlinkEntry targetPath isAbsolute.
+
+	self assert: linkDotRel symlinkEntry targetPath equals: (Path from: './file').
+	self assert: linkDotRel symlinkEntry targetPath isRelative.
+	self assert: (tempDir resolve: linkDotRel symlinkEntry targetPath) fullName equals: file fullName.
+	self assert: linkDotRel targetFileReference equals: file.
+
+	self assert: linkRel symlinkEntry targetPath equals: (Path from: 'file').
+	self assert: linkRel symlinkEntry targetPath isRelative.
+	self assert: (tempDir resolve: linkRel symlinkEntry targetPath) fullName equals: file fullName.
+	self assert: linkRel targetFileReference equals: file.
+
+	self assert: linkParentRel symlinkEntry targetPath equals: (Path from: '../file').
+	self assert: linkParentRel symlinkEntry targetPath isRelative.
+	self assert: linkParentRel targetFileReference equals: file ]
+			ensure: [ tempDir ensureDeleteAll ]
+]
+
+{ #category : 'tests' }
 FSSymlinkTest >> testSymbolicLink [
 	"The delete visitor should not follow symbolic links and should delete them as a file."
 	| tempDir aDir bDir symbolicLink symlinkCommand status |
