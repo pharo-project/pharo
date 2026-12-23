@@ -18,8 +18,9 @@ EFContextTest >> testMultiLineMessagesClassSide [
 { #category : 'tests' }
 EFContextTest >> testMultiLineMessagesSetting [
 
-	| builder setting original |
-	builder := SettingsBuilder forPragmaNamed: #systemsettings.
+	| builderClass builder setting original |
+	builderClass := self class environment at: #SettingsBuilder ifAbsent: [ ^ self skip ].
+	builder := builderClass forPragmaNamed: #systemsettings.
 	setting := builder settings detect: [ :each | each name = #multiLineMessages ].
 
 	self assert: setting realValue isString.
@@ -63,8 +64,9 @@ EFContextTest >> testOneLineMessageClassSide [
 { #category : 'tests' }
 EFContextTest >> testOneLineMessagesSetting [
 
-	| builder setting original |
-	builder := SettingsBuilder forPragmaNamed: #systemsettings.
+	| builderClass builder setting original |
+	builderClass := self class environment at: #SettingsBuilder ifAbsent: [ ^ self skip ].
+	builder := builderClass forPragmaNamed: #systemsettings.
 	setting := builder settings detect: [ :each | each name = #oneLineMessages ].
 
 	self assert: setting realValue isString.
