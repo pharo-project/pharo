@@ -393,7 +393,7 @@ ClassDescriptionProtocolsTest >> testRemoveProtocol [
 	"Removing a protocol with methods inside."
 	class removeProtocol: #titan.
 	self assert: class protocolNames size equals: 1.
-	self deny: (class isLocalSelector: #king)
+	self deny: (class includesLocalSelector: #king)
 ]
 
 { #category : 'tests' }
@@ -488,7 +488,7 @@ ClassDescriptionProtocolsTest >> testRemoveProtocolWithRealProtocol [
 	"Removing a protocol with methods inside."
 	class removeProtocol: (class protocolNamed: #titan).
 	self assert: class protocolNames size equals: 1.
-	self deny: (class isLocalSelector: #king)
+	self deny: (class includesLocalSelector: #king)
 ]
 
 { #category : 'tests' }
