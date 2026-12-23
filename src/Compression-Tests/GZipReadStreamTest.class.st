@@ -60,6 +60,9 @@ GZipReadStreamTest >> testReadLargeDataFromNonPositionableStream [
 	stream := NonPositionableReadStreamMock on: compressed.
 	self deny: (stream respondsTo: #position).
 	self assert: (GZipReadStream on: stream) upToEnd equals: data
+]
+
+{ #category : 'tests' }
 GZipReadStreamTest >> testResetOnByteArray [
 
 	| stream first second |
