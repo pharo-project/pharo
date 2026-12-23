@@ -96,7 +96,7 @@ FLCreateClassSerializationTest >> testCreateClassWithClassSideVariable [
 	materializedClass := self resultOfSerializeRemoveAndMaterialize: aClass.
 
 	self assert: 1 = materializedClass class instVarNames size.
-	self assert: (materializedClass class instVarNames includes: 'a').
+	self assert: (materializedClass class instVarNames includes: #a).
 	self assert: #test = (materializedClass instVarNamed: 'a').
 ]
 
@@ -169,8 +169,8 @@ FLCreateClassSerializationTest >> testCreateClassWithCreatedTraitWithInstanceVar
 
 	self assert: materializedClass slots size equals: 2.
 	self assert: materializedTrait slots size equals: 1.
-	self assert: materializedClass slots first name equals: 'ivar'.
-	self assert: materializedClass slots second name equals: 'traitIvar'.
+	self assert: materializedClass slots first name equals: #ivar.
+	self assert: materializedClass slots second name equals: #traitIvar.
 	self assert: (materializedObject perform: #ivar) equals: 1.
 	self assert: (materializedObject perform: #traitIvar) equals: 2.
 
@@ -434,7 +434,7 @@ FLCreateClassSerializationTest >> testCreateWithClassSideInitializeMethod [
 
 	self assert: (materializedClassOrTrait classSide includesSelector: #initialize).
 	self assertCollection: #(initialize) hasSameElements: materializedClassOrTrait classSide localSelectors.
-	self assert: category equals: (materializedClassOrTrait classSide protocolNameOfSelector: #initialize)
+	self assert: category asSymbol equals: (materializedClassOrTrait classSide protocolNameOfSelector: #initialize)
 ]
 
 { #category : 'tests' }

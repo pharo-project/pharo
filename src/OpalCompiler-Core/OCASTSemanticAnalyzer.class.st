@@ -11,7 +11,8 @@ Class {
 		'compilationContext',
 		'blockCounter',
 		'undeclared',
-		'invalidVariables'
+		'invalidVariables',
+		'package'
 	],
 	#category : 'OpalCompiler-Core-Semantics',
 	#package : 'OpalCompiler-Core',
@@ -112,6 +113,13 @@ OCASTSemanticAnalyzer >> outerScope [
 OCASTSemanticAnalyzer >> outerScope: anObject [
 
 	outerScope := anObject
+]
+
+{ #category : 'accessing' }
+OCASTSemanticAnalyzer >> package: aPackage [
+	"The package of the method I analyze. It decides the extensions that the method sees."
+
+	package := aPackage
 ]
 
 { #category : 'variables' }
@@ -246,7 +254,7 @@ OCASTSemanticAnalyzer >> visitMessageNode: aMessageNode [
 	| newSelectorNode oldKeywordPositions |
 	newSelectorNode := aMessageNode selectorNode copy.
 	oldKeywordPositions := aMessageNode keywordsPositions.
-	newSelectorNode value: (scope targetClass package visibleSelectorForSymbol: aMessageNode selector).
+	newSelectorNode value: (package visibleSelectorForSymbol: aMessageNode selector).
 	aMessageNode selector: newSelectorNode.
 	aMessageNode keywordsPositions: oldKeywordPositions.
 	

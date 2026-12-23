@@ -1,7 +1,17 @@
-Extension { #name : 'ClyUnionQueryTest' }
+"
+I test how a union query on class scopes changes its meta level.
+I only reuse the setup of my superclass: SUnit doesn't inherit tests from a concrete class.
+"
+Class {
+	#name : 'ClyUnionQueryMetaLevelTest',
+	#superclass : 'ClyUnionQueryTest',
+	#category : 'Calypso-SystemQueries-Tests-Queries',
+	#package : 'Calypso-SystemQueries-Tests',
+	#tag : 'Queries'
+}
 
-{ #category : '*Calypso-SystemQueries-Tests' }
-ClyUnionQueryTest >> testConvertingToNewMetaLevel [
+{ #category : 'tests' }
+ClyUnionQueryMetaLevelTest >> testConvertingToNewMetaLevel [
 
 	| newQuery scopes |
 	self query subqueries: {

@@ -69,9 +69,13 @@ OCIRReconstructorBuilder >> isLastClosureInstruction [
 ]
 
 { #category : 'instructions' }
-OCIRReconstructorBuilder >> pushFullClosureCompiledBlock: compiledBlock copiedValues: copiedValues [
+OCIRReconstructorBuilder >> pushFullClosureCompiledBlock: compiledBlock copiedValues: copiedValues outerContextNeeded: outerContextNeeded receiverOnStack: receiverOnStack [
 	| anInstruction |
-	anInstruction := super pushFullClosureCompiledBlock: compiledBlock copiedValues: copiedValues.
+	anInstruction := super
+		                 pushFullClosureCompiledBlock: compiledBlock
+		                 copiedValues: copiedValues
+		                 outerContextNeeded: outerContextNeeded
+		                 receiverOnStack: receiverOnStack.
 
 	anInstruction copiedValues withIndexDo: [ :aValue :index |
 		self rememberReference: anInstruction -> index to: aValue in: closureCopiedValues ]

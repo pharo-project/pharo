@@ -23,6 +23,17 @@ AbstractExtensionTest >> compile: aString on: aClass [
 		logSource: false
 ]
 
+{ #category : 'compiling' }
+AbstractExtensionTest >> compile: aString on: aClass extensionOf: aPackage [
+	"Compile a method in the protocol that makes it a legacy extension of aPackage"
+
+	^ aClass
+		compile: aString
+		classified: '*' , aPackage name
+		withStamp: DateAndTime now
+		logSource: false
+]
+
 { #category : 'running' }
 AbstractExtensionTest >> createClassNamed: className superclass: superclass package: package [
 
