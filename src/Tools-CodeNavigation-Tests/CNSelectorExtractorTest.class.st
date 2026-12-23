@@ -18,6 +18,19 @@ CNSelectorExtractorTest >> setUp [
 ]
 
 { #category : 'tests' }
+CNSelectorExtractorTest >> testExtractSelectorFromPragmaAtPosition [
+
+	| source ast position |
+	source := 'inspectData: aBuilder
+	<inspectorPresentationOrder: 0 title: ''Data''>'.
+	ast := OCParser parseFaultyMethod: source.
+	position := source indexOfSubCollection: 'PresentationOrder'.
+	self
+		assert: (selectorExtractor extractSelectorFromAST: ast atPosition: position)
+		equals: #inspectorPresentationOrder:title:
+]
+
+{ #category : 'tests' }
 CNSelectorExtractorTest >> testExtractSelectorFromSourceAtPositionBorderCasesReturnsNil [
 
    |source position|
