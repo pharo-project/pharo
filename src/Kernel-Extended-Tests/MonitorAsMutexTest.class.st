@@ -25,6 +25,35 @@ MonitorAsMutexTest >> setUp [
 ]
 
 { #category : 'tests' }
+MonitorAsMutexTest >> testTerminatingProcessInWaitShouldNotLetTwoProcessesEnter [
+	"A process that waits for an event has already left the monitor.
+	If it is terminated while the monitor is free, the mutex gets one signal too many, and the next process that wakes up must not use it to enter."
+
+	| semaphoreToHoldMutex terminatedProcess hasEntered |
+	hasEntered := false.
+	semaphoreToHoldMutex := Semaphore new.
+	terminatedProcess := self fork: [ mutex critical: [ mutex wait ] ] at: Processor activeProcess priority + 1.
+	self
+		fork: [
+			mutex critical: [
+				mutex wait.
+				hasEntered := true ] ]
+		at: Processor activeProcess priority + 1.
+	terminatedProcess terminate.
+
+	self
+		fork: [
+			mutex critical: [
+				mutex signalAll.
+				semaphoreToHoldMutex wait ] ]
+		at: Processor activeProcess priority + 1.
+	self deny: hasEntered.
+
+	semaphoreToHoldMutex signal.
+	self assert: hasEntered
+]
+
+{ #category : 'tests' }
 MonitorAsMutexTest >> testTerminatingWaitingProcessBetweenTwoOwnersShouldNotLetTwoProcessesEnter [
 	"When the owner leaves, the first waiting process gets the signal, but the monitor has no owner until this process runs.
 	If another waiting process is terminated at this moment, the mutex gets one signal too many."
