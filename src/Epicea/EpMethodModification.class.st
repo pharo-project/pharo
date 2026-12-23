@@ -51,6 +51,16 @@ EpMethodModification >> initializeWithOldMethod: anOldMethod newMethod: aNewMeth
 	newMethod := aNewMethod asEpiceaRingDefinition
 ]
 
+{ #category : 'testing' }
+EpMethodModification >> matches: aString [
+	"Answer <true> if the receiver matches in affected name, new source code, or old source code"
+
+	^ (super matches: aString) or: [
+		  self oldSourceCode
+			  ifNil: [ false ]
+			  ifNotNil: [ :source | source asLowercase includesSubstring: aString asLowercase ] ]
+]
+
 { #category : 'accessing' }
 EpMethodModification >> methodAffected [
 
