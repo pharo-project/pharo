@@ -174,3 +174,13 @@ RubEditingAreaTest >> testTextCursorIsHiddenAfterLeavingTheWorld [
 	editingArea hideOverEditableTextCursor.
 	self assert: hand temporaryCursor isNil
 ]
+
+{ #category : 'tests' }
+RubEditingAreaTest >> testUpdateTextWithDifferentAttributes [
+
+	area updateTextWith: 'Pharo' asText allBold.
+	self assert: ((area text attributesAt: 1) includes: TextEmphasis bold).
+
+	area updateTextWith: 'Pharo' asText.
+	self deny: ((area text attributesAt: 1) includes: TextEmphasis bold)
+]
