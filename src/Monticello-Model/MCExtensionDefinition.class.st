@@ -14,25 +14,6 @@ MCExtensionDefinition >> accept: aVisitor [
 	^ aVisitor visitExtensionDefinition: self
 ]
 
-{ #category : 'installing' }
-MCExtensionDefinition >> createClassInEnvironment: anEnvironent [
-
-	^ [
-		  | theActualExtendedclass |
-		  theActualExtendedclass := (anEnvironent ifNil: [ self class environment ]) at: extendedClassName asSymbol.
-		  self class classInstaller make: [ :aBuilder |
-				  aBuilder
-					  name: name;
-					  extendedClass: theActualExtendedclass;
-					  tag: self tagName;
-					  package: self packageName;
-					  comment: comment stamp: self commentStamp;
-					  beExtension.
-				  anEnvironent ifNotNil: [ aBuilder environment: anEnvironent ] ] ]
-		  on: Warning , DuplicatedVariableError
-		  do: [ :ex | ex resume ]
-]
-
 { #category : 'accessing' }
 MCExtensionDefinition >> extendedClassName [
 
@@ -51,6 +32,29 @@ MCExtensionDefinition >> isExtensionDefinition [
 	^ true
 ]
 
+{ #category : 'installing' }
+MCExtensionDefinition >> loadWithLoader: aLoader [
+
+	| targetEnvironment extendedClass |
+	targetEnvironment := aLoader targetEnvironment ifNil: [ self class environment ].
+	extendedClass := targetEnvironment at: extendedClassName asSymbol.
+	[
+	self class classInstaller make: [ :builder |
+		builder
+			name: name;
+			extendedClass: extendedClass;
+			tag: self tagName;
+			package: self packageName;
+			comment: comment stamp: self commentStamp;
+			beExtension;
+			environment: targetEnvironment ] ]
+		on: Warning , DuplicatedVariableError
+		do: [ :ex |
+			aLoader isStrict
+				ifTrue: [ ex pass ]
+				ifFalse: [ ex resume ] ]
+]
+
 { #category : 'printing' }
 MCExtensionDefinition >> printDefinitionOn: stream [
 
@@ -66,4 +70,10 @@ MCExtensionDefinition >> printDefinitionOn: stream [
 		tab;
 		nextPutAll: 'package: ';
 		store: self category asString
+]
+
+{ #category : 'comparing' }
+MCExtensionDefinition >> requirements [
+
+	^ { extendedClassName asSymbol }
 ]

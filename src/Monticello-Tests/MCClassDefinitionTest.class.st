@@ -184,6 +184,17 @@ MCClassDefinitionTest >> testEqualsWithTraitDefinition [
 ]
 
 { #category : 'tests' }
+MCClassDefinitionTest >> testExtensionRequiresItsExtendedClass [
+
+	| definition |
+	definition := (MCExtensionDefinition named: #ExtensionOfClass)
+		              extendedClassName: 'ExtendedClass';
+		              yourself.
+
+	self assertCollection: definition requirements hasSameElements: #( #ExtendedClass )
+]
+
+{ #category : 'tests' }
 MCClassDefinitionTest >> testHashAgreesWithEquality [
 	"Equality sorts the variables, so their order must not change the hash either. Tonel reads a class's class variables before its pools, while the class definition of the same class in the image lists them the other way round."
 
@@ -254,8 +265,9 @@ MCClassDefinitionTest >> testLoadExtensionFromTheNameOfItsExtendedClass [
 		              extendedClassName: #ExtendedClass;
 		              packageName: 'Definer';
 		              yourself.
+	loader targetEnvironment: environment.
 
-	definition createClassInEnvironment: environment.
+	definition loadWithLoader: loader.
 
 	extension := environment at: #ExtensionOfClass.
 	self assert: extension extendedClass identicalTo: class.
