@@ -19,3 +19,48 @@ AthensCairoCanvasTest >> testTextExtentsAnswerValidData [
 		aCanvas text: 'Test' extents: cairoExtents.
 		self deny: cairoExtents width equals: 0	]
 ]
+
+{ #category : 'tests' }
+AthensCairoCanvasTest >> testVisitCubicSegment [
+	| path surface |
+	path := AthensSimplePathBuilder createPath: [ :builder |
+		builder
+			absolute;
+			moveTo: 10 @ 10;
+			curveVia: 30 @ 90 and: 70 @ 90 to: 90 @ 10 ].
+	surface := AthensCairoSurface extent: 100 @ 100.
+	surface drawDuring: [ :canvas |
+		path do: [ :segment | segment visitWith: canvas ].
+		self assert: canvas getCurrentPoint equals: 90.0 @ 10.0 ]
+]
+
+{ #category : 'tests' }
+AthensCairoCanvasTest >> testVisitLineAndCloseSegments [
+	| path surface |
+	path := AthensSimplePathBuilder createPath: [ :builder |
+		builder
+			absolute;
+			moveTo: 10 @ 10;
+			lineTo: 90 @ 10;
+			lineTo: 50 @ 90;
+			close ].
+	surface := AthensCairoSurface extent: 100 @ 100.
+	self shouldnt: [ surface drawDuring: [ :canvas | path do: [ :segment | segment visitWith: canvas ] ] ] raise: Error
+]
+
+{ #category : 'tests' }
+AthensCairoCanvasTest >> testVisitQuadSegment [
+	| path surface |
+	path := AthensSimplePathBuilder createPath: [ :builder |
+		builder
+			absolute;
+			moveTo: 10 @ 10;
+			curveVia: 50 @ 90 to: 90 @ 10 ].
+	surface := AthensCairoSurface extent: 100 @ 100.
+	surface drawDuring: [ :canvas |
+		path next visitWith: canvas.
+		self assert: canvas getCurrentPoint equals: 90.0 @ 10.0 ].
+	surface drawDuring: [ :canvas |
+		path do: [ :segment | segment visitWith: canvas ].
+		self assert: canvas getCurrentPoint equals: 90.0 @ 10.0 ]
+]
