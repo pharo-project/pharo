@@ -6,6 +6,42 @@ Class {
 }
 
 { #category : 'tests' }
+TraitPackagingTest >> testRemoveTagRemovesUsersBeforeTraits [
+	"Removing a trait before its users would rebuild all the users just to remove them afterwards. The same holds for superclasses."
+
+	| packageName trait class subclass removed |
+	packageName := #'TraitPackagingTest-Generated'.
+	removed := OrderedCollection new.
+	[
+		trait := self class classInstaller make: [ :builder |
+			         builder
+				         beTrait;
+				         name: #TTraitPackagingTestGenerated;
+				         package: packageName ].
+		class := self class classInstaller make: [ :builder |
+			         builder
+				         name: #TraitPackagingTestGeneratedClass;
+				         superclass: Object;
+				         traitComposition: trait;
+				         package: packageName ].
+		subclass := self class classInstaller make: [ :builder |
+			            builder
+				            name: #TraitPackagingTestGeneratedSubclass;
+				            superclass: class;
+				            package: packageName ].
+
+		self class codeChangeAnnouncer when: ClassRemoved do: [ :announcement | removed add: announcement classAffected ] for: self.
+		self packageOrganizer removePackage: packageName ] ensure: [
+			self class codeChangeAnnouncer unsubscribe: self.
+			self packageOrganizer removePackage: packageName ].
+
+	self assert: removed asArray equals: {
+		subclass.
+		class.
+		trait }
+]
+
+{ #category : 'tests' }
 TraitPackagingTest >> testSortClassAndUsedTraitPutsTraitFirst [
 
 	| sorted |
