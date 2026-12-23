@@ -51,9 +51,10 @@ GZipReadStreamTest >> testResetOnByteArray [
 { #category : 'tests' }
 GZipReadStreamTest >> testResetOnLargeReadStream [
 
-	| payload compressed stream first second |
-	payload := ByteArray new: 100000 streamContents: [ :s |
-		1 to: 100000 do: [ :i | s nextPut: ((i * 37 + (i bitShift: -3)) bitAnd: 255) ] ].
+	| rng payload compressed stream first second |
+	rng := Random seed: 42.
+	payload := ByteArray new: 75000 streamContents: [ :s |
+		75000 timesRepeat: [ s nextPut: (rng nextInteger: 256) - 1 ] ].
 	compressed := ByteArray streamContents: [ :out |
 		(GZipWriteStream on: out)
 			nextPutAll: payload;
