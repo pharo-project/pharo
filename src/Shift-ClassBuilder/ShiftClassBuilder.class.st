@@ -57,7 +57,8 @@ Class {
 		'inRemake',
 		'package',
 		'tag',
-		'sourcesManager'
+		'sourcesManager',
+		'superclassBinding'
 	],
 	#classVars : [
 		'BuilderEnhancer'
@@ -363,6 +364,8 @@ ShiftClassBuilder >> fillFor: aClass [
 		installingEnvironment: aClass environment;
 		oldClass: aClass.
 
+	(aClass hasProperty: #superclassBinding) ifTrue: [ self superclassBinding: (aClass propertyAt: #superclassBinding) ].
+
 	aClass packageTag isRoot ifFalse: [ self tag: aClass packageTag name ].
 
 	self builderEnhancer fillBuilder: self from: aClass
@@ -379,6 +382,7 @@ ShiftClassBuilder >> fillInstanceSideFromClass: aClass [
 	aClass packageTag ifNotNil: [ :aTag | aTag isRoot ifFalse: [ self tag: aTag name ] ].
 
 	self superclass: aClass superclass.
+	(aClass hasProperty: #superclassBinding) ifTrue: [ self superclassBinding: (aClass propertyAt: #superclassBinding) ].
 
 	self layout: aClass classLayout class.
 
@@ -678,6 +682,20 @@ ShiftClassBuilder >> superclass: aSuperclass [
 
 	superclass := aSuperclass.
 	superclassName := superclass ifNotNil: [ superclass name ]
+]
+
+{ #category : 'accessing' }
+ShiftClassBuilder >> superclassBinding [
+	"The global the definition names the superclass by, or nil when the definition gives only the superclass (see #superclassBinding:)"
+
+	^ superclassBinding
+]
+
+{ #category : 'accessing' }
+ShiftClassBuilder >> superclassBinding: aBinding [
+	"aBinding is the global the definition names the superclass by, as a method keeps the globals it reads in its literals. When it is a deprecated alias of the superclass, the class I build keeps it (see ShiftClassInstaller>>#recordSuperclassBindingIn:)"
+
+	superclassBinding := aBinding
 ]
 
 { #category : 'accessing' }
