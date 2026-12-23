@@ -172,7 +172,7 @@ ClyFullBrowserMorph >> adoptForExtendedClass [
 	| extendingPackages extraGroups |
 	self classSelection isEmpty ifTrue: [ ^ self ].
 	methodGroupQuery := methodGroupQuery withoutItemsOfType: Package. "To remove previous package injection"
-	(self classSelection lastSelectedItem isMarkedWith: ClyExtendedClassTag) ifFalse: [ ^ self ].
+	self isOnlyExtendedClassesSelected ifFalse: [ ^ self ].
 
 	"it will ensures method groups mode for extended class
 	to auto select extension methods of selected packages"
@@ -180,10 +180,10 @@ ClyFullBrowserMorph >> adoptForExtendedClass [
 
 	extendingPackages := self packageSelection
 		                     ifEmpty: [ "In case we are not in the package view but the project view we collect the extensions packages in the project."
-			                     | extendingPackagesOfClass |
-			                     extendingPackagesOfClass := self classSelection lastSelectedItem actualObject extendingPackages.
+			                     | extendingPackagesOfClasses |
+			                     extendingPackagesOfClasses := self classSelection actualObjects flatCollectAsSet: [ :each | each extendingPackages ].
 			                     self projectSelection actualObjects flatCollect: [ :project |
-				                     project packages select: [ :package | extendingPackagesOfClass includes: package ] ] ]
+				                     project packages select: [ :package | extendingPackagesOfClasses includes: package ] ] ]
 		                     ifNotEmpty: [ :selection | selection actualObjects ].
 	extraGroups := ClyConstantQuery returning: extendingPackages as: ClyGroupedExtendingPackagesResult new.
 	extraGroups := methodGroupQuery scope adoptQuery: extraGroups.
@@ -368,6 +368,14 @@ ClyFullBrowserMorph >> isClassSelected: aClass [
 	^self classSelection items anySatisfy: [ :each |
 		each actualObject == aClass or: [
 			each systemDefinition definingClass == aClass ]]
+]
+
+{ #category : 'testing' }
+ClyFullBrowserMorph >> isOnlyExtendedClassesSelected [
+
+	^ self classSelection isNotEmpty and: [
+		  self classSelection items allSatisfy: [ :each |
+			  each isMarkedWith: ClyExtendedClassTag ] ]
 ]
 
 { #category : 'testing' }
@@ -611,10 +619,7 @@ ClyFullBrowserMorph >> selectClass: aClass [
 { #category : 'navigation' }
 ClyFullBrowserMorph >> selectCurrentExtensionMethodGroup [
 
-	self classSelection ifEmpty: [ ^ self ].
-	self classSelection isMultipleSelected ifTrue: [ ^ self ].
-
-	(self classSelection lastSelectedItem isMarkedWith: ClyExtendedClassTag) ifFalse: [ ^ self ].
+	self isOnlyExtendedClassesSelected ifFalse: [ ^ self ].
 
 	self packageSelection
 		ifEmpty: [
@@ -626,7 +631,11 @@ ClyFullBrowserMorph >> selectCurrentExtensionMethodGroup [
 						(self packageOrganizer packageMatchingExtensionName: each name)
 							ifNil: [ false ]
 							ifNotNil: [ :package | packages includes: package ] ] ] ] ]
-		ifNotEmpty: [ :selection | self selectMethodGroupNamed: self packageSelection lastSelectedItem name ]
+		ifNotEmpty: [ :selection |
+			| packageNames |
+			packageNames := selection items collect: [ :each | each name ].
+			self changeStateBy: [
+				self methodGroupSelection selectItemsWhere: [ :each | packageNames includes: each name ] ] ]
 ]
 
 { #category : 'navigation' }
@@ -827,12 +836,13 @@ ClyFullBrowserMorph >> switchToFullClassHierarchyOf: aClass [
 
 { #category : 'navigation' }
 ClyFullBrowserMorph >> switchToMetaLevelScope: aMetaLevelScopeClass [
-	metaLevelScope = aMetaLevelScopeClass ifTrue: [ ^self ].
+	metaLevelScope = aMetaLevelScopeClass ifTrue: [ ^ self ].
 
-	self changeMethodGroupQueryBy: [
-		metaLevelScope := aMetaLevelScopeClass.
-		methodGroupQuery withMetaLevelScope: metaLevelScope
-	]
+	self changeStateBy: [
+		self changeMethodGroupQueryBy: [
+			metaLevelScope := aMetaLevelScopeClass.
+			methodGroupQuery withMetaLevelScope: metaLevelScope ].
+		self selectCurrentExtensionMethodGroup ]
 ]
 
 { #category : 'navigation' }
