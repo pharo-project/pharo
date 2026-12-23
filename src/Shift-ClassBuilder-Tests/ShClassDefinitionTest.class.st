@@ -43,7 +43,7 @@ ShClassDefinitionTest >> newFullClass [
 			         superclass: superclass;
 			         slots: {
 				         #a.
-				         (#b => InitializedSlot default: 7) };
+				         (#b => SlotWithInitForTest) };
 			         classSlots: #( classSide );
 			         sharedVariables: #( Counter );
 			         sharedPools: #( TestPool );
@@ -129,7 +129,7 @@ ShClassDefinitionTest >> testEachPartOfTheDefinitionIsCompared [
 	definition := self newDefinitionNamed: #ShDefinitionCompared.
 	{
 		[ :copy | copy name: #ShOtherDefinition ].
-		[ :copy | copy superclass: Model ].
+		[ :copy | copy superclass: Error ].
 		[ :copy | copy metaSuperclass: Extension ].
 		[ :copy | copy layoutClass: VariableLayout ].
 		[ :copy | copy slots: #( b a ) ].
@@ -138,7 +138,7 @@ ShClassDefinitionTest >> testEachPartOfTheDefinitionIsCompared [
 		[ :copy |
 			copy classVariables: {
 				#First.
-				(#Second => InitializedClassVariable default: 1) } ].
+				(#Second => ShTestClassVariable) } ].
 		[ :copy | copy sharedPools: #( TestPool ) ].
 		[ :copy | copy package: 'Another' ].
 		[ :copy | copy tag: 'Another' ].
@@ -212,7 +212,7 @@ ShClassDefinitionTest >> testFromClassReadsTheWholeDefinition [
 	self assert: definition metaSuperclass identicalTo: class superclass class.
 	self assert: definition layoutClass identicalTo: FixedLayout.
 	self assert: (definition slots collect: [ :slot | slot name ]) equals: #( a b ).
-	self assert: definition slots second default equals: 7.
+	self assert: definition slots second class identicalTo: SlotWithInitForTest.
 	self assert: (definition classSlots collect: [ :slot | slot name ]) equals: #( classSide ).
 	self assert: (definition classVariables collect: [ :variable | variable name ]) equals: #( Counter ).
 	self assert: definition sharedPools equals: #( TestPool ).
@@ -281,7 +281,7 @@ ShClassDefinitionTest >> testSlotsAndClassVariablesAreComparedByTheirDefinition 
 	self assert: (ShClassDefinition fromClass: class) equals: definition.
 	definition slots: {
 		#a.
-		(#b => InitializedSlot default: 1) }.
+		(#b => SlotWithInitForTest) }.
 	self deny: (ShClassDefinition fromClass: class) equals: definition
 ]
 
