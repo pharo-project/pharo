@@ -221,9 +221,8 @@ ShiftClassBuilder >> compareWithOldClass [
 { #category : 'compiling' }
 ShiftClassBuilder >> compileMethods [
 
-	newClass
-		recompileAllFrom: self oldClass;
-		removeNonexistentSelectorsFromProtocols
+	(ShMethodRecompiler from: self oldClass to: newClass) recompile.
+	newClass removeNonexistentSelectorsFromProtocols
 ]
 
 { #category : 'building' }
