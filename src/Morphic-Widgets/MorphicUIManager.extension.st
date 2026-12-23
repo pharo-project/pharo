@@ -360,7 +360,7 @@ MorphicUIManager >> request: aStringOrText initialAnswer: defaultAnswer title: a
 
 { #category : '*Morphic-Widgets' }
 MorphicUIManager >> showWaitCursorWhile: aBlock [
-	Cursor wait showWhile: aBlock
+	^ Cursor wait showWhile: aBlock
 ]
 
 { #category : '*Morphic-Widgets' }
