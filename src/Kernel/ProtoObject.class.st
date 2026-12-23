@@ -52,9 +52,15 @@ ProtoObject >> become: otherObject [
 ProtoObject >> becomeForward: otherObject [
 	"Primitive. All variables in the entire system that used to point
 	to the receiver now point to the argument.
-	Fails if either argument is a SmallInteger."
+	When the argument is an immediate or read-only object, its identity hash
+	cannot be modified, so the receiver's identity hash is not copied.
+	Fails if the receiver is an immediate or read-only object."
 	<reflection: 'Chasing and swapping pointers - Bulk pointer swapping'>
-	{self} elementsForwardIdentityTo: {otherObject}
+	| copyHash |
+	copyHash := otherObject isImmediateObject not
+		and: [ (otherObject class includesBehavior: Object) not
+			or: [ otherObject isReadOnlyObject not ] ].
+	self becomeForward: otherObject copyHash: copyHash
 ]
 
 { #category : 'reflective operations' }
