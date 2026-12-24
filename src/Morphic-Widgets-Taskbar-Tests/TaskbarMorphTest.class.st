@@ -203,6 +203,21 @@ TaskbarMorphTest >> testMoveTaskbarTaskRightMovesItOnePositionToTheRight [
 ]
 
 { #category : 'tests' }
+TaskbarMorphTest >> testTaskButtonsReachWorldEdge [
+
+	| taskbarMorph button |
+	taskbarMorph := TaskbarMorph new.
+	button := Morph new extent: 80 @ 20; yourself.
+	taskbarMorph addMorphBack: button.
+	taskbarMorph fullBounds.
+
+	self assert: taskbarMorph layoutInset bottom equals: 0.
+	self assert: taskbarMorph layoutInset left equals: 0.
+	self assert: button bounds bottom equals: taskbarMorph bounds bottom.
+	self assert: button bounds left equals: taskbarMorph bounds left
+]
+
+{ #category : 'tests' }
 TaskbarMorphTest >> testUpdateEmptyTaskBarWithNewWindow [
 	taskbar := self.
 	world := self.
