@@ -58,7 +58,7 @@ ProtoObject >> becomeForward: otherObject [
 	<reflection: 'Chasing and swapping pointers - Bulk pointer swapping'>
 	| copyHash |
 	copyHash := otherObject isImmediateObject not
-		and: [ (otherObject class includesBehavior: Object) not
+		and: [ (otherObject class == Object or: [ otherObject class inheritsFrom: Object ]) not
 			or: [ otherObject isReadOnlyObject not ] ].
 	self becomeForward: otherObject copyHash: copyHash
 ]
