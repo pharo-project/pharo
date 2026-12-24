@@ -179,6 +179,17 @@ LinkedList >> addLast: aLinkOrObject [
 	^aLink
 ]
 
+{ #category : 'converting' }
+LinkedList >> asArray [
+	"Reimplemented for speed, super accesses the links by index"
+
+	| result index |
+	result := Array new: self size.
+	index := 0.
+	self do: [ :each | result at: (index := index + 1) put: each ].
+	^ result
+]
+
 { #category : 'accessing' }
 LinkedList >> at: index [
 
@@ -265,6 +276,25 @@ LinkedList >> collect: collectBlock thenSelect: selectBlock [
 ]
 
 { #category : 'copying' }
+LinkedList >> copyFrom: start to: stop [
+	"Reimplemented for speed, super accesses the links by index"
+
+	| newSize result index |
+	newSize := stop - start + 1.
+	result := self species new: newSize.
+	index := 0.
+	self from: start to: stop do: [ :each | result at: (index := index + 1) put: each ].
+	^ result
+]
+
+{ #category : 'copying' }
+LinkedList >> copyReplaceFrom: start to: stop with: replacementCollection [
+	"Reimplemented for speed, super accesses the links by index"
+
+	^ self asArray copyReplaceFrom: start to: stop with: replacementCollection asArray
+]
+
+{ #category : 'copying' }
 LinkedList >> copyWith: newElement [
 	^self copy add: newElement; yourself
 ]
@@ -287,6 +317,19 @@ LinkedList >> do: aBlock [
 		 aLink := aLink nextLink]
 ]
 
+{ #category : 'enumerating' }
+LinkedList >> do: elementBlock separatedBy: separatorBlock [
+	"Reimplemented for speed, super accesses the links by index"
+
+	| isFirst |
+	isFirst := true.
+	self do: [ :each |
+		isFirst
+			ifTrue: [ isFirst := false ]
+			ifFalse: [ separatorBlock value ].
+		elementBlock value: each ]
+]
+
 { #category : 'accessing' }
 LinkedList >> first [
 	"Answer the first link. Create an error notification if the receiver is
@@ -301,6 +344,43 @@ LinkedList >> firstLink [
 
 	self emptyCheck.
 	^firstLink
+]
+
+{ #category : 'enumerating' }
+LinkedList >> from: start to: stop do: aBlock [
+	"Reimplemented for speed, super accesses the links by index"
+
+	| link |
+	start > stop ifTrue: [ ^ self ].
+	link := self linkAt: start.
+	start to: stop do: [ :index |
+		link ifNil: [ ^ self errorSubscriptBounds: index ].
+		aBlock value: link value.
+		link := link nextLink ]
+]
+
+{ #category : 'comparing' }
+LinkedList >> hasEqualElements: otherCollection [
+	"Reimplemented for speed, super accesses the links by index"
+
+	| link |
+	(otherCollection isKindOf: SequenceableCollection) ifFalse: [ ^ false ].
+	self size = otherCollection size ifFalse: [ ^ false ].
+	link := firstLink.
+	otherCollection do: [ :each |
+		link value = each ifFalse: [ ^ false ].
+		link := link nextLink ].
+	^ true
+]
+
+{ #category : 'comparing' }
+LinkedList >> hash [
+	"Reimplemented for speed, super accesses the links by index. Has to be the hash of an Array with the same elements, as they are equal"
+
+	| hash |
+	hash := self species hash.
+	self do: [ :each | hash := (hash + each hash) hashMultiply ].
+	^ hash
 ]
 
 { #category : 'accessing' }
@@ -538,6 +618,26 @@ LinkedList >> removeLink: aLink ifAbsent: aBlock [
 ]
 
 { #category : 'enumerating' }
+LinkedList >> reverseDo: aBlock [
+	"Reimplemented for speed, super accesses the links by index"
+
+	self asArray reverseDo: aBlock
+]
+
+{ #category : 'converting' }
+LinkedList >> reversed [
+	"Reimplemented for speed, super accesses the links by index"
+
+	| result index |
+	index := self size.
+	result := self species new: index.
+	self do: [ :each |
+		result at: index put: each.
+		index := index - 1 ].
+	^ result
+]
+
+{ #category : 'enumerating' }
 LinkedList >> select: aBlock [
 	"Reimplemennt #select: for speedup on linked lists.
 	The super implemention accesses the linkes by index, thus causing an O(n^2)"
@@ -634,4 +734,13 @@ LinkedList >> swap: ix1 with: ix2 [
 LinkedList >> validIndex: index [
 	 ^index > 0
 			and: [index <= self size]
+]
+
+{ #category : 'enumerating' }
+LinkedList >> withIndexDo: elementAndIndexBlock [
+	"Reimplemented for speed, super accesses the links by index"
+
+	| index |
+	index := 0.
+	self do: [ :each | elementAndIndexBlock value: each value: (index := index + 1) ]
 ]

@@ -782,6 +782,27 @@ LinkedListTest >> testAddAfterLast2 [
 	self assert: (l collect: [ :e | e n ]) asArray equals: #(1 2 3 4)
 ]
 
+{ #category : 'tests' }
+LinkedListTest >> testAnswersSameAsArray [
+	"LinkedList reimplements these to not access the links by index"
+
+	#( #() #(1) #(3 1 2) #(1 nil 1 4 5) ) do: [ :array |
+		| linkedList |
+		linkedList := LinkedList withAll: array.
+		{ [ :c | c asArray ].
+		[ :c | c reversed ].
+		[ :c | c hash ].
+		[ :c | c , #(7 8) ].
+		[ :c | c , c ].
+		[ :c | c copyFrom: 1 to: c size ].
+		[ :c | c copyFrom: 2 to: (c size max: 1) ].
+		[ :c | Array streamContents: [ :s | c reverseDo: [ :each | s nextPut: each ] ] ].
+		[ :c | Array streamContents: [ :s | c withIndexDo: [ :each :i | s nextPut: each -> i ] ] ].
+		[ :c | Array streamContents: [ :s | c do: [ :each | s nextPut: each ] separatedBy: [ s nextPut: #- ] ] ].
+		[ :c | Array streamContents: [ :s | c from: 2 to: c size do: [ :each | s nextPut: each ] ] ] } do: [ :block |
+			self assert: (block value: linkedList) equals: (block value: array) ] ]
+]
+
 { #category : 'tests - sequenceable' }
 LinkedListTest >> testAtPut [
 	| ll |
@@ -809,6 +830,35 @@ LinkedListTest >> testCreateAs [
 	self assert: aLinkedList size equals: anotherCollection size.
 	aLinkedList with: anotherCollection do: [:nextElementOfLinkedList :nextElementOfAnotherCollection |
 		self assert: nextElementOfLinkedList equals: nextElementOfAnotherCollection]
+]
+
+{ #category : 'tests' }
+LinkedListTest >> testEqualityWithSequenceableCollections [
+
+	| linkedList |
+	linkedList := LinkedList withAll: #(1 2 3).
+	self assert: linkedList equals: (LinkedList withAll: #(1 2 3)).
+	self assert: linkedList equals: #(1 2 3).
+	self assert: #(1 2 3) equals: linkedList.
+	self deny: linkedList equals: #(1 2 4).
+	self deny: linkedList equals: #(1 2).
+	self deny: linkedList equals: #(1 2 3 4).
+	self deny: linkedList equals: #(1 2 3) asOrderedCollection.
+	self assert: (linkedList hasEqualElements: #(1 2 3) asOrderedCollection).
+	self deny: (linkedList hasEqualElements: #(1 2 3) asSet)
+]
+
+{ #category : 'tests' }
+LinkedListTest >> testFromToDoOutOfBounds [
+
+	| linkedList visited |
+	linkedList := LinkedList withAll: #(1 2 3).
+	visited := OrderedCollection new.
+	self should: [ linkedList from: 2 to: 4 do: [ :each | visited add: each ] ] raise: SubscriptOutOfBounds.
+	self assert: visited asArray equals: #(2 3).
+	self should: [ linkedList from: 0 to: 2 do: [ :each | ] ] raise: SubscriptOutOfBounds.
+	self should: [ linkedList copyFrom: 2 to: 4 ] raise: SubscriptOutOfBounds.
+	self assert: (linkedList copyFrom: 4 to: 3) equals: #()
 ]
 
 { #category : 'tests - includes' }
