@@ -543,7 +543,7 @@ Package >> moveClass: aClass toTag: aTag [
 	| oldPackage newTag oldTag |
 	newTag := self ensureTag: aTag.
 	oldTag := aClass packageTag.
-	oldTag = newTag ifTrue: [ ^ self ].
+	(oldTag = newTag and: [ newTag includesClass: aClass instanceSide ]) ifTrue: [ ^ self ].
 
 	oldPackage := aClass package.
 

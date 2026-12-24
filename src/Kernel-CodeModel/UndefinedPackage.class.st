@@ -37,7 +37,8 @@ UndefinedPackage >> ensureTag: aTag [
 UndefinedPackage >> initialize [
 
 	super initialize.
-	undefinedTag := UndefinedPackageTag undefinedPackage: self
+	undefinedTag := UndefinedPackageTag undefinedPackage: self.
+	tags add: undefinedTag
 ]
 
 { #category : 'testing' }

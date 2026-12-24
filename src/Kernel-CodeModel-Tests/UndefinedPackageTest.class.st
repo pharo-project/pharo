@@ -19,6 +19,34 @@ UndefinedPackageTest >> testCannotRemoveUndefinedPackage [
 ]
 
 { #category : 'tests' }
+UndefinedPackageTest >> testDefineClassInUndefinedPackageAddsClass [
+
+	| class announcements |
+	announcements := OrderedCollection new.
+	testEnvironment codeChangeAnnouncer
+		when: ClassAdded
+		do: [ :ann | announcements add: ann ]
+		for: self.
+
+	class := self class classInstaller make: [ :aClassBuilder |
+		aClassBuilder
+			name: #MyUndefinedPackageTestClass;
+			package: UndefinedPackage undefinedPackageName;
+			installingEnvironment: testEnvironment ].
+
+	self assert: self undefinedPackage organizer identicalTo: self organizer.
+	self assert: self undefinedPackage environment identicalTo: testEnvironment.
+	self assert: (self undefinedPackage definedClasses includes: class).
+	self assert: (self undefinedPackage undefinedTag includesClass: class).
+	self assert: (announcements anySatisfy: [ :ann | ann classAdded == class ]).
+
+	self undefinedPackage removeClass: class.
+
+	self deny: (self undefinedPackage definedClasses includes: class).
+	self assert: (self undefinedPackage tags includes: self undefinedPackage undefinedTag)
+]
+
+{ #category : 'tests' }
 UndefinedPackageTest >> testIsUndefined [
 
 	self assert: self undefinedPackage isUndefined.
