@@ -169,6 +169,28 @@ WriteStreamTest >> testNextPutAll [
 ]
 
 { #category : 'tests' }
+WriteStreamTest >> testNextPutAllStartingAtSymbolOnString [
+
+	| stream |
+	stream := self newStream.
+	stream nextPutAll: 'a'.
+	stream next: 3 putAll: #xbcdy startingAt: 2.
+	self assert: stream contents equals: 'abcd'.
+	self assert: stream contents class equals: ByteString
+]
+
+{ #category : 'tests' }
+WriteStreamTest >> testNextPutAllStartingAtWideSymbolOnString [
+
+	| stream wideSymbol |
+	wideSymbol := (WideString with: $x with: $b with: (Character value: 300)) asSymbol.
+	stream := self newStream.
+	stream nextPutAll: 'a'.
+	stream next: 2 putAll: wideSymbol startingAt: 2.
+	self assert: stream contents equals: (WideString with: $a with: $b with: (Character value: 300))
+]
+
+{ #category : 'tests' }
 WriteStreamTest >> testOn [
 	| collection stream |
 	collection := String new.
