@@ -529,6 +529,34 @@ SortedCollectionTest >> testComma [
 	self assert: combined asArray equals: (1 to: 10) asArray reverse
 ]
 
+{ #category : 'tests' }
+SortedCollectionTest >> testCommaSortsElements [
+	"A short argument is inserted, a long one is added and then sorted"
+	| collection |
+
+	collection := #(5 1 9 3 7 11) asSortedCollection.
+	self assert: (collection , #(4)) asArray equals: #(1 3 4 5 7 9 11).
+	self assert: (collection , #(8 2 6 0)) asArray equals: #(0 1 2 3 5 6 7 8 9 11).
+	self assert: (collection , collection) asArray equals: #(1 1 3 3 5 5 7 7 9 9 11 11).
+	self assert: (collection , #()) asArray equals: collection asArray.
+	self assert: collection asArray equals: #(1 3 5 7 9 11)
+]
+
+{ #category : 'tests' }
+SortedCollectionTest >> testCommaUsesSortBlock [
+	"The elements do not understand #<=, so only the sort block can compare them"
+	| collection result |
+
+	collection := SortedCollection sortBlock: [ :a :b | a name >= b name ].
+	collection addAll: { Array. String }.
+	result := collection , { Object. Set }.
+
+	self assert: result class equals: SortedCollection.
+	self assert: result asArray equals: { String. Set. Object. Array }.
+	self assert: result sortBlock identicalTo: collection sortBlock.
+	self assert: collection asArray equals: { String. Array }
+]
+
 { #category : 'tests - basic' }
 SortedCollectionTest >> testCopy [
 
