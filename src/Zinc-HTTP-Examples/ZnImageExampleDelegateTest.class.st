@@ -10,10 +10,14 @@ Class {
 
 { #category : 'private' }
 ZnImageExampleDelegateTest >> image [
-	^ ZnClient new
-		beOneShot;
-		get: 'http://zn.stfx.eu/zn/Hot-Air-Balloon.gif';
-		entity
+	| bytes |
+	bytes := ByteArray streamContents: [ :out |
+		         GIFReadWriter
+			         putForm: ((Form extent: 4 @ 4 depth: 8)
+				          fillColor: Color blue;
+				          yourself)
+			         onStream: out ].
+	^ ZnEntity with: bytes type: ZnMimeType imageGif
 ]
 
 { #category : 'tests' }
