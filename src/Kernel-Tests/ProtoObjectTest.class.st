@@ -248,3 +248,15 @@ ProtoObjectTest >> testPointersToCycle [
 	self assert: pointingObjects = {myArray}.
 "
 ]
+
+{ #category : 'tests - testing' }
+ProtoObjectTest >> testSelfSendsInProtoObjectAreUnderstood [
+
+	| faulty |
+	faulty := ProtoObject methods select: [ :method |
+		| selfSends |
+		selfSends := (method ast sendNodes select: [ :node | node receiver isSelfVariable ])
+			collect: [ :node | node selector ] as: Set.
+		(selfSends reject: [ :selector | ProtoObject canUnderstand: selector ]) isNotEmpty ].
+	self assertEmpty: (faulty collect: [ :method | method selector ])
+]
