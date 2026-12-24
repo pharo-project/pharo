@@ -54,6 +54,11 @@ UndefinedPackageTag >> promoteAsPackage [
 ]
 
 { #category : 'accessing' }
+UndefinedPackageTag >> removeFromPackage [
+	"Cannot remove the undefined package tag"
+]
+
+{ #category : 'accessing' }
 UndefinedPackageTag >> removeFromSystem [
 	"Cannot remove the undefined package tag"
 
