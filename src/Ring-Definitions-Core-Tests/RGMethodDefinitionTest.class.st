@@ -378,6 +378,27 @@ RGMethodDefinitionTest >> testIsDeprecatedExistingMethod [
 
 ]
 
+{ #category : 'testing' }
+RGMethodDefinitionTest >> testIsTestMethod [
+
+	| rgMethod |
+	rgMethod := (RGMethodDefinitionTest >> #testSorting) asRingDefinition.
+	self assert: rgMethod isTestMethod.
+
+	rgMethod := (OrderedCollection >> #size) asRingDefinition.
+	self deny: rgMethod isTestMethod.
+
+	rgMethod := RGMethodDefinition named: #testUndefinedVariable.
+	self assert: rgMethod methodClass isNil.
+	self deny: rgMethod isTestMethod.
+
+	rgMethod := RGMethodDefinition new
+		            parent: RGMethodDefinitionTest asRingDefinition;
+		            yourself.
+	self assert: rgMethod selector isNil.
+	self deny: rgMethod isTestMethod
+]
+
 { #category : 'tests - accessing source' }
 RGMethodDefinitionTest >> testMessagesExistingMethod [
 	"accessing ring sent messages for active method"
