@@ -1381,8 +1381,12 @@ String >> expandMacrosWithArguments: anArray [
 String >> findAnySubstring: aCollection startingAt: start [
 	"Answer the index where an element of aCollection begins. If none are found, answer size + 1. aCollection is an Array of Strings or Characters."
 
-	"('abcdef' findAnySubstring: 'cde' startingAt: 1) >>> 3"
-	
+	"('abcdef' findAnySubstring: #('de' 'cd') startingAt: 1) >>> 3"
+	"('abcdef' findAnySubstring: #('de' 'cd') startingAt: 4) >>> 4"
+	"('abcdef' findAnySubstring: #('xy' 'cb') startingAt: 1) >>> 7"
+	"('a,b;c' findAnySubstring: #($; $,) startingAt: 1) >>> 2"
+	"('abcdef' findAnySubstring: 'fed' startingAt: 1) >>> 4"
+
 	^aCollection inject: 1 + self size into: [:min :searchTerm |
 		| ind |
 		ind := searchTerm isCharacter
