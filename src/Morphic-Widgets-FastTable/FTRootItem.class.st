@@ -82,5 +82,5 @@ FTRootItem >> recentlyChanged [
 
 { #category : 'updating' }
 FTRootItem >> updateData [
-	self children do: #updateData
+	children ifNotNil: [ children do: #updateData ]
 ]
