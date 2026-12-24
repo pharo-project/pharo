@@ -88,9 +88,7 @@ ReRemoveMethodDriver >> refactoringClass [
 { #category : 'initialization' }
 ReRemoveMethodDriver >> scopes: refactoringScopes method: aMethod [
 	
-	scopes := refactoringScopes.
-	model := self refactoringScopeOn: scopes first.
-	methods := { aMethod }
+	self scopes: refactoringScopes methods: { aMethod }
 ]
 
 { #category : 'initialization' }

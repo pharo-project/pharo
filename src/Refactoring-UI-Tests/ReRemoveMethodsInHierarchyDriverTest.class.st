@@ -66,16 +66,18 @@ ReRemoveMethodsInHierarchyDriverTest >> testMethodsOnlyCallingSuperAreRemovedWit
 ]
 
 { #category : 'tests' }
-ReRemoveMethodsInHierarchyDriverTest >> testOverridesOutOfTheScopeAreFound [
+ReRemoveMethodsInHierarchyDriverTest >> testOverridesOutOfTheScopeAreRemoved [
 	"#msg4 is defined in RBSharedPoolForTestData and in its two subclasses, but only the first class is in the scope."
 
+	| preview |
 	driver := ReRemoveMethodsInHierarchyDriver new
 		          scopes: { (RBClassEnvironment classes: { RBSharedPoolForTestData }) }
 		          methods: { (RBSharedPoolForTestData >> #msg4) }.
-	self setUpDriver: driver.
-	driver runRefactoring.
+	driver configureRefactoring.
+	preview := StRefactoringPreviewPresenter withChanges: driver changes scopes: driver scopes.
 
-	self assert: driver refactoring refactorings size equals: 3
+	self assert: driver refactoring changes changes size equals: 3.
+	driver refactoring changes changes do: [ :change | self assert: (preview isChangeSelected: change) ]
 ]
 
 { #category : 'tests' }
@@ -105,17 +107,6 @@ ReRemoveMethodsInHierarchyDriverTest >> testRemoveUsedMethodWhenTheUserChoosesTo
 ]
 
 { #category : 'tests' }
-ReRemoveMethodsInHierarchyDriverTest >> testSenderWithTheSameSelectorInAnotherClassIsFound [
-
-	self defineClass: #ReDelegator superclass: #Object methods: #( 'unused ^ ReLeaf new unused' ).
-
-	self runDriverOn: { (#ReRoot -> #unused) }.
-
-	self assertRemoved: #(  ).
-	self assert: driver refactoring preconditionHaveNoSenders violators size equals: 1
-]
-
-{ #category : 'tests' }
 ReRemoveMethodsInHierarchyDriverTest >> testSelectingAMethodAndItsOverrideCountsEachSenderOnce [
 
 	self runDriverOn: {
@@ -133,4 +124,15 @@ ReRemoveMethodsInHierarchyDriverTest >> testSelectingMethodsOfDifferentClasses [
 			(#ReRoot -> #callsSuper) }.
 
 	self assertRemoved: #( 'ReMiddle>>unused' 'ReLeaf>>unused' 'ReRoot>>callsSuper' 'ReMiddle>>callsSuper' )
+]
+
+{ #category : 'tests' }
+ReRemoveMethodsInHierarchyDriverTest >> testSenderWithTheSameSelectorInAnotherClassIsFound [
+
+	self defineClass: #ReDelegator superclass: #Object methods: #( 'unused ^ ReLeaf new unused' ).
+
+	self runDriverOn: { (#ReRoot -> #unused) }.
+
+	self assertRemoved: #(  ).
+	self assert: driver refactoring preconditionHaveNoSenders violators size equals: 1
 ]

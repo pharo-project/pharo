@@ -273,7 +273,9 @@ StRefactoringPreviewPresenter >> updateChanges [
 
 { #category : 'update' }
 StRefactoringPreviewPresenter >> updateGlobalActiveScope [
+	"With only one scope the user did not choose it, so I keep the active one."
 
+	scopes size > 1 ifFalse: [ ^ self ].
 	ScopesManager activeScope: scopeDropList selectedItem asRBEnvironment
 ]
 
@@ -281,9 +283,9 @@ StRefactoringPreviewPresenter >> updateGlobalActiveScope [
 StRefactoringPreviewPresenter >> updateScopeList [
 
 	scopeDropList items: scopes.
-	self globalActiveScope 
-		ifNotNil: [ :scope | scopeDropList selectItem: scope ]
-		ifNil: [ scopeDropList selectFirst ]
+	(scopes includes: self globalActiveScope)
+		ifTrue: [ scopeDropList selectItem: self globalActiveScope ]
+		ifFalse: [ scopeDropList selectFirst ]
 ]
 
 { #category : 'update' }

@@ -1,7 +1,7 @@
 "
 I am a driver to remove methods and the ones overriding them in the subclasses.
 
-I ask the user what to do when the methods are still used, like my superclass. By default I also preview the changes, because the user does not see which subclasses override the selected methods.
+I ask the user what to do when the methods are still used, like my superclass. By default I also preview the changes, because the user does not see which subclasses override the selected methods. I always work on the whole image, whatever the scope of the browser is.
 "
 Class {
 	#name : 'ReRemoveMethodsInHierarchyDriver',
@@ -37,9 +37,9 @@ ReRemoveMethodsInHierarchyDriver >> refactoringClass [
 	^ ReRemoveMethodsInHierarchyRefactoring
 ]
 
-{ #category : 'utilities' }
-ReRemoveMethodsInHierarchyDriver >> refactoringScopeOn: aScope [
-	"The senders and the overrides can be out of the scope of the browser, for example in another package. The scopes are still used by the preview."
+{ #category : 'initialization' }
+ReRemoveMethodsInHierarchyDriver >> scopes: refactoringScopes methods: aMethods [
+	"I ignore the scopes of the browser: an override kept because it is out of the scope could call the removed method with super."
 
-	^ RBNamespace instanceOnWholeSystem
+	super scopes: { RBBrowserEnvironment default } methods: aMethods
 ]
