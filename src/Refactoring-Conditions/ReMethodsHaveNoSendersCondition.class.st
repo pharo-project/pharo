@@ -23,6 +23,13 @@ ReMethodsHaveNoSendersCondition >> classSelectorsMapping: aDictionary [
 	classSelectorsMapping := aDictionary 
 ]
 
+{ #category : 'testing' }
+ReMethodsHaveNoSendersCondition >> isRemoved: aRBMethod [
+	"A method with the same selector in another class is not removed, so it can be a sender."
+
+	^ (classSelectorsMapping at: aRBMethod modelClass ifAbsent: [ #(  ) ]) includes: aRBMethod selector
+]
+
 { #category : 'initialization' }
 ReMethodsHaveNoSendersCondition >> model: aRBNamespace [
 
@@ -48,7 +55,7 @@ ReMethodsHaveNoSendersCondition >> violators [
 	violators := OrderedCollection new.
 	self allSelectors do: [ :aSelector |
 		model allReferencesTo: aSelector do: [ :aRBMethod |
-			(self allSelectors includes: aRBMethod selector) ifFalse: [
+			(self isRemoved: aRBMethod) ifFalse: [
 				violators add: aSelector -> aRBMethod ] ] ].
 
 	^ violators

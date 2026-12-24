@@ -105,6 +105,17 @@ ReRemoveMethodsInHierarchyDriverTest >> testRemoveUsedMethodWhenTheUserChoosesTo
 ]
 
 { #category : 'tests' }
+ReRemoveMethodsInHierarchyDriverTest >> testSenderWithTheSameSelectorInAnotherClassIsFound [
+
+	self defineClass: #ReDelegator superclass: #Object methods: #( 'unused ^ ReLeaf new unused' ).
+
+	self runDriverOn: { (#ReRoot -> #unused) }.
+
+	self assertRemoved: #(  ).
+	self assert: driver refactoring preconditionHaveNoSenders violators size equals: 1
+]
+
+{ #category : 'tests' }
 ReRemoveMethodsInHierarchyDriverTest >> testSelectingAMethodAndItsOverrideCountsEachSenderOnce [
 
 	self runDriverOn: {
