@@ -171,14 +171,14 @@ WriteStreamTest >> testNextPutAll [
 { #category : 'tests' }
 WriteStreamTest >> testNextPutAllByteArrayOnStringRaisesError [
 
-	self should: [ (WriteStream on: String new) nextPutAll: #[ 200 98 ] ] raise: Error
+	self should: [ self newStream nextPutAll: #[ 200 98 ] ] raise: Error
 ]
 
 { #category : 'tests' }
 WriteStreamTest >> testNextPutAllSymbolOnString [
 
 	| stream |
-	stream := WriteStream on: String new.
+	stream := self newStream.
 	stream nextPutAll: 'abc'; nextPutAll: #def; nextPutAll: #ghi.
 	self assert: stream contents equals: 'abcdefghi'.
 	self assert: stream contents class equals: ByteString
@@ -189,7 +189,7 @@ WriteStreamTest >> testNextPutAllWideSymbolOnString [
 
 	| stream wideSymbol |
 	wideSymbol := (WideString with: $b with: (Character value: 300)) asSymbol.
-	stream := WriteStream on: String new.
+	stream := self newStream.
 	stream nextPutAll: 'a'; nextPutAll: wideSymbol.
 	self assert: stream contents equals: (WideString with: $a with: $b with: (Character value: 300))
 ]
