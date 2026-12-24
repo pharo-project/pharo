@@ -271,3 +271,29 @@ FFICalloutMethodBuilderTest >> testCallWithSelf [
 	self assert: tfFunction definition returnType equals: TFBasicType void.
 	self assert: tfFunction definition parameterTypes asArray equals: { TFBasicType pointer. TFBasicType pointer }
 ]
+
+{ #category : 'tests' }
+FFICalloutMethodBuilderTest >> testGenerateMethodPreservesSourcePropertyWhenSourcePointerIsZero [
+	| source compiledMethod sender result |
+
+	source := 'method1: var1 ^ self ffiCall: #( void method1 ( int var1 ) )'.
+	compiledMethod := Object compiler
+		source: source;
+		compileOrFail.
+	compiledMethod propertyAt: #source put: source.
+	self deny: compiledMethod hasSourcePointer.
+
+	sender := Context
+		sender: nil
+		receiver: Object new
+		method: compiledMethod
+		arguments: #( 1 ).
+
+	result := self builder build: [ :builder |
+		builder
+			library: LibC;
+			signature: #( void method1 ( int var1 ) );
+			sender: sender ].
+
+	self assert: result sourceCodeOrNil equals: source
+]

@@ -159,7 +159,8 @@ FFICalloutMethodBuilder >> generateMethodFromSpec: functionSpec [
 		r].
 	ir compilationContext compiledMethodClass: FFICompiledMethod.
 	method := ir generate.
-	self method isCompiledMethod ifTrue: [method sourcePointer: self method sourcePointer  ].
+	(self method isCompiledMethod and: [ self method hasSourcePointer ])
+		ifTrue: [ method sourcePointer: self method sourcePointer ].
 	^method
 ]
 
