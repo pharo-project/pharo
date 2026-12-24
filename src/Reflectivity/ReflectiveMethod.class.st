@@ -102,15 +102,17 @@ ReflectiveMethod >> flushCache [
 { #category : 'evaluation' }
 ReflectiveMethod >> generatePrimitiveWrapper [
 
-	| wrappedMethod send wrapperMethod assignmentNode |
-	wrappedMethod := self compileAST.
+	| methodLinks wrappedMethod send wrapperMethod assignmentNode |
+	methodLinks := ast removeProperty: #links ifAbsent: [ nil ].
+	[ wrappedMethod := self compileAST ] ensure: [
+		methodLinks ifNotNil: [ ast propertyAt: #links put: methodLinks ] ].
 
 	send := OCMessageNode
 		        receiver: OCVariableNode selfNode
 		        selector: (OCSelectorNode value: #rFwithArgs:executeMethod:)
 		        arguments: {
 				        (OCArrayNode statements: ast arguments).
-				        (OCLiteralNode value: self compiledMethod) }.
+				        (OCLiteralNode value: wrappedMethod) }.
 
 	assignmentNode := OCAssignmentNode
 		                  variable: (OCVariableNode named: #RFReifyValueVar)
@@ -123,8 +125,8 @@ ReflectiveMethod >> generatePrimitiveWrapper [
 
 	wrapperMethod methodClass: ast methodClass.
 	wrapperMethod propertyAt: #wrapperMethod put: true.
-	ast hasMetalink ifTrue: [
-		wrapperMethod propertyAt: #links put: (ast propertyAt: #links) ].
+	methodLinks ifNotNil: [
+		wrapperMethod propertyAt: #links put: methodLinks ].
 	ast := wrapperMethod
 ]
 
