@@ -39,7 +39,9 @@ TSubCollectionAccess >> testAllButFirstNElements [
 	allButFirst := collection allButFirst: 2.
 	allButFirst withIndexDo:
 		 [:el :i | self assert: el equals: (collection at: i + 2) ].
-	self assert: allButFirst size + 2 equals: collection size
+	self assert: allButFirst size + 2 equals: collection size.
+	self assertEmpty: (collection allButFirst: collection size).
+	self should: [ collection allButFirst: collection size + 1 ] raise: SubscriptOutOfBounds
 ]
 
 { #category : 'tests - subcollections access' }
@@ -59,7 +61,9 @@ TSubCollectionAccess >> testAllButLastNElements [
 	collection := self moreThan3Elements.
 	allButLast := collection allButLast: 2.
 	allButLast withIndexDo: [:el :i | self assert: el equals: (collection at: i) ].
-	self assert: allButLast size + 2 equals: collection size
+	self assert: allButLast size + 2 equals: collection size.
+	self assertEmpty: (collection allButLast: collection size).
+	self should: [ collection allButLast: collection size + 1 ] raise: SubscriptOutOfBounds
 ]
 
 { #category : 'tests - subcollections access' }
