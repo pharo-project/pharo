@@ -7,14 +7,16 @@ Class {
 	#instVars : [
 		'isStarted',
 		'isShutDown',
-		'hasRun'
+		'hasRun',
+		'startUpSemaphore',
+		'stepSemaphore'
 	],
 	#category : 'TaskIt-Tests-Services',
 	#package : 'TaskIt-Tests',
 	#tag : 'Services'
 }
 
-{ #category : 'testing' }
+{ #category : 'accessing' }
 TKTMockService >> hasRun [
 
 	^ hasRun
@@ -26,16 +28,18 @@ TKTMockService >> initialize [
 	super initialize.
 	isStarted := false.
 	isShutDown := false.
-	hasRun := false
+	hasRun := false.
+	startUpSemaphore := Semaphore new.
+	stepSemaphore := Semaphore new
 ]
 
-{ #category : 'testing' }
+{ #category : 'accessing' }
 TKTMockService >> isShutDown [
 
 	^ isShutDown
 ]
 
-{ #category : 'testing' }
+{ #category : 'accessing' }
 TKTMockService >> isStarted [
 
 	^ isStarted
@@ -50,13 +54,27 @@ TKTMockService >> name [
 { #category : 'stepping' }
 TKTMockService >> setUp [
 
-	isStarted := true
+	isStarted := true.
+	startUpSemaphore signal
+]
+
+{ #category : 'accessing' }
+TKTMockService >> startUpSemaphore [
+
+	^ startUpSemaphore
+]
+
+{ #category : 'accessing' }
+TKTMockService >> stepSemaphore [
+
+	^ stepSemaphore
 ]
 
 { #category : 'stepping' }
 TKTMockService >> stepService [
 
-	hasRun := true
+	hasRun := true.
+	stepSemaphore signal
 ]
 
 { #category : 'stepping' }
