@@ -27,5 +27,11 @@ CompiledMethod >> isPassedTest [
 { #category : '*SUnit-Core' }
 CompiledMethod >> isTestMethod [
 
-	^ self methodClass isTestCase and: [ self selector isTestSelector ]
+	^ self methodClass
+		  ifNil: [ false ]
+		  ifNotNil: [ :aClass |
+			  aClass isTestCase and: [
+				  self selector
+					  ifNil: [ false ]
+					  ifNotNil: [ :aSelector | aSelector isTestSelector ] ] ]
 ]
