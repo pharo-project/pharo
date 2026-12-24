@@ -64,3 +64,31 @@ KMKeymapBuilderTest >> testPragmaKeymapBuilderIsSubscribedToCodeChanges [
 	self assert: (KMPragmaKeymapBuilder codeChangeAnnouncer subscriptions subscriptions
 		anySatisfy: [ :each | each subscriber == KMPragmaKeymapBuilder ])
 ]
+
+{ #category : 'tests' }
+KMKeymapBuilderTest >> testResetRemovesStalePragmaKeymaps [
+
+	| builder registration |
+	KMRepository default
+		initializeKeymap: #manualShortcut
+		executingOn: $m ctrl
+		doing: [ :receiver | ]
+		inCategory: #Testing
+		platform: #all.
+
+	builder := KMPragmaKeymapBuilder new.
+	registration := PragmaMenuAndShortcutRegistration model: builder.
+	(registration shortcut: #pragmaShortcut)
+		category: #Testing
+		default: $p ctrl
+		do: [ :receiver | ].
+	builder interpretRegistration: registration.
+
+	self assert: ((KMRepository default categoryForName: #Testing) hasKeymapNamed: #pragmaShortcut).
+	self assert: ((KMRepository default categoryForName: #Testing) hasKeymapNamed: #manualShortcut).
+
+	builder reset.
+
+	self deny: ((KMRepository default categoryForName: #Testing) hasKeymapNamed: #pragmaShortcut).
+	self assert: ((KMRepository default categoryForName: #Testing) hasKeymapNamed: #manualShortcut)
+]
