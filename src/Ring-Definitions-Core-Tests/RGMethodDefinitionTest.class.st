@@ -121,6 +121,32 @@ RGMethodDefinitionTest >> testAsActive [
 ]
 
 { #category : 'tests' }
+RGMethodDefinitionTest >> testAsFullMethodDefinition [
+	| rgMethod |
+	rgMethod := (Class >> #asRingDefinition) asRingDefinition.
+	self assert: rgMethod parent isNil.
+	self assert: rgMethod package isNil.
+
+	"retrieves package information from protocol name (class extension)"
+	rgMethod := Class asFullRingDefinition methodNamed: #asRingDefinition.
+	self assert: rgMethod parent isNotNil.
+	self assert: rgMethod parentName equals: #Class.
+	self assert: rgMethod parent methods size equals: Class methods size.
+	self assert: rgMethod parent package name equals: #'Kernel-CodeModel'.
+	self assert: rgMethod package isNotNil.
+	self assert: rgMethod package name equals: #'Ring-Definitions-Core'.
+
+	"retrieves package information from class package name "
+	rgMethod := Class asFullRingDefinition methodNamed: #name.
+	self assert: rgMethod parent isNotNil.
+	self assert: rgMethod parentName equals: #Class.
+	self assert: rgMethod parent methods size equals: Class methods size.
+	self assert: rgMethod parent package name equals: #'Kernel-CodeModel'.
+	self assert: rgMethod package isNotNil.
+	self assert: rgMethod package name equals: #'Kernel-CodeModel'
+]
+
+{ #category : 'tests' }
 RGMethodDefinitionTest >> testAsHistorical [
 	| firstVersion secondVersion |
 	RGMethodDefinitionTest compileSilently: 'foo	^ ''first version''' classified: 'test'.
@@ -434,6 +460,17 @@ RGMethodDefinitionTest >> testNonExistingMethodWithClass [
 ]
 
 { #category : 'tests' }
+RGMethodDefinitionTest >> testReadFrom [
+	| st rg |
+	rg := (Point >> #x) asRingDefinition.
+	st := String
+		streamContents: [ :s |
+			rg storeOn: s.
+			s contents ].
+	self assert: (Object readFrom: st) equals: rg
+]
+
+{ #category : 'tests' }
 RGMethodDefinitionTest >> testSameMethodInSet [
 	| s rgmethod |
 	s := Set new.
@@ -456,4 +493,14 @@ RGMethodDefinitionTest >> testSorting [
 
 	rgMethod1 := RGMethodDefinition realClass: RGElementDefinition selector: #parentName.
 	self assert: rgMethod2 <= rgMethod1
+]
+
+{ #category : 'tests' }
+RGMethodDefinitionTest >> testStoreOn [
+	| st |
+	st := String
+		streamContents: [ :s |
+			(Point >> #x) asRingDefinition storeOn: s.
+			s contents ].
+	self assert: st equals: '(RGMethodDefinition className: ''Point'' selector: #x isMeta: false)'
 ]

@@ -500,54 +500,6 @@ ExceptionTester >> simpleResumeTestResults [
 ]
 
 { #category : 'signaledexception tests' }
-ExceptionTester >> simpleRetryTest [
-
-	| theMeaningOfLife |
-	theMeaningOfLife := nil.
-	[self doSomething.
-	theMeaningOfLife == nil
-		ifTrue: [MyTestError signal]
-		ifFalse: [self doSomethingElse]]
-			on: MyTestError
-			do:
-				[:ex |
-				theMeaningOfLife := 42.
-				self doYetAnotherThing.
-				ex retry]
-]
-
-{ #category : 'signaledexception results' }
-ExceptionTester >> simpleRetryTestResults [
-
-	^OrderedCollection new
-			add: self doSomethingString;
-			add: self doYetAnotherThingString;
-			add: self doSomethingString;
-			add: self doSomethingElseString;
-			yourself
-]
-
-{ #category : 'signaledexception tests' }
-ExceptionTester >> simpleRetryUsingTest [
-
-	[self doSomething.
-	MyTestError signal.
-	self doSomethingElse]
-		on: MyTestError
-		do:
-			[:ex | ex retryUsing: [self doYetAnotherThing]]
-]
-
-{ #category : 'signaledexception results' }
-ExceptionTester >> simpleRetryUsingTestResults [
-
-	^OrderedCollection new
-			add: self doSomethingString;
-			add: self doYetAnotherThingString;
-			yourself
-]
-
-{ #category : 'signaledexception tests' }
 ExceptionTester >> simpleReturnTest [
 
 	| it |

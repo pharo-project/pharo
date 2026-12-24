@@ -215,6 +215,7 @@ ShiftClassInstaller >> make [
 		newClass := self oldClass.
 	].
 
+	self recordSuperclassBindingIn: newClass.
 	self storeSourceCodeOf: newClass.
 	self updatePackage: newClass.
 	self comment: newClass.
@@ -325,6 +326,30 @@ ShiftClassInstaller >> packageOrganizer [
 	^ builder installingEnvironment organization
 ]
 
+{ #category : 'building' }
+ShiftClassInstaller >> recordSuperclassBindingIn: aClass [
+	"Keep in aClass the global its definition names its superclass by, when it is a deprecated alias of it, so its definition is shown and saved as written (see Class>>superclassNameForDefinition). Otherwise aClass keeps no binding: a definition that names the superclass by its own name, gives only the superclass, or changes it drops the alias.
+	I record it in the final class, after the migration: the migration forwards the old class to the new one, its properties included"
+
+	| binding |
+	binding := builder superclassBinding.
+	(binding isNotNil and: [ binding isDeprecated and: [ binding value == aClass superclass ] ])
+		ifTrue: [ ^ aClass propertyAt: #superclassBinding put: binding ].
+	"Only a rebuilt class can have a binding to drop. A new class has none: the bootstrap builds the first classes before the class properties exist"
+	builder isRebuild ifTrue: [ aClass removeProperty: #superclassBinding ifAbsent: [  ] ]
+]
+
+{ #category : 'building' }
+ShiftClassInstaller >> replaceSuperSendBindingIn: aCompiledBlock of: aClass by: aBinding [
+	"A super send in a block pushes a copy of the class binding (see OCIRBytecodeGenerator>>#send:toSuperOf:). The methods of a class are compiled before the class is installed, so this copy is a temporary binding without name. I replace it with a copy of the binding of the installed class, as a compilation in the installed class gives.
+	The methods of a metaclass share the anonymous binding of the metaclass (see Metaclass>>#binding): their blocks need no replacement."
+
+	1 to: aCompiledBlock numLiterals - aCompiledBlock literalsToSkip do: [ :index |
+		| literal |
+		literal := aCompiledBlock literalAt: index.
+		(literal isVariableBinding and: [ literal key isNil and: [ literal value == aClass ] ]) ifTrue: [ aCompiledBlock literalAt: index put: aBinding copy ] ]
+]
+
 { #category : 'accessing' }
 ShiftClassInstaller >> sourcesManager [
 
@@ -339,7 +364,8 @@ ShiftClassInstaller >> storeSourceCodeOf: newClass [
 
 { #category : 'building' }
 ShiftClassInstaller >> updateBindings: aBinding of: newClass [
-	newClass methods do: [ :e | e classBinding: aBinding ]
+	newClass methods do: [ :e | e classBinding: aBinding ].
+	newClass methods do: [ :method | method allBlocksDo: [ :block | self replaceSuperSendBindingIn: block of: newClass by: aBinding ] ]
 ]
 
 { #category : 'notifications' }

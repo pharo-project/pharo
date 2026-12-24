@@ -131,7 +131,6 @@ InstructionStream >> interpretNext3ByteSistaV1Instruction: bytecode for: client 
 	 This method handles the three-byte codes.
 	 For a table of the bytecode set, see EncoderForSistaV1's class comment."
 
-	<ignoreNotImplementedSelectors: #( jumpOrPopIfNotInstanceOf:distance: )>
 	| method byte2 byte3 |
 	method := self compiledCode.
 	byte2 := method at: pc.
@@ -144,14 +143,14 @@ InstructionStream >> interpretNext3ByteSistaV1Instruction: bytecode for: client 
 	bytecode = 251 ifTrue: [ ^ client pushRemoteTemp: byte2 inVectorAt: byte3 ].
 	bytecode = 252 ifTrue: [ ^ client storeIntoRemoteTemp: byte2 inVectorAt: byte3 ].
 	bytecode = 253 ifTrue: [ ^ client popIntoRemoteTemp: byte2 inVectorAt: byte3 ].
-	"249		11111001 	xxxxxxxx	syyyyyyy	Reserved for Push Float"
 	bytecode = 254 ifTrue: [ ^ self notYetImplemented ].
+	"249		11111001 	xxxxxxxx	siyyyyyy	push Closure Compiled block literal index xxxxxxxx (+ Extend A * 256) numCopied yyyyyy receiverOnStack: s = 1 ignoreOuterContext: i = 1"
 	bytecode = 249 ifTrue: [
 		^ client
 			  pushFullClosure: (method literalAt: (extA bitShift: 8) + byte2 + 1)
 			  numCopied: (byte3 bitAnd: 16r3F)
-			  receiverOnStack: (byte3 bitAt: 7) = 1
-			  ignoreOuterContext: (byte3 bitAt: 8) = 1 ].
+			  receiverOnStack: (byte3 bitAt: 8) = 1
+			  ignoreOuterContext: (byte3 bitAt: 7) = 1 ].
 	^ client unusedBytecode
 ]
 
@@ -339,7 +338,8 @@ InstructionStream >> peekInstruction [
 InstructionStream >> scanFor: scanBlock [
 	"Check all bytecode instructions with scanBlock, answer true if scanBlock answers true.
 	This can be used to, e.g., check whether a method contains 'push closure' bytecodes like this:
-	aMethod scanFor: [ :b | b = 143 ]"
+	aMethod scanFor: [ :b | b = 143 ]
+	The block gets the extensions too, each one before the bytecode it extends."
 
 	| method encoderClass end byte |
 	method := self method.
@@ -348,7 +348,7 @@ InstructionStream >> scanFor: scanBlock [
 	[pc <= end] whileTrue:
 		[(scanBlock value: (byte := method at: pc)) ifTrue:
 			[^true].
-		 pc := pc + (encoderClass instructionSizeAt: pc of: method)].
+		 pc := pc + (encoderClass bytecodeSize: byte)].
 	^false
 ]
 

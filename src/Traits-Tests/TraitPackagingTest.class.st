@@ -6,6 +6,30 @@ Class {
 }
 
 { #category : 'tests' }
+TraitPackagingTest >> testExtensionOfATraitUsesTheScopedSelectorsOfItsPackageInTheUsersOfTheTrait [
+
+	| environment trait user scopedSelector |
+	environment := SystemEnvironment new.
+	"Its own announcer, for the system not to register the packages"
+	environment codeChangeAnnouncer: SystemAnnouncer new.
+	trait := (Trait << #ExtendedTrait)
+		         installingEnvironment: environment;
+		         package: 'Extended';
+		         install.
+	"An anonymous superclass, for Object not to keep the class as a subclass"
+	user := (Object newAnonymousSubclass << #TraitUser)
+		        traits: trait;
+		        installingEnvironment: environment;
+		        package: 'Extended';
+		        install.
+	scopedSelector := (environment organization ensurePackage: 'Definer') internScopedSelector: #extension.
+
+	trait compile: 'legacy ^ self extension' classified: '*Definer'.
+
+	self assert: ((user >> #legacy) literals identityIncludes: scopedSelector)
+]
+
+{ #category : 'tests' }
 TraitPackagingTest >> testRemoveTagRemovesUsersBeforeTraits [
 	"Removing a trait before its users would rebuild all the users just to remove them afterwards. The same holds for superclasses."
 

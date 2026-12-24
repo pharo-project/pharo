@@ -18,6 +18,19 @@ CNSelectorExtractorTest >> setUp [
 ]
 
 { #category : 'tests' }
+CNSelectorExtractorTest >> testExtractSelectorFromPragmaAtPosition [
+
+	| source ast position |
+	source := 'inspectData: aBuilder
+	<inspectorPresentationOrder: 0 title: ''Data''>'.
+	ast := OCParser parseFaultyMethod: source.
+	position := source indexOfSubCollection: 'PresentationOrder'.
+	self
+		assert: (selectorExtractor extractSelectorFromAST: ast atPosition: position)
+		equals: #inspectorPresentationOrder:title:
+]
+
+{ #category : 'tests' }
 CNSelectorExtractorTest >> testExtractSelectorFromSourceAtPositionBorderCasesReturnsNil [
 
    |source position|
@@ -48,8 +61,8 @@ CNSelectorExtractorTest >> testExtractSelectorFromSourceAtPositionBorderCasesRet
 CNSelectorExtractorTest >> testExtractSelectorFromSourceAtPositionGeneralCasesExtractsSelector [
 
 	"Note that the tested method (#extractSelectorFromSource:atPosition:) uses internally #extractSelectorFromAST:atPosition:"
-	"Also uses RBParser >> #parseFaultyExpression: "
-	"This means, that by covering only the border cases, there is full code coverage, assumming extractSelectorFromAST:atPosition: and RBParser >> #parseFaultyExpression:  tests are ok."
+	"Also uses OCParser >> #parseFaultyExpression: "
+	"This means, that by covering only the border cases, there is full code coverage, assumming extractSelectorFromAST:atPosition: and OCParser >> #parseFaultyExpression:  tests are ok."
 
 	| source position |
 	"Empty source, invalid position, returns nil"

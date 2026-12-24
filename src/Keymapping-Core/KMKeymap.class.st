@@ -82,7 +82,8 @@ KMKeymap >> description [
 
 { #category : 'accessing' }
 KMKeymap >> description: aDescription [
-	description := aDescription asString
+
+	description := aDescription ifNotNil: [ :text | text asString ]
 ]
 
 { #category : 'displaying' }

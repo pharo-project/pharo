@@ -50,6 +50,34 @@ RGTraitDefinitionTest >> testAddingMethods [
 ]
 
 { #category : 'tests' }
+RGTraitDefinitionTest >> testAsFullTraitDefinition [
+
+	| rgClass |
+	rgClass := TIsEmpty asRingDefinition.
+	self assertEmpty: rgClass methods.
+	self assert: rgClass superclass isNil.
+	self assertEmpty: rgClass subclasses.
+	self assert: rgClass package name equals: #'Kernel-Traits'.
+
+	rgClass := TIsEmpty asFullRingDefinition.
+	self denyEmpty: rgClass methods.
+	self assert: (rgClass methodNamed: #isNotEmpty) package isNotNil.
+	self assert: rgClass superclass isNotNil.
+	self assert: rgClass superclass name equals: #Trait.
+	self assertEmpty: rgClass subclasses.
+	self assert: rgClass package isNotNil.
+	self assert: rgClass package equals: rgClass instanceSide package.
+	self assert: rgClass package name equals: #'Kernel-Traits'.
+	self assert: rgClass packageTag equals: #Base.
+
+	self assert: rgClass superclass superclass isNil.
+	self assert: rgClass superclass package name equals: #Traits.
+
+	rgClass := TEmpty classSide asFullRingDefinition.
+	self assert: rgClass package equals: rgClass classSide package
+]
+
+{ #category : 'tests' }
 RGTraitDefinitionTest >> testAsTraitDefinition [
 
 	| newTrait |
