@@ -31,7 +31,7 @@ ShiftClassBuilder >> classTraits: aValue [
 
 { #category : '*Traits' }
 ShiftClassBuilder >> isTrait [
-	^ self metaSuperclass includesBehavior: Trait
+	^ self metaSuperclass == Trait or: [ self metaSuperclass inheritsFrom: Trait ]
 ]
 
 { #category : '*Traits' }
