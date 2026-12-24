@@ -11,6 +11,7 @@ ReCascadedNextPutAllsRuleTest >> testAutoFixFirstMessageInsideCascade [
 
 	| method critiques rewritten |
 	method := self generateMethod: 'storeOn: aStream
+	| a b c |
 	aStream
 		nextPutAll: a , b;
 		nextPutAll: c'.
@@ -21,6 +22,7 @@ ReCascadedNextPutAllsRuleTest >> testAutoFixFirstMessageInsideCascade [
 	self
 		assert: (OCParser parseMethod: rewritten)
 		equals: (OCParser parseMethod: 'storeOn: aStream
+	| a b c |
 	aStream
 		nextPutAll: a;
 		nextPutAll: b;
@@ -32,6 +34,7 @@ ReCascadedNextPutAllsRuleTest >> testAutoFixMiddleMessageInsideCascade [
 
 	| method critiques rewritten |
 	method := self generateMethod: 'storeOn: aStream
+	| a b c d |
 	aStream
 		nextPutAll: a;
 		nextPutAll: b , c;
@@ -43,6 +46,7 @@ ReCascadedNextPutAllsRuleTest >> testAutoFixMiddleMessageInsideCascade [
 	self
 		assert: (OCParser parseMethod: rewritten)
 		equals: (OCParser parseMethod: 'storeOn: aStream
+	| a b c d |
 	aStream
 		nextPutAll: a;
 		nextPutAll: b;
@@ -55,6 +59,7 @@ ReCascadedNextPutAllsRuleTest >> testAutoFixOutsideCascade [
 
 	| method critiques rewritten |
 	method := self generateMethod: 'storeOn: aStream
+	| a b |
 	aStream nextPutAll: a , b'.
 	critiques := self myCritiquesOnMethod: method.
 	self assert: critiques size equals: 1.
@@ -63,6 +68,7 @@ ReCascadedNextPutAllsRuleTest >> testAutoFixOutsideCascade [
 	self
 		assert: (OCParser parseMethod: rewritten)
 		equals: (OCParser parseMethod: 'storeOn: aStream
+	| a b |
 	aStream
 		nextPutAll: a;
 		nextPutAll: b')
