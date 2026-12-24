@@ -5,6 +5,11 @@ Class {
 	#package : 'Zinc-Tests'
 }
 
+{ #category : 'accessing' }
+ZnMessageBenchmarkTest class >> defaultTimeLimit [
+	^ 1 minute
+]
+
 { #category : 'tests' }
 ZnMessageBenchmarkTest >> testRequests [
 	ZnMessageBenchmark requests do: [ :each |
