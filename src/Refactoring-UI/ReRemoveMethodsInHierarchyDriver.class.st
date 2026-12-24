@@ -36,3 +36,10 @@ ReRemoveMethodsInHierarchyDriver >> refactoringClass [
 
 	^ ReRemoveMethodsInHierarchyRefactoring
 ]
+
+{ #category : 'utilities' }
+ReRemoveMethodsInHierarchyDriver >> refactoringScopeOn: aScope [
+	"The senders and the overrides can be out of the scope of the browser, for example in another package. The scopes are still used by the preview."
+
+	^ RBNamespace instanceOnWholeSystem
+]

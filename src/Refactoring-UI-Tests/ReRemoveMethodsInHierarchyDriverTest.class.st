@@ -66,6 +66,19 @@ ReRemoveMethodsInHierarchyDriverTest >> testMethodsOnlyCallingSuperAreRemovedWit
 ]
 
 { #category : 'tests' }
+ReRemoveMethodsInHierarchyDriverTest >> testOverridesOutOfTheScopeAreFound [
+	"#msg4 is defined in RBSharedPoolForTestData and in its two subclasses, but only the first class is in the scope."
+
+	driver := ReRemoveMethodsInHierarchyDriver new
+		          scopes: { (RBClassEnvironment classes: { RBSharedPoolForTestData }) }
+		          methods: { (RBSharedPoolForTestData >> #msg4) }.
+	self setUpDriver: driver.
+	driver runRefactoring.
+
+	self assert: driver refactoring refactorings size equals: 3
+]
+
+{ #category : 'tests' }
 ReRemoveMethodsInHierarchyDriverTest >> testRemoveUnusedMethodAlsoRemovesTheOverrides [
 
 	self shouldnt: [ self runDriverOn: { (#ReRoot -> #unused) } ] raise: RBRefactoringWarning.
