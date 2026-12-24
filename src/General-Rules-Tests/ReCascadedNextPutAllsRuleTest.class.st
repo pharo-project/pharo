@@ -12,8 +12,8 @@ ReCascadedNextPutAllsRuleTest >> testAutoFixFirstMessageInsideCascade [
 	| method critiques rewritten |
 	method := self generateMethod: 'storeOn: aStream
 	aStream
-		nextPutAll: ''('' , self class name;
-		nextPutAll: '')'''.
+		nextPutAll: a , b;
+		nextPutAll: c'.
 	critiques := self myCritiquesOnMethod: method.
 	self assert: critiques size equals: 1.
 	critiques first sourceAnchor initializeEnitity: method.
@@ -22,9 +22,9 @@ ReCascadedNextPutAllsRuleTest >> testAutoFixFirstMessageInsideCascade [
 		assert: (OCParser parseMethod: rewritten)
 		equals: (OCParser parseMethod: 'storeOn: aStream
 	aStream
-		nextPutAll: ''('';
-		nextPutAll: self class name;
-		nextPutAll: '')''')
+		nextPutAll: a;
+		nextPutAll: b;
+		nextPutAll: c')
 ]
 
 { #category : 'tests' }
@@ -33,9 +33,9 @@ ReCascadedNextPutAllsRuleTest >> testAutoFixMiddleMessageInsideCascade [
 	| method critiques rewritten |
 	method := self generateMethod: 'storeOn: aStream
 	aStream
-		nextPutAll: ''('';
-		nextPutAll: '' tint: '' , self class name;
-		nextPutAll: '')'''.
+		nextPutAll: a;
+		nextPutAll: b , c;
+		nextPutAll: d'.
 	critiques := self myCritiquesOnMethod: method.
 	self assert: critiques size equals: 1.
 	critiques first sourceAnchor initializeEnitity: method.
@@ -44,10 +44,10 @@ ReCascadedNextPutAllsRuleTest >> testAutoFixMiddleMessageInsideCascade [
 		assert: (OCParser parseMethod: rewritten)
 		equals: (OCParser parseMethod: 'storeOn: aStream
 	aStream
-		nextPutAll: ''('';
-		nextPutAll: '' tint: '';
-		nextPutAll: self class name;
-		nextPutAll: '')''')
+		nextPutAll: a;
+		nextPutAll: b;
+		nextPutAll: c;
+		nextPutAll: d')
 ]
 
 { #category : 'tests' }
@@ -55,7 +55,7 @@ ReCascadedNextPutAllsRuleTest >> testAutoFixOutsideCascade [
 
 	| method critiques rewritten |
 	method := self generateMethod: 'storeOn: aStream
-	aStream nextPutAll: ''('' , self class name'.
+	aStream nextPutAll: a , b'.
 	critiques := self myCritiquesOnMethod: method.
 	self assert: critiques size equals: 1.
 	critiques first sourceAnchor initializeEnitity: method.
@@ -64,6 +64,6 @@ ReCascadedNextPutAllsRuleTest >> testAutoFixOutsideCascade [
 		assert: (OCParser parseMethod: rewritten)
 		equals: (OCParser parseMethod: 'storeOn: aStream
 	aStream
-		nextPutAll: ''('';
-		nextPutAll: self class name')
+		nextPutAll: a;
+		nextPutAll: b')
 ]
