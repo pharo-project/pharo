@@ -1,5 +1,57 @@
 "
-I am the base class for all debug point classes. New Debug points should be implemented as subclasses.
+I am the base class of debug points, such as breakpoints and watchpoints. A debug point changes what happens when some code runs, without changing the source of that code. New kinds of debug points are my subclasses.
+
+## How I work
+
+I am installed on my target with a metalink (see `#metaLink`). When the code runs, the link sends me `#hitWithContext:` with the current context. Then:
+1. if I am disabled, nothing happens;
+2. I announce the hit (`DebugPointManager class>>#notifyDebugPointHit:inContext:`) and save the context in my arguments;
+3. I run my check behaviors. If one of them answers false, I stop;
+4. I run my side effect behaviors.
+
+My subclasses add what happens next: `BreakDebugPoint` signals a `Break`, which opens a debugger, and `WatchDebugPoint` records the value of its node.
+
+## Behaviors
+
+My behaviors are instances of the subclasses of `DebugPointBehavior`:
+- check behaviors (`DebugPointCheckBehavior`) decide whether I am hit, e.g. `ConditionBehavior`;
+- side effect behaviors (`DebugPointMetaBehavior`) do something when I am hit, e.g. `CountBehavior`, `ScriptBehavior` or `TranscriptBehavior`.
+
+I forward the messages that I do not understand to my behaviors. For example, `aDebugPoint condition: 'x > 10'` sets the condition of my `ConditionBehavior`.
+
+## Target
+
+My target (a `DebugPointTarget`) is where I am installed: an AST node, or the accesses to a variable. With `#targetInstance:`, I am hit only when the receiver is a given object.
+
+## Example
+
+Install debug points with `DebugPointManager`:
+
+```
+| debugPoint |
+debugPoint := DebugPointManager
+	installNew: BreakDebugPoint
+	on: (MyClass >> #double:) ast
+	withBehaviors: { ConditionBehavior }.
+debugPoint condition: 'x > 10'.
+debugPoint disable.
+debugPoint enable.
+debugPoint remove
+```
+
+Here `MyClass >> #double: x` breaks only when its argument `x` is greater than 10. `#remove` uninstalls me.
+
+The class variable `AllDebugPoints` holds all the installed debug points (see `DebugPoint class>>#all`).
+
+## Instance variables
+
+- name: the name that the tools show.
+- enabled: when false, I ignore the hits.
+- checkBehaviors, sideEffectBehaviors: my behaviors, see above.
+- arguments: values saved when I am hit, such as the context, that my behaviors read with `#getArgument:`.
+- properties: values that my behaviors keep, e.g. the script of a removed `ScriptBehavior`.
+- target: where I am installed.
+- link: the metalink installed on my target.
 "
 Class {
 	#name : 'DebugPoint',
