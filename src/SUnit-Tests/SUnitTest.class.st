@@ -71,6 +71,12 @@ SUnitTest >> errorShouldntRaise [
 ]
 
 { #category : 'private' }
+SUnitTest >> expectedErrorFails [
+	<expectedFailure>
+	self error: 'An error that is expected'
+]
+
+{ #category : 'private' }
 SUnitTest >> expectedFailureFails [
 	<expectedFailure>
 	self assert: false
@@ -312,8 +318,8 @@ SUnitTest >> testExpectedFailure [
 
 { #category : 'tests' }
 SUnitTest >> testExpectedFailureDetection [
-	self assert: self expectedFailures size equals: 2.
-	self assert: (self expectedFailures includesAll: #(expectedFailureFails expectedFailurePasses))
+	self assert: self expectedFailures size equals: 3.
+	self assert: (self expectedFailures includesAll: #(expectedErrorFails expectedFailureFails expectedFailurePasses))
 ]
 
 { #category : 'tests' }
