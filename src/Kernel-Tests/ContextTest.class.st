@@ -112,6 +112,24 @@ ContextTest >> testCannotReturn [
 ]
 
 { #category : 'tests' }
+ContextTest >> testExceptionOfNonSignalingContextIsNil [
+
+	| temp |
+	temp := 42.
+	self assert: thisContext exception isNil.
+	self assert: ([ :arg | thisContext ] value: temp) exception isNil
+]
+
+{ #category : 'tests' }
+ContextTest >> testExceptionOfSignalingContext [
+
+	| signalingContext |
+	[ 1 foo ] on: MessageNotUnderstood do: [ :exception |
+		signalingContext := thisContext findContextSuchThat: [ :context | context selector = #evaluateSignal: ] ].
+	self assert: signalingContext exception class equals: MessageNotUnderstood
+]
+
+{ #category : 'tests' }
 ContextTest >> testFindContextSuchThat [
 	self assert: (aMethodContext findContextSuchThat: [ :each | true ]) printString equals: aMethodContext printString.
 	self assert: (aMethodContext hasContext: aMethodContext)
