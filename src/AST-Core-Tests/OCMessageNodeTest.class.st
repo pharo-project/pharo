@@ -78,6 +78,21 @@ OCMessageNodeTest >> testIsInlineToDo [
 ]
 
 { #category : 'tests' }
+OCMessageNodeTest >> testIsInlined [
+	"Every kind of message that is inlined, with the block as receiver, as argument or in an array"
+
+	#( 'a ifTrue: [ 1 ]' 'a ifFalse: [ 1 ] ifTrue: [ 2 ]' 'a ifNil: [ 1 ]' 'a ifNil: [ 1 ] ifNotNil: [ :x | x ]'
+		'a and: [ b ]' 'a or: [ b ]' '[ a ] whileTrue' '[ a ] whileFalse: [ b ]' '[ a ] repeat'
+		'1 to: 5 do: [ :i | i ]' '1 to: 5 by: 2 do: [ :i | i ]' '3 timesRepeat: [ a ]'
+		'a caseOf: { [ 1 ] -> [ 2 ] }' 'a caseOf: { [ 1 ] -> [ 2 ] } otherwise: [ 3 ]' ) do: [ :source |
+		self assert: (self parseExpression: source) isInlined description: source ].
+
+	#( 'a foo' 'a foo: 1' 'a ifTrue: b' 'a foo: [ 1 ]' '[ a ] value' 'a foo: { [ 1 ] -> [ 2 ] }'
+		'a ifTrue: [ :x | x ]' '1 to: 5 do: b' ) do: [ :source |
+		self deny: (self parseExpression: source) isInlined description: source ]
+]
+
+{ #category : 'tests' }
 OCMessageNodeTest >> testSelectorAndArgumentNamesForComposedKeywords [
 		| tree message |
 		tree := self parseMethod: 'test self between: x and: y'.
