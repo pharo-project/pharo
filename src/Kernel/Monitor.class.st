@@ -108,10 +108,16 @@ Monitor >> critical: aBlock [
 	NOTE: All the following synchronization operations are only valid inside the critical section
 	of the monitor!"
 
-	^[
-	self enter.
-	aBlock value]
-		ensure: [self exit]
+	self isOwnerProcess ifTrue: [
+		nestingLevel := nestingLevel + 1.
+		^ aBlock ensure: [ self exit ] ].
+	^ mutex critical: [
+		ownerProcess := Processor activeProcess.
+		nestingLevel := 1.
+		aBlock ensure: [
+			self isOwnerProcess ifTrue: [
+				nestingLevel := nestingLevel - 1.
+				nestingLevel < 1 ifTrue: [ ownerProcess := nil ] ] ] ]
 ]
 
 { #category : 'private' }
@@ -146,14 +152,15 @@ Monitor >> exitAndWaitInQueue: anOrderedCollection maxMilliseconds: anIntegerOrN
 	lock := queuesMutex
 		critical: [anOrderedCollection addLast: Semaphore new].
 	self exit.
-	anIntegerOrNil ifNil: [
-		lock wait
-	] ifNotNil: [
-		delay := MonitorDelay signalLock: lock afterMSecs: anIntegerOrNil inMonitor: self queue: anOrderedCollection.
-		lock wait.
-		delay unschedule.
-	].
-	self enter
+	[
+		anIntegerOrNil ifNil: [
+			lock wait
+		] ifNotNil: [
+			delay := MonitorDelay signalLock: lock afterMSecs: anIntegerOrNil inMonitor: self queue: anOrderedCollection.
+			lock wait.
+			delay unschedule.
+		]
+	] ensure: [ self enter ]
 ]
 
 { #category : 'initialization' }
