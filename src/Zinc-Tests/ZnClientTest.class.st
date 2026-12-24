@@ -5,11 +5,6 @@ Class {
 	#package : 'Zinc-Tests'
 }
 
-{ #category : 'accessing' }
-ZnClientTest >> smallHtmlUrl [
-	^ 'http://zn.stfx.eu/zn/small.html' asZnUrl
-]
-
 { #category : 'tests' }
 ZnClientTest >> testConnectionClose [
 	self withServerDo: [ :server | | client |
@@ -146,29 +141,33 @@ ZnClientTest >> testCustomUserAgentString [
 
 { #category : 'tests' }
 ZnClientTest >> testDownloadSmallHTML [
-	| client |
-	ZnFileSystemUtils deleteIfExists: self smallHtmlUrl pathSegments last.
-	"First download to a directory"
-	(client := ZnClient new)
-		url: self smallHtmlUrl;
-		downloadTo: ZnFileSystemUtils defaultDirectoryPath.
-	self assert: client isSuccess.
-	self assert: client response contentType equals: ZnMimeType textHtml.
-	ZnFileSystemUtils
-		readStreamFor: self smallHtmlUrl pathSegments last
-		do: [ :stream | self assert: (stream upToEnd includesSubstring: 'Small') ].
-	ZnFileSystemUtils deleteIfExists: self smallHtmlUrl pathSegments last.
-	"Second download to an explicitly named file"
-	client
-		url: self smallHtmlUrl;
-		downloadTo: self smallHtmlUrl pathSegments last.
-	self assert: client isSuccess.
-	self assert: client response contentType equals: ZnMimeType textHtml.
-	ZnFileSystemUtils
-		readStreamFor: self smallHtmlUrl pathSegments last
-		do: [ :stream | self assert: (stream upToEnd includesSubstring: 'Small') ].
-	client close.
-	ZnFileSystemUtils deleteIfExists: self smallHtmlUrl pathSegments last
+	self withServerDo: [ :server |
+		| url fileName client |
+		url := server localUrl / #small.
+		fileName := url pathSegments last.
+		ZnFileSystemUtils deleteIfExists: fileName.
+		[
+			"First download to a directory"
+			(client := ZnClient new)
+				url: url;
+				downloadTo: ZnFileSystemUtils defaultDirectoryPath.
+			self assert: client isSuccess.
+			self assert: client response contentType equals: ZnMimeType textHtml.
+			ZnFileSystemUtils
+				readStreamFor: fileName
+				do: [ :stream | self assert: (stream upToEnd includesSubstring: 'Small') ].
+			ZnFileSystemUtils deleteIfExists: fileName.
+			"Second download to an explicitly named file"
+			client
+				url: url;
+				downloadTo: fileName.
+			self assert: client isSuccess.
+			self assert: client response contentType equals: ZnMimeType textHtml.
+			ZnFileSystemUtils
+				readStreamFor: fileName
+				do: [ :stream | self assert: (stream upToEnd includesSubstring: 'Small') ].
+			client close ]
+			ensure: [ ZnFileSystemUtils deleteIfExists: fileName ] ]
 ]
 
 { #category : 'tests' }
@@ -238,102 +237,111 @@ ZnClientTest >> testGetLargeWideStringHTML [
 
 { #category : 'tests' }
 ZnClientTest >> testGetSmallHTML [
-	| client |
-	(client := ZnClient new)
-		url: self smallHtmlUrl;
-		get.
-	self assert: client isSuccess.
-	self assert: client isContentTypeAcceptable.
-	self assert: client response contentType equals: ZnMimeType textHtml.
-	self assert: (client contents includesSubstring: 'Small').
-	self assert: client isConnected.
-	client close.
-	self deny: client isConnected
+	self withServerDo: [ :server |
+		| client |
+		(client := ZnClient new)
+			url: server localUrl / #small;
+			get.
+		self assert: client isSuccess.
+		self assert: client isContentTypeAcceptable.
+		self assert: client response contentType equals: ZnMimeType textHtml.
+		self assert: (client contents includesSubstring: 'Small').
+		self assert: client isConnected.
+		client close.
+		self deny: client isConnected ]
 ]
 
 { #category : 'tests' }
 ZnClientTest >> testGetSmallHTMLBinary [
-	| client html bytes |
-	(client := ZnClient new)
-		url: self smallHtmlUrl;
-		get.
-	self assert: client isSuccess.
-	self assert: client response contentType equals: ZnMimeType textHtml.
-	self assert: (client contents includesSubstring: 'Small').
-	html := client contents.
-	self assert: html isString.
+	self withServerDo: [ :server |
+		| client html bytes |
+		(client := ZnClient new)
+			url: server localUrl / #small;
+			get.
+		self assert: client isSuccess.
+		self assert: client response contentType equals: ZnMimeType textHtml.
+		self assert: (client contents includesSubstring: 'Small').
+		html := client contents.
+		self assert: html isString.
 
-	client
-		beBinary;
-		get.
-	self assert: client isSuccess.
-	self assert: client response contentType equals: ZnMimeType textHtml.
-	bytes := client contents.
-	self deny: bytes isString.
-	self assert: bytes utf8Decoded equals: html.
+		client
+			beBinary;
+			get.
+		self assert: client isSuccess.
+		self assert: client response contentType equals: ZnMimeType textHtml.
+		bytes := client contents.
+		self deny: bytes isString.
+		self assert: bytes utf8Decoded equals: html.
 
-	client close
+		client close ]
 ]
 
 { #category : 'tests' }
 ZnClientTest >> testGetSmallHTMLOneShot [
-	| client |
-	(client := ZnClient new)
-		beOneShot;
-		url: self smallHtmlUrl;
-		get.
-	self assert: client isSuccess.
-	self assert: client response contentType equals: ZnMimeType textHtml.
-	self assert: (client contents includesSubstring: 'Small').
-	self deny: client isConnected
+	self withServerDo: [ :server |
+		| client |
+		(client := ZnClient new)
+			beOneShot;
+			url: server localUrl / #small;
+			get.
+		self assert: client isSuccess.
+		self assert: client response contentType equals: ZnMimeType textHtml.
+		self assert: (client contents includesSubstring: 'Small').
+		self deny: client isConnected ]
 ]
 
 { #category : 'tests' }
 ZnClientTest >> testGetSmallHTMLStreaming [
-	| client result contents |
-	result := (client := ZnClient new)
-		url: self smallHtmlUrl;
-		streaming: true;
-		get.
-	self assert: client isSuccess.
-	self assert: client response contentType equals: ZnMimeType textHtml.
-	self assert: result isStream.
-	self assert: client entity stream equals: result.
-	contents := ZnUTF8Encoder new decodeBytes: result upToEnd.
-	self assert: (contents includesSubstring: 'Small').
-	client close
+	self withServerDo: [ :server |
+		| client result contents |
+		result := (client := ZnClient new)
+			url: server localUrl / #small;
+			streaming: true;
+			get.
+		self assert: client isSuccess.
+		self assert: client response contentType equals: ZnMimeType textHtml.
+		self assert: result isStream.
+		self assert: client entity stream equals: result.
+		contents := ZnUTF8Encoder new decodeBytes: result upToEnd.
+		self assert: (contents includesSubstring: 'Small').
+		client close ]
 ]
 
 { #category : 'tests' }
 ZnClientTest >> testGetSmallHTMLTwice [
-	| client |
-	(client := ZnClient new)
-		url: self smallHtmlUrl;
-		get.
-	self assert: client isSuccess.
-	self assert: client response contentType equals: ZnMimeType textHtml.
-	self assert: (client contents includesSubstring: 'Small').
-	client
-		url: self smallHtmlUrl pathPrintString;
-		get.
-	self assert: client isSuccess.
-	self assert: client response contentType equals: ZnMimeType textHtml.
-	self assert: (client contents includesSubstring: 'Small').
-	client close
+	self withServerDo: [ :server |
+		| client url |
+		url := server localUrl / #small.
+		(client := ZnClient new)
+			url: url;
+			get.
+		self assert: client isSuccess.
+		self assert: client response contentType equals: ZnMimeType textHtml.
+		self assert: (client contents includesSubstring: 'Small').
+		client
+			url: url pathPrintString;
+			get.
+		self assert: client isSuccess.
+		self assert: client response contentType equals: ZnMimeType textHtml.
+		self assert: (client contents includesSubstring: 'Small').
+		client close ]
 ]
 
 { #category : 'tests' }
 ZnClientTest >> testGetSmallHTMLUrlConstruction [
-	| client |
-	(client := ZnClient new)
-		http;
-		host: self smallHtmlUrl host;
-		path: self smallHtmlUrl pathPrintString;
-		get.
-	self assert: client isSuccess.
-	self assert: client response contentType equals: ZnMimeType textHtml.
-	self assert: (client contents includesSubstring: 'Small').
-	client close
+	self withServerDo: [ :server |
+		| client url |
+		url := server localUrl / #small.
+		(client := ZnClient new)
+			http;
+			host: url host;
+			port: url port;
+			path: url pathPrintString;
+			get.
+		self assert: client isSuccess.
+		self assert: client response contentType equals: ZnMimeType textHtml.
+		self assert: (client contents includesSubstring: 'Small').
+		client close ]
 ]
 
 { #category : 'tests' }
@@ -404,46 +412,55 @@ ZnClientTest >> testIfFailNonExistingHost [
 
 { #category : 'tests' }
 ZnClientTest >> testIfFailNotFound [
-	| client |
-	(client := ZnClient new)
-		beOneShot;
-		url: 'http://stfx.eu/non-existing';
-		ifFail: [ :exception |
-			^ self assert: (exception isKindOf: ZnHttpUnsuccessful) ];
-		get.
-	self assert: client isSuccess not.
-	client
-		enforceHttpSuccess: true;
-		get.
-	self fail
+	self withServerDo: [ :server |
+		| client |
+		(client := ZnClient new)
+			beOneShot;
+			url: server localUrl / 'non-existing';
+			ifFail: [ :exception |
+				^ self assert: (exception isKindOf: ZnHttpUnsuccessful) ];
+			get.
+		self assert: client isSuccess not.
+		client
+			enforceHttpSuccess: true;
+			get.
+		self fail ]
 ]
 
 { #category : 'tests' }
 ZnClientTest >> testIfFailWrongType [
-	| client |
-	(client := ZnClient new)
-		beOneShot;
-		accept: ZnMimeType imagePng;
-		enforceAcceptContentType: true;
-		url: self smallHtmlUrl;
-		ifFail: [ :exception |
-			^ self assert: (exception isKindOf: ZnUnexpectedContentType) ];
-		get.
-	self fail
+	self withServerDo: [ :server |
+		| client |
+		(client := ZnClient new)
+			beOneShot;
+			accept: ZnMimeType imagePng;
+			enforceAcceptContentType: true;
+			url: server localUrl / #small;
+			ifFail: [ :exception |
+				^ self assert: (exception isKindOf: ZnUnexpectedContentType) ];
+			get.
+		self fail ]
 ]
 
 { #category : 'tests' }
 ZnClientTest >> testIfModifiedSinceNotModified [
-	| client  response |
-	(client := ZnClient new) host: 'stfx.eu'.
-	[
-		response := client
-			url: '/small.html';
-			setIfModifiedSince: (Date year: 2012 month: 9 day: 1);
-			get;
-			response.
-		self assert: response isNotModified.
-		self assert: response hasEntity not ] ensure: [ client close ]
+	self withServerDo: [ :server |
+		| client response |
+		server onRequestRespond: [ :request |
+			(request headers includesKey: 'If-Modified-Since')
+				ifTrue: [ ZnResponse notModified ]
+				ifFalse: [ ZnResponse ok: (ZnEntity html: '<html><body>Small</body></html>') ] ].
+		(client := ZnClient new)
+			host: server localUrl host;
+			port: server localUrl port.
+		[
+			response := client
+				url: '/small.html';
+				setIfModifiedSince: (Date year: 2012 month: 9 day: 1);
+				get;
+				response.
+			self assert: response isNotModified.
+			self assert: response hasEntity not ] ensure: [ client close ] ]
 ]
 
 { #category : 'tests' }
@@ -484,21 +501,24 @@ ZnClientTest >> testJsonRESTPost [
 
 { #category : 'tests' }
 ZnClientTest >> testLogging [
-	| client logEventCollection count |
-	logEventCollection := OrderedCollection new.
-	ZnLogEvent announcer
-		when: ZnLogEvent do: [ :event | logEventCollection add: event ] for: self.
-	(client := ZnClient new)
-		clientId: #C1;
-		beOneShot.
-	client get: self smallHtmlUrl.
-	client close.
-	count := ZnLogEvent announcer numberOfSubscriptions.
-	ZnLogEvent announcer
-		unsubscribe: self.
-	self assert: ZnLogEvent announcer numberOfSubscriptions equals: count -1.
-	self deny: logEventCollection isEmpty.
-	self assert: logEventCollection anyOne clientId equals: #C1
+	self withServerDo: [ :server |
+		| client logEventCollection count |
+		server logLevel: 0.
+		logEventCollection := OrderedCollection new.
+		ZnLogEvent announcer
+			when: ZnLogEvent do: [ :event | logEventCollection add: event ] for: self.
+		[
+			(client := ZnClient new)
+				clientId: #C1;
+				beOneShot.
+			client get: server localUrl / #small.
+			client close.
+			count := ZnLogEvent announcer numberOfSubscriptions.
+			ZnLogEvent announcer unsubscribe: self.
+			self assert: ZnLogEvent announcer numberOfSubscriptions equals: count - 1.
+			self deny: logEventCollection isEmpty.
+			self assert: logEventCollection anyOne clientId equals: #C1 ]
+			ensure: [ ZnLogEvent announcer unsubscribe: self ] ]
 ]
 
 { #category : 'tests' }
@@ -664,62 +684,76 @@ ZnClientTest >> testProgress [
 				progress isEmpty ifFalse: [ bar current: progress percentage ].
 				progress resume ] ] asJob run."
 
-	self
-		should: [
-			ZnClient new
-				beOneShot;
-				signalProgress: true;
-				get: self smallHtmlUrl ]
-		raise: HTTPProgress
+	self withServerDo: [ :server |
+		self
+			should: [
+				ZnClient new
+					beOneShot;
+					signalProgress: true;
+					get: server localUrl / #small ]
+			raise: HTTPProgress ]
 ]
 
 { #category : 'tests' }
 ZnClientTest >> testProgressNoIfFail [
-	self
-		should: [
-			ZnClient new
-				beOneShot;
-				signalProgress: true;
-				ifFail: [ self fail ];
-				get: self smallHtmlUrl ]
-		raise: HTTPProgress
+	self withServerDo: [ :server |
+		self
+			should: [
+				ZnClient new
+					beOneShot;
+					signalProgress: true;
+					ifFail: [ self fail ];
+					get: server localUrl / #small ]
+			raise: HTTPProgress ]
 ]
 
 { #category : 'tests' }
 ZnClientTest >> testRedirect [
-	| client response target |
-	target := 'http://zn.stfx.eu'.
-	client := ZnClient new url: target.
-	client get.
-	self assert: client isSuccess.
-	client
-		close;
-		maxNumberOfRedirects: 0;
-		url: target.
-	self should: [ client get ] raise: ZnTooManyRedirects.
-	client close.
-	response := [
-		ZnClient new
-			beOneShot;
+	self withServerDo: [ :server | | client response target |
+		server onRequestRespond: [ :request |
+			request uri firstPathSegment = 'one'
+				ifTrue: [ ZnResponse redirect: 'two' ]
+				ifFalse: [
+					request uri firstPathSegment = 'two'
+						ifTrue: [ ZnResponse ok: (ZnEntity text: 'OK!') ]
+						ifFalse: [ ZnResponse notFound: request uri ] ] ].
+		target := server localUrl / 'one'.
+		client := ZnClient new url: target.
+		client get.
+		self assert: client isSuccess.
+		self assert: client contents equals: 'OK!'.
+		client
+			close;
 			maxNumberOfRedirects: 0;
-			get: target;
-			response ] on: ZnTooManyRedirects do: [ :exception | exception resume: #doNotRetry ].
-	self assert: response isRedirect
+			url: target.
+		self should: [ client get ] raise: ZnTooManyRedirects.
+		client close.
+		response := [
+			ZnClient new
+				beOneShot;
+				maxNumberOfRedirects: 0;
+				get: target;
+				response ] on: ZnTooManyRedirects do: [ :exception | exception resume: #doNotRetry ].
+		self assert: response isRedirect ]
 ]
 
 { #category : 'tests' }
 ZnClientTest >> testRedirectDontFollow [
-	| client target |
-	target := 'http://zn.stfx.eu'.
-	(client := ZnClient new)
-		dontFollowRedirects;
-		get: target.
-	self assert: client response isRedirect.
-	client
-		enforceHttpSuccess: true;
-		get: target.
-	self assert: client response isRedirect.
-	client close
+	self withServerDo: [ :server | | client target |
+		server onRequestRespond: [ :request |
+			request uri firstPathSegment = 'one'
+				ifTrue: [ ZnResponse redirect: 'two' ]
+				ifFalse: [ ZnResponse notFound: request uri ] ].
+		target := server localUrl / 'one'.
+		(client := ZnClient new)
+			dontFollowRedirects;
+			get: target.
+		self assert: client response isRedirect.
+		client
+			enforceHttpSuccess: true;
+			get: target.
+		self assert: client response isRedirect.
+		client close ]
 ]
 
 { #category : 'tests' }
