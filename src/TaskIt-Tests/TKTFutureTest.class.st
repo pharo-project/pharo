@@ -164,23 +164,29 @@ TKTFutureTest >> testFutureExecutesInSameLocalProcessRunner [
 
 { #category : 'tests - callbacks' }
 TKTFutureTest >> testFutureFailureCallbackExecutesInSameLocalProcessRunner [
-	| runner future currentRunner |
+	| runner future currentRunner callbackExecuted |
 	runner := TKTLocalProcessTaskRunner new.
+	callbackExecuted := Semaphore new.
 	future := runner future: [ Error signal ].
-	future onFailureDo: [ :r | currentRunner := TKTConfiguration runner ].
-	future waitForCompletion: 1 second.
-	50 milliSecond wait.
+	future onFailureDo: [ :r |
+		currentRunner := TKTConfiguration runner.
+		callbackExecuted signal ].
+	future waitForCompletion: 5 seconds.
+	self deny: (callbackExecuted waitTimeoutSeconds: 5).
 	self assert: currentRunner equals: runner
 ]
 
 { #category : 'tests - callbacks' }
 TKTFutureTest >> testFutureFailureCallbackExecutesInSameNewProcessRunner [
-	| runner future currentRunner |
+	| runner future currentRunner callbackExecuted |
 	runner := TKTNewProcessTaskRunner new.
+	callbackExecuted := Semaphore new.
 	future := runner future: [ Error signal ].
-	future onFailureDo: [ :r | currentRunner := TKTConfiguration runner ].
-	future waitForCompletion: 1 second.
-	50 milliSecond wait.
+	future onFailureDo: [ :r |
+		currentRunner := TKTConfiguration runner.
+		callbackExecuted signal ].
+	future waitForCompletion: 5 seconds.
+	self deny: (callbackExecuted waitTimeoutSeconds: 5).
 	self assert: currentRunner equals: runner
 ]
 
@@ -194,8 +200,8 @@ TKTFutureTest >> testFutureFailureCallbackExecutesInSameWorker [
 		future onFailureDo: [ :r |
 			currentRunner := TKTConfiguration runner.
 			callbackExecuted signal ].
-		future waitForCompletion: 1 second.
-		callbackExecuted waitTimeoutSeconds: 1.
+		future waitForCompletion: 5 seconds.
+		self deny: (callbackExecuted waitTimeoutSeconds: 5).
 		self assert: currentRunner equals: runner ]
 		ensure: [ runner stop ]
 ]
@@ -539,19 +545,22 @@ TKTFutureTest >> testFutureSelectSuccessOnSatisfyingCondition [
 { #category : 'tests - callbacks' }
 TKTFutureTest >> testFutureSuccessCallbackExecutesInNewProcess [
 
-	| runner future processIds processIdsSet |
+	| runner future processIds processIdsSet done |
 	processIds := AtomicSharedQueue new.
+	done := Semaphore new.
 
 	runner := TKTNewProcessTaskRunner new.
 	future := runner future: [ 1 + 1 ].
 
 	15 timesRepeat: [
-		future onSuccessDo: [ :r | processIds nextPut: Processor activeProcess identityHash ] ].
+		future onSuccessDo: [ :r |
+			processIds nextPut: Processor activeProcess identityHash.
+			done signal ] ].
 
-	1 second wait.
+	15 timesRepeat: [ self deny: (done waitTimeoutSeconds: 5) ].
 
 	processIdsSet := Set new.
-	[processIds isEmpty] whileFalse: [ processIdsSet add: processIds next ].
+	[ processIds isEmpty ] whileFalse: [ processIdsSet add: processIds next ].
 
 	self assert: processIdsSet size equals: 15
 ]
@@ -575,8 +584,8 @@ TKTFutureTest >> testFutureSuccessCallbackExecutesInSameNewProcessRunner [
 	future onSuccessDo: [ :result |
 		currentRunner := TKTConfiguration runner.
 		callbackExecuted signal ].
-	future waitForCompletion: 1 second.
-	callbackExecuted waitTimeoutSeconds: 1.
+	future waitForCompletion: 5 seconds.
+	self deny: (callbackExecuted waitTimeoutSeconds: 5).
 	self assert: currentRunner equals: runner
 ]
 
@@ -590,8 +599,8 @@ TKTFutureTest >> testFutureSuccessCallbackExecutesInSameWorker [
 		future onSuccessDo: [ :result |
 			currentRunner := TKTConfiguration runner.
 			callbackExecuted signal ].
-		future waitForCompletion: 1 second.
-		callbackExecuted waitTimeoutSeconds: 1.
+		future waitForCompletion: 5 seconds.
+		self deny: (callbackExecuted waitTimeoutSeconds: 5).
 		self assert: currentRunner equals: runner ]
 		ensure: [ runner stop ]
 ]
@@ -606,8 +615,8 @@ TKTFutureTest >> testFutureSuccessCallbackExecutesInSameWorkerRunner [
 		future onSuccessDo: [ :result |
 			currentRunner := TKTConfiguration runner.
 			callbackExecuted signal ].
-		future waitForCompletion: 1 second.
-		callbackExecuted waitTimeoutSeconds: 1.
+		future waitForCompletion: 5 seconds.
+		self deny: (callbackExecuted waitTimeoutSeconds: 5).
 		self assert: currentRunner equals: runner ]
 		ensure: [ runner stop ]
 ]
