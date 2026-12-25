@@ -343,6 +343,7 @@ RBTransformationsTest >> testRenameClassTransform [
 	newClassName := #RBNewDummyClassName.
 	oldClassName := RBClassToRename name asSymbol.
 	transformation := ReRenameClassRefactoring
+		                  model: self modelOnTestClasses
 		                  rename: oldClassName
 		                  to: newClassName.
 	transformation generateChanges.
