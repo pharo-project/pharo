@@ -1,0 +1,223 @@
+"
+I test only the layout rules that `EFMinimalSpaceFormatter` changes. The rules it inherits are covered by the `EFTest` hierarchy.
+The formatter gets a new `EFContext`, so the settings of the image do not change the results.
+"
+Class {
+	#name : 'EFMinimalSpaceFormatterTest',
+	#superclass : 'TestCase',
+	#category : 'EnlumineurFormatter-Tests',
+	#package : 'EnlumineurFormatter-Tests'
+}
+
+{ #category : 'helpers' }
+EFMinimalSpaceFormatterTest >> assert: aString isFormattedAs: anExpectedString [
+
+	| formatter |
+	formatter := EFMinimalSpaceFormatter new.
+	formatter installNewContext: EFContext new.
+	self
+		assert: (formatter format: (OCParser parseExpression: aString))
+		equals: anExpectedString
+]
+
+{ #category : 'tests - assertions' }
+EFMinimalSpaceFormatterTest >> testAssertionOfEightyColumnsStaysOnOneLine [
+
+	| assertion |
+	assertion := 'self assert: {1} equals: 3' format: { (String new: 57 withAll: $a) }.
+	self assert: assertion size equals: 80.
+	self assert: assertion isFormattedAs: assertion
+]
+
+{ #category : 'tests - assertions' }
+EFMinimalSpaceFormatterTest >> testAssertionOfMoreThanEightyColumnsIsSplit [
+
+	| name |
+	name := String new: 58 withAll: $a.
+	self
+		assert: ('self assert: {1} equals: 3' format: { name })
+		isFormattedAs: ('self
+	assert: {1}
+	equals: 3' format: { name })
+]
+
+{ #category : 'tests - assertions' }
+EFMinimalSpaceFormatterTest >> testAssertionWidthIncludesTheIndentation [
+	"The assertion alone has 80 columns, but it is indented in the block."
+
+	| name |
+	name := String new: 57 withAll: $a.
+	self
+		assert: ('a do: [ :e | e foo. self assert: {1} equals: 3 ]' format: { name })
+		isFormattedAs: ('a do: [ :e |
+	e foo.
+	self
+		assert: {1}
+		equals: 3 ]' format: { name })
+]
+
+{ #category : 'tests - assertions' }
+EFMinimalSpaceFormatterTest >> testAssertionWithComposedBinaryMessageIsSplit [
+
+	self assert: 'self assert: (a at: 1) + 2 equals: 3' isFormattedAs: 'self
+	assert: (a at: 1) + 2
+	equals: 3'
+]
+
+{ #category : 'tests - assertions' }
+EFMinimalSpaceFormatterTest >> testAssertionWithComposedKeywordMessageIsSplit [
+
+	self assert: 'self assert: (a at: b + 1) equals: 3' isFormattedAs: 'self
+	assert: (a at: b + 1)
+	equals: 3'
+]
+
+{ #category : 'tests - assertions' }
+EFMinimalSpaceFormatterTest >> testAssertionWithOneArgumentKeywordMessageStaysOnOneLine [
+
+	self assert: 'self assert: (a at: 1) equals: 3' isFormattedAs: 'self assert: (a at: 1) equals: 3'
+]
+
+{ #category : 'tests - assertions' }
+EFMinimalSpaceFormatterTest >> testAssertionWithSimpleArgumentsStaysOnOneLine [
+
+	self assert: 'self assert: result equals: 3' isFormattedAs: 'self assert: result equals: 3'
+]
+
+{ #category : 'tests - assertions' }
+EFMinimalSpaceFormatterTest >> testAssertionWithTwoArgumentKeywordMessageIsSplit [
+
+	self assert: 'self assert: (a padLeftTo: 3 with: $x) equals: 3' isFormattedAs: 'self
+	assert: (a padLeftTo: 3 with: $x)
+	equals: 3'
+]
+
+{ #category : 'tests - assertions' }
+EFMinimalSpaceFormatterTest >> testAssertionWithUnaryAndBinaryArgumentsStaysOnOneLine [
+
+	self assert: 'self assert: child extent abs equals: 0 @ 0' isFormattedAs: 'self assert: child extent abs equals: 0 @ 0'
+]
+
+{ #category : 'tests - assertions' }
+EFMinimalSpaceFormatterTest >> testAssertionWithUnaryMessageSentToAKeywordMessageStaysOnOneLine [
+
+	self assert: 'self assert: (a at: 1) size equals: 3' isFormattedAs: 'self assert: (a at: 1) size equals: 3'
+]
+
+{ #category : 'tests - assertions' }
+EFMinimalSpaceFormatterTest >> testAssertionWithUnaryMessagesInsideABinaryMessageStaysOnOneLine [
+
+	self assert: 'self assert: a run size equals: a nodes size // b size' isFormattedAs: 'self assert: a run size equals: a nodes size // b size'
+]
+
+{ #category : 'tests - assertions' }
+EFMinimalSpaceFormatterTest >> testAssertionWithUnaryMessagesInsideAKeywordMessageStaysOnOneLine [
+
+	self assert: 'self assert: (a headers at: b size) equals: 3' isFormattedAs: 'self assert: (a headers at: b size) equals: 3'
+]
+
+{ #category : 'tests' }
+EFMinimalSpaceFormatterTest >> testAssignedMessageIsIndentedWithTabsOnly [
+
+	self assert: 'result := a copyFrom: 1 to: 5' isFormattedAs: 'result := a
+	copyFrom: 1
+	to: 5'
+]
+
+{ #category : 'tests' }
+EFMinimalSpaceFormatterTest >> testCascadedMessageStaysOnOneLineWhenItFits [
+
+	self assert: 'a foo: 1; at: 1 put: 2; yourself' isFormattedAs: 'a
+	foo: 1;
+	at: 1 put: 2;
+	yourself'
+]
+
+{ #category : 'tests' }
+EFMinimalSpaceFormatterTest >> testCascadedMessageWithMultilineArgumentHasAnExtraTab [
+
+	self assert: 'a foo: 1; at: 1 put: [ :e | e foo. e bar ]; yourself' isFormattedAs: 'a
+	foo: 1;
+	at: 1
+		put: [ :e |
+			e foo.
+			e bar ];
+	yourself'
+]
+
+{ #category : 'tests' }
+EFMinimalSpaceFormatterTest >> testMessageOfOneArgumentStaysOnOneLine [
+
+	self assert: 'a do: [ :e | e foo ]' isFormattedAs: 'a do: [ :e | e foo ]'
+]
+
+{ #category : 'tests' }
+EFMinimalSpaceFormatterTest >> testMessageOfTwoArgumentsHasOneKeywordPerLine [
+
+	self assert: 'a at: 1 put: 2' isFormattedAs: 'a
+	at: 1
+	put: 2'
+]
+
+{ #category : 'tests' }
+EFMinimalSpaceFormatterTest >> testMultiLineMessagesAreSplitWhenNested [
+
+	self assert: 'stream print: (a ifTrue: [ 1 ] ifFalse: [ 2 ])' isFormattedAs: 'stream print: (a
+	ifTrue: [ 1 ]
+	ifFalse: [ 2 ])'
+]
+
+{ #category : 'tests' }
+EFMinimalSpaceFormatterTest >> testNestedMessageStaysOnOneLineWhenItFits [
+
+	self assert: 'self foo: (a at: 1 put: 2) bar: 3' isFormattedAs: 'self
+	foo: (a at: 1 put: 2)
+	bar: 3'
+]
+
+{ #category : 'tests' }
+EFMinimalSpaceFormatterTest >> testNestedMessageThatIsTooLongIsSplit [
+
+	| name |
+	name := String new: 70 withAll: $a.
+	self
+		assert: ('self foo: (x at: {1} put: {1})' format: { name })
+		isFormattedAs: ('self foo: (x
+	at: {1}
+	put: {1})' format: { name })
+]
+
+{ #category : 'tests' }
+EFMinimalSpaceFormatterTest >> testNestedMessageWithMultilineArgumentIsSplit [
+
+	self assert: 'total := (items inject: 0 into: [ :sum :each | self log: each. sum + each price ]) + tax' isFormattedAs: 'total := (items
+	inject: 0
+	into: [ :sum :each |
+		self log: each.
+		sum + each price ]) + tax'
+]
+
+{ #category : 'tests' }
+EFMinimalSpaceFormatterTest >> testOneLineMessagesAreNotSplit [
+
+	self assert: '1 to: 10 do: [ :i | self foo: i. self bar: i ]' isFormattedAs: '1 to: 10 do: [ :i |
+	self foo: i.
+	self bar: i ]'
+]
+
+{ #category : 'tests' }
+EFMinimalSpaceFormatterTest >> testReturnedMessageIsIndentedWithTabsOnly [
+
+	self assert: '^ a copyFrom: 1 to: 5' isFormattedAs: '^ a
+	copyFrom: 1
+	to: 5'
+]
+
+{ #category : 'tests' }
+EFMinimalSpaceFormatterTest >> testStatementInABlockIsSplit [
+
+	self assert: 'a do: [ :e | e at: 1 put: 2 ]' isFormattedAs: 'a do: [ :e |
+	e
+		at: 1
+		put: 2 ]'
+]
