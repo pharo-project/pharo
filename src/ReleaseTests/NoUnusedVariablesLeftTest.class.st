@@ -49,13 +49,27 @@ NoUnusedVariablesLeftTest >> testNoUnusedInstanceVariablesLeft [
 
 { #category : 'tests' }
 NoUnusedVariablesLeftTest >> testNoUnusedTemporaryVariablesLeft [
-	"Fail if there are methods who have unused temporary variables"
+	"Fail if there are methods who have unused temporary variables, in the method or in one of its blocks"
 	| found validExceptions |
 	found := SystemNavigation default allMethodsSelect: [ :m |
-		m hasTemporaries and: [m ast temporaries anySatisfy: [ :x | x binding isUsed not] ] ].
+		(m hasTemporaries or: [ m allBlocks anySatisfy: [ :block | block hasTemporaries ] ]) and: [
+			m ast allSequenceNodes anySatisfy: [ :sequence |
+				sequence temporaries anySatisfy: [ :x | x binding isUsed not ] ] ] ].
 
 	"No other exceptions beside the ones mentioned here should be allowed"
 	validExceptions := { MFClassA>>#method. MFClassB>>#method3. MFClassB>>#method2. TemporaryVariableTest>>#testIsReferenced }.
+	"These tests and examples check how the compiler and the debugger handle unused temporaries of blocks"
+	validExceptions := validExceptions , {
+		DebugInfoTest>>#testBlockTemporaryVariableIsNotArgument.
+		DebugInfoTest>>#testDoNotListVariablesDefinedInFollowingNonSurroundingLexicalScopes.
+		DebugInfoTest>>#testDoNotListVariablesDefinedInPreviousNonSurroundingLexicalScopes.
+		MethodMapExamples>>#exampleTempNamedPutTempVector.
+		MethodMapExamples>>#exampleTempNamedPutTempVector2.
+		MethodMapExamples>>#exampleTempNamedTempVector.
+		MethodMapExamples>>#exampleTempNamedTempVector2.
+		MethodMapTest>>#testBlockWithTempsSourceNode.
+		OCClosureCompilerTest>>#testInlineBlockShadowVariableParameterAndVariable.
+		OCClosureCompilerTest>>#testInlineBlockShadowVariableTemporary }.
 	found removeAll: validExceptions.
 
 	self assert: found isEmpty description: ('the following methods have unused temporary variables and should be cleaned: ', found asString)

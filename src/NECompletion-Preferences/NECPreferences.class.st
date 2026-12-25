@@ -186,7 +186,7 @@ NECPreferences class >> settingsOn: aBuilder [
 		iconName: #smallConfiguration;
 		description: 'Enable or disable code completion in browsers, debuggers and workspaces.';
 		with: [
-				| availableControllers availableSorters |
+				| availableControllers |
 				availableControllers := self availableEngines.
 				availableControllers size > 1 ifTrue: [
 							(aBuilder pickOne: #completionEngineClass)
