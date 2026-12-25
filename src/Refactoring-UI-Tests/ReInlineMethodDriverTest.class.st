@@ -10,6 +10,23 @@ Class {
 	#tag : 'Driver'
 }
 
+{ #category : 'helpers' }
+ReInlineMethodDriverTest >> driverInliningProblemCount [
+
+	| scope interval |
+	scope := RBClassEnvironment classes: { RBDummyLintRuleTest }.
+	model := RBNamespace onEnvironment: scope.
+	interval := self
+		            intervalForMessageSend: 'self problemCount'
+		            inMethod: #displayName
+		            ofClass: (model classNamed: #RBDummyLintRuleTest).
+	^ ReInlineMethodDriver new
+		  scopes: { scope }
+		  interval: interval
+		  selector: #displayName
+		  class: RBDummyLintRuleTest
+]
+
 { #category : 'calculating' }
 ReInlineMethodDriverTest >> intervalForMessageSend: aString inMethod: aSelector ofClass: aRBClass [
 
@@ -87,20 +104,38 @@ ReInlineMethodDriverTest >> testInlineMethodDriverWhenMethodOverriddenExpectBrea
 ]
 
 { #category : 'tests' }
+ReInlineMethodDriverTest >> testInlineAndRemoveUseTheSameModel [
+
+	| driver |
+	driver := self driverInliningProblemCount.
+	self setUpDriver: driver.
+	driver configureRefactoring.
+
+	driver inlineAndRemoveMethod.
+
+	self assert: driver model identicalTo: driver refactoring model.
+	self assert: driver refactoring changes changes size equals: 2
+]
+
+{ #category : 'tests' }
+ReInlineMethodDriverTest >> testLastSenderSearchesWholeImageOnce [
+
+	| driver |
+	driver := self driverInliningProblemCount.
+	driver configureRefactoring.
+
+	self assert: driver wholeImageModel identicalTo: driver wholeImageModel.
+
+	driver scopes: { RBBrowserEnvironment new }.
+	driver configureRefactoring.
+	self assert: driver wholeImageModel identicalTo: driver refactoring model
+]
+
+{ #category : 'tests' }
 ReInlineMethodDriverTest >> testSenderOutsideScopeIsNotLastSender [
 
-	| scope driver interval |
-	scope := RBClassEnvironment classes: { RBDummyLintRuleTest }.
-	model := RBNamespace onEnvironment: scope.
-	interval := self
-		            intervalForMessageSend: 'self problemCount'
-		            inMethod: #displayName
-		            ofClass: (model classNamed: #RBDummyLintRuleTest).
-	driver := ReInlineMethodDriver new
-		          scopes: { scope }
-		          interval: interval
-		          selector: #displayName
-		          class: RBDummyLintRuleTest.
+	| driver |
+	driver := self driverInliningProblemCount.
 	driver configureRefactoring.
 
 	self assert: (driver refactoring model allReferencesTo: #problemCount) size equals: 1.

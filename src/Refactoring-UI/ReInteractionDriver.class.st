@@ -299,7 +299,7 @@ ReInteractionDriver >> model: aRBBrowserEnvironment [
 ReInteractionDriver >> modelOnAllScopes [
 	"The preview lets the user switch between the scopes, so the changes should be computed for all of them."
 
-	scopes isEmptyOrNil ifTrue: [ ^ RBNamespace new ].
+	scopes isEmptyOrNil ifTrue: [ ^ model ifNil: [ RBNamespace new ] ].
 	^ self refactoringScopeOn: (scopes allButFirst
 			   inject: scopes first asRBEnvironment
 			   into: [ :environment :each | environment | each asRBEnvironment ])

@@ -10,7 +10,8 @@ Class {
 		'interval',
 		'noOverridden',
 		'notExecutionOrder',
-		'noSuperMessage'
+		'noSuperMessage',
+		'wholeImageModel'
 	],
 	#category : 'Refactoring-UI-Drivers',
 	#package : 'Refactoring-UI',
@@ -77,11 +78,8 @@ ReInlineMethodDriver >> hasFailedBehaviorPreservingPreconditions [
 { #category : 'actions' }
 ReInlineMethodDriver >> inlineAndRemoveMethod [
 
-	| removeRefactoring |
 	refactoring privateTransform.
-	removeRefactoring := ReRemoveMethodsRefactoring model: model classSelectorMapping: { (class -> selector) }.
-	removeRefactoring privateTransform.
-	removeRefactoring changes changes do: [ :change | refactoring changes addChange: change ].
+	(ReRemoveMethodsRefactoring model: model classSelectorMapping: { (class -> selector) }) privateTransform.
 	self openPreviewWithChanges: refactoring changes
 ]
 
@@ -95,7 +93,8 @@ ReInlineMethodDriver >> inlineMethod [
 { #category : 'configuration' }
 ReInlineMethodDriver >> instantiateRefactoring [
 
-	^ RBInlineMethodRefactoring model: self modelOnAllScopes inline: interval inMethod: selector forClass: class
+	model := self modelOnAllScopes.
+	^ RBInlineMethodRefactoring model: model inline: interval inMethod: selector forClass: class
 ]
 
 { #category : 'testing' }
@@ -103,7 +102,7 @@ ReInlineMethodDriver >> isLastSender [
 
 	"A sender outside the scopes still needs the method."
 
-	^ (RBNamespace new allReferencesTo: refactoring inlineSelector) size <= 1
+	^ (self wholeImageModel allReferencesTo: refactoring inlineSelector) size <= 1
 ]
 
 { #category : 'ui - dialogs' }
@@ -141,8 +140,14 @@ ReInlineMethodDriver >> lastSenderSelectDialog [
 ReInlineMethodDriver >> scopes: aScope interval: anInterval selector: aSelector class: aClass [
 
 	scopes := aScope.
-	model := self refactoringScopeOn: scopes first.
 	interval := anInterval.
 	selector := aSelector.
 	class := aClass
+]
+
+{ #category : 'private' }
+ReInlineMethodDriver >> wholeImageModel [
+
+	model environment isSystem ifTrue: [ ^ model ].
+	^ wholeImageModel ifNil: [ wholeImageModel := RBNamespace new ]
 ]
