@@ -124,6 +124,19 @@ EFMinimalSpaceFormatterTest >> testAssignedMessageIsIndentedWithTabsOnly [
 	to: 5'
 ]
 
+{ #category : 'tests - binary messages' }
+EFMinimalSpaceFormatterTest >> testBlockInAContinuationLineIsIndentedFromThatLine [
+
+	| name |
+	name := String new: 70 withAll: $a.
+	self
+		assert: ('^ {1} , ({1} collect: [ :e | e foo. e bar ])' format: { name })
+		isFormattedAs: ('^ {1}
+	, ({1} collect: [ :e |
+		e foo.
+		e bar ])' format: { name })
+]
+
 { #category : 'tests' }
 EFMinimalSpaceFormatterTest >> testCascadedMessageStaysOnOneLineWhenItFits [
 
@@ -143,6 +156,41 @@ EFMinimalSpaceFormatterTest >> testCascadedMessageWithMultilineArgumentHasAnExtr
 			e foo.
 			e bar ];
 	yourself'
+]
+
+{ #category : 'tests - binary messages' }
+EFMinimalSpaceFormatterTest >> testLongBinaryMessageContinuesWithOneTab [
+
+	| name |
+	name := String new: 70 withAll: $a.
+	self
+		assert: ('^ {1} , {1}' format: { name })
+		isFormattedAs: ('^ {1}
+	, {1}' format: { name })
+]
+
+{ #category : 'tests - binary messages' }
+EFMinimalSpaceFormatterTest >> testLongBinaryMessageInABlockContinuesWithOneTab [
+
+	| name |
+	name := String new: 70 withAll: $a.
+	self
+		assert: ('a ifNil: [ {1} , {1} ]' format: { name })
+		isFormattedAs: ('a ifNil: [
+	{1}
+		, {1} ]' format: { name })
+]
+
+{ #category : 'tests - binary messages' }
+EFMinimalSpaceFormatterTest >> testLongBinaryMessagesContinueOnTheSameLevel [
+
+	| name |
+	name := String new: 70 withAll: $a.
+	self
+		assert: ('x := {1} , {1} , {1}' format: { name })
+		isFormattedAs: ('x := {1}
+	, {1}
+	, {1}' format: { name })
 ]
 
 { #category : 'tests' }

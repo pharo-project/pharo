@@ -16,6 +16,7 @@ The first rule that applies to a message wins.
 3. An `assert:equals:` message stays on one line when the line fits in 80 columns, indentation included, and both arguments are simple.
 4. A message that is a statement, possibly returned or assigned, is split: one keyword per line, with one tab. The statements of a block are statements too.
 5. A message nested in another expression, or in a cascade, stays on one line when it fits entirely. Otherwise it is split. In a cascade, the keywords after the first one get an extra tab.
+6. A binary message that does not fit continues on the next line, with one tab before its selector. In a chain, all these lines have the same indentation.
 
 An argument is simple when it is one of these:
 - a variable or a literal, possibly followed by unary messages: `child extent abs`;
@@ -229,6 +230,14 @@ EFMinimalSpaceFormatter >> formatCascadedMessage: aMessageNode [
 				restSeparator: (isMultiLine
 					ifTrue: [ [ self newLine ] ]
 					ifFalse: [ [ self space ] ]) ]
+]
+
+{ #category : 'private - formatting' }
+EFMinimalSpaceFormatter >> formatSelectorAndArguments: aMessageNode [
+	"A binary message that continues on a new line gets one tab, so that the line does not look like a new statement."
+
+	(aMessageNode isBinary and: [ self isMultiLineMessage: aMessageNode ]) ifFalse: [ ^ super formatSelectorAndArguments: aMessageNode ].
+	self indentAround: [ super formatSelectorAndArguments: aMessageNode ]
 ]
 
 { #category : 'testing' }
