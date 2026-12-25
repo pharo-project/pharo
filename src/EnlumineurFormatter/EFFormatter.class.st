@@ -1227,7 +1227,8 @@ EFFormatter >> firstSeparatorShouldNotPassLine: aMessageNode [
 { #category : 'public interface' }
 EFFormatter >> format: aParseTree [
 
-	self formatNode: aParseTree.
+	self startFormatting: aParseTree.
+	self visitNode: aParseTree.
 	mustSkip ifTrue: [ ^ originalSource ].
 	"The comments that end a statement are written by the node containing it. Nobody writes them when the statement is formatted alone."
 	(self formatCommentCloseToStatements and: [ self endsStatement: aParseTree ]) ifTrue: [
@@ -1496,18 +1497,6 @@ EFFormatter >> formatMethodPatternFor: aMethodNode [
 ]
 
 { #category : 'private - formatting' }
-EFFormatter >> formatNode: aNode [
-	"Answer the code of aNode without the comments that end its statement."
-
-	self initializeCodeStream.
-	lineIndent ifNil: [ lineIndent := indent ].
-	originalSource := aNode source.
-	self visitNode: aNode.
-	mustSkip ifTrue: [ ^ originalSource ].
-	^ codeStream contents
-]
-
-{ #category : 'private - formatting' }
 EFFormatter >> formatPragmasFor: aMethodNode [
 
 	aMethodNode pragmas do: [ :each |
@@ -1642,6 +1631,16 @@ EFFormatter >> formatTemporariesFor: aSequenceNode [
 	self newLines: self numberOfNewLinesAfterTemporaries
 ]
 
+{ #category : 'private - formatting' }
+EFFormatter >> formatWithoutCommentsAround: aNode [
+	"Answer the code of aNode without the comments that are before or after it: they have no influence on the layout chosen for aNode."
+
+	self startFormatting: aNode.
+	self visitNodeInParentheses: aNode.
+	mustSkip ifTrue: [ ^ originalSource ].
+	^ codeStream contents
+]
+
 { #category : 'private' }
 EFFormatter >> formattedSourceFor: aNode [
 
@@ -1651,7 +1650,7 @@ EFFormatter >> formattedSourceFor: aNode [
 			lineIndent: self lineIndent;
 			installNewContext: context;
 			lookAheadCode: lookAheadCode;
-			formatNode: aNode ]
+			formatWithoutCommentsAround: aNode ]
 ]
 
 { #category : 'private' }
@@ -1672,6 +1671,16 @@ EFFormatter >> handleLineForSelector: selector withSeparatorBlock: aBlock [
 { #category : 'private' }
 EFFormatter >> hasAMultiLineMessageArgument: anArgumentsCollection [
   ^anArgumentsCollection anySatisfy: [:each |  self isInCascadeNode ifTrue: [ self indent: 0 around: [ self willBeMultiline: each ] ] ifFalse: [ self indent: self indentsForKeywords + 1 around: [ self willBeMultiline: each ] ] ]
+]
+
+{ #category : 'testing' }
+EFFormatter >> hasCommentBetweenArguments: aMessageNode [
+
+	| arguments |
+	arguments := aMessageNode arguments.
+	arguments size > 1 ifFalse: [ ^ false ].
+	^ (arguments allButLast anySatisfy: [ :each | (self commentsEndingStatement: each) isNotEmpty ]) or: [
+		  arguments allButFirst anySatisfy: [ :each | (self commentsBefore: each) isNotEmpty ] ]
 ]
 
 { #category : 'private' }
@@ -1888,6 +1897,8 @@ EFFormatter >> isMultiLineMessage: aMessageNode [
 	(self oneLineMessages includes: aMessageNode selector asString)
 		ifTrue: [ ^ false ].
 	self numberOfArgumentsForMultiLine <= aMessageNode arguments size
+		ifTrue: [ ^ true ].
+	(self hasCommentBetweenArguments: aMessageNode)
 		ifTrue: [ ^ true ].
 	aMessageNode isUnary
 		ifTrue: [ ^ self isLineTooLongWithString: aMessageNode selector asString ].
@@ -2461,6 +2472,14 @@ EFFormatter >> spacesInsideBlocksString [
 EFFormatter >> spacesInsideParenthesesString [
 	"Set via numberOfSpacesInsideParentheses: "
 	^ context spacesInsideParenthesesString
+]
+
+{ #category : 'private - formatting' }
+EFFormatter >> startFormatting: aNode [
+
+	self initializeCodeStream.
+	lineIndent ifNil: [ lineIndent := indent ].
+	originalSource := aNode source
 ]
 
 { #category : 'accessing' }

@@ -167,6 +167,7 @@ EFMessageExpressionTest >> formatStatementsWithCommentsConfiguration [
 
 	^ self contextClass basicNew
 		indentStyle: #tabulation;
+		indentExtraSpaces: 0;
 		formatCommentCloseToStatements:true;
 	 multiLineMessages: '';
 		  oneLineMessages: '';
@@ -714,7 +715,8 @@ EFMessageExpressionTest >> testKeywordComments [
 	| source |
 	configurationSelector := #basicConfiguration.
 	source := self formatExpression: '1 between: 2"firstComment" and: 3 "secondComment"'.
-	self assert: source equals: '1 between: 2 "firstComment" and: 3 "secondComment"'
+	self assert: source equals: '1 between: 2 "firstComment"
+and: 3 "secondComment"'
 ]
 
 { #category : 'tests - keyword' }
@@ -722,7 +724,8 @@ EFMessageExpressionTest >> testKeywordCommentsFormatCommentsWithStatement [
 	| source |
 	configurationSelector := #formatStatementsWithCommentsConfiguration.
 	source := self formatExpression: '1 between: 2"firstComment" and: 3 "secondComment"'.
-	self assert: source equals: '1 between: 2 "firstComment" and: 3 "secondComment"'
+	self assert: source equals: '1 between: 2 "firstComment"
+and: 3 "secondComment"'
 ]
 
 { #category : 'tests - keyword' }

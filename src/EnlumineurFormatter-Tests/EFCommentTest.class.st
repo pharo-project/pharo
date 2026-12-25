@@ -139,6 +139,18 @@ EFCommentTest >> testCommentAloneBetweenAReceiverAndASelectorStaysAlone [
 		or: [ c ]'
 ]
 
+{ #category : 'tests - messages' }
+EFCommentTest >> testCommentAloneBetweenTwoKeywordsStaysAlone [
+
+	self assertBody: 'a
+		foo: 1
+		"why"
+		bar: 2' isFormattedAs: 'a
+		foo: 1
+		"why"
+		bar: 2'
+]
+
 { #category : 'tests - arrays' }
 EFCommentTest >> testCommentAtTheStartOfADynamicArrayStaysThere [
 
@@ -312,4 +324,26 @@ EFCommentTest >> testLinesEndedByACommentInALiteralArrayAreKept [
 	     2 "two"
 	     "three"
 	     3 4 )'
+]
+
+{ #category : 'tests - messages' }
+EFCommentTest >> testMessageWithACommentAfterItsLastArgumentIsNotSplit [
+
+	self assertBody: 'a foo: 1 bar: 2 "two"' isFormattedAs: 'a foo: 1 bar: 2 "two"'
+]
+
+{ #category : 'tests - messages' }
+EFCommentTest >> testMessageWithACommentBeforeItsSecondArgumentIsSplit [
+
+	self assertBody: 'a foo: 1 bar: "two" 2' isFormattedAs: 'a
+		foo: 1
+		bar: "two" 2'
+]
+
+{ #category : 'tests - messages' }
+EFCommentTest >> testMessageWithACommentBetweenItsArgumentsIsSplit [
+
+	self assertBody: 'a foo: 1 "one" bar: 2 "two"' isFormattedAs: 'a
+		foo: 1 "one"
+		bar: 2 "two"'
 ]
