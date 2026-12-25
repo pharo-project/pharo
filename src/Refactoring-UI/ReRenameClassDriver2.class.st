@@ -50,7 +50,7 @@ ReRenameClassDriver2 >> checkApplicabilityPreconditions [
 	
 	refactoring newName: newName. 
 	
-	^ refactoring failedApplicabilityMessage
+	^ refactoring failedApplicabilityMessage ifNil: [ self nameClashMessage ]
 ]
 
 { #category : 'actions' }
@@ -82,7 +82,7 @@ ReRenameClassDriver2 >> initialize [
 { #category : 'configuration' }
 ReRenameClassDriver2 >> instantiateRefactoring [
 
-	^ ReRenameClassRefactoring rename: oldName
+	^ ReRenameClassRefactoring model: self modelOnAllScopes rename: oldName
 ]
 
 { #category : 'accessing' }
@@ -95,6 +95,17 @@ ReRenameClassDriver2 >> model: aRBNamespace [
 	by creating a new class with the same name as an existing one."
 	
 	model := aRBNamespace
+]
+
+{ #category : 'private' }
+ReRenameClassDriver2 >> nameClashMessage [
+	"The refactoring only knows the names in its scopes, but the new name should be free in the whole system."
+
+	| condition |
+	condition := (RBCondition isGlobal: newName asSymbol in: RBNamespace new) not.
+	^ condition check
+		  ifTrue: [ nil ]
+		  ifFalse: [ condition errorString ]
 ]
 
 { #category : 'accessing' }

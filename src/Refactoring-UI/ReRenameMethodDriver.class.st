@@ -128,6 +128,7 @@ ReRenameMethodDriver >> instantiateRefactoring [
 	Since we want to let the refactoring validate input we need to create it upfront then configure later."
 
 	^ ReRenameMethodRefactoring new 
+		model: self modelOnAllScopes;
 		renameMethod: originalMessage selector 
 		in: class
 ]

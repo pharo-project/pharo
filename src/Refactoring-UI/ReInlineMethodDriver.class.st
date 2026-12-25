@@ -95,13 +95,15 @@ ReInlineMethodDriver >> inlineMethod [
 { #category : 'configuration' }
 ReInlineMethodDriver >> instantiateRefactoring [
 
-	^ RBInlineMethodRefactoring inline: interval inMethod: selector forClass: class
+	^ RBInlineMethodRefactoring model: self modelOnAllScopes inline: interval inMethod: selector forClass: class
 ]
 
 { #category : 'testing' }
 ReInlineMethodDriver >> isLastSender [
 
-	^ (refactoring model allReferencesTo: refactoring inlineSelector) size <= 1
+	"A sender outside the scopes still needs the method."
+
+	^ (RBNamespace new allReferencesTo: refactoring inlineSelector) size <= 1
 ]
 
 { #category : 'ui - dialogs' }

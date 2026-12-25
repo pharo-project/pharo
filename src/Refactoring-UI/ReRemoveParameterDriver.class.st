@@ -90,7 +90,9 @@ ReRemoveParameterDriver >> instantiateRefactoring [
 	"Here we do not fully configure the refactoring: the argument to remove is missing.
 	Since we want to let the refactoring validate input, we create it upfront and configure it later."
 
-	^ RBRemoveParameterRefactoring new removeParameterFrom: originalMessage selector in: class
+	^ RBRemoveParameterRefactoring new
+		  model: self modelOnAllScopes;
+		  removeParameterFrom: originalMessage selector in: class
 ]
 
 { #category : 'testing' }

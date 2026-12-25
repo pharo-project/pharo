@@ -85,3 +85,24 @@ ReInlineMethodDriverTest >> testInlineMethodDriverWhenMethodOverriddenExpectBrea
 	self assert: driver refactoring failedBreakingChangePreconditions size equals: 1.
 	self assert: (driver refactoring failedBreakingChangePreconditions first isKindOf: ReSubclassesDirectlyDefinesCondition)
 ]
+
+{ #category : 'tests' }
+ReInlineMethodDriverTest >> testSenderOutsideScopeIsNotLastSender [
+
+	| scope driver interval |
+	scope := RBClassEnvironment classes: { RBDummyLintRuleTest }.
+	model := RBNamespace onEnvironment: scope.
+	interval := self
+		            intervalForMessageSend: 'self problemCount'
+		            inMethod: #displayName
+		            ofClass: (model classNamed: #RBDummyLintRuleTest).
+	driver := ReInlineMethodDriver new
+		          scopes: { scope }
+		          interval: interval
+		          selector: #displayName
+		          class: RBDummyLintRuleTest.
+	driver configureRefactoring.
+
+	self assert: (driver refactoring model allReferencesTo: #problemCount) size equals: 1.
+	self deny: driver isLastSender
+]
