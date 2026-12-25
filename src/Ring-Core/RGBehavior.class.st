@@ -1195,6 +1195,13 @@ RGBehavior >> superclass: anRGBehavior [
 		self backend forBehavior setSuperclassFor: self to: anRGBehavior ]
 ]
 
+{ #category : 'accessing - definition' }
+RGBehavior >> superclassNameForDefinition [
+	"The name my definition gives my superclass, as Class>>superclassNameForDefinition answers it for the definition printers. A Ring model keeps no alias: it is the name of my superclass"
+
+	^ self superclass name
+]
+
 { #category : 'accessing - backend' }
 RGBehavior >> tagWith: aSymbol [
 

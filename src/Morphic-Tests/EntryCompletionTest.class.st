@@ -74,6 +74,15 @@ EntryCompletionTest >> tearDown [
 ]
 
 { #category : 'tests' }
+EntryCompletionTest >> testArrowDownInTheFieldSelectsTheFirstChoice [
+	"While the chooser is open, the down arrow typed in the field moves into the list of choices"
+
+	field openChooser.
+	completion keystroke: self arrowDownEvent from: field.
+	self assert: self selectedChoice equals: 'pharo'
+]
+
+{ #category : 'tests' }
 EntryCompletionTest >> testChooserOpensAboveAFieldAtTheBottomOfTheUsableArea [
 	"Below the field there is no room for the choices: the chooser opens above it, whole"
 
@@ -94,15 +103,6 @@ EntryCompletionTest >> testChooserOpensBelowAFieldWithRoomBelow [
 	field openChooser.
 	self assert: completion chooser top >= field bottom.
 	self assert: completion chooser bottom <= area bottom
-]
-
-{ #category : 'tests' }
-EntryCompletionTest >> testArrowDownInTheFieldSelectsTheFirstChoice [
-	"While the chooser is open, the down arrow typed in the field moves into the list of choices"
-
-	field openChooser.
-	completion keystroke: self arrowDownEvent from: field.
-	self assert: self selectedChoice equals: 'pharo'
 ]
 
 { #category : 'tests' }

@@ -11,6 +11,7 @@ RBPushDownMethodRefactoringTest >> testFailurePushDownMethodOnNonAbstractClass [
 
 	| refactoring |
 	refactoring := RePushDownMethodRefactoring
+		               model: (self modelOnTestClassesAnd: { Array })
 		               pushDown: #( #isArray )
 		               from: 'Array'.
 

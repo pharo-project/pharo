@@ -329,13 +329,31 @@ OCIRBuilder >> pushDup [
 { #category : 'instructions' }
 OCIRBuilder >> pushFullClosureCompiledBlock: compiledBlock copiedValues: copiedValues [
 
-	^ self add: (OCIRInstruction pushFullClosureCompiledBlock: compiledBlock copiedValues: copiedValues)
+	^ self
+		  pushFullClosureCompiledBlock: compiledBlock
+		  copiedValues: copiedValues
+		  outerContextNeeded: true
 ]
 
 { #category : 'instructions' }
 OCIRBuilder >> pushFullClosureCompiledBlock: compiledBlock copiedValues: copiedValues outerContextNeeded: aBoolean [
 
-	^ self add: (OCIRInstruction pushFullClosureCompiledBlock: compiledBlock copiedValues: copiedValues outerContextNeeded: aBoolean)
+	^ self
+		  pushFullClosureCompiledBlock: compiledBlock
+		  copiedValues: copiedValues
+		  outerContextNeeded: aBoolean
+		  receiverOnStack: false
+]
+
+{ #category : 'instructions' }
+OCIRBuilder >> pushFullClosureCompiledBlock: compiledBlock copiedValues: copiedValues outerContextNeeded: outerContextNeeded receiverOnStack: receiverOnStack [
+	"With receiverOnStack, the block's receiver is the value pushed before the closure instead of self"
+
+	^ self add: (OCIRInstruction
+			   pushFullClosureCompiledBlock: compiledBlock
+			   copiedValues: copiedValues
+			   outerContextNeeded: outerContextNeeded
+			   receiverOnStack: receiverOnStack)
 ]
 
 { #category : 'instructions' }

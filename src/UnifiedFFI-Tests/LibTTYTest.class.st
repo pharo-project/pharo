@@ -25,8 +25,8 @@ LibTTYTest >> assertProcessSpawnedWithFileDescriptor: fileDescriptor path: path 
 				self assert: writeValue equals: inputByteArray size ].
 			self readOutput: fileDescriptor
 		] ensure: [
-			LibC uniqueInstance close: fileDescriptor.
-			status := pid ~= -1 ifTrue: [ self getProcessStatus: pid ] ].
+			[ status := pid ~= -1 ifTrue: [ self getProcessStatus: pid ] ]
+				ensure: [ LibC uniqueInstance close: fileDescriptor ] ].
 	self assert: outputByteArray utf8Decoded equals: expectedOutputString.
 	self assert: status equals: expectedStatus.
 ]

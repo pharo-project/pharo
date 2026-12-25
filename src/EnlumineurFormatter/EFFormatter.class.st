@@ -583,6 +583,7 @@ EFFormatter class >> settingsMultiLineMessages: aBuilder [
 	(aBuilder setting: #multiLineMessages)
 		label: 'Multi line messages';
 		defaultValue: 'ifTrue:ifFalse: ifFalse:ifTrue: ifTrue: ifFalse: on:do: ensure: ifCurtailed:';
+		readBlock: [ ' ' join: self multiLineMessages ];
 		description: 'A string containing all the selector names that should be written on multiple lines.
 		
 Example:
@@ -802,7 +803,8 @@ EFFormatter class >> settingsOneLineMessages: aBuilder [
 
 	(aBuilder setting: #oneLineMessages)
 		label: 'One line messages';
-		defaultValue: 'to: to:do: to:by: to:by:do:)';
+		defaultValue: 'to: to:do: to:by: to:by:do:';
+		readBlock: [ ' ' join: self oneLineMessages ];
 		description: 'All the messages listed in this setting will be formatted on one single line. 
 		
 If we include todo: in the oneLineMessages we get 

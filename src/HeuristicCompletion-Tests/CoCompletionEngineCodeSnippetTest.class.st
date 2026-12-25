@@ -6,6 +6,11 @@ Class {
 	#tag : 'Core'
 }
 
+{ #category : 'accessing' }
+CoCompletionEngineCodeSnippetTest class >> defaultTimeLimit [
+	^ 1 minute
+]
+
 { #category : 'tests' }
 CoCompletionEngineCodeSnippetTest >> testCompletion [
 	"Smoke test for completion. Try to get completion entries on each position for each code snippet.

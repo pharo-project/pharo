@@ -55,6 +55,20 @@ RGReadOnlyImageBackendTest >> testBehavior [
 ]
 
 { #category : 'tests' }
+RGReadOnlyImageBackendTest >> testBehaviorAllSelectors [
+
+	| env point rgTestClass |
+	env := RGEnvironment new.
+	env backend: (RGReadOnlyImageBackend for: env).
+
+	point := env ask behaviorNamed: #Point.
+	self assert: point allSelectors equals: Point allSelectors.
+
+	rgTestClass := env ask behaviorNamed: #RGTestClass.
+	self assert: rgTestClass allSelectors equals: RGTestClass allSelectors
+]
+
+{ #category : 'tests' }
 RGReadOnlyImageBackendTest >> testBehaviorLocalMethods [
 
 	| env1 point selectors |
@@ -153,6 +167,22 @@ RGReadOnlyImageBackendTest >> testEmptyLayout [
 	env backend: (RGReadOnlyImageBackend for: env).
 
 	self should: [EmptyLayout instance asRingMinimalDefinitionIn: env] raise: Error
+]
+
+{ #category : 'tests' }
+RGReadOnlyImageBackendTest >> testEmptyTraitComposition [
+
+	| env point traitComposition |
+	env := RGEnvironment new.
+	env backend: (RGReadOnlyImageBackend for: env).
+
+	point := env ask behaviorNamed: #Point.
+	traitComposition := point traitComposition.
+
+	self assert: traitComposition isTraitComposition.
+	self assert: traitComposition parent identicalTo: point.
+	self assertEmpty: traitComposition transformations.
+	self assert: point traitComposition identicalTo: traitComposition
 ]
 
 { #category : 'tests' }

@@ -72,6 +72,7 @@ RBMoveMethodParametrizedTest >> testMoveMethodIntoArgument [
 RBMoveMethodParametrizedTest >> testMoveMethodIntoClass [
 
 	| refactoring class |
+	model := self modelOnTestClassesAnd: { OrderedCollection }.
 	(model classFor: Object) compile: 'aTestMethodName ^ OrderedCollection new addAll: (1 to: 100); yourself' classified: #test.
 
 	refactoring := self createRefactoringWithArguments:
@@ -98,7 +99,7 @@ RBMoveMethodParametrizedTest >> testMoveMethodIntoClass [
 RBMoveMethodParametrizedTest >> testMoveMethodIntoClassVariable [
 	| refactoring class |
 	self proceedThroughWarning:
-		[ refactoring := self createRefactoringWithArguments:
+		[ refactoring := self createRefactoringWithModel: (self modelOnTestClassesAnd: { OCParseTreeSearcher }) andArguments:
 				{ #checkMethod: . RBTransformationRuleTestData . 'RecursiveSelfRule'}.
 		refactoring selfArgumentName: 'transformationRule'.
 		self
@@ -131,7 +132,7 @@ RBMoveMethodParametrizedTest >> testMoveMethodIntoClassVariable [
 RBMoveMethodParametrizedTest >> testMoveMethodIntoInstanceVariable [
 	| refactoring class |
 	self proceedThroughWarning:
-		[ refactoring := self createRefactoringWithArguments:
+		[ refactoring := self createRefactoringWithModel: (self modelOnTestClassesAnd: { OCParseTreeRewriter }) andArguments:
 			  { #checkMethod: . RBTransformationRuleTestData . 'rewriteRule' }.
 		refactoring selfArgumentName:'transformationRule'.
 		self

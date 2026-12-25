@@ -95,6 +95,13 @@ FreeTypeFontFamilyMember >> initialize [
 ]
 
 { #category : 'testing' }
+FreeTypeFontFamilyMember >> isSimulatedSlant [
+	"A simulated bold of a real italic is a simulated style, but its slant is real"
+
+	^ self isSimulatedStyle and: [ slantValue ~= fileInfo slantValue ]
+]
+
+{ #category : 'testing' }
 FreeTypeFontFamilyMember >> isSimulatedStyle [
 	"Return true if the receiver is a simulated style"
 
