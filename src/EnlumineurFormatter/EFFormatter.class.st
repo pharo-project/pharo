@@ -1223,10 +1223,15 @@ EFFormatter >> format: aParseTree [
 
 { #category : 'private - formatting' }
 EFFormatter >> formatArray: anArrayNode [
-	codeStream nextPutAll: self spacesInsideArray.
-	(anArrayNode statements
-		reject: [ :each | each class = OCLiteralValueNode ])
-		ifEmpty: [ anArrayNode statements doWithIndex: [ :each :index |
+
+	| statements |
+	statements := anArrayNode statements.
+	"A comment before the first element can end its line."
+	isLineEndedByComment
+		ifTrue: [ self indentAround: [ self newLine ] ]
+		ifFalse: [ codeStream nextPutAll: self spacesInsideArray ].
+	(statements allSatisfy: [ :each | each class = OCLiteralValueNode and: [ each comments isEmpty ] ])
+		ifTrue: [ statements doWithIndex: [ :each :index |
 				index > 1 ifTrue: [
 					(self isLineTooLongWithNode: each)
 						ifTrue: [ codeStream nextPutAll: self spacesBeforeDotInDynamicArray; nextPut: $..
@@ -1234,15 +1239,14 @@ EFFormatter >> formatArray: anArrayNode [
 						ifFalse: [ codeStream nextPutAll: self spacesBeforeDotInDynamicArray ; nextPutAll: '. ' ] 
 						"here there is something wrong since we should also be able to put a space in front" ].
 				self visitNode: each ] ]
-		ifNotEmpty: [ anArrayNode statements size > 1
+		ifFalse: [ statements size > 1
 				ifTrue: [ self
 						indentAround: [ 
 							"I do not get why we do not have a property to decide if we emit or not the line" 
 							"with the introduction of formatArrayBody: we may remove formatSingleArrayElement"
-							self
-								newLine;
-								formatArrayBody: anArrayNode ] ]
-				ifFalse: [ self formatSingleArrayElement: anArrayNode statements first ] ].
+							self isAtLineStart ifFalse: [ self newLine ].
+							self formatArrayBody: anArrayNode ] ]
+				ifFalse: [ self formatSingleArrayElement: statements first ] ].
 	codeStream nextPutAll: self spacesInsideArray
 ]
 
@@ -1567,7 +1571,8 @@ EFFormatter >> formatSequenceNodeStatementsFor: aSequenceNode [
 EFFormatter >> formatSingleArrayElement: aNode [ 
 	"Imagine that you have {1 factorial}, you do not want an ending period. This method is only invoked on the last array element."
 	
-	self visitNode: aNode
+	self visitNode: aNode.
+	self formatStatementCommentsFor: aNode
 ]
 
 { #category : 'private - formatting' }
@@ -2261,7 +2266,7 @@ EFFormatter >> placeComment: aComment around: aBlock [
 EFFormatter >> placesItsComments: aNode [
 	"Answer whether the method formatting aNode writes the comments that are inside it."
 
-	^ aNode isMethod or: [ aNode isSequence or: [ aNode isBlock ] ]
+	^ aNode isMethod or: [ aNode isSequence or: [ aNode isBlock or: [ aNode isDynamicArray ] ] ]
 ]
 
 { #category : 'private' }
@@ -2441,7 +2446,10 @@ EFFormatter >> visitAnnotationMarkNode: aRBAnnotationValueNode [
 
 { #category : 'visiting' }
 EFFormatter >> visitArrayNode: anArrayNode [
-	self bracketWith: '{}' around: [ self formatArray: anArrayNode ]
+
+	self bracketWith: '{}' around: [
+		self indentAround: [ self formatComments: (self commentsInside: anArrayNode) ].
+		self formatArray: anArrayNode ]
 ]
 
 { #category : 'visiting' }

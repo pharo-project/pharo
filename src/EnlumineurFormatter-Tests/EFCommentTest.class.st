@@ -93,6 +93,16 @@ EFCommentTest >> testCommentAfterParenthesesEndingAStatementIsKept [
 	b bar: (c at: d) "three"'
 ]
 
+{ #category : 'tests - arrays' }
+EFCommentTest >> testCommentAloneAtTheStartOfADynamicArrayStaysAlone [
+
+	self assertBody: '^ {
+		  "one"
+		  a foo }' isFormattedAs: '^ {
+		  "one"
+		  a foo }'
+]
+
 { #category : 'tests' }
 EFCommentTest >> testCommentAloneBeforeACascadedMessageStaysAlone [
 
@@ -127,6 +137,16 @@ EFCommentTest >> testCommentAloneBetweenAReceiverAndASelectorStaysAlone [
 		or: [ c ]' isFormattedAs: 'a = b
 		"why"
 		or: [ c ]'
+]
+
+{ #category : 'tests - arrays' }
+EFCommentTest >> testCommentAtTheStartOfADynamicArrayStaysThere [
+
+	self assertBody: '^ { "one"
+		  a foo.
+		  b }' isFormattedAs: '^ { "one"
+		  a foo.
+		  b }'
 ]
 
 { #category : 'tests' }
@@ -183,6 +203,12 @@ EFCommentTest >> testCommentOfTheLastStatementStaysAfterIt [
 	b bar: c "two"'
 ]
 
+{ #category : 'tests - arrays' }
+EFCommentTest >> testCommentOfTheOnlyElementOfADynamicArrayIsKept [
+
+	self assertBody: '^ { a foo "one" }' isFormattedAs: '^ { a foo "one" }'
+]
+
 { #category : 'tests' }
 EFCommentTest >> testCommentsAfterCascadedMessagesStayThere [
 
@@ -209,6 +235,16 @@ EFCommentTest >> testCommentsAroundAnAssignmentStayThere [
 EFCommentTest >> testCommentsBetweenUnaryMessagesStayThere [
 
 	self assertBody: '^ a foo "one" bar "two" baz' isFormattedAs: '^ a foo "one" bar "two" baz'
+]
+
+{ #category : 'tests - arrays' }
+EFCommentTest >> testCommentsInADynamicArrayOfLiteralsAreKept [
+
+	self assertBody: '^ {
+		  1. "one"
+		  2 "two" }' isFormattedAs: '^ {
+		  1. "one"
+		  2 "two" }'
 ]
 
 { #category : 'tests' }
