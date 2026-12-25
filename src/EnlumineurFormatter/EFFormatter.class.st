@@ -1321,7 +1321,7 @@ EFFormatter >> formatBlock: aBlockNode [
 	" see formatBlock2: for a possible alternate and faster definition."
 
 	| isMultiline |
-	isMultiline := self willBeMultiline: aBlockNode body.
+	isMultiline := self isMultilineBlock: aBlockNode.
 	self
 		indent: (isMultiline
 			 ifTrue: [ 1 ]
@@ -1333,7 +1333,7 @@ EFFormatter >> formatBlock: aBlockNode [
 			self formatBlockCommentFor: aBlockNode.
 
 			((isMultiline or: [ self isLineTooLongWithNode: aBlockNode body ]) and: [ self shouldPassNewLineAfterHeadOfBlock: aBlockNode ])
-				ifTrue: [ self newLine ].
+				ifTrue: [ self isAtLineStart ifFalse: [ self newLine ] ].
 
 			self visitSequenceNode: aBlockNode body.
 
@@ -1360,8 +1360,12 @@ EFFormatter >> formatBlockArgumentsFor: aBlockNode [
 
 { #category : 'private - formatting' }
 EFFormatter >> formatBlockCommentFor: aBlockNode [
-  (self commentsInside: aBlockNode) do: [:each |  self basicFormatCommentFor: each.
-        (self isNonEmptySingleLineBlock: aBlockNode) ifTrue: [ self space ] ]
+
+	| comments |
+	comments := self commentsInside: aBlockNode.
+	comments ifEmpty: [ ^ self ].
+	self formatComments: comments.
+	(self isNonEmptySingleLineBlock: aBlockNode) ifTrue: [ self space ]
 ]
 
 { #category : 'private - formatting' }
@@ -1842,9 +1846,7 @@ EFFormatter >> isComment: aComment beforeParenthesesAround: aNode [
 { #category : 'private - formatting' }
 EFFormatter >> isEmptyBlock: aBlockNode [
 
-	^ (aBlockNode arguments isEmpty and: [
-		   aBlockNode body statements isEmpty ]) and: [
-		  aBlockNode comments isEmpty ]
+	^ aBlockNode arguments isEmpty and: [ aBlockNode body statements isEmpty and: [ (self commentsInside: aBlockNode) isEmpty ] ]
 ]
 
 { #category : 'private' }
@@ -1906,8 +1908,19 @@ EFFormatter >> isMultiLineMessage: aMessageNode [
 ]
 
 { #category : 'private' }
+EFFormatter >> isMultilineBlock: aBlockNode [
+	"A block is on several lines when its body is or when a comment of its head is alone on its line or ends its line."
+
+	(self willBeMultiline: aBlockNode body) ifTrue: [ ^ true ].
+	aBlockNode body statements ifEmpty: [ ^ false ].
+	^ (self commentsInside: aBlockNode) anySatisfy: [ :each |
+		  ((self newLinesBeforeStartingAt: each start) > 0 or: [ self isFollowedByNewLine: each ]) and: [ self retainBlankLinesBeforeComments ] ]
+]
+
+{ #category : 'private' }
 EFFormatter >> isNonEmptySingleLineBlock: aBlockNode [
-  ^((self willBeMultiline: aBlockNode body) or: [ aBlockNode body statements isEmpty ]) not
+
+	^ ((self isMultilineBlock: aBlockNode) or: [ aBlockNode body statements isEmpty ]) not
 ]
 
 { #category : 'accessing' }

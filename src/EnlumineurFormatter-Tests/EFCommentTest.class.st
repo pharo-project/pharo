@@ -93,6 +93,16 @@ EFCommentTest >> testCommentAfterParenthesesEndingAStatementIsKept [
 	b bar: (c at: d) "three"'
 ]
 
+{ #category : 'tests - blocks' }
+EFCommentTest >> testCommentAloneAtTheStartOfABlockStaysAlone [
+
+	self assertBody: 'a do: [ :e |
+		"why"
+		e foo ]' isFormattedAs: 'a do: [ :e |
+		"why"
+		e foo ]'
+]
+
 { #category : 'tests - arrays' }
 EFCommentTest >> testCommentAloneAtTheStartOfADynamicArrayStaysAlone [
 
@@ -151,6 +161,18 @@ EFCommentTest >> testCommentAloneBetweenTwoKeywordsStaysAlone [
 		bar: 2'
 ]
 
+{ #category : 'tests - blocks' }
+EFCommentTest >> testCommentAloneInABlockIsKept [
+
+	self assertBody: 'a do: [ "why" ]' isFormattedAs: 'a do: [ "why" ]'
+]
+
+{ #category : 'tests - blocks' }
+EFCommentTest >> testCommentAtTheStartOfABlockStaysOnTheSameLine [
+
+	self assertBody: 'a do: [ :e | "why" e foo ]' isFormattedAs: 'a do: [ :e | "why" e foo ]'
+]
+
 { #category : 'tests - arrays' }
 EFCommentTest >> testCommentAtTheStartOfADynamicArrayStaysThere [
 
@@ -188,6 +210,14 @@ EFCommentTest >> testCommentEndingALiteralArrayDoesNotSplitTheNextMessage [
 	     2 "two"
 		) foo' isFormattedAs: '^ #( 1 "one"
 	     2 "two" ) foo'
+]
+
+{ #category : 'tests - blocks' }
+EFCommentTest >> testCommentEndingTheHeadOfABlockStaysThere [
+
+	self assertBody: 'a do: [ :e | "why"
+		e foo ]' isFormattedAs: 'a do: [ :e | "why"
+		e foo ]'
 ]
 
 { #category : 'tests' }
@@ -302,6 +332,18 @@ EFCommentTest >> testConsecutiveCommentsAreNotMerged [
 	"one"
 	"two"
 	a foo'
+]
+
+{ #category : 'tests - blocks' }
+EFCommentTest >> testConsecutiveCommentsAtTheStartOfABlockAreNotMerged [
+
+	self assertBody: 'a do: [
+		"one"
+		"two"
+		b foo ]' isFormattedAs: 'a do: [
+		"one"
+		"two"
+		b foo ]'
 ]
 
 { #category : 'tests' }
