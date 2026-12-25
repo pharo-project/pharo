@@ -9,12 +9,14 @@ Class {
 BaselineOfFuzzyMatcher >> baseline: spec [
 	<baseline>
 	spec for: #'common' do: [
-		spec 
+		spec
 			package: 'FuzzyMatcher';
-			package: 'FuzzyMatcher-Tests'.
+			package: 'FuzzyMatcher-Examples' with: [ spec requires: #( 'FuzzyMatcher' ) ];
+			package: 'FuzzyMatcher-Tests' with: [ spec requires: #( 'FuzzyMatcher' ) ].
 
-		spec 
-			group: 'Core' with: #('FuzzyMatcher');
-			group: 'Tests' with: #('FuzzyMatcher-Tests');
-			group: 'default' with: #('Core' 'Tests') ]
+		spec
+			group: 'Core' with: #( 'FuzzyMatcher' );
+			group: 'Examples' with: #( 'FuzzyMatcher-Examples' );
+			group: 'Tests' with: #( 'FuzzyMatcher-Tests' );
+			group: 'default' with: #( 'Core' 'Examples' 'Tests' ) ]
 ]

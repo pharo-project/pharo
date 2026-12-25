@@ -14,9 +14,8 @@ Class {
 		'pattern',
 		'stringMorph'
 	],
-	#category : 'FuzzyMatcher-Tests-Examples',
-	#package : 'FuzzyMatcher-Tests',
-	#tag : 'Examples'
+	#category : 'FuzzyMatcher-Examples',
+	#package : 'FuzzyMatcher-Examples'
 }
 
 { #category : 'examples' }

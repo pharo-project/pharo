@@ -287,6 +287,7 @@ def bootstrapImage(){
         isoTesters['ZincHTTP'] = { defineIsoTestStage("ZincHTTP") }
         isoTesters['ZincHTTPGraphics'] = { defineIsoTestStage("ZincHTTPGraphics") }
         isoTesters['UnifiedFFI'] = { defineIsoTestStage("UnifiedFFI") }
+        isoTesters['FuzzyMatcher'] = { defineIsoTestStage("FuzzyMatcher") }
         parallel isoTesters
 
         stage ("Full Image") {
