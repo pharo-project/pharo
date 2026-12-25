@@ -146,6 +146,22 @@ self
 	equals: result
 ```
 
+## Line Widths
+
+Two limits decide whether an expression stays on one line.
+
+- `maxCompactLineLength`, 80 columns, only applies to the statements of `compactMessages`, such as `assert:equals:`, whose arguments are simple. It tells whether the line is short enough to be read in a list of assertions. A tab counts as 4 columns. It is part of this layout, not a setting.
+- `maxLineLength`, a setting shared with `EFFormatter`, applies to the nested messages, the messages with one argument and the binary messages. It tells whether the line can hold the expression. A tab counts as 1 character.
+
+Consequences:
+- An assertion wider than 80 columns is split, while a message with one argument of the same width, such as `self assert: a = b`, stays on one line up to `maxLineLength`.
+- In a list of similar assertions, some can be split and others not, because one of them is a column too wide.
+- The indentation counts more for assertions: each level takes 4 columns of the 80, so an assertion can be split once it is moved inside a block.
+- An assertion in a cascade is laid out as a nested message: its limit is `maxLineLength`.
+- Changing `maxLineLength` does not change the limit of the assertions, even when it is below 80.
+
+A single limit does not work well. With only `maxLineLength`, long assertions stay on one line and `equals:` is hard to find. With only 80 columns, much more ordinary code is split.
+
 ## Design Rationale
 
 - Lines are never aligned on the text above them, such as the receiver after `x := ` or `^ `. The indentation does not depend on the length of a name, so renaming a variable does not change the lines that follow.

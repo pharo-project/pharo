@@ -137,6 +137,19 @@ EFMinimalSpaceFormatterTest >> testBlockInAContinuationLineIsIndentedFromThatLin
 		e bar ])' format: { name })
 ]
 
+{ #category : 'tests - assertions' }
+EFMinimalSpaceFormatterTest >> testCascadedAssertionOfMoreThanEightyColumnsStaysOnOneLine [
+	"A cascaded message follows the rule of the nested messages, whose limit is maxLineLength."
+
+	| name |
+	name := String new: 80 withAll: $a.
+	self
+		assert: ('self assert: {1} equals: 3; yourself' format: { name })
+		isFormattedAs: ('self
+	assert: {1} equals: 3;
+	yourself' format: { name })
+]
+
 { #category : 'tests' }
 EFMinimalSpaceFormatterTest >> testCascadedMessageStaysOnOneLineWhenItFits [
 
@@ -243,6 +256,14 @@ EFMinimalSpaceFormatterTest >> testNestedMessageWithMultilineArgumentIsSplit [
 	into: [ :sum :each |
 		self log: each.
 		sum + each price ]) + tax'
+]
+
+{ #category : 'tests - assertions' }
+EFMinimalSpaceFormatterTest >> testOneArgumentAssertionOfMoreThanEightyColumnsStaysOnOneLine [
+
+	| assertion |
+	assertion := 'self assert: {1} = 3' format: { (String new: 80 withAll: $a) }.
+	self assert: assertion isFormattedAs: assertion
 ]
 
 { #category : 'tests' }
