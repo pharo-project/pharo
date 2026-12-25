@@ -120,9 +120,12 @@ PragmaMenuBuilder >> allMisplacedItems [
 
 { #category : 'registrations handling' }
 PragmaMenuBuilder >> arrangeRegistrations [
+	| itemsByName |
+	itemsByName := Dictionary new.
+	self registerIn: itemsByName.
 	self allMisplacedItems do: [:item |
-		(self itemNamed: item parentName)
-			ifNotNil: [:newOwner | item owner removeItem: item.
+		itemsByName at: item parentName
+			ifPresent: [:newOwner | item owner removeItem: item.
 				item owner: newOwner.
 				newOwner addItem: item]]
 ]
