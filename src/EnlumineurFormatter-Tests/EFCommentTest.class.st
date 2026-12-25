@@ -288,6 +288,24 @@ EFCommentTest >> testCommentsAroundAnAssignmentStayThere [
 	self assertBody: 'a "one" := "two" 3. "three"' isFormattedAs: 'a "one" := "two" 3 "three"'
 ]
 
+{ #category : 'tests - pragmas' }
+EFCommentTest >> testCommentsAroundPragmasStayThere [
+
+	self assertBody: '<foo>
+	"two"
+
+	<bar: 1> "three"
+	"four"
+
+	a foo' isFormattedAs: '<foo>
+	"two"
+
+	<bar: 1> "three"
+	"four"
+
+	a foo'
+]
+
 { #category : 'tests' }
 EFCommentTest >> testCommentsBetweenUnaryMessagesStayThere [
 

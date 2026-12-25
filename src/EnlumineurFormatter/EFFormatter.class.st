@@ -1094,6 +1094,17 @@ EFFormatter >> commentsAfter: aNode [
 ]
 
 { #category : 'private - comments' }
+EFFormatter >> commentsAfterPragmaAt: anIndex of: aMethodNode [
+	"Answer the comments between a pragma and the next one, or the body when it is the last one."
+
+	| pragmas |
+	pragmas := aMethodNode pragmas.
+	(self havePositions: pragmas) ifFalse: [ ^ #(  ) ].
+	^ aMethodNode comments select: [ :each |
+		  each start > (pragmas at: anIndex) start and: [ anIndex = pragmas size or: [ each start < (pragmas at: anIndex + 1) start ] ] ]
+]
+
+{ #category : 'private - comments' }
 EFFormatter >> commentsAfterSelectorInside: aNode [
 	"Answer the comments inside aNode that are not written before a selector."
 
@@ -1111,6 +1122,13 @@ EFFormatter >> commentsBefore: aNode [
 		              ifTrue: [ (self firstNodeOf: aNode) comments ]
 		              ifFalse: [ aNode comments ].
 	^ candidates select: [ :each | each start < aNode start and: [ (self isComment: each beforeParenthesesAround: aNode) not ] ]
+]
+
+{ #category : 'private - comments' }
+EFFormatter >> commentsBeforePragmasOf: aMethodNode [
+
+	(aMethodNode pragmas isEmpty or: [ (self havePositions: aMethodNode pragmas) not ]) ifTrue: [ ^ aMethodNode comments ].
+	^ aMethodNode comments select: [ :each | each start < aMethodNode pragmas first start ]
 ]
 
 { #category : 'private - comments' }
@@ -1470,24 +1488,24 @@ EFFormatter >> formatMessageNode: aMessageNode [
 
 { #category : 'private - formatting' }
 EFFormatter >> formatMethodBodyFor: aMethodNode [
-	self
-		indentAround:
-			[ 
-			self newLines: (aMethodNode comments 
-									ifEmpty: [ self numberOfNewLinesAfterMethodSignature ] 
-			 						ifNotEmpty: [ self numberOfNewLinesAfterMethodSignatureWithMethodComment ]).
-			self formatMethodCommentFor: aMethodNode.
-			self formatPragmasFor: aMethodNode.
-			self visitNode: aMethodNode body ]
+
+	self indentAround: [
+		self newLines: ((self commentsBeforePragmasOf: aMethodNode)
+				 ifEmpty: [ self numberOfNewLinesAfterMethodSignature ]
+				 ifNotEmpty: [ self numberOfNewLinesAfterMethodSignatureWithMethodComment ]).
+		self formatMethodComments: (self commentsBeforePragmasOf: aMethodNode).
+		self formatPragmasFor: aMethodNode.
+		self visitNode: aMethodNode body ]
 ]
 
 { #category : 'private - formatting' }
-EFFormatter >> formatMethodCommentFor: aMethodNode [
-  aMethodNode comments do: [:each |  
-				self useBasicCommentFormat 
-					ifTrue: [ self basicFormatCommentFor: each ] 
-					ifFalse: [ self resizeCommentFor: each startingAt: 0 ].
-        		self newLines: self numberOfNewLinesAfterMethodComment ]
+EFFormatter >> formatMethodComments: aCollection [
+
+	aCollection do: [ :each |
+		self useBasicCommentFormat
+			ifTrue: [ self basicFormatCommentFor: each ]
+			ifFalse: [ self resizeCommentFor: each startingAt: 0 ].
+		self newLines: self numberOfNewLinesAfterMethodComment ]
 ]
 
 { #category : 'private - formatting' }
@@ -1502,10 +1520,19 @@ EFFormatter >> formatMethodPatternFor: aMethodNode [
 
 { #category : 'private - formatting' }
 EFFormatter >> formatPragmasFor: aMethodNode [
+	"The comments on the line of a pragma stay there, the others are written as the method comment."
 
-	aMethodNode pragmas do: [ :each |
+	aMethodNode pragmas doWithIndex: [ :each :index |
+		| comments sameLineComments |
 		each acceptVisitor: self.
-		self newLine ]
+		comments := self commentsAfterPragmaAt: index of: aMethodNode.
+		sameLineComments := comments copyFrom: 1 to: (comments
+				                    detectIndex: [ :comment | (self newLinesBeforeStartingAt: comment start) > 0 ]
+				                    ifNone: [ comments size + 1 ]) - 1.
+		self
+			formatComments: sameLineComments;
+			newLine;
+			formatMethodComments: (comments allButFirst: sameLineComments size) ]
 ]
 
 { #category : 'private - formatting' }
@@ -1685,6 +1712,13 @@ EFFormatter >> hasCommentBetweenArguments: aMessageNode [
 	arguments size > 1 ifFalse: [ ^ false ].
 	^ (arguments allButLast anySatisfy: [ :each | (self commentsEndingStatement: each) isNotEmpty ]) or: [
 		  arguments allButFirst anySatisfy: [ :each | (self commentsBefore: each) isNotEmpty ] ]
+]
+
+{ #category : 'private - comments' }
+EFFormatter >> havePositions: aCollectionOfPragmas [
+	"The pragmas added by a program have no position in the original source."
+
+	^ (aCollectionOfPragmas allSatisfy: [ :each | each start > 0 ]) and: [ aCollectionOfPragmas isSortedBy: [ :a :b | a start <= b start ] ]
 ]
 
 { #category : 'private' }
