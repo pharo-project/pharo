@@ -43,9 +43,7 @@ RBAbstractRefactoringTest >> constructor [
 { #category : 'helpers' }
 RBAbstractRefactoringTest >> createRefactoringWithArguments: aParameterCollection [
 
-	^ rbClass
-		  perform: self constructor
-		  withArguments: aParameterCollection
+	^ self createRefactoringWithModel: model andArguments: aParameterCollection
 ]
 
 { #category : 'helpers' }
@@ -111,7 +109,7 @@ RBAbstractRefactoringTest >> rbClass: anObject [
 { #category : 'running' }
 RBAbstractRefactoringTest >> setUp [
 	super setUp.
-	model := self defaultNamespaceClass new
+	model := self modelOnTestClasses
 ]
 
 { #category : 'setup' }

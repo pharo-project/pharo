@@ -43,7 +43,7 @@ RBRenamePackageParametrizedTest >> testFailureSameName [
 RBRenamePackageParametrizedTest >> testRenamePackage [
 
 	| refactoring aModel |
-	refactoring := self createRefactoringWithArguments: { #'Refactoring-Core-Tests'. #'Refactoring-Core1-Tests' }.
+	refactoring := self createRefactoringWithModel: self modelOnWholeImage andArguments: { #'Refactoring-Core-Tests'. #'Refactoring-Core1-Tests' }.
 	aModel := refactoring model.
 	self executeRefactoring: refactoring.
 	self assert: (aModel packageNamed: #'Refactoring-Core-Tests') isNil.
