@@ -171,6 +171,14 @@ EFMinimalSpaceFormatterTest >> testCascadedMessageWithMultilineArgumentHasAnExtr
 	yourself'
 ]
 
+{ #category : 'tests - dynamic arrays' }
+EFMinimalSpaceFormatterTest >> testDynamicArrayOfExpressionsHasOneElementPerLineWithOneTab [
+
+	self assert: '^ { a foo. b bar }' isFormattedAs: '^ {
+	a foo.
+	b bar }'
+]
+
 { #category : 'tests - binary messages' }
 EFMinimalSpaceFormatterTest >> testLongBinaryMessageContinuesWithOneTab [
 
@@ -204,6 +212,67 @@ EFMinimalSpaceFormatterTest >> testLongBinaryMessagesContinueOnTheSameLevel [
 		isFormattedAs: ('x := {1}
 	, {1}
 	, {1}' format: { name })
+]
+
+{ #category : 'tests - dynamic arrays' }
+EFMinimalSpaceFormatterTest >> testLongDynamicArrayInAKeywordMessageContinuesWithOneTab [
+
+	| name |
+	name := String new: 70 withAll: $a.
+	self
+		assert: ('self foo: \{ #{1}. #{1} } bar: 3' format: { name })
+		isFormattedAs: ('self
+	foo: \{ #{1}.
+		#{1} }
+	bar: 3' format: { name })
+]
+
+{ #category : 'tests - dynamic arrays' }
+EFMinimalSpaceFormatterTest >> testLongDynamicArrayOfLiteralsContinuesWithOneTab [
+
+	| name |
+	name := String new: 70 withAll: $a.
+	self
+		assert: ('^ \{ #{1}. #{1} }' format: { name })
+		isFormattedAs: ('^ \{ #{1}.
+	#{1} }' format: { name })
+]
+
+{ #category : 'tests - literal arrays' }
+EFMinimalSpaceFormatterTest >> testLongLiteralArrayContinuesWithOneTab [
+
+	| name |
+	name := String new: 70 withAll: $a.
+	self
+		assert: ('^ #( #{1} #{1} )' format: { name })
+		isFormattedAs: ('^ #( #{1}
+	#{1} )' format: { name })
+]
+
+{ #category : 'tests - literal arrays' }
+EFMinimalSpaceFormatterTest >> testLongLiteralArrayInAKeywordMessageContinuesWithOneTab [
+
+	| name |
+	name := String new: 70 withAll: $a.
+	self
+		assert: ('self foo: #( #{1} #{1} ) bar: 3' format: { name })
+		isFormattedAs: ('self
+	foo: #( #{1}
+		#{1} )
+	bar: 3' format: { name })
+]
+
+{ #category : 'tests - literal arrays' }
+EFMinimalSpaceFormatterTest >> testLongNestedLiteralArraysContinueOnTheSameLevel [
+	"The two arrays open on the same line, so they share one tab."
+
+	| name |
+	name := String new: 70 withAll: $a.
+	self
+		assert: ('#( #( #{1} #{1} ) #{1} )' format: { name })
+		isFormattedAs: ('#( #( #{1}
+	#{1} )
+	#{1} )' format: { name })
 ]
 
 { #category : 'tests' }

@@ -25,6 +25,8 @@ An argument is simple when it is one of these:
 
 So an assertion is split when a binary or keyword message is composed of other binary or keyword messages, as in `(a at: 1) + 2`, or when a keyword message has several arguments, as in `a padLeftTo: 3 with: $x`.
 
+A literal array, or a dynamic array of literals, that does not fit continues on the next line, with one tab. The other dynamic arrays with several elements have one element per line, with one tab. The arrays that open on the same line share this tab.
+
 Every line is indented with tabs only, also after `^` and `:=`. The header of a method does not change.
 
 ## Before and After
@@ -342,6 +344,13 @@ EFMinimalSpaceFormatter >> tabWidth [
 ]
 
 { #category : 'visiting' }
+EFMinimalSpaceFormatter >> visitArrayNode: anArrayNode [
+	"The lines after the first one get one tab, so that they do not look like new statements."
+
+	self indentAround: [ super visitArrayNode: anArrayNode ]
+]
+
+{ #category : 'visiting' }
 EFMinimalSpaceFormatter >> visitCascadeNode: aCascadeNode [
 
 	self isInCascadeNode: true.
@@ -358,4 +367,11 @@ EFMinimalSpaceFormatter >> visitCascadeNode: aCascadeNode [
 					ifTrue: [ self newLine ]
 					ifFalse: [ self space ] ] ].
 	self isInCascadeNode: false
+]
+
+{ #category : 'visiting' }
+EFMinimalSpaceFormatter >> visitLiteralArrayNode: aLiteralArrayNode [
+	"The lines after the first one get one tab, so that they do not look like new statements."
+
+	self indentAround: [ super visitLiteralArrayNode: aLiteralArrayNode ]
 ]
