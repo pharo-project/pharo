@@ -42,7 +42,9 @@ Class {
 		'mustSkip',
 		'doNotFormatMessageSelectors',
 		'doNotFormatMethodSelectors',
-		'lineIndent'
+		'lineIndent',
+		'lineCodeStart',
+		'isLineEndedByComment'
 	],
 	#classVars : [
 		'DefaultPrettyPrintContext',
@@ -1228,6 +1230,12 @@ EFFormatter >> formatBlockCommentFor: aBlockNode [
         (self isNonEmptySingleLineBlock: aBlockNode) ifTrue: [ self space ] ]
 ]
 
+{ #category : 'private - formatting' }
+EFFormatter >> formatComment: aComment [
+
+	self placeComment: aComment around: [ self basicFormatCommentFor: aComment ]
+]
+
 { #category : 'accessing' }
 EFFormatter >> formatCommentCloseToStatements [
 	^ context formatCommentCloseToStatements
@@ -1240,7 +1248,8 @@ EFFormatter >> formatCommentCloseToStatements: aBoolean [
 
 { #category : 'private - formatting' }
 EFFormatter >> formatCommentsFor: aNode [
-  aNode comments do: [:each |  self basicFormatCommentFor: each ]
+
+	aNode comments do: [ :each | self formatComment: each ]
 ]
 
 { #category : 'private' }
@@ -1375,19 +1384,15 @@ EFFormatter >> formatSingleArrayElement: aNode [
 
 { #category : 'private - formatting' }
 EFFormatter >> formatStatementCommentsFor: aStatementNode [
-	self formatCommentCloseToStatements
-		ifFalse: [ ^ self ].
-	aStatementNode statementComments
-		do:
-			[ :each | 
-			| count |
-			count := self newLinesBeforeStartingAt: each start.
-			self retainBlankLinesBeforeComments & (count > 0)
-				ifTrue: [ self newLines: count ]
-				ifFalse: [ self space ].
+	"The settings about statements, not the comments, decide where the next statement starts."
+
+	self formatCommentCloseToStatements ifFalse: [ ^ self ].
+	aStatementNode statementComments do: [ :each |
+		self placeComment: each around: [
 			self useBasicCommentFormat
 				ifTrue: [ self basicFormatCommentFor: each ]
-				ifFalse: [ self resizeCommentFor: each startingAt: self currentLineLength ]]
+				ifFalse: [ self resizeCommentFor: each startingAt: self currentLineLength ] ] ].
+	isLineEndedByComment := false
 ]
 
 { #category : 'private' }
@@ -1553,7 +1558,9 @@ EFFormatter >> initialize [
 { #category : 'initialization' }
 EFFormatter >> initializeCodeStream [
 
-  codeStream := ReadWriteStream on: (String new: 256)
+	codeStream := ReadWriteStream on: (String new: 256).
+	lineCodeStart := 0.
+	isLineEndedByComment := false
 ]
 
 { #category : 'initialization' }
@@ -1571,12 +1578,31 @@ EFFormatter >> installNewContext: aContext [
 	context := aContext
 ]
 
+{ #category : 'private' }
+EFFormatter >> isAtLineStart [
+	"Answer whether only the indentation is written on the current line."
+
+	^ codeStream position = lineCodeStart
+]
+
 { #category : 'private - formatting' }
 EFFormatter >> isEmptyBlock: aBlockNode [
 
 	^ (aBlockNode arguments isEmpty and: [
 		   aBlockNode body statements isEmpty ]) and: [
 		  aBlockNode comments isEmpty ]
+]
+
+{ #category : 'private' }
+EFFormatter >> isFollowedByNewLine: aComment [
+	"Answer whether aComment ends its line in the original source."
+
+	| index |
+	(originalSource isNil or: [ aComment stop isNil ]) ifTrue: [ ^ false ].
+	index := aComment stop + 1.
+	[ index <= originalSource size and: [ (originalSource at: index) = Character space or: [ (originalSource at: index) = Character tab ] ] ]
+		whileTrue: [ index := index + 1 ].
+	^ index <= originalSource size and: [ (originalSource at: index) isSeparator ]
 ]
 
 { #category : 'testing' }
@@ -1839,11 +1865,14 @@ EFFormatter >> newLineBeforeFirstKeyword: aBoolean [
 EFFormatter >> newLines: anInteger [
 	"Add a number of new lines and in addition store the position of the latest new lines in the stream so that latter we can compute the current line length."
 
-	anInteger > 0 ifTrue: [ self cleanSpacesAtTheEnd ].
+	anInteger > 0 ifTrue: [
+		self cleanSpacesAtTheEnd.
+		isLineEndedByComment := false ].
 	anInteger timesRepeat: [ codeStream cr ].
 	lineStart := codeStream position.
 	lineIndent := self indent.
-	self indentTimesRepeat: self indent
+	self indentTimesRepeat: self indent.
+	lineCodeStart := codeStream position
 ]
 
 { #category : 'private' }
@@ -1999,6 +2028,20 @@ EFFormatter >> periodAtEndOfMethod: aBoolean [
 	context periodAtEndOfMethod: aBoolean
 ]
 
+{ #category : 'private - formatting' }
+EFFormatter >> placeComment: aComment around: aBlock [
+	"Evaluate aBlock, that writes aComment, where aComment is in the original source: on its own line or after the code that precedes it."
+
+	self isAtLineStart ifFalse: [
+		| count |
+		count := self newLinesBeforeStartingAt: aComment start.
+		(count > 0 and: [ self retainBlankLinesBeforeComments ])
+			ifTrue: [ self newLines: count ]
+			ifFalse: [ codeStream peekLast = Character space ifFalse: [ self space ] ] ].
+	aBlock value.
+	isLineEndedByComment := (self isFollowedByNewLine: aComment) and: [ self retainBlankLinesBeforeComments ]
+]
+
 { #category : 'private' }
 EFFormatter >> pragmaArgumentNeedsSeparator: anArgumentNode [
 	^ anArgumentNode value isSymbol and: [ anArgumentNode value isBinary ]
@@ -2119,7 +2162,11 @@ EFFormatter >> shouldPassNewLineAfterHeadOfBlock: aBlockNode [
 
 { #category : 'private' }
 EFFormatter >> space [
-	codeStream space
+	"The code that follows a comment ending its line starts on a new line."
+
+	isLineEndedByComment
+		ifTrue: [ self newLine ]
+		ifFalse: [ codeStream space ]
 ]
 
 { #category : 'private - formatting' }
@@ -2204,8 +2251,10 @@ EFFormatter >> visitCascadeNode: aCascadeNode [
 				ifFalse: [ self space ].
 			aCascadeNode messages
 				do: [ :each | 
-							self formatCommentsFor: each;
-								formatSelectorAndArguments: each
+							each comments ifNotEmpty: [ 
+								self formatCommentsFor: each;
+									space ].
+							self formatSelectorAndArguments: each
 								firstSeparator: [  ]
 								restSeparator:
 									((self isMultiLineMessage: each)

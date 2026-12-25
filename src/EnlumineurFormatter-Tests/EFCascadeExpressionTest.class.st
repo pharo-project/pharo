@@ -184,7 +184,7 @@ EFCascadeExpressionTest >> testCommentAfterMessages [
 	self
 		assert: source
 		equals:
-'Transcript show: 1; "secondComment"cr; "thirdComment"
+'Transcript show: 1; "secondComment" cr; "thirdComment"
 	cr'
 ]
 
@@ -193,11 +193,10 @@ EFCascadeExpressionTest >> testCommentBeforeMessage [
 	| source |
 	configurationSelector := #basicConfiguration.
 	source := self formatExpression: 'Transcript show:1; "cr" cr'.
-	self flag: #tocheck. "the comment is glued and this is ugly"
 	self
 		assert: source
 		equals:
-			'Transcript show: 1; "cr"cr'
+			'Transcript show: 1; "cr" cr'
 ]
 
 { #category : 'tests' }
