@@ -1107,19 +1107,17 @@ EFFormatter >> format: aParseTree [
 
 { #category : 'private - formatting' }
 EFFormatter >> formatArray: anArrayNode [
-	| current |
 	codeStream nextPutAll: self spacesInsideArray.
 	(anArrayNode statements
 		reject: [ :each | each class = OCLiteralValueNode ])
-		ifEmpty: [ anArrayNode statements
-				do: [ :each | 
-					current := each.
-					self visitNode: each ]
-				separatedBy: [ (self isLineTooLongWithNode: current)
+		ifEmpty: [ anArrayNode statements doWithIndex: [ :each :index |
+				index > 1 ifTrue: [
+					(self isLineTooLongWithNode: each)
 						ifTrue: [ codeStream nextPutAll: self spacesBeforeDotInDynamicArray; nextPut: $..
 							self newLine ]
 						ifFalse: [ codeStream nextPutAll: self spacesBeforeDotInDynamicArray ; nextPutAll: '. ' ] 
-						"here there is something wrong since we should also be able to put a space in front"] ]
+						"here there is something wrong since we should also be able to put a space in front" ].
+				self visitNode: each ] ]
 		ifNotEmpty: [ anArrayNode statements size > 1
 				ifTrue: [ self
 						indentAround: [ 
@@ -2243,7 +2241,7 @@ EFFormatter >> visitEnglobingErrorNode: aNode [
 
 { #category : 'visiting' }
 EFFormatter >> visitLiteralArrayNode: aRBArrayLiteralNode [
-	| brackets current |
+	| brackets |
 	codeStream nextPut: $#.
 	brackets := aRBArrayLiteralNode isForByteArray
 		ifTrue: [ '[]' ]
@@ -2253,13 +2251,12 @@ EFFormatter >> visitLiteralArrayNode: aRBArrayLiteralNode [
 		around: [ self
 				indentExtraSpaces: '#(' size + self numberOfSpacesInsideArray
 				around: [ codeStream nextPutAll: self spacesInsideArray.
-					aRBArrayLiteralNode contents
-						do: [ :each | 
-							current := each.
-							self visitNode: each ]
-						separatedBy: [ (self isLineTooLongWithNode: current)
+					aRBArrayLiteralNode contents doWithIndex: [ :each :index |
+						index > 1 ifTrue: [
+							(self isLineTooLongWithNode: each)
 								ifTrue: [ self newLine ]
 								ifFalse: [ self space ] ].
+						self visitNode: each ].
 					codeStream nextPutAll: self spacesInsideArray ] ]
 ]
 

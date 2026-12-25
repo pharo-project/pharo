@@ -42,7 +42,7 @@ RBAbstractTransformationTest >> performAndUndoChange: aChange do: aBlock [
 RBAbstractTransformationTest >> setUp [
 
 	super setUp.
-	model := RBNamespace new
+	model := self modelOnTestClasses
 ]
 
 { #category : 'tests' }

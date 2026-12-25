@@ -233,7 +233,7 @@ RBConditionTest >> testHierarchyOfReferencesSharedVariableNotAccessing [
 RBConditionTest >> testInvalidArgumentsForSelector [
 
 	| aModel aClass |
-	aModel := RBNamespace new.
+	aModel := RBNamespace onEnvironment: (RBClassEnvironment class: Object).
 	aModel defineClass: [ :aBuilder |
 		aBuilder
 			superclass: Object;
