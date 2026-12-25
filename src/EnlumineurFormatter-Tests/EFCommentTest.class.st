@@ -40,6 +40,20 @@ EFCommentTest >> setUp [
 ]
 
 { #category : 'tests' }
+EFCommentTest >> testArgumentInParenthesesWithoutCommentIsNotIndentedMore [
+
+	self assertBody: '^ (a = b
+		   ifTrue: [ #( #x ) ]
+		   ifFalse: [ #(  ) ]) , (c = d
+		   ifTrue: [ #( #y ) ]
+		   ifFalse: [ #(  ) ])' isFormattedAs: '^ (a = b
+		   ifTrue: [ #( #x ) ]
+		   ifFalse: [ #(  ) ]) , (c = d
+		   ifTrue: [ #( #y ) ]
+		   ifFalse: [ #(  ) ])'
+]
+
+{ #category : 'tests' }
 EFCommentTest >> testBlankLineBetweenCommentsIsKept [
 
 	self assertBody: '| a |
@@ -51,6 +65,32 @@ EFCommentTest >> testBlankLineBetweenCommentsIsKept [
 
 	"two"
 	a foo'
+]
+
+{ #category : 'tests' }
+EFCommentTest >> testCommentAfterABlockStaysAfterIt [
+
+	self assertBody: 'a foo: [ b ] "one" + c' isFormattedAs: 'a foo: [ b ] "one" + c'
+]
+
+{ #category : 'tests' }
+EFCommentTest >> testCommentAfterAReceiverStaysThere [
+
+	self assertBody: '^ a "why" foo' isFormattedAs: '^ a "why" foo'
+]
+
+{ #category : 'tests' }
+EFCommentTest >> testCommentAfterAReturnCaretStaysThere [
+
+	self assertBody: '^ "why" a foo' isFormattedAs: '^ "why" a foo'
+]
+
+{ #category : 'tests' }
+EFCommentTest >> testCommentAfterParenthesesEndingAStatementIsKept [
+
+	self assertBody: 'a foo: (b at: c "one"). "two"
+	b bar: (c at: d) "three"' isFormattedAs: 'a foo: (b at: c "one"). "two"
+	b bar: (c at: d) "three"'
 ]
 
 { #category : 'tests' }
@@ -66,6 +106,40 @@ EFCommentTest >> testCommentAloneBeforeACascadedMessageStaysAlone [
 ]
 
 { #category : 'tests' }
+EFCommentTest >> testCommentAloneBeforeTheFirstCascadedMessageStaysThere [
+
+	self assertBody: 'a
+		"one"
+		foo;
+		"two"
+		bar' isFormattedAs: 'a
+		"one"
+		foo;
+		"two"
+		bar'
+]
+
+{ #category : 'tests' }
+EFCommentTest >> testCommentAloneBetweenAReceiverAndASelectorStaysAlone [
+
+	self assertBody: 'a = b
+		"why"
+		or: [ c ]' isFormattedAs: 'a = b
+		"why"
+		or: [ c ]'
+]
+
+{ #category : 'tests' }
+EFCommentTest >> testCommentBeforeACascadeInParenthesesIsWrittenOnce [
+
+	self assertBody: '^ a foo: "why" (b
+		   bar;
+		   baz)' isFormattedAs: '^ a foo: "why" (b
+		   bar;
+		   baz)'
+]
+
+{ #category : 'tests' }
 EFCommentTest >> testCommentBeforeACascadedMessageStaysOnItsLine [
 
 	self assertBody: 'a
@@ -73,6 +147,74 @@ EFCommentTest >> testCommentBeforeACascadedMessageStaysOnItsLine [
 		"why" bar' isFormattedAs: 'a
 		foo;
 		"why" bar'
+]
+
+{ #category : 'tests' }
+EFCommentTest >> testCommentEndingTheLineOfAReceiverStaysThere [
+
+	self assertBody: 'a foo "why"
+		+ b' isFormattedAs: 'a foo "why"
+		+ b'
+]
+
+{ #category : 'tests' }
+EFCommentTest >> testCommentInsideParenthesesStaysInside [
+
+	self assertBody: '^ (a at: b "one") * "two" (c - d) "three" foo' isFormattedAs: '^ (a at: b "one") * "two" (c - d) "three" foo'
+]
+
+{ #category : 'tests' }
+EFCommentTest >> testCommentOfAMethodArgumentIsKept [
+
+	self
+		assert: (self newFormatter format: (self parserClass parseMethod: 'foo: a "one" bar: b
+
+	^ a')) lines first
+		equals: 'foo: a "one" bar: b'
+]
+
+{ #category : 'tests' }
+EFCommentTest >> testCommentOfTheLastStatementStaysAfterIt [
+
+	self assertBody: 'a foo. "one"
+
+	b bar: c "two"' isFormattedAs: 'a foo. "one"
+
+	b bar: c "two"'
+]
+
+{ #category : 'tests' }
+EFCommentTest >> testCommentsAfterCascadedMessagesStayThere [
+
+	self assertBody: 'a
+		foo; "one"
+		bar: 1 "two";
+		baz "three";
+		yourself. "four"
+	b' isFormattedAs: 'a
+		foo; "one"
+		bar: 1 "two";
+		baz "three";
+		yourself. "four"
+	b'
+]
+
+{ #category : 'tests' }
+EFCommentTest >> testCommentsAroundAnAssignmentStayThere [
+
+	self assertBody: 'a "one" := "two" 3. "three"' isFormattedAs: 'a "one" := "two" 3 "three"'
+]
+
+{ #category : 'tests' }
+EFCommentTest >> testCommentsBetweenUnaryMessagesStayThere [
+
+	self assertBody: '^ a foo "one" bar "two" baz' isFormattedAs: '^ a foo "one" bar "two" baz'
+]
+
+{ #category : 'tests' }
+EFCommentTest >> testCommentsOfBinaryMessageStayThere [
+
+	self assertBody: '^ a "one" + "two" b' isFormattedAs: '^ a "one" + "two" b'
 ]
 
 { #category : 'tests' }
