@@ -169,12 +169,27 @@ EFCommentTest >> testCommentBeforeACascadedMessageStaysOnItsLine [
 		"why" bar'
 ]
 
+{ #category : 'tests - arrays' }
+EFCommentTest >> testCommentEndingALiteralArrayDoesNotSplitTheNextMessage [
+
+	self assertBody: '^ #( 1 "one"
+	     2 "two"
+		) foo' isFormattedAs: '^ #( 1 "one"
+	     2 "two" ) foo'
+]
+
 { #category : 'tests' }
 EFCommentTest >> testCommentEndingTheLineOfAReceiverStaysThere [
 
 	self assertBody: 'a foo "why"
 		+ b' isFormattedAs: 'a foo "why"
 		+ b'
+]
+
+{ #category : 'tests - arrays' }
+EFCommentTest >> testCommentInALiteralByteArrayStaysThere [
+
+	self assertBody: '^ #[ 1 "one" 2 ]' isFormattedAs: '^ #[ 1 "one" 2 ]'
 ]
 
 { #category : 'tests' }
@@ -247,6 +262,18 @@ EFCommentTest >> testCommentsInADynamicArrayOfLiteralsAreKept [
 		  2 "two" }'
 ]
 
+{ #category : 'tests - arrays' }
+EFCommentTest >> testCommentsInALiteralArrayStayNextToTheirElement [
+
+	self assertBody: '^ #( "zero" 1 "one" 2 "two" )' isFormattedAs: '^ #( "zero" 1 "one" 2 "two" )'
+]
+
+{ #category : 'tests - arrays' }
+EFCommentTest >> testCommentsInNestedLiteralArraysStayThere [
+
+	self assertBody: '^ #( #( 1 "one" ) "two" #( 2 #( 3 "three" ) "four" ) )' isFormattedAs: '^ #( #( 1 "one" ) "two" #( 2 #( 3 "three" ) "four" ) )'
+]
+
 { #category : 'tests' }
 EFCommentTest >> testCommentsOfBinaryMessageStayThere [
 
@@ -273,4 +300,16 @@ EFCommentTest >> testConsecutiveCommentsOnTheSameLineAreNotMerged [
 	a foo' isFormattedAs: '| a |
 	"one" "two"
 	a foo'
+]
+
+{ #category : 'tests - arrays' }
+EFCommentTest >> testLinesEndedByACommentInALiteralArrayAreKept [
+
+	self assertBody: '^ #( 1 "one"
+	     2 "two"
+	     "three"
+	     3 4 )' isFormattedAs: '^ #( 1 "one"
+	     2 "two"
+	     "three"
+	     3 4 )'
 ]

@@ -1139,6 +1139,20 @@ EFFormatter >> commentsEndingStatement: aNode [
 ]
 
 { #category : 'private - comments' }
+EFFormatter >> commentsInLiteralArray: aLiteralArrayNode [
+	"Answer the comments between the elements of aLiteralArrayNode. The parser gives the comments of nested literal arrays to the outermost one."
+
+	| outermost nested |
+	outermost := aLiteralArrayNode.
+	[ outermost parent isNotNil and: [ outermost parent isLiteralArray ] ] whileTrue: [ outermost := outermost parent ].
+	outermost comments ifEmpty: [ ^ #(  ) ].
+	nested := aLiteralArrayNode contents select: [ :each | each isLiteralArray ].
+	^ outermost comments select: [ :comment |
+		  (comment start between: aLiteralArrayNode start and: aLiteralArrayNode stop) and: [
+			  nested noneSatisfy: [ :each | comment start between: each start and: each stop ] ] ]
+]
+
+{ #category : 'private - comments' }
 EFFormatter >> commentsInside: aNode [
 	"Answer the comments of aNode that are between its first and its last characters in the original source, its parentheses included."
 
@@ -1418,6 +1432,27 @@ EFFormatter >> formatCommentsBeforeSelectorOf: aCascadedMessage [
 EFFormatter >> formatCommentsFor: aNode [
 
 	self formatComments: aNode comments
+]
+
+{ #category : 'private - formatting' }
+EFFormatter >> formatLiteralArrayBody: aLiteralArrayNode [
+
+	| comments elements |
+	comments := self commentsInLiteralArray: aLiteralArrayNode.
+	elements := aLiteralArrayNode contents.
+	elements ifEmpty: [ ^ self formatComments: comments ].
+	(comments select: [ :each | each start < elements first start ]) ifNotEmpty: [ :firstComments |
+		self
+			formatComments: firstComments;
+			space ].
+	elements doWithIndex: [ :each :index |
+		index > 1 ifTrue: [
+			(self isLineTooLongWithNode: each)
+				ifTrue: [ self newLine ]
+				ifFalse: [ self space ] ].
+		self visitNode: each.
+		self formatComments: (comments select: [ :comment |
+				 comment start > each start and: [ index = elements size or: [ comment start < (elements at: index + 1) start ] ] ]) ]
 ]
 
 { #category : 'private' }
@@ -2266,7 +2301,7 @@ EFFormatter >> placeComment: aComment around: aBlock [
 EFFormatter >> placesItsComments: aNode [
 	"Answer whether the method formatting aNode writes the comments that are inside it."
 
-	^ aNode isMethod or: [ aNode isSequence or: [ aNode isBlock or: [ aNode isDynamicArray ] ] ]
+	^ aNode isMethod or: [ aNode isSequence or: [ aNode isBlock or: [ aNode isDynamicArray or: [ aNode isLiteralArray ] ] ] ]
 ]
 
 { #category : 'private' }
@@ -2507,23 +2542,17 @@ EFFormatter >> visitEnglobingErrorNode: aNode [
 
 { #category : 'visiting' }
 EFFormatter >> visitLiteralArrayNode: aRBArrayLiteralNode [
+
 	| brackets |
 	codeStream nextPut: $#.
 	brackets := aRBArrayLiteralNode isForByteArray
-		ifTrue: [ '[]' ]
-		ifFalse: [ '()' ].
-	self
-		bracketWith: brackets
-		around: [ self
-				indentExtraSpaces: '#(' size + self numberOfSpacesInsideArray
-				around: [ codeStream nextPutAll: self spacesInsideArray.
-					aRBArrayLiteralNode contents doWithIndex: [ :each :index |
-						index > 1 ifTrue: [
-							(self isLineTooLongWithNode: each)
-								ifTrue: [ self newLine ]
-								ifFalse: [ self space ] ].
-						self visitNode: each ].
-					codeStream nextPutAll: self spacesInsideArray ] ]
+		            ifTrue: [ '[]' ]
+		            ifFalse: [ '()' ].
+	self bracketWith: brackets around: [
+		self indentExtraSpaces: '#(' size + self numberOfSpacesInsideArray around: [
+			codeStream nextPutAll: self spacesInsideArray.
+			self formatLiteralArrayBody: aRBArrayLiteralNode.
+			codeStream nextPutAll: self spacesInsideArray ] ]
 ]
 
 { #category : 'visiting' }
