@@ -157,9 +157,10 @@ PragmaMenuBuilder >> collectRegistrations [
 		do: [ :prg |
 			self
 				currentRoot: self
-				while: [ prg methodClass instanceSide
-						perform: prg methodSelector
-						with: menu ] ].
+				while: [ "Not #perform:with:, because another process can remove the method in the meantime"
+					prg method
+						valueWithReceiver: prg methodClass instanceSide
+						arguments: { menu } ] ].
 	self interpretRegistration: menu
 ]
 
