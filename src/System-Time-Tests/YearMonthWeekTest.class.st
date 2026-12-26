@@ -86,7 +86,10 @@ YearMonthWeekTest >> testStartDay [
 	Week startDay: 'Wednesday'.
 	self assert: Week startDay equals: 'Wednesday'.
 	Week startDay: 'Thursday'.
-	self assert: Week startDay equals: 'Thursday'
+	self assert: Week startDay equals: 'Thursday'.
+	Week startDay: #Monday.
+	self assert: Week startDay equals: 'Monday'.
+	self deny: Week startDay isSymbol
 ]
 
 { #category : 'tests' }

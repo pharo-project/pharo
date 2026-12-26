@@ -100,7 +100,7 @@ MonthTest >> testIndexOfMonthWithStrings [
 MonthTest >> testInquiries [
 	self
 		assert: month index equals: 7;
-		assert: month name equals: #July;
+		assert: month name equals: 'July';
 		assert: month duration equals: 31 days
 ]
 
@@ -117,9 +117,10 @@ MonthTest >> testInstanceCreation [
 { #category : 'tests' }
 MonthTest >> testNameOfMonth [
 	| m |
-	m := #(#January #February #March #April #May #June #July #August #September #October #November #December).
+	m := #('January' 'February' 'March' 'April' 'May' 'June' 'July' 'August' 'September' 'October' 'November' 'December').
 
 	m withIndexDo: [ :item :index | self assert: (Month nameOfMonth: index) equals: item ].
+	self deny: (Month nameOfMonth: 1) isSymbol.
 
 	self should: [ Month nameOfMonth: 0 ] raise: self defaultTestError.
 	self should: [ Month nameOfMonth: 13 ] raise: self defaultTestError.

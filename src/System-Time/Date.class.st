@@ -421,7 +421,7 @@ Date >> subtractDays: dayCount [
 { #category : 'adding' }
 Date >> weekday [
 	"Answer the name of the day of the week on which the receiver falls."
-	"(Date year: 2018 month: 9 day: 28) weekday >>> #Friday"
+	"(Date year: 2018 month: 9 day: 28) weekday >>> 'Friday'"
 
 	^ self dayOfWeekName
 ]
