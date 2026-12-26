@@ -36,7 +36,6 @@ ClyJumpToTestMethodCommand class >> hasInstanceSelectedItemsIn: aBrowserContext 
 { #category : 'testing' }
 ClyJumpToTestMethodCommand >> canBeExecuted [
 
-	self context isQueryBrowserContext ifTrue: [ ^ false ].
 	^ self class hasInstanceSelectedItemsIn: self context
 ]
 

@@ -166,15 +166,6 @@ ClyQueryViewMorph >> activateFilterWith: patternString [
 		self updateSelection ]
 ]
 
-{ #category : 'accessing' }
-ClyQueryViewMorph >> addColumn: columnId [
-
-	| newColumn |
-	newColumn := ClyTableColumn id: columnId.
-	table addColumn: newColumn.
-	^newColumn
-]
-
 { #category : 'controlling' }
 ClyQueryViewMorph >> adoptForDialog [
 	(self areItemsLoaded and: [self itemCount < 10])
@@ -284,15 +275,6 @@ ClyQueryViewMorph >> decorateMainTableCell: anItemCellMorph of: aDataSourceItem 
 	context := ClySelectionContextDeclaration selectContextOfSingleItem: aDataSourceItem for: browser.
 	(ClyCommandRegistry default activeActivationsOf: #tableDecorators inContext: context) do: [ :decorator |
 			decorator decorateMainTableCell: anItemCellMorph inContext: context ]
-]
-
-{ #category : 'controlling' }
-ClyQueryViewMorph >> decorateTableCell: anItemCellMorph of: aDataSourceItem [
-
-	| context |
-	context := ClySelectionContextDeclaration selectContextOfSingleItem: aDataSourceItem for: browser.
-	(ClyCommandRegistry default activeActivationsOf: #tableDecorators inContext: context) do: [ :decorator |
-			decorator decorateTableCell: anItemCellMorph inContext: context ]
 ]
 
 { #category : 'accessing - defaults' }
