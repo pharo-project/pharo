@@ -173,9 +173,8 @@ Context >> doPrimitive: primitiveIndex method: meth receiver: aReceiver args: ar
 Context >> failPrimitiveWith: maybePrimFailToken [
 	"The receiver is a freshly-created context on a primitive method.  Skip the callPrimitive:
 	 bytecode and store the primitive fail code if there is one and the method consumes it."
-	
-	<ignoreNotImplementedSelectors: #(skipCallPrimitive)>
-	self skipCallPrimitive.
+
+	pc := pc + self quickMethodPrimitiveBytecodeSize.
 	((self isPrimFailToken: maybePrimFailToken)
 	  and: [method encoderClass isStoreAt: pc in: method]) ifTrue:
 		[self at: stackp put: maybePrimFailToken last]
