@@ -107,12 +107,20 @@ Symbol class >> initialize [
 Symbol class >> intern: aStringOrSymbol [
 	"Most interns find a Symbol that exists already: look for it without the lock.
 	A lookup that runs while another process grows a table may miss, never find a wrong Symbol,
-	so a miss looks again under the lock in #rawIntern: before it creates one."
+	so a miss looks again under the lock before it creates one. NewSymbols has to be read before SymbolTable,
+	see #rawIntern:hash:afterMissIn:"
 
-	^ (self findInterned: aStringOrSymbol) ifNil: [
-		  SymbolTableSemaphore enabled
-			  ifTrue: [ SymbolTableSemaphore singleInstance critical: [ self rawIntern: aStringOrSymbol ] ifError: [ :err | err signal ] ]
-			  ifFalse: [ self rawIntern: aStringOrSymbol ] ]
+	| hash newSymbols |
+	hash := aStringOrSymbol hash.
+	newSymbols := NewSymbols.
+	(SymbolTable like: aStringOrSymbol hash: hash) ifNotNil: [ :symbol | ^ symbol ].
+	(newSymbols like: aStringOrSymbol hash: hash) ifNotNil: [ :symbol | ^ symbol ].
+	^ SymbolTableSemaphore enabled
+		  ifTrue: [
+			  SymbolTableSemaphore singleInstance
+				  critical: [ self rawIntern: aStringOrSymbol hash: hash afterMissIn: newSymbols ]
+				  ifError: [ :err | err signal ] ]
+		  ifFalse: [ self rawIntern: aStringOrSymbol hash: hash afterMissIn: newSymbols ]
 ]
 
 { #category : 'instance creation' }
@@ -162,10 +170,13 @@ Symbol class >> possibleSelectorsFor: misspelled [
 ]
 
 { #category : 'symbol table' }
-Symbol class >> rawIntern: aStringOrSymbol [
+Symbol class >> rawIntern: aStringOrSymbol hash: aHash afterMissIn: aWeakSet [
+	"The sender found no Symbol in SymbolTable, nor in aWeakSet, which was NewSymbols before it looked.
+	Symbols get into SymbolTable only when NewSymbols is replaced, so SymbolTable needs a second look only then."
 
-	^ (self findInterned: aStringOrSymbol) ifNil: [
-		  NewSymbols add: aStringOrSymbol createSymbol ]
+	aWeakSet == NewSymbols ifFalse: [
+		(SymbolTable like: aStringOrSymbol hash: aHash) ifNotNil: [ :symbol | ^ symbol ] ].
+	^ NewSymbols like: aStringOrSymbol hash: aHash ifAbsentAdd: [ aStringOrSymbol createSymbol ]
 ]
 
 { #category : 'selector table' }
