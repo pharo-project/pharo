@@ -27,6 +27,10 @@ ReRewriteTreeWrapper >> initializeTree: aTree [
 
 { #category : 'actions' }
 ReRewriteTreeWrapper >> rewriten: aNode with: aMap [
+	"Answer the replacement of aNode. It keeps the comments of aNode, which the pattern does not mention."
 
-	^ tree copyInContext: aMap
+	| newNode |
+	newNode := tree copyInContext: aMap.
+	newNode copyCommentsFrom: aNode.
+	^ newNode
 ]

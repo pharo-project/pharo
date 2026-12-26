@@ -547,6 +547,20 @@ OCProgramNodeTest >> testBestNodeWithMethodSelectorGivesCommentNode [
 	self assert: ast isCommentNode
 ]
 
+{ #category : 'tests - comments' }
+OCProgramNodeTest >> testCopyCommentsFromKeepsOwnComments [
+
+	| oldNode newNode |
+	oldNode := OCParser parseExpression: '(self foo "receiver comment") not "outer comment"'.
+	newNode := oldNode receiver copy.
+
+	newNode copyCommentsFrom: oldNode.
+
+	self
+		assertCollection: (newNode allComments collect: [ :each | each contents ])
+		hasSameElements: #( 'receiver comment' 'outer comment' )
+]
+
 { #category : 'tests - adding' }
 OCProgramNodeTest >> testCursorAfterArgumentReturnsVariableNode [
 
