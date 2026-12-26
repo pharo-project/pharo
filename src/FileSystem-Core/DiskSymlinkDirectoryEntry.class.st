@@ -21,12 +21,12 @@ DiskSymlinkDirectoryEntry >> statAttributeMask [
 { #category : 'accessing' }
 DiskSymlinkDirectoryEntry >> targetPath [
 	"Answer the Path pointing to the real file.
-	If the receiver is a symbolic link, answer a file reference of the target.
-	If not, answer the receivers file"
+	If the receiver is a symbolic link, answer the target path as stored in the link (relative or absolute).
+	If not, answer the receiver's path."
 
 	| fileString |
 	fileString := self statAttributes first.
 	^fileString
 		ifNil: [ reference path ]
-		ifNotNil: [ fileString asPath ]
+		ifNotNil: [ reference fileSystem pathFromString: fileString ]
 ]
