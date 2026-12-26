@@ -1120,6 +1120,18 @@ OCProgramNodeTest >> testReplaceBlock [
 ]
 
 { #category : 'tests - replacing' }
+OCProgramNodeTest >> testReplaceCascadeMessageWithCascade [
+
+	| tree expectedTree |
+	tree := self parseMethod: 'run aStream nextPutAll: a , b; nextPutAll: c'.
+	expectedTree := self parseMethod: 'run aStream nextPutAll: a; nextPutAll: b; nextPutAll: c'.
+
+	tree body statements first messages first
+		replaceWith: (self parseExpression: 'aStream nextPutAll: a; nextPutAll: b').
+	self assert: tree equals: expectedTree
+]
+
+{ #category : 'tests - replacing' }
 OCProgramNodeTest >> testReplaceLiteral [
 	| tree |
 	tree := self parseMethod: 'run "1" 123 "2"'.
