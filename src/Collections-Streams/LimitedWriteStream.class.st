@@ -94,8 +94,9 @@ LimitedWriteStream >> nextPut: anObject [
 LimitedWriteStream >> nextPutAll: aCollection [
 
 	| newEnd |
-	collection class == aCollection class
-		ifFalse: [ ^ super nextPutAll: aCollection ].
+	(collection class == aCollection class or: [
+		aCollection class == ByteSymbol and: [ collection class == ByteString ] ])
+			ifFalse: [ ^ super nextPutAll: aCollection ].
 
 	newEnd := position + aCollection size.
 	newEnd > limit ifTrue: [
