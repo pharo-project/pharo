@@ -420,7 +420,6 @@ WorldState >> doOneCycleFor: aWorld [
 	self handsDo: [:h |
 		self activeHand: h.
 		h processEvents.
-		self activeHand: nil.
 	].
 
 	"the default is the primary hand"
