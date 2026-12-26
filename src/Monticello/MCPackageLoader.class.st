@@ -76,7 +76,11 @@ MCPackageLoader >> analyze [
 
 { #category : 'private' }
 MCPackageLoader >> basicLoad [
+	"A method definition reads its time stamp lazily from the changes file, and that file answers no time stamp while its flush is deferred: read them before."
 
+	additions
+		select: [ :each | each isMethodDefinition ]
+		thenDo: [ :each | each timeStamp ].
 	SourcesManager current deferFlushDuring: [ self basicLoadDefinitions ]
 ]
 

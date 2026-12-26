@@ -32,3 +32,14 @@ MCPatchTest >> testPatchContents [
 	self assert: patch operations first isModification.
 	self assert: patch operations first definition selector equals: #one
 ]
+
+{ #category : 'tests' }
+MCPatchTest >> testRestoreMocksPreservesMethodTimeStamp [
+
+	| originalStamp freshSnapshot |
+	originalStamp := (MCMockClassA >> #one) timeStamp.
+	freshSnapshot := MCSnapshotResource takeSnapshot.
+	self change: #one toReturn: 2.
+	freshSnapshot updatePackage: self mockPackage.
+	self assert: (MCMockClassA >> #one) timeStamp equals: originalStamp
+]
