@@ -109,6 +109,7 @@ SequenceableCollection >> allButFirst: n [
 	"(#(a b c d) allButFirst: 2) >>> #(c d)"
 	"(#(a b c d) allButFirst: 3) >>> #(d)"
 
+	n > self size ifTrue: [ SubscriptOutOfBounds signalFor: n lowerBound: 0 upperBound: self size in: self ].
 	^ self copyFrom: n + 1 to: self size
 ]
 
@@ -139,6 +140,7 @@ SequenceableCollection >> allButLast: n [
 	"(#(a b c d) allButLast: 2) >>> #(a b)"
 	"(#(a b c d) allButLast: 3) >>> #(a)"
 
+	n > self size ifTrue: [ SubscriptOutOfBounds signalFor: n lowerBound: 0 upperBound: self size in: self ].
 	^ self copyFrom: 1 to: self size - n
 ]
 
