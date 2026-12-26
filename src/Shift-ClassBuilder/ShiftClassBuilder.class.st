@@ -27,8 +27,7 @@ The KEY design decisions are:
 -- `build` that returns a class but does not install it. 
 -- `install` that installs the class in the system.
 
-To manage class side slots and traits, I get all the instance side information in addition to the class side one.
-For this the fillFromClass: method is responsible to convert all the class information into an information expected by the class builder. 
+I keep what I build in a `ShClassDefinition`: my accessors change it. To modify an existing class, `ShiftClassBuilder>>#fillFor:` reads its whole definition with `ShClassDefinition class>>#fromClass:`. `ShiftClassSideBuilder` reads the instance side of the class with `ShClassDefinition>>#readInstanceSideFrom:`, to keep it when only the class side changes.
 
 In the future we would like to revisit the need for such fluid class builders and also revisit the API of the class builder.There are too many conversion and we should realigned the APIs with the class default values too. 
 "
@@ -36,29 +35,17 @@ Class {
 	#name : 'ShiftClassBuilder',
 	#superclass : 'Object',
 	#instVars : [
-		'buildEnvironment',
-		'installingEnvironment',
-		'superclassName',
-		'name',
-		'layoutDefinition',
-		'comment',
-		'commentStamp',
-		'superclass',
 		'newMetaclass',
 		'newClass',
 		'oldClass',
 		'oldMetaclass',
 		'builderEnhancer',
-		'extensibleProperties',
 		'changeComparers',
 		'changes',
-		'metaSuperclass',
 		'superclassResolver',
 		'inRemake',
-		'package',
-		'tag',
 		'sourcesManager',
-		'superclassBinding'
+		'definition'
 	],
 	#classVars : [
 		'BuilderEnhancer'
@@ -116,7 +103,7 @@ ShiftClassBuilder >> build [
 	We need to check if there is no conflicts with existing subclasses.
 	If we are in a remake, it have been done when building the superclass modified before."
 
-	self isInRemake ifFalse: [ self layoutDefinition validate ].
+	self isInRemake ifFalse: [ self validateSlotsOfSubclasses ].
 
 	self createMetaclass.
 	self createClass.
@@ -138,24 +125,17 @@ ShiftClassBuilder >> build [
 
 { #category : 'accessing' }
 ShiftClassBuilder >> buildEnvironment [
-	^ buildEnvironment
+	^ self definition buildEnvironment
 ]
 
 { #category : 'accessing' }
 ShiftClassBuilder >> buildEnvironment: anObject [
-	buildEnvironment := anObject
+	self definition buildEnvironment: anObject
 ]
 
 { #category : 'accessing' }
 ShiftClassBuilder >> builderEnhancer [
 	^ builderEnhancer ifNil: [ self detectBuilderEnhancer ]
-]
-
-{ #category : 'accessing' }
-ShiftClassBuilder >> builderEnhancer: anObject [
-	builderEnhancer := anObject.
-
-	builderEnhancer initializeBuilder: self
 ]
 
 { #category : 'accessing' }
@@ -176,22 +156,22 @@ ShiftClassBuilder >> classNamed: aName [
 
 { #category : 'accessing' }
 ShiftClassBuilder >> classSlots [
-	^ self layoutDefinition classSlots
+	^ self definition classSlots
 ]
 
 { #category : 'accessing' }
 ShiftClassBuilder >> classSlots: aSlotCollection [
-	self layoutDefinition classSlots: aSlotCollection
+	self definition classSlots: aSlotCollection
 ]
 
 { #category : 'accessing' }
 ShiftClassBuilder >> comment [
-	^ comment
+	^ self definition comment
 ]
 
 { #category : 'accessing' }
 ShiftClassBuilder >> comment: anObject [
-	comment := anObject
+	self definition comment: anObject
 ]
 
 { #category : 'accessing - comment' }
@@ -202,12 +182,12 @@ ShiftClassBuilder >> comment:aComment stamp: anStamp [
 
 { #category : 'accessing' }
 ShiftClassBuilder >> commentStamp [
-	^ commentStamp
+	^ self definition commentStamp
 ]
 
 { #category : 'accessing' }
 ShiftClassBuilder >> commentStamp: anObject [
-	commentStamp := anObject
+	self definition commentStamp: anObject
 ]
 
 { #category : 'changes' }
@@ -273,39 +253,42 @@ ShiftClassBuilder >> createMetaclass [
 { #category : 'building' }
 ShiftClassBuilder >> createSharedVariables [
 
-	self builderEnhancer on: newClass declareClassVariables: self layoutDefinition sharedVariables sharing: self layoutDefinition sharedPools
+	self builderEnhancer on: newClass declareClassVariables: self sharedVariables sharing: self sharedPools
+]
+
+{ #category : 'accessing' }
+ShiftClassBuilder >> definition [
+	"The definition of the class I build. My fluid messages (name:, slots:, package:...) fill it. A builder that existed before builders had a definition, kept by a refactoring change for example, gets an empty one"
+
+	^ definition ifNil: [ definition := ShClassDefinition new ]
+]
+
+{ #category : 'accessing' }
+ShiftClassBuilder >> definition: aDefinition [
+	"Build aDefinition. I take a copy: building does not change the definition of the caller"
+
+	definition := aDefinition copy.
+	builderEnhancer := nil
 ]
 
 { #category : 'initialization' }
 ShiftClassBuilder >> detectBuilderEnhancer [
+	"The enhancer that applies to my definition, the most specific one when an enhancer and its subclasses apply, the default one when none applies. Several unrelated enhancers that apply are an error: none of them knows how to build what the others add"
 
-	| builderEnhancerClass |
+	| applicableEnhancerClasses builderEnhancerClass |
 
-	builderEnhancerClass := ShDefaultBuilderEnhancer allSubclasses detect: [ :e | e isApplicableFor: self ] ifNone: [ self class defaultBuildEnhancer ].
+	applicableEnhancerClasses := ShDefaultBuilderEnhancer allSubclasses select: [ :e | e isApplicableFor: self ].
+	"A subclass of an applicable enhancer specializes it: it is used instead"
+	applicableEnhancerClasses := applicableEnhancerClasses reject: [ :enhancerClass | applicableEnhancerClasses anySatisfy: [ :another | another inheritsFrom: enhancerClass ] ].
+	applicableEnhancerClasses size > 1 ifTrue: [
+		^ self error: ('Several builder enhancers apply to {1}: {2}' format: {
+				   self name printString.
+				   (applicableEnhancerClasses collect: [ :enhancerClass | enhancerClass name ] as: Array) printString }) ].
+	builderEnhancerClass := applicableEnhancerClasses ifEmpty: [ self class defaultBuildEnhancer ] ifNotEmpty: [ applicableEnhancerClasses first ].
 	builderEnhancer := builderEnhancerClass new.
 
 	builderEnhancer initializeBuilder: self.
 	^ builderEnhancer
-]
-
-{ #category : 'reflective operations' }
-ShiftClassBuilder >> doesNotUnderstand: aMessage [
-	| selector variable setter|
-
-	selector := aMessage selector.
-
-	(selector isUnary or:[ selector isKeyword and:[ selector keywords size = 1] ])
-		ifFalse:[ ^ super doesNotUnderstand: aMessage].
-
-	setter := selector isKeyword.
-	variable := setter ifTrue:[(selector allButLast: 1) asSymbol] ifFalse:[selector].
-
-	(extensibleProperties includesKey: variable)
-		ifFalse: [ ^ super doesNotUnderstand: aMessage ].
-
-	setter
-		ifTrue:[ extensibleProperties at: variable put: aMessage argument]
-		ifFalse:[ ^ extensibleProperties at: variable]
 ]
 
 { #category : 'accessing' }
@@ -323,63 +306,43 @@ ShiftClassBuilder >> environment: anObject [
 { #category : 'accessing' }
 ShiftClassBuilder >> extendedClass [
 
-	^ extensibleProperties at: #extendedClass
+	^ self definition extendedClass
 ]
 
 { #category : 'accessing' }
 ShiftClassBuilder >> extendedClass: aClass [
 
-	extensibleProperties at: #extendedClass put: aClass
+	self definition extendedClass: aClass
 ]
 
 { #category : 'copying' }
 ShiftClassBuilder >> fillClassSideFromEnvironment: anEnvironment [
+	"The fluid definition of the instance side does not say the class slots: the class keeps the ones of the class of my name in anEnvironment"
 
 	| old |
-	old := anEnvironment at: name ifAbsent: [ ^ self ].
+	old := anEnvironment at: self name ifAbsent: [ ^ self ].
 
-	self classSlots: old class slots
+	self classSlots: (ShClassDefinition fromClass: old) classSlots
 ]
 
 { #category : 'initialization' }
 ShiftClassBuilder >> fillFor: aClass [
+	"Read the definition of aClass, to rebuild it. Its name is validated as a new one, so that rebuilding a class known to the virtual machine warns. The environment where I look up classes stays mine"
 
-	self
-		superclass: aClass superclass;
-		name: aClass getName;
-		layoutClass: aClass classLayout class;
-		slots: (aClass localSlots collect: [:var | var copy]);
-		classSlots: (aClass class localSlots collect: [:var | var copy]);
-		sharedVariables: (aClass classVariables collect: [:var | var copy]);
-		sharedPools: aClass sharedPools asArray;
-		package: aClass package name;
-		installingEnvironment: aClass environment;
-		oldClass: aClass.
-
-	(aClass hasProperty: #superclassBinding) ifTrue: [ self superclassBinding: (aClass propertyAt: #superclassBinding) ].
-
-	aClass packageTag isRoot ifFalse: [ self tag: aClass packageTag name ].
-
-	self builderEnhancer fillBuilder: self from: aClass
+	definition := (ShClassDefinition fromClass: aClass)
+		              buildEnvironment: self buildEnvironment;
+		              yourself.
+	self name: self definition name.
+	self oldClass: aClass.
+	self detectBuilderEnhancer
 ]
 
 { #category : 'copying' }
 ShiftClassBuilder >> fillInstanceSideFromClass: aClass [
 
 	<reflection: 'Class structural modification - Fluid Builder class creation'>
-	self privateSlots: aClass slots.
-	self privateTraitComposition: aClass traitComposition.
-	self package: aClass package name.
-
-	aClass packageTag ifNotNil: [ :aTag | aTag isRoot ifFalse: [ self tag: aTag name ] ].
-
-	self superclass: aClass superclass.
-	(aClass hasProperty: #superclassBinding) ifTrue: [ self superclassBinding: (aClass propertyAt: #superclassBinding) ].
-
-	self layout: aClass classLayout class.
-
-	self sharedVariables: aClass classVariables.
-	self sharedPools: aClass sharedPools asArray
+	self definition readInstanceSideFrom: aClass.
+	builderEnhancer := nil
 ]
 
 { #category : 'building' }
@@ -400,19 +363,13 @@ ShiftClassBuilder >> initialize [
 	super initialize.
 
 	self useStrictSuperclass.
-	superclassName := #Object.
 
-	layoutDefinition := ShLayoutDefinition new.
-	layoutDefinition builder: self.
-
-	extensibleProperties := Dictionary new.
+	definition := ShClassDefinition new.
 
 	changeComparers := OrderedCollection new.
 	changes := Set new.
 
-	inRemake := false.
-
-	buildEnvironment := self class environment
+	inRemake := false
 ]
 
 { #category : 'actions' }
@@ -434,13 +391,13 @@ ShiftClassBuilder >> installSlotsAndVariables [
 ShiftClassBuilder >> installingEnvironment [
 	"The build environment is used to find the classes used during the building of a class such as the layouts, and the installing environment is the environment in which the class should be installed."
 
-	^ installingEnvironment ifNil: [ self buildEnvironment ]
+	^ self definition installingEnvironment
 ]
 
 { #category : 'accessing' }
 ShiftClassBuilder >> installingEnvironment: anObject [
 
-	installingEnvironment := anObject
+	self definition installingEnvironment: anObject
 ]
 
 { #category : 'testing' }
@@ -467,7 +424,7 @@ ShiftClassBuilder >> isRebuild [
 	"Are we rebuilding an existing class?"
 	oldClass ifNil: [ ^false ].
 	oldClass isAnonymous ifTrue: [ ^true ].
-	^name = oldClass name
+	^self name = oldClass name
 ]
 
 { #category : 'accessing' }
@@ -480,17 +437,12 @@ ShiftClassBuilder >> layout: aLayoutClass [
 { #category : 'accessing' }
 ShiftClassBuilder >> layoutClass [
 
-	^ self layoutDefinition layoutClass
+	^ self definition layoutClass
 ]
 
 { #category : 'accessing' }
 ShiftClassBuilder >> layoutClass: aLayoutClass [
-	self layoutDefinition layoutClass: aLayoutClass
-]
-
-{ #category : 'accessing' }
-ShiftClassBuilder >> layoutDefinition [
-	^ layoutDefinition
+	self definition layoutClass: aLayoutClass
 ]
 
 { #category : 'accessing' }
@@ -501,16 +453,13 @@ ShiftClassBuilder >> markIsInRemake [
 { #category : 'accessing' }
 ShiftClassBuilder >> metaSuperclass [
 
-	^ metaSuperclass ifNil: [
-		  self superclass
-			  ifNil: [ Class ]
-			  ifNotNil: [ self superclass class ] ]
+	^ self definition metaSuperclass
 ]
 
 { #category : 'accessing' }
 ShiftClassBuilder >> metaSuperclass: aClass [
 
-	metaSuperclass := aClass
+	self definition metaSuperclass: aClass
 ]
 
 { #category : 'accessing' }
@@ -522,13 +471,12 @@ ShiftClassBuilder >> metaclassClass [
 
 { #category : 'accessing' }
 ShiftClassBuilder >> name [
-	^ name
+	^ self definition name
 ]
 
 { #category : 'accessing' }
 ShiftClassBuilder >> name: anObject [
-	name := anObject.
-	self validateClassName
+	self definition name: anObject
 ]
 
 { #category : 'accessing' }
@@ -565,18 +513,18 @@ ShiftClassBuilder >> oldMetaclass [
 { #category : 'accessing' }
 ShiftClassBuilder >> package [
 
-	^ package
+	^ self definition package
 ]
 
 { #category : 'accessing' }
 ShiftClassBuilder >> package: aString [
 
-	package := aString
+	self definition package: aString
 ]
 
 { #category : 'private' }
 ShiftClassBuilder >> privateSlots: aCollection [
-	self layoutDefinition slots: aCollection
+	self definition slots: aCollection
 ]
 
 { #category : 'changes' }
@@ -585,59 +533,43 @@ ShiftClassBuilder >> propagateChangesTo: anotherBuilder [
 ]
 
 { #category : 'accessing' }
-ShiftClassBuilder >> propertyAt: aKey [
-	^ extensibleProperties at: aKey
-]
-
-{ #category : 'accessing' }
-ShiftClassBuilder >> propertyAt: aKey put: aValue [
-	extensibleProperties at: aKey put: aValue
-]
-
-{ #category : 'accessing' }
 ShiftClassBuilder >> sharedPools [
-	^ self layoutDefinition sharedPools
+	^ self definition sharedPools
 ]
 
 { #category : 'accessing' }
 ShiftClassBuilder >> sharedPools: aCollectionOrString [
 	"The paramter can be either a collection of symbols or a string that should be converted into a collection of symbols, or a Class where we get the name"
-	| pools |
-	pools := aCollectionOrString isString
-			 ifTrue: [ (aCollectionOrString substrings: ' ') collect: [ :e | e asSymbol ] ]
-			 ifFalse: [ aCollectionOrString collect: [ :each | each isSymbol ifFalse: [ each name ] ifTrue: [ each ] ].	 ].
-	
-	self layoutDefinition sharedPools: pools.
+
+	self definition sharedPools: aCollectionOrString
 ]
 
 { #category : 'accessing' }
 ShiftClassBuilder >> sharedPoolsFromString: aCollectionOrString [
 	"This should be only used for old style class defs"
-	| pools |
-	pools := (aCollectionOrString substrings: ' ') collect: [ :e | e asSymbol ].
-	
-	self layoutDefinition sharedPools: pools.
+
+	self definition sharedPools: aCollectionOrString
 ]
 
 { #category : 'accessing' }
 ShiftClassBuilder >> sharedVariables [
-	^ self layoutDefinition sharedVariables
+	^ self definition classVariables
 ]
 
 { #category : 'accessing' }
 ShiftClassBuilder >> sharedVariables: aCollection [
-	self layoutDefinition sharedVariables: (aCollection collect:[:e | e asClassVariable])
+	self definition classVariables: aCollection
 ]
 
 { #category : 'accessing' }
 ShiftClassBuilder >> sharedVariablesFromString: aString [
 	"Note: this method should not be used outside of old style class definitions"
-	layoutDefinition sharedVariables: aString asClassVariableCollection
+	self definition classVariables: aString asClassVariableCollection
 ]
 
 { #category : 'accessing' }
 ShiftClassBuilder >> slots [
-	^ self layoutDefinition slots
+	^ self definition slots
 ]
 
 { #category : 'accessing' }
@@ -666,40 +598,38 @@ ShiftClassBuilder >> sourcesManager: aNoSourcesManager [
 { #category : 'accessing' }
 ShiftClassBuilder >> superclass [
 
-	^ superclass ifNil: [ superclassName ifNotNil: [ self classNamed: self superclassName ] ]
+	^ self definition superclass
 ]
 
 { #category : 'accessing' }
 ShiftClassBuilder >> superclass: aSuperclass [
 
-	superclass := aSuperclass.
-	superclassName := superclass ifNotNil: [ superclass name ]
+	self definition superclass: aSuperclass
 ]
 
 { #category : 'accessing' }
 ShiftClassBuilder >> superclassBinding [
 	"The global the definition names the superclass by, or nil when the definition gives only the superclass (see #superclassBinding:)"
 
-	^ superclassBinding
+	^ self definition superclassBinding
 ]
 
 { #category : 'accessing' }
 ShiftClassBuilder >> superclassBinding: aBinding [
 	"aBinding is the global the definition names the superclass by, as a method keeps the globals it reads in its literals. When it is a deprecated alias of the superclass, the class I build keeps it (see ShiftClassInstaller>>#recordSuperclassBindingIn:)"
 
-	superclassBinding := aBinding
+	self definition superclassBinding: aBinding
 ]
 
 { #category : 'accessing' }
 ShiftClassBuilder >> superclassName [
-	^ superclassName
+	^ self definition superclassName
 ]
 
 { #category : 'accessing' }
 ShiftClassBuilder >> superclassName: anObject [
 
-	superclass := nil. "In the case we update a class and use #superclassName:, we should flush the superclass saved."
-	superclassName := anObject ifNotNil: [ anObject asSymbol ]
+	self definition superclassName: anObject
 ]
 
 { #category : 'accessing' }
@@ -710,21 +640,21 @@ ShiftClassBuilder >> superclassResolver: asuperclassResolver [
 { #category : 'accessing' }
 ShiftClassBuilder >> tag [
 
-	^ tag
+	^ self definition tag
 ]
 
 { #category : 'accessing' }
 ShiftClassBuilder >> tag: anObject [
 
-	tag := anObject
+	self definition tag: anObject
 ]
 
 { #category : 'building' }
 ShiftClassBuilder >> tryToFillOldClass [
 
 	oldClass ifNotNil: [ ^ self ].
-	name ifNil: [ ^ self ].
-	self oldClass: (self installingEnvironment at: name ifAbsent: [ nil ])
+	self name ifNil: [ ^ self ].
+	self oldClass: (self installingEnvironment at: self name ifAbsent: [ nil ])
 ]
 
 { #category : 'building' }
@@ -735,20 +665,38 @@ ShiftClassBuilder >> useStrictSuperclass [
 ]
 
 { #category : 'private' }
-ShiftClassBuilder >> validateClassName [
-	name ifNil: [ ^self ].
+ShiftClassBuilder >> validateSlotsOfSubclasses [
+	"The subclasses of the class I replace must not define a slot that my slots or the slots of my superclass now define"
 
-	"I try to convert to symbol, if there is an error the next guard will catch it"
-	[ name := name asSymbol ] on: Error do: [  ].
+	| slotNames classSlotNames superclassSlots superclassClassSlots |
+	oldClass ifNil: [ ^ self ].
 
-	name isSymbol ifFalse:[InvalidGlobalName
-				signal: 'Global names should be symbols'
-				for: name].
+	superclassSlots := #(  ).
+	superclassClassSlots := #(  ).
+	self superclass ifNotNil: [ :aSuperclass |
+		superclassSlots := aSuperclass allSlots.
+		superclassClassSlots := aSuperclass class allSlots ].
 
-	name isValidGlobalName ifFalse: [
-		InvalidGlobalName signal: 'Class name is not a valid global name. It must start with uppercase letter and continue with alphanumeric characters or underscore. Default names used in class or trait templates are not allowed.' for: name ].
+	slotNames := superclassSlots , self slots collect: [ :slot | slot name ].
+	classSlotNames := superclassClassSlots , self classSlots collect: [ :slot | slot name ].
 
-	DangerousClassNotifier check: name
+	oldClass allSubclassesDo: [ :aSubclass |
+		aSubclass slots do: [ :anotherSlot |
+			(slotNames includes: anotherSlot name) ifTrue: [
+				DuplicatedSlotName new
+					oldSlot: anotherSlot;
+					newSlot: nil;
+					host: aSubclass;
+					signal ] ] ].
+
+	oldClass allSubclassesDo: [ :aSubclass |
+		aSubclass class slots do: [ :anotherSlot |
+			(classSlotNames includes: anotherSlot name) ifTrue: [
+				DuplicatedSlotName new
+					oldSlot: anotherSlot;
+					newSlot: nil;
+					host: aSubclass class;
+					signal ] ] ]
 ]
 
 { #category : 'private' }

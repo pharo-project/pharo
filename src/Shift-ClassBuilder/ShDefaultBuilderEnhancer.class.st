@@ -3,6 +3,10 @@ I am notified of all the events and modifications performed by the ShiftClassBui
 
 I am the point of extension to add new features to it in a modular way.
 Also I can configure the builder to add more comparers or do additional things.
+
+One enhancer at most applies to a class: `ShiftClassBuilder>>#detectBuilderEnhancer` uses the subclass whose `isApplicableFor:` answers true, the most specific one when a subclass of it applies too, and me when none does. It signals an error when unrelated enhancers apply, because none of them knows how to build what the others add.
+
+A package that adds data to a class definition, such as Traits, reads it from an existing class in my class side `readInstanceSideOf:into:` and `readClassSideOf:into:`. See `ShClassDefinition`.
 "
 Class {
 	#name : 'ShDefaultBuilderEnhancer',
@@ -17,6 +21,16 @@ ShDefaultBuilderEnhancer class >> isApplicableFor: aBuilder [
 	^ false
 ]
 
+{ #category : 'reading' }
+ShDefaultBuilderEnhancer class >> readClassSideOf: aClass into: aDefinition [
+	"Read from aClass the class-side data that I add to a class definition. See #readInstanceSideOf:into:. I add no data"
+]
+
+{ #category : 'reading' }
+ShDefaultBuilderEnhancer class >> readInstanceSideOf: aClass into: aDefinition [
+	"Read from aClass the instance-side data that I add to a class definition, and store it in aDefinition with ShClassDefinition>>#extensionAt:put:. Every enhancer reads its data, whether it applies to aClass or not, so that the definition of a class is complete. I add no data"
+]
+
 { #category : 'class modifications' }
 ShDefaultBuilderEnhancer >> afterMethodsCompiled: builder [
 ]
@@ -28,13 +42,13 @@ ShDefaultBuilderEnhancer >> afterMigratingClass: aBuilder installer: anInstaller
 { #category : 'accessing' }
 ShDefaultBuilderEnhancer >> allSlotsForBuilder: aBuilder [
 
-	^ aBuilder layoutDefinition allSlots
+	^ aBuilder definition allSlots
 ]
 
 { #category : 'accessing' }
 ShDefaultBuilderEnhancer >> allSlotsToInstallForBuilder: aBuilder [
 
-	^ aBuilder layoutDefinition allSlots
+	^ aBuilder definition allSlots
 ]
 
 { #category : 'migrating' }
@@ -58,10 +72,6 @@ ShDefaultBuilderEnhancer >> configureClass: newClass superclass: superclass with
 { #category : 'class modifications' }
 ShDefaultBuilderEnhancer >> configureMetaclass: newMetaclass superclass: superclass withLayoutType: aLayoutType slots: classSlots [
 	newMetaclass superclass: superclass withLayoutType: aLayoutType slots: classSlots
-]
-
-{ #category : 'initialization' }
-ShDefaultBuilderEnhancer >> fillBuilder: aBuilder from: aClass [
 ]
 
 { #category : 'migrating' }
