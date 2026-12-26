@@ -28,6 +28,7 @@ Class {
 		'lastRefresh'
 	],
 	#classVars : [
+		'RefreshDelay',
 		'UniqueInstance'
 	],
 	#classInstVars : [
@@ -42,6 +43,12 @@ Class {
 { #category : 'cleanup' }
 SystemProgressMorph class >> cleanUp [
 	self reset
+]
+
+{ #category : 'defaults' }
+SystemProgressMorph class >> defaultRefreshDelay [
+
+	^ 200
 ]
 
 { #category : 'enabling/disabling' }
@@ -117,6 +124,19 @@ SystemProgressMorph class >> initialize [
 	self reset
 ]
 
+{ #category : 'accessing' }
+SystemProgressMorph class >> refreshDelay [
+	"Answer the minimum number of milliseconds between two redraws of the progress bars while a job blocks the UI process. Each redraw can wait for the screen to refresh, so a short delay slows the job down."
+
+	^ RefreshDelay ifNil: [ RefreshDelay := self defaultRefreshDelay ]
+]
+
+{ #category : 'accessing' }
+SystemProgressMorph class >> refreshDelay: aNumberOfMilliseconds [
+
+	RefreshDelay := aNumberOfMilliseconds
+]
+
 { #category : 'class initialization' }
 SystemProgressMorph class >> reset [
 	<script>
@@ -153,7 +173,14 @@ SystemProgressMorph class >> settingOn: aBuilder [
 					domainValues: {
 							('bottom' -> 0.95).
 							('middle' -> 0.5).
-							('top' -> 0) } ]
+							('top' -> 0) }.
+
+				(aBuilder range: #refreshDelay)
+					target: self;
+					defaultValue: self defaultRefreshDelay;
+					label: 'Refresh delay (ms)';
+					description: 'Minimum time between two redraws of a progress bar while a job blocks the UI. A longer delay makes such jobs faster, but the bar less smooth.';
+					range: (0 to: 1000 by: 10) ]
 ]
 
 { #category : 'instance creation' }
@@ -403,7 +430,7 @@ SystemProgressMorph >> update: aSymbol [
 		ifTrue: [ self updateWidth ].
 
 
-	msRefreshRate := 60 "roughly 16 times per second".
+	msRefreshRate := self class refreshDelay.
 	isTimeForRefresh := Time millisecondClockValue - self lastRefresh >= msRefreshRate.
 	(self isInWorld and: [ isTimeForRefresh ]) ifFalse: [ ^ self ].
 

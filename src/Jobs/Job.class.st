@@ -9,7 +9,7 @@ A Job is a task to run and potentially notified to the user.
 		] ]  asJob run
 
 
-Note: The morphic implementation of the progress bar updates itself only if it was not updated since 60ms. This means that if you set the progress and the title in two different call, the bar will be updated only once. Please use #progress:title: or #currentValue:title: in order to update both at the same time.
+Note: The morphic implementation of the progress bar updates itself at most once per refresh delay (200ms by default, see the Progress Bar settings). This means that if you set the progress and the title in two different call, the bar will be updated only once. Please use #progress:title: or #currentValue:title: in order to update both at the same time.
 "
 Class {
 	#name : 'Job',
@@ -206,7 +206,7 @@ Job >> currentValue [
 
 { #category : 'accessing' }
 Job >> currentValue: aNumber [
-	"WARNING: If you want to update the progress and the message, use #currentValue:title: instead because the progress bar framework accept edits only each 60ms. If you do it in two steps, the last one will not update."
+	"WARNING: If you want to update the progress and the message, use #currentValue:title: instead because the progress bar framework accept edits only once per refresh delay. If you do it in two steps, the last one will not update."
 
 	currentValue := aNumber.
 	self announceChange
@@ -377,7 +377,7 @@ Job >> progress [
 Job >> progress: aNormalizedFloat [
 	"Set the progress: 0.0 - 1.0
 	
-	WARNING: If you want to update the progress and the message, use #progress:title: instead because the progress bar framework accept edits only each 60ms. If you do it in two steps, the last one will not update."
+	WARNING: If you want to update the progress and the message, use #progress:title: instead because the progress bar framework accept edits only once per refresh delay. If you do it in two steps, the last one will not update."
 
 	self setProgressTo: aNormalizedFloat.
 	self announceChange
@@ -429,7 +429,7 @@ Job >> title [
 
 { #category : 'accessing' }
 Job >> title: anObject [
-	"WARNING: If you want to update the progress and the message, use #progress:title: instead because the progress bar framework accept edits only each 60ms. If you do it in two steps, the last one will not update."
+	"WARNING: If you want to update the progress and the message, use #progress:title: instead because the progress bar framework accept edits only once per refresh delay. If you do it in two steps, the last one will not update."
 
 	title := anObject.
 	self announceChange
