@@ -75,7 +75,7 @@ TKTTaskExecution >> runner: aRunner [
 { #category : 'states' }
 TKTTaskExecution >> setCancelStateWithReason: aReason [
 
-	state := TKTCancelledTaskState new
+	state := TKTCancelledTaskState reason: aReason
 ]
 
 { #category : 'states' }

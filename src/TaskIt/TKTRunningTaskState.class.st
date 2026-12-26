@@ -12,15 +12,11 @@ Class {
 { #category : 'cancelling' }
 TKTRunningTaskState >> cancelTaskExecution: aTaskExecution reason: aReason [
 
-	| cancelState activeContext timeoutContext |
+	"Wake a task that waits on a semaphore when the timeout expires."
 
-	cancelState := TKTCancelledTaskState reason: aReason.
-
-	activeContext := aTaskExecution executionProcess suspendedContext.
-	timeoutContext := [ cancelState signalCancelledException ] asContext.
-	timeoutContext privSender: activeContext.
-	aTaskExecution executionProcess suspendedContext: timeoutContext.
-	aTaskExecution setCancelStateWithReason: aReason
+	aTaskExecution setCancelStateWithReason: aReason.
+	aTaskExecution executionProcess signalException:
+		(TKTCancelledTaskException new messageText: aReason; yourself)
 ]
 
 { #category : 'testing' }
