@@ -159,6 +159,9 @@ ${VM} "${METACELLO_IMAGE_NAME}.image" st ${BOOTSTRAP_REPOSITORY}/bootstrap/scrip
 git clone https://github.com/pharo-vcs/tonel.git -b "Pharo${PHARO_MAJOR}" "${BOOTSTRAP_CACHE}/tonel"
 ${VM} "${METACELLO_IMAGE_NAME}.image" metacello install --signalErrorOnWarning "filetree://${BOOTSTRAP_CACHE}/tonel" Tonel --groups core
 
+# Verify Tonel method ordering in repository sources using TonelParser
+${VM} "${METACELLO_IMAGE_NAME}.image" st --quit "${BOOTSTRAP_REPOSITORY}/bootstrap/scripts/checkTonelOrder.st" "${BOOTSTRAP_REPOSITORY}/src"
+
 #We need the next line because we will reload Tonel from github and this could cause some trouble later
 zip "${METACELLO_IMAGE_NAME}.zip" ${METACELLO_IMAGE_NAME}.*
 
