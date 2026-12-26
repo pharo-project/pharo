@@ -136,6 +136,35 @@ ClyBrowserContextAbstractTest >> packageContext [
 ]
 
 { #category : 'running' }
+ClyBrowserContextAbstractTest >> run [
+
+	| result |
+	self runInUIProcess: [ result := super run ].
+	^ result
+]
+
+{ #category : 'running' }
+ClyBrowserContextAbstractTest >> run: aResult [
+
+	| result |
+	self runInUIProcess: [ result := super run: aResult ].
+	^ result
+]
+
+{ #category : 'private' }
+ClyBrowserContextAbstractTest >> runInUIProcess: aBlock [
+	"I run in the Morphic UI process. Otherwise it can lay out the opened browser window and run deferred ClyDataSourceUpdateScheduler updates concurrently with the test."
+
+	| uiProcess finished |
+	uiProcess := MorphicUIManager uiProcess.
+	(uiProcess isNil or: [ uiProcess isTerminated or: [ uiProcess == Processor activeProcess ] ]) ifTrue: [ ^ aBlock value ].
+
+	finished := Semaphore new.
+	self currentWorld defer: [ aBlock ensure: [ finished signal ] ].
+	finished wait
+]
+
+{ #category : 'running' }
 ClyBrowserContextAbstractTest >> setUp [
 	super setUp.
 	
