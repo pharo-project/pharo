@@ -1099,7 +1099,14 @@ String >> copyUpToSubstring: aSubstring [
 
 { #category : 'converting' }
 String >> correctAgainst: wordList [
-	"Correct the receiver: assume it is a misspelled word and return the (maximum of five) nearest words in the wordList.  Depends on the scoring scheme of alike:"
+	"Assume the receiver is a misspelled word. Answer the words of wordList that look like it, best match first, as an OrderedCollection of at most ten words.
+	The score of a word is given by #alike:. Words with a score lower than half the size of the receiver (at most 3) are dropped.
+	To correct against several lists, see #correctAgainst:continuedFrom:."
+
+	"('hellp' correctAgainst: #('hello' 'world' 'help')) asArray >>> #('help' 'hello')"
+	"('mehtod' correctAgainst: #('method' 'methods' 'class')) asArray >>> #('method' 'methods')"
+	"('xyz' correctAgainst: #('hello' 'world')) isEmpty >>> true"
+
 	| results |
 	results := self correctAgainst: wordList continuedFrom: nil.
 	results := self correctAgainst: nil continuedFrom: results.
@@ -1108,7 +1115,13 @@ String >> correctAgainst: wordList [
 
 { #category : 'converting' }
 String >> correctAgainst: wordList continuedFrom: oldCollection [
-	"Like correctAgainst:.  Use when you want to correct against several lists, give nil as the first oldCollection, and nil as the last wordList."
+	"Like #correctAgainst:, but for several lists. Call me once per list: give nil as oldCollection the first time, then the result of the previous call.
+	Until the end, I answer the choices found so far, with their scores. To get the words, call me a last time with nil as wordList."
+
+	"| choices |
+	choices := 'hellp' correctAgainst: #('hello' 'world') continuedFrom: nil.
+	choices := 'hellp' correctAgainst: #('help' 'yellow') continuedFrom: choices.
+	('hellp' correctAgainst: nil continuedFrom: choices) asArray >>> #('help' 'hello')"
 
 	^ wordList
 		ifNil: [ self correctAgainstEnumerator: nil
