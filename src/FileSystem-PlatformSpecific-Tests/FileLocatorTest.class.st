@@ -280,6 +280,40 @@ FileLocatorTest >> testParent [
 	self assert: locator parent resolve equals: FileLocator imageDirectory resolve
 ]
 
+{ #category : 'tests - compatibility' }
+FileLocatorTest >> testRenameToDoesNotChangeTheLocator [
+
+	| suffix renamed |
+	suffix := UUID new asString36.
+	locator := FileLocator imageDirectory / ('testRenameTo_old-' , suffix).
+	[
+		locator ensureCreateFile.
+		renamed := locator renameTo: 'testRenameTo_new-' , suffix.
+
+		self assert: locator basename equals: 'testRenameTo_old-' , suffix.
+		self deny: locator exists.
+		self assert: renamed basename equals: 'testRenameTo_new-' , suffix.
+		self assert: renamed exists ] ensure: [
+		locator ensureDelete.
+		(FileLocator imageDirectory / ('testRenameTo_new-' , suffix)) ensureDelete ]
+]
+
+{ #category : 'tests - compatibility' }
+FileLocatorTest >> testRenameToOfACopyDoesNotChangeTheOriginal [
+
+	| suffix copy |
+	suffix := UUID new asString36.
+	locator := FileLocator imageDirectory / ('testRenameTo_old-' , suffix).
+	[
+		locator ensureCreateFile.
+		copy := locator copy.
+		copy renameTo: 'testRenameTo_new-' , suffix.
+
+		self assert: locator basename equals: 'testRenameTo_old-' , suffix ] ensure: [
+		locator ensureDelete.
+		(FileLocator imageDirectory / ('testRenameTo_new-' , suffix)) ensureDelete ]
+]
+
 { #category : 'tests - resolution' }
 FileLocatorTest >> testResolveAbsoluteReference [
 	| result reference |

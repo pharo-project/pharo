@@ -857,7 +857,7 @@ FileReferenceTest >> testRelativeToReference [
 { #category : 'tests' }
 FileReferenceTest >> testRename [
 	| file tmp originalFullName |
-	[ file := (FileLocator imageDirectory / 'oldName') ensureCreateFile.
+	[ file := (FileLocator imageDirectory / 'oldName') asFileReference ensureCreateFile.
 	originalFullName := file fullName.
 	tmp := (FileLocator imageDirectory / 'tmp') ensureCreateDirectory.
 	file renameTo: 'newName'.
