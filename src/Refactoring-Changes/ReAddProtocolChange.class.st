@@ -20,7 +20,7 @@ ReAddProtocolChange class >> addProtocolNamed: aString in: aClass [
 { #category : 'converting' }
 ReAddProtocolChange >> asUndoOperation [
 
-	^ ReRemoveProtocolChange removeProtocolNamed: protocol in: self changeClass
+	^ changeFactory removeProtocolNamed: protocol in: self changeClass
 ]
 
 { #category : 'printing' }
