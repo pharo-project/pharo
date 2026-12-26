@@ -320,13 +320,16 @@ NumberParser >> nextIntegerBase: aRadix [
 NumberParser >> nextIntegerBase: aRadix ifFail: aBlock [
 	"Form an integer with optional sign and following digits from sourceStream."
 
-	| isNeg value |
-	isNeg := self peekSignIsMinus.
-	value := self nextUnsignedIntegerOrNilBase: aRadix.
-	value ifNil: [^aBlock value].
-	^isNeg
-		ifTrue: [value negated]
-		ifFalse: [value]
+	| isNeg value oldFailBlock |
+	oldFailBlock := failBlock.
+	failBlock := [ ^ aBlock value ].
+	^ [
+		  isNeg := self peekSignIsMinus.
+		  value := self nextUnsignedIntegerOrNilBase: aRadix.
+		  value ifNil: [ ^ aBlock value ].
+		  isNeg
+			  ifTrue: [ value negated ]
+			  ifFalse: [ value ] ] ensure: [ failBlock := oldFailBlock ]
 ]
 
 { #category : 'private - parsing - large int' }
@@ -448,10 +451,13 @@ NumberParser >> nextUnsignedIntegerBase: aRadix ifFail: errorBlock [
 	Answer this integer, or execute errorBlock if no digit found.
 	Count the number of digits and the position of lastNonZero digit and store them in instVar"
 
-	| value |
-	value := self nextUnsignedIntegerOrNilBase: aRadix.
-	value ifNil: [^errorBlock value].
-	^value
+	| value oldFailBlock |
+	oldFailBlock := failBlock.
+	failBlock := [ ^ errorBlock value ].
+	^ [
+		  value := self nextUnsignedIntegerOrNilBase: aRadix.
+		  value ifNil: [ ^ errorBlock value ].
+		  value ] ensure: [ failBlock := oldFailBlock ]
 ]
 
 { #category : 'parsing' }
