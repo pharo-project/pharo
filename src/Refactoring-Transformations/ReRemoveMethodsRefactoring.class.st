@@ -70,15 +70,22 @@ ReRemoveMethodsRefactoring >> applicabilityPreconditions [
 { #category : 'preconditions' }
 ReRemoveMethodsRefactoring >> breakingChangePreconditions [
 
-	refactorings do: [ :ref | ref checkSuperMethods ].
+    self checkSuperMethodsCheckingSenders: false.
 
-	^ { self preconditionHaveNoSenders }
+    ^ { self preconditionHaveNoSenders }
 ]
 
 { #category : 'preconditions' }
 ReRemoveMethodsRefactoring >> checkSuperMethods [
-	
-	refactorings do: [ :ref | ref checkSuperMethods ]
+
+    self checkSuperMethodsCheckingSenders: true
+]
+
+{ #category : 'preconditions' }
+ReRemoveMethodsRefactoring >> checkSuperMethodsCheckingSenders: checkSenders [
+
+    refactorings do: [ :ref |
+        ref checkSuperMethodsCheckingSenders: checkSenders ]
 ]
 
 { #category : 'initialization' }

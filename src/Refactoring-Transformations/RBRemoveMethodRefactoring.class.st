@@ -99,17 +99,24 @@ RBRemoveMethodRefactoring >> checkReferencesToSuperSendsToAnyOf: superMessages [
 { #category : 'preconditions' }
 RBRemoveMethodRefactoring >> checkSuperMethods [
 
+    ^ self checkSuperMethodsCheckingSenders: true
+]
 
-	(self justSendsSuper: selector) ifFalse: [ ^ true ].
-	
-	(self superclassEquivalentlyDefines: selector)
-		ifTrue:
-			[(class parseTreeForSelector: selector) superMessages ifNotEmpty:
-					[self checkReferencesToSuperSendsToAnyOf: selector]]
+{ #category : 'preconditions' }
+RBRemoveMethodRefactoring >> checkSuperMethodsCheckingSenders: checkSenders [
 
-		ifFalse: [self checkReferencesToAnyOf: selector].
+    (self justSendsSuper: selector) ifFalse: [ ^ true ].
 
-	^ true
+    (self superclassEquivalentlyDefines: selector)
+        ifTrue: [
+            (class parseTreeForSelector: selector) superMessages
+                ifNotEmpty: [
+                    self checkReferencesToSuperSendsToAnyOf: selector ] ]
+        ifFalse: [
+            checkSenders ifTrue: [
+                self checkReferencesToAnyOf: selector ] ].
+
+    ^ true
 ]
 
 { #category : 'preconditions' }
