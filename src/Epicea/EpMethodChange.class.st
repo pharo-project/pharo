@@ -41,6 +41,16 @@ EpMethodChange >> isEpMethodChange [
 	^ true
 ]
 
+{ #category : 'testing' }
+EpMethodChange >> matches: aString [
+	"Answer <true> if the receiver's affected name or method source code matches aString"
+
+	^ (super matches: aString) or: [
+		  self methodAffectedSourceCode
+			  ifNil: [ false ]
+			  ifNotNil: [ :source | source asLowercase includesSubstring: aString asLowercase ] ]
+]
+
 { #category : 'accessing' }
 EpMethodChange >> methodAffected [
 
