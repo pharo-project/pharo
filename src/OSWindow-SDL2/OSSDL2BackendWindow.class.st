@@ -671,6 +671,7 @@ OSSDL2BackendWindow >> toggleBorderOn [
 OSSDL2BackendWindow >> updateToNewResolution [
 
 	"Force the regeneration of the renderer because we have a new resolution"
+	renderer ifNil: [ ^ self ].
 	renderer destroy.
 	renderer validate.
 	renderer updateAll
