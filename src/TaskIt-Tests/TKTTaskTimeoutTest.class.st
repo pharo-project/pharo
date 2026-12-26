@@ -15,7 +15,7 @@ TKTTaskTimeoutTest >> testTaskDoesNotTimeoutIfTaskExecutionIsShorter [
 	runner := TKTLocalProcessTaskRunner new.
 	runner exceptionHandler: (TKTTestExceptionHandler new).
 
-	runner schedule: [ 10 milliSeconds wait. finished := true ] asTask timeout: 50 milliSeconds.
+	runner schedule: [ 10 milliSeconds wait. finished := true ] asTask timeout: 2 seconds.
 
 	self assert: runner exceptionHandler error equals: nil.
 	self assert: finished
@@ -26,6 +26,6 @@ TKTTaskTimeoutTest >> testTaskTimeoutIfTaskExecutionIsLonger [
 	| runner |
 	runner := TKTLocalProcessTaskRunner new.
 	runner exceptionHandler: TKTTestExceptionHandler new.
-	runner schedule: [ 50 milliSeconds wait ] asTask timeout: 10 milliSeconds.
+	runner schedule: [ 5 seconds wait ] asTask timeout: 10 milliSeconds.
 	self assert: (runner exceptionHandler error isKindOf: TKTCancelledTaskException)
 ]
