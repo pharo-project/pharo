@@ -16,6 +16,18 @@ Class {
 	#tag : 'Base'
 }
 
+{ #category : 'accessing' }
+AtomicSharedQueue >> flush: aFlushBlock [
+
+	^ [ super flush: aFlushBlock ] ensure: [ self signalRemainingItems ]
+]
+
+{ #category : 'accessing' }
+AtomicSharedQueue >> flushAllSuchThat: aBlock [
+
+	^ [ super flushAllSuchThat: aBlock ] ensure: [ self signalRemainingItems ]
+]
+
 { #category : 'initialization' }
 AtomicSharedQueue >> initialize [
 	super initialize.
@@ -24,14 +36,14 @@ AtomicSharedQueue >> initialize [
 
 { #category : 'accessing' }
 AtomicSharedQueue >> next [
-	"Fetch the next item from queue. If queue is locked or empty, block the sender until operation can complete"
+	"Wait for an item if another reader holds the queue or the queue is empty."
 
 	| result |
 
 	[ | keepWaiting |
 		keepWaiting := false.
 		result := self nextIfNone: [ keepWaiting := true ].
-		"Look again before the wait: a writer can have put an item in after this reader reset the signals. #isEmpty answers true for a locked queue, and the reader that has the lock gives a signal after its read."
+		"A writer can add an item just before the reader resets the signals. Check the queue again before the wait."
 		keepWaiting ] whileTrue: [ self isEmpty ifTrue: [ self waitForNewItems ] ].
 
 	^ result
@@ -39,15 +51,21 @@ AtomicSharedQueue >> next [
 
 { #category : 'accessing' }
 AtomicSharedQueue >> nextIfNone: aBlock [
-	"A reader that woke for a later item can have found the queue locked by this reader. That reader waits again, and the signal for its item is used. Give a signal when items are left."
+	"Wake another reader before the caller runs the fallback block. That block can wait."
 
 	| failed result |
 
 	failed := false.
-	result := super nextIfNone: [ failed := true ].
+	result := [ super nextIfNone: [ failed := true ] ]
+		ensure: [ self signalRemainingItems ].
 	failed ifTrue: [ ^ aBlock value ].
-	self isEmpty ifFalse: [ self signalAddedNewItem ].
 	^ result
+]
+
+{ #category : 'accessing' }
+AtomicSharedQueue >> nextOrNilSuchThat: aBlock [
+
+	^ [ super nextOrNilSuchThat: aBlock ] ensure: [ self signalRemainingItems ]
 ]
 
 { #category : 'signaling' }
@@ -59,6 +77,14 @@ AtomicSharedQueue >> signalAddedNewItem [
 AtomicSharedQueue >> signalNoMoreItems [
 	"queue is empty, reset sema signals"
 	availSema consumeAllSignals
+]
+
+{ #category : 'signaling' }
+AtomicSharedQueue >> signalRemainingItems [
+	"A reader can use a signal while another process holds the queue lock.
+	Wake a reader if an item remains after the operation."
+
+	self isEmpty ifFalse: [ self signalAddedNewItem ]
 ]
 
 { #category : 'signaling' }
