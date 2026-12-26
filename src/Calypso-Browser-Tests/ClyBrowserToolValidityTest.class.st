@@ -25,7 +25,7 @@ ClyBrowserToolValidityTest >> mockPackage [
 { #category : 'accessing' }
 ClyBrowserToolValidityTest >> mockPackageName [
 
-	^ 'MockPackageForTestingCalypso'.
+	^ #MockPackageForTestingCalypso.
 ]
 
 { #category : 'running' }
@@ -214,7 +214,6 @@ ClyBrowserToolValidityTest >> testPackageSelectionAfterPackageCreation [
 	self 
 		assertCollection: (self packageContext selectedPackageItems collect: #name)
 		equals: (Array with: self mockPackageName).
-
 ]
 
 { #category : 'tests' }
