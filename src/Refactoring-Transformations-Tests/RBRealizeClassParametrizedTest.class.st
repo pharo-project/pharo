@@ -25,14 +25,14 @@ RBRealizeClassParametrizedTest >> addSomeAbstractMethods [
 
 { #category : 'accessing' }
 RBRealizeClassParametrizedTest >> constructor [
-	^ #model:className:
+	^ #className:
 ]
 
 { #category : 'tests' }
 RBRealizeClassParametrizedTest >> testClassWithoutChanges [
 	self proceedThroughWarning: [
 		self executeRefactoring:
-			(self createRefactoringWithArguments: { model . #RBLintRuleTestData}) ].
+			(self createRefactoringWithArguments: { #RBLintRuleTestData}) ].
 	self assert: model changes changes isEmpty
 ]
 
@@ -43,7 +43,7 @@ RBRealizeClassParametrizedTest >> testRealizeAbstractClass [
 	self addSomeAbstractMethods.
 	self proceedThroughWarning: [
 		self executeRefactoring:
-			(self createRefactoringWithArguments:  { model . #RBFooLintRuleTestData}) ].
+			(self createRefactoringWithArguments:  { #RBFooLintRuleTestData}) ].
 	self assert: (class parseTreeForSelector: #isEmpty) equals:
 	(self parseMethod: 'isEmpty
 		self shouldBeImplemented').
@@ -60,7 +60,7 @@ RBRealizeClassParametrizedTest >> testRealizeClass [
 	| class |
 	class := model classNamed: #RBFooLintRuleTestData.
 	self executeRefactoring:
-		(self createRefactoringWithArguments:  { model . #RBFooLintRuleTestData }).
+		(self createRefactoringWithArguments:  { #RBFooLintRuleTestData }).
 	self assert: (class parseTreeForSelector: #isEmpty) equals:
 	(self parseMethod: 'isEmpty
 		self shouldBeImplemented').
@@ -79,7 +79,7 @@ RBRealizeClassParametrizedTest >> testRealizeWithAbstractSubclass [
 	class compile: 'foo: arg1 bar: arg2 self subclassResponsibility' classified: 'accessing'.
 	self proceedThroughWarning: [
 		self executeRefactoring:
-			(self createRefactoringWithArguments: { model . #RBFooLintRuleTestData }) ].
+			(self createRefactoringWithArguments: { #RBFooLintRuleTestData }) ].
 	class := model classNamed: #RBFooLintRuleTestData.
 	self assert: (class parseTreeForSelector: #isEmpty) equals:
 	(self parseMethod: 'isEmpty

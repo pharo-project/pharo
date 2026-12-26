@@ -82,6 +82,28 @@ ReflectivityControlTest >> testAfterAssignment [
 ]
 
 { #category : 'tests - after' }
+ReflectivityControlTest >> testAfterAssignmentWithAfterMethod [
+
+	| assignmentNode methodNode collection |
+	collection := OrderedCollection new.
+	methodNode := (ReflectivityExamples >> #exampleAssignment) ast.
+	assignmentNode := (ReflectivityExamples >> #exampleAssignment) assignmentNodes first.
+	link := MetaLink new
+		        metaObject: [ collection add: #assignment ];
+		        selector: #value;
+		        control: #after.
+	link2 := MetaLink new
+		         metaObject: [ collection add: #method ];
+		         selector: #value;
+		         control: #after.
+	assignmentNode link: link.
+	methodNode link: link2.
+
+	self assert: ReflectivityExamples new exampleAssignment equals: 3.
+	self assertCollection: collection equals: #( #assignment #method ) asOrderedCollection
+]
+
+{ #category : 'tests - after' }
 ReflectivityControlTest >> testAfterBlock [
 	| blockNode |
 	blockNode := (ReflectivityExamples >> #exampleBlock) ast statements first value receiver.
@@ -433,6 +455,27 @@ ReflectivityControlTest >> testAfterVariableNode [
 ]
 
 { #category : 'tests' }
+ReflectivityControlTest >> testBeforeAndAfterMethod [
+
+	| methodNode collection |
+	collection := OrderedCollection new.
+	methodNode := (ReflectivityExamples >> #exampleMethod) ast.
+	link := MetaLink new
+		        metaObject: [ collection add: #before ];
+		        selector: #value;
+		        control: #before.
+	link2 := MetaLink new
+		         metaObject: [ collection add: #after ];
+		         selector: #value;
+		         control: #after.
+	methodNode link: link.
+	methodNode link: link2.
+
+	self assert: ReflectivityExamples new exampleMethod equals: 5.
+	self assertCollection: collection equals: #( #before #after ) asOrderedCollection
+]
+
+{ #category : 'tests' }
 ReflectivityControlTest >> testBeforeAndAfterSend [
 
 	| sendNode collection |
@@ -498,6 +541,28 @@ ReflectivityControlTest >> testBeforeAssignment [
 	self assert: ReflectivityExamples new exampleAssignment equals: 3.
 	self assert: tag equals: #yes.
 	self assert: (ReflectivityExamples >> #exampleAssignment) class equals: CompiledMethod
+]
+
+{ #category : 'tests - before' }
+ReflectivityControlTest >> testBeforeAssignmentWithAfterMethod [
+
+	| assignmentNode methodNode collection |
+	collection := OrderedCollection new.
+	methodNode := (ReflectivityExamples >> #exampleAssignment) ast.
+	assignmentNode := (ReflectivityExamples >> #exampleAssignment) assignmentNodes first.
+	link := MetaLink new
+		        metaObject: [ collection add: #assignment ];
+		        selector: #value;
+		        control: #before.
+	link2 := MetaLink new
+		         metaObject: [ collection add: #method ];
+		         selector: #value;
+		         control: #after.
+	assignmentNode link: link.
+	methodNode link: link2.
+
+	self assert: ReflectivityExamples new exampleAssignment equals: 3.
+	self assertCollection: collection equals: #( #assignment #method ) asOrderedCollection
 ]
 
 { #category : 'tests - before' }

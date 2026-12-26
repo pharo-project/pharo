@@ -39,3 +39,21 @@ PolygonMorphTest >> testBoundsBug1035 [
 	self assert: aMorph fullBounds equals: (0 @ 0 extent: 100 @ 100).
 	self assert: submorph bounds equals: (10 @ 10 corner: 90 @ 90)
 ]
+
+{ #category : 'tests' }
+PolygonMorphTest >> testIntersects [
+
+	| polygon |
+	polygon := PolygonMorph
+		           vertices: {
+			           (0 @ 0).
+			           (100 @ 0).
+			           (50 @ 80) }
+		           color: Color red
+		           borderWidth: 1
+		           borderColor: Color black.
+	self assert: (polygon intersects: (40 @ -10 corner: 60 @ 10)).
+	"in the bounds, but no segment passes there"
+	self deny: (polygon intersects: (0 @ 60 corner: 10 @ 70)).
+	self deny: (polygon intersects: (200 @ 200 corner: 210 @ 210))
+]

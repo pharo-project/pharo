@@ -92,7 +92,7 @@ TraitedMetaclass >> findOriginClassOf: aMethod [
 	(aMethod hasProperty: #traitSource)
 		ifTrue: [ ^ (aMethod propertyAt: #traitSource) innerClass ].
 
-	(self isLocalSelector: aMethod selector)
+	(self includesLocalSelector: aMethod selector)
 		ifTrue: [ ^ self ].
 
 	^ (self traitComposition
@@ -110,7 +110,7 @@ TraitedMetaclass >> findOriginMethodOf: aMethod [
 	If it is an aliased or conflicting method, the method is look up in the whole trait composition"
 	<reflection: 'Class structural inspection - Selectors and methods inspection'>
 
-	(self isLocalSelector: aMethod selector)
+	(self includesLocalSelector: aMethod selector)
 		ifTrue: [ ^ aMethod].
 
 	(aMethod hasProperty: #traitSource)
@@ -133,7 +133,7 @@ TraitedMetaclass >> hasTraitComposition [
 { #category : 'testing - method dictionary' }
 TraitedMetaclass >> includesLocalSelector: aSymbol [
 	<reflection: 'Class structural inspection - Shared pool inspection'>
-	^ self isLocalSelector: aSymbol
+	^ localMethods includesKey: aSymbol
 ]
 
 { #category : 'testing' }
@@ -182,19 +182,13 @@ TraitedMetaclass >> isLocalAliasSelector: aSymbol [
 ]
 
 { #category : 'testing' }
-TraitedMetaclass >> isLocalSelector: aSelector [
-	<reflection: 'Class structural inspection - Selectors and methods inspection'>
-	^ localMethods includesKey: aSelector
-]
-
-{ #category : 'testing' }
 TraitedMetaclass >> isRejectedMethod: aSelector [
 	"Determine if the method is not to be installed in method dictionary"
 
 	| isFromClass isFromTraitedClass isTheTraitIUseDefinesTheSelector isMySuperclassTraitedClass |
 
 	"the selector is one of the local methods"
-	(self isLocalSelector: aSelector)
+	(self includesLocalSelector: aSelector)
 		ifTrue: [ ^ true ].
 
 	"If a trait I used define the selector, we do not reject"
@@ -222,7 +216,7 @@ TraitedMetaclass >> isSelectorToKeep: aSelector [
 	"I have to keep the local methods and the methods from TraitedClass
 	The methods from TraitedClass makes me a class suporting traits, without them I am a normal class"
 
-	^ (self isLocalSelector: aSelector)
+	^ (self includesLocalSelector: aSelector)
 		or: [ TraitedClass methodDict includesKey: aSelector ]
 ]
 

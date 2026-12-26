@@ -42,23 +42,25 @@ BuoyFormatter >> formatArrayBody: aSequenceNode [
 BuoyFormatter >> formatBlock: aBlockNode [
 
   | isMultiline isBodyTooLong |
-  isMultiline := self willBeMultiline: aBlockNode body.
+  isMultiline := self isMultilineBlock: aBlockNode.
 
   codeStream nextPutAll: self spacesInsideBlocksString.
 
-  self formatBlockArgumentsFor: aBlockNode.
-  self formatBlockCommentFor: aBlockNode.
+  self indent: ( isMultiline ifTrue: [ 1 ] ifFalse: [ 0 ] ) around: [
+      self formatBlockArgumentsFor: aBlockNode.
+      self formatBlockCommentFor: aBlockNode.
 
-  isBodyTooLong := self isLineTooLongWithNode: aBlockNode body.
+      isBodyTooLong := self isLineTooLongWithNode: aBlockNode body.
 
-  ( isMultiline or: [ isBodyTooLong ] )
-    ifTrue: [
-        self indentAround: [
-            ( self shouldPassNewLineAfterHeadOfBlock: aBlockNode ) ifTrue: [ self newLine ].
-            self visitSequenceNode: aBlockNode body
+      ( isMultiline or: [ isBodyTooLong ] )
+        ifTrue: [
+            self indent: ( isMultiline ifTrue: [ 0 ] ifFalse: [ 1 ] ) around: [
+                ( self shouldPassNewLineAfterHeadOfBlock: aBlockNode ) ifTrue: [ self newLine ].
+                self visitSequenceNode: aBlockNode body
+              ]
           ]
-      ]
-    ifFalse: [ self visitSequenceNode: aBlockNode body ].
+        ifFalse: [ self visitSequenceNode: aBlockNode body ]
+    ].
 
   ( self lineUpBlockBrackets and: [ isMultiline ] )
     ifTrue: [ self newLine ]

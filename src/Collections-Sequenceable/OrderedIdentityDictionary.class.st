@@ -30,6 +30,12 @@ OrderedIdentityDictionary >> indexOfKey: aKey ifAbsent: aBlock [
 ]
 
 { #category : 'private' }
+OrderedIdentityDictionary >> isKey: aKey sameAs: anotherKey [
+
+	^ aKey == anotherKey
+]
+
+{ #category : 'private' }
 OrderedIdentityDictionary >> orderedKeysIndexOf: aKey [
 	^ orderedKeys identityIndexOf: aKey
 ]

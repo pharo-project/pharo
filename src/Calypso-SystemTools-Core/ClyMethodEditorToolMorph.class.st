@@ -229,6 +229,10 @@ ClyMethodEditorToolMorph >> textChanged: aTextChanged [
 
 	super textChanged: aTextChanged.
 	textMorph segments copy do: #delete.
+	self hasUnacceptedEdits ifFalse: [
+		ast := self initializeAST.
+		self applyDecorations.
+		^ ast ].
 	ast := self currentEditedAST.
 	IconStyler new
 	   stylerClasses: {ErrorNodeStyler. SemanticWarningIconStyler };

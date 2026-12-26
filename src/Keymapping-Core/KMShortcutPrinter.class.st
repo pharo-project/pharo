@@ -56,7 +56,7 @@ KMShortcutPrinter >> mapSpecialCharacter: char [
 
 	char = KeyboardKey enter ifTrue: [ ^ 'Enter' ].
 	char = (KeyboardKey fromCharacter: Character space) ifTrue: [ ^ 'Space' ].
-	^ char	 name
+	^ self textFor: char
 ]
 
 { #category : 'private' }
@@ -72,6 +72,16 @@ KMShortcutPrinter >> shortcutModifiersOf: aShortcut [
 		ifTrue: [ modifiers := (modifiers copyWithout: 'Shift') copyWithFirst: 'Shift' ].
 
 	^ modifiers
+]
+
+{ #category : 'private' }
+KMShortcutPrinter >> textFor: aKeyboardKey [
+	"The name of a punctuation key is a word, like 'SLASH'. Answer its character instead, like '/'.
+	The value of a key for a printable ASCII character is the code of that character."
+
+	^ (aKeyboardKey value between: 33 and: 126)
+		  ifTrue: [ aKeyboardKey value asCharacter asString ]
+		  ifFalse: [ aKeyboardKey name ]
 ]
 
 { #category : 'visiting' }

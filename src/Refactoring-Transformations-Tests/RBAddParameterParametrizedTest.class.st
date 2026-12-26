@@ -251,7 +251,7 @@ RBAddParameterParametrizedTest >> testFailureBadDefaultValueForNewArgument [
 				 { newArg } }).
 	
 	newArg := RBArgumentName name: 'anObject' value: 'undefinedVariable'.
-	self shouldFail: (self createRefactoringWithArguments: {
+	self shouldFail: (self createRefactoringWithModel: self modelOnTestClasses andArguments: {
 				 #name.
 				 RBLintRuleTestData.
 				 #name:.

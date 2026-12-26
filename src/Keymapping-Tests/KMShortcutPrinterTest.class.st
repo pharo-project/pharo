@@ -35,6 +35,8 @@ KMShortcutPrinterTest class >> testParameters [
 			#platform -> UnixPlatform new.
 			#shortcut -> Character cr shift.
 			#result -> 'Shift+Enter' };
+		addCase: { #platform -> UnixPlatform new. #shortcut -> $/ meta. #result -> 'Ctrl+/' };
+		addCase: { #platform -> UnixPlatform new. #shortcut -> $- meta. #result -> 'Ctrl+-' };
 		"windows"
 		addCase: { #platform -> WinPlatform new. #shortcut -> $n meta. #result -> 'Ctrl+N' };
 		addCase: { #platform -> WinPlatform new. #shortcut -> $n command. #result -> 'Cmd+N' };
@@ -49,6 +51,8 @@ KMShortcutPrinterTest class >> testParameters [
 			#platform -> WinPlatform new.
 			#shortcut -> Character cr shift.
 			#result -> 'Shift+Enter' };
+		addCase: { #platform -> WinPlatform new. #shortcut -> $/ meta. #result -> 'Ctrl+/' };
+		addCase: { #platform -> WinPlatform new. #shortcut -> $- meta. #result -> 'Ctrl+-' };
 		"mac"
 		addCase: { #platform -> MacOSPlatform new. #shortcut -> $n command. #result -> (cmd, 'N') };
 		addCase: { #platform -> MacOSPlatform new. #shortcut -> $n control. #result -> (ctrl, 'N') };
@@ -62,6 +66,8 @@ KMShortcutPrinterTest class >> testParameters [
 			#platform -> MacOSPlatform new.
 			#shortcut -> Character cr shift.
 			#result -> (shift, enter) };
+		addCase: { #platform -> MacOSPlatform new. #shortcut -> $/ command. #result -> (cmd, '/') };
+		addCase: { #platform -> MacOSPlatform new. #shortcut -> $- command. #result -> (cmd, '-') };
 		addCase: { #platform -> MacOSPlatform new. #shortcut -> ($n shift , $m shift). #result -> (shift, 'N' , ',' , shift , 'M') };
 		addCase: { #platform -> UnixPlatform new. #shortcut -> ($n shift , $m shift). #result -> 'Shift+N,Shift+M' };
 		addCase: { #platform -> WinPlatform new. #shortcut -> ($n shift , $m shift). #result -> 'Shift+N,Shift+M' };

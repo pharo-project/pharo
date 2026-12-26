@@ -678,7 +678,7 @@ ReleaseTest >> testWorldMenuHasHelpForAllEntries [
 	"In this test we check that at least every terminal menu entry of the world menu has an help."
 
 	| menuElements |
-	menuElements := WorldState new menuBuilder itemList.
+	menuElements := WorldState new menuBuilder buildTree; itemList.
 
 	"Here we have the roots of the menu. We want the terminal menu entries."
 	[ menuElements allSatisfy: [ :each | each itemList isNil ] ]
