@@ -544,7 +544,7 @@ Process >> state [
 	It also is not available in minimal images)"
 	(suspendedContext isNil or: [
 		 suspendedContext isDead or: [
-			 suspendedContext method == (self class >> #endProcess) ] ])
+			 suspendedContext method == (self class lookupSelector: #endProcess) ] ])
 		ifTrue: [ ^ #terminated ].
 	"Any other process without a list is considered #suspended.
 	This is either a new process that has never been sent #resume,
