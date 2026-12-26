@@ -12,23 +12,25 @@ Class {
 { #category : 'running' }
 TKTParameterizedServiceTest >> tearDown [
 
-	(service isNotNil and: [service isRunning]) ifTrue: [
-		(service stop) waitForCompletion: 1 second ].
+	(service isNotNil and: [ service isRunning ]) ifTrue: [
+		service stop waitForCompletion: 5 seconds ].
 	super tearDown
 ]
 
 { #category : 'tests' }
 TKTParameterizedServiceTest >> testServiceExecutesStartUpOnStart [
 
-	| started |
+	| started done |
 	started := false.
+	done := Semaphore new.
 	service := TKTParameterizableService new.
 	service name: 'test service'.
-	service onSetUpDo: [ started := true ].
+	service onSetUpDo: [
+		started := true.
+		done signal ].
 	service start.
 
-	100 milliSeconds wait.
-
+	self deny: (done waitTimeoutSeconds: 5).
 	self assert: started
 ]
 
@@ -49,14 +51,16 @@ TKTParameterizedServiceTest >> testServiceExecutesTearDownOnStop [
 { #category : 'tests' }
 TKTParameterizedServiceTest >> testServiceRunsAfterStart [
 
-	| run |
+	| run done |
 	run := false.
+	done := Semaphore new.
 	service := TKTParameterizableService new.
 	service name: 'test service'.
-	service step: [ run := true ].
+	service step: [
+		run := true.
+		done signal ].
 	service start.
 
-	10 milliSeconds wait.
-
+	self deny: (done waitTimeoutSeconds: 5).
 	self assert: run
 ]
