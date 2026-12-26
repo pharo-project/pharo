@@ -15,9 +15,11 @@ TKTReadyTaskState >> cancelTaskExecution: aTaskExecution reason: aReason [
 	aTaskExecution setCancelStateWithReason: aReason
 ]
 
-{ #category : 'cancelling' }
+{ #category : 'executing' }
 TKTReadyTaskState >> performTaskExecution: aTaskExecution [
+
 	aTaskExecution setRunningState.
-	aTaskExecution doExecuteTask.
-	aTaskExecution setFinishedState
+	[ aTaskExecution doExecuteTask ] ensure: [
+		"A timer must not cancel the next task on this worker."
+		aTaskExecution isRunning ifTrue: [ aTaskExecution setFinishedState ] ]
 ]

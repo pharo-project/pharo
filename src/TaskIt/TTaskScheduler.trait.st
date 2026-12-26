@@ -55,9 +55,14 @@ TTaskScheduler >> privateSchedule: aTask [
 
 { #category : 'scheduling' }
 TTaskScheduler >> privateTimeout: timeout on: aTaskExecution [
+
+	| reason |
+
 	timeout wait.
-	aTaskExecution isFinished
-		ifFalse: [ aTaskExecution cancelWithReason: 'Timeout after: ' , timeout asString ]
+	aTaskExecution isRunning ifFalse: [ ^ self ].
+	reason := 'Timeout after: ' , timeout asString.
+	[ aTaskExecution isRunning ifTrue: [
+		aTaskExecution cancelWithReason: reason ] ] valueUnpreemptively
 ]
 
 { #category : 'scheduling' }
