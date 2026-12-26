@@ -14,12 +14,12 @@ BaselineOfEpicea >> baseline: spec [
 				package: 'Ombu';
 				package: 'Epicea' with: [ spec requires: 'Ombu' ];
 				package: 'Hiedra';
-				package: 'Hiedra-Examples'.
+				package: 'Hiedra-Examples' with: [ spec requires: 'Hiedra' ].
 
 			spec
 				package: 'Ombu-Tests' with: [ spec requires: 'Ombu' ];
 				package: 'Epicea-Tests' with: [ spec requires: 'Epicea' ];
-				package: 'Hiedra-Tests' with: [ spec requires: 'Hiedra' ].
+				package: 'Hiedra-Tests' with: [ spec requires: #( 'Hiedra' 'Hiedra-Examples' ) ].
 
 			spec
 				group: #Browsers with: #( #'Hiedra-Examples' );
