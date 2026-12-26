@@ -838,3 +838,21 @@ ExtensionConflictTest >> test08LocalExtensionMethodConflictsWithPreExistingLocal
 	scopedSelector := userPackage visibleSelectorForSymbol: #extension.
 	self assert: (coloredPointClass new perform: scopedSelector) equals: 42
 ]
+
+{ #category : 'tests' }
+ExtensionConflictTest >> test09RebuildingAnExtensionKeepsItsConflicts [
+
+	| scopedSelector |
+	self compile: 'extension ^ 17' on: pointClass.
+	scopedSelector := self compile: 'extension ^ 73' on: extensionOnPoint.
+
+	((Extension << #ExtensionOfPoint)
+		 extendedClass: pointClass;
+		 classSlots: #( aSlot );
+		 installingEnvironment: environment;
+		 package: definerPackage)
+		sourcesManager: NoSourcesManager new;
+		install.
+
+	self should: [ pointClass new perform: scopedSelector ] raise: ExtensionConflictError
+]
