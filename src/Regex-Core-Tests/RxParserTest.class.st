@@ -74,6 +74,30 @@ recognizer:"
 ]
 
 { #category : 'tests' }
+RxParserTest >> testCharacterSetEscapedBrackets [
+
+	self assert: ('[' matchesRegex: '[\[]').
+	self deny: (']' matchesRegex: '[\[]').
+	self deny: ('a' matchesRegex: '[\[]').
+
+	self assert: (']' matchesRegex: '[\]]').
+	self deny: ('[' matchesRegex: '[\]]').
+
+	self assert: ('[' matchesRegex: '[\[\]]').
+	self assert: (']' matchesRegex: '[\[\]]').
+	self deny: ('a' matchesRegex: '[\[\]]').
+
+	self assert: ('\' matchesRegex: '[\\]').
+	self deny: (']' matchesRegex: '[\\]').
+
+	self assert: ('^' matchesRegex: '[\^]').
+	self deny: ('a' matchesRegex: '[\^]').
+
+	self deny: ('[' matchesRegex: '[^\[]').
+	self assert: ('a' matchesRegex: '[^\[]')
+]
+
+{ #category : 'tests' }
 RxParserTest >> testCharacterSetInversion [
 	"If the first character after the opening bracket is `^', the set is
 inverted: it matches any single character *not* appearing between the
