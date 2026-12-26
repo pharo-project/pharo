@@ -12,6 +12,21 @@ Class {
 }
 
 { #category : 'helpers' }
+StepThroughTest >> doLoop: aLog [
+
+	(Array with: 10 with: 20 with: 30) do: [ :x | aLog add: x ].
+	^ #done
+]
+
+{ #category : 'helpers' }
+StepThroughTest >> doNestedLoop: aLog [
+
+	#( 1 2 ) do: [ :x |
+		#( 10 20 ) do: [ :y | aLog add: x + y ] ].
+	^ #done
+]
+
+{ #category : 'helpers' }
 StepThroughTest >> evalBlock: aBlockClosure afterLoop: remainingCount [
 
 	remainingCount = 1 ifTrue: [ ^ aBlockClosure value ].
@@ -161,6 +176,29 @@ StepThroughTest >> stepJ2 [
 	^ [ 1 printString ]
 ]
 
+{ #category : 'helpers' }
+StepThroughTest >> stepWithEnsure: aLog [
+
+	[ aLog add: 1 ] ensure: [ aLog add: 2 ].
+	^ #done
+]
+
+{ #category : 'helpers' }
+StepThroughTest >> stepWithOnDo: aLog [
+
+	[ aLog add: 1 ]
+		on: Error
+		do: [ :ex | aLog add: 2 ].
+	^ #done
+]
+
+{ #category : 'helpers' }
+StepThroughTest >> stepWithUnhandledError [
+
+	[ self error: 'boom' ] value.
+	^ #unreachable
+]
+
 { #category : 'running' }
 StepThroughTest >> tearDown [
 
@@ -238,6 +276,33 @@ StepThroughTest >> testStepThrough [
 ]
 
 { #category : 'tests' }
+StepThroughTest >> testStepThroughDoLoop [
+
+	| log |
+	log := OrderedCollection new.
+	self settingUpSessionAndProcessAndContextForBlock: [ self doLoop: log ].
+	[ session interruptedContext method == (self class lookupSelector: #doLoop:) ]
+		whileFalse: [ session stepInto ].
+
+	"Step to the #do: send"
+	[
+		| node |
+		node := (self class lookupSelector: #doLoop:) sourceNodeForPC: session interruptedContext pc.
+		node isMessage and: [ node selector == #do: ] ]
+		whileFalse: [ session stepThrough ].
+
+	"Enter first iteration of the block and verify #do: is preserved on the stack"
+	session stepThrough.
+	self assert: session interruptedContext sender method selector equals: #do:.
+
+	"Step through all remaining iterations until we return to #doLoop:"
+	[ session interruptedContext method == (self class lookupSelector: #doLoop:) ]
+		whileFalse: [ session stepThrough ].
+
+	self assert: log asArray equals: #( 10 20 30 )
+]
+
+{ #category : 'tests' }
 StepThroughTest >> testStepThroughDoesTheSameThingAsStepOverWhenNoBlockIsInvolved [
 	"Testing that when no block is involved, a step through moves the execution to the same point a step over would"
 	| node |
@@ -271,6 +336,32 @@ StepThroughTest >> testStepThroughDoesTheSameThingAsStepOverWhenNoBlockIsInvolve
 	self assert: node selector equals: #stepB3.
 	self deny: (session isContextPostMortem: session interruptedContext).
 	self assert: session interruptedContext sender isNotNil
+]
+
+{ #category : 'tests' }
+StepThroughTest >> testStepThroughEnsure [
+
+	| log |
+	log := OrderedCollection new.
+	self settingUpSessionAndProcessAndContextForBlock: [ self stepWithEnsure: log ].
+	[ session interruptedContext method == (self class lookupSelector: #stepWithEnsure:) ]
+		whileFalse: [ session stepInto ].
+
+	[
+		| node |
+		node := (self class lookupSelector: #stepWithEnsure:) sourceNodeForPC: session interruptedContext pc.
+		node isMessage and: [ node selector == #ensure: ] ]
+		whileFalse: [ session stepThrough ].
+
+	"Enter protected block and verify #ensure: is preserved on the stack"
+	session stepThrough.
+	self assert: session interruptedContext sender method selector equals: #ensure:.
+
+	"Step until back in #stepWithEnsure:"
+	[ session interruptedContext method == (self class lookupSelector: #stepWithEnsure:) ]
+		whileFalse: [ session stepThrough ].
+
+	self assert: log asArray equals: #( 1 2 )
 ]
 
 { #category : 'tests' }
@@ -423,6 +514,78 @@ StepThroughTest >> testStepThroughLonger [
 	self assert: node selector equals: #stepC2.
 	self deny: (session isContextPostMortem: session interruptedContext).
 	self assert: session interruptedContext sender isNotNil
+]
+
+{ #category : 'tests' }
+StepThroughTest >> testStepThroughNestedBlocks [
+
+	| log enteredInner |
+	log := OrderedCollection new.
+	enteredInner := false.
+	self settingUpSessionAndProcessAndContextForBlock: [ self doNestedLoop: log ].
+	[ session interruptedContext method == (self class lookupSelector: #doNestedLoop:) ]
+		whileFalse: [ session stepInto ].
+
+	[
+		| node |
+		node := (self class lookupSelector: #doNestedLoop:) sourceNodeForPC: session interruptedContext pc.
+		node isMessage and: [ node selector == #do: ] ]
+		whileFalse: [ session stepThrough ].
+
+	"Enter outer block"
+	session stepThrough.
+
+	"Step through all outer and inner iterations until back in #doNestedLoop:"
+	[ session interruptedContext method == (self class lookupSelector: #doNestedLoop:) ]
+		whileFalse: [
+			(session interruptedContext method isCompiledBlock
+				and: [ session interruptedContext method outerCode isCompiledBlock ])
+				ifTrue: [ enteredInner := true ].
+			session stepThrough ].
+
+	self assert: enteredInner.
+	self assert: log asArray equals: #( 11 21 12 22 )
+]
+
+{ #category : 'tests' }
+StepThroughTest >> testStepThroughOnDo [
+
+	| log |
+	log := OrderedCollection new.
+	self settingUpSessionAndProcessAndContextForBlock: [ self stepWithOnDo: log ].
+	[ session interruptedContext method == (self class lookupSelector: #stepWithOnDo:) ]
+		whileFalse: [ session stepInto ].
+
+	[
+		| node |
+		node := (self class lookupSelector: #stepWithOnDo:) sourceNodeForPC: session interruptedContext pc.
+		node isMessage and: [ node selector == #on:do: ] ]
+		whileFalse: [ session stepThrough ].
+
+	"Enter protected block and verify #on:do: is preserved on the stack"
+	session stepThrough.
+	self assert: session interruptedContext sender method selector equals: #on:do:.
+
+	"Step until back in #stepWithOnDo:"
+	[ session interruptedContext method == (self class lookupSelector: #stepWithOnDo:) ]
+		whileFalse: [ session stepThrough ].
+
+	self assert: log asArray equals: #( 1 )
+]
+
+{ #category : 'tests' }
+StepThroughTest >> testStepThroughUnhandledError [
+
+	self settingUpSessionAndProcessAndContextForBlock: [ self stepWithUnhandledError ].
+	[ session interruptedContext method == (self class lookupSelector: #stepWithUnhandledError) ]
+		whileFalse: [ session stepInto ].
+
+	"Step into block and then through the unhandled error"
+	session stepThrough.
+	session stepThrough.
+
+	self deny: session interruptedContext isNil.
+	self deny: session interruptedContext method equals: (self class lookupSelector: #stepWithUnhandledError)
 ]
 
 { #category : 'tests' }
