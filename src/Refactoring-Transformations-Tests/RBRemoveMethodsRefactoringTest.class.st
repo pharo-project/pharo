@@ -79,3 +79,20 @@ RBRemoveMethodsRefactoringTest >> testRemovingMethodsThatOnlyReferenceThemselves
 	self deny: (class definesMethod: methodWithRef).
 	self deny: (class definesMethod: methodReferencing)
 ]
+
+{ #category : 'tests' }
+RBRemoveMethodsRefactoringTest >> testRemovingSuperSendDoesNotRaiseDuplicateWarning [
+
+    | refactoring |
+
+    refactoring := ReRemoveMethodsRefactoring
+        model: model
+        selectors: #(#justSuperSendInSubclass)
+        from: RBSubclassOfClassToRename.
+
+    self
+        shouldnt: [
+            self denyEmpty:
+                refactoring failedBreakingChangePreconditions ]
+        raise: RBRefactoringWarning
+]
