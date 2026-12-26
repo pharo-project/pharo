@@ -173,7 +173,7 @@ RubTextSegmentIconDisplayer >> invokeIconMenuOfSegments: aSegmentList event: anE
 		to: [
 			menu delete.
 			self changed ].
-	menu invokeAt: (self iconPositionOfSegment: aSegmentList first) - (1 @ 4 negated) in: self
+	menu invokeAt: (self iconPositionOfSegment: aSegmentList first) - (1 @ 4 negated) in: self world
 ]
 
 { #category : 'accessing' }

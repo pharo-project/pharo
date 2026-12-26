@@ -9,6 +9,19 @@ Class {
 	#tag : 'Base'
 }
 
+{ #category : 'helpers' }
+RubScrolledTextMorphTest >> newWorld [
+	"A world needs a hand to open a menu"
+
+	| world hand |
+	world := WorldMorph new.
+	world extent: 800 @ 600.
+	hand := HandMorph new.
+	world addHand: hand.
+	world activeHand: hand.
+	^ world
+]
+
 { #category : 'running' }
 RubScrolledTextMorphTest >> setUp [
 	super setUp.
@@ -55,4 +68,30 @@ RubScrolledTextMorphTest >> testGhostText [
 				ghostText: 'This is a cool ghost text';
 				yourself.
 	self assert: scrolledText ghostText string equals: 'This is a cool ghost text'
+]
+
+{ #category : 'tests' }
+RubScrolledTextMorphTest >> testMouseEnterSegmentIconOpensMenuInWorld [
+	"The menu runs a render loop on the world it is opened in, until it is closed"
+
+	| world segment displayer menu menuOwner |
+	world := self newWorld.
+	world addMorph: morph.
+	morph withTextSegmentIcons.
+	segment := RubUnderlinedSegmentMorph from: 1 to: 4.
+	segment
+		icon: (Form extent: 16 @ 16 depth: 32);
+		iconBlock: [ :aSegment | aSegment ];
+		label: 'A message'.
+	morph addSegment: segment.
+	displayer := morph allMorphs detect: [ :each | each isKindOf: RubTextSegmentIconDisplayer ].
+	world defer: [
+		menu := world allMorphs detect: [ :each | each isKindOf: RubSegmentIconMenuMorph ].
+		menuOwner := menu owner.
+		menu delete ].
+
+	displayer mouseEnter: nil in: { segment }.
+
+	self assert: menuOwner identicalTo: world.
+	self assert: (menu items collect: [ :each | each contents asString ]) asArray equals: #( 'A message' )
 ]
