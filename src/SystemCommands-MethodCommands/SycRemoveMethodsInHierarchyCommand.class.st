@@ -9,12 +9,10 @@ Class {
 	#package : 'SystemCommands-MethodCommands'
 }
 
-{ #category : 'converting' }
-SycRemoveMethodsInHierarchyCommand >> asRefactorings [
+{ #category : 'execution' }
+SycRemoveMethodsInHierarchyCommand >> executeRefactoring [
 
-	| refactoring |
-	refactoring := ReRemoveMethodsInHierarchyRefactoring selectors: (self methods collect: [ :each | each selector ]) from: self methods first origin.
-	^ OrderedCollection with: refactoring
+	((ReRemoveMethodsInHierarchyDriver newApplication: self application) scopes: self refactoringScopes methods: self methods) runRefactoring
 ]
 
 { #category : 'accessing' }
