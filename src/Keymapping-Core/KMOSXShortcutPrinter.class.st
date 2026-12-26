@@ -25,7 +25,7 @@ KMOSXShortcutPrinter >> mapSpecialCharacter: char [
 	char = KeyboardKey enter ifTrue: [ ^ self class symbolTableAt: 'Enter' ifAbsent: [ 'Enter' ] ].
 	(char = (KeyboardKey fromCharacter: Character space))
 		ifTrue: [ ^ self class symbolTableAt: 'Space' ifAbsent: [ 'Space' ] ].
-	^ char name asUppercase
+	^ (self textFor: char) asUppercase
 ]
 
 { #category : 'visiting' }
