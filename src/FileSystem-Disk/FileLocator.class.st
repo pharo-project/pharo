@@ -480,12 +480,10 @@ FileLocator >> readStream [
 
 { #category : 'operations' }
 FileLocator >> renameTo: newBasename [
+	"Rename the file I locate, and answer a reference to the renamed file.
+	I do not change: like after #moveTo:, I still locate the old name."
 
-	| result |
-	result := self resolve renameTo: newBasename.
-	path size > 0
-		ifTrue: [ path basename: newBasename ]
-		ifFalse: [ path := result path ]
+	^ self resolve renameTo: newBasename
 ]
 
 { #category : 'navigating' }
