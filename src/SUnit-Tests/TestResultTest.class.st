@@ -48,6 +48,33 @@ TestResultTest >> testForgetStatusOfFiresHistoryAnnouncement [
 ]
 
 { #category : 'tests' }
+TestResultTest >> testMergeWithKeepsTheErrorsAndPasses [
+
+	| result |
+	result := TestResult new.
+	result
+		mergeWith: (SUnitTest selector: #error) run;
+		mergeWith: (SUnitTest selector: #noop) run.
+	self assert: result runCount equals: 2.
+	self assert: result errorCount equals: 1.
+	self assert: result passedCount equals: 1.
+	self assert: result expectedDefectCount equals: 0
+]
+
+{ #category : 'tests' }
+TestResultTest >> testMergeWithKeepsTheExpectedErrors [
+	"A test that raises an error as expected is not an error, also after merging its result"
+
+	| result |
+	result := TestResult new.
+	result mergeWith: (SUnitTest selector: #expectedErrorFails) run.
+	self assert: result hasPassed.
+	self assert: result errorCount equals: 0.
+	self assert: result unexpectedPassCount equals: 0.
+	self assert: result expectedDefectCount equals: 1
+]
+
+{ #category : 'tests' }
 TestResultTest >> testMergeWithKeepsTheExpectedFailures [
 	"A test that fails as expected is not a failure, also after merging its result"
 
