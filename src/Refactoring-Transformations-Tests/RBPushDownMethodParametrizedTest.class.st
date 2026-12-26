@@ -30,6 +30,25 @@ RBPushDownMethodParametrizedTest >> testFailurePushDownNonExistantMenu [
 ]
 
 { #category : 'tests' }
+RBPushDownMethodParametrizedTest >> testPushDownClassMethod [
+
+	| refactoring class className methodName parseTree |
+	methodName := #someFooMethod.
+	className := 'RBLintRuleTestData class'.
+	refactoring := self createRefactoringWithArguments: {
+			               { methodName }.
+			               className }.
+	parseTree := (refactoring model classNamed: className) parseTreeForSelector: methodName.
+	self proceedThroughWarning: [ self executeRefactoring: refactoring ].
+	class := refactoring model classNamed: className.
+	self deny: (class directlyDefinesMethod: methodName).
+	class subclasses do: [ :each |
+		self
+			assert: (each parseTreeForSelector: methodName)
+			equals: parseTree ]
+]
+
+{ #category : 'tests' }
 RBPushDownMethodParametrizedTest >> testPushDownMethod [
 
 	| refactoring class |
