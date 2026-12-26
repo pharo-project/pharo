@@ -154,6 +154,17 @@ TraitCompositionTest >> testPrinting [
 ]
 
 { #category : 'tests - basic' }
+TraitCompositionTest >> testSingleElementArrayAsTraitComposition [
+
+	| aliased composition |
+	self assert: { self t1 } asTraitComposition equals: self t1 asTraitComposition.
+	aliased := self t1 @ { #alias -> #m11 }.
+	composition := { aliased } asTraitComposition.
+	self assert: composition class equals: TaAliasMethod.
+	self assert: composition equals: aliased
+]
+
+{ #category : 'tests - basic' }
 TraitCompositionTest >> testSum [
 	| composition |
 	composition := self t1 + self t2 + self t3.
