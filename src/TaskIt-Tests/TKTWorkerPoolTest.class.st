@@ -47,6 +47,24 @@ TKTWorkerPoolTest >> testPrioritySetBeforeStart [
 ]
 
 { #category : 'tests' }
+TKTWorkerPoolTest >> testReturnWorkerAfterAHandledError [
+
+	| pool handler |
+
+	pool := TKTWorkerPool new.
+	pool poolMaxSize: 1.
+	handler := TKTTestExceptionHandler new.
+	pool start.
+	[
+		(pool future: [ 41 ]) waitForCompletion: 2 seconds.
+		pool workers anyOne exceptionHandler: handler.
+		pool schedule: [ Error signal ].
+		self assert: ((pool future: [ 42 ]) synchronizeTimeout: 2 seconds) equals: 42.
+		self assert: handler error class equals: Error
+	] ensure: [ pool stop ]
+]
+
+{ #category : 'tests' }
 TKTWorkerPoolTest >> testWorkerPoolCretesWorkersWhenExecutingATask [
 	| pool |
 	pool := TKTWorkerPool new.
