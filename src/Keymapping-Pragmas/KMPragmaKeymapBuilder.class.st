@@ -7,7 +7,8 @@ Class {
 	#name : 'KMPragmaKeymapBuilder',
 	#superclass : 'Object',
 	#instVars : [
-		'model'
+		'model',
+		'registeredKeymaps'
 	],
 	#classVars : [
 		'UniqueInstace'
@@ -94,7 +95,8 @@ KMPragmaKeymapBuilder >> interpretRegistration: aRegistration [
 					category: item category
 					shortcut: item default
 					do: item action
-					description: item help ]]
+					description: item help ].
+		self registeredKeymaps add: item category -> item shortcut ]
 ]
 
 { #category : 'accessing' }
@@ -127,13 +129,32 @@ KMPragmaKeymapBuilder >> pragmas [
 		  select: [ :prg | prg methodSelector numArgs = 1 ]
 ]
 
+{ #category : 'accessing' }
+KMPragmaKeymapBuilder >> registeredKeymaps [
+
+	^ registeredKeymaps ifNil: [ registeredKeymaps := Set new ]
+]
+
 { #category : 'dependencies' }
 KMPragmaKeymapBuilder >> release [
 
-	model := nil
+	model := nil.
+	registeredKeymaps := nil
+]
+
+{ #category : 'private' }
+KMPragmaKeymapBuilder >> removeRegisteredKeymaps [
+
+	self registeredKeymaps do: [ :assoc |
+		(KMRepository default includesCategoryNamed: assoc key) ifTrue: [
+			(KMRepository default categoryForName: assoc key)
+				removeKeymapNamed: assoc value ] ].
+	registeredKeymaps := Set new
 ]
 
 { #category : 'initialization' }
 KMPragmaKeymapBuilder >> reset [
+
+	self removeRegisteredKeymaps.
 	self collectRegistrations
 ]
