@@ -640,7 +640,8 @@ EFBlockExpressionTest >> testSpaceAtTheEndOfFirstLineWhenMultiline [
 		validate: 'self doSomethingExceptional doSomethingExceptional '
 		isFormattedAs: 
 '
-self doSomethingExceptional doSomethingExceptional '
+	self doSomethingExceptional
+		doSomethingExceptional '
 ]
 
 { #category : 'tests' }
@@ -650,7 +651,7 @@ EFBlockExpressionTest >> testSpaceAtTheEndOfFirstLineWhenMultilineWithArguments 
 		validate: ':x | x doSomethingExceptional doSomethingExceptional '
 		isFormattedAs: 
 ' :x |
-x doSomethingExceptional doSomethingExceptional '
+	x doSomethingExceptional doSomethingExceptional '
 ]
 
 { #category : 'tests' }
@@ -680,14 +681,14 @@ EFBlockExpressionTest >> testTabIndentIsNotAffectedByNumberOfSpace [
 EFBlockExpressionTest >> testTooLongBlockBody [
 	self validate: 'tooLongStatement' isFormattedAs:
 '
-tooLongStatement ' with: #tooLongStatementConfiguration
+	tooLongStatement ' with: #tooLongStatementConfiguration
 ]
 
 { #category : 'tests' }
 EFBlockExpressionTest >> testTooLongBlockBodyWithArgument [
 	self validate: ':i | tooLongStatement' isFormattedAs:
 ' :i |
-tooLongStatement ' with: #tooLongStatementConfiguration
+	tooLongStatement ' with: #tooLongStatementConfiguration
 ]
 
 { #category : 'tests' }
