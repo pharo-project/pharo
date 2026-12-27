@@ -327,6 +327,15 @@ MetacelloMVSBaselineSandboxTest >> testReadsTheProjectsABaselineRequires [
 ]
 
 { #category : 'tests' }
+MetacelloMVSBaselineSandboxTest >> testSignalsNoDeprecation [
+	"Reading a baseline must not use deprecated names: a CI build reads many baselines and would log each use"
+
+	| sandbox |
+	sandbox := self fooSandbox.
+	self shouldnt: [ sandbox baselineClass ] raise: Deprecation
+]
+
+{ #category : 'tests' }
 MetacelloMVSBaselineSandboxTest >> testTheClassVariablesOfTheBaselineAreDeclared [
 
 	| tonel requirements |
