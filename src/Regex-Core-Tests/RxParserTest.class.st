@@ -169,6 +169,29 @@ RxParserTest >> testQuantifier [
 ]
 
 { #category : 'tests' }
+RxParserTest >> testQuantifierOfGroup [
+
+	| matcher |
+	self assert: ('ab' matchesRegex: '(a|b){2}').
+	self deny: ('a' matchesRegex: '(a|b){2}').
+	self deny: ('aba' matchesRegex: '(a|b){2}').
+	self assert: ('abcbac' matchesRegex: '((a|b){2}c){2}').
+
+	"A loop inside the group"
+	self assert: ('192.168.10.254' matchesRegex: '(\d+\.){3}\d+').
+	self deny: ('192.168.10' matchesRegex: '(\d+\.){3}\d+').
+	self assert: ('aabb' matchesRegex: '(a*b){1,2}').
+	self deny: ('aabbb' matchesRegex: '(a*b){1,2}').
+
+	"The repetitions belong to one group, and the next group keeps its number"
+	matcher := '(a|b){2,}(c)' asRegex.
+	self assert: (matcher matches: 'abac').
+	self assert: matcher subexpressionCount equals: 3.
+	self assert: (matcher subexpressions: 2) equals: #( 'a' 'b' 'a' ).
+	self assert: (matcher subexpressions: 3) equals: #( 'c' )
+]
+
+{ #category : 'tests' }
 RxParserTest >> testQuantifierSimple [
 	"Test quantifier expressions that can be expressed with + or *"
 	self assert: ('a'  matchesRegex: 'a{1}').

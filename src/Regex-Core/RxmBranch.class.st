@@ -33,6 +33,14 @@ RxmBranch >> beLoopback [
 	loopback := true
 ]
 
+{ #category : 'copying' }
+RxmBranch >> copyLinksUsing: copies [
+	"See superclass for explanations."
+
+	super copyLinksUsing: copies.
+	alternative := alternative ifNotNil: [ alternative copyChainUsing: copies ]
+]
+
 { #category : 'initialization' }
 RxmBranch >> initialize [
 	"See class comment for instance variable description."
