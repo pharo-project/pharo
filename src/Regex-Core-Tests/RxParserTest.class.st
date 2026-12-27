@@ -169,6 +169,28 @@ RxParserTest >> testQuantifier [
 ]
 
 { #category : 'tests' }
+RxParserTest >> testQuantifierBounds [
+
+	| matcher |
+	self deny: ('aa' matchesRegex: 'a{3,}').
+	self assert: ('aaa' matchesRegex: 'a{3,}').
+	self assert: ('aaaaa' matchesRegex: 'a{3,}').
+
+	self assert: ('' matchesRegex: 'a{0}').
+	self deny: ('a' matchesRegex: 'a{0}').
+	self assert: ('' matchesRegex: 'a{0,0}').
+	self deny: ('a' matchesRegex: 'a{,0}').
+	self assert: ('bc' matchesRegex: 'ba{0}c').
+	self deny: ('bac' matchesRegex: 'ba{0}c').
+
+	"A group that is never matched keeps its number"
+	matcher := '(a){0}(b)' asRegex.
+	self assert: (matcher matches: 'b').
+	self assert: (matcher subexpression: 2) isNil.
+	self assert: (matcher subexpression: 3) equals: 'b'
+]
+
+{ #category : 'tests' }
 RxParserTest >> testQuantifierOfGroup [
 
 	| matcher |
