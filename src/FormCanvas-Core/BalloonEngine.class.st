@@ -1,5 +1,7 @@
 "
 BalloonEngine is the representative for the Balloon engine inside Squeak. For most purposes it should not be used directly but via BalloonCanvas since this ensures proper initialization and is polymorphic with other canvas uses.
+
+The B2DPlugin reads my instance variables by position and refuses engines with fewer than 12 of them: do not remove or reorder any, even if it looks unused. For example, colorTransform is always nil.
 "
 Class {
 	#name : 'BalloonEngine',
@@ -297,16 +299,6 @@ BalloonEngine >> clipRect [
 { #category : 'accessing' }
 BalloonEngine >> clipRect: aRect [
 	clipRect := aRect truncated
-]
-
-{ #category : 'accessing' }
-BalloonEngine >> colorTransform [
-	^colorTransform
-]
-
-{ #category : 'accessing' }
-BalloonEngine >> colorTransform: aColorTransform [
-	colorTransform := aColorTransform
 ]
 
 { #category : 'copying' }
@@ -719,10 +711,8 @@ BalloonEngine >> registerFill: fill1 and: fill2 [
 { #category : 'drawing' }
 BalloonEngine >> registerFills: fills [
 
-	<ignoreNotImplementedSelectors: #(isAlphaTransform)>
 	| fillIndexList index fillIndex |
-	((colorTransform isNotNil and:[colorTransform isAlphaTransform]) or:[
-		fills anySatisfy: [:any| any isNotNil and:[any isTranslucent]]])
+	(fills anySatisfy: [:any| any isNotNil and:[any isTranslucent]])
 			ifTrue:[	self flush.
 					self reset.
 					postFlushNeeded := true].

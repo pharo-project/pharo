@@ -299,7 +299,9 @@ FTBasicItem >> refreshTable [
 
 { #category : 'updating' }
 FTBasicItem >> updateData [
-	children := nil
+	children ifNotNil: [
+		children do: #updateData.
+		children := nil ]
 ]
 
 { #category : 'accessing' }

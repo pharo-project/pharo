@@ -14,6 +14,7 @@ OCASTCheckerTest >> nameAnalysisNoClosureIn: class for: ast [
 	compiler := class compiler.
 	OCASTSemanticAnalyzer new
 		compilationContext: compiler compilationContext;
+		package: compiler package;
 		outerScope: compiler buildOuterScope;
 		visitNode: ast
 ]

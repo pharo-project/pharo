@@ -31,8 +31,8 @@ TextFontReference class >> toFont: aFont [
 
 { #category : 'comparing' }
 TextFontReference >> = other [
-	^ (other class == self class)
-		and: [other font = font]
+
+	^ super = other and: [ other font = font ]
 ]
 
 { #category : 'accessing' }
@@ -49,7 +49,8 @@ TextFontReference >> forFontInStyle: aTextStyle do: aBlock [
 { #category : 'comparing' }
 TextFontReference >> hash [
 	"#hash is re-implemented because #= is re-implemented"
-	^font hash
+
+	^ super hash bitXor: font hash
 ]
 
 { #category : 'printing' }

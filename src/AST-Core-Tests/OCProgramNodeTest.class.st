@@ -18,32 +18,15 @@ OCProgramNodeTest class >> packageNamesUnderTest [
 ]
 
 { #category : 'accessing' }
-OCProgramNodeTest >> getAllNodesFromAST [
-	| methodText |
-	methodText :=
-	'toto
-		"First comment"
-		| temp varaibles |
-		"Second comment"
-		assignement := " Third comment " #node.
-		"Fourth comment"
-		message "Fifth comment", ''node''.
-		"Sixth comment" cascade node; nodeux "Seventh comment"; notrois.
-		^ "return" nil
-		'.
-	^ OCParser parseMethod: methodText
-]
-
-{ #category : 'accessing' }
 OCProgramNodeTest >> getMethodString [
-	^'toto
+	^'exampleMethod
 		"First comment"
-		| temp variables |
+		| assignment message cascade |
 		"Second comment"
-		assignement := " Third comment " #node.
+		assignment := " Third comment " #node.
 		"Fourth comment"
 		message "Fifth comment", ''node''.
-		"Sixth comment" cascade node; nodeux "Seventh comment"; notrois.
+		"Sixth comment" cascade first; second "Seventh comment"; third.
 		^ "return" nil
 		'
 ]
@@ -178,9 +161,9 @@ OCProgramNodeTest >> testAddTemporariesNamed [
 	tree := self parseExpression: '| a | a'.
 	variables := tree addTemporariesNamed: #('b' 'c').
 	self assert: variables first isVariable.
-	self assert: variables first name equals: 'b'.
+	self assert: variables first name equals: #b.
 	self assert: variables second isVariable.
-	self assert: variables second name equals: 'c'.
+	self assert: variables second name equals: #c.
 	self assert: tree temporaries second equals: variables first.
 	self assert: tree temporaries last equals: variables second
 ]
@@ -191,7 +174,7 @@ OCProgramNodeTest >> testAddTemporaryNamed [
 	tree := self parseExpression: '| a | a'.
 	variable := tree addTemporaryNamed: 'b'.
 	self assert: variable isVariable.
-	self assert: variable name equals: 'b'.
+	self assert: variable name equals: #b.
 	self assert: tree temporaries last equals: variable
 ]
 
@@ -205,6 +188,21 @@ OCProgramNodeTest >> testAllComments [
 	self
 		assert: (OCProgramNodeTest >> #testAllComments) ast allComments second isString
 		equals: false
+]
+
+{ #category : 'tests' }
+OCProgramNodeTest >> testAllNoticesOfCascadeReceiverOnce [
+	"The messages of a cascade share their receiver node: its notices are reported once.
+	https://github.com/pharo-project/pharo/issues/15015"
+
+	| ast receiver |
+	ast := OCParser parseMethod: 'foo ^ Undeclared15015 a; b; c'.
+	receiver := ast body statements first value receiver.
+	receiver addError: 'an error'.
+	receiver addWarning: 'a warning'.
+
+	self assert: ast allNotices size equals: 2.
+	self assert: ast allErrorNotices size equals: 1
 ]
 
 { #category : 'tests' }
@@ -391,7 +389,7 @@ OCProgramNodeTest >> testBestNodeForCommentInsideACascadeNodeOnReceiver [
 ]
 
 { #category : 'tests - best node for comments' }
-OCProgramNodeTest >> testBestNodeForCommentInsideAssignementNode [
+OCProgramNodeTest >> testBestNodeForCommentInsideAssignmentNode [
 	| ast string start |
 	string := '" Third comment "'.
 	start := self getMethodString findString: string.
@@ -491,7 +489,7 @@ OCProgramNodeTest >> testBestNodeForStatementInsideMethodNodeReturnsStatement [
 	self
 		assert: bestNode isAssignment;
 		assert: bestNode sourceCode
-		equals: 'assignement := " Third comment " #node'
+		equals: 'assignment := " Third comment " #node'
 ]
 
 { #category : 'tests - bestNodeFor' }
@@ -520,7 +518,7 @@ a := 3.'
 ]
 
 { #category : 'tests - bestNodeFor' }
-OCProgramNodeTest >> testBestNodeInsideAssignementGivesSelectedValue [
+OCProgramNodeTest >> testBestNodeInsideAssignmentGivesSelectedValue [
 	| ast string start |
 	string := '#node'.
 	start := self getMethodString findString: string.
@@ -530,13 +528,14 @@ OCProgramNodeTest >> testBestNodeInsideAssignementGivesSelectedValue [
 ]
 
 { #category : 'tests - bestNodeFor' }
-OCProgramNodeTest >> testBestNodeInsideAssignementGivesSelectedVariable [
+OCProgramNodeTest >> testBestNodeInsideAssignmentGivesSelectedVariable [
 	| ast string start |
-	string := 'assignement'.
-	start := self getMethodString findString: string.
+	string := 'assignment'.
+	start := self getMethodString findString: string , ' :='.
 	ast := (OCParser parseMethod: self getMethodString) bestNodeFor: (start to: start + string size - 1).
 	self assert: ast isVariable.
-	self assert: ast name equals: 'assignement'
+	self assert: ast name equals: #assignment.
+	self assert: ast parent isAssignment
 ]
 
 { #category : 'tests - bestNodeFor' }

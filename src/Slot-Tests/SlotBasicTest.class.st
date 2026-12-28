@@ -71,6 +71,19 @@ SlotBasicTest >> testClassWithCommentAndStamp [
 ]
 
 { #category : 'tests' }
+SlotBasicTest >> testDefaultOfABaseSlotIsPartOfItsDefinition [
+
+	| slot |
+	slot := (BaseSlot named: #base)
+		        default: 1;
+		        yourself.
+	self assert: (slot hasSameDefinitionAs: slot copy).
+	self deny: (slot hasSameDefinitionAs: (slot copy
+		  default: 2;
+		  yourself))
+]
+
+{ #category : 'tests' }
 SlotBasicTest >> testInitializedSlotUpdateClass [
 	"When we update a Slot that has a default value, the slot us updated, tests #hasSameDefinitionAs:"
 	aClass := self make: [ :builder | builder slots: {#slot => InitializedSlot default: 5}].
@@ -140,6 +153,36 @@ SlotBasicTest >> testNewWeakClass [
 	self assert: aClass classLayout isVariable.
 	self deny: aClass isWords.
 	self assert: aClass isWeak
+]
+
+{ #category : 'tests' }
+SlotBasicTest >> testParametersOfSlotsArePartOfTheirDefinition [
+
+	| undefinedSlot |
+	undefinedSlot := [ :expression |
+		                 (UndefinedSlot named: #a)
+			                 ast: (OCParser parseExpression: expression);
+			                 yourself ].
+	{
+		{
+			((#a => HistorySlot)
+				 size: 3;
+				 yourself).
+			((#a => HistorySlot)
+				 size: 5;
+				 yourself) }.
+		{
+			((#a => DeprecatedSlot)
+				 message: 'Use b';
+				 yourself).
+			((#a => DeprecatedSlot)
+				 message: 'Use c';
+				 yourself) }.
+		{
+			(undefinedSlot value: '#a => ShUnknownSlot').
+			(undefinedSlot value: '#a => ShOtherUnknownSlot') } } do: [ :pair |
+			self assert: (pair first hasSameDefinitionAs: pair first copy).
+			self deny: (pair first hasSameDefinitionAs: pair second) ]
 ]
 
 { #category : 'tests - class slots' }

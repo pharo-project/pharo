@@ -679,7 +679,10 @@ InflateStream >> reset [
 	position := readLimit := 0.
 	sourcePos := 0.
 	bitBuf := bitPos := 0.
-	state := 0
+	state := StateNewBlock.
+	sourceStream ifNotNil: [
+		sourceStream reset.
+		self getFirstBuffer ]
 ]
 
 { #category : 'accessing' }

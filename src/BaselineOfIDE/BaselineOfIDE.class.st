@@ -75,7 +75,6 @@ BaselineOfIDE >> baseline: spec [
 		self load: 'Regex' group: 'Tests' spec: spec.
 
 		spec baseline: 'ReflectionMirrors'.
-		spec baseline: 'FuzzyMatcher'.
 		spec baseline: 'QA'.
 		spec baseline: 'GeneralTests'.
 

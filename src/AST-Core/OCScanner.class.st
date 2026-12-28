@@ -134,7 +134,7 @@ OCScanner class >> new [
 { #category : 'instance creation' }
 OCScanner class >> on: aStream [ 
 	"Create a scanner stream of program tokens on the argument. Users can then use stream API to consume tokens."
-	"((RBScanner on: 'Pharo (, { exist ]' readStream) next;  next) value >>> $("
+	"((OCScanner on: 'Pharo (, { exist ]' readStream) next;  next) value >>> $("
 
 	| scanner |
 	scanner := self new on: aStream.

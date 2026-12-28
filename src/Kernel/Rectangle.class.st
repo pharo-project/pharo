@@ -600,6 +600,35 @@ Rectangle >> intersects: aRectangle [
 	^ true
 ]
 
+{ #category : 'testing' }
+Rectangle >> intersectsLineFrom: startPoint to: endPoint [
+	"Answer whether the line segment from startPoint to endPoint passes through the receiver.
+	A segment completely inside counts, one that only touches the border does not, as in #intersects:."
+
+	| delta enter exit |
+	delta := endPoint - startPoint.
+	"The part of the segment that is inside, as fractions of its length. Each axis can only shorten it."
+	enter := 0.
+	exit := 1.
+	{
+		{ startPoint x. delta x. self left. self right }.
+		{ startPoint y. delta y. self top. self bottom } } do: [ :axis |
+			| start length low high |
+			start := axis first.
+			length := axis second.
+			low := axis third.
+			high := axis fourth.
+			length isZero
+				ifTrue: [ (start > low and: [ start < high ]) ifFalse: [ ^ false ] ]
+				ifFalse: [
+					| toLow toHigh |
+					toLow := low - start / length.
+					toHigh := high - start / length.
+					enter := enter max: (toLow min: toHigh).
+					exit := exit min: (toLow max: toHigh) ] ].
+	^ enter < exit
+]
+
 { #category : 'truncation and round off' }
 Rectangle >> isIntegerRectangle [
 	"Answer true if all component of receiver are integral."

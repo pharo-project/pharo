@@ -9,17 +9,20 @@ Class {
 { #category : 'tests' }
 TKTWorkerTest >> testWorkerExceptionIsHandledByExceptionHandler [
 
-	| error worker |
+	| error worker done |
 	worker := TKTWorker new.
 	worker exceptionHandler: (TKTTestExceptionHandler new).
 	worker start.
+	[
+		error := Error new.
+		done := Semaphore new.
+		worker schedule: [ error signal ].
+		worker schedule: [ done signal ].
 
-	error := Error new.
-	worker schedule: [ error signal ].
-
-	"We wait until the error is signaled, trapped and we have it."
-	100 milliSeconds wait.
-	self assert: worker exceptionHandler error equals: error
+		"Wait until the follow-up task runs, ensuring the preceding error was trapped."
+		self deny: (done waitTimeoutSeconds: 5).
+		self assert: worker exceptionHandler error equals: error ]
+		ensure: [ worker stop ]
 ]
 
 { #category : 'tests' }
@@ -57,7 +60,7 @@ TKTWorkerTest >> testWorkerProcessDiesAfterWorkerAndAllFuturesAreCollected [
 	future := nil.
 	self waitGarbageCollect.
 	self waitGarbageCollect.
-	waitFuture2 synchronizeTimeout: 400 milliSeconds.
+	waitFuture2 synchronizeTimeout: 2 seconds.
 	self deny: process isRunning
 ]
 
@@ -79,21 +82,26 @@ TKTWorkerTest >> testWorkerProcessDiesAfterWorkerIsCollected [
 { #category : 'tests' }
 TKTWorkerTest >> testWorkerProcessIsWorkingUntilAllTasksAreDone [
 
-	| worker process waitFuture |
+	| worker process waitFuture started finish |
 	worker := TKTWorker new.
 	worker start.
 	process := worker process.
 	waitFuture := TKTFuture doing: [
 		              [ process isRunning ] whileTrue: [
 			              50 milliSeconds wait ] ].
-	worker schedule: [ 100 milliSeconds wait ].
-	self assert: process taskQueue size equals: 1.
-	50 milliSeconds wait.
+	started := Semaphore new.
+	finish := Semaphore new.
+	worker schedule: [
+		started signal.
+		finish wait ].
+	self deny: (started waitTimeoutSeconds: 5).
 	self assert: process taskQueue size equals: 0.
 	worker := nil.
 	self assert: process taskQueue size equals: 0.
 	self assert: process isRunning.
 	self waitGarbageCollect.
+	self assert: process isRunning.
+	finish signal.
 	waitFuture waitForCompletion: 100 second.
 	self deny: process isRunning
 ]
@@ -104,11 +112,12 @@ TKTWorkerTest >> testWorkerRunsAlwaysInSameProcess [
 	| worker hash futures hashes |
 	worker := TKTWorker new.
 	worker start.
+	[
+		futures := (1 to: 10) collect: [ :i | worker future: [ hash := Processor activeProcess identityHash ] ].
+		hashes := futures collect: [ :each | each synchronizeTimeout: 1 hour ].
 
-	futures := (1 to: 10) collect: [ :i | worker future: [ hash := Processor activeProcess identityHash ] ].
-	hashes := futures collect: [ :each | each synchronizeTimeout: 1 hour ].
-
-	self assert: hashes asSet size equals: 1
+		self assert: hashes asSet size equals: 1 ]
+		ensure: [ worker stop ]
 ]
 
 { #category : 'tests' }
@@ -117,9 +126,10 @@ TKTWorkerTest >> testWorkerRunsInSeparateProcess [
 	| worker hash future |
 	worker := TKTWorker new.
 	worker start.
+	[
+		future := worker future: [ hash := Processor activeProcess identityHash ].
+		future waitForCompletion: 1 hour.
 
-	future := worker future: [ hash := Processor activeProcess identityHash ].
-	future waitForCompletion: 1 hour.
-
-	self assert: hash ~= Processor activeProcess identityHash
+		self assert: hash ~= Processor activeProcess identityHash ]
+		ensure: [ worker stop ]
 ]

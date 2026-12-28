@@ -121,7 +121,8 @@ OCIRPrinterVisitor >> visitPushFullClosure: fullBlock [
 	stream nextPutAll: 'pushFullBlock: '.
 	stream nextPutAll: fullBlock compiledBlock printString.
 	stream nextPutAll: ' numCopied: '.
-	stream nextPutAll: fullBlock copiedValues size printString
+	stream nextPutAll: fullBlock copiedValues size printString.
+	fullBlock receiverOnStack ifTrue: [ stream nextPutAll: ' receiverOnStack' ]
 ]
 
 { #category : 'visiting' }

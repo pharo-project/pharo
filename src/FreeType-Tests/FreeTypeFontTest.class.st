@@ -7,6 +7,18 @@ Class {
 }
 
 { #category : 'tests' }
+FreeTypeFontTest >> testANewFontIsCachedOnlyWithItsFace [
+	"Another process can search the font cache while this one makes a font. It must not find the new font there before the font has its face."
+
+	| font |
+	"Faces are shared, so without this the test could get a font that an earlier run made."
+	FreeTypeTestFont all removeAll.
+	font := FreeTypeTestFont fromBytes: SourceSansProRegular fontContents pointSize: 30.
+	self deny: font cachedBeforeItsFace.
+	self assert: (FreeTypeTestFont all includes: font)
+]
+
+{ #category : 'tests' }
 FreeTypeFontTest >> testReleaseCachedState [
 
 	| font glyphBlock glyphFormXScale1 glyphFormYScale1 glyphFormXScale2 |

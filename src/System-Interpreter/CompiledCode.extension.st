@@ -63,14 +63,17 @@ CompiledCode >> localMessages [
 	"Answer a Set of all the message selectors sent by this method."
 
 	<reflection: 'Structural queries on methods - Method element references'>
-	| scanner aSet |
+	| scanner aSet encoderClass end |
 	aSet := IdentitySet new.
 	scanner := InstructionStream on: self.
-	scanner scanFor: [ :x |
+	encoderClass := self encoderClass.
+	end := self endPC.
+	"I read whole instructions: from its second extension, a send would give a wrong selector"
+	[ scanner pc <= end ] whileTrue: [
 		| selectorOrSelf |
 		(selectorOrSelf := scanner selectorToSendOrSelf) isSymbol
 			ifTrue: [ aSet add: selectorOrSelf ].
-		false "keep scanning" ].
+		scanner pc: scanner pc + (encoderClass instructionSizeAt: scanner pc of: self) ].
 	^ aSet
 ]
 
@@ -92,6 +95,11 @@ CompiledCode >> localReadsSelf [
 { #category : '*System-Interpreter' }
 CompiledCode >> localReadsThisContext [
 	^ self encoderClass readsThisContextFor: self
+]
+
+{ #category : '*System-Interpreter' }
+CompiledCode >> localReadsThisProcess [
+	^ self encoderClass readsThisProcessFor: self
 ]
 
 { #category : '*System-Interpreter' }
@@ -131,7 +139,7 @@ CompiledCode >> readsField: varIndex [
 
 { #category : '*System-Interpreter' }
 CompiledCode >> scanFor: byte [
-	"Answer whether the receiver contains the argument as a bytecode."
+	"Answer whether the receiver contains the argument as a bytecode, an extension or a bytecode that it extends."
 
 	^ (InstructionStream on: self) scanFor: [:instr | instr = byte]
 ]
