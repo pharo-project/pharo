@@ -105,25 +105,33 @@ RingChunkImporter >> fileInFrom: aStream [
 ]
 
 { #category : 'private' }
-RingChunkImporter >> fluidDefinition: aString [
-	"The string looks like (Object << #Foo slots: {}; tag: 'Bar'; package: 'Baz') install
-	or like (Object class << Foo class slots: {}) install"
+RingChunkImporter >> fluidDefinition: aDefinition source: aString [
 
-	| tokens nameIndex className theClass |
-	tokens := (self scannedSource: aString) first.
-	nameIndex := (tokens indexOf: #'<<') + 1.
-	className := tokens at: nameIndex.
-	(#( class classTrait ) includes: (tokens at: nameIndex + 1)) ifTrue: [
-		^ (self classNamed: className) classSide definitionSource: aString ].
+	| theClass side |
+	theClass := self classNamed: aDefinition className.
+	(aDefinition isTrait and: [ theClass isTrait not ]) ifTrue: [
+		theClass := self createTraitNamed: aDefinition className ].
 
-	theClass := tokens first == #Trait
-		            ifTrue: [ self createTraitNamed: className ]
-		            ifFalse: [ self classNamed: className ].
-	theClass
-		superclassName: tokens first;
+	side := aDefinition isMeta
+		        ifTrue: [ theClass classSide ]
+		        ifFalse: [ theClass ].
+	side
 		definitionSource: aString;
-		package: (RGPackageDefinition named: tokens last);
-		packageTag: (tokens after: #tag: ifAbsent: [ nil ])
+		traitCompositionSource: aDefinition traitCompositionString.
+	"Ring has no place for the slots of a trait"
+	theClass isTrait ifFalse: [ side instanceVariables: aDefinition slotNames ].
+	aDefinition isMeta ifTrue: [ ^ self ].
+
+	theClass superclassName: aDefinition superclassName.
+	aDefinition packageName ifNotNil: [ :packageName |
+		theClass
+			package: (RGPackageDefinition named: packageName);
+			packageTag: aDefinition tagName ].
+	theClass isTrait ifTrue: [ ^ self ].
+
+	theClass
+		classVariables: aDefinition sharedVariableNames;
+		sharedPools: aDefinition sharedPoolNames
 ]
 
 { #category : 'reading' }
@@ -241,8 +249,8 @@ RingChunkImporter >> visitDoItChunk: aChunk [
 
 	| contents |
 	contents := aChunk contents.
-	('(* << *) install'
-		match: contents) ifTrue:[^self fluidDefinition: contents].
+	(FluidDefinition readFrom: contents ifNone: [ nil ])
+		ifNotNil: [ :definition | ^ self fluidDefinition: definition source: contents ].
 	('*ubclass:*instanceVariableNames:*'
 		match: contents) ifTrue:[^self classDefinition: contents with: aChunk].
 	('* class*instanceVariableNames:*'
