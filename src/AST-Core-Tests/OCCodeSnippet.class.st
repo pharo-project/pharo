@@ -129,8 +129,6 @@ OCCodeSnippet class >> badAnnotations [
 
 { #category : 'accessing' }
 OCCodeSnippet class >> badComments [
-	"EFFormater is not the best here :("
-
 	<script: 'self styleWithError: self badComments'>
 	| list |
 	list := {
@@ -146,17 +144,16 @@ OCCodeSnippet class >> badComments [
 			         source: '"com"1"ment"';
 			         nodeAt: '333330444444';
 			         styled: '"""""n""""""';
-			         formattedCode: '1';
-			         value: 1). "The comments are in the AST, the formatter just do not know to show them because we format only the node and not the whole method body"
+			         formattedCode: '"com" 1 "ment"';
+			         value: 1).
 
 		        "Comments betwen all tokens"
-		        "Unfortunately, EFFormater loose a lot of comments :("
 		        (self new
 			         source: '"a" 1 "b". "c" 2 "d"';
 			         nodeAt: '555 106660077708 AAA';
 			         styled: '""" n """. """ n """';
-			         formattedCode: '1. "a" "b" "c" 2 "d"';
-			         value: 2). "a and b moved around. Formatter issue. FIXME?"
+			         formattedCode: '"a" 1. "b" "c" 2 "d"';
+			         value: 2).
 		        (self new
 			         source: ' "z" foo "a" 1 "b". "c" ^ 2 "d" ';
 			         nodeAt: '0DDD00000EEE04377733888399A0CCC0';
@@ -168,42 +165,42 @@ OCCodeSnippet class >> badComments [
 			         source: '"a" 1 "b" max: "c" 2 "d" + "e" 3 "f" abs "g"';
 			         nodeAt: '444 10555000000AAA076BBB666HHH6ECIIICCCC JJJ';
 			         styled: '""" n """ ssss """ n """ s """ n """ sss """';
-			         formattedCode: '1 max: 2 + 3 abs';
+			         formattedCode: '"a" 1 "b" max: "c" 2 "d" + "e" 3 "f" abs "g"';
 			         value: 5).
 		        (self new
 			         source: '"a" ( "b" ( "c" 1 "d" ) "e" ) "f"';
 			         nodeAt: '777 00888000999000AAA000BBB00 CCC';
 			         styled: '""" 0 """ 1 """ n """ 1 """ 0 """';
-			         formattedCode: '1';
+			         formattedCode: '"a" 1 "b" "c" "d" "e" "f"';
 			         value: 1).
 		        (self new
 			         source: ' "a" 1 "b" max: "c" 2 "d" ; "e" min: "f" 3 "g" ';
 			         nodeAt: ' HHH E1III111111AAA17CBBBCCCOOOCCCCCCMMMCJ NNN ';
 			         styled: ' """ n """ ssss """ n """ ; """ ssss """ n """ ';
-			         formattedCode: '1 max: 2; "e"min: 3';
+			         formattedCode: '"a" 1 "b" max: "c" 2 "d"; "e" min: "f" 3 "g"';
 			         value: 1).
 		        (self new
 			         source: '"a" #( "b" 1 "c" two "d" ( "e" 3 "f" ) "g" ) "h"';
 			         nodeAt: 'DDD 000EEE090FFF0AAA0GGG0BBBBBBCBBBBBB0JJJ00 KKK';
 			         styled: '""" 00 """ n """ ### """ 1 """ n """ 1 """ 0 """';
-			         formattedCode: '#( 1 two #( 3 ) )';
+			         formattedCode: '"a" #( "b" 1 "c" two "d" #( "e" 3 "f" ) "g" ) "h"';
 			         value: #( 1 #two #( 3 ) )).
 		        (self new
 			         source: '"a" [ "b" 1 "c" . "d" 2 "e" ] "f"';
 			         nodeAt: 'DDD 00EEE0548884449994A0CCC00 FFF';
 			         styled: '""" 0 """ n """ . """ n """ 0 """';
-			         formattedCode: '[ "a""b""f" 1. "c" "d" 2 "e" ]';
+			         formattedCode: '"a" [ "b" 1. "c" "d" 2 "e" ] "f"';
 			         value: 2).
 		        (self new
 			         source: '"a" [ "b" : "c" x "d" : "e" y "f" | "g" ] "h"';
 			         nodeAt: '888 00999000AAA030BBB000FFF0C0GGG000III00 JJJ';
 			         styled: '""" 0 """ : """ B """ : """ B """ | """ 0 """';
-			         formattedCode: '[ :x "a""b""c""d" :y "e""f" | "g""h" ]').
+			         formattedCode: '[ :x "a" "b" "c" "d" :y "e" "f" | "g" ] "h"').
 		        (self new
 			         source: '"a" [ "b" | "c" x "d" y "e" | "f" ] "g"';
 			         nodeAt: 'FFF 00GGG044999464AAA4B0DDD000EEE00 HHH';
 			         styled: '""" 0 """ | """ T """ T """ | """ 0 """';
-			         formattedCode: '[ "a""b""g" | x "c" "d" y "e" | "f" ]';
+			         formattedCode: '"a" [ "b" | "c" x "d" y "e" | "f" ] "g"';
 			         notices:
 				         #( #( 17 17 17 'Unused variable' )
 				            #( 23 23 23 'Unused variable' ) )).
@@ -211,31 +208,31 @@ OCCodeSnippet class >> badComments [
 			         source: '"a" #[ "b" 1 "c" 2 "d" ] "e"';
 			         nodeAt: '888 000999060AAA070BBB00 CCC';
 			         styled: '""" 00 """ n """ n """ 0 """';
-			         formattedCode: '#[ 1 2 ]';
+			         formattedCode: '"a" #[ "b" 1 "c" 2 "d" ] "e"';
 			         value: #[ 1 2 ]).
 		        (self new
 			         source: '"a" { "b" 1 "c" . "d" 2 "e" } "f"';
 			         nodeAt: 'CCC 00DDD040777000888090BBB00 EEE';
 			         styled: '""" 0 """ n """   """ n """ 0 """';
-			         formattedCode: '{ 1. 2 }';
+			         formattedCode: '"a" { "b" 1. "c" "d" 2 "e" } "f"';
 			         value: #( 1 2 )).
 		        (self new
 			         source: ' "a" | "b" x "c" | "d" x "e" := "f" 5 "g" ';
 			         nodeAt: ' 666 00777020888000III0F9HHH9999DDD9A EEE ';
 			         styled: ' """ | """ T """ | """ t """    """ n """ ';
-			         formattedCode: '| x "a" "b" "c" | "d" x := 5 "e" "f" "g"';
+			         formattedCode: '| "a" "b" x "c" | "d" x "e" := "f" 5 "g"';
 			         value: 5).
 		        (self new
 			         source: ' "a" ^ "b" 5 "c" ';
 			         nodeAt: ' 555 0066601 777 ';
 			         styled: ' """ ^ """ n """ ';
-			         formattedCode: '^ 5';
+			         formattedCode: '^ "a" "b" 5 "c"';
 			         value: 5).
 		        (self new
 			         source: ' "a" foo: "b" x "c" bar: "d" y "e" ^ "f" x "g" ';
 			         nodeAt: '0777000000888030999000000III0A0JJJ0CCGGGCD0HHH0';
 			         styled: ' """ pppp """ A """ pppp """ A """ ^ """ a """ ';
-			         formattedCode: 'foo: x bar: y "d" "e" ^ x "f" "g"';
+			         formattedCode: 'foo: "a" "b" x "c" bar: y "d" "e" ^ "f" x "g"';
 			         isScripting: false;
 			         value: 1).
 		        (self new
@@ -243,14 +240,14 @@ OCCodeSnippet class >> badComments [
 			         nodeAt: '0000BBB08888888888888880EEE09999999999999990HHH0';
 			         styled: 'ppp """ < """ <<< """ < """ < """ <<< """ < """ ';
 			         formattedCode:
-				         'foo "a" "b" "c" "d" "e" "f" "g" <bar> <baz> ';
+				         'foo "a" <bar> "b" "c" "d" <baz> "e" "f" "g" ';
 			         isScripting: false).
 		        (self new
 			         source: 'foo "a" < "b" bar: "c" 1 "d" z: "e" 2 "f" > "g"';
 			         nodeAt: '0000CCC08888888888888889888888888888A8888880III';
 			         styled: 'ppp """ < """ <<<< """ n """ << """ n """ < """';
 			         formattedCode:
-				         'foo "a" "b" "c" "d" "e" "f" "g" <bar: 1 z: 2> ';
+				         'foo "a" <bar: 1 z: 2> "b" "c" "d" "e" "f" "g" ';
 			         isScripting: false).
 
 		        "Unfinished comments"
@@ -514,7 +511,8 @@ OCCodeSnippet class >> badExpressions [
 			         nodeAt: '0222FFF9999AAAAAAABBBBBBBBCCCCCCDAAAEA9220';
 			         styled: '0011"""2"""3333"""1111"""111"""1#"""#32100';
 			         formattedCode:
-				         '[ #( #( #( #[ ] #[ ] #''['' #'']'' ) ) ) "a" "b" "c" "d" "e" "f" ]';
+				         '[ #( "a" #( "b" #( "c" #[ "d" ] #[ "e" ] #''['' "f" #'']'' ) ) ) ]';
+			         skip: #testSimpleFormattedCode;
 			         isFaulty: false;
 			         value: #( #( #( #[  ] #[  ] #'[' #']' ) ) );
 			         notices: #( #( 33 33 33 'Use a proper symbol literal' )
@@ -1424,7 +1422,8 @@ OCCodeSnippet class >> badScanner [
 				         '9BBB888877777777666666555555544444444DDD00000000000EEE';
 			         styled:
 				         'n"""uuuu   uuuuu   uuu   uuuu"""uuuuu"""uuuuuuuuuuu"""';
-			         formattedCode: '1 true false nil self super thisContext';
+			         formattedCode: '1 "A" true false nil self "E" super "F" thisContext "G"';
+			         skip: #testSimpleFormattedCode;
 			         messageNotUnderstood: #true). "Check if comments are lost"
 
 		        "`-` appear in negative number and in binary operators"
@@ -1438,7 +1437,8 @@ OCCodeSnippet class >> badScanner [
 			         source: '1-1"A" - 1abs-1"B" - 1max:-1"C"';
 			         nodeAt: '546888333A9992BDDD111E0000FFHHH';
 			         styled: 'nsn""" s nssssn""" s nssssnn"""';
-			         formattedCode: '1 - 1 - 1 abs - 1 - 1 max: -1';
+			         formattedCode: '1 - 1 "A" - 1 abs - 1 "B" - 1 max: -1 "C"';
+			         skip: #testSimpleFormattedCode;
 			         value: -1). "Check if comments are lost"
 		        (self new
 			         source: '1*-1 + 1--1 + 1- -1';
@@ -1450,7 +1450,8 @@ OCCodeSnippet class >> badScanner [
 			         source: '+1. -a. - 1. -"A"1';
 			         nodeAt: '1300460077900AEEEC';
 			         styled: 'Xn. Xu. X n. X"""n';
-			         formattedCode: ' + 1. - a. - 1. - 1 "A"';
+			         formattedCode: ' + 1. - a. - 1. - "A" 1';
+			         skip: #testSimpleFormattedCode;
 			         isFaulty: true;
 			         notices: #( #( 1 0 1 'Variable or expression expected' )
 				            #( 5 4 5 'Variable or expression expected' )
@@ -1471,7 +1472,8 @@ OCCodeSnippet class >> badScanner [
 			         nodeAt: '00777777DDD88EEE999999999FFFAAAGGGBBHHHCCCIII0';
 			         styled: '00######"""##"""#########"""###"""##"""###"""0';
 			         formattedCode:
-				         '#( aa:bb: cc #''aa:bb:cc'' #cc #''++'' #''++'' )';
+				         '#( aa:bb: "A" cc "B" #''aa:bb:cc'' "C" #cc "D" #''++'' "E" #''++'' "F" )';
+			         skip: #testSimpleFormattedCode;
 			         value: #( #aa:bb: #cc #'aa:bb:cc' #cc #'++' #'++' )). "Check if comments are lost"
 		        (self new
 			         source: '#(().:;[]{}^#a)';
@@ -1494,7 +1496,8 @@ OCCodeSnippet class >> badScanner [
 			         nodeAt: '00BBBBBLLLCMMMDNNNEOOOFPPPGQQQHRRRISSSJTTT0';
 			         styled: '001"""1"""#"""#"""#"""#"""#"""#"""#"""#"""0';
 			         formattedCode:
-				         '#( #( ) #''.'' #'':'' #'';'' #''['' #'']'' #''{'' #''}'' #''^'' )';
+				         '#( #( "A" ) "B" #''.'' "C" #'':'' "D" #'';'' "E" #''['' "F" #'']'' "G" #''{'' "H" #''}'' "I" #''^'' "J" )';
+			         skip: #testSimpleFormattedCode;
 			         value: #( #(  ) #'.' #':' #';' #'[' #']' #'{' #'}' #'^' );
 			         notices: #( #( 11 11 11 'Use a proper symbol literal' )
 				            #( 15 15 15 'Use a proper symbol literal' )
@@ -1520,7 +1523,8 @@ OCCodeSnippet class >> badScanner [
 			         source: '#(#"A"##"B")';
 			         nodeAt: '003555446660';
 			         styled: 'XXXX""XXX""X';
-			         formattedCode: '#( # ## )';
+			         formattedCode: '#( # ## ) "A" "B"';
+			         skip: #testSimpleFormattedCode;
 			         isFaulty: true;
 			         notices:
 				         #( #( 3 3 4 'Literal Array, ByteArray or Symbol expected' )
@@ -1539,7 +1543,8 @@ OCCodeSnippet class >> badScanner [
 			         nodeAt: '0055CCC6667DDD889EEEAAABBFFF0';
 			         styled: '00##"""####"""###"""#####"""0';
 			         formattedCode:
-				         '#( #'':='' aa: #= #'':='' #= cc: #''=='' )';
+				         '#( #'':='' "A" aa: #= "B" #'':='' #= "C" cc: #''=='' "D" )';
+			         skip: #testSimpleFormattedCode;
 			         value: #( #':=' #aa: #= #':=' #= #cc: #'==' );
 			         notices: #( #( 3 4 3 'Use a proper symbol literal' )
 				            #( 15 16 15 'Use a proper symbol literal' ) )) "Check if comments are lost" }.

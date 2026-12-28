@@ -130,7 +130,7 @@ OCScannerTest >> testNextAcceptFloatNumbers [
 
 { #category : 'tests - SpecialCharacters' }
 OCScannerTest >> testNextAcceptLiteralArrayWithBracket [
-	"Note: RBScanner only spots the beginning of the array."
+	"Note: OCScanner only spots the beginning of the array."
 	| scanner token |
 
 	scanner := self buildScannerForText: '#['.
@@ -140,7 +140,7 @@ OCScannerTest >> testNextAcceptLiteralArrayWithBracket [
 
 { #category : 'tests - SpecialCharacters' }
 OCScannerTest >> testNextAcceptLiteralArrayWithParenthesis [
-	"Note: RBScanner only spots the beginning of the array."
+	"Note: OCScanner only spots the beginning of the array."
 	| scanner token |
 	scanner := self buildScannerForText: '#('.
 	token := scanner next.
@@ -744,7 +744,7 @@ OCScannerTest >> testNextKeywordValueIsStartToStop [
 
 { #category : 'tests - SpecialCharacters' }
 OCScannerTest >> testNextLiteralArrayHasRightValue [
-	"Note: RBScanner only spots the beginning of the array."
+	"Note: OCScanner only spots the beginning of the array."
 	| scanner token |
 
 	scanner := self buildScannerForText: '#['.
@@ -754,7 +754,7 @@ OCScannerTest >> testNextLiteralArrayHasRightValue [
 
 { #category : 'tests - Start' }
 OCScannerTest >> testNextLiteralArrayWithBracketStartAtHashtag [
-	"Note: RBScanner only spots the beginning of the array."
+	"Note: OCScanner only spots the beginning of the array."
 	| scanner token |
 
 	scanner := self buildScannerForText: '#['.
@@ -764,7 +764,7 @@ OCScannerTest >> testNextLiteralArrayWithBracketStartAtHashtag [
 
 { #category : 'tests - Stop' }
 OCScannerTest >> testNextLiteralArrayWithBracketStopAtBracket [
-	"Note: RBScanner only spots the beginning of the array."
+	"Note: OCScanner only spots the beginning of the array."
 	| scanner token |
 
 	scanner := self buildScannerForText: '#['.
@@ -774,7 +774,7 @@ OCScannerTest >> testNextLiteralArrayWithBracketStopAtBracket [
 
 { #category : 'tests - SpecialCharacters' }
 OCScannerTest >> testNextLiteralArrayWithParenthesisHasRigthValue [
-	"Note: RBScanner only spots the beginning of the array."
+	"Note: OCScanner only spots the beginning of the array."
 	| scanner token |
 	scanner := self buildScannerForText: '#('.
 	token := scanner next.
@@ -783,7 +783,7 @@ OCScannerTest >> testNextLiteralArrayWithParenthesisHasRigthValue [
 
 { #category : 'tests - Start' }
 OCScannerTest >> testNextLiteralArrayWithParenthesisStartAtHashTag [
-	"Note: RBScanner only spots the beginning of the array."
+	"Note: OCScanner only spots the beginning of the array."
 	| scanner token |
 	scanner := self buildScannerForText: '#('.
 	token := scanner next.
@@ -792,7 +792,7 @@ OCScannerTest >> testNextLiteralArrayWithParenthesisStartAtHashTag [
 
 { #category : 'tests - Stop' }
 OCScannerTest >> testNextLiteralArrayWithParenthesisStopAtParenthesis [
-	"Note: RBScanner only spots the beginning of the array."
+	"Note: OCScanner only spots the beginning of the array."
 	| scanner token |
 	scanner := self buildScannerForText: '#('.
 	token := scanner next.
@@ -1657,7 +1657,7 @@ OCScannerTest >> testScanTokensDoesNotBreak [
 	
 	| tok |
 tok := OrderedCollection new. 
-scan := RBScanner on: 'end - level' readStream.
+scan := OCScanner on: 'end - level' readStream.
 [ scan atEnd ] whileFalse: [ 
 	tok add: scan scanToken ].
 tok 

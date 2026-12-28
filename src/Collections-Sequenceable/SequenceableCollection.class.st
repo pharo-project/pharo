@@ -382,6 +382,10 @@ SequenceableCollection >> beginsWith: aSequenceableCollection [
 { #category : 'testing' }
 SequenceableCollection >> beginsWithAnyOf: aCollection [
 	"Return true if the receiver starts with any of the elements in aCollection."
+
+	"(#(1 2 3 4) beginsWithAnyOf: #(#(0) #(1 2))) >>> true"
+	"(#(1 2 3 4) beginsWithAnyOf: #(#(2) #(3 4))) >>> false"
+
 	^aCollection anySatisfy:[:prefix| self beginsWith: prefix]
 ]
 
@@ -511,6 +515,9 @@ SequenceableCollection >> copyAfter: anElement [
 	of anElement up to the end. If no such element exists, answer
 	an empty copy."
 
+	"(#(a b c b d) copyAfter: #b) >>> #(c b d)"
+	"(#(a b c) copyAfter: #x) >>> #()"
+
 	^ self allButFirst: (self indexOf: anElement ifAbsent: [^ self copyEmpty])
 ]
 
@@ -519,6 +526,9 @@ SequenceableCollection >> copyAfterLast: anElement [
 	"Answer a copy of the receiver from after the last occurrence
 	of anElement up to the end. If no such element exists, answer
 	an empty copy."
+
+	"(#(a b c b d) copyAfterLast: #b) >>> #(d)"
+	"(#(a b c) copyAfterLast: #x) >>> #()"
 
 	^ self allButFirst: (self lastIndexOf: anElement ifAbsent: [^ self copyEmpty])
 ]
@@ -601,6 +611,9 @@ SequenceableCollection >> copyUpThrough: anElement [
     "Answer all elements up to and including anObject. If there
      is no such object, answer a copy of the receiver."
 
+	"(#(a b c b d) copyUpThrough: #b) >>> #(a b)"
+	"(#(a b c) copyUpThrough: #x) >>> #(a b c)"
+
 	^self first: (self indexOf: anElement ifAbsent: [^ self copy])
 ]
 
@@ -609,6 +622,9 @@ SequenceableCollection >> copyUpTo: anElement [
 	"Answer all elements up to but not including anObject. If there
 	is no such object, answer a copy of the receiver."
 
+	"(#(a b c b d) copyUpTo: #b) >>> #(a)"
+	"(#(a b c) copyUpTo: #x) >>> #(a b c)"
+
 	^ self first: (self indexOf: anElement ifAbsent: [^ self copy]) - 1
 ]
 
@@ -616,6 +632,9 @@ SequenceableCollection >> copyUpTo: anElement [
 SequenceableCollection >> copyUpToLast: anElement [
 	"Answer a copy of the receiver from index 1 to the last occurrence of
 	anElement, not including anElement."
+
+	"(#(a b c b d) copyUpToLast: #b) >>> #(a b c)"
+	"(#(a b c) copyUpToLast: #x) >>> #(a b c)"
 
 	^ self first: (self lastIndexOf: anElement ifAbsent: [^ self copy]) - 1
 ]
@@ -745,6 +764,11 @@ SequenceableCollection >> eighth [
 SequenceableCollection >> endsWith: aSequenceableCollection [
 	"Answer true if the receiver ends with the argument collection"
 
+	"(#(1 2 3 4 5) endsWith: #()) >>> true"
+	"(#(1 2 3) endsWith: #(0 1 2 3)) >>> false"
+	"(#(1 2 3 4 5) endsWith: #(3 4)) >>> false"
+	"(#(1 2 3 4 5) endsWith: #(4 5)) >>> true"
+
 	| start |
 	aSequenceableCollection ifEmpty: [ ^true ].
 	(self size < aSequenceableCollection size) ifTrue: [^false].
@@ -756,6 +780,10 @@ SequenceableCollection >> endsWith: aSequenceableCollection [
 { #category : 'testing' }
 SequenceableCollection >> endsWithAnyOf: aCollection [
 	"Return true if the receiver ends with any of the elements in aCollection."
+
+	"(#(1 2 3 4) endsWithAnyOf: #(#(0) #(3 4))) >>> true"
+	"(#(1 2 3 4) endsWithAnyOf: #(#(1) #(2 3))) >>> false"
+
 	^aCollection anySatisfy:[:suffix| self endsWith: suffix]
 ]
 
@@ -980,6 +1008,10 @@ SequenceableCollection >> forceTo: length paddingStartWith: elem [
 	"Force the length of the collection to length, padding
 	the beginning of the result if necessary with elem.
 	Note that this makes a copy."
+
+	"(#(1 2 3) forceTo: 5 paddingStartWith: 0) >>> #(0 0 1 2 3)"
+	"(#(1 2 3 4 5) forceTo: 3 paddingStartWith: 0) >>> #(1 2 3)"
+
 	| newCollection padLen |
 	newCollection := self species ofSize: length.
 	padLen := length - self size max: 0.
@@ -999,6 +1031,9 @@ SequenceableCollection >> forceTo: length paddingStartWith: elem [
 SequenceableCollection >> forceTo: length paddingWith: elem [
 	"Force the length of the collection to length, padding
 	if necessary with elem.  Note that this makes a copy."
+
+	"(#(1 2 3) forceTo: 5 paddingWith: 0) >>> #(1 2 3 0 0)"
+	"(#(1 2 3 4 5) forceTo: 3 paddingWith: 0) >>> #(1 2 3)"
 
 	| newCollection |
 	newCollection := self species new: length withAll: elem.

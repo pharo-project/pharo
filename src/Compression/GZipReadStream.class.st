@@ -109,6 +109,13 @@ GZipReadStream >> readHeader [
 	^ newHeader
 ]
 
+{ #category : 'initialization' }
+GZipReadStream >> reset [
+
+	super reset.
+	header := self readHeader
+]
+
 { #category : 'private' }
 GZipReadStream >> skipSizeAndStartNextMember [
 	"Skip the ISIZE field ending the current member.

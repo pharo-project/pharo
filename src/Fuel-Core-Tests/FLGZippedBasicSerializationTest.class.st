@@ -45,6 +45,13 @@ FLGZippedBasicSerializationTest >> testCompleteBinaryTree [
 ]
 
 { #category : 'tests' }
+FLGZippedBasicSerializationTest >> testLargeByteArray [
+
+	self assertSerializationEqualityOf: (ByteArray new: 5000 withAll: 1).
+	self assertSerializationEqualityOf: (ByteArray new: 70000 withAll: 1)
+]
+
+{ #category : 'tests' }
 FLGZippedBasicSerializationTest >> testPairs [
 
 	| pairs |

@@ -57,6 +57,21 @@ ShClassInstallerTest >> tearDown [
 ]
 
 { #category : 'tests' }
+ShClassInstallerTest >> testAddingASlotThatInitializesKeepsTheProtocolOfInitialize [
+	"The builder makes sure that the new class has a method initialize, in the protocol initialization, before it copies the methods of the old class"
+
+	newClass := self newClass: #ShCITestClass slots: #( anInstanceVariable ).
+	newClass compile: 'initialize
+	super initialize' classified: #setup.
+
+	newClass := self newClass: #ShCITestClass slots: {
+			            #anInstanceVariable.
+			            (#anInitializedSlot => SlotWithInitForTest) }.
+
+	self assert: (newClass >> #initialize) protocolName equals: #setup
+]
+
+{ #category : 'tests' }
 ShClassInstallerTest >> testAddingSeveralClassSideVariablesModifiesTheClassOnce [
 
 	| modifications |

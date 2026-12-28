@@ -8,37 +8,38 @@ Class {
 
 { #category : 'tests' }
 TKTServiceManagerTest >> testCannotStartTwoServicesWithSameName [
-	| executed service newService |
-	executed := 0.
-	[ service := TKTParameterizableService new.
-	service name: 'test'.
-	service step: [ 100 milliSeconds wait ].
-	service start.
-	newService := TKTParameterizableService new.
-	newService name: 'test'.
-	newService step: [ 100 milliSeconds wait ].
-	self should: [ newService start ] raise: Error ]
-		ensure: [ service stop.
-			[ newService stop ] onErrorDo: [  ].
-			200 milliSeconds wait ]
+	| service newService |
+	[
+		service := TKTParameterizableService new.
+		service name: 'test'.
+		service step: [ 100 milliSeconds wait ].
+		service start.
+		newService := TKTParameterizableService new.
+		newService name: 'test'.
+		newService step: [ 100 milliSeconds wait ].
+		self should: [ newService start ] raise: Error ]
+		ensure: [
+			service ifNotNil: [ service stop waitForCompletion: 5 seconds ].
+			newService ifNotNil: [ [ newService stop waitForCompletion: 5 seconds ] onErrorDo: [ ] ] ]
 ]
 
 { #category : 'tests' }
 TKTServiceManagerTest >> testServiceIsExecutedMultipleTimes [
 
-	| executed service |
+	| executed service done |
 	executed := 0.
+	done := Semaphore new.
 
 	service := TKTParameterizableService new.
 	service name: 'test'.
-	service step: [ executed := executed + 1 ].
+	service step: [
+		executed := executed + 1.
+		executed = 2 ifTrue: [ done signal ] ].
 	service start.
-
-	(service stepDelay * 2) wait.
-	service stop.
-	200 milliSeconds wait.
-
-	self assert: executed > 1
+	[
+		self deny: (done waitTimeoutSeconds: 5).
+		self assert: executed > 1 ]
+		ensure: [ service stop waitForCompletion: 5 seconds ]
 ]
 
 { #category : 'tests' }
@@ -51,8 +52,7 @@ TKTServiceManagerTest >> testStopServiceStopsUnderlyingWorker [
 	service name: 'test'.
 	service step: [ executed := executed + 1 ].
 	service start.
-	service stop.
-	(service stepDelay * 3) wait.
+	service stop waitForCompletion: 5 seconds.
 
 	self deny: service worker isRunning
 ]

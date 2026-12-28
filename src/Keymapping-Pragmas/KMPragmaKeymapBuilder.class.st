@@ -19,7 +19,8 @@ Class {
 { #category : 'class initialization' }
 KMPragmaKeymapBuilder class >> initialize [
 
-	self uniqueInstance reset
+	self uniqueInstance reset.
+	self registerInterestToSystemAnnouncement
 ]
 
 { #category : 'private' }

@@ -518,13 +518,6 @@ ClassDescription >> isInstanceSide [
 	^ self isClassSide not
 ]
 
-{ #category : 'testing' }
-ClassDescription >> isLocalSelector: aSelector [
-
-	<reflection: 'Class structural inspection - Selectors and methods inspection'>
-	^ self methodDict includesKey: aSelector
-]
-
 { #category : 'accessing - deprecated parallel hierarchy' }
 ClassDescription >> isMeta [
 	<reflection: 'Class structural inspection - Class kind testing'>

@@ -143,7 +143,7 @@ MCFileTreeStCypressWriter >> fileNameMapFor: aMethodDefinitionCollection [
         ifAbsent: [ filenameMetaMap at: metaKey put: Dictionary new ].
       methMap values
         do: [ :col | 
-          | selector sortedCol |
+          | sortedCol |
           col size = 1
             ifTrue: [ 
               | def |

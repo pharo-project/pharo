@@ -151,6 +151,7 @@ OCAssignmentNode >> precedence [
 { #category : 'adding-removing' }
 OCAssignmentNode >> removeNode: aNode [
 
+	aNode isAssignment ifTrue: [ ^ self replaceNode: aNode withNode: aNode value ].
 	self replaceNode: aNode withNode: aNode receiver
 ]
 

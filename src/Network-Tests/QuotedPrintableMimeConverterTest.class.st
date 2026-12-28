@@ -61,6 +61,39 @@ QuotedPrintableMimeConverterTest >> testDecodeDecodedStrings [
 ]
 
 { #category : 'tests' }
+QuotedPrintableMimeConverterTest >> testDecodeEncodedLineEnds [
+
+	#( 'one=0Dtwo' 'one=0Atwo' 'one=0D=0Atwo' 'one=0D<r>two' 'one=0D<l>two' 'one=0D<r><l>two' ) do: [ :string |
+		self assert: (self decode: string expandMacros) equals: 'one<r>two' expandMacros ]
+]
+
+{ #category : 'tests' }
+QuotedPrintableMimeConverterTest >> testDecodeIncompleteCode [
+
+	#( 'a=0' 'a=' 'a=0 b' 'a= b' 'a=zz' ) do: [ :string |
+		self assert: (self decode: string) equals: string ]
+]
+
+{ #category : 'tests' }
+QuotedPrintableMimeConverterTest >> testDecodeLineEnds [
+
+	| lines |
+	lines := #( '' 'one' '' '' 'two' '' ).
+	{
+		String cr.
+		String lf.
+		String crlf } do: [ :lineEnd | self assert: (self decode: (lineEnd join: lines)) equals: (String cr join: lines) ]
+]
+
+{ #category : 'tests' }
+QuotedPrintableMimeConverterTest >> testDecodeMixedLineEnds [
+
+	self
+		assert: (self decode: 'one<r><l>two<l>three<r><r>four<l><r><l>five<r><r><l>six' expandMacros)
+		equals: 'one<r>two<r>three<r><r>four<r><r>five<r><r>six' expandMacros
+]
+
+{ #category : 'tests' }
 QuotedPrintableMimeConverterTest >> testDecodeSimpleStrings [
 
 	self

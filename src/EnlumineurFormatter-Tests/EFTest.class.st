@@ -23,6 +23,14 @@ EFTest class >> testParameters [
 		yourself.
 ]
 
+{ #category : 'helpers' }
+EFTest >> assertBody: aString isFormattedAs: expectedString [
+	"The expected layout is stable: formatting it again does not change it."
+
+	self assert: (self formatBody: aString) equals: expectedString.
+	self assert: (self formatBody: expectedString) equals: expectedString
+]
+
 { #category : 'accessing' }
 EFTest >> contextClass [
 	^ contextClass
@@ -31,6 +39,20 @@ EFTest >> contextClass [
 { #category : 'accessing' }
 EFTest >> contextClass: anObject [
 	contextClass := anObject
+]
+
+{ #category : 'helpers' }
+EFTest >> formatBody: aString [
+	"Answer the body of a method once formatted, without its selector."
+
+	| header |
+	header := String streamContents: [ :stream |
+		          stream
+			          nextPutAll: 'foo';
+			          cr;
+			          cr;
+			          tab ].
+	^ (self newFormatter format: (self parserClass parseMethod: header , aString)) allButFirst: header size
 ]
 
 { #category : 'hooks' }

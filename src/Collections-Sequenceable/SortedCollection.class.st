@@ -94,10 +94,11 @@ SortedCollection class >> sortUsing: aBlockOrSortFunction [
 
 { #category : 'copying' }
 SortedCollection >> , otherCollection [
-	| newSortedCollection |
-	newSortedCollection := super , otherCollection.
-	newSortedCollection sortBlock: self sortBlock .
-	^newSortedCollection
+	"Answer a copy of the receiver with the elements of otherCollection added, sorted by the sortBlock of the receiver"
+
+	^ self copy
+		addAll: otherCollection;
+		yourself
 ]
 
 { #category : 'comparing' }
