@@ -433,7 +433,13 @@ RGMethodDefinition >> isSameRevisionAs: aRGMethodDefinition [
 { #category : 'testing - SUnit-support' }
 RGMethodDefinition >> isTestMethod [
 
-	^ self methodClass isTestCase and: [ self selector isTestSelector ]
+	^ self methodClass
+		  ifNil: [ false ]
+		  ifNotNil: [ :aClass |
+			  aClass isTestCase and: [
+				  self selector
+					  ifNil: [ false ]
+					  ifNotNil: [ :aSelector | aSelector isTestSelector ] ] ]
 ]
 
 { #category : 'to remove as soon as possible' }

@@ -107,6 +107,7 @@ ClyMethodCodeEditorToolMorph >> buildLeftSideBar [
 { #category : 'operations' }
 ClyMethodCodeEditorToolMorph >> cancelChanges [
 	self updateProtocolAndPackage.
+	ast := self initializeAST.
 
 	super cancelChanges
 ]
@@ -378,6 +379,7 @@ ClyMethodCodeEditorToolMorph >> update [
 	editingMethod := editingMethod origin
 		localMethodNamed: editingMethod selector ifAbsent: [^self].
 
+	self hasUnacceptedEdits ifFalse: [ ast := self initializeAST ].
 	super update.
 
 	self formatTextIfNeeded

@@ -167,6 +167,7 @@ EFMessageExpressionTest >> formatStatementsWithCommentsConfiguration [
 
 	^ self contextClass basicNew
 		indentStyle: #tabulation;
+		indentExtraSpaces: 0;
 		formatCommentCloseToStatements:true;
 	 multiLineMessages: '';
 		  oneLineMessages: '';
@@ -440,10 +441,9 @@ EFMessageExpressionTest >> testBinaryMessageComments [
 { #category : 'tests - binary' }
 EFMessageExpressionTest >> testBinaryMessageFormatCommentsWithStatement [
 	| source |
-	self flag: #toCheck. "Why would we lose the comment?"
 	configurationSelector := #formatStatementsWithCommentsConfiguration.
 	source := self formatExpression: '1 + 1 "aComment"'.
-	self assert: source equals: '1 + 1'
+	self assert: source equals: '1 + 1 "aComment"'
 ]
 
 { #category : 'tests - binary' }
@@ -715,16 +715,17 @@ EFMessageExpressionTest >> testKeywordComments [
 	| source |
 	configurationSelector := #basicConfiguration.
 	source := self formatExpression: '1 between: 2"firstComment" and: 3 "secondComment"'.
-	self assert: source equals: '1 between: 2 "firstComment" and: 3 "secondComment"'
+	self assert: source equals: '1 between: 2 "firstComment"
+and: 3 "secondComment"'
 ]
 
 { #category : 'tests - keyword' }
 EFMessageExpressionTest >> testKeywordCommentsFormatCommentsWithStatement [
 	| source |
-	self flag: #toCheck. "why no more comment." 
 	configurationSelector := #formatStatementsWithCommentsConfiguration.
 	source := self formatExpression: '1 between: 2"firstComment" and: 3 "secondComment"'.
-	self assert: source equals: '1 between: 2 and: 3'
+	self assert: source equals: '1 between: 2 "firstComment"
+and: 3 "secondComment"'
 ]
 
 { #category : 'tests - keyword' }
@@ -1350,10 +1351,9 @@ EFMessageExpressionTest >> testUnaryMessageComments [
 { #category : 'tests - unary' }
 EFMessageExpressionTest >> testUnaryMessageFormatCommentsWithStatement [
 	| source |
-	self flag: #toCheck. "why do we lose this comment"
 	configurationSelector := #formatStatementsWithCommentsConfiguration.
 	source := self formatExpression: '1 factorial "aComment"'.
-	self assert: source equals: '1 factorial'
+	self assert: source equals: '1 factorial "aComment"'
 ]
 
 { #category : 'tests - unary' }

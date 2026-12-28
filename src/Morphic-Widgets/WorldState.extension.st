@@ -67,11 +67,9 @@ WorldState class >> libraryWorldMenuOn: aBuilder [
 { #category : '*Morphic-Widgets' }
 WorldState >> menuBuilder [
 
-	^ (PragmaMenuBuilder
-		   pragmaKeyword: self discoveredMenuPragmaKeyword
-		   model: self)
-		  menuSpec;
-		  yourself
+	^ PragmaMenuBuilder
+		  pragmaKeyword: self discoveredMenuPragmaKeyword
+		  model: self
 ]
 
 { #category : '*Morphic-Widgets' }

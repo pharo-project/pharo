@@ -18,32 +18,15 @@ OCProgramNodeTest class >> packageNamesUnderTest [
 ]
 
 { #category : 'accessing' }
-OCProgramNodeTest >> getAllNodesFromAST [
-	| methodText |
-	methodText :=
-	'toto
-		"First comment"
-		| temp varaibles |
-		"Second comment"
-		assignement := " Third comment " #node.
-		"Fourth comment"
-		message "Fifth comment", ''node''.
-		"Sixth comment" cascade node; nodeux "Seventh comment"; notrois.
-		^ "return" nil
-		'.
-	^ OCParser parseMethod: methodText
-]
-
-{ #category : 'accessing' }
 OCProgramNodeTest >> getMethodString [
-	^'toto
+	^'exampleMethod
 		"First comment"
-		| temp variables |
+		| assignment message cascade |
 		"Second comment"
-		assignement := " Third comment " #node.
+		assignment := " Third comment " #node.
 		"Fourth comment"
 		message "Fifth comment", ''node''.
-		"Sixth comment" cascade node; nodeux "Seventh comment"; notrois.
+		"Sixth comment" cascade first; second "Seventh comment"; third.
 		^ "return" nil
 		'
 ]
@@ -406,7 +389,7 @@ OCProgramNodeTest >> testBestNodeForCommentInsideACascadeNodeOnReceiver [
 ]
 
 { #category : 'tests - best node for comments' }
-OCProgramNodeTest >> testBestNodeForCommentInsideAssignementNode [
+OCProgramNodeTest >> testBestNodeForCommentInsideAssignmentNode [
 	| ast string start |
 	string := '" Third comment "'.
 	start := self getMethodString findString: string.
@@ -506,7 +489,7 @@ OCProgramNodeTest >> testBestNodeForStatementInsideMethodNodeReturnsStatement [
 	self
 		assert: bestNode isAssignment;
 		assert: bestNode sourceCode
-		equals: 'assignement := " Third comment " #node'
+		equals: 'assignment := " Third comment " #node'
 ]
 
 { #category : 'tests - bestNodeFor' }
@@ -535,7 +518,7 @@ a := 3.'
 ]
 
 { #category : 'tests - bestNodeFor' }
-OCProgramNodeTest >> testBestNodeInsideAssignementGivesSelectedValue [
+OCProgramNodeTest >> testBestNodeInsideAssignmentGivesSelectedValue [
 	| ast string start |
 	string := '#node'.
 	start := self getMethodString findString: string.
@@ -545,13 +528,14 @@ OCProgramNodeTest >> testBestNodeInsideAssignementGivesSelectedValue [
 ]
 
 { #category : 'tests - bestNodeFor' }
-OCProgramNodeTest >> testBestNodeInsideAssignementGivesSelectedVariable [
+OCProgramNodeTest >> testBestNodeInsideAssignmentGivesSelectedVariable [
 	| ast string start |
-	string := 'assignement'.
-	start := self getMethodString findString: string.
+	string := 'assignment'.
+	start := self getMethodString findString: string , ' :='.
 	ast := (OCParser parseMethod: self getMethodString) bestNodeFor: (start to: start + string size - 1).
 	self assert: ast isVariable.
-	self assert: ast name equals: #assignement
+	self assert: ast name equals: #assignment.
+	self assert: ast parent isAssignment
 ]
 
 { #category : 'tests - bestNodeFor' }
