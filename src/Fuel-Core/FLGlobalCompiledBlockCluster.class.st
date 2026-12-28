@@ -62,7 +62,7 @@ FLGlobalCompiledBlockCluster >> serializeInstance: aCompiledBlock with: anEncode
 	self serializeGlobalClass: aCompiledBlock methodClass on: anEncoder.
 	path := aCompiledBlock pathOfLiteralIndexes.
 	anEncoder
-		encodeString: method selector;
+		encodeName: method selector;
 		encodeUint8: path size;
 		encodeBytes: path
 ]

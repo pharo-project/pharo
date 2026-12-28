@@ -192,7 +192,8 @@ FLDecoder >> nextEncodedString [
 	"read the length in binary mode"
 	length := stream next.		"first byte."
 	length >= 192 ifTrue: [length := length - 192.
-		1 to: 3 do: [:ii | length := length * 256 + stream next]].
+		1 to: 3 do: [:ii | length := length * 256 + stream next].
+		length = 0 ifTrue: [ ^ self nextEncodedWideString ]].
 	aByteArray := ByteArray new: length.
 
 	stream nextInto: aByteArray.
@@ -245,6 +246,17 @@ FLDecoder >> nextEncodedUint64 [
 FLDecoder >> nextEncodedUint8 [
 	"Answer the next unsigned, 16-bit integer from this (binary) stream."
 	^ stream next
+]
+
+{ #category : 'decoding' }
+FLDecoder >> nextEncodedWideString [
+	"Answer the wide string that FLEncoder>>#encodeName: wrote. #nextEncodedString has read its first four bytes."
+
+	| wideString |
+	wideString := WideString new: self nextEncodedUint32.
+	1 to: wideString size do: [ :index |
+		wideString at: index put: self nextEncodedUint32 asCharacter ].
+	^ wideString
 ]
 
 { #category : 'decoding' }
