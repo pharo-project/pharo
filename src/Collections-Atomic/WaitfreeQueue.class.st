@@ -87,58 +87,39 @@ WaitfreeQueue >> flush [
 
 { #category : 'accessing' }
 WaitfreeQueue >> flush: aFlushBlock [
-	"Process all currently available items, passing each item to a flush block.
-	If there is another process, which currently fetching items from queue, or queue is empty,
-	return immediately"
+	"Remove each item that the block receives, even if the block exits early."
 
 	| item |
 
-	item := dummy makeCircular.
-	item == dummy ifTrue: [ ^ self  ].
-
-	[ | object |
-		object := item object.
-		object == dummy ifFalse: [
-			[ aFlushBlock value: object ] ifCurtailed: [
-				item object: dummy.
-				dummy next: item next ].
-		].
-		item object: dummy.
-
-		item isCircular ifTrue: [
-			"this was the last one"
-			dummy next: item.
-			self signalNoMoreItems.
-			^ self
-			].
-		item := item next.
-	] repeat
+	(item := dummy makeCircular) == dummy ifTrue: [ ^ self ].
+	[
+		[ | object |
+			object := item object.
+			object == dummy ifFalse: [
+				[ aFlushBlock value: object ] ensure: [ item object: dummy ] ].
+			item isCircular ifTrue: [
+				self signalNoMoreItems.
+				^ self ].
+			item := item next ] repeat ]
+		ensure: [ dummy next: item ]
 ]
 
 { #category : 'accessing' }
 WaitfreeQueue >> flushAllSuchThat: aBlock [
-	"Remove from the queue all objects that satisfy aBlock.
-	Note, the operation is no-op, if queue is currently in the middle of extraction by other process"
+	"Remove all items that satisfy aBlock. Keep the other items in their original order."
 
 	| item first |
 
-	(item := dummy makeCircular) == dummy ifTrue: [ ^ self ].
-	first := item.
-
-	[ | object |
-		object := item object.
-		object == dummy ifFalse: [
-			( [ aBlock value: object ] ifCurtailed: [ dummy next: first ] ) ifTrue: [
-				item object: dummy.
-			] ].
-
-		item isCircular ifTrue: [
-			"this was the last one"
-			dummy next: first.
-			^ self
-			].
-		item := item next.
-	] repeat
+	(first := dummy makeCircular) == dummy ifTrue: [ ^ self ].
+	item := first.
+	[
+		[ | object |
+			object := item object.
+			(object ~~ dummy and: [ aBlock value: object ]) ifTrue: [
+				item object: dummy ].
+			item isCircular ifTrue: [ ^ self ].
+			item := item next ] repeat ]
+		ensure: [ dummy next: first ]
 ]
 
 { #category : 'initialization' }
@@ -207,24 +188,26 @@ WaitfreeQueue >> itemCount [
 
 { #category : 'accessing' }
 WaitfreeQueue >> nextIfNone: aBlock [
-	"Attempt to fetch the next item from queue. Evaluate a block if attempt is failed i.e. there is no items available or queue is locked by another process"
+	"Return the next item. If the queue is empty or busy, return the value of aBlock."
 
 	| item result |
 
-	(item := dummy makeCircular) == dummy ifTrue: [
-		"queue is either empty or currently locked by other feeder,
-		just give a quick answer that item not found"
-		 ^ aBlock value  ].
+	(item := dummy makeCircular) == dummy ifTrue: [ ^ aBlock value ].
 
-	[ (result := item object) == dummy ] whileTrue: [
-		item isCircular ifTrue: [
-			self signalNoMoreItems.
-			dummy next: item. ^ aBlock value ].
-		item := item next.
-	].
+	"Restore the link if the scan stops early. Remove the item and release the lock
+	after the scan so cleanup cannot overwrite a later change to the queue."
+	result := [
+		| object |
+		[ (object := item object) == dummy and: [ item isCircular not ] ] whileTrue: [
+			item := item next ].
+		object == dummy ifTrue: [ self signalNoMoreItems ].
+		object ] ifCurtailed: [ dummy next: item ].
+
+	result == dummy ifTrue: [
+		dummy next: item.
+		^ aBlock value ].
 
 	item object: dummy.
-
 	dummy next: item next.
 	^ result
 ]
@@ -238,56 +221,49 @@ WaitfreeQueue >> nextOrNil [
 
 { #category : 'accessing' }
 WaitfreeQueue >> nextOrNilSuchThat: aBlock [
-	"Fetch an object from queue that satisfies aBlock, skipping (but not removing) any intermediate objects.
-	If no object has been found, answer <nil> and leave me intact.
+	"Remove the first match. Return nil if the queue is busy or no item matches.
+	The block can make a non-local return."
 
-	NOTA BENE:  aBlock can contain a non-local return (^).
-	Found item is removed from queue.
+	| first object |
 
-	If queue currently in the middle of extraction by other process, don't wait and return <nil> immediately"
+	(first := dummy makeCircular) == dummy ifTrue: [ ^ nil ].
+	^ [
+		"Keep the last removed item until a writer links its successor."
+		[ (object := first object) == dummy ] whileTrue: [
+			first isCircular ifTrue: [
+				self signalNoMoreItems.
+				^ nil ].
+			first := first next ].
 
-	| item first previous object |
+		(aBlock value: object) ifTrue: [
+			first object: dummy.
+			first := first next.
+			^ object ].
+		self nextOrNilSuchThat: aBlock after: first ]
+		ensure: [ dummy next: first ]
+]
 
-	(first := dummy makeCircular) == dummy  ifTrue: [ ^ nil ].
+{ #category : 'private - accessing' }
+WaitfreeQueue >> nextOrNilSuchThat: aBlock after: first [
+	"The caller holds the lock. The first item did not match."
 
-	"Remove any zombie objects from the start of the list"
-	[ (object := first object) == dummy ] whileTrue: [
-		first isCircular ifTrue: [
-			self signalNoMoreItems.
-			dummy next: first. ^ nil ].
-		first := first next.
-	].
+	| previous item object |
 
-	previous := nil.
-	item := first.
-	"Iterate over the list searching for the requested entry and removing zombies"
-	[
+	previous := first.
+	[ previous isCircular ] whileFalse: [
+		item := previous next.
 		object := item object.
-		object == dummy ifTrue: [
-			"Remove the object unless it is the last.
-			This can't happen on the first iteration, so no need to check previous"
-			item isCircular ifFalse: [
-				previous next: item next ] ]
-		ifFalse: [
-			( [ aBlock value: object ] ifCurtailed: [ dummy next: first ] ) ifTrue: [
-				item object: dummy.
-				previous ifNotNil: [
+		object == dummy
+			ifTrue: [
+				item isCircular ifTrue: [ ^ nil ].
+				previous next: item next ]
+			ifFalse: [
+				(aBlock value: object) ifTrue: [
+					item object: dummy.
 					previous next: item next.
-					dummy next: first ]
-				ifNil:
-					[ dummy next: item next ].
-				^ object ]
-			ifFalse:
-				[ previous := item ] ].
-
-		item isCircular ifTrue: [
-			"this was the last one"
-			dummy next: first.
-			^ nil
-			].
-
-		item := item next.
-	] repeat
+					^ object ].
+				previous := item ] ].
+	^ nil
 ]
 
 { #category : 'accessing' }
@@ -313,23 +289,15 @@ WaitfreeQueue >> nextPut: value [
 
 { #category : 'accessing' }
 WaitfreeQueue >> peek [
-	"Answer the object that was sent through the receiver first and has not
-	yet been received by anyone but do not remove it from the receiver.
-	If queue is empty or there are other process currently fetching object from queue, answer nil.
-
-	Note: do not assume that if #peek answers non-nil object, the next message sent to queue,
-	like #next or #nextOrNil will answer the same item.
-	The use of this method is discouraged , it is provided only for backward compatibility.
-	"
+	"Return the first item without removal, or nil if the queue is empty or busy.
+	Another reader can take the item before the next read. Only a reader with the lock can reset signals."
 
 	| item result |
 
 	item := dummy next.
 
 	[ (result := item object) == dummy ] whileTrue: [
-		item isCircular ifTrue: [
-			self signalNoMoreItems.
-			^ nil ].
+		item isCircular ifTrue: [ ^ nil ].
 		item := item next.
 	].
 
