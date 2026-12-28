@@ -229,3 +229,34 @@ ProtoObjectTest >> testPointersTo [
 	myArray := {myObject . myObject}.
 	self assert: myObject pointersTo asArray equals: {myArray}
 ]
+
+{ #category : 'tests' }
+ProtoObjectTest >> testPointersToCycle [
+
+	| myObject myArray myArray2 pointingObjects |
+	myObject := Object new.
+	myArray := {myObject . myObject}.
+	myArray2 := {myObject . myArray}.
+
+	pointingObjects := (myObject pointersTo) asArray.
+	self assert: pointingObjects size equals: 2.
+	self assert: (pointingObjects includesAll: {myArray . myArray2}).
+
+	"PointerFinder loops in presence of cycles"
+"	myArray at: 1 put: myArray.
+	pointingObjects := (PointerFinder pointersTo: myObject) asArray.
+	self assert: pointingObjects = {myArray}.
+"
+]
+
+{ #category : 'tests - testing' }
+ProtoObjectTest >> testSelfSendsInProtoObjectAreUnderstood [
+
+	| faulty |
+	faulty := ProtoObject methods select: [ :method |
+		| selfSends |
+		selfSends := (method ast sendNodes select: [ :node | node receiver isSelfVariable ])
+			collect: [ :node | node selector ] as: Set.
+		(selfSends reject: [ :selector | ProtoObject canUnderstand: selector ]) isNotEmpty ].
+	self assertEmpty: (faulty collect: [ :method | method selector ])
+]

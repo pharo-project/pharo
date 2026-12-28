@@ -38,6 +38,13 @@ DeprecatedSlot class >> message: aString [
 		yourself
 ]
 
+{ #category : 'comparing' }
+DeprecatedSlot >> hasSameDefinitionAs: otherSlot [
+	"The deprecation message is part of my definition"
+
+	^ (super hasSameDefinitionAs: otherSlot) and: [ message = otherSlot message ]
+]
+
 { #category : 'accessing' }
 DeprecatedSlot >> message [
 	^ message

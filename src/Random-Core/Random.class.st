@@ -181,10 +181,13 @@ Random >> nextBetween: lowerBound and: higherBound [
 { #category : 'accessing' }
 Random >> nextInteger: anInteger [
 	"Answer a random integer in the interval [1, anInteger].
-	Handle large numbers too (for cryptography)."
+	Handle large numbers too."
 
 	anInteger strictlyPositive ifFalse: [
 		self error: 'Range must be positive' ].
+
+	anInteger > (self maxValue + 1) ifTrue: [
+		^ self nextLargeInteger: anInteger ].
 
 	^ (self privateNextValue / (self maxValue + 1) * anInteger) truncated
 	  + 1
@@ -194,6 +197,44 @@ Random >> nextInteger: anInteger [
 Random >> nextIntegerBetween: lowerBound and: higherBound [
 	"Answer a random integer number from the inclusive range [lowerBound, higherBound]"
 	^ lowerBound + (self nextInteger: (higherBound - lowerBound + 1)) - 1
+]
+
+{ #category : 'private' }
+Random >> nextLargeInteger: anInteger [
+	"Answer a uniformly distributed random integer in [1, anInteger] when anInteger exceeds maxValue + 1,
+	by assembling enough random chunks to cover (anInteger - 1) highBit bits with rejection sampling."
+
+	| limit bitCount chunkBits result remainingBits |
+	limit := anInteger - 1.
+	bitCount := limit highBit.
+	chunkBits := self maxValue highBit.
+	[
+		result := 0.
+		remainingBits := bitCount.
+		[ remainingBits > chunkBits ] whileTrue: [
+			result := (result bitShift: chunkBits) + self privateNextValue.
+			remainingBits := remainingBits - chunkBits ].
+		result := (result bitShift: remainingBits)
+		          + (self privateNextValue bitShift: remainingBits - chunkBits).
+		result <= limit ] whileFalse.
+	^ result + 1
+]
+
+{ #category : 'accessing' }
+Random >> nextNormal [
+	"Answer a random Float of the standard normal distribution (mean 0, standard deviation 1), using the Box-Muller transform of two uniform values. The first one is in (0 to 1], since the logarithm of 0 is not defined."
+
+	| u1 u2 |
+	u1 := 1 - self next.
+	u2 := self next.
+	^ (-2 * u1 ln) sqrt * (2 * Float pi * u2) cos
+]
+
+{ #category : 'accessing' }
+Random >> nextNormalMean: aMean deviation: aDeviation [
+	"Answer a random Float of the normal distribution with aMean as mean and aDeviation as standard deviation."
+
+	^ aMean + (aDeviation * self nextNormal)
 ]
 
 { #category : 'private' }

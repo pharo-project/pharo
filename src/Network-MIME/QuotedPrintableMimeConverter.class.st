@@ -47,7 +47,8 @@ QuotedPrintableMimeConverter >> initialize [
 { #category : 'converting' }
 QuotedPrintableMimeConverter >> mimeDecode [
 
-	| char previousChar |
+	| char previousChar hexDigits |
+	hexDigits := '0123456789ABCDEFabcdef'.
 	previousChar := nil.
 	[ mimeStream atEnd ] whileFalse: [
 		char := mimeStream next.
@@ -57,11 +58,21 @@ QuotedPrintableMimeConverter >> mimeDecode [
 					 ifTrue: [
 						 char = Character cr ifTrue: [ mimeStream peekFor: Character lf ].
 						 nil ]
-					 ifFalse: [ Character codePoint: char digitValue * 16 + mimeStream next digitValue ] ]
-			 ifFalse: [ char ]) ifNotNil: [ :outChar |
-			outChar = Character lf & (previousChar = Character cr)
-				ifTrue: [ dataStream nextPutAll: newline ]
-				ifFalse: [ outChar = Character cr | (outChar = Character lf) ifFalse: [ dataStream nextPut: outChar ] ].
+					 ifFalse: [
+						 ((hexDigits includes: char) and: [ hexDigits includes: mimeStream peek ])
+							 ifTrue: [ Character codePoint: char digitValue * 16 + mimeStream next digitValue ]
+							 ifFalse: [ "Keep what is not a complete code, like at the end of a text that was cut"
+								 dataStream nextPut: $=.
+								 char ] ] ]
+			 ifFalse: [
+				 char = Character cr
+					 ifTrue: [ "Read any line end as LF, so that it is one line end with a =0D before it"
+						 mimeStream peekFor: Character lf.
+						 Character lf ]
+					 ifFalse: [ char ] ]) ifNotNil: [ :outChar |
+			outChar = Character cr | (outChar = Character lf)
+				ifTrue: [ outChar = Character lf & (previousChar = Character cr) ifFalse: [ dataStream nextPutAll: newline ] ]
+				ifFalse: [ dataStream nextPut: outChar ].
 			previousChar := outChar ] ]
 ]
 

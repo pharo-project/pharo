@@ -38,6 +38,13 @@ UndefinedSlot >> checkClassRebuild [
 	self usingMethods do: [:each | each recompile]
 ]
 
+{ #category : 'comparing' }
+UndefinedSlot >> hasSameDefinitionAs: otherSlot [
+	"My definition is the one that could not be loaded, which I print"
+
+	^ (super hasSameDefinitionAs: otherSlot) and: [ self printString = otherSlot printString ]
+]
+
 { #category : 'printing' }
 UndefinedSlot >> printOn: aStream [
 	"we print as the definition that could not be loaded"

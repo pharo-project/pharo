@@ -94,9 +94,11 @@ OrderedDictionary >> = anObject [
 	(self species == anObject species
 		and: [self size = anObject size])
 		ifFalse: [^ false].
-	
-	dictionary keysDo: [:key | 
-        ((self indexOfKey: key) = (anObject indexOfKey: key)) ifFalse: [ ^ false ] ].
+
+	"Compare the keys position by position: searching the index of each key would take quadratic time"
+	1 to: self size do: [:index |
+		(self isKey: (orderedKeys at: index) sameAs: (anObject keyAtIndex: index))
+			ifFalse: [^ false]].
 
 	dictionary associationsDo: [:each |
 		(anObject at: each key ifAbsent: [^ false]) = each value
@@ -391,6 +393,13 @@ OrderedDictionary >> isDictionary [
 { #category : 'testing' }
 OrderedDictionary >> isHealthy [
 	^ dictionary isHealthy
+]
+
+{ #category : 'private' }
+OrderedDictionary >> isKey: aKey sameAs: anotherKey [
+	"Answer whether the receiver takes both for the same key. Subclasses can compare differently."
+
+	^ aKey = anotherKey
 ]
 
 { #category : 'accessing' }

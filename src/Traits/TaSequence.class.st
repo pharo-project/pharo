@@ -227,7 +227,7 @@ TaSequence >> selectorForConflict: selector [
 	| args keywords |
 
 	"I calculate the selector to use when there is a conflict.
-	I have to reimplement a similar code that is in RBParser, as the parser cannot be available when this code is executed in a bootstraped image"
+	I have to reimplement a similar code that is in OCParser, as the parser cannot be available when this code is executed in a bootstraped image"
 
 	args := selector numArgs.
 

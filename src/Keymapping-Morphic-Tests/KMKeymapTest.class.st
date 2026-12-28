@@ -32,6 +32,18 @@ KMKeymapTest >> testExecute [
 ]
 
 { #category : 'tests' }
+KMKeymapTest >> testKeymapDescription [
+
+	self assert: ($k meta named: #foo do: [ ] withDescription: 'Kill') description equals: 'Kill'
+]
+
+{ #category : 'tests' }
+KMKeymapTest >> testKeymapWithoutDescriptionHasEmptyDescription [
+
+	self assert: ($k meta named: #foo do: [ ] withDescription: nil) description equals: ''
+]
+
+{ #category : 'tests' }
 KMKeymapTest >> testMatching [
 	| category blockAction a b c p|
 

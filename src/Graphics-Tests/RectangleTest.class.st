@@ -366,6 +366,42 @@ RectangleTest >> testInsettingSmallerThanRectangleExtentShouldProduceCorrectExte
 	self assert: rec2 width equals: 20
 ]
 
+{ #category : 'tests' }
+RectangleTest >> testIntersectsLineFromToCrossing [
+
+	| rectangle |
+	rectangle := 10 @ 10 corner: 20 @ 20.
+	self assert: (rectangle intersectsLineFrom: 0 @ 15 to: 30 @ 15).
+	self assert: (rectangle intersectsLineFrom: 15 @ 30 to: 15 @ 0).
+	self assert: (rectangle intersectsLineFrom: 8 @ 15 to: 15 @ 8).
+	self assert: (rectangle intersectsLineFrom: 0 @ 0 to: 30 @ 30).
+	"passes the corner on the outside"
+	self deny: (rectangle intersectsLineFrom: 5 @ 12 to: 12 @ 5)
+]
+
+{ #category : 'tests' }
+RectangleTest >> testIntersectsLineFromToInside [
+
+	| rectangle |
+	rectangle := 10 @ 10 corner: 20 @ 20.
+	self assert: (rectangle intersectsLineFrom: 12 @ 12 to: 18 @ 16).
+	self assert: (rectangle intersectsLineFrom: 12 @ 12 to: 40 @ 40).
+	self assert: (rectangle intersectsLineFrom: 15 @ 15 to: 15 @ 15)
+]
+
+{ #category : 'tests' }
+RectangleTest >> testIntersectsLineFromToOutside [
+
+	| rectangle |
+	rectangle := 10 @ 10 corner: 20 @ 20.
+	self deny: (rectangle intersectsLineFrom: 0 @ 15 to: 9 @ 15).
+	self deny: (rectangle intersectsLineFrom: 0 @ 5 to: 30 @ 5).
+	self deny: (rectangle intersectsLineFrom: 0 @ 0 to: 0 @ 0).
+	"only touches the border"
+	self deny: (rectangle intersectsLineFrom: 0 @ 10 to: 30 @ 10).
+	self deny: (rectangle intersectsLineFrom: 0 @ 20 to: 20 @ 0)
+]
+
 { #category : 'tests - accessing' }
 RectangleTest >> testLeft [
 	| rect |

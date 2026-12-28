@@ -16,11 +16,6 @@ BaselineOfCompiler >> baseline: spec [
 
 	<baseline>
 	spec for: #common do: [
-		spec baseline: 'CollectionsTests' with: [
-			spec
-				className: 'BaselineOfCollections';
-				loads: #( 'Collections-Abstract-Tests' 'Collections-Unordered-Tests' 'Collections-Support-Tests' ) ].
-
 		spec baseline: 'Collections' with: [
 			spec
 				className: 'BaselineOfCollections';
@@ -29,7 +24,7 @@ BaselineOfCompiler >> baseline: spec [
 		spec baseline: 'KernelTests' with: [
 			spec
 				className: 'BaselineOfKernel';
-				loads: #( 'Kernel-Tests' 'System-Time-Tests' ) ].
+				loads: #( 'Kernel-Tests' ) ].
 
 		spec baseline: 'CoreTraits' with: [
 			spec
@@ -59,7 +54,7 @@ BaselineOfCompiler >> baseline: spec [
 			package: 'OpalCompiler-Core' with: [ spec requires: #( 'AST-Core' 'Collections' ) ];
 			package: 'DebugInfo' with: [ spec requires: #( 'OpalCompiler-Core' ) ];
 			package: 'Kernel-Extended-Tests' with: [ spec requires: #( 'CoreTraits' 'Deprecation' 'KernelTests' 'OpalCompiler-Core' ) ];
-			package: 'Kernel-Tests-WithCompiler' with: [ spec requires: #( 'CollectionsTests' 'KernelTests' 'OpalCompiler-Core' ) ];
+			package: 'Kernel-Tests-WithCompiler' with: [ spec requires: #( 'OpalCompiler-Core' ) ];
 			package: 'AST-Core-Tests' with: [ spec requires: #( 'AST-Core' 'OpalCompiler-Core' 'ParseTreeRewriter' ) ];
 			package: 'OpalCompiler-Tests'
 			with: [ spec requires: #( 'AST-Core' 'AST-Core-Tests' 'OpalCompiler-Core' 'ParseTreeRewriter' ) ];
