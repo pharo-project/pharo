@@ -228,9 +228,7 @@ FluidClassDefinitionPrinter >> packageOn: s [
 	s
 		crtab;
 		nextPutAll: 'package: ';
-		nextPut: $';
-		nextPutAll: forClass package name;
-		nextPut: $'
+		print: forClass package name asString
 ]
 
 { #category : 'elementary operations' }
@@ -318,9 +316,9 @@ FluidClassDefinitionPrinter >> tagOn: aStream [
 
 	aStream
 		crtab;
-		nextPutAll: 'tag: ''';
-		nextPutAll: forClass packageTag name asString;
-		nextPutAll: ''';'
+		nextPutAll: 'tag: ';
+		print: forClass packageTag name asString;
+		nextPutAll: ';'
 ]
 
 { #category : 'printing' }
