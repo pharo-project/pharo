@@ -176,6 +176,20 @@ MailMessageTest >> testReadAttachment [
 ]
 
 { #category : 'tests' }
+MailMessageTest >> testReadAttachmentWithoutContent [
+	"The last header of the part is on two lines, and nothing follows it"
+
+	| message |
+	message := self read: #( 'Content-Type: multipart/mixed; boundary="XX"' ''
+		'--XX' 'Content-Type: application/octet-stream;' ' name="empty.bin"' '' '--XX--' ).
+
+	self assert: message parts size equals: 1.
+	self
+		assert: message parts first name equals: 'empty.bin';
+		assertEmpty: message parts first body content
+]
+
+{ #category : 'tests' }
 MailMessageTest >> testReadCutMessage [
 
 	| lines message |
