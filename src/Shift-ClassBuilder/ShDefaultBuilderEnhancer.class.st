@@ -31,6 +31,11 @@ ShDefaultBuilderEnhancer class >> readInstanceSideOf: aClass into: aDefinition [
 	"Read from aClass the instance-side data that I add to a class definition, and store it in aDefinition with ShClassDefinition>>#extensionAt:put:. Every enhancer reads its data, whether it applies to aClass or not, so that the definition of a class is complete. I add no data"
 ]
 
+{ #category : 'modifying in place' }
+ShDefaultBuilderEnhancer class >> reinstallMethodsAddedTo: aBehavior [
+	"aBehavior, a class or a metaclass, was modified in place, and names used by its methods now resolve to other variables. Install again the methods that I add to aBehavior, as when the class is built, so that they stay mine. The installer recompiles the methods that aBehavior defines. I add no method"
+]
+
 { #category : 'class modifications' }
 ShDefaultBuilderEnhancer >> afterMethodsCompiled: builder [
 ]

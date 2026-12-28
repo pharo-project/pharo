@@ -47,6 +47,13 @@ TraitBuilderEnhancer class >> readInstanceSideOf: aClass into: aDefinition [
 	aDefinition traitComposition: aClass traitComposition
 ]
 
+{ #category : 'modifying in place' }
+TraitBuilderEnhancer class >> reinstallMethodsAddedTo: aBehavior [
+	"The trait composition installs the methods of the traits"
+
+	(aBehavior classSide class includesBehavior: TraitedMetaclass) ifTrue: [ aBehavior rebuildMethodDictionary ]
+]
+
 { #category : 'class modifications' }
 TraitBuilderEnhancer >> afterMethodsCompiled: aBuilder [
 	"we need to remove the categories leftover after removing Traits"
