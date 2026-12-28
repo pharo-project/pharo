@@ -2,7 +2,7 @@
 I am notified of all the events and modifications performed by the ShiftClassBuilder.
 
 I am the point of extension to add new features to it in a modular way.
-Also I can configure the builder to add more comparers or do additional things.
+Also I can configure the builder in `initializeBuilder:`.
 
 One enhancer at most applies to a class: `ShiftClassBuilder>>#detectBuilderEnhancer` uses the subclass whose `isApplicableFor:` answers true, the most specific one when a subclass of it applies too, and me when none does. It signals an error when unrelated enhancers apply, because none of them knows how to build what the others add.
 
@@ -111,40 +111,15 @@ ShDefaultBuilderEnhancer >> configureMetaclass: newMetaclass superclass: supercl
 	newMetaclass superclass: superclass withLayoutType: aLayoutType slots: classSlots
 ]
 
-{ #category : 'migrating' }
-ShDefaultBuilderEnhancer >> hasToSkipSlot: aSlot [
-	^ Class hasSlotNamed: aSlot name
-]
-
 { #category : 'initialization' }
 ShDefaultBuilderEnhancer >> initializeBuilder: aBuilder [
-
-	aBuilder addChangeComparer: ShSharedPoolChangeDetector.
-	aBuilder addChangeComparer: ShSharedVariablesChangeDetector.
-	aBuilder addChangeComparer: ShSlotChangeDetector.
-	aBuilder addChangeComparer: ShLayoutChangeDetector.
-	aBuilder addChangeComparer: ShBitLayoutChangeDetector.
-	aBuilder addChangeComparer: ShClassSlotChangeDetector.
-	aBuilder addChangeComparer: ShSuperclassChangeDetector.
-	aBuilder addChangeComparer: ShMetaclassChangeDetector
+	"aBuilder chose me to build its class. A subclass keeps it"
 ]
 
 { #category : 'accessing' }
 ShDefaultBuilderEnhancer >> metaclassClassFor: aBuilder [
 
 	^ Metaclass
-]
-
-{ #category : 'events' }
-ShDefaultBuilderEnhancer >> migrateInstancesTo: aClass installer: aShiftClassInstaller [
-
-	aShiftClassInstaller migrateInstancesTo: aClass
-]
-
-{ #category : 'events' }
-ShDefaultBuilderEnhancer >> migrateToClass: aClass installer: aShiftClassInstaller [
-
-	aShiftClassInstaller migrateClassTo: aClass
 ]
 
 { #category : 'class modifications' }
@@ -159,12 +134,6 @@ ShDefaultBuilderEnhancer >> on: newClass declareClassVariables: sharedVariables 
 	newClass
 		declareClassVariables: sharedVariables;
 		sharingSharedPoolNames:sharedPoolNames
-]
-
-{ #category : 'class modifications' }
-ShDefaultBuilderEnhancer >> propagateChangesToRelatedClasses: newClass builder: aBuilder [
-
-	newClass subclasses do: [ :subclass | subclass classInstaller remake: subclass basedOn: aBuilder ]
 ]
 
 { #category : 'class modifications' }

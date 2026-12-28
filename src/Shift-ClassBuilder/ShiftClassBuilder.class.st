@@ -65,16 +65,6 @@ ShiftClassBuilder class >> setDefaultBuilderEnhancer: aClass [
 	BuilderEnhancer := aClass
 ]
 
-{ #category : 'changes' }
-ShiftClassBuilder >> addChange: aChange [
-	changes add: aChange
-]
-
-{ #category : 'changes' }
-ShiftClassBuilder >> addChangeComparer: aChangeComparer [
-	changeComparers add: aChangeComparer
-]
-
 { #category : 'accessing' }
 ShiftClassBuilder >> allSlots [
 
@@ -111,10 +101,9 @@ ShiftClassBuilder >> buildPrepared [
 	"Build the class once I am prepared (#prepareToBuild): the installer prepares me to know whether I build a new class"
 
 	"If this is the first build, when building a class.
-	We need to check if there is no conflicts with existing subclasses.
-	If we are in a remake, it have been done when building the superclass modified before."
+	We need to check if there is no conflicts with existing subclasses."
 
-	self isInRemake ifFalse: [ self validateSlotsOfSubclasses ].
+	self validateSlotsOfSubclasses.
 
 	self createClasses.
 
@@ -132,16 +121,6 @@ ShiftClassBuilder >> buildPrepared [
 { #category : 'accessing' }
 ShiftClassBuilder >> builderEnhancer [
 	^ builderEnhancer ifNil: [ self detectBuilderEnhancer ]
-]
-
-{ #category : 'accessing' }
-ShiftClassBuilder >> changeComparers [
-	^ changeComparers
-]
-
-{ #category : 'accessing' }
-ShiftClassBuilder >> changes [
-	^ changes
 ]
 
 { #category : 'accessing' }
@@ -184,15 +163,6 @@ ShiftClassBuilder >> commentStamp [
 { #category : 'accessing' }
 ShiftClassBuilder >> commentStamp: anObject [
 	self definition commentStamp: anObject
-]
-
-{ #category : 'changes' }
-ShiftClassBuilder >> compareWithOldClass [
-	"Comparing changes only needs to be done when updating (rebuilding) and existing class"
-	self isRebuild ifFalse: [ ^ self ].
-	
-	changeComparers do: [ :e | e compareClass: oldClass with: self ].
-	changes isEmpty ifTrue: [ ShNoChangesInClass signal ]
 ]
 
 { #category : 'compiling' }
@@ -373,24 +343,16 @@ ShiftClassBuilder >> fluidInstall [
 	^ self install
 ]
 
-{ #category : 'testing' }
-ShiftClassBuilder >> hasToMigrateInstances [
-	^ self changes anySatisfy: [ :e | e hasToMigrateInstances ]
-]
-
 { #category : 'initialization' }
 ShiftClassBuilder >> initialize [
+	"The variables of the pragma are not used anymore: a class modification (ShClassModification) compares the classes and rebuilds the subclasses. They stay until the next release, so that loading this version does not remove slots from the class builder while it rebuilds its own class"
 
+	<ignoreUnusedVariables: #( #changeComparers #changes #inRemake )>
 	super initialize.
 
 	self useStrictSuperclass.
 
-	definition := ShClassDefinition new.
-
-	changeComparers := OrderedCollection new.
-	changes := Set new.
-
-	inRemake := false
+	definition := ShClassDefinition new
 ]
 
 { #category : 'actions' }
@@ -431,22 +393,8 @@ ShiftClassBuilder >> installingEnvironment: anObject [
 ]
 
 { #category : 'testing' }
-ShiftClassBuilder >> instancesHasShrinked [
-	
-	^ self changes anySatisfy: [ :e | e instancesHasShrinked ]
-]
-
-{ #category : 'testing' }
 ShiftClassBuilder >> isExtension [
 	^ self metaSuperclass isKindOf: Extension class
-]
-
-{ #category : 'testing' }
-ShiftClassBuilder >> isInRemake [
-
-	"If the builder is in remake (when propagating changes to subclasses)"
-
-	^ inRemake
 ]
 
 { #category : 'testing' }
@@ -473,11 +421,6 @@ ShiftClassBuilder >> layoutClass [
 { #category : 'accessing' }
 ShiftClassBuilder >> layoutClass: aLayoutClass [
 	self definition layoutClass: aLayoutClass
-]
-
-{ #category : 'accessing' }
-ShiftClassBuilder >> markIsInRemake [
-	inRemake := true
 ]
 
 { #category : 'accessing' }
@@ -517,11 +460,6 @@ ShiftClassBuilder >> newClass [
 { #category : 'accessing' }
 ShiftClassBuilder >> newMetaclass [
 	^ newMetaclass
-]
-
-{ #category : 'changes' }
-ShiftClassBuilder >> notifyChanges [
-	changes do: #announceChanges
 ]
 
 { #category : 'accessing' }
@@ -565,11 +503,6 @@ ShiftClassBuilder >> prepareToBuild [
 { #category : 'private' }
 ShiftClassBuilder >> privateSlots: aCollection [
 	self definition slots: aCollection
-]
-
-{ #category : 'changes' }
-ShiftClassBuilder >> propagateChangesTo: anotherBuilder [
-	changes do: [ :e | e propagateToSubclasses: anotherBuilder ]
 ]
 
 { #category : 'accessing' }

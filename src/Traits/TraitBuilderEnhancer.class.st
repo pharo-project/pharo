@@ -152,19 +152,6 @@ TraitBuilderEnhancer >> classTraitComposition [
 	^ builder classTraitComposition asTraitComposition
 ]
 
-{ #category : 'accessing' }
-TraitBuilderEnhancer >> classTraitCompositionOf: aBuilder [
-
-	^ aBuilder classTraitComposition asTraitComposition
-]
-
-{ #category : 'utilities' }
-TraitBuilderEnhancer >> classTraitCompositionOfClass: aClass [
-	"We are using #basicTraitComposition and not #traitCompostion because #traitComposition adds TraitedClass to the trait composition and we do not have it in the builder's trait."
-
-	^ aClass class basicTraitComposition asTraitComposition
-]
-
 { #category : 'class modifications' }
 TraitBuilderEnhancer >> configureClass: newClass superclass: superclass withLayoutType: layoutType slots: slots [
 	| resultingSlots |
@@ -213,9 +200,7 @@ TraitBuilderEnhancer >> initialize [
 TraitBuilderEnhancer >> initializeBuilder: aBuilder [
 	super initializeBuilder: aBuilder.
 
-	builder := aBuilder.
-
-	aBuilder addChangeComparer: TraitCompositionChangedDetector
+	builder := aBuilder
 ]
 
 { #category : 'testing' }
@@ -235,16 +220,6 @@ TraitBuilderEnhancer >> metaclassClassFor: aBuilder [
 	^ super metaclassClassFor: aBuilder
 ]
 
-{ #category : 'events' }
-TraitBuilderEnhancer >> migrateInstancesTo: aClass installer: aShiftClassInstaller [
-
-	"Traits does not have instances"
-	aClass isTrait
-		ifTrue: [ ^ self ].
-
-	super migrateInstancesTo: aClass installer: aShiftClassInstaller
-]
-
 { #category : 'class modifications' }
 TraitBuilderEnhancer >> migratesInstancesOf: aClassChange [
 	"A trait has no instances"
@@ -252,33 +227,9 @@ TraitBuilderEnhancer >> migratesInstancesOf: aClassChange [
 	^ aClassChange oldClass isTrait not
 ]
 
-{ #category : 'class modifications' }
-TraitBuilderEnhancer >> propagateChangesToRelatedClasses: newClass builder: aBuilder [
-
-	super propagateChangesToRelatedClasses: newClass builder: aBuilder.
-
-	"If the newClass is a trait I have to remake the users of it"
-	newClass isTrait ifFalse: [ ^ self ].
-	(builder changes noneSatisfy: [ :each | each hasChangeClassSideShape or: [ each hasChangeInstanceSideShape ] ]) ifTrue: [ ^ self ].
-
-	newClass users do: [ :user | user classInstaller remake: user basedOn: aBuilder ]
-]
-
 { #category : 'accessing' }
 TraitBuilderEnhancer >> traitComposition [
 	^ builder traitComposition asTraitComposition
-]
-
-{ #category : 'accessing' }
-TraitBuilderEnhancer >> traitCompositionOf: aBuilder [
-
-	^ aBuilder traitComposition asTraitComposition
-]
-
-{ #category : 'utilities' }
-TraitBuilderEnhancer >> traitCompositionOfClass: aClass [
-
-	^ aClass traitComposition asTraitComposition
 ]
 
 { #category : 'migrating' }

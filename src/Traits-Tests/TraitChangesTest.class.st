@@ -22,9 +22,7 @@ TraitChangesTest >> testGeneratingTheSameTraitDoesNotProduceChanges [
 	builder builderEnhancer validateRedefinition: builder oldClass.
 
 	builder validateSuperclass.
-	builder compareWithOldClass.
-
-	self assertEmpty: builder changes
+	self assert: (builder definition hasSameStructureAs: (ShClassDefinition fromClass: t1))
 ]
 
 { #category : 'tests' }
@@ -47,9 +45,7 @@ TraitChangesTest >> testUpdatingTheSameTraitDoesNotProduceChanges [
 	builder builderEnhancer validateRedefinition: builder oldClass.
 
 	builder validateSuperclass.
-	builder compareWithOldClass.
-
-	self assertEmpty: builder changes
+	self assert: (builder definition hasSameStructureAs: (ShClassDefinition fromClass: t1))
 ]
 
 { #category : 'tests' }

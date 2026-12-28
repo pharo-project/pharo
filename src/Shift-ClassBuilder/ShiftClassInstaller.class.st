@@ -60,18 +60,6 @@ ShiftClassInstaller class >> make: aBlock [
 	^ self new make:aBlock
 ]
 
-{ #category : 'building' }
-ShiftClassInstaller class >> remake: aClass basedOn: aBuilder [
-	"This sets #markIsInRemake, used by the classBuilder when updating subclasses and Traits users"
-	self new
-		make: [ :anotherBuilder |
-			anotherBuilder fillFor: aClass.
-			anotherBuilder installingEnvironment: aBuilder installingEnvironment.
-			anotherBuilder buildEnvironment: aBuilder buildEnvironment.
-			anotherBuilder markIsInRemake.
-			aBuilder propagateChangesTo: anotherBuilder ]
-]
-
 { #category : 'modifying in place' }
 ShiftClassInstaller class >> removeClassVariable: aClassVariable from: aClass [
 
@@ -177,52 +165,9 @@ ShiftClassInstaller >> comment: newClass [
 	builder comment ifNotNil: [ newClass comment: builder comment stamp: builder commentStamp ]
 ]
 
-{ #category : 'copying' }
-ShiftClassInstaller >> copyObject: oldObject to: newClass [
-
-	| newObject |
-	newObject := (newClass isVariable and: [ self oldClass isVariable ])
-		             ifTrue: [
-			             | createdObject |
-			             createdObject := newClass basicNew: oldObject basicSize.
-			             "Copying the variabls"
-			             1 to: oldObject basicSize do: [ :offset | createdObject basicAt: offset put: (oldObject basicAt: offset) ].
-			             createdObject ]
-		             ifFalse: [ newClass basicNew ].
-
-	"first initialize all hidden slots"
-	newClass classLayout allSlots
-		reject: [ :aSlot | aSlot isVisible ]
-		thenDo: [ :newHiddenSlot |
-			newHiddenSlot initialize: newObject.
-			oldObject class slotNamed: newHiddenSlot name ifFound: [ :oldSlot | newHiddenSlot write: (oldSlot read: oldObject) to: newObject ] ].
-
-	"the initialize all visible slots"
-	newClass allSlots do: [ :newSlot |
-		newSlot initialize: newObject.
-		oldObject class slotNamed: newSlot name ifFound: [ :oldSlot |
-			newSlot write: (oldSlot read: oldObject) to: newObject ] ].
-
-	"Clearing the readonly-ness in the old objects so the become is able to work"
-	oldObject setIsReadOnlyObject: false.
-
-	^ newObject
-]
-
 { #category : 'initialization' }
 ShiftClassInstaller >> fillFor: aClassOrTrait [
 	builder fillFor: aClassOrTrait
-]
-
-{ #category : 'building' }
-ShiftClassInstaller >> fixSlotScope: newClass [
-	newClass superclass ifNil: [ ^ self ].
-	newClass classLayout slotScope ifEmpty: [ ^ self ].
-
-	newClass superclass classLayout slotScope == newClass classLayout slotScope parentScope
-		ifFalse: [ newClass classLayout slotScope parentScope: newClass superclass classLayout slotScope ].
-
-	self assert: newClass superclass classLayout slotScope == newClass classLayout slotScope parentScope
 ]
 
 { #category : 'initialization' }
@@ -263,23 +208,6 @@ ShiftClassInstaller >> installingEnvironment [
 ShiftClassInstaller >> installingEnvironment: anEnvironment [
 
 	builder installingEnvironment: anEnvironment
-]
-
-{ #category : 'migrating' }
-ShiftClassInstaller >> invalidateBlockClosuresWithReceivers: receivers [
-	| blocksToInvalidate errorCompiledBlock |
-	blocksToInvalidate := OrderedCollection streamContents: 
-					[:s |
-					| receiverSet |
-					receiverSet := receivers asIdentitySet.
-					FullBlockClosure allSubInstancesDo: 
-							[:aBlock |
-							(receiverSet includes: aBlock receiver) ifTrue: [s nextPut: aBlock]]].
-	blocksToInvalidate ifEmpty: [^self].
-	errorCompiledBlock := 
-			[self error: 'Receiver is invalid. Original Block cannot be evaluated']
-					compiledBlock.
-	blocksToInvalidate do: [:e | e compiledBlock: errorCompiledBlock]
 ]
 
 { #category : 'building' }
@@ -330,82 +258,12 @@ ShiftClassInstaller >> makeWithBuilder: aBuilder [
 	^ self make
 ]
 
-{ #category : 'migrating' }
-ShiftClassInstaller >> migrateClassTo: newClass [
-	| slotsToMigrate oldClassVariables newClassVariables|
-
-	"A new class has nothing to migrate, but its class-side slots initialize it, as new initializes the slots of an instance"
-	builder isRebuild ifFalse: [ ^ newClass class initializeSlots: newClass ].
-	self assert: newClass isNotNil.
-
-	self oldClass superclass removeSubclass: self oldClass.
-
-	newClass subclasses: self oldClass subclasses.
-
-	slotsToMigrate := newClass class allSlots reject:[:e | builder builderEnhancer hasToSkipSlot: e ].
-	slotsToMigrate do: [ :newSlot | 
-		"the slot might need to initialize the new class"
-		newSlot wantsInitialization ifTrue: [ newSlot initialize: newClass ].
-		self oldClass class slotNamed: newSlot name ifFound: [ :oldSlot | newSlot write: (oldSlot read: self oldClass) to: newClass ] ].
-
-	oldClassVariables := OrderedCollection new.
-	newClassVariables := OrderedCollection new.
-
-	self oldClass classVariables do: [ :oldVar | | newVar |
-		(newClass hasClassVarNamed: oldVar key)
-			ifTrue: [
-				newVar := newClass classVariableNamed: oldVar key.
-				newVar write: oldVar read.
-				newClassVariables add: newVar.
-				oldClassVariables add: oldVar. ]].
-
-	[
-		(self builder hasToMigrateInstances)
-			ifTrue: [ builder builderEnhancer migrateInstancesTo: newClass installer: self ].
-
-		{ self oldClass. builder oldMetaclass } , oldClassVariables asArray
-			elementsForwardIdentityTo: { newClass. builder newMetaclass }, newClassVariables asArray.
-
-		self fixSlotScope: newClass.
-		self fixSlotScope: newClass class.
-
-		newClass classPool rehash.
-	] valueUninterruptably
-]
-
-{ #category : 'migrating' }
-ShiftClassInstaller >> migrateInstancesTo: newClass [
-	| oldObjects newObjects readOnlyOldObjectsFlags |
-	
-	builder isRebuild ifFalse: [^ self].
-	oldObjects := self oldClass allInstances.
-	oldObjects ifEmpty: [ ^ self ].
-
-	readOnlyOldObjectsFlags := OrderedCollection new: oldObjects size.
-
-	newObjects := oldObjects collect: [ :e |
-		(readOnlyOldObjectsFlags add: e isReadOnlyObject).
-		self copyObject: e to: newClass ].
-	
-	builder instancesHasShrinked 
-		ifTrue: [ self invalidateBlockClosuresWithReceivers: oldObjects ].
-	
-	oldObjects elementsForwardIdentityTo: newObjects copyHash: true.
-
-	newObjects with: readOnlyOldObjectsFlags do: [ :anObject :aFlag | anObject setIsReadOnlyObject: aFlag ]
-]
-
 { #category : 'private' }
 ShiftClassInstaller >> modified: aClass from: anAnnouncementCopy [
 	"aClass was modified in place: write its definition in the sources and announce it, as when it is rebuilt"
 
 	self storeSourceCodeOf: aClass.
 	self announceModificationOf: aClass from: anAnnouncementCopy
-]
-
-{ #category : 'notifications' }
-ShiftClassInstaller >> notifyChanges [
-	builder notifyChanges
 ]
 
 { #category : 'accessing' }

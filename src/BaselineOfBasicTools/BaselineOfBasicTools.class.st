@@ -104,7 +104,6 @@ OCIRBytecodeGenerator deprecatedAliases: { #IRBytecodeGenerator } in: #Pharo14.
 	MessageNotUnderstood deprecatedAliases: { #VariableNotDeclared } in: #Pharo12.
 	ShiftClassBuilder deprecatedAliases: { #FluidBuilder . #FluidClassBuilder . #FluidTraitBuilder } in: #Pharo12.
 	ShiftClassSideBuilder deprecatedAliases: { #FluidClassSideClassBuilder . #FluidClassSideTraitBuilder } in: #Pharo12.
-	ShSuperclassChangeDetector deprecatedAliases: { #ShSuperclassChangedDetector } in: #Pharo12.
 	PackageAnnouncement deprecatedAliases: { #RPackageAnnouncement } in: #Pharo12.
 	PackageAdded deprecatedAliases: { #RPackageRegistered } in: #Pharo12.
 	PackageRemoved deprecatedAliases: { #RPackageUnregistered } in: #Pharo12.
