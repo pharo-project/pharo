@@ -90,6 +90,19 @@ MCClassDefinitionTest >> testComparison [
 ]
 
 { #category : 'tests' }
+MCClassDefinitionTest >> testCreateVariableOfUndefinedSlotClass [
+
+	#( '#a => NotASlotClass' '#a => NotASlotClass type: #X' '#a => NotASlotClass type: #X opposite: #y'
+	   '#a => NotASlotClass type: #X; opposite: #y' ) do: [ :string |
+		| slot |
+		slot := MCClassDefinition basicNew createVariableFromString: string.
+
+		self assert: slot class equals: UndefinedSlot.
+		self assert: slot name equals: #a.
+		self assert: slot slotClassName equals: #NotASlotClass ]
+]
+
+{ #category : 'tests' }
 MCClassDefinitionTest >> testCreation [
 	| d |
 	d :=  self mockClassA asClassDefinition.
