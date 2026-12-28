@@ -831,6 +831,20 @@ OrderedDictionaryTest >> testEquals [
 ]
 
 { #category : 'tests' }
+OrderedDictionaryTest >> testEqualsComparesOrderOfLastKeys [
+	"The same associations, with only the last two in another order"
+	| dictionaryOne dictionaryTwo associations |
+
+	associations := (1 to: 100) collect: [ :each | each -> each asString ].
+	dictionaryOne := self dictionaryClass newFrom: associations.
+	dictionaryTwo := self dictionaryClass newFrom: associations.
+	self assertDictionary: dictionaryOne equals: dictionaryTwo.
+
+	dictionaryTwo := self dictionaryClass newFrom: (associations copy swap: 99 with: 100; yourself).
+	self assertDictionary: dictionaryOne doesNotEqual: dictionaryTwo
+]
+
+{ #category : 'tests' }
 OrderedDictionaryTest >> testEqualsDictionary [
 	self
 		assertDictionary: self emptyDictionary

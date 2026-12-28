@@ -70,6 +70,19 @@ EFLiteralArrayExpressionTest >> testByteArrayParenthesis [
 ]
 
 { #category : 'tests' }
+EFLiteralArrayExpressionTest >> testElementThatDoesNotFitStartsANewLine [
+	"The short element is written first: only the next one tells that the line would be too long."
+
+	| long |
+	configurationSelector := #oneSpaceConfiguration.
+	long := String new: 64 withAll: $a.
+	self
+		assert: (self formatExpression: ('#( #short #{1} )' format: { long }))
+		equals: ('#( #short
+   #{1} )' format: { long })
+]
+
+{ #category : 'tests' }
 EFLiteralArrayExpressionTest >> testNoExtraSpaceArroundParenthesis [
 	| source |
 	configurationSelector := #basicConfiguration.
@@ -107,6 +120,15 @@ EFLiteralArrayExpressionTest >> testOneSpaceInsideArray [
 	configurationSelector := #oneSpaceConfiguration.
 	source := self formatExpression: '#(1 2 3)'.
 	self assert: source equals: '#( 1 2 3 )'
+]
+
+{ #category : 'tests' }
+EFLiteralArrayExpressionTest >> testShortElementAfterALongOneStaysOnTheLine [
+
+	| source |
+	configurationSelector := #oneSpaceConfiguration.
+	source := '#( #{1} #b )' format: { (String new: 40 withAll: $a) }.
+	self assert: (self formatExpression: source) equals: source
 ]
 
 { #category : 'tests' }

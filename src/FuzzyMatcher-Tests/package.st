@@ -1,1 +1,0 @@
-Package { #name : 'FuzzyMatcher-Tests' }
