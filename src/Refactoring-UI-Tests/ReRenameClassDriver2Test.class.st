@@ -33,6 +33,7 @@ ReRenameClassDriver2Test >> testBrowseMethodsShowsTheMethodsThatWouldBeShadowed 
 	driver checkBehaviorPreconditions.
 	driver browseMethods.
 
+	self assertCollection: (driver refactoring violations collect: [ :method | method selector ]) hasSameElements: #( checkBehaviorPrecondition ).
 	self verify: messageList.
 	self assertCollection: shownMethods hasSameElements: { (ReClassToBeRenamed >> #checkBehaviorPrecondition) }
 ]

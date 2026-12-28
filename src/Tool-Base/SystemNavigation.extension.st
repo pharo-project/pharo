@@ -130,7 +130,7 @@ SystemNavigation >> browseAllUsersOfTrait: aTrait [
 
 	"Launch a class-list list browser on all classes or traits which import aTrait"
 
-	^ (self tools toolNamed: #messageList) browseClasses: aTrait traitUsers
+	^ (self tools toolNamed: #classList) browseClasses: aTrait traitUsers title: 'Users of ' , aTrait name
 ]
 
 { #category : '*Tool-Base' }
@@ -203,7 +203,7 @@ SystemNavigation >> browseClassesWithNamesContaining: aString caseSensitive: cas
 		           class name
 			           includesSubstring: aString
 			           caseSensitive: caseSensitive ].
-	^ (self tools toolNamed: #messageList) browseClasses: classes
+	^ (self tools toolNamed: #classList) browseClasses: classes title: 'Class names containing ' , aString
 ]
 
 { #category : '*Tool-Base' }
