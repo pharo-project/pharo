@@ -7,8 +7,6 @@ See ShDefaultBuilderEnhancer for a default implementation.
 
 I can be used directly to create anonymous classes, but it is better if you use the anonymous class installer.
 
-I also can compare the old class with the configured new class to calculate the required changes.
-
 I'm responsible to build class expressed with the fluid syntax.
 
 ```st
@@ -40,10 +38,7 @@ Class {
 		'oldClass',
 		'oldMetaclass',
 		'builderEnhancer',
-		'changeComparers',
-		'changes',
 		'superclassResolver',
-		'inRemake',
 		'sourcesManager',
 		'definition'
 	],
@@ -345,9 +340,7 @@ ShiftClassBuilder >> fluidInstall [
 
 { #category : 'initialization' }
 ShiftClassBuilder >> initialize [
-	"The variables of the pragma are not used anymore: a class modification (ShClassModification) compares the classes and rebuilds the subclasses. They stay until the next release, so that loading this version does not remove slots from the class builder while it rebuilds its own class"
 
-	<ignoreUnusedVariables: #( #changeComparers #changes #inRemake )>
 	super initialize.
 
 	self useStrictSuperclass.

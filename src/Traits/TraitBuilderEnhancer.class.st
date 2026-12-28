@@ -11,8 +11,7 @@ Class {
 	#name : 'TraitBuilderEnhancer',
 	#superclass : 'ShDefaultBuilderEnhancer',
 	#instVars : [
-		'builder',
-		'shouldUpdateSubclassesMethodDictionaries'
+		'builder'
 	],
 	#category : 'Traits-Class-Builder',
 	#package : 'Traits',
@@ -186,14 +185,6 @@ TraitBuilderEnhancer >> eliminateDuplicates: aSlotCollection withSuperclassSlots
 
 
 	^ resultingSlots asArray
-]
-
-{ #category : 'initialization' }
-TraitBuilderEnhancer >> initialize [
-	"shouldUpdateSubclassesMethodDictionaries is not used anymore: a class modification rebuilds the subclasses of a class that stops using traits. It stays until the next release, so that loading this version does not remove a slot from a builder enhancer while it runs"
-
-	<ignoreUnusedVariables: #( #shouldUpdateSubclassesMethodDictionaries )>
-	super initialize
 ]
 
 { #category : 'initialization' }
