@@ -87,7 +87,9 @@ Fileouter >> fileoutBehavior: aBehavior [
 { #category : 'private - writing' }
 Fileouter >> fileoutBehaviorInitializer: aBehavior [
 
-	(aBehavior includesSelector: #initialize)
+	"As Monticello does, initialize only what has a class-side initialize, and never a trait"
+
+	(aBehavior isTrait not and: [ aBehavior class includesSelector: #initialize ])
 		ifTrue: [exporter writeClassInitializer: aBehavior]
 ]
 

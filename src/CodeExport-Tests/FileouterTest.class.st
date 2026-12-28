@@ -1,10 +1,25 @@
 Class {
 	#name : 'FileouterTest',
 	#superclass : 'TestCase',
+	#instVars : [
+		'fixtureName',
+		'packageName'
+	],
 	#category : 'CodeExport-Tests-Base',
 	#package : 'CodeExport-Tests',
 	#tag : 'Base'
 }
+
+{ #category : 'helpers' }
+FileouterTest >> fileInAgain: aClass [
+	"Answer the class that comes back from its fileout"
+
+	| contents |
+	contents := self fileoutOf: aClass.
+	self packageOrganizer removePackage: packageName.
+	CodeImporter evaluateString: contents.
+	^ self class environment at: fixtureName
+]
 
 { #category : 'helpers' }
 FileouterTest >> fileoutOf: aClass [
@@ -16,41 +31,90 @@ FileouterTest >> fileoutOf: aClass [
 ]
 
 { #category : 'running' }
+FileouterTest >> setUp [
+	"The name is new for each test, so that tearDown removes nothing else"
+
+	super setUp.
+	fixtureName := ('FileoutFixture' , UUID new asString36) asSymbol.
+	packageName := fixtureName
+]
+
+{ #category : 'running' }
 FileouterTest >> tearDown [
 
-	self packageOrganizer removePackage: 'Fileout-Fixture'.
+	self packageOrganizer removePackage: packageName.
 	super tearDown
 ]
 
 { #category : 'tests' }
 FileouterTest >> testFileInOfFileoutRestoresClass [
 
-	| class definitions contents |
-	class := (Object << #FileoutTestFixture
+	| class definitions |
+	class := (Object << fixtureName
 		layout: VariableLayout;
 		slots: { #plain . #special => ObservableSlot };
 		sharedVariables: { #Shared };
 		sharedPools: { ChronologyConstants };
 		tag: 'Base';
-		package: 'Fileout-Fixture') install.
+		package: packageName) install.
 	class class slots: { #classSlot }.
 	definitions := { class definitionString . class class definitionString }.
-	contents := self fileoutOf: class.
-	self packageOrganizer removePackage: 'Fileout-Fixture'.
 
-	CodeImporter evaluateString: contents.
+	class := self fileInAgain: class.
 
-	class := self class environment at: #FileoutTestFixture.
 	self assert: { class definitionString . class class definitionString } equals: definitions
+]
+
+{ #category : 'tests' }
+FileouterTest >> testFileInOfFileoutRestoresNamesWithApostrophe [
+
+	| class |
+	packageName := 'John''s-' , fixtureName.
+	class := (Object << fixtureName
+		tag: 'O''Brien';
+		package: packageName) install.
+
+	class := self fileInAgain: class.
+
+	self assert: class package name equals: packageName.
+	self assert: class packageTag name equals: 'O''Brien'
+]
+
+{ #category : 'tests' }
+FileouterTest >> testFileInOfFileoutRestoresTraitWithInitialize [
+	"The instance side of a trait is not a class initializer"
+
+	| trait |
+	trait := (Trait << fixtureName package: packageName) install.
+	trait compile: 'initialize super initialize'.
+	trait compile: 'zork ^ 1'.
+
+	trait := self fileInAgain: trait.
+
+	self assertCollection: trait selectors hasSameElements: #( initialize zork )
+]
+
+{ #category : 'tests' }
+FileouterTest >> testFileoutClassInitializer [
+
+	| class initializer |
+	class := (Object << fixtureName package: packageName) install.
+	initializer := String cr , fixtureName , ' initialize'.
+
+	class compile: 'initialize super initialize'.
+	self deny: ((self fileoutOf: class) includesSubstring: initializer).
+
+	class class compile: 'initialize'.
+	self assert: ((self fileoutOf: class) includesSubstring: initializer)
 ]
 
 { #category : 'tests' }
 FileouterTest >> testFileoutClassKeepsPackageTag [
 
 	| class |
-	class := (Object << #FileoutTestFixture
+	class := (Object << fixtureName
 		tag: 'Base';
-		package: 'Fileout-Fixture') install.
+		package: packageName) install.
 
 	self assert: ((self fileoutOf: class) includesSubstring: 'tag: ''Base''')
 ]
