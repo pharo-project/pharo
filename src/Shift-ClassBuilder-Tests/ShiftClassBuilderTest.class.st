@@ -268,10 +268,10 @@ ShiftClassBuilderTest >> testCreateClassWithFullExpandedDefinitionKeepsTheMinimu
 
 	self assert: builder superclass equals: Object.
 	self assert: builder name equals: #MyClass.
-	self assert: builder layoutDefinition slots isEmpty.
+	self assert: builder slots isEmpty.
 	self assert: builder traitComposition isEmpty.
-	self assert: builder layoutDefinition sharedVariables isEmpty.
-	self assert: builder layoutDefinition sharedPools isEmpty
+	self assert: builder sharedVariables isEmpty.
+	self assert: builder sharedPools isEmpty
 ]
 
 { #category : 'tests - class creation' }

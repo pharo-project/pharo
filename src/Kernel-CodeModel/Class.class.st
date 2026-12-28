@@ -111,18 +111,7 @@ Class >> addClassVariable: aClassVariable [
 	Signal an error if the first character of aString is not capitalized,
 	or if it is already a variable named in the class."
 	<reflection: 'Class structural modification - Class variable modification'>
-	| symbol oldState |
-	oldState := self copyForAnnouncement.
-	symbol := aClassVariable name asSymbol.
-	self withAllSubclasses do: [:subclass |
-		(subclass bindingOf: symbol) ifNotNil:[
-			^ self error: symbol asString
-				, ' is already used as a variable name in class '
-				, subclass name]].
-	self basicDeclareClassVariable: aClassVariable.
-	self codeChangeAnnouncer 
-			classDefinitionChangedFrom: oldState to: self;
-			classModificationAppliedTo: self
+	self classInstaller addClassVariable: aClassVariable to: self
 ]
 
 { #category : 'instance variables' }
@@ -132,7 +121,7 @@ Class >> addInstVarNamed: aString [
 	<reflection: 'Class structural modification - Instance variable modification'>
 	| newSlots |
 	newSlots := aString substrings collect: [ :each | InstanceVariableSlot named: each asSymbol ].
-	self classInstaller update: self to: [ :builder | builder slots: self localSlots , newSlots ]
+	self classInstaller update: self to: [ :builder | builder slots: builder slots , newSlots ]
 ]
 
 { #category : 'pool variables' }
@@ -140,21 +129,17 @@ Class >> addSharedPool: aSharedPool [
 
 	"Add the argument, aSharedPool, as one of the receiver's shared pools.
 	Create an error if the shared pool is already one of the pools.
-	This method will work with shared pools that are plain Dictionaries or thenewer SharedPool subclasses"
+	The shared pool is a SharedPool subclass or its name: plain Dictionaries are not supported anymore"
 	<reflection: 'Class structural modification - Shared pool modification'>
 
-	(self sharedPools includes: aSharedPool) ifTrue: [
-		^ self error: 'This is already in my shared pool list' ].
-	sharedPools
-		ifNil: [ sharedPools := (OrderedCollection with: aSharedPool) ]
-		ifNotNil: [ self sharedPools add: aSharedPool ]
+	self classInstaller addSharedPool: aSharedPool to: self
 ]
 
 { #category : 'pool variables' }
 Class >> addSharedPoolNamed: aSharedPoolName [
 
 	<reflection: 'Class structural modification - Shared pool modification'>
-	self environment at: aSharedPoolName ifPresent: [ :poolClass |
+	self environment at: aSharedPoolName asSymbol ifPresent: [ :poolClass |
 			poolClass isPool
 				ifTrue: [ self addSharedPool: poolClass ]
 				ifFalse: [ self error: 'The specified class is not pool.' ] ]
@@ -797,16 +782,7 @@ Class >> removeClassVarNamed: aStringOrSymbol [
 Class >> removeClassVariable: aClassVariable [
 	"Remove the class variable"
 	<reflection: 'Class structural modification - Class variable modification'>
-	
-	aClassVariable isReferenced ifTrue: [
-			NewUndeclaredWarning signal: aClassVariable name in: self name.
-			"NOTE: we add ClassVariable to Undeclared, we need to update to UndeclaredVariable"
-			self undeclaredRegistry add: aClassVariable ].
-		
-	self classPool removeKey: aClassVariable key.
-	self classPool ifEmpty: [ self classPool: nil ].
-
-	self codeChangeAnnouncer classModificationAppliedTo: self
+	self classInstaller removeClassVariable: aClassVariable from: self
 ]
 
 { #category : 'initialization' }
@@ -848,40 +824,13 @@ Class >> removeFromSystemUnlogged [
 
 { #category : 'pool variables' }
 Class >> removeSharedPool: aDictionary [
-	"Remove the pool dictionary, aDictionary, as one of the receiver's pool
+	"Remove the pool dictionary, aDictionary, or the shared pool of this name, as one of the receiver's pool
 	dictionaries. Create an error notification if the dictionary is not one of
 	the pools.
 	: Note that it removes the wrong one if there are two empty Dictionaries in the list."
 	<reflection: 'Class structural modification - Shared pool modification'>
 
-	| satisfiedSet workingSet aSubclass |
-	(self sharedPools includes: aDictionary) ifFalse: [ ^ self error: 'the dictionary is not in my pool' ].
-
-	"first see if it is declared in a superclass in which case we can remove it."
-	(self selectSuperclasses: [ :class | class sharedPools includes: aDictionary ]) ifNotEmpty: [
-		self sharedPools remove: aDictionary.
-		self sharedPools isEmpty ifTrue: [ self sharedPools: nil ].
-		^ self ].
-
-	"second get all the subclasses that reference aDictionary through me rather than a
-	superclass that is one of my subclasses."
-
-	workingSet := self subclasses asOrderedCollection.
-	satisfiedSet := Set new.
-	[ workingSet isEmpty ] whileFalse: [
-		aSubclass := workingSet removeFirst.
-		(aSubclass sharedPools includes: aDictionary) ifFalse: [
-			satisfiedSet add: aSubclass.
-			workingSet addAll: aSubclass subclasses ] ].
-
-	"for each of these, see if they refer to any of the variables in aDictionary because
-	if they do, we can not remove the dictionary."
-	satisfiedSet add: self.
-	satisfiedSet do: [ :sub |
-		aDictionary associationsDo: [ :aGlobal |
-			(sub whichMethodsReferTo: aGlobal) ifNotEmpty: [ ^ self error: aGlobal key , ' is still used in code of class ' , sub name ] ] ].
-	self sharedPools remove: aDictionary.
-	self sharedPools ifEmpty: [ self sharedPools: nil ]
+	self classInstaller removeSharedPool: aDictionary from: self
 ]
 
 { #category : 'accessing - class hierarchy' }
@@ -904,14 +853,7 @@ Class >> rename: aString [
 	The source is *not* changed and thus can not be compiled anymore after the rename.
 	In most cases, the refactoring engine should be used instead, as it changes the source, too."
 
-	| oldName newName |
-	(newName := aString asSymbol) = (oldName := self name)
-		ifTrue: [^ self].
-	(self environment includesKey: newName)
-		ifTrue: [^ self error: newName , ' already exists'].
-	self setName: newName.
-	self environment renameClass: self from: oldName.
-	
+	self classInstaller rename: self to: aString
 ]
 
 { #category : 'private' }
@@ -948,6 +890,7 @@ Class >> sharedPools [
 
 { #category : 'pool variables' }
 Class >> sharedPools: aCollection [
+	"I only set the variable, for the class builder and the materialization of classes: I do not check, log nor announce. To modify the pools of an installed class, use #addSharedPool:, #removeSharedPool: or the class installer"
 	<reflection: 'Class structural modification - Shared pool modification'>
 	sharedPools := aCollection
 ]

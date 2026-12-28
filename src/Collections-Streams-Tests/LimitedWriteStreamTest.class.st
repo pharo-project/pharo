@@ -116,6 +116,17 @@ LimitedWriteStreamTest >> testNextPutAllStartingAtSymbolRespectsLimit [
 ]
 
 { #category : 'tests' }
+LimitedWriteStreamTest >> testNextPutAllSymbolRespectsLimit [
+
+	| stream overLimit |
+	overLimit := false.
+	stream := self streamClass on: String new limit: 5 limitBlock: [ overLimit := true ].
+	stream nextPutAll: #abcdefghij.
+	self assert: stream contents equals: 'abcde'.
+	self assert: overLimit
+]
+
+{ #category : 'tests' }
 LimitedWriteStreamTest >> testOn [
 	| stream |
 	super testOn.

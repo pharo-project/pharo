@@ -522,7 +522,10 @@ CompiledMethod >> pragmaAt: aKey [
 { #category : 'accessing - pragmas & properties' }
 CompiledMethod >> pragmaRefersToLiteral: literal [
 
-	self pragmasDo: [ :pragma | (pragma refersToLiteral: literal) ifTrue: [ ^ true ] ].
+	| selectorOrProperties |
+	"most methods have no pragmas: answer without creating a block for them"
+	(selectorOrProperties := self penultimateLiteral) isMethodProperties ifFalse: [ ^ false ].
+	selectorOrProperties pragmasDo: [ :pragma | (pragma refersToLiteral: literal) ifTrue: [ ^ true ] ].
 	^ false
 ]
 

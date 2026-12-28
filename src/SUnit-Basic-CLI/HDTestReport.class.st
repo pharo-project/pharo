@@ -345,9 +345,7 @@ HDTestReport >> setUp [
 	stream nextPutAll: (String new: 100 withAll: $ ); lf.
 	
 	"Initialize the test resources."
-	suite resources do: [ :each |
-		each isAvailable
-			ifFalse: [ each signalInitializationError ] ]
+	suite setUp
 ]
 
 { #category : 'accessing' }
@@ -410,8 +408,7 @@ HDTestReport >> suiteTotal [
 
 { #category : 'running' }
 HDTestReport >> tearDown [
-	suite resources 
-		do: [ :each | each reset ].
+	suite tearDown.
 		
 	stream tab; nextPutAll: '<system-out><![CDATA[]]></system-out>'; lf.
 	stream tab; nextPutAll: '<system-err><![CDATA[]]></system-err>'; lf.

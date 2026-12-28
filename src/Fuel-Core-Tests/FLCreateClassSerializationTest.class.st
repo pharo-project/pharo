@@ -504,6 +504,16 @@ FLCreateClassSerializationTest >> testCreateWithSubclass [
 ]
 
 { #category : 'tests' }
+FLCreateClassSerializationTest >> testCreateWithWideName [
+
+	| name class |
+	name := ('Foo' , (Character value: 265) asString) asSymbol.
+	class := self classFactory silentlyMake: [ :builder | builder name: name ].
+
+	self assert: (self resultOfSerializeRemoveAndMaterialize: class) name identicalTo: name
+]
+
+{ #category : 'tests' }
 FLCreateClassSerializationTest >> testMaterializationDoesNotModifySerializedClass [
 	"Tests that materialization does not change the source class."
 

@@ -10,6 +10,7 @@ Class {
 RBRemoveMethodsRefactoringTest >> testFailureMethodHasReferences [
 
 	self shouldWarn: (ReRemoveMethodsRefactoring
+								model: model
 								selectors: #(#checkClass:)
 								from: RBBasicLintRuleTestData )
 ]
