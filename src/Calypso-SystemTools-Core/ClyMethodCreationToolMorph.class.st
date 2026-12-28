@@ -58,7 +58,7 @@ ClyMethodCreationToolMorph >> applyChanges [
 	methodProtocol := newMethod protocolName.
 	self protocolAndPackageEditingMethod: newMethod.
 
-	browser tabManager removeTool: self.
+	self removeFromBrowser.
 	browser tabManager desiredSelection: {ClyMethodCodeEditorToolMorph}.
 	browser selectMethod: newMethod.
 	^true

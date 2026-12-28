@@ -85,6 +85,32 @@ ClyNotebookManagerTest >> testChangedMethodShowsItsNewSource [
 ]
 
 { #category : 'tests' }
+ClyNotebookManagerTest >> testClassDefinitionTabOpensAgainWhenAMethodIsAcceptedInIt [
+
+	class class compile: 'msg1 ^ 1' classified: 'accessing'.
+	self updateBrowser.
+
+	{
+		class.
+		class class } do: [ :each |
+			| tool |
+			browser selectMethod: each >> #msg1.
+			self selectTab: ClyClassDefinitionEditorToolMorph.
+			tool := self findBrowserTool: ClyClassDefinitionEditorToolMorph.
+			tool pendingText: 'msg3 ^ 3'.
+
+			tool changesAccepted.
+			self updateBrowser.
+			self deny: (browser tabManager tools includes: tool).
+			self assertSelectedTab: ClyMethodCodeEditorToolMorph.
+
+			browser selectMethod: each >> #msg1.
+			self assertNumberOfTabs: 1 of: ClyClassDefinitionEditorToolMorph.
+			self assert:
+				(browser tabManager tabMorph pages includes: (self findBrowserTool: ClyClassDefinitionEditorToolMorph) containerTab) ]
+]
+
+{ #category : 'tests' }
 ClyNotebookManagerTest >> testClosedClassTabOpensAgainWhenAnotherMethodIsSelected [
 
 	self closeTab: ClyRichTextClassCommentEditorToolMorph.
