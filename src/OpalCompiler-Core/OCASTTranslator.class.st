@@ -441,21 +441,21 @@ OCASTTranslator >> nextUniqueInlineID [
 
 { #category : 'visitor - double dispatching' }
 OCASTTranslator >> prepareForInlining: aMessageNode [
-
-	| currentTemps |
 	"Searching for senders will work"
 	methodBuilder addLiteral: aMessageNode selector.
 
-	"Rename shadowing arguments before inline"
-	"Temp vars are renamed in OCASTTranslator >> visitInlinedBlockNode:"
-	currentTemps := methodBuilder currentScope tempKeys asOrderedCollection.
+	"Reserve the slots of the block arguments before the receiver or any branch is translated: an inlined message stores into its argument before its blocks are visited.
+	An argument whose name is already taken is renamed, and its slot is bound to the variable itself, not looked up by name.
+	Temp vars are renamed in OCASTTranslator >> visitInlinedBlockNode:"
 	aMessageNode arguments
 		select: [ :arg | arg isBlock ]
 		thenDo: [ :blockNode |
-				blockNode arguments do: [ :arg |
-						(currentTemps includes: arg name) ifTrue: [
-							self renameInlinedTemp: arg variable from: blockNode ] ].
-				currentTemps addAll: blockNode scope localTempNames ]
+			blockNode arguments do: [ :arg |
+				| var |
+				var := arg variable.
+				(methodBuilder currentScope tempKeys includes: var name) ifTrue: [
+					self renameInlinedTemp: var from: blockNode ].
+				methodBuilder addTempForVariable: var ] ]
 ]
 
 { #category : 'private' }
@@ -510,18 +510,15 @@ OCASTTranslator >> replaceVariablesInBlock: anOptimizedBlockNode using: replacem
 { #category : 'visitor - double dispatching' }
 OCASTTranslator >> replacementsForInlinedShadowVariables: anOptimizedBlockNode [
 
-	| blockTempVariables blockArguments temporaries |
-	blockTempVariables := anOptimizedBlockNode scope
-		                      tempVarNamesWithoutArguments.
-	blockArguments := anOptimizedBlockNode argumentNames.
-	temporaries := blockTempVariables , blockArguments.
-
-	^ (methodBuilder currentScope tempKeys intersection: temporaries)
-		  collect: [ :collisionTemp |
-				  | newName |
-				  newName := self newNameForInlinedVariable: collisionTemp from: anOptimizedBlockNode.
-				  collisionTemp -> newName ]
-			as: Dictionary 
+	| replacements |
+	replacements := (methodBuilder currentScope tempKeys intersection: anOptimizedBlockNode scope tempVarNamesWithoutArguments)
+		collect: [ :collisionTemp |
+			collisionTemp -> (self newNameForInlinedVariable: collisionTemp from: anOptimizedBlockNode) ]
+		as: Dictionary.
+	"The arguments got their final names in #prepareForInlining:"
+	anOptimizedBlockNode arguments do: [ :arg |
+		arg name = arg variable name ifFalse: [ replacements at: arg name put: arg variable name ] ].
+	^ replacements
 ]
 
 { #category : 'private' }
@@ -685,35 +682,28 @@ OCASTTranslator >> visitInlinedBlockNode: anOptimizedBlockNode [
 	This means:
 			- we do not create a Block
 			- we call IRBuilder to add temps
-	"
+	The arguments already have their slots, from #prepareForInlining:"
 
-	|  blockTempVariables blockArguments copiedBody replacements |
+	| blockTempVariables copiedBody replacements |
 
 	methodBuilder mapToNode: anOptimizedBlockNode.
 	anOptimizedBlockNode scope tempVector ifNotEmpty: [
 		methodBuilder
 			createTempVectorNamed: anOptimizedBlockNode scope tempVectorName
-			withVars: anOptimizedBlockNode scope tempVectorVarNames.
-	].
-
+			withVars: anOptimizedBlockNode scope tempVectorVarNames ].
 
 	replacements := self replacementsForInlinedShadowVariables: anOptimizedBlockNode.
 
-	blockTempVariables := anOptimizedBlockNode scope tempVarNamesWithoutArguments. 
-	blockArguments :=	anOptimizedBlockNode argumentNames.
-	
+	blockTempVariables := anOptimizedBlockNode scope tempVarNamesWithoutArguments.
 	self replaceVariables: blockTempVariables using: replacements.
-	self replaceVariables: blockArguments using: replacements.
 
 	methodBuilder addTemps: anOptimizedBlockNode scope inComingCopiedVarNames.
 	methodBuilder addTemps: blockTempVariables.
-	methodBuilder addTemps: blockArguments.
 	anOptimizedBlockNode isInlinedLoop ifTrue: [
 		blockTempVariables do: [ :tempName |
 			methodBuilder pushLiteral: nil.
 			methodBuilder storeTemp: tempName.
-			methodBuilder popTop.
-		]].
+			methodBuilder popTop ] ].
 
 	copiedBody := self replaceVariablesInBlock: anOptimizedBlockNode using: replacements.
 
