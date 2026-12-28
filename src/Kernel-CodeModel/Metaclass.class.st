@@ -26,7 +26,7 @@ Metaclass >> addInstVarNamed: aString [
 	<reflection: 'Class structural modification - Instance variable modification'>
 	| newSlots |
 	newSlots := aString substrings collect: [ :each | InstanceVariableSlot named: each asSymbol ].
-	self instanceSide classInstaller update: self instanceSide to: [ :builder | builder classSlots: self localSlots , newSlots ]
+	self instanceSide classInstaller update: self instanceSide to: [ :builder | builder classSlots: builder classSlots , newSlots ]
 ]
 
 { #category : 'class hierarchy' }

@@ -34,6 +34,26 @@ TraitBuilderEnhancer class >> isApplicableFor: aBuilder [
 	^ false
 ]
 
+{ #category : 'reading' }
+TraitBuilderEnhancer class >> readClassSideOf: aClass into: aDefinition [
+	"We use #basicTraitComposition and not #traitComposition because #traitComposition adds TraitedClass to the trait composition and we do not have it in the definition"
+
+	aDefinition classTraitComposition: aClass class basicTraitComposition
+]
+
+{ #category : 'reading' }
+TraitBuilderEnhancer class >> readInstanceSideOf: aClass into: aDefinition [
+
+	aDefinition traitComposition: aClass traitComposition
+]
+
+{ #category : 'modifying in place' }
+TraitBuilderEnhancer class >> reinstallMethodsAddedTo: aBehavior [
+	"The trait composition installs the methods of the traits"
+
+	(aBehavior classSide class includesBehavior: TraitedMetaclass) ifTrue: [ aBehavior rebuildMethodDictionary ]
+]
+
 { #category : 'class modifications' }
 TraitBuilderEnhancer >> afterMethodsCompiled: aBuilder [
 	"we need to remove the categories leftover after removing Traits"
@@ -90,7 +110,7 @@ TraitBuilderEnhancer >> allSlotsToInstallForBuilder: aBuilder [
 
 	| resultingSlots |
 	resultingSlots := self
-		                  eliminateDuplicates: aBuilder layoutDefinition slots , aBuilder traitComposition asTraitComposition slotsCopy
+		                  eliminateDuplicates: aBuilder slots , aBuilder traitComposition asTraitComposition slotsCopy
 		                  withSuperclassSlots: (aBuilder superclass
 				                   ifNil: [ #(  ) ]
 				                   ifNotNil: [ :x | x allSlots ]).
@@ -181,15 +201,6 @@ TraitBuilderEnhancer >> eliminateDuplicates: aSlotCollection withSuperclassSlots
 
 
 	^ resultingSlots asArray
-]
-
-{ #category : 'initialization' }
-TraitBuilderEnhancer >> fillBuilder: aBuilder from: aClass [
-
-	(aBuilder superclass isNil and: [ aClass superclass isNil ]) ifTrue: [ aBuilder metaSuperclass: aClass class superclass ].
-
-	aBuilder traitComposition: aClass traitComposition.
-	aBuilder classTraitComposition: aClass class basicTraitComposition
 ]
 
 { #category : 'initialization' }
