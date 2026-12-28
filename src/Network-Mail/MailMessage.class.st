@@ -335,7 +335,7 @@ MailMessage >> bodyTextFormatted [
 				at: #HtmlParser
 				ifPresent: [ :htmlParser | ^ (htmlParser parse: body content readStream) formattedText ] ].	"check for an embedded message"
 	self body contentType = 'message/rfc822'
-		ifTrue: [ ^ (MailMessage from: self body content) formattedText ].	"nothing special--just return the text"
+		ifTrue: [ ^ (MailMessage fromRfc822: self body content) formattedText ].	"nothing special--just return the text"
 	^ body content
 ]
 
@@ -635,7 +635,7 @@ MailMessage >> parseParts [
 
 	"If this is not multipart, store an empty collection"
 
-	| parseStream msgStream messages separator currentLine |
+	| parseStream messages separator lastSeparator currentLine skipToSeparator |
 	self body isMultipart
 		ifFalse: [ parts := #().
 			^ self ].
@@ -647,31 +647,25 @@ MailMessage >> parseParts [
 			parts := #().
 			^ self ].
 	separator := '--' , separator trimRight.
+	lastSeparator := separator , '--'.
 	parseStream := self bodyText readStream.
-	msgStream := ZnFastLineReader on: parseStream.
+
+	"Skip the next separator, or go to the end if there is none, and answer the position before it"
+	skipToSeparator := [ | end |
+		[ end := parseStream position.
+		currentLine := parseStream nextLine ifNotNil: [ :line | line trimRight ].
+		currentLine isNil or: [ currentLine = separator or: [ currentLine = lastSeparator ] ] ] whileFalse.
+		end ].
 
 	"Throw away everything up to and including the first separator"
-	currentLine := ''.
-	[ currentLine trimRight = separator or: [ "Match the separator" currentLine trimRight = (separator , '--') ] ]
-		whileFalse: [ currentLine := msgStream nextLine ].
+	skipToSeparator value.
 
-	"Skip the separator"
-	currentLine := msgStream nextLine.
-
-	"Extract each of the multi-parts as strings"
+	"Extract each of the multi-parts as strings. The text after the last separator is not a part"
 	messages := OrderedCollection new.
-	[ parseStream atEnd ] whileFalse: [ | message |
-		message := String streamContents: [ :stream |
-			[ currentLine trimRight = separator or: [ "Match the separator" currentLine trimRight = (separator , '--') ] ]
-				whileFalse: [
-					stream nextPutAll: currentLine.
-					currentLine := msgStream nextLine ].
-		].
-		messages add: msgStream message.
-		"Skip the separator"
-		currentLine := msgStream nextLine
-	].
-	parts := messages collect: [ :e | MailMessage from: e ]
+	[ currentLine = separator ] whileTrue: [ | start |
+		start := parseStream position + 1.
+		messages add: (self bodyText copyFrom: start to: skipToSeparator value) ].
+	parts := messages collect: [ :e | MailMessage fromRfc822: e ]
 ]
 
 { #category : 'multipart' }
