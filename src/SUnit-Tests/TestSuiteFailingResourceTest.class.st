@@ -125,6 +125,23 @@ TestSuiteFailingResourceTest >> testResourceThatNeedsABrokenResource [
 ]
 
 { #category : 'tests' }
+TestSuiteFailingResourceTest >> testResourceThatNoTestNeedsSignalsItsError [
+	"Only the suite has the resource, so no test reports its failure: the run signals it."
+
+	| suite |
+	suite := self classForTestSuite new.
+	suite addTest: (self caseNeeding: #(  )).
+	suite resources: { SimpleTestResourceFailing }.
+	self
+		should: [ suite run ]
+		raise: Error
+		whoseDescriptionIncludes: 'No such server'
+		description: 'The error of the resource comes out'.
+	suite resources: { SimpleTestResourceA2 }.
+	SimpleTestResourceA2 preventAvailabilityDuring: [ self should: [ suite run ] raise: self classForTestResult failure ]
+]
+
+{ #category : 'tests' }
 TestSuiteFailingResourceTest >> testResourceThatSignalsAnError [
 
 	| case result |
