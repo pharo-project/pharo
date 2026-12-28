@@ -58,7 +58,7 @@ ClyMethodCreationToolMorph >> applyChanges [
 	methodProtocol := newMethod protocolName.
 	self protocolAndPackageEditingMethod: newMethod.
 
-	self removeFromBrowser.
+	browser tabManager removeTool: self.
 	browser tabManager desiredSelection: {ClyMethodCodeEditorToolMorph}.
 	browser selectMethod: newMethod.
 	^true
@@ -104,6 +104,18 @@ ClyMethodCreationToolMorph >> isSimilarTo: anotherBrowserTool [
 	^methodClass == anotherBrowserTool methodClass
 		and: [ methodProtocol = anotherBrowserTool methodProtocol
 				and: [ extendingPackage = anotherBrowserTool extendingPackage ] ]
+]
+
+{ #category : 'testing' }
+ClyMethodCreationToolMorph >> isValidInContext: aClyFullBrowserContext [
+	"I compare the contexts and not my protocol or package, because the user can change them in my status bar"
+
+	(context isSimilarTo: aClyFullBrowserContext) ifFalse: [ ^ false ].
+	methodClass == aClyFullBrowserContext selectedClassSide ifFalse: [ ^ false ].
+
+	"I have no target classes until I am built"
+	^ targetClasses isNil or: [
+		  targetClasses asIdentitySet = browser chooseClassesForNewMethod asIdentitySet ]
 ]
 
 { #category : 'accessing' }
