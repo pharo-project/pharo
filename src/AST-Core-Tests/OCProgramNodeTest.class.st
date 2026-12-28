@@ -1085,6 +1085,15 @@ OCProgramNodeTest >> testPropertyAtIfPresentIfAbsent [
 	self assert: (self node propertyAt: #toto ifPresent:[ false ] ifAbsent: [ true ])
 ]
 
+{ #category : 'tests - replacing' }
+OCProgramNodeTest >> testRemoveNestedAssignmentFromTree [
+
+	| tree |
+	tree := OCParser parseMethod: 'm | test test2 | test := test2 := nil'.
+	tree body statements first value removeFromTree.
+	self assert: tree equals: (OCParser parseMethod: 'm | test test2 | test := nil')
+]
+
 { #category : 'tests - properties' }
 OCProgramNodeTest >> testRemoveProperty [
 	self should: [ self node removeProperty: #foo ] raise: Error.

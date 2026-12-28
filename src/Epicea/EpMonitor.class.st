@@ -242,7 +242,7 @@ EpMonitor >> behaviorRemoved: aClassRemovedAnnouncement [
 	classRemoved package: aClassRemovedAnnouncement packageAffected name.
 	classRemoved packageTag: aClassRemovedAnnouncement packageTagAffected name.
 
-	aClassRemovedAnnouncement classRemoved methods , aClassRemovedAnnouncement classRemoved classSide methods do: [ :each |
+	aClassRemovedAnnouncement classRemoved localMethods , aClassRemovedAnnouncement classRemoved classSide localMethods do: [ :each |
 		self behaviorRemovedImpliesMethodRemoved: each defaultPackageName: classRemoved package ].
 
 	aClassRemovedAnnouncement classAffected isTrait

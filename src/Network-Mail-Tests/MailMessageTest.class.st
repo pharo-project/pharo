@@ -308,6 +308,16 @@ MailMessageTest >> testReadParts [
 ]
 
 { #category : 'tests' }
+MailMessageTest >> testReadQuotedPrintableLineEnds [
+
+	{ String cr. String lf. String crlf } do: [ :lineEnd |
+		| message |
+		message := MailMessage fromRfc822: (lineEnd join: #( 'Content-Type: text/plain' 'Content-Transfer-Encoding: quoted-printable' ''
+			'first=20line' 'second' '' 'thi=' 'rd' )).
+		self assert: message bodyText equals: (String cr join: #( 'first line' 'second' '' 'third' '' )) ]
+]
+
+{ #category : 'tests' }
 MailMessageTest >> testRecipientList [
 
 	| message |

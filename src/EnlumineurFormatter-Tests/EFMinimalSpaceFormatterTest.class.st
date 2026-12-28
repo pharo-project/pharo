@@ -214,6 +214,18 @@ EFMinimalSpaceFormatterTest >> testLongBinaryMessagesContinueOnTheSameLevel [
 	, {1}' format: { name })
 ]
 
+{ #category : 'tests - messages' }
+EFMinimalSpaceFormatterTest >> testLongBlockBodyOnANewLineIsIndented [
+	"The block alone fits on a line, but not after the start of its message."
+
+	| name |
+	name := String new: 115 withAll: $a.
+	self
+		assert: ('1 to: 10 do: [ :i | {1} foo ]' format: { name })
+		isFormattedAs: ('1 to: 10 do: [ :i |
+	{1} foo ]' format: { name })
+]
+
 { #category : 'tests - dynamic arrays' }
 EFMinimalSpaceFormatterTest >> testLongDynamicArrayInAKeywordMessageContinuesWithOneTab [
 
