@@ -136,7 +136,7 @@ SystemNavigation >> browseAllUsersOfTrait: aTrait [
 { #category : '*Tool-Base' }
 SystemNavigation >> browseClassCommentsWithString: aString matchCase: caseSensitive [
 	"Smalltalk browseClassCommentsWithString: 'my instances' "
-	"Launch a message list browser on all class comments containing aString as a substring."
+	"Launch a class list browser on all classes whose comment contains aString as a substring."
 
 	|  suffix list |
 	suffix := caseSensitive
@@ -147,14 +147,13 @@ SystemNavigation >> browseClassCommentsWithString: aString matchCase: caseSensit
 		self environment allClassesDo: [:class |
 			(class comment
 							includesSubstring: aString caseSensitive: caseSensitive) ifTrue: [
-								list add: (RGCommentDefinition realClass: class)
+								list add: class
 							]
 		]
 	].
-	^ self
-		browseMessageList: list asSortedCollection
-		name: 'Class comments containing ' , aString printString , suffix
-		autoSelect: aString
+	^ (self tools toolNamed: #classList)
+		browseClasses: list
+		title: 'Class comments containing ' , aString printString , suffix
 ]
 
 { #category : '*Tool-Base' }

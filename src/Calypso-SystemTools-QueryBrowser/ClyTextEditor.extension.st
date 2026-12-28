@@ -1,17 +1,6 @@
 Extension { #name : 'ClyTextEditor' }
 
 { #category : '*Calypso-SystemTools-QueryBrowser' }
-ClyTextEditor >> classCommentsContainingIt [
-	"Open a browser class comments which contain the current selection somewhere in them."
-
-	| query |
-	self lineSelectAndEmptyCheck: [^ self].
-
-	query := ClyClassCommentsQuery withString: self selection string.
-	self browser spawnQueryBrowserOn: query
-]
-
-{ #category : '*Calypso-SystemTools-QueryBrowser' }
 ClyTextEditor >> implementorsOf: selectedSelector [
 
 	self browser classSelection 

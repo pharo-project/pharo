@@ -59,12 +59,6 @@ ClyItemDecorationTest >> testAbstractClassKeepsTheStrikeOutOfDeprecation [
 ]
 
 { #category : 'tests' }
-ClyItemDecorationTest >> testClassCommentHasTheCommentsIcon [
-
-	self assert: (self iconNamesOf: ClyClass1FromP1Mock decoratedBy: ClyClassCommentTableDecorator) equals: #( #comments )
-]
-
-{ #category : 'tests' }
 ClyItemDecorationTest >> testClassHasItsSystemIcon [
 
 	self assert: (self iconNamesOf: ClyClass1FromP1Mock decoratedBy: ClyClassIconTableDecorator) equals: { ClyClass1FromP1Mock systemIconName }

@@ -38,6 +38,15 @@ SystemNavigationBrowseClassesTest >> testBrowseAllUsersOfTraitShowsTheUsersOfThe
 ]
 
 { #category : 'tests' }
+SystemNavigationBrowseClassesTest >> testBrowseClassCommentsWithStringShowsTheClassesWithTheMatchingComments [
+
+	navigation browseClassCommentsWithString: 'i am a systemnavigation for the tests' matchCase: false.
+
+	self assertCollection: shownClasses hasSameElements: { SystemNavigationStub }.
+	self assert: shownTitle equals: 'Class comments containing ''i am a systemnavigation for the tests'' (case-insensitive)'
+]
+
+{ #category : 'tests' }
 SystemNavigationBrowseClassesTest >> testBrowseClassesWithNamesContainingShowsTheMatchingClasses [
 
 	navigation browseClassesWithNamesContaining: 'NavigationBrowseClassesT' caseSensitive: true.
