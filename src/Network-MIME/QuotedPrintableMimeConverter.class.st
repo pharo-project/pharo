@@ -64,10 +64,15 @@ QuotedPrintableMimeConverter >> mimeDecode [
 							 ifFalse: [ "Keep what is not a complete code, like at the end of a text that was cut"
 								 dataStream nextPut: $=.
 								 char ] ] ]
-			 ifFalse: [ char ]) ifNotNil: [ :outChar |
-			outChar = Character lf & (previousChar = Character cr)
-				ifTrue: [ dataStream nextPutAll: newline ]
-				ifFalse: [ outChar = Character cr | (outChar = Character lf) ifFalse: [ dataStream nextPut: outChar ] ].
+			 ifFalse: [
+				 char = Character cr
+					 ifTrue: [ "Read any line end as LF, so that it is one line end with a =0D before it"
+						 mimeStream peekFor: Character lf.
+						 Character lf ]
+					 ifFalse: [ char ] ]) ifNotNil: [ :outChar |
+			outChar = Character cr | (outChar = Character lf)
+				ifTrue: [ outChar = Character lf & (previousChar = Character cr) ifFalse: [ dataStream nextPutAll: newline ] ]
+				ifFalse: [ dataStream nextPut: outChar ].
 			previousChar := outChar ] ]
 ]
 
