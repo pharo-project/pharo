@@ -52,42 +52,31 @@ RBRenamePackageParametrizedTest >> testRenamePackage [
 
 { #category : 'tests' }
 RBRenamePackageParametrizedTest >> testRenamePackageKeepsBannedCritiques [
+	"RGPackage is the old name of RGPackageDefinition: manifests written before still use it.
+	The name of the manifest is a string here, because renaming a class also changes the symbols that name it."
 
-	| package builder ban source refactoring undo |
+	<ignoreNotImplementedSelectors: #( ruleTestV1FalsePositive )>
+	| package manifest source refactoring undo |
 	package := self packageOrganizer ensurePackage: #'Refactoring-Banned'.
 	[
-	builder := TheManifestBuilder ofPackage: package.
-	builder
-		installFalsePositiveOf: 'test' version: 0;
-		addFalsePositive: package of: 'test' version: 0.
-	ban := builder selectorFalsePositiveOf: 'test' version: 0.
-	source := (builder manifest class >> ban) sourceCode.
+	manifest := self class classInstaller make: [ :builder |
+		            builder
+			            name: 'ManifestRefactoringBanned' asSymbol;
+			            superclass: PackageManifest;
+			            package: #'Refactoring-Banned' ].
+	source := 'ruleTestV1FalsePositive
+	^ #( #(#(#RGPackageDefinition #(#''Refactoring-Banned'')) #''2025'') #(#(#RGPackage #(#''Refactoring-Banned'')) #''2018'') )'.
+	manifest class compile: source.
 
 	refactoring := self createRefactoringWithModel: self modelOnWholeImage andArguments: { #'Refactoring-Banned'. #'Refactoring-Renamed' }.
 	self executeRefactoring: refactoring.
 	undo := refactoring changes execute.
 	self assert: package name equals: #'Refactoring-Renamed'.
-	self assert: (builder isFalsePositive: package onRule: 'test' version: 0).
+	self
+		assert: manifest ruleTestV1FalsePositive
+		equals: #( #( #( #RGPackageDefinition #( #'Refactoring-Renamed' ) ) #'2025' ) #( #( #RGPackage #( #'Refactoring-Renamed' ) ) #'2018' ) ).
 
 	undo execute.
 	self assert: package name equals: #'Refactoring-Banned'.
-	self assert: (builder manifest class >> ban) sourceCode equals: source ] ensure: [ package removeFromSystem ]
-]
-
-{ #category : 'tests' }
-RBRenamePackageParametrizedTest >> testRenamePackageUpdatesOldManifest [
-	"Manifests written before RGPackage was renamed RGPackageDefinition still use its old name."
-
-	| package builder refactoring |
-	package := self packageOrganizer ensurePackage: #'Refactoring-Banned'.
-	[
-	builder := TheManifestBuilder ofPackage: package.
-	builder
-		compileSelector: (builder selectorFalsePositiveOf: 'test' version: 0)
-		returnValue: '#(#(#(#RGPackage #(#''Refactoring-Banned'')) #''2018-12-18T15:06:35+01:00''))'.
-
-	refactoring := self createRefactoringWithModel: self modelOnWholeImage andArguments: { #'Refactoring-Banned'. #'Refactoring-Renamed' }.
-	self executeRefactoring: refactoring.
-	refactoring changes execute.
-	self assert: (builder isFalsePositive: package onRule: 'test' version: 0) ] ensure: [ package removeFromSystem ]
+	self assert: (manifest class >> #ruleTestV1FalsePositive) sourceCode equals: source ] ensure: [ package removeFromSystem ]
 ]
