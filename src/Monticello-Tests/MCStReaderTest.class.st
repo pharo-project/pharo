@@ -41,6 +41,18 @@ setStopConditions
 ]
 
 { #category : 'utilities' }
+MCStReaderTest >> definitionReadFromFluidDefinitionOf: aClass [
+
+	| source |
+	source := '({1}) install!
+
+({2}) install!' format: ({
+			           aClass.
+			           aClass class } collect: [ :side | (ClassDefinitionPrinter fluid for: side) definitionString ]).
+	^ (MCStReader on: source readStream) definitions first
+]
+
+{ #category : 'utilities' }
 MCStReaderTest >> methodWithStyle [
 	^ '!EventHandler methodsFor: ''copying'' stamp: ''tk 1/22/2001 17:39''!
 veryDeepInner: deepCopier
@@ -66,6 +78,52 @@ MCStReaderTest >> testCommentWithoutStyle [
 	| reader |
 	reader := MCStReader on: self commentWithoutStyle readStream.
 	self assert: (reader definitions anySatisfy: [:ea | ea isMethodDefinition]).
+]
+
+{ #category : 'tests' }
+MCStReaderTest >> testFluidClassDefinition [
+
+	| definition |
+	definition := self definitionReadFromFluidDefinitionOf: self mockClassA.
+
+	self assert: definition definitionString equals: self mockClassA asClassDefinition definitionString.
+	self assert: definition classDefinitionString equals: self mockClassA asClassDefinition classDefinitionString
+]
+
+{ #category : 'tests' }
+MCStReaderTest >> testFluidClassDefinitionWithComplexSlot [
+
+	| definition |
+	definition := (MCStReader on: '(Object << #SomeClass
+	layout: VariableLayout;
+	slots: { #x . #y => ObservableSlot };
+	tag: ''SomeTag'';
+	package: ''SomePackage'') install!' readStream) definitions first.
+
+	self assert: definition instVarNames asArray equals: #( '#x' '#y => ObservableSlot' ).
+	self assert: definition type equals: #variable.
+	self assert: definition packageName equals: #SomePackage.
+	self assert: definition tagName equals: #SomeTag
+]
+
+{ #category : 'tests' }
+MCStReaderTest >> testFluidClassDefinitionWithoutPackage [
+
+	| definition |
+	definition := (MCStReader on: '(Object << #SomeClass) install!' readStream) definitions first.
+
+	self assert: definition packageName equals: UndefinedPackage undefinedPackageName.
+	self assert: definition tagName isNil
+]
+
+{ #category : 'tests' }
+MCStReaderTest >> testFluidTraitDefinition [
+
+	| definition |
+	definition := self definitionReadFromFluidDefinitionOf: TComparable.
+
+	self assert: definition isTraitDefinition.
+	self assert: definition definitionString equals: TComparable asClassDefinition definitionString
 ]
 
 { #category : 'tests' }
