@@ -117,7 +117,7 @@ ShClassDefinition >> classSlots [
 ShClassDefinition >> classSlots: aCollection [
 	"A collection of slots or of their names"
 
-	classSlots := aCollection collect: [ :slot | slot asSlot ] as: Array
+	classSlots := aCollection collect: [ :slot | self own: slot asSlot ] as: Array
 ]
 
 { #category : 'accessing' }
@@ -130,7 +130,7 @@ ShClassDefinition >> classVariables [
 ShClassDefinition >> classVariables: aCollection [
 	"A collection of class variables or of their names"
 
-	classVariables := aCollection collect: [ :variable | variable asClassVariable ] as: Array
+	classVariables := aCollection collect: [ :variable | self own: variable asClassVariable ] as: Array
 ]
 
 { #category : 'accessing' }
@@ -297,6 +297,13 @@ ShClassDefinition >> name: aStringOrNil isSameAs: anotherStringOrNil [
 	^ anotherStringOrNil isNotNil and: [ aStringOrNil asString = anotherStringOrNil asString ]
 ]
 
+{ #category : 'private' }
+ShClassDefinition >> own: aVariable [
+	"A slot or a class variable installed in a class belongs to it: I take a copy, as building a class with the variable itself would change it in the class that has it, for example when a class is redefined with its own slots and new ones"
+
+	^ aVariable owningClass ifNil: [ aVariable ] ifNotNil: [ aVariable copy ]
+]
+
 { #category : 'accessing' }
 ShClassDefinition >> package [
 
@@ -403,7 +410,7 @@ ShClassDefinition >> slots [
 ShClassDefinition >> slots: aCollection [
 	"A collection of slots or of their names"
 
-	slots := aCollection collect: [ :slot | slot asSlot ] as: Array
+	slots := aCollection collect: [ :slot | self own: slot asSlot ] as: Array
 ]
 
 { #category : 'private' }

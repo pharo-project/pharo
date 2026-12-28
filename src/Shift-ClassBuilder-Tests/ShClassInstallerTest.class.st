@@ -623,6 +623,22 @@ ShClassInstallerTest >> testRecompilingAClassKeepExtensionMethodsAsExtension [
 ]
 
 { #category : 'tests' }
+ShClassInstallerTest >> testRedefiningAClassWithItsOwnSlotsKeepsTheValues [
+	"The slots of the class are not the ones of its new version: building it must not move them"
+
+	| instance |
+	newClass := self newClass: #ShCITestClass slots: #( a b ).
+	instance := newClass new.
+	instance
+		instVarNamed: #a put: 1;
+		instVarNamed: #b put: 2.
+
+	newClass := self newClass: #ShCITestClass slots: { #z } , newClass slots.
+
+	self assert: (#( z a b ) collect: [ :name | instance instVarNamed: name ]) equals: #( nil 1 2 )
+]
+
+{ #category : 'tests' }
 ShClassInstallerTest >> testRemovingClassSlotKeepsTheValuesOfTheOthers [
 
 	newClass := self newClass: #ShCITestClass slots: #(  ) metaclassSlots: #( a b c ).

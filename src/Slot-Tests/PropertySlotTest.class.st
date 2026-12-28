@@ -40,6 +40,8 @@ PropertySlotTest >> testCreateClassWithPropertySlotAddSecond [
 	self assert: (aClass classLayout hasSlot: (propertySlot1 instVarNamed: 'baseSlot')).
 
 	aClass := self make: [ :builder | builder slots: {propertySlot1 . propertySlot2} ].
+	"propertySlot1 was in the class already: the new version has a copy"
+	propertySlot1 := aClass slotNamed: #prop1.
 
 	self assert: (aClass hasSlot: propertySlot1).
 	self assert: (aClass classLayout hasSlot: (propertySlot2 instVarNamed: 'baseSlot')).
@@ -113,6 +115,8 @@ PropertySlotTest >> testRemovePropertySlot2 [
 		builder
 			slots: {propertySlot1}
 		].
+	"propertySlot1 was in the class already: the new version has a copy"
+	propertySlot1 := aClass slotNamed: #prop1.
 
 	self assert:	(aClass hasSlot: propertySlot1).
 	self deny: 	(aClass hasSlot: propertySlot2).
