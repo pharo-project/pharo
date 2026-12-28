@@ -143,7 +143,8 @@ ReReplaceMessageSendParametrizedTest >> testReplaceMethodInAllClasses [
 	selector := ('an', 'InstVar:') asSymbol.
 	newSelector := ('new', 'ResultClass:') asSymbol.
 	refactoring := rbClass
-				replaceCallMethod: selector
+				model: self modelOnTestClasses
+				replaceMethod: selector
 				in: RBBasicLintRuleTestData
 				to: newSelector
 				permutation: (1 to: 1)
@@ -161,7 +162,8 @@ ReReplaceMessageSendParametrizedTest >> testReplaceMethodOnlyInClass [
 	selector := ('result', 'Class:') asSymbol.
 	newSelector := ('method', 'Block:') asSymbol.
 	refactoring := rbClass
-				replaceCallMethod: selector
+				model: self modelOnTestClasses
+				replaceMethod: selector
 				in: RBBasicLintRuleTestData
 				to: newSelector
 				permutation: (1 to: 1)
