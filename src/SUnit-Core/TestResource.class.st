@@ -81,9 +81,9 @@ TestResource class >> isAlreadyAvailable [
 
 { #category : 'testing' }
 TestResource class >> isAvailable [
-	"This is (and must be) a lazy method.  If my current has a value, an attempt to make me available has already been made:  trust its result.  If not, try to make me available."
+	"This is (and must be) a lazy method.  If my current is an instance of me, an attempt to make me available has already succeeded:  trust its result.  If not, try to make me available, even if an earlier attempt failed."
 
-	current ifNil: [self makeAvailable].
+	self isAlreadyAvailable ifFalse: [self makeAvailable].
 	^self isAlreadyAvailable
 ]
 
@@ -98,7 +98,7 @@ TestResource class >> makeAvailable [
 	"This method must be the _only_ way to set a notNil value for the unique instance (current).  First, obtain a candidate instance and set current to a notNil placeholder (any notNil object not an instance of me would do;  this version uses false).  Next, check any subordinate resources needed by this resource.  Lastly, setUp the candidate and put it in current if it is available, ensuring that it is torn down otherwise."
 
 	| candidate |
-	current := nil.
+	current := false.
 	candidate := self new.
 	self resources do: [:each | each availableFor: candidate].
 
