@@ -300,7 +300,8 @@ ClyNotebookManagerTest >> testRemovedMethodLosesItsTab [
 	class removeSelector: #msg1.
 	self updateBrowser.
 
-	self assertNumberOfTabs: 0 of: ClyMethodCodeEditorToolMorph
+	self assertNumberOfTabs: 0 of: ClyMethodCodeEditorToolMorph.
+	self assertSelectedTab: ClyRichTextClassCommentEditorToolMorph
 ]
 
 { #category : 'tests' }
@@ -341,6 +342,57 @@ ClyNotebookManagerTest >> testSelectedTabStaysSelectedWhenAMethodIsAdded [
 	self compile: 'msg3 ^ 3'.
 
 	self assertSelectedTab: ClyRichTextClassCommentEditorToolMorph
+]
+
+{ #category : 'tests' }
+ClyNotebookManagerTest >> testSelectedTabStaysSelectedWhenTheEditedMethodIsRemoved [
+	"Two methods are selected, so the browser opens a tab for the other one"
+
+	| tool |
+	browser methodView table selectIndexes: #( 1 2 ).
+	self assertSelectedTab: ClyMethodCodeEditorToolMorph.
+	tool := self findBrowserTool: ClyMethodCodeEditorToolMorph.
+	tool pendingText: 'foo ^ 11'.
+
+	class removeSelector: tool editingMethod selector.
+	self updateBrowser.
+
+	self assertNumberOfTabs: 2 of: ClyMethodCodeEditorToolMorph.
+	self assert: browser tabManager selectedTools first identicalTo: tool.
+	self assert: tool pendingText asString equals: 'foo ^ 11'
+]
+
+{ #category : 'tests' }
+ClyNotebookManagerTest >> testSelectedTabStaysSelectedWhenTheSelectedMethodIsRemoved [
+
+	| tool |
+	self selectTab: ClyMethodCreationToolMorph.
+	tool := self findBrowserTool: ClyMethodCreationToolMorph.
+	tool pendingText: 'msg3 ^ 3'.
+
+	class removeSelector: #msg1.
+	self updateBrowser.
+
+	self assertNumberOfTabs: 0 of: ClyMethodCodeEditorToolMorph.
+	self assert: browser tabManager selectedTools first identicalTo: tool.
+	self assert: tool pendingText asString equals: 'msg3 ^ 3'
+]
+
+{ #category : 'tests' }
+ClyNotebookManagerTest >> testSelectedTabStaysSelectedWhenTwoMethodsAreSelected [
+
+	browser methodView table selectIndexes: #( 1 2 ).
+	{
+		ClyMethodCreationToolMorph.
+		ClyRichTextClassCommentEditorToolMorph } do: [ :toolClass |
+			self selectTab: toolClass.
+
+			self compile: 'msg3 ^ 3'.
+			self assertSelectedTab: toolClass.
+
+			class removeSelector: #msg3.
+			self updateBrowser.
+			self assertSelectedTab: toolClass ]
 ]
 
 { #category : 'helpers' }

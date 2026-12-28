@@ -447,13 +447,20 @@ ClyNotebookManager >> updateToolsBy: aBlock [
 
 { #category : 'updating' }
 ClyNotebookManager >> updateToolsForChangedEnvironment [
-	| currentState |
+	| currentState selectedTools missingTools |
 	currentState := OrderedCollection new: tools size.
 	tools do: [ :each |
 		currentState add: each -> each isManagedByUser.
 		each isManagedByUser: true].
+	selectedTools := self selectedTools.
+	missingTools := desiredSelection difference: (tools collect: [ :each | each class ] as: IdentitySet).
 
-	self updateTools.
+	self updateToolsBy: [
+		self updateTabs.
+		"The selected tab stays selected, unless it was removed or a desired tab opens at last"
+		((tools includesAny: selectedTools) not or: [
+			tools anySatisfy: [ :each | missingTools includes: each class ] ])
+				ifTrue: [ self restoreSelectedTools: selectedTools ] ].
 
 	currentState do: [ :each | each key isManagedByUser: each value ]
 ]
