@@ -20,6 +20,21 @@ PackageTopoSortTest >> testSortClassAndSubclassPutsSubclassLast [
 ]
 
 { #category : 'tests' }
+PackageTopoSortTest >> testSortClassAndUsedPoolPutsPoolFirst [
+
+	| sorted |
+	sorted := Package new sortTopologically: {
+			          ClassMultiplePoolUser.
+			          PoolDefiner.
+			          SharedPool }.
+
+	self assert: sorted asArray equals: {
+			SharedPool.
+			PoolDefiner.
+			ClassMultiplePoolUser }
+]
+
+{ #category : 'tests' }
 PackageTopoSortTest >> testSortEmptyArray [
 
 	| sorted |

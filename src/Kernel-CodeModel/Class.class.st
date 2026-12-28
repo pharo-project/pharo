@@ -516,7 +516,7 @@ Class >> dependencies [
 	"Return the (transitive) set of behaviors that I depend on"
 	
 	superclass ifNil: [ ^ #() ].
-	^ superclass dependencies copyWith: superclass
+	^ (superclass dependencies copyWith: superclass) , self sharedPools
 ]
 
 { #category : 'copying' }
