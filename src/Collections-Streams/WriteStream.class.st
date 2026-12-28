@@ -204,7 +204,8 @@ WriteStream >> nextPut: anObject [
 WriteStream >> nextPutAll: aCollection [
 
  	| newEnd |
- 	collection class == aCollection class ifFalse:
+ 	(collection class == aCollection class or: [
+ 		aCollection class == ByteSymbol and: [ collection class == ByteString ] ]) ifFalse:
  		[^ super nextPutAll: aCollection ].
 
  	newEnd := position + aCollection size.
