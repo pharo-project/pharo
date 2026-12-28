@@ -226,6 +226,13 @@ TaAbstractComposition >> copyMethod: aSelector into: aClass replacing: replacing
 ]
 
 { #category : 'copying' }
+TaAbstractComposition >> copyReplacingTraits: aDictionary [
+	"Answer a composition like me that uses the replacement of the traits that aDictionary maps, when a class modification rebuilds them. A composition that uses no trait answers itself"
+
+	^ self
+]
+
+{ #category : 'copying' }
 TaAbstractComposition >> copySlot: aSlot [
 	"This is a utitlity method to handle the copy of a slot. It is used for instance side and class side slots."
 	| newOne |

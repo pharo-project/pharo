@@ -65,6 +65,14 @@ TaCompositionElement >> compiledMethodAt: selector [
 ]
 
 { #category : 'copying' }
+TaCompositionElement >> copyReplacingTraits: aDictionary [
+
+	^ self copy
+		  innerClass: (aDictionary at: innerClass ifAbsent: [ innerClass ]);
+		  yourself
+]
+
+{ #category : 'copying' }
 TaCompositionElement >> copyTraitExpression [
 	"I can be just shallowCopy, because I have only a reference to the real Trait"
 	^ self shallowCopy

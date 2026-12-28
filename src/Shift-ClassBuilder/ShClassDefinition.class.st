@@ -383,6 +383,14 @@ ShClassDefinition >> removeExtensionAt: aSymbol [
 	extensionData removeKey: aSymbol ifAbsent: [ ]
 ]
 
+{ #category : 'replacing' }
+ShClassDefinition >> replaceClasses: aDictionary [
+	"Refer to the replacement of the classes that aDictionary maps, when a class modification replaces them: the superclass, and the classes in the data of the builder enhancers, such as the traits"
+
+	superclass ifNotNil: [ :aClass | aDictionary at: aClass ifPresent: [ :replacement | self superclass: replacement ] ].
+	ShDefaultBuilderEnhancer allSubclassesDo: [ :enhancerClass | enhancerClass replaceClasses: aDictionary in: self ]
+]
+
 { #category : 'accessing' }
 ShClassDefinition >> sharedPools [
 	"The names of the shared pools"

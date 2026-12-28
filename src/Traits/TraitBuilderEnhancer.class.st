@@ -19,6 +19,14 @@ Class {
 	#tag : 'Class-Builder'
 }
 
+{ #category : 'class modifications' }
+TraitBuilderEnhancer class >> classesReferringTo: aClass [
+	"The users of a trait install its methods and its slots: a modification that rebuilds the trait rebuilds them"
+
+	aClass isTrait ifFalse: [ ^ #(  ) ].
+	^ aClass users , aClass class users collect: [ :user | user instanceSide ] as: IdentitySet
+]
+
 { #category : 'testing' }
 TraitBuilderEnhancer class >> isApplicableFor: aBuilder [
 
@@ -52,6 +60,15 @@ TraitBuilderEnhancer class >> reinstallMethodsAddedTo: aBehavior [
 	"The trait composition installs the methods of the traits"
 
 	(aBehavior classSide class includesBehavior: TraitedMetaclass) ifTrue: [ aBehavior rebuildMethodDictionary ]
+]
+
+{ #category : 'class modifications' }
+TraitBuilderEnhancer class >> replaceClasses: aDictionary in: aDefinition [
+	"The trait compositions use the new version of the traits that a modification rebuilds"
+
+	aDefinition
+		traitComposition: (aDefinition traitComposition copyReplacingTraits: aDictionary);
+		classTraitComposition: (aDefinition classTraitComposition copyReplacingTraits: aDictionary)
 ]
 
 { #category : 'class modifications' }

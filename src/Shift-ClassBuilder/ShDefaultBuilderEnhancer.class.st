@@ -7,6 +7,8 @@ Also I can configure the builder to add more comparers or do additional things.
 One enhancer at most applies to a class: `ShiftClassBuilder>>#detectBuilderEnhancer` uses the subclass whose `isApplicableFor:` answers true, the most specific one when a subclass of it applies too, and me when none does. It signals an error when unrelated enhancers apply, because none of them knows how to build what the others add.
 
 A package that adds data to a class definition, such as Traits, reads it from an existing class in my class side `readInstanceSideOf:into:` and `readClassSideOf:into:`. See `ShClassDefinition`.
+
+A class modification rebuilds the classes whose definition refers to the class it modifies: the enhancers say which, besides the subclasses, in my class side `classesReferringTo:`, and make the data they add to a definition refer to the new classes in `replaceClasses:in:`.
 "
 Class {
 	#name : 'ShDefaultBuilderEnhancer',
@@ -15,6 +17,13 @@ Class {
 	#package : 'Shift-ClassBuilder',
 	#tag : 'Builder'
 }
+
+{ #category : 'class modifications' }
+ShDefaultBuilderEnhancer class >> classesReferringTo: aClass [
+	"Answer the classes, other than its subclasses, whose definition refers to aClass with the data that I add to class definitions: a modification that rebuilds aClass rebuilds them too. I add no data"
+
+	^ #(  )
+]
 
 { #category : 'testing' }
 ShDefaultBuilderEnhancer class >> isApplicableFor: aBuilder [
@@ -34,6 +43,13 @@ ShDefaultBuilderEnhancer class >> readInstanceSideOf: aClass into: aDefinition [
 { #category : 'modifying in place' }
 ShDefaultBuilderEnhancer class >> reinstallMethodsAddedTo: aBehavior [
 	"aBehavior, a class or a metaclass, was modified in place, and names used by its methods now resolve to other variables. Install again the methods that I add to aBehavior, as when the class is built, so that they stay mine. The installer recompiles the methods that aBehavior defines. I add no method"
+]
+
+{ #category : 'class modifications' }
+ShDefaultBuilderEnhancer class >> replaceClasses: aDictionary in: aDefinition [
+	"Make the data that I add to aDefinition refer to the replacement of the classes that aDictionary maps, when a class modification replaces them. Every enhancer replaces its data, whether it applies to aDefinition or not. I add no data"
+
+	
 ]
 
 { #category : 'class modifications' }
