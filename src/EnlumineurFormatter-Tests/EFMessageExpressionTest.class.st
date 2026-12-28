@@ -479,7 +479,7 @@ EFMessageExpressionTest >> testBinaryOneArgumentPerLine [
 		assert: source
 		equals:
 '1
-+ 2'
+	+ 2'
 ]
 
 { #category : 'tests - binary' }
@@ -491,8 +491,8 @@ EFMessageExpressionTest >> testBinaryOneArgumentPerLine2 [
 		assert: source
 		equals:
 			'1
-+ 2
-* 3'
+	+ 2
+	* 3'
 ]
 
 { #category : 'tests - block arg' }
