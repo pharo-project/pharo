@@ -10,3 +10,10 @@ Class {
 	#package : 'Calypso-Browser',
 	#tag : 'Contexts'
 }
+
+{ #category : 'testing' }
+ClyUnknownBrowserContext >> isSimilarTo: anotherBrowserContext [
+	"I know no selection to compare"
+
+	^ self class = anotherBrowserContext class
+]

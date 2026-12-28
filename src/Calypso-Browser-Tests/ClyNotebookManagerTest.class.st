@@ -26,21 +26,27 @@ ClyNotebookManagerTest >> assertSelectedTab: aToolClass [
 ]
 
 { #category : 'helpers' }
+ClyNotebookManagerTest >> closeTab: aToolClass [
+
+	browser tabManager closeTab: (self findBrowserTool: aToolClass) containerTab
+]
+
+{ #category : 'helpers' }
 ClyNotebookManagerTest >> compile: aString [
 
 	class compile: aString classified: 'accessing'.
 	self updateBrowser
 ]
 
-{ #category : 'private' }
-ClyNotebookManagerTest >> performTest [
-	"The UI process also updates the browser. With a higher priority, I am not interrupted by it."
+{ #category : 'running' }
+ClyNotebookManagerTest >> runCase [
+	"The UI process also updates and draws the browser. With a higher priority, I am not interrupted by it."
 
 	| process priority |
 	process := Processor activeProcess.
 	priority := process priority.
 	process priority: Processor userInterruptPriority.
-	[ super performTest ] ensure: [ process priority: priority ]
+	[ super runCase ] ensure: [ process priority: priority ]
 ]
 
 { #category : 'helpers' }
@@ -70,12 +76,138 @@ ClyNotebookManagerTest >> tearDown [
 ]
 
 { #category : 'tests' }
+ClyNotebookManagerTest >> testChangedMethodShowsItsNewSource [
+
+	self compile: 'msg1 ^ 11'.
+
+	self assertNumberOfTabs: 1 of: ClyMethodCodeEditorToolMorph.
+	self assert: (self findBrowserTool: ClyMethodCodeEditorToolMorph) pendingText asString equals: 'msg1 ^ 11'
+]
+
+{ #category : 'tests' }
+ClyNotebookManagerTest >> testClosedClassTabOpensAgainWhenAnotherMethodIsSelected [
+
+	self closeTab: ClyRichTextClassCommentEditorToolMorph.
+	self compile: 'msg2 ^ 22'.
+	self assertNumberOfTabs: 0 of: ClyRichTextClassCommentEditorToolMorph.
+
+	browser selectMethod: class >> #msg2.
+
+	self assertNumberOfTabs: 1 of: ClyRichTextClassCommentEditorToolMorph.
+	self assertSelectedTab: ClyMethodCodeEditorToolMorph
+]
+
+{ #category : 'tests' }
+ClyNotebookManagerTest >> testClosedTabOpensAgainWhenAnotherMethodIsSelected [
+
+	self closeTab: ClyMethodCodeEditorToolMorph.
+
+	#( #msg2 #msg1 ) do: [ :selector |
+		browser selectMethod: class >> selector.
+		self assertNumberOfTabs: 1 of: ClyMethodCodeEditorToolMorph.
+		self assertSelectedTab: ClyMethodCodeEditorToolMorph.
+		self assert: (self findBrowserTool: ClyMethodCodeEditorToolMorph) editingMethod equals: class >> selector ]
+]
+
+{ #category : 'tests' }
+ClyNotebookManagerTest >> testClosedTabOpensAgainWhenItsMethodIsAccepted [
+
+	| tool |
+	self closeTab: ClyMethodCodeEditorToolMorph.
+	self selectTab: ClyMethodCreationToolMorph.
+	tool := self findBrowserTool: ClyMethodCreationToolMorph.
+	tool pendingText: 'msg1 ^ 11'.
+
+	tool changesAccepted.
+	self updateBrowser.
+
+	self assertNumberOfTabs: 1 of: ClyMethodCodeEditorToolMorph.
+	self assertSelectedTab: ClyMethodCodeEditorToolMorph
+]
+
+{ #category : 'tests' }
+ClyNotebookManagerTest >> testClosedTabOpensAgainWhenItsMethodIsSelectedAgain [
+	"A click on a selected method deselects it, and a second click selects it again"
+
+	| table selectedRows |
+	self closeTab: ClyMethodCodeEditorToolMorph.
+	table := browser methodView table.
+	selectedRows := table selectedIndexes.
+
+	table selectIndexes: #(  ).
+	self assertNumberOfTabs: 0 of: ClyMethodCodeEditorToolMorph.
+	table selectIndexes: selectedRows.
+
+	self assertNumberOfTabs: 1 of: ClyMethodCodeEditorToolMorph.
+	self assertSelectedTab: ClyMethodCodeEditorToolMorph
+]
+
+{ #category : 'tests' }
+ClyNotebookManagerTest >> testClosedTabOpensAgainWhenNavigatingBack [
+
+	self selectTab: ClyRichTextClassCommentEditorToolMorph.
+	self closeTab: ClyMethodCodeEditorToolMorph.
+
+	browser navigateBack.
+
+	self assertNumberOfTabs: 1 of: ClyMethodCodeEditorToolMorph.
+	self assertSelectedTab: ClyMethodCodeEditorToolMorph
+]
+
+{ #category : 'tests' }
+ClyNotebookManagerTest >> testClosedTabStaysClosedWhenOnlyAPackageIsSelected [
+
+	self openBrowserWithPackageOnlySelected.
+	self closeTab: ClyClassCreationToolMorph.
+
+	browser rebuildToolsForChangedEnvironment.
+
+	self assertNumberOfTabs: 0 of: ClyClassCreationToolMorph
+]
+
+{ #category : 'tests' }
+ClyNotebookManagerTest >> testClosedTabStaysClosedWhenTheCodeChanges [
+
+	| selectedTools |
+	self closeTab: ClyMethodCodeEditorToolMorph.
+	selectedTools := browser tabManager selectedTools.
+
+	#( 'msg2 ^ 22' 'msg1 ^ 11' 'msg3 ^ 3' ) do: [ :source |
+		self compile: source.
+		self assertNumberOfTabs: 0 of: ClyMethodCodeEditorToolMorph.
+		self assert: browser tabManager selectedTools equals: selectedTools ].
+
+	class removeSelector: #msg2.
+	self updateBrowser.
+	self assertNumberOfTabs: 0 of: ClyMethodCodeEditorToolMorph.
+	self assert: browser tabManager selectedTools equals: selectedTools
+]
+
+{ #category : 'tests' }
 ClyNotebookManagerTest >> testMethodCreationTabFollowsTheSelectedClass [
 
 	browser selectClass: self class.
 
 	self assertNumberOfTabs: 1 of: ClyMethodCreationToolMorph.
 	self assert: (self findBrowserTool: ClyMethodCreationToolMorph) methodClass equals: self class
+]
+
+{ #category : 'tests' }
+ClyNotebookManagerTest >> testMethodCreationTabFollowsTheSelectedClasses [
+	"The tab proposes the selected classes for the new method"
+
+	| tool |
+	browser selectClass: self class.
+	browser classSelection selectItemsWith: {
+		self class.
+		self class superclass }.
+	self selectTab: ClyMethodCreationToolMorph.
+	tool := self findBrowserTool: ClyMethodCreationToolMorph.
+
+	browser classSelection selectItemsWith: { tool methodClass }.
+
+	self assertNumberOfTabs: 1 of: ClyMethodCreationToolMorph.
+	self deny: (browser tabManager tools includes: tool)
 ]
 
 { #category : 'tests' }
@@ -134,6 +266,29 @@ ClyNotebookManagerTest >> testMethodCreationTabKeepsTypedTextWhenAMethodChanges 
 	self assertNumberOfTabs: 1 of: ClyMethodCreationToolMorph.
 	self assert: browser tabManager selectedTools first identicalTo: tool.
 	self assert: tool pendingText asString equals: 'msg3 ^ 3'
+]
+
+{ #category : 'tests' }
+ClyNotebookManagerTest >> testRemovedMethodLosesItsTab [
+
+	class removeSelector: #msg1.
+	self updateBrowser.
+
+	self assertNumberOfTabs: 0 of: ClyMethodCodeEditorToolMorph
+]
+
+{ #category : 'tests' }
+ClyNotebookManagerTest >> testSelectedTabStaysSelectedWhenAMethodChangesAfterATabWasClosed [
+
+	| selectedTools |
+	self selectTab: ClyClassDefinitionEditorToolMorph.
+	browser selectMethod: class >> #msg2.
+	self closeTab: ClyMethodCodeEditorToolMorph.
+	selectedTools := browser tabManager selectedTools.
+
+	self compile: 'msg1 ^ 11'.
+
+	self assert: browser tabManager selectedTools equals: selectedTools
 ]
 
 { #category : 'tests' }
