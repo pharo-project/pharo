@@ -362,7 +362,7 @@ MailMessage >> cleanedHeader [
 					new
 						nextPutAll: pField;
 						nextPutAll: ': ';
-						nextPutAll: fValue decodeMimeHeader;
+						nextPutAll: ([ fValue decodeMimeHeader ] onErrorDo: [ fValue ]);
 						cr ] ].	"Show the rest of the fields, omitting the uninteresting ones and ones we have already shown"
 	omittedFields := omittedFields , priorityFields.
 	self

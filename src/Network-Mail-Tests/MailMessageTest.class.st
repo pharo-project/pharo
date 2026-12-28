@@ -231,6 +231,19 @@ MailMessageTest >> testReadForwardedMessage [
 ]
 
 { #category : 'tests' }
+MailMessageTest >> testReadForwardedMessageCutInSubject [
+
+	| message |
+	message := self read: #( 'Content-Type: multipart/mixed; boundary="XX"' ''
+		'--XX' '' 'One'
+		'--XX' 'Content-Type: message/rfc822' '' 'Subject: =?UTF-8?B?w6' ).
+
+	self
+		assert: message bodyTextFormatted asString
+		equals: (String cr join: #( 'One' 'Subject: =?UTF-8?B?w6' '' '' ))
+]
+
+{ #category : 'tests' }
 MailMessageTest >> testReadMessageCutInContentType [
 
 	| message |
@@ -241,6 +254,19 @@ MailMessageTest >> testReadMessageCutInContentType [
 	self
 		assert: (message parts collect: [ :part | part body contentType ]) asArray equals: #( 'text/html' 'text/plain' );
 		assert: message parts first bodyText equals: '<p>One</p>' , String cr
+]
+
+{ #category : 'tests' }
+MailMessageTest >> testReadMessageCutInQuotedPrintable [
+
+	| message |
+	message := self read: #( 'Content-Type: multipart/mixed; boundary="XX"' ''
+		'--XX' '' 'One'
+		'--XX' 'Content-Transfer-Encoding: quoted-printable' '' 'Tw=6F=0' ).
+
+	self
+		assert: (message parts collect: [ :part | part bodyText trimRight ]) asArray
+		equals: #( 'One' 'Two=0' )
 ]
 
 { #category : 'tests' }
