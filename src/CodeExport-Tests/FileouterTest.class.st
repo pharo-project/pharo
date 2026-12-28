@@ -145,3 +145,50 @@ FileouterTest >> testFileoutMethodOnStream [
 	self assert: (contents includesSubstring: 'Point methodsFor:').
 	self assert: (contents includesSubstring: 'x')
 ]
+
+{ #category : 'tests' }
+FileouterTest >> testFileoutPackagePutsPoolBeforeItsUsers [
+	"Each class uses the one before as a pool. With several classes, the order is not right by chance"
+
+	| pools definitions contents |
+	pools := OrderedCollection new.
+	1 to: 6 do: [ :index |
+		pools add: ((SharedPool << (fixtureName , index asString) asSymbol)
+			 sharedPools: (pools isEmpty
+				  ifTrue: [ {  } ]
+				  ifFalse: [ { pools last } ]);
+			 package: packageName) install ].
+	definitions := pools collect: [ :pool | pool name -> pool definitionString ].
+
+	contents := String streamContents: [ :stream |
+		            Fileouter new
+			            addFullPackage: packageName asPackage;
+			            fileoutOnStream: stream ].
+	self packageOrganizer removePackage: packageName.
+	CodeImporter evaluateString: contents.
+
+	definitions do: [ :definition |
+		self assert: (self class environment at: definition key) definitionString equals: definition value ]
+]
+
+{ #category : 'tests' }
+FileouterTest >> testFileoutPoolsThatUseEachOther [
+	"The removal of the package, in tearDown, has to work too"
+
+	| first second |
+	first := (SharedPool << (fixtureName , 'A') asSymbol package: packageName) install.
+	second := ((SharedPool << (fixtureName , 'B') asSymbol)
+		           sharedPools: { first };
+		           package: packageName) install.
+	first := ((SharedPool << first name)
+		          sharedPools: { second };
+		          package: packageName) install.
+
+	self
+		assertCollection: (Fileouter new
+			 addFullPackage: packageName asPackage;
+			 sortBehaviors)
+		hasSameElements: {
+			first.
+			second }
+]
