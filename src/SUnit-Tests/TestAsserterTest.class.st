@@ -27,3 +27,13 @@ TestAsserterTest >> testDenyCollectionHasSameElements [
 	c2 := Set with: 2 with: 3 with: 1 with: 4.
 	self shouldnt: [ self denyCollection: c1 hasSameElements: c2 ] raise: TestFailure
 ]
+
+{ #category : 'tests' }
+TestAsserterTest >> testDenyCollectionIncludesAll [
+	self shouldnt: [ self denyCollection: #( 1 2 3 ) includesAll: #( 2 4 ) ] raise: TestFailure.
+	self
+		should: [ self denyCollection: #( 1 2 3 ) includesAll: #( 2 3 ) ]
+		raise: TestFailure
+		withExceptionDo: [ :failure |
+			self assert: failure messageText equals: '#(1 2 3) includes all elements of #(2 3)' ]
+]

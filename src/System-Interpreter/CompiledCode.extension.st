@@ -98,6 +98,11 @@ CompiledCode >> localReadsThisContext [
 ]
 
 { #category : '*System-Interpreter' }
+CompiledCode >> localReadsThisProcess [
+	^ self encoderClass readsThisProcessFor: self
+]
+
+{ #category : '*System-Interpreter' }
 CompiledCode >> localSendsToSuper [
 	^ self encoderClass sendsToSuperFor: self
 ]

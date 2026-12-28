@@ -186,3 +186,10 @@ OCParseErrorNode >> value [
 OCParseErrorNode >> value: aString [
 	value := aString
 ]
+
+{ #category : 'accessing' }
+OCParseErrorNode >> variable [
+	"be polymorphic with variable nodes"
+
+	^ nil
+]

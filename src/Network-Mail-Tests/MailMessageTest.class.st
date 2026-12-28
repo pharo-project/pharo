@@ -8,6 +8,12 @@ Class {
 	#package : 'Network-Mail-Tests'
 }
 
+{ #category : 'helpers' }
+MailMessageTest >> read: lines [
+
+	^ MailMessage fromRfc822: (String cr join: lines)
+]
+
 { #category : 'tests' }
 MailMessageTest >> testAttachment [
 	"Test if the attachment of a file to a mail works.
@@ -148,6 +154,167 @@ MailMessageTest >> testMultiPartMixed [
 	self
 		assert: ((part2 fields at: 'content-type') at: 1) mainValue asLowercase equals: 'text/html';
 		assert: part2 body content equals: html
+]
+
+{ #category : 'tests' }
+MailMessageTest >> testReadAlternativeCutBeforeItsParts [
+
+	| message |
+	message := self read: #( 'Content-Type: multipart/mixed; boundary="XX"' ''
+		'--XX' '' 'One'
+		'--XX' 'Content-Type: multipart/alternative; boundary="YY"' '' 'Introduction' ).
+
+	self assert: message bodyTextFormatted asString equals: (String cr join: #( 'One' 'Introduction' '' ))
+]
+
+{ #category : 'tests' }
+MailMessageTest >> testReadAttachment [
+
+	| message attachment |
+	message := self read: #( 'Content-Type: multipart/mixed; boundary="XX"' ''
+		'--XX' 'Content-Type: text/plain' '' 'See the file.'
+		'--XX' 'Content-Type: application/octet-stream' 'Content-Transfer-Encoding: base64'
+		'Content-Disposition: attachment; filename="bytes.bin"' '' 'AAEC' '/f7/'
+		'--XX--' ).
+
+	self assert: message parts size equals: 2.
+	attachment := message parts second.
+	self
+		assert: attachment name equals: 'bytes.bin';
+		assert: attachment body contentType equals: 'application/octet-stream';
+		assert: attachment body content asByteArray equals: #[ 0 1 2 253 254 255 ];
+		assert: message bodyTextFormatted asString equals: (String cr join: #( 'See the file.' '' '[bytes.bin]' ))
+]
+
+{ #category : 'tests' }
+MailMessageTest >> testReadAttachmentWithoutContent [
+	"The last header of the part is on two lines, and nothing follows it"
+
+	| message |
+	message := self read: #( 'Content-Type: multipart/mixed; boundary="XX"' ''
+		'--XX' 'Content-Type: application/octet-stream;' ' name="empty.bin"' '' '--XX--' ).
+
+	self assert: message parts size equals: 1.
+	self
+		assert: message parts first name equals: 'empty.bin';
+		assertEmpty: message parts first body content
+]
+
+{ #category : 'tests' }
+MailMessageTest >> testReadCutMessage [
+
+	| lines message |
+	lines := #( 'Content-Type: multipart/mixed; boundary="XX"' '' 'Introduction'
+		'--XX' '' 'One'
+		'--XX' '' 'Two' ).
+
+	message := self read: lines.
+	self
+		assert: (message parts collect: [ :part | part bodyText ]) asArray
+		equals: { ('One' , String cr). ('Two' , String cr) }.
+
+	message := self read: (lines first: 3).
+	self assertEmpty: message parts
+]
+
+{ #category : 'tests' }
+MailMessageTest >> testReadForwardedMessage [
+
+	| message |
+	message := self read: #( 'Content-Type: multipart/mixed; boundary="XX"' ''
+		'--XX' 'Content-Type: message/rfc822' '' 'Subject: Hello' '' 'How are you?'
+		'--XX--' ).
+
+	self
+		assert: message bodyTextFormatted asString
+		equals: (String cr join: #( 'Subject: Hello' '' 'How are you?' '' ))
+]
+
+{ #category : 'tests' }
+MailMessageTest >> testReadForwardedMessageCutInSubject [
+
+	| message |
+	message := self read: #( 'Content-Type: multipart/mixed; boundary="XX"' ''
+		'--XX' '' 'One'
+		'--XX' 'Content-Type: message/rfc822' '' 'Subject: =?UTF-8?B?w6' ).
+
+	self
+		assert: message bodyTextFormatted asString
+		equals: (String cr join: #( 'One' 'Subject: =?UTF-8?B?w6' '' '' ))
+]
+
+{ #category : 'tests' }
+MailMessageTest >> testReadMessageCutInContentType [
+
+	| message |
+	message := self read: #( 'Content-Type: multipart/mixed; boundary="XX"' ''
+		'--XX' 'Content-Type: text/html' '' '<p>One</p>'
+		'--XX' 'Content-Type: applica' ).
+
+	self
+		assert: (message parts collect: [ :part | part body contentType ]) asArray equals: #( 'text/html' 'text/plain' );
+		assert: message parts first bodyText equals: '<p>One</p>' , String cr
+]
+
+{ #category : 'tests' }
+MailMessageTest >> testReadMessageCutInQuotedPrintable [
+
+	| message |
+	message := self read: #( 'Content-Type: multipart/mixed; boundary="XX"' ''
+		'--XX' '' 'One'
+		'--XX' 'Content-Transfer-Encoding: quoted-printable' '' 'Tw=6F=0' ).
+
+	self
+		assert: (message parts collect: [ :part | part bodyText trimRight ]) asArray
+		equals: #( 'One' 'Two=0' )
+]
+
+{ #category : 'tests' }
+MailMessageTest >> testReadNestedParts [
+
+	| message alternative |
+	message := self read: #( 'Content-Type: multipart/mixed; boundary="XX"' ''
+		'--XX' 'Content-Type: multipart/alternative; boundary="XX-YY"' ''
+		'--XX-YY' 'Content-Type: text/plain' '' 'Hello'
+		'--XX-YY' 'Content-Type: text/html' '' '<p>Hello</p>'
+		'--XX-YY--' ''
+		'--XX' '' 'Bye'
+		'--XX--' ).
+
+	self assert: message parts size equals: 2.
+	alternative := message parts first.
+	self
+		assert: alternative body contentType equals: 'multipart/alternative';
+		assert: (alternative parts collect: [ :part | part body contentType ]) asArray equals: #( 'text/plain' 'text/html' );
+		assert: (message atomicParts collect: [ :part | part bodyText trimRight ]) asArray equals: #( 'Hello' '<p>Hello</p>' 'Bye' )
+]
+
+{ #category : 'tests' }
+MailMessageTest >> testReadParts [
+
+	{ String cr. String lf. String crlf } do: [ :lineEnd |
+		| message |
+		message := MailMessage fromRfc822: (lineEnd join: #( 'Content-Type: multipart/mixed; boundary="XX"' ''
+			'This is not a part'
+			'--XX' 'Content-Type: text/plain' '' 'Hello' 'again'
+			'--XX' 'Content-Type: text/html' '' '<p>Hello</p>'
+			'--XX--'
+			'Nor is this' '' )).
+		self
+			assert: (message parts collect: [ :part | part body contentType ]) asArray
+			equals: #( 'text/plain' 'text/html' );
+			assert: (message parts collect: [ :part | part bodyText trimRight ]) asArray
+			equals: { (lineEnd join: #( 'Hello' 'again' )). '<p>Hello</p>' } ]
+]
+
+{ #category : 'tests' }
+MailMessageTest >> testReadQuotedPrintableLineEnds [
+
+	{ String cr. String lf. String crlf } do: [ :lineEnd |
+		| message |
+		message := MailMessage fromRfc822: (lineEnd join: #( 'Content-Type: text/plain' 'Content-Transfer-Encoding: quoted-printable' ''
+			'first=20line' 'second' '' 'thi=' 'rd' )).
+		self assert: message bodyText equals: (String cr join: #( 'first line' 'second' '' 'third' '' )) ]
 ]
 
 { #category : 'tests' }

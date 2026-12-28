@@ -57,3 +57,10 @@ KMKeymapBuilderTest >> testAttachKeymapAndExecuteExecutes [
 
 	self assert: executed
 ]
+
+{ #category : 'tests' }
+KMKeymapBuilderTest >> testPragmaKeymapBuilderIsSubscribedToCodeChanges [
+
+	self assert: (KMPragmaKeymapBuilder codeChangeAnnouncer subscriptions subscriptions
+		anySatisfy: [ :each | each subscriber == KMPragmaKeymapBuilder ])
+]

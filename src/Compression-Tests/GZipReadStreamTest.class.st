@@ -37,6 +37,50 @@ GZipReadStreamTest >> testGzipDataStartsWithGzipMagic [
 ]
 
 { #category : 'tests' }
+GZipReadStreamTest >> testResetOnByteArray [
+
+	| stream first second |
+	stream := GZipReadStream on: self class gzFileBytes.
+	first := stream contents copy.
+	stream reset.
+	second := stream contents.
+	self assert: second equals: first.
+	self assert: second asString equals: 'This is a test text'
+]
+
+{ #category : 'tests' }
+GZipReadStreamTest >> testResetOnLargeReadStream [
+
+	| rng payload compressed stream first second |
+	rng := Random seed: 42.
+	payload := ByteArray new: 75000 streamContents: [ :s |
+		75000 timesRepeat: [ s nextPut: (rng nextInteger: 256) - 1 ] ].
+	compressed := ByteArray streamContents: [ :out |
+		(GZipWriteStream on: out)
+			nextPutAll: payload;
+			close ].
+	self assert: compressed size > (1 << 16).
+	stream := GZipReadStream on: compressed readStream.
+	first := stream contents copy.
+	stream reset.
+	second := stream contents.
+	self assert: first equals: payload.
+	self assert: second equals: payload
+]
+
+{ #category : 'tests' }
+GZipReadStreamTest >> testResetOnReadStream [
+
+	| stream first second |
+	stream := GZipReadStream on: self class gzFileBytes readStream.
+	first := stream contents copy.
+	stream reset.
+	second := stream contents.
+	self assert: second equals: first.
+	self assert: second asString equals: 'This is a test text'
+]
+
+{ #category : 'tests' }
 GZipReadStreamTest >> testUnzipTo [
 	| gzFile txtFile return |
 	[ (gzFile := filesystem workingDirectory / self class gzFileName)

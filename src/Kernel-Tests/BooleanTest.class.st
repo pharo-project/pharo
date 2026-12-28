@@ -19,6 +19,14 @@ BooleanTest >> classToBeTested [
 	^ Boolean
 ]
 
+{ #category : 'tests' }
+BooleanTest >> testIsAbstract [
+
+	self assert: Boolean isAbstract.
+	self deny: true class isAbstract.
+	self deny: false class isAbstract
+]
+
 { #category : 'tests - instance creation' }
 BooleanTest >> testNew [
 

@@ -42,8 +42,8 @@ FLGlobalTraitSerializationTest >> testCreateClassWithCreatedTraitWithInstanceVar
 
 	self assert: materializedClass slots size equals: 2.
 	self assert: materializedTrait slots size equals: 1.
-	self assert: materializedClass slots first name equals: 'ivar'.
-	self assert: materializedClass slots second name equals: 'traitIvar'.
+	self assert: materializedClass slots first name equals: #ivar.
+	self assert: materializedClass slots second name equals: #traitIvar.
 	self assert: (materializedObject perform: #ivar) equals: 1.
 	self assert: (materializedObject perform: #traitIvar) equals: 2.
 

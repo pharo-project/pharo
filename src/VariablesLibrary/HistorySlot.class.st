@@ -20,6 +20,13 @@ HistorySlot >> emitValue: aMethodBuilder [
 	aMethodBuilder send: #last
 ]
 
+{ #category : 'comparing' }
+HistorySlot >> hasSameDefinitionAs: otherSlot [
+	"The size of the history is part of my definition"
+
+	^ (super hasSameDefinitionAs: otherSlot) and: [ size = otherSlot size ]
+]
+
 { #category : 'initialization' }
 HistorySlot >> initialize [
 	size := 5

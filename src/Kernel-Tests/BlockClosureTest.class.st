@@ -573,6 +573,13 @@ BlockClosureTest >> testSetUp [
 	self assert: (aBlock method isNil or: [ aBlock method isKindOf: CompiledCode ])
 ]
 
+{ #category : 'tests' }
+BlockClosureTest >> testSourceNodeOptimized [
+	| block |
+	block := [ :ctx | [ ctx atEnd ] whileTrue: [ 1 + 2 ] ].
+	self assert: block sourceNode sourceCode equals: '[ :ctx | [ ctx atEnd ] whileTrue: [ 1 + 2 ] ]'
+]
+
 { #category : 'tests - evaluating' }
 BlockClosureTest >> testValueWithArguments [
 

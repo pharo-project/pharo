@@ -112,10 +112,10 @@ FFICalloutTest >> testBuildingFnSpec [
 	s := generator fnSpec arguments readStream.
 
 "int self"		self checkTypeSelf: s next class: FFIInt32 arity: 0.
-"String arg1"	self checkType: s next class: FFIExternalString arity: 0 argument: 'arg1'.
-"void**arg2"		self checkType: s next class: FFIVoid arity: 2 argument: 'arg2'.
-"TYPEVAR arg1"	self checkType: s next class: FFILong arity: 0 argument: 'arg1'.
-"char arg3"		self checkType: s next class: FFICharacterType arity: 0 argument: 'arg3'.
+"String arg1"	self checkType: s next class: FFIExternalString arity: 0 argument: #arg1.
+"void**arg2"		self checkType: s next class: FFIVoid arity: 2 argument: #arg2.
+"TYPEVAR arg1"	self checkType: s next class: FFILong arity: 0 argument: #arg1.
+"char arg3"		self checkType: s next class: FFICharacterType arity: 0 argument: #arg3.
 "0"					self checkType: s next class: FFIUInt32 value: 0.
 "(ulong)42"		self checkType: s next class: FFIULong value: 42.
 "nil"				self checkUntypedConstantType: s next class: FFIVoid arity: 1 value: ExternalAddress null.
@@ -123,8 +123,8 @@ FFICalloutTest >> testBuildingFnSpec [
 "true"				self checkUntypedConstantType: s next class: FFIBool value: 1.
 "false"			self checkUntypedConstantType: s next class: FFIBool value: 0.
 "CLASSVAR"		self checkUntypedClassVariable: s next class: FFIConst value: 100.
-"ExternalAddress"	self checkType: s next class: FFIOop arity: 0 argument: 'arg11'.
-"ByteArray" 			self checkType: s next class: FFIOop arity: 0 argument: 'arg12'
+"ExternalAddress"	self checkType: s next class: FFIOop arity: 0 argument: #arg11.
+"ByteArray" 			self checkType: s next class: FFIOop arity: 0 argument: #arg12
 ]
 
 { #category : 'tests' }

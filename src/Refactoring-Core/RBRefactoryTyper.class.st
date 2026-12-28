@@ -40,7 +40,7 @@ There are two class side methods, one for creating an instance and setting the e
 
 And another one for guessing types in a parseTree:
 
-`RBRefactoryTyper typesFor: 'var' in: (RBParser parseExpression: 'var squared') model: RBNamespace new ""a Set(Number Collection)""`
+`RBRefactoryTyper typesFor: 'var' in: (OCParser parseExpression: 'var squared') model: RBNamespace new ""a Set(Number Collection)""`
 (Here, I can guess the types Number and Collections as these are the classes implementing the message #squared)
 
 

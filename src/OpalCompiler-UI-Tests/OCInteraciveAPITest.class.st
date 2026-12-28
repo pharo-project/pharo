@@ -95,6 +95,30 @@ OCInteraciveAPITest >> testCodeWithoutInteractiveReparationSendsNotificationToRe
 ]
 
 { #category : 'tests' }
+OCInteraciveAPITest >> testCompileExtensionUsesTheScopedSelectorsOfItsPackage [
+
+	| environment class scopedSelector |
+	environment := SystemEnvironment new.
+	"Its own announcer, for the system not to register the packages"
+	environment codeChangeAnnouncer: SystemAnnouncer new.
+	"An anonymous superclass, for Object not to keep the class as a subclass"
+	class := (Object newAnonymousSubclass << #ExtendedClass)
+		         installingEnvironment: environment;
+		         package: 'Extended';
+		         install.
+	scopedSelector := (environment organization ensurePackage: 'Definer') internScopedSelector: #extension.
+
+	class
+		compile: 'legacy ^ self extension'
+		classified: '*Definer'
+		withStamp: ''
+		notifying: nil
+		logSource: false.
+
+	self assert: ((class >> #legacy) literals identityIncludes: scopedSelector)
+]
+
+{ #category : 'tests' }
 OCInteraciveAPITest >> testUndeclaredsAreDefined [
 
 	| method |

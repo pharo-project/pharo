@@ -84,6 +84,16 @@ OCIRInstruction class >> pushFullClosureCompiledBlock: compiledBlock copiedValue
 ]
 
 { #category : 'instance creation' }
+OCIRInstruction class >> pushFullClosureCompiledBlock: compiledBlock copiedValues: copiedValues outerContextNeeded: outerContextNeeded receiverOnStack: receiverOnStack [
+	^ OCIRPushFullClosure new
+		  copiedValues: copiedValues;
+		  compiledBlock: compiledBlock;
+		  outerContextNeeded: outerContextNeeded;
+		  receiverOnStack: receiverOnStack;
+		  yourself
+]
+
+{ #category : 'instance creation' }
 OCIRInstruction class >> pushInstVar: index [
 
 	^ OCIRPushInstVar new
