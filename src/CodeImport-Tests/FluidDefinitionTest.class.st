@@ -69,6 +69,28 @@ FluidDefinitionTest >> testComplexVariables [
 ]
 
 { #category : 'tests' }
+FluidDefinitionTest >> testExtensionIsNotAClass [
+	"Extension << #Foo adds to Foo, but Extension has a definition too"
+
+	self assert: (FluidDefinition readFrom: '(Extension << #Foo package: ''P'') install' ifNone: [ nil ]) isNil.
+	self assert: (self read: '(Object class << Extension class) install') className equals: #Extension
+]
+
+{ #category : 'tests' }
+FluidDefinitionTest >> testLiteralArrays [
+
+	| definition |
+	definition := self read:
+		              '(Object << #Foo slots: #( x #y ''z'' ); sharedVariables: #( One Two ); sharedPools: #( SomePool ); package: ''P'') install'.
+
+	self assert: definition slotNames asArray equals: #( 'x' 'y' 'z' ).
+	self assert: definition slotDefinitions asArray equals: #( '#x' '#y' '#z' ).
+	self assert: definition sharedVariableNames asArray equals: #( 'One' 'Two' ).
+	self assert: definition sharedPoolNames asArray equals: #( 'SomePool' ).
+	self deny: definition hasComplexVariables
+]
+
+{ #category : 'tests' }
 FluidDefinitionTest >> testMissingParts [
 
 	| definition |
@@ -89,11 +111,51 @@ FluidDefinitionTest >> testNilSuperclass [
 ]
 
 { #category : 'tests' }
+FluidDefinitionTest >> testNilTagAndPackage [
+
+	| definition |
+	definition := self read: '(Object << #Foo tag: nil; package: nil) install'.
+
+	self assert: definition tagName isNil.
+	self assert: definition packageName isNil
+]
+
+{ #category : 'tests' }
 FluidDefinitionTest >> testOtherCode [
 
-	#( 'Foo initialize' 'Object << #Foo' '(stream << name) install' '(stream << name size) install'
+	#( 'Foo initialize' 'Object << #Foo' '(stream << name) install' '(stream << name size) install' '(stream << 42) install'
+	   '(stream << ''abc'') install' '(stream << #Foo) install' '(Transcript << ''abc'') install' '(Transcript << 42) install'
+	   '(stream << Foo class) install' '(Object << foo class) install'
 	   'Object subclass: #Foo instanceVariableNames: '''' classVariableNames: '''' package: ''P''' '(Object << ' ) do: [ :code |
 		self assert: (FluidDefinition readFrom: code ifNone: [ nil ]) isNil ]
+]
+
+{ #category : 'tests' }
+FluidDefinitionTest >> testPartsThatNeedAnEvaluation [
+
+	#( 'slots: self someSlots' 'slots: { #x } , { #y }' 'slots: { self someSlot }' 'slots: { 3 }' 'slots: #x' 'slots: nil'
+	   'sharedVariables: self someVariables' 'sharedPools: { self somePool }' 'layout: self someLayout' 'tag: self someTag' 'tag: 3'
+	   'package: self somePackage' ) do: [ :part |
+		self assert: (FluidDefinition readFrom: '(Object << #Foo ' , part , ') install' ifNone: [ nil ]) isNil ]
+]
+
+{ #category : 'tests' }
+FluidDefinitionTest >> testSharedPoolsInOneString [
+
+	| definition |
+	definition := self read: '(Object << #Foo sharedPools: ''PoolA PoolB''; package: ''P'') install'.
+
+	self assert: definition sharedPoolNames asArray equals: #( 'PoolA' 'PoolB' )
+]
+
+{ #category : 'tests' }
+FluidDefinitionTest >> testSlotCreatedByItsClass [
+
+	| definition |
+	definition := self read: '(Object << #Foo slots: { ObservableSlot named: #x }; package: ''P'') install'.
+
+	self assert: definition slotNames asArray equals: #( 'x' ).
+	self assert: definition slotDefinitions asArray equals: #( 'ObservableSlot named: #x' )
 ]
 
 { #category : 'tests' }

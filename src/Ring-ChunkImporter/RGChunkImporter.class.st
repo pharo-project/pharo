@@ -26,6 +26,18 @@ RGChunkImporter class >> fromStream: aStream [
 	^ self new fileInFrom: aStream; yourself
 ]
 
+{ #category : 'private' }
+RGChunkImporter >> addSlotsOf: aDefinition to: aLayout [
+
+	aDefinition slotNames with: aDefinition slotDefinitions do: [ :name :definition |
+		aLayout addSlot: (definition = name asSymbol printString
+			 ifTrue: [ RGInstanceVariableSlot named: name asSymbol parent: aLayout ]
+			 ifFalse: [
+				 (RGUnknownSlot named: name asSymbol parent: aLayout)
+					 expression: definition;
+					 yourself ]) ]
+]
+
 { #category : 'accessing' }
 RGChunkImporter >> allowedSelectors [
 
@@ -265,14 +277,17 @@ RGChunkImporter >> fileInFrom: aStream [
 { #category : 'private' }
 RGChunkImporter >> fluidDefinition: aDefinition [
 
-	| name isClass ofClass |
+	| name isClass ofClass behavior |
 	name := aDefinition className.
 	aDefinition isMeta ifTrue: [
-		name := (aDefinition isTrait
-			         ifTrue: [ name , ' classTrait' ]
-			         ifFalse: [ name , ' class' ]) asSymbol ].
+		name := (name , (aDefinition isTrait
+			          ifTrue: [ ' classTrait' ]
+			          ifFalse: [ ' class' ])) asSymbol ].
 	isClass := (aDefinition isMeta or: [ aDefinition isTrait ]) not.
-	ofClass := [ :names | isClass ifTrue: [ ' ' join: names ] ifFalse: [ nil ] ].
+	ofClass := [ :names |
+		           isClass
+			           ifTrue: [ ' ' join: names ]
+			           ifFalse: [ nil ] ].
 
 	self
 		createBehavior: name
@@ -284,12 +299,17 @@ RGChunkImporter >> fluidDefinition: aDefinition [
 		poolDictionariesNames: (ofClass value: aDefinition sharedPoolNames)
 		layoutClass: (self class environment at: #RG , aDefinition layoutName ifAbsent: [ RGFixedLayout ])
 		layoutDefinition: nil
-		slotsDefinition: (aDefinition isTrait ifFalse: [ aDefinition slotsNode ])
+		slotsDefinition: nil
 		traits: aDefinition traitCompositionString
 		isTrait: aDefinition isTrait
 		hasNilSuperclass: (isClass and: [ aDefinition superclassName isNil ]).
 
-	aDefinition tagName ifNotNil: [ :tag | (self classNamed: name) tagWith: tag ]
+	behavior := self classNamed: name.
+	aDefinition isTrait ifFalse: [ self addSlotsOf: aDefinition to: behavior layout ].
+	"Without a package, a class that exists stays where it is"
+	aDefinition packageName ifNotNil: [
+		behavior cleanTags.
+		aDefinition tagName ifNotNil: [ :tag | behavior tagWith: tag ] ]
 ]
 
 { #category : 'reading' }

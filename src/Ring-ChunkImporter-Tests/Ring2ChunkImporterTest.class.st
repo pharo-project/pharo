@@ -120,6 +120,61 @@ Ring2ChunkImporterTest >> testFluidClassDefinition [
 ]
 
 { #category : 'tests' }
+Ring2ChunkImporterTest >> testFluidClassDefinitionReplacesTheTag [
+
+	| class |
+	class := (RGChunkImporter fromStream: '(Object << #SomeClass tag: ''Base''; package: ''SomePackage'') install!
+
+(Object << #SomeClass tag: ''Next''; package: ''SomePackage'') install!' readStream) environment ask behaviorNamed: #SomeClass.
+	self assert: class tags asArray equals: #( #Next ).
+
+	class := (RGChunkImporter fromStream: '(Object << #SomeClass tag: ''Base''; package: ''SomePackage'') install!
+
+(Object << #SomeClass package: ''SomePackage'') install!' readStream) environment ask behaviorNamed: #SomeClass.
+	self assertEmpty: class tags
+]
+
+{ #category : 'tests' }
+Ring2ChunkImporterTest >> testFluidClassDefinitionWithCascadeSlot [
+
+	| class |
+	class := (RGChunkImporter fromStream: '(Object << #SomeClass
+	slots: { #x . ((#y => ObservableSlot) yourself; yourself) };
+	package: ''SomePackage'') install!' readStream) environment ask behaviorNamed: #SomeClass.
+
+	self assert: class instVarNames asArray equals: #( #x #y ).
+	self assert: class layout slots last expression equals: '((#y => ObservableSlot) yourself; yourself)'
+]
+
+{ #category : 'tests' }
+Ring2ChunkImporterTest >> testFluidClassDefinitionWithLiteralArrays [
+
+	| class |
+	class := (RGChunkImporter fromStream: '(Object << #SomeClass
+	slots: #( x y );
+	sharedVariables: #( One Two );
+	tag: nil;
+	package: ''SomePackage'') install!' readStream) environment ask behaviorNamed: #SomeClass.
+
+	self assert: class instVarNames asArray equals: #( #x #y ).
+	self assert: class classVarNames asArray equals: #( #One #Two ).
+	self assertEmpty: class tags
+]
+
+{ #category : 'tests' }
+Ring2ChunkImporterTest >> testFluidClassDefinitionWithoutPackageKeepsTheTag [
+	"The system leaves such a class where it is"
+
+	| class |
+	class := (RGChunkImporter fromStream: '(Object << #SomeClass tag: ''Base''; package: ''SomePackage'') install!
+
+(Object << #SomeClass slots: { #x }) install!' readStream) environment ask behaviorNamed: #SomeClass.
+
+	self assert: class package name equals: #SomePackage.
+	self assert: class tags asArray equals: #( #Base )
+]
+
+{ #category : 'tests' }
 Ring2ChunkImporterTest >> testFluidTraitDefinition [
 
 	| importer trait |
