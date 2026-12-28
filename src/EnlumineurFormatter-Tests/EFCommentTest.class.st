@@ -9,27 +9,10 @@ Class {
 	#package : 'EnlumineurFormatter-Tests'
 }
 
-{ #category : 'helpers' }
-EFCommentTest >> assertBody: aString isFormattedAs: expectedString [
-	"The expected layout is stable: formatting it again does not change it."
-
-	self assert: (self formatBody: aString) equals: expectedString.
-	self assert: (self formatBody: expectedString) equals: expectedString
-]
-
 { #category : 'configurations' }
 EFCommentTest >> defaultConfiguration [
 
 	^ self contextClass new
-]
-
-{ #category : 'helpers' }
-EFCommentTest >> formatBody: aString [
-	"Answer the body of a method once formatted, without its selector."
-
-	| header |
-	header := 'foo' , String cr , String cr , String tab.
-	^ (self newFormatter format: (self parserClass parseMethod: header , aString)) allButFirst: header size
 ]
 
 { #category : 'running' }

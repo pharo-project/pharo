@@ -1342,11 +1342,7 @@ EFFormatter >> formatBlock: aBlockNode [
 
 	| isMultiline |
 	isMultiline := self isMultilineBlock: aBlockNode.
-	self
-		indent: (isMultiline
-			 ifTrue: [ 1 ]
-			 ifFalse: [ 0 ])
-		around: [
+	self indentAround: [
 			(self isEmptyBlock: aBlockNode) ifFalse: [ codeStream nextPutAll: self spacesInsideBlocksString ].
 
 			self formatBlockArgumentsFor: aBlockNode.
@@ -1541,7 +1537,7 @@ EFFormatter >> formatPragmasFor: aMethodNode [
 EFFormatter >> formatSelectorAndArguments: aMessageNode [
 	"We are formatting a message and here we are about to format the message selector and its arguments."
 
-	| isMultilineMessage hasMultiLineArguments multilineArgumentBeforeAnotherArgument |
+	| isMultilineMessage multilineArgumentBeforeAnotherArgument |
 	
 	"we should not format methods performing #ffiCall:"
 	
@@ -1553,15 +1549,8 @@ EFFormatter >> formatSelectorAndArguments: aMessageNode [
 		                                          aMessageNode.
 	isMultilineMessage := (self isMultiLineMessage: aMessageNode) or: [
 		                      multilineArgumentBeforeAnotherArgument ].
-	hasMultiLineArguments := self hasAMultiLineMessageArgument:
-		                         aMessageNode arguments.
-	"After a comment ending the line of the receiver, the selector starts a new line."
 	self
-		indent: ((isLineEndedByComment or: [
-				  (isMultilineMessage or: [ hasMultiLineArguments ]) and: [
-				  aMessageNode isKeyword ] ])
-				 ifTrue: [ self indentsForKeywords ]
-				 ifFalse: [ 0 ])
+		indent: (self indentsForSelectorOf: aMessageNode isMultiline: isMultilineMessage)
 		around: [
 			self
 				formatSelectorAndArguments: aMessageNode
@@ -1808,6 +1797,21 @@ EFFormatter >> indentsForKeywords [
 { #category : 'accessing' }
 EFFormatter >> indentsForKeywords: anInteger [
 	context indentsForKeywords: anInteger
+]
+
+{ #category : 'private' }
+EFFormatter >> indentsForSelectorOf: aMessageNode isMultiline: isMultiline [
+	"Answer how many levels the lines after the receiver of aMessageNode are indented."
+
+	"After a comment ending the line of the receiver, the selector starts a new line."
+	isLineEndedByComment ifTrue: [ ^ self indentsForKeywords ].
+	aMessageNode isKeyword ifTrue: [
+		^ (isMultiline or: [ self hasAMultiLineMessageArgument: aMessageNode arguments ])
+			  ifTrue: [ self indentsForKeywords ]
+			  ifFalse: [ 0 ] ].
+	^ (isMultiline and: [ aMessageNode isBinary and: [ self startsStatement: aMessageNode ] ])
+		  ifTrue: [ 1 ]
+		  ifFalse: [ 0 ]
 ]
 
 { #category : 'initialization' }
@@ -2529,6 +2533,18 @@ EFFormatter >> startFormatting: aNode [
 	self initializeCodeStream.
 	lineIndent ifNil: [ lineIndent := indent ].
 	originalSource := aNode source
+]
+
+{ #category : 'testing' }
+EFFormatter >> startsStatement: aMessageNode [
+	"Answer whether the text of a statement starts with aMessageNode. Then nothing before it, such as an assignment, a return or a parenthesis, aligns its next lines."
+
+	| node |
+	node := aMessageNode.
+	[ node parent isNotNil and: [ node parent isMessage and: [ node parent receiver == node ] ] ] whileTrue: [
+		(self needsParenthesisFor: node) ifTrue: [ ^ false ].
+		node := node parent ].
+	^ node parent isNotNil and: [ node parent isSequence ]
 ]
 
 { #category : 'accessing' }
