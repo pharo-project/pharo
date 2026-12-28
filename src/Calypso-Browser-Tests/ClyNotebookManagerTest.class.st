@@ -278,6 +278,22 @@ ClyNotebookManagerTest >> testRemovedMethodLosesItsTab [
 ]
 
 { #category : 'tests' }
+ClyNotebookManagerTest >> testSelectedTabStaysSelectedWhenAClassSideMethodChanges [
+
+	class class compile: 'msg1 ^ 1' classified: 'accessing'.
+	self updateBrowser.
+	browser selectMethod: class class >> #msg1.
+	self selectTab: ClyClassDefinitionEditorToolMorph.
+	self selectTab: ClyMethodCreationToolMorph.
+
+	class class compile: 'msg2 ^ 2' classified: 'accessing'.
+	self updateBrowser.
+
+	self assertNumberOfTabs: 1 of: ClyClassDefinitionEditorToolMorph.
+	self assertSelectedTab: ClyMethodCreationToolMorph
+]
+
+{ #category : 'tests' }
 ClyNotebookManagerTest >> testSelectedTabStaysSelectedWhenAMethodChangesAfterATabWasClosed [
 
 	| selectedTools |

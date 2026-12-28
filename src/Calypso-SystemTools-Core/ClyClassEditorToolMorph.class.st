@@ -91,8 +91,8 @@ ClyClassEditorToolMorph >> isValidInContext: aClyFullBrowserContext [
 	self context metaLevelScope = aClyFullBrowserContext metaLevelScope
 		ifFalse: [ ^ false ].
 
-	^ editingClass = aClyFullBrowserContext lastSelectedClass
-		or: [  editingClass = aClyFullBrowserContext lastSelectedClass instanceSide ]
+	"On the class side, I edit the class side of the selected class"
+	^ editingClass instanceSide = aClyFullBrowserContext lastSelectedClass instanceSide
 ]
 
 { #category : 'printing' }
