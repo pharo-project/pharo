@@ -12,17 +12,6 @@ ClyTextEditor >> classCommentsContainingIt [
 ]
 
 { #category : '*Calypso-SystemTools-QueryBrowser' }
-ClyTextEditor >> classNamesContainingIt [
-	"Open a browser on classes whose names contain the selected string"
-
-	| query |
-	self lineSelectAndEmptyCheck: [^self].
-
-	query := ClyAllClassesQuery new filteredBy: (ClyItemNameFilter substringPattern: self selection string).
-	self browser spawnQueryBrowserOn: query
-]
-
-{ #category : '*Calypso-SystemTools-QueryBrowser' }
 ClyTextEditor >> implementorsOf: selectedSelector [
 
 	self browser classSelection 

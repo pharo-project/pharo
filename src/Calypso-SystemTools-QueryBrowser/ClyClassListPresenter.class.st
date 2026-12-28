@@ -2,6 +2,8 @@
 I am a window that lists classes, such as the result of a search. I stay open while the user goes through the classes: activating one opens it in the system browser.
 
 Other tools find me in `Smalltalk tools` under the name `#classList`, and open me with `browseClasses:title:`.
+
+I am temporary: I should go once Pharo has a real tool to browse classes and their references, or once the method browser (`StMethodBrowser`) can show classes too. See https://github.com/pharo-project/pharo/issues/20816
 "
 Class {
 	#name : 'ClyClassListPresenter',
