@@ -92,35 +92,9 @@ ShiftClassBuilder >> beExtension [
 { #category : 'building' }
 ShiftClassBuilder >> build [
 
-	self tryToFillOldClass.
-	self detectBuilderEnhancer.
-	self builderEnhancer validateRedefinition: self oldClass.
-
-	self validateSuperclass.
+	self prepareToBuild.
 	self compareWithOldClass.
-
-	"If this is the first build, when building a class.
-	We need to check if there is no conflicts with existing subclasses.
-	If we are in a remake, it have been done when building the superclass modified before."
-
-	self isInRemake ifFalse: [ self validateSlotsOfSubclasses ].
-
-	self createMetaclass.
-	self createClass.
-
-	self createSharedVariables.
-
-	self installSlotsAndVariables.
-
-	self oldClass ifNotNil: [ :old |
-			"I do not like this check. We do it because #duplicateClassWithNewName: is using the builder to make a new class but defining an old class that does nto have the same name to copy all methods.
-			This seems bad to me because them we do not announce any method creation while we create methods."
-			old name = newClass name ifTrue: [ newClass basicTag: old packageTag ].
-			self builderEnhancer compileMethodsFor: self ].
-
-	self builderEnhancer afterMethodsCompiled: self.
-
-	^ newClass
+	^ self buildPrepared
 ]
 
 { #category : 'accessing' }
@@ -131,6 +105,29 @@ ShiftClassBuilder >> buildEnvironment [
 { #category : 'accessing' }
 ShiftClassBuilder >> buildEnvironment: anObject [
 	self definition buildEnvironment: anObject
+]
+
+{ #category : 'building' }
+ShiftClassBuilder >> buildPrepared [
+	"Build the class once I am prepared (#prepareToBuild): the installer prepares me to know whether I build a new class"
+
+	"If this is the first build, when building a class.
+	We need to check if there is no conflicts with existing subclasses.
+	If we are in a remake, it have been done when building the superclass modified before."
+
+	self isInRemake ifFalse: [ self validateSlotsOfSubclasses ].
+
+	self createClasses.
+
+	self oldClass ifNotNil: [ :old |
+		"I do not like this check. We do it because #duplicateClassWithNewName: is using the builder to make a new class but defining an old class that does nto have the same name to copy all methods.
+			This seems bad to me because them we do not announce any method creation while we create methods."
+		old name = newClass name ifTrue: [ newClass basicTag: old packageTag ].
+		self builderEnhancer compileMethodsFor: self ].
+
+	self builderEnhancer afterMethodsCompiled: self.
+
+	^ newClass
 ]
 
 { #category : 'accessing' }
@@ -202,7 +199,14 @@ ShiftClassBuilder >> compareWithOldClass [
 { #category : 'compiling' }
 ShiftClassBuilder >> compileMethods [
 
-	(ShMethodRecompiler from: self oldClass to: newClass) recompile.
+	self compileMethodsWith: (ShMethodRecompiler from: self oldClass to: newClass)
+]
+
+{ #category : 'compiling' }
+ShiftClassBuilder >> compileMethodsWith: aMethodRecompiler [
+	"Give the new class the methods of the old class, copied or compiled again by aMethodRecompiler"
+
+	aMethodRecompiler recompile.
 	newClass removeNonexistentSelectorsFromProtocols
 ]
 
@@ -244,6 +248,16 @@ ShiftClassBuilder >> createClass [
 		self newClass commentSourcePointer: self oldClass commentSourcePointer ].
 
 	self builderEnhancer classCreated: self
+]
+
+{ #category : 'building' }
+ShiftClassBuilder >> createClasses [
+	"Create the new class and its metaclass, without their methods"
+
+	self createMetaclass.
+	self createClass.
+	self createSharedVariables.
+	self installSlotsAndVariables
 ]
 
 { #category : 'building' }
@@ -528,6 +542,16 @@ ShiftClassBuilder >> package [
 ShiftClassBuilder >> package: aString [
 
 	self definition package: aString
+]
+
+{ #category : 'building' }
+ShiftClassBuilder >> prepareToBuild [
+	"Find the class I replace, the enhancer that applies to my definition, and validate it"
+
+	self tryToFillOldClass.
+	self detectBuilderEnhancer.
+	self builderEnhancer validateRedefinition: self oldClass.
+	self validateSuperclass
 ]
 
 { #category : 'private' }
