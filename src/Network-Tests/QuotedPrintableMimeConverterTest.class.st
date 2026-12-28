@@ -61,6 +61,13 @@ QuotedPrintableMimeConverterTest >> testDecodeDecodedStrings [
 ]
 
 { #category : 'tests' }
+QuotedPrintableMimeConverterTest >> testDecodeIncompleteCode [
+
+	#( 'a=0' 'a=' 'a=0 b' 'a= b' 'a=zz' ) do: [ :string |
+		self assert: (self decode: string) equals: string ]
+]
+
+{ #category : 'tests' }
 QuotedPrintableMimeConverterTest >> testDecodeSimpleStrings [
 
 	self
