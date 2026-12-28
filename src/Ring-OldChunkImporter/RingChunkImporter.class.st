@@ -104,6 +104,28 @@ RingChunkImporter >> fileInFrom: aStream [
 	changes do: [ :change | change accept: self ]
 ]
 
+{ #category : 'private' }
+RingChunkImporter >> fluidDefinition: aString [
+	"The string looks like (Object << #Foo slots: {}; tag: 'Bar'; package: 'Baz') install
+	or like (Object class << Foo class slots: {}) install"
+
+	| tokens nameIndex className theClass |
+	tokens := (self scannedSource: aString) first.
+	nameIndex := (tokens indexOf: #'<<') + 1.
+	className := tokens at: nameIndex.
+	(#( class classTrait ) includes: (tokens at: nameIndex + 1)) ifTrue: [
+		^ (self classNamed: className) classSide definitionSource: aString ].
+
+	theClass := tokens first == #Trait
+		            ifTrue: [ self createTraitNamed: className ]
+		            ifFalse: [ self classNamed: className ].
+	theClass
+		superclassName: tokens first;
+		definitionSource: aString;
+		package: (RGPackageDefinition named: tokens last);
+		packageTag: (tokens after: #tag: ifAbsent: [ nil ])
+]
+
 { #category : 'reading' }
 RingChunkImporter >> fromFileNamed: aName [
 
@@ -219,6 +241,8 @@ RingChunkImporter >> visitDoItChunk: aChunk [
 
 	| contents |
 	contents := aChunk contents.
+	('(* << *) install'
+		match: contents) ifTrue:[^self fluidDefinition: contents].
 	('*ubclass:*instanceVariableNames:*'
 		match: contents) ifTrue:[^self classDefinition: contents with: aChunk].
 	('* class*instanceVariableNames:*'
