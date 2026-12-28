@@ -262,6 +262,36 @@ RGChunkImporter >> fileInFrom: aStream [
 	changes do: [ :change | change accept: self ]
 ]
 
+{ #category : 'private' }
+RGChunkImporter >> fluidDefinition: aDefinition [
+
+	| name isClass ofClass |
+	name := aDefinition className.
+	aDefinition isMeta ifTrue: [
+		name := (aDefinition isTrait
+			         ifTrue: [ name , ' classTrait' ]
+			         ifFalse: [ name , ' class' ]) asSymbol ].
+	isClass := (aDefinition isMeta or: [ aDefinition isTrait ]) not.
+	ofClass := [ :names | isClass ifTrue: [ ' ' join: names ] ifFalse: [ nil ] ].
+
+	self
+		createBehavior: name
+		superclassName: (aDefinition isMeta ifFalse: [ aDefinition superclassName ])
+		instanceVariableNames: nil
+		classVariableNames: (ofClass value: aDefinition sharedVariableNames)
+		categoryName: nil
+		packageName: aDefinition packageName
+		poolDictionariesNames: (ofClass value: aDefinition sharedPoolNames)
+		layoutClass: (self class environment at: #RG , aDefinition layoutName ifAbsent: [ RGFixedLayout ])
+		layoutDefinition: nil
+		slotsDefinition: (aDefinition isTrait ifFalse: [ aDefinition slotsNode ])
+		traits: aDefinition traitCompositionString
+		isTrait: aDefinition isTrait
+		hasNilSuperclass: (isClass and: [ aDefinition superclassName isNil ]).
+
+	aDefinition tagName ifNotNil: [ :tag | (self classNamed: name) tagWith: tag ]
+]
+
 { #category : 'reading' }
 RGChunkImporter >> fromFileNamed: aName [
 
@@ -390,6 +420,8 @@ RGChunkImporter >> visitDoItChunk: aChunk [
 
 	contents := aChunk contents trimBoth.
 	(contents endsWith: '!') ifTrue: [ contents := contents allButLast ].
+	(FluidDefinition readFrom: contents ifNone: [ nil ]) ifNotNil: [ :definition |
+		^ self fluidDefinition: definition ].
 
 	ast := OCParser parseExpression: contents onError: [
 		doIts add: aChunk.

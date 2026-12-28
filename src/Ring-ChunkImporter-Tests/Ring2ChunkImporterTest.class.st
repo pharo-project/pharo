@@ -90,6 +90,53 @@ Ring2ChunkImporterTest >> testClassWithUnknownSlotsWithMessages [
 ]
 
 { #category : 'tests' }
+Ring2ChunkImporterTest >> testFluidClassDefinition [
+
+	| importer class |
+	importer := RGChunkImporter fromStream: '(Array << #SomeClass
+	layout: VariableLayout;
+	traits: { TSomeTrait };
+	slots: { #x . #y => ObservableSlot };
+	sharedVariables: { #Shared };
+	sharedPools: { SomePool };
+	tag: ''SomeTag'';
+	package: ''SomePackage'') install!
+
+(Array class << SomeClass class
+	traits: { TSomeTrait classTrait };
+	slots: { #z }) install!' readStream.
+
+	self assertEmpty: importer doIts.
+	class := importer environment ask behaviorNamed: #SomeClass.
+	self assert: class superclass name equals: #Array.
+	self assert: class layout isVariableLayout.
+	self assert: class traitComposition transformations first name equals: #TSomeTrait.
+	self assert: class instVarNames asArray equals: #( #x #y ).
+	self assert: class classVarNames asArray equals: #( #Shared ).
+	self assert: (class sharedPools collect: [ :pool | pool name ]) asArray equals: #( #SomePool ).
+	self assert: class package name equals: #SomePackage.
+	self assert: class tags asArray equals: #( #SomeTag ).
+	self assert: class classSide instVarNames asArray equals: #( #z )
+]
+
+{ #category : 'tests' }
+Ring2ChunkImporterTest >> testFluidTraitDefinition [
+
+	| importer trait |
+	importer := RGChunkImporter fromStream: '(Trait << #TSomeTrait
+	tag: ''SomeTag'';
+	package: ''SomePackage'') install!
+
+(Trait << TSomeTrait classTrait) install!' readStream.
+
+	self assertEmpty: importer doIts.
+	trait := importer environment ask behaviorNamed: #TSomeTrait.
+	self assert: trait isTrait.
+	self assert: trait package name equals: #SomePackage.
+	self assert: trait tags asArray equals: #( #SomeTag )
+]
+
+{ #category : 'tests' }
 Ring2ChunkImporterTest >> testHistoricalStandardComment [
 
 	| importer class comment code |
