@@ -107,6 +107,21 @@ MCStReaderTest >> testFluidClassDefinitionWithComplexSlot [
 ]
 
 { #category : 'tests' }
+MCStReaderTest >> testFluidClassDefinitionWithLiteralArrays [
+
+	| definition |
+	definition := (MCStReader on: '(Object << #SomeClass
+	slots: #( x y );
+	sharedVariables: #( One Two );
+	tag: nil;
+	package: ''SomePackage'') install!' readStream) definitions first.
+
+	self assert: definition instVarNames asArray equals: #( 'x' 'y' ).
+	self assert: definition classVarNames asArray equals: #( 'One' 'Two' ).
+	self assert: definition tagName isNil
+]
+
+{ #category : 'tests' }
 MCStReaderTest >> testFluidClassDefinitionWithoutPackage [
 
 	| definition |
@@ -124,6 +139,31 @@ MCStReaderTest >> testFluidTraitDefinition [
 
 	self assert: definition isTraitDefinition.
 	self assert: definition definitionString equals: TComparable asClassDefinition definitionString
+]
+
+{ #category : 'tests' }
+MCStReaderTest >> testFluidTraitDefinitionAfterItsMethods [
+
+	| definitions |
+	definitions := (MCStReader on: '!TSomeTrait methodsFor: ''zork''!
+zork
+	^ 1! !
+
+!TSomeTrait class methodsFor: ''make''!
+make
+	^ 2! !
+
+(Trait << #TSomeTrait
+	package: ''SomePackage'') install!' readStream) definitions.
+
+	self assert: definitions first isTraitDefinition.
+	self
+		assert: (definitions allButFirst collect: [ :method |
+			 {
+				 method className.
+				 method classIsMeta.
+				 method selector } ]) asArray
+		equals: #( #( #TSomeTrait false #zork ) #( #TSomeTrait true #make ) )
 ]
 
 { #category : 'tests' }

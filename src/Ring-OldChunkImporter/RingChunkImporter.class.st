@@ -73,6 +73,24 @@ RingChunkImporter >> classes [
 ]
 
 { #category : 'private' }
+RingChunkImporter >> copyContentsOf: aClass to: aTrait [
+	"The methods and the comment of a trait can come before its definition. The trait is then read as a class at first"
+
+	aClass hasComment ifTrue: [
+		aTrait
+			comment: aClass comment content;
+			stamp: aClass stamp ].
+	{
+		(aClass -> aTrait).
+		(aClass classSide -> aTrait classSide) } do: [ :sides |
+			sides key methods do: [ :method |
+				method
+					parent: aTrait;
+					isMeta: sides key isMeta.
+				sides value addMethod: method ] ]
+]
+
+{ #category : 'private' }
 RingChunkImporter >> createClassNamed: className [
 	| rgClass |
 	rgClass := RGClassDefinition named: className.
@@ -87,6 +105,7 @@ RingChunkImporter >> createTraitNamed: traitName [
 	| trait |
 	trait := RGTraitDefinition named: traitName.
 	trait withMetaclass.
+	(package includesClassNamed: traitName) ifTrue: [ self copyContentsOf: (package classNamed: traitName) to: trait ].
 	package addTrait: trait.
 	^ trait
 ]
@@ -109,8 +128,7 @@ RingChunkImporter >> fluidDefinition: aDefinition source: aString [
 
 	| theClass side |
 	theClass := self classNamed: aDefinition className.
-	(aDefinition isTrait and: [ theClass isTrait not ]) ifTrue: [
-		theClass := self createTraitNamed: aDefinition className ].
+	(aDefinition isTrait and: [ theClass isTrait not ]) ifTrue: [ theClass := self createTraitNamed: aDefinition className ].
 
 	side := aDefinition isMeta
 		        ifTrue: [ theClass classSide ]
@@ -119,7 +137,10 @@ RingChunkImporter >> fluidDefinition: aDefinition source: aString [
 		definitionSource: aString;
 		traitCompositionSource: aDefinition traitCompositionString.
 	"Ring has no place for the slots of a trait"
-	theClass isTrait ifFalse: [ side instanceVariables: aDefinition slotNames ].
+	theClass isTrait ifFalse: [
+		side
+			instanceVariables: OrderedCollection new;
+			addInstanceVariables: aDefinition slotNames ].
 	aDefinition isMeta ifTrue: [ ^ self ].
 
 	theClass superclassName: aDefinition superclassName.
@@ -130,8 +151,10 @@ RingChunkImporter >> fluidDefinition: aDefinition source: aString [
 	theClass isTrait ifTrue: [ ^ self ].
 
 	theClass
-		classVariables: aDefinition sharedVariableNames;
-		sharedPools: aDefinition sharedPoolNames
+		classVariables: OrderedCollection new;
+		addClassVariables: aDefinition sharedVariableNames;
+		sharedPools: OrderedCollection new;
+		addSharedPools: aDefinition sharedPoolNames
 ]
 
 { #category : 'reading' }
