@@ -52,7 +52,7 @@ FileouterTest >> testFileInOfFileoutRestoresClass [
 	| class definitions |
 	class := (Object << fixtureName
 		layout: VariableLayout;
-		slots: { #plain . #special => ObservableSlot };
+		slots: { #plain . #special => FileouterMockSlot };
 		sharedVariables: { #Shared };
 		sharedPools: { ChronologyConstants };
 		tag: 'Base';
