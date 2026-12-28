@@ -42,11 +42,6 @@ ClyClassComment class >> defaultSortFunctionForCalypso [
 	^ClySortByDefiningClassFunction ascending
 ]
 
-{ #category : 'testing' }
-ClyClassComment class >> match: aClassComment forQueryBrowserFilter: aQueryBrowserFilter [
-	^aClassComment definingClass matchesQueryBrowserFilter: aQueryBrowserFilter
-]
-
 { #category : 'instance creation' }
 ClyClassComment class >> of: aClass [
 	^self new
