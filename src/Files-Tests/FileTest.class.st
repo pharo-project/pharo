@@ -66,6 +66,14 @@ FileTest >> testOpenFileForReadDoesNotDeleteExistingFile [
 ]
 
 { #category : 'tests' }
+FileTest >> testOpeningDirectoryForReadSignalsError [
+
+	| directory |
+	directory := File named: FileLocator temp fullName.
+	self should: [ directory openForRead ] raise: FileException
+]
+
+{ #category : 'tests' }
 FileTest >> testOpeningFileNormallyDoesNotDeleteExistingFile [
 
 	| size |
