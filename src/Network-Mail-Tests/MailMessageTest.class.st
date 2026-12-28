@@ -157,6 +157,17 @@ MailMessageTest >> testMultiPartMixed [
 ]
 
 { #category : 'tests' }
+MailMessageTest >> testReadAlternativeCutBeforeItsParts [
+
+	| message |
+	message := self read: #( 'Content-Type: multipart/mixed; boundary="XX"' ''
+		'--XX' '' 'One'
+		'--XX' 'Content-Type: multipart/alternative; boundary="YY"' '' 'Introduction' ).
+
+	self assert: message bodyTextFormatted asString equals: (String cr join: #( 'One' 'Introduction' '' ))
+]
+
+{ #category : 'tests' }
 MailMessageTest >> testReadAttachment [
 
 	| message attachment |
@@ -217,6 +228,19 @@ MailMessageTest >> testReadForwardedMessage [
 	self
 		assert: message bodyTextFormatted asString
 		equals: (String cr join: #( 'Subject: Hello' '' 'How are you?' '' ))
+]
+
+{ #category : 'tests' }
+MailMessageTest >> testReadMessageCutInContentType [
+
+	| message |
+	message := self read: #( 'Content-Type: multipart/mixed; boundary="XX"' ''
+		'--XX' 'Content-Type: text/html' '' '<p>One</p>'
+		'--XX' 'Content-Type: applica' ).
+
+	self
+		assert: (message parts collect: [ :part | part body contentType ]) asArray equals: #( 'text/html' 'text/plain' );
+		assert: message parts first bodyText equals: '<p>One</p>' , String cr
 ]
 
 { #category : 'tests' }

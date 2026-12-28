@@ -315,7 +315,7 @@ MailMessage >> bodyTextFormatted [
 								do: [ :part |
 									part body contentType = format
 										ifTrue: [ ^ part bodyTextFormatted ] ] ].	"couldn't find a desirable part to display; just display the first part"
-					^ self parts first bodyTextFormatted ].	"not alternative parts.  put something for each part"
+					^ (self parts ifEmpty: [ ^ body content ]) first bodyTextFormatted ].	"not alternative parts.  put something for each part"
 			^ Text
 				streamContents: [ :str |
 					self parts
@@ -520,6 +520,9 @@ MailMessage >> fromRfc822: aString [
 				ifAbsentPut: [ OrderedCollection new: 1 ]) add: (MIMEHeaderValue
 					forField: fName
 					fromString: fValue) ].
+
+	"A type without subtype is not valid, for example when the message was cut there"
+	(contentType includes: $/) ifFalse: [ contentType := 'text/plain' ].
 
 	"Extract the body of the message"
 	bodyText := parseStream upToEnd.
