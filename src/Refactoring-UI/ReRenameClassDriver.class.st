@@ -40,7 +40,7 @@ ReRenameClassDriver >> browseMethods [
 
 	| references |
 	references := refactoring violations.
-	^ (Smalltalk tools toolNamed: #messageList)
+	(self application toolNamed: #messageList)
 		browse: (references collect: [ :ref | ref origin realClass lookupSelector: ref selector ])
 		title: 'Methods containing references to a shared var that will shadow class reference after renaming'
 		from: self class
