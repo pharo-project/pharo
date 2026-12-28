@@ -1,9 +1,9 @@
 "
-I am a Pharo application for the tests: I answer the tools of the registry a test gives me, not the ones of the image.
+I am a Spec application for the tests: I answer the tools of the registry a test gives me, as `StPharoApplication` does with the ones of the image. I cannot inherit from it, because Calypso is loaded before NewTools.
 "
 Class {
 	#name : 'ClyPharoApplicationStub',
-	#superclass : 'StPharoApplication',
+	#superclass : 'SpApplication',
 	#instVars : [
 		'tools'
 	],
@@ -13,9 +13,9 @@ Class {
 }
 
 { #category : 'accessing' }
-ClyPharoApplicationStub >> tools [
+ClyPharoApplicationStub >> toolNamed: aName [
 
-	^ tools
+	^ tools toolNamed: aName
 ]
 
 { #category : 'accessing' }
