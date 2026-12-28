@@ -72,6 +72,23 @@ TraitBuilderEnhancer class >> replaceClasses: aDictionary in: aDefinition [
 ]
 
 { #category : 'class modifications' }
+TraitBuilderEnhancer >> afterInstallingClass: aClassChange [
+	"The class is a user of its traits, and of TraitedClass when its metaclass is traited. When it replaces an old class, the become made it a user of the traits of the old class: it stops being one first"
+
+	| newClass newMetaclass |
+	newClass := aClassChange newClass.
+	newMetaclass := aClassChange newMetaclass.
+	aClassChange oldDefinition ifNotNil: [ :oldDefinition |
+		oldDefinition traitComposition removeUser: newClass.
+		oldDefinition classTraitComposition removeUser: newMetaclass.
+		TraitedClass removeUser: newMetaclass ].
+	(self isTraitedMetaclass: builder) ifFalse: [ ^ self ].
+	newClass traitComposition addUser: newClass.
+	newMetaclass traitComposition addUser: newMetaclass.
+	TraitedClass addUser: newMetaclass
+]
+
+{ #category : 'class modifications' }
 TraitBuilderEnhancer >> afterMethodsCompiled: aBuilder [
 	"we need to remove the categories leftover after removing Traits"
 
@@ -82,31 +99,6 @@ TraitBuilderEnhancer >> afterMethodsCompiled: aBuilder [
 
 	builder newMetaclass rebuildMethodDictionary.
 	aBuilder newClass rebuildMethodDictionary
-]
-
-{ #category : 'migrating' }
-TraitBuilderEnhancer >> afterMigratingClass: aBuilder installer: anInstaller [
-
-	"In case the class to build had traits and we remove them, we need to rebuild the method dictionary of subclasses in case they have traits and need the TraitedClass methods in their method dictionary."
-	shouldUpdateSubclassesMethodDictionaries ifTrue: [
-		aBuilder newClass allSubclassesDo: [ :subclass |
-			subclass class
-				initializeBasicMethods;
-				rebuildMethodDictionary.
-			subclass rebuildMethodDictionary ] ].
-
-	(self isTraitedMetaclass: aBuilder) ifFalse: [ ^ self ].
-
-	aBuilder newClass traitComposition addUser: aBuilder newClass.
-	aBuilder newMetaclass traitComposition addUser: aBuilder newMetaclass.
-
-	TraitedClass addUser: aBuilder newMetaclass.
-
-	"If this is a trait I have to update the users"
-	aBuilder newClass isTrait ifFalse: [ ^ self ].
-
-	builder newMetaclass traitUsers do: [ :e | e rebuildMethodDictionary ].
-	aBuilder newClass traitUsers do: [ :e | e rebuildMethodDictionary ]
 ]
 
 { #category : 'accessing' }
@@ -135,24 +127,13 @@ TraitBuilderEnhancer >> allSlotsToInstallForBuilder: aBuilder [
 	^ resultingSlots
 ]
 
-{ #category : 'migrating' }
-TraitBuilderEnhancer >> beforeMigratingClass: aBuilder installer: anInstaller [
+{ #category : 'class modifications' }
+TraitBuilderEnhancer >> beforeReplacingClass: aClassChange [
+	"A new version of a trait keeps the users of the trait it replaces"
 
-	aBuilder oldClass ifNil: [ ^ self ].
-
-	"In case a class that had traits does not have them anymore, we need to check if the subclasses also have traits to rebuild their method dictionary.
-	Here, we check this info and in the post migration we will use this info to do the rebuild."
-	shouldUpdateSubclassesMethodDictionaries := aBuilder oldClass class class = TraitedMetaclass and: [ (self isTraitedMetaclass: aBuilder) not ].
-
-	aBuilder oldClass traitComposition removeUser: aBuilder oldClass.
-	aBuilder oldMetaclass traitComposition removeUser: aBuilder oldMetaclass.
-
-	TraitedClass removeUser: aBuilder oldMetaclass.
-
-	"If it is a Trait we should migrate the users "
-	aBuilder newClass isTrait ifFalse: [ ^ self ].
-	aBuilder newClass users: aBuilder oldClass users.
-	aBuilder newMetaclass users: aBuilder oldMetaclass users
+	aClassChange newClass isTrait ifFalse: [ ^ self ].
+	aClassChange newClass users: aClassChange oldClass users.
+	aClassChange newMetaclass users: aClassChange oldMetaclass users
 ]
 
 { #category : 'events' }
@@ -222,8 +203,10 @@ TraitBuilderEnhancer >> eliminateDuplicates: aSlotCollection withSuperclassSlots
 
 { #category : 'initialization' }
 TraitBuilderEnhancer >> initialize [
-	super initialize.
-	shouldUpdateSubclassesMethodDictionaries := false
+	"shouldUpdateSubclassesMethodDictionaries is not used anymore: a class modification rebuilds the subclasses of a class that stops using traits. It stays until the next release, so that loading this version does not remove a slot from a builder enhancer while it runs"
+
+	<ignoreUnusedVariables: #( #shouldUpdateSubclassesMethodDictionaries )>
+	super initialize
 ]
 
 { #category : 'initialization' }
@@ -260,6 +243,13 @@ TraitBuilderEnhancer >> migrateInstancesTo: aClass installer: aShiftClassInstall
 		ifTrue: [ ^ self ].
 
 	super migrateInstancesTo: aClass installer: aShiftClassInstaller
+]
+
+{ #category : 'class modifications' }
+TraitBuilderEnhancer >> migratesInstancesOf: aClassChange [
+	"A trait has no instances"
+
+	^ aClassChange oldClass isTrait not
 ]
 
 { #category : 'class modifications' }

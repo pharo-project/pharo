@@ -52,3 +52,34 @@ LazyClassVariableTest >> testLazyClassVariableDefinitionString [
 	classVariable := #myClassVar => LazyClassVariable default: [ 5 ].
 	self assert: classVariable definitionString equals: '#myClassVar => LazyClassVariable default: [ 5 ]'
 ]
+
+{ #category : 'tests' }
+LazyClassVariableTest >> testLazyClassVariableThatWasNotReadGetsItsNewDefaultWhenTheClassChanges [
+
+	aClass := self make: [ :builder |
+		          builder sharedVariables: {
+			          (#Read => LazyClassVariable default: 5).
+			          (#NotRead => LazyClassVariable default: 5) } ].
+	self assert: (aClass readClassVariableNamed: #Read) equals: 5.
+
+	aClass := self make: [ :builder |
+		          builder sharedVariables: {
+			          (#Read => LazyClassVariable default: 6).
+			          (#NotRead => LazyClassVariable default: 6) } ].
+
+	self assert: (aClass readClassVariableNamed: #Read) equals: 5.
+	self assert: (aClass readClassVariableNamed: #NotRead) equals: 6
+]
+
+{ #category : 'tests' }
+LazyClassVariableTest >> testNewDefaultThatIsEqualToTheOldOneIsKept [
+	"1 = 1.0, but the methods use the new default"
+
+	aClass := self make: [ :builder | builder sharedVariables: { (#ClassVar => LazyClassVariable default: 1) } ].
+	aClass := self class classInstaller update: aClass to: [ :builder |
+		          builder
+			          slots: #( added );
+			          sharedVariables: { (#ClassVar => LazyClassVariable default: 1.0) } ].
+
+	self assert: (aClass classVariableNamed: #ClassVar) default class identicalTo: 1.0 class
+]

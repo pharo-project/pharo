@@ -171,6 +171,21 @@ DeprecatedVariableTest >> testAnotherGlobalTakesTheNameOver [
 ]
 
 { #category : 'tests' }
+DeprecatedVariableTest >> testChangedSubclassGivenOnlyItsSuperclassForgetsTheAlias [
+	"As in testSubclassOfAnAliasGivenOnlyItsSuperclassForgetsTheAlias, but the definition also changes the class, which is replaced"
+
+	| subclass |
+	subclass := self subclassOfAnAlias.
+	subclass := classFactory make: [ :builder |
+		            builder
+			            name: subclass name;
+			            superclass: renamed;
+			            slots: #( added ) ].
+
+	self assert: subclass superclassNameForDefinition equals: renamed name
+]
+
+{ #category : 'tests' }
 DeprecatedVariableTest >> testChangingTheSuperclassOfASubclassOfAnAliasForgetsTheAlias [
 	"Redefining the subclass with another superclass drops the alias: the class never keeps the binding of a class that is not its superclass"
 

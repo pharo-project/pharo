@@ -863,6 +863,13 @@ CompiledMethod >> storeOn: aStream [
 	aStream nextPut: $)
 ]
 
+{ #category : 'accessing - pragmas & properties' }
+CompiledMethod >> uncachePragmas [
+	"Forget my pragmas: I am not installed, or not yet"
+
+	self pragmas do: [ :pragma | pragma class removeFromCache: pragma ]
+]
+
 { #category : 'accessing - protocols' }
 CompiledMethod >> unclassify [
 

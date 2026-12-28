@@ -218,6 +218,19 @@ ShClassInstallerTest >> testChangingSuperclassToOther [
 ]
 
 { #category : 'tests' }
+ShClassInstallerTest >> testChangingTheCommentDoesNotRebuildTheClass [
+
+	| layout |
+	newClass := self newClass: #ShCITestClass slots: #( anInstanceVariable ).
+	layout := newClass classLayout.
+
+	self class classInstaller update: newClass to: [ :builder | builder comment: 'Another comment' ].
+
+	self assert: newClass comment equals: 'Another comment'.
+	self assert: newClass classLayout identicalTo: layout
+]
+
+{ #category : 'tests' }
 ShClassInstallerTest >> testChangingTheLayoutOfABitsClassMigratesItsInstances [
 	"The migration asked the size of the layout, which a bits layout does not answer: the instances were not migrated and the error was lost.
 	The installer copies the indexed fields one by one, so a byte becomes a word of the same value. This test fixes that choice."

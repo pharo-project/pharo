@@ -8,7 +8,7 @@ One enhancer at most applies to a class: `ShiftClassBuilder>>#detectBuilderEnhan
 
 A package that adds data to a class definition, such as Traits, reads it from an existing class in my class side `readInstanceSideOf:into:` and `readClassSideOf:into:`. See `ShClassDefinition`.
 
-A class modification rebuilds the classes whose definition refers to the class it modifies: the enhancers say which, besides the subclasses, in my class side `classesReferringTo:`, and make the data they add to a definition refer to the new classes in `replaceClasses:in:`.
+A class modification (`ShClassModification`) rebuilds the classes whose definition refers to the class it modifies: the enhancers say which, besides the subclasses, in my class side `classesReferringTo:`, and make the data they add to a definition refer to the new classes in `replaceClasses:in:`. In the commit, `beforeReplacingClass:` and `afterInstallingClass:` let the enhancer of a class update what refers to it outside of its definition, such as the users of a trait. `migratesInstancesOf:` answers false for classes without instances, such as traits.
 "
 Class {
 	#name : 'ShDefaultBuilderEnhancer',
@@ -53,11 +53,19 @@ ShDefaultBuilderEnhancer class >> replaceClasses: aDictionary in: aDefinition [
 ]
 
 { #category : 'class modifications' }
+ShDefaultBuilderEnhancer >> afterInstallingClass: aClassChange [
+	"Called once the new class of aClassChange is installed: new, or in place of the old class in the commit of a class modification. Update what refers to the class outside of it. The old class is gone: aClassChange oldDefinition says what it was. In a modification I am called in the critical section, by a process of the highest priority that acts on behalf of the caller: do not wait. An error does not stop the modification: it is signalled at its end. A warning does the same, also when the caller resumes the warnings, as a load does: the handlers of the caller do not see it"
+
+	
+]
+
+{ #category : 'class modifications' }
 ShDefaultBuilderEnhancer >> afterMethodsCompiled: builder [
 ]
 
 { #category : 'migrating' }
 ShDefaultBuilderEnhancer >> afterMigratingClass: aBuilder installer: anInstaller [
+	"The class installer sends me with #afterInstallingClass:, which replaces me, for the enhancers that define me. As there, a caller that resumes the warnings does not see a warning signalled by an enhancer. I will be removed in Pharo 16"
 ]
 
 { #category : 'accessing' }
@@ -74,6 +82,14 @@ ShDefaultBuilderEnhancer >> allSlotsToInstallForBuilder: aBuilder [
 
 { #category : 'migrating' }
 ShDefaultBuilderEnhancer >> beforeMigratingClass: aBuilder installer: anInstaller [
+	"The class installer sends me with #beforeReplacingClass:, which replaces me, for the enhancers that define me. For a new class, it sends me alone. I will be removed in Pharo 16"
+]
+
+{ #category : 'class modifications' }
+ShDefaultBuilderEnhancer >> beforeReplacingClass: aClassChange [
+	"Called at each attempt to commit a class modification, in the process of the caller, before the critical section replaces the old class by the new one: give the new class or metaclass what the old one holds outside of its definition. Only the new objects may change: the modification can still stop, or call me again when the commit starts again"
+
+	
 ]
 
 { #category : 'events' }
@@ -129,6 +145,13 @@ ShDefaultBuilderEnhancer >> migrateInstancesTo: aClass installer: aShiftClassIns
 ShDefaultBuilderEnhancer >> migrateToClass: aClass installer: aShiftClassInstaller [
 
 	aShiftClassInstaller migrateClassTo: aClass
+]
+
+{ #category : 'class modifications' }
+ShDefaultBuilderEnhancer >> migratesInstancesOf: aClassChange [
+	"Answer whether the instances of the old class of aClassChange migrate to the new class when their shape changes. An enhancer that builds classes without instances answers false"
+
+	^ true
 ]
 
 { #category : 'class modifications' }

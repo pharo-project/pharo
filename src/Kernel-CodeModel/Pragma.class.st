@@ -131,6 +131,12 @@ Pragma class >> pragmaCache [
 	^ pragmaCache ifNil: [ pragmaCache := Dictionary new ]
 ]
 
+{ #category : 'cache' }
+Pragma class >> removeFromCache: aPragma [
+
+	self pragmaCache at: aPragma selector ifPresent: [ :pragmas | pragmas remove: aPragma ifAbsent: [ ] ]
+]
+
 { #category : 'comparing' }
 Pragma >> = aPragma [
 

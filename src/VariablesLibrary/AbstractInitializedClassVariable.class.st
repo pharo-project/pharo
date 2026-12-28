@@ -48,11 +48,12 @@ AbstractInitializedClassVariable >> definitionOn: aStream [
 		ifFalse: [ default printOn: aStream ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'comparing' }
 AbstractInitializedClassVariable >> hasSameDefinitionAs: otherVariable [
-	
+	"1 and 1.0, or a string and a symbol, are = but are not the same default"
+
  	^(super hasSameDefinitionAs: otherVariable) 
-		and: [ default = otherVariable default ]
+		and: [ default class == otherVariable default class and: [ default = otherVariable default ] ]
 ]
 
 { #category : 'printing' }

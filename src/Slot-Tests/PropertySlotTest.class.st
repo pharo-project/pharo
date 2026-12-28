@@ -10,6 +10,32 @@ Class {
 }
 
 { #category : 'tests' }
+PropertySlotTest >> testAddSlotKeepsTheValuesOfThePropertySlots [
+	"On the instances and on the class, whose property slots store their values in a hidden slot"
+
+	| instance |
+	aClass := self make: [ :builder |
+		          builder
+			          slots: { (#prop => PropertySlot) };
+			          classSlots: { (#classProp => PropertySlot) } ].
+	instance := aClass new.
+	instance instVarNamed: #prop put: 41.
+	aClass instVarNamed: #classProp put: 42.
+
+	aClass := self make: [ :builder |
+		          builder
+			          slots: {
+				          #added.
+				          (#prop => PropertySlot) };
+			          classSlots: {
+				          #added.
+				          (#classProp => PropertySlot) } ].
+
+	self assert: (instance instVarNamed: #prop) equals: 41.
+	self assert: (aClass instVarNamed: #classProp) equals: 42
+]
+
+{ #category : 'tests' }
 PropertySlotTest >> testCreateClassWithPropertySlot [
 	"Add instance variables using the builder interface"
 

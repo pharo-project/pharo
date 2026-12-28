@@ -1,5 +1,5 @@
 "
-I am the superclass of the tests that modify a small hierarchy through the class installer: a root class with two subclasses.
+I am the superclass of the tests that modify a small hierarchy through the class installer: a root class with two subclasses, possibly with instances. `ClassInvariantChecker` says whether the modification, even a failed one, leaves the hierarchy consistent.
 
 The class installer replaces a rebuilt class by a become, so my variables point to the new classes after a modification.
 
@@ -11,6 +11,7 @@ The class installer replaces a rebuilt class by a become, so my variables point 
 - **root** (`Class`): the root of the hierarchy, with the slots `a` and `b` by default.
 - **subclassA** (`Class`): a subclass of `root`, with the slot `c` by default.
 - **subclassB** (`Class`): a subclass of `root`, with the slot `d`.
+- **instances** (`Array`): one instance of each class of the hierarchy, kept alive so that a modification has instances to migrate. nil until `#createInstancesOfEachClass`.
 - **undeclaredNames** (`Set` of `Symbol`): the names of the undeclared variables before the test, so that `tearDown` removes only the ones that the test added.
 "
 Class {
@@ -21,6 +22,7 @@ Class {
 		'root',
 		'subclassA',
 		'subclassB',
+		'instances',
 		'undeclaredNames'
 	],
 	#category : 'Shift-ClassBuilder-Tests-Installer',
@@ -32,6 +34,19 @@ Class {
 ShClassModificationTest class >> isAbstract [
 
 	^ self == ShClassModificationTest
+]
+
+{ #category : 'asserting' }
+ShClassModificationTest >> assertHierarchyIsConsistent [
+
+	self assertEmpty: (ClassInvariantChecker violationsOf: self hierarchyClasses)
+]
+
+{ #category : 'asserting' }
+ShClassModificationTest >> assertInstancesHaveTheFieldsOfTheirClass [
+	"An instance that a modification forgot has the new class with the fields of the old one"
+
+	self hierarchyClasses do: [ :class | class allInstances do: [ :instance | self shouldnt: [ instance instVarAt: class instSize ] raise: Error description: 'an instance was not migrated' ] ]
 ]
 
 { #category : 'building' }
@@ -54,13 +69,31 @@ ShClassModificationTest >> buildHierarchyWithRootSlots: rootSlots subclassASlots
 			             slots: #( d ) ]
 ]
 
+{ #category : 'building' }
+ShClassModificationTest >> createInstancesOfEachClass [
+
+	instances := self hierarchyClasses collect: [ :class | class new ]
+]
+
+{ #category : 'fault injection' }
+ShClassModificationTest >> failWhenAnnouncing: aClass [
+	"Add a subscriber that signals ShInjectedError when the modification of aClass, or of its metaclass, is announced."
+
+	| name |
+	name := aClass name.
+	self class codeChangeAnnouncer
+		when: ClassModificationApplied
+		do: [ :announcement | announcement classAffected instanceSide name = name ifTrue: [ ShInjectedError signal: ('a subscriber fails on the modification of {1}' format: { name }) ] ]
+		for: self
+]
+
 { #category : 'accessing' }
 ShClassModificationTest >> hierarchyClasses [
 
 	^ {
 		  root.
 		  subclassA.
-		  subclassB }
+		  subclassB } copyWithout: nil
 ]
 
 { #category : 'modifying' }
@@ -106,6 +139,7 @@ ShClassModificationTest >> sourceWithManyLiterals [
 { #category : 'running' }
 ShClassModificationTest >> tearDown [
 
+	self class codeChangeAnnouncer unsubscribe: self.
 	classFactory cleanUp.
 	self removeUndeclaredVariablesOfTheTest.
 	super tearDown

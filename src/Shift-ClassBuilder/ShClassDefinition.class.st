@@ -192,6 +192,13 @@ ShClassDefinition >> extensionData [
 ]
 
 { #category : 'comparing' }
+ShClassDefinition >> hasSameExtensionDataAs: aDefinition [
+	"Answer whether aDefinition has the same data of the extensions of the class builder, such as the trait compositions"
+
+	^ extensionData = aDefinition extensionData
+]
+
+{ #category : 'comparing' }
 ShClassDefinition >> hasSameMetadataAs: aDefinition [
 	"Answer whether aDefinition has the same package, tag, comment, comment stamp, environments and alias of the superclass. They do not change the class itself. A package, a comment or a stamp that is not given (nil) differs from a given one, although the class keeps its own when it is built"
 

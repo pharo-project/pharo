@@ -1,7 +1,7 @@
 "
 I give a class that is rebuilt the methods of the class it replaces, instance side and class side. A method that the modification does not change is copied; the others are compiled again from their source, as all were before. A `ShMethodRecompilationPolicy` decides for each method.
 
-The class builder uses me in `ShiftClassBuilder>>#compileMethods`, before the new class is installed.
+A class modification uses me for each class it rebuilds (`ShClassModification>>#build:`), and the class builder in `ShiftClassBuilder>>#compileMethods`, before the new class is installed.
 
 ## Implementation Notes
 

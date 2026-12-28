@@ -104,6 +104,26 @@ SlotExampleMovieAndPersonTest >> testChangeMovieDirector [
 ]
 
 { #category : 'tests' }
+SlotExampleMovieAndPersonTest >> testMigratedMovieKeepsItsDirector [
+	"The person refers to the movie: the copy that replaces the movie must not be added too"
+
+	| classFactory class movie person |
+	classFactory := ClassFactoryForTestCase environment: self class environment.
+	[
+		class := classFactory make: [ :builder | builder superclass: SlotExampleMovie ].
+		movie := class named: 'Jaws'.
+		person := SlotExamplePerson named: 'Peter'.
+		movie director: person.
+
+		class addSlot: #added asSlot.
+
+		self assert: movie director identicalTo: person.
+		self assert: person directedMovies asArray equals: { movie }.
+		movie director: SlotExamplePerson new.
+		self assertEmpty: person directedMovies ] ensure: [ classFactory cleanUp ]
+]
+
+{ #category : 'tests' }
 SlotExampleMovieAndPersonTest >> testNewMovie [
 	| movie |
 	movie := SlotExampleMovie new.

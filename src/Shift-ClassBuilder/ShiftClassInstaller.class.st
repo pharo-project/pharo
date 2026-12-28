@@ -15,6 +15,7 @@ See that I should never be referenced directly, only through the accessor
 in Smalltalk or in any class in the system. 
 
 The block passed is used to configure the builder. Check ShiftClassBuilder to see the available messages.
+When the class replaces an existing class, a ShClassModification modifies it with the classes that refer to it.
 
 I have a subclass to anonymous generate classes, without registering in the environment. 
 "
@@ -140,6 +141,13 @@ ShiftClassInstaller >> announceModificationOf: aClass from: anAnnouncementCopy [
 	aClass codeChangeAnnouncer
 		classDefinitionChangedFrom: anAnnouncementCopy to: aClass;
 		classModificationAppliedTo: aClass
+]
+
+{ #category : 'building' }
+ShiftClassInstaller >> bindMethodsOf: aClass [
+	"aClass is built to replace the class of the same name: its methods use the binding of this name in the environment, as the methods compiled in an installed class do"
+
+	self updateBindings: (aClass environment bindingOf: aClass name) of: aClass
 ]
 
 { #category : 'accessing' }
@@ -276,39 +284,33 @@ ShiftClassInstaller >> invalidateBlockClosuresWithReceivers: receivers [
 
 { #category : 'building' }
 ShiftClassInstaller >> make [
+	"A class that replaces an existing class is a class modification: see ShClassModification"
+
 	| newClass |
 
-	[
-		newClass := builder build.
+	builder prepareToBuild.
+	builder isRebuild ifTrue: [ ^ (ShClassModification installer: self) apply ].
 
-		self installInEnvironment: newClass.
+	newClass := builder buildPrepared.
 
-		self installSubclassInSuperclass: newClass.
+	self installInEnvironment: newClass.
 
-		builder builderEnhancer beforeMigratingClass: builder installer: self.
+	self installSubclassInSuperclass: newClass.
 
-		builder builderEnhancer migrateToClass: newClass installer: self.
+	"No class is replaced, but the enhancers of before Pharo 15 got this message for a new class too"
+	builder builderEnhancer beforeMigratingClass: builder installer: self.
 
-		builder builderEnhancer afterMigratingClass: builder installer: self.
+	newClass class initializeSlots: newClass.
 
-		builder builderEnhancer propagateChangesToRelatedClasses: newClass builder: builder.
-		
-		"In the case we update the trait composition of the class, we might have to remove empty protocols. We do that after rebuilding the dictionaries so that all selectors are present."
+	self tellEnhancerAfterInstalling: (ShClassChange builder: builder oldDefinition: nil).
 
-		newClass removeEmptyProtocols.
-		newClass class removeEmptyProtocols.
-		
-	] on: ShNoChangesInClass do:[
-		"If there are no changes in the building, I am not building or replacing nothing"
-		newClass := self oldClass.
-	].
+	newClass removeEmptyProtocols.
+	newClass class removeEmptyProtocols.
 
 	self recordSuperclassBindingIn: newClass.
 	self storeSourceCodeOf: newClass.
 	self updatePackage: newClass.
 	self comment: newClass.
-
-	self notifyChanges.
 
 	^ newClass
 ]
@@ -536,6 +538,26 @@ ShiftClassInstaller >> sourcesManager [
 ShiftClassInstaller >> storeSourceCodeOf: newClass [
 
 	self sourcesManager ifNotNil: [ :instance | instance writeClassCreation: newClass ]
+]
+
+{ #category : 'building' }
+ShiftClassInstaller >> tellEnhancerAfterInstalling: aClassChange [
+	"See #tellEnhancerBeforeReplacing: for the second message"
+
+	| enhancer |
+	enhancer := aClassChange builder builderEnhancer.
+	enhancer afterInstallingClass: aClassChange.
+	enhancer afterMigratingClass: aClassChange builder installer: self
+]
+
+{ #category : 'building' }
+ShiftClassInstaller >> tellEnhancerBeforeReplacing: aClassChange [
+	"The second message is the one that the builder enhancers got before Pharo 15: some may still define it, such as the ones of a package that is loaded after this one"
+
+	| enhancer |
+	enhancer := aClassChange builder builderEnhancer.
+	enhancer beforeReplacingClass: aClassChange.
+	enhancer beforeMigratingClass: aClassChange builder installer: self
 ]
 
 { #category : 'building' }

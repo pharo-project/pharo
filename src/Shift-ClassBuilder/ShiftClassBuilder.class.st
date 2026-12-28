@@ -93,7 +93,6 @@ ShiftClassBuilder >> beExtension [
 ShiftClassBuilder >> build [
 
 	self prepareToBuild.
-	self compareWithOldClass.
 	^ self buildPrepared
 ]
 
@@ -399,6 +398,15 @@ ShiftClassBuilder >> install [
 	"Install the class in the system environment"
 
 	^ ShiftClassInstaller new makeWithBuilder: self
+]
+
+{ #category : 'compiling' }
+ShiftClassBuilder >> installMethodsWith: aMethodRecompiler [
+	"Give the new class, which replaces the old class, the methods of the old class, copied or compiled again by aMethodRecompiler, then the methods that the builder enhancer adds"
+
+	newClass basicTag: oldClass packageTag.
+	self compileMethodsWith: aMethodRecompiler.
+	self builderEnhancer afterMethodsCompiled: self
 ]
 
 { #category : 'building' }

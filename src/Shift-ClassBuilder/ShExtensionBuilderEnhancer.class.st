@@ -30,6 +30,13 @@ ShExtensionBuilderEnhancer class >> readInstanceSideOf: aClass into: aDefinition
 	aClass isExtension ifTrue: [ aDefinition extendedClass: aClass extendedClass ]
 ]
 
+{ #category : 'class modifications' }
+ShExtensionBuilderEnhancer >> beforeReplacingClass: aClassChange [
+	"A new version of an extension keeps the packages that import the extension it replaces"
+
+	aClassChange newClass userPackages addAll: aClassChange oldClass userPackages
+]
+
 { #category : 'events' }
 ShExtensionBuilderEnhancer >> classCreated: x [
 

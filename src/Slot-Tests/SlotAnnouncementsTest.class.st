@@ -159,9 +159,10 @@ SlotAnnouncementsTest >> testChangeInSuperclassShouldNotAnnounceSubclassModified
 			name: self aClassName;
 			slots: #(a b c) ].
 
+	"The superclass is announced before its subclasses"
 	self assert: self collectedAnnouncements size equals: 2.
-	self assert: self collectedAnnouncements second newClassDefinition equals: aClass.
-	self assert: self collectedAnnouncements first newClassDefinition equals: anotherClass
+	self assert: self collectedAnnouncements first newClassDefinition equals: aClass.
+	self assert: self collectedAnnouncements second newClassDefinition equals: anotherClass
 ]
 
 { #category : 'tests - integration' }

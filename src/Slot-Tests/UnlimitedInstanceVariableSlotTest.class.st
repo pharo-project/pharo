@@ -7,6 +7,33 @@ Class {
 }
 
 { #category : 'tests - unlimited ivars' }
+UnlimitedInstanceVariableSlotTest >> testAddSlotKeepsTheValuesAtTheirNewPlace [
+	"These slots store their values in one hidden slot, each at its place in the order of the slots"
+
+	| instance |
+	aClass := self make: [ :builder |
+		          builder slots: {
+			          (#first => UnlimitedInstanceVariableSlot).
+			          (#second => UnlimitedInstanceVariableSlot).
+			          (#flag => BooleanSlot) } ].
+	instance := aClass new.
+	instance
+		instVarNamed: #first put: 1;
+		instVarNamed: #second put: 2;
+		instVarNamed: #flag put: true.
+
+	aClass := self make: [ :builder |
+		          builder slots: {
+			          (#zero => UnlimitedInstanceVariableSlot).
+			          (#first => UnlimitedInstanceVariableSlot).
+			          (#second => UnlimitedInstanceVariableSlot).
+			          (#otherFlag => BooleanSlot).
+			          (#flag => BooleanSlot) } ].
+
+	self assert: (#( zero first second otherFlag flag ) collect: [ :name | instance instVarNamed: name ]) equals: #( nil 1 2 false true )
+]
+
+{ #category : 'tests - unlimited ivars' }
 UnlimitedInstanceVariableSlotTest >> testExampleIvarSlot [
 	| object slot |
 	<ignoreNotImplementedSelectors: #(slot1: slot1)>
