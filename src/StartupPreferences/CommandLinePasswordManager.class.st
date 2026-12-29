@@ -93,6 +93,35 @@ CommandLinePasswordManager class >> removePasswordProtection [
 	self current removePasswordProtection
 ]
 
+{ #category : 'parsing' }
+CommandLinePasswordManager >> extractDeploymentPasswordFrom: arguments [
+	| provided stripped index |
+	provided := nil.
+	stripped := OrderedCollection new: arguments size.
+	index := 1.
+	[ index <= arguments size ] whileTrue: [
+		| arg |
+		arg := arguments at: index.
+		(arg beginsWith: '--deploymentPassword=')
+			ifTrue: [
+				provided := arg allButFirst: '--deploymentPassword=' size.
+				index := index + 1 ]
+			ifFalse: [
+				arg = '--deploymentPassword'
+					ifTrue: [
+						index < arguments size
+							ifTrue: [
+								provided := arguments at: index + 1.
+								index := index + 2 ]
+							ifFalse: [
+								provided := nil.
+								index := index + 1 ] ]
+					ifFalse: [
+						stripped add: arg.
+						index := index + 1 ] ] ].
+	^ { provided. stripped asArray }
+]
+
 { #category : 'testing' }
 CommandLinePasswordManager >> hasPasswordSet [
 	^ self passwordHash isNotNil
@@ -123,7 +152,15 @@ CommandLinePasswordManager >> hashingPepper: aString [
 
 { #category : 'activation' }
 CommandLinePasswordManager >> isMatchingPassword: aPassword [
-	^ (self hashString: aPassword) = self passwordHash
+	| candidate stored diff |
+	aPassword ifNil: [ ^ false ].
+	stored := self passwordHash ifNil: [ ^ false ].
+	candidate := self hashString: aPassword.
+	candidate size = stored size ifFalse: [ ^ false ].
+	diff := 0.
+	1 to: stored size do: [ :index |
+		diff := diff bitOr: ((candidate at: index) asInteger bitXor: (stored at: index) asInteger) ].
+	^ diff = 0
 ]
 
 { #category : 'accessing' }

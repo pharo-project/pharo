@@ -50,26 +50,48 @@ PharoOptionsHandler class >> shouldIgnorePreferences: anObject [
 ]
 
 { #category : 'private - preferences' }
+PharoOptionsHandler >> canLoadPreferences [
+	| manager extracted |
+	manager := CommandLinePasswordManager current.
+	manager hasPasswordSet ifFalse: [ ^ true ].
+	(self isOverridingPreferences not and: [
+		 SmalltalkImage current isInteractive and: [ self filteredArguments isEmpty ] ])
+		ifTrue: [ ^ true ].
+	extracted := manager extractDeploymentPasswordFrom: self arguments.
+	^ extracted first isNotNil and: [ manager isMatchingPassword: extracted first ]
+]
+
+{ #category : 'private - preferences' }
 PharoOptionsHandler >> changePreferences [
 
-	self isOmittingPreferences ifTrue: [ ^ self ].
+	self isOverridingPreferences ifFalse: [ ^ self ].
 
-	StartupPreferencesLoader default load: { self preferencesFile }
+	StartupPreferencesLoader default load: self preferencesFiles
 ]
 
 { #category : 'accessing' }
 PharoOptionsHandler >> filteredArguments [
-	
-	^ super filteredArguments reject: [:each | 
-		(each = self noDefaultPreferencesArgument) 
-		or: [ each beginsWith: self preferencesFileArgument ]]
+	| baseArgs stream filtered prefix |
+	baseArgs := super filteredArguments.
+	baseArgs ifEmpty: [ ^ baseArgs ].
+	prefix := self preferencesFileArgument , '='.
+	stream := baseArgs readStream.
+	filtered := OrderedCollection new: baseArgs size.
+	[ stream atEnd ] whileFalse: [
+		| arg |
+		arg := stream next.
+		(arg = self noDefaultPreferencesArgument or: [ arg beginsWith: prefix ]) ifFalse: [
+			arg = self preferencesFileArgument
+				ifTrue: [ (stream atEnd not and: [ (stream peek beginsWith: '--') not ]) ifTrue: [ stream next ] ]
+				ifFalse: [ filtered add: arg ] ] ].
+	^ filtered asArray
 ]
 
 { #category : 'execution' }
 PharoOptionsHandler >> handlePharoArguments [
-	"If the command line is configured to force the omission of preferences, we should skip them in any case. To ensure the command line works perfectly, we should still ensure that there is no unneeded parameters as 'preferences-file' of 'no-default-preferences'."
+	"If the command line is configured to force the omission of preferences, or if password protection is active without a valid deployment password, skip loading preferences. Still filter preferences flags so downstream handlers do not receive them."
 
-	self shouldIgnorePreferences ifFalse: [
+	(self shouldIgnorePreferences not and: [ self canLoadPreferences ]) ifTrue: [
 			self isChangingPreferences
 				ifTrue: [ self changePreferences ]
 				ifFalse: [ self runPreferences ] ].
@@ -88,15 +110,16 @@ PharoOptionsHandler >> isOmittingPreferences [
 	
 	self arguments ifEmpty: [ ^ false ].
 
-	^ self arguments first = self noDefaultPreferencesArgument
+	^ self arguments includes: self noDefaultPreferencesArgument
 ]
 
 { #category : 'private - preferences' }
 PharoOptionsHandler >> isOverridingPreferences [
-
+	| prefixWithEquals |
 	self arguments ifEmpty: [ ^ false ].
-
-	^ self arguments first beginsWith: self preferencesFileArgument
+	prefixWithEquals := self preferencesFileArgument , '='.
+	^ self arguments anySatisfy: [ :arg |
+		arg = self preferencesFileArgument or: [ arg beginsWith: prefixWithEquals ] ]
 ]
 
 { #category : 'accessing' }
@@ -108,15 +131,33 @@ PharoOptionsHandler >> noDefaultPreferencesArgument [
 { #category : 'accessing' }
 PharoOptionsHandler >> preferencesFile [
 
-	| preferencesFileArgument |
-	preferencesFileArgument := self arguments first.
-	^  (preferencesFileArgument splitOn: '=') second asFileReference
+	^ self preferencesFiles
+		ifEmpty: [ self error: 'No --preferences-file option found' ]
+		ifNotEmpty: #first
 ]
 
 { #category : 'accessing' }
 PharoOptionsHandler >> preferencesFileArgument [
 
 	^ '--preferences-file'
+]
+
+{ #category : 'accessing' }
+PharoOptionsHandler >> preferencesFiles [
+	| prefix stream files |
+	prefix := self preferencesFileArgument , '='.
+	stream := self arguments readStream.
+	files := OrderedCollection new.
+	[ stream atEnd ] whileFalse: [
+		| arg |
+		arg := stream next.
+		(arg beginsWith: prefix)
+			ifTrue: [ files add: (self validatedPreferencesFilePath: (arg allButFirst: prefix size)) ]
+			ifFalse: [
+				arg = self preferencesFileArgument ifTrue: [
+					stream atEnd ifTrue: [ self error: 'Missing file argument for --preferences-file' ].
+					files add: (self validatedPreferencesFilePath: stream next) ] ] ].
+	^ files asArray
 ]
 
 { #category : 'private - preferences' }
@@ -129,4 +170,11 @@ PharoOptionsHandler >> runPreferences [
 { #category : 'accessing' }
 PharoOptionsHandler >> shouldIgnorePreferences [
 	^ self class shouldIgnorePreferences
+]
+
+{ #category : 'private - preferences' }
+PharoOptionsHandler >> validatedPreferencesFilePath: filePath [
+	(filePath isEmpty or: [ filePath beginsWith: '--' ])
+		ifTrue: [ self error: 'Missing file argument for --preferences-file' ].
+	^ filePath asFileReference
 ]

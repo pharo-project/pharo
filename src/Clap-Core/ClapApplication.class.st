@@ -22,6 +22,12 @@ Class {
 	#tag : 'Specification'
 }
 
+{ #category : 'password' }
+ClapApplication class >> requireDeploymentPassword [
+
+	^ true
+]
+
 { #category : 'instance creation' }
 ClapApplication class >> with: aClapContext [
 	^ self new

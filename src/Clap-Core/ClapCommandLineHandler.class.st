@@ -22,3 +22,26 @@ ClapCommandLineHandler >> activateCommand [
 	
 	ClapContext executeWithPragmaCommandsAndArguments: self commandLine arguments
 ]
+
+{ #category : 'activation' }
+ClapCommandLineHandler >> newClapContext [
+
+	^ ClapContext withPragmaCommands
+		arguments: self commandLine arguments;
+		yourself
+]
+
+{ #category : 'password' }
+ClapCommandLineHandler >> requiresDeploymentPassword [
+
+	hadPreferencesOverride ifTrue: [ ^ true ].
+	self isInteractiveAndNoArguments ifTrue: [ ^ false ].
+	^ [
+		| context |
+		context := self newClapContext.
+		context match isMismatch
+			ifTrue: [ true ]
+			ifFalse: [ context command class requireDeploymentPassword ] ]
+		on: Error
+		do: [ true ]
+]
