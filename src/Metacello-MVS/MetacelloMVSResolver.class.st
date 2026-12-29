@@ -538,8 +538,9 @@ MetacelloMVSResolver >> reportUpgradesOf: aRequirement [
 				asked , '; already selected at ' , aRequirement resolved version string , ' by '
 				, aRequirement resolved requiredBy displayName
 				about: aRequirement ].
-	latestInMajor := (releases select: [ :each | each major = aRequirement minimum major ]) max.
-	latestInMajor > aRequirement resolved version ifTrue: [
+	"Nil when the major has only prereleases"
+	latestInMajor := (releases select: [ :each | each major = aRequirement minimum major ]) detectMax: [ :each | each ].
+	(latestInMajor isNotNil and: [ latestInMajor > aRequirement resolved version ]) ifTrue: [
 			self
 				upgrade: #newerInMajor
 				to: latestInMajor

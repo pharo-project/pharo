@@ -465,6 +465,21 @@ MetacelloMVSResolverTest >> testANewerVersionInTheSameMajorIsReportedWithoutPrer
 	self assert: (self selected: 'c' in: report buildList) equals: 'v1.0.0'
 ]
 
+{ #category : 'tests - upgrades' }
+MetacelloMVSResolverTest >> testAPrereleaseOfAMajorWithoutReleaseReportsNoUpgrade [
+	"v2.0.0-beta is the only version of its major, and v1.0.0 is older: there is nothing newer to ask"
+
+	| report |
+	self versions: #( 'v1.0.0' ) of: 'root'.
+	self versions: #( 'v1.0.0' 'v2.0.0-beta' ) of: 'c'.
+	self version: 'v1.0.0' of: 'root' requires: #( 'c:v2.0.0-beta' ).
+	self version: 'v2.0.0-beta' of: 'c' requires: #(  ).
+	report := self resolve: 'root:v1.0.0'.
+	self assert: report resolves.
+	self assert: (self selected: 'c' in: report buildList) equals: 'v2.0.0-beta'.
+	self assertEmpty: report infos
+]
+
 { #category : 'tests - dev mode' }
 MetacelloMVSResolverTest >> testAProjectInDevModeIsTheOneInstalledFromTheSameDescription [
 	"Loaded from the directory it is in dev mode at: it is the one in dev mode, not another installation"
