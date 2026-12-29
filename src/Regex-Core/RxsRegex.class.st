@@ -25,6 +25,12 @@ RxsRegex >> branch [
 	^branch
 ]
 
+{ #category : 'testing' }
+RxsRegex >> canConsumeNothing [
+
+	^ branch canConsumeNothing or: [ regex isNotNil and: [ regex canConsumeNothing ] ]
+]
+
 { #category : 'accessing' }
 RxsRegex >> dispatchTo: aMatcher [
 	"Inform the matcher of the kind of the node, and it
