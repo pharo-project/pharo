@@ -68,7 +68,7 @@ ZnOptions class >> globalDefault [
 
 { #category : 'class initialization' }
 ZnOptions class >> initialize [
-	"Changed at 2025-11-16"
+	"Changed at 2026-12-29"
 
 	self resetGlobalDefault
 ]
@@ -240,7 +240,7 @@ ZnOptions class >> verifyCertificates [
 
 	<znOption>
 
-	^ false
+	^ true
 ]
 
 { #category : 'accessing' }

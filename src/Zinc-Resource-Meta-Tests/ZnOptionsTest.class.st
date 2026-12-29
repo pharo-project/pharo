@@ -126,3 +126,10 @@ ZnOptionsTest >> testPublicAPI [
 			localOptions conditionallyDuring: [
 				self assert: (ZnCurrentOptions at: #signalProgress) equals: originalValue ] ]
 ]
+
+{ #category : 'tests' }
+ZnOptionsTest >> testVerifyCertificatesDefaultTrue [
+
+	self assert: ZnOptions verifyCertificates.
+	self assert: ((ZnOptions onClass: ZnOptions) at: #verifyCertificates)
+]
