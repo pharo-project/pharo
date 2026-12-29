@@ -15,13 +15,6 @@ Class {
 	#tag : 'Paths'
 }
 
-{ #category : 'visitor' }
-AthensLineSegment >> accept: aVisitor [
-
-	<ignoreNotImplementedSelectors: #(lineSegment:)>
-	^ aVisitor lineSegment: self
-]
-
 { #category : 'accessing' }
 AthensLineSegment >> endPoint [
 	^ point
