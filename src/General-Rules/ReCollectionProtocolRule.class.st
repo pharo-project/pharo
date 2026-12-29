@@ -11,6 +11,8 @@ strings do: [ :each | sizes add: each size ]
 and propose to rewrite it as `strings collect: [ :each | each size ] into: sizes`.
 
 The code I propose must do the same as the loop, whatever the class of `strings`. This is why I do not propose `sizes addAll: (strings collect: [ :each | each size ])`: when `strings` is a Set, `collect:` answers a Set, which loses the equal sizes. I only report loops that fill a collection created next to them, see `isNewCollection:before:`.
+
+I do not report a loop that mentions the collection it iterates, because it could change this collection. I cannot see a change made in another way, for example by a method that the loop calls. If such a loop removes elements, `select:thenDo:` and `reject:thenDo:` can skip elements or fail where `do:` does not.
 "
 Class {
 	#name : 'ReCollectionProtocolRule',
@@ -40,9 +42,11 @@ ReCollectionProtocolRule class >> uniqueIdentifierName [
 
 { #category : 'hooks' }
 ReCollectionProtocolRule >> afterCheck: aNode mappings: mappingDict [
-	"Refuse the loops that the rewrite could change. The loop must fill the same collection from start to end, and must not mention the collection it iterates."
+	"Refuse the loops that the rewrite could change. The loop must fill the same collection from start to end, and must not mention the collection it iterates. Its value must not be used: `do:` answers the iterated collection, the rewrite may answer another one."
 
 	| block collection object names |
+	aNode isUsedAsReturnValue ifTrue: [ ^ false ].
+
 	block := aNode arguments first.
 	block containsReturn ifTrue: [ ^ false ].
 
@@ -50,12 +54,10 @@ ReCollectionProtocolRule >> afterCheck: aNode mappings: mappingDict [
 	(block statements size = 1 and: [ (mappingDict at: '`@arg' ifAbsent: [ nil ]) = block arguments first ]) ifTrue: [ ^ false ].
 
 	collection := mappingDict at: '`@collection'.
-	collection isSelfOrSuperVariable ifTrue: [ ^ false ].
-
-	names := block allVariables collect: [ :each | each name ].
-	(collection isVariable and: [ names includes: collection name ]) ifTrue: [ ^ false ].
+	(collection isSelfOrSuperVariable or: [ block allChildren includes: collection ]) ifTrue: [ ^ false ].
 
 	object := mappingDict at: '`object'.
+	names := block allVariables collect: [ :each | each name ].
 	^ (names occurrencesOf: object name) = 1 and: [ self isNewCollection: object name before: aNode ]
 ]
 

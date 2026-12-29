@@ -129,14 +129,18 @@ ReCollectionProtocolRuleTest >> testRuleNotViolatedWhenTheLoopReadsTheFilledColl
 ReCollectionProtocolRuleTest >> testRuleNotViolatedWhenTheLoopUsesTheIteratedCollection [
 
 	self denyCritiqueOn: 'aCollection do: [ :e | e isString ifTrue: [ aCollection remove: e ]. result add: e ]'.
+	self denyCritiqueOn: 'self items do: [ :e | self items removeFirst. e odd ifFalse: [ result add: e ] ]'.
 	self denyCritiqueOn: 'self do: [ :e | result add: e size ]'
 ]
 
 { #category : 'tests' }
 ReCollectionProtocolRuleTest >> testRuleNotViolatedWhenTheValueOfTheLoopIsUsed [
+	"The last statement of a block can be the value of the block"
 
 	self denyCritiqueOn: '(aCollection do: [ :e | result add: e size ]) size'.
-	self denyCritiqueOn: 'aCollection do: [ :e | result add: e size ]; yourself'
+	self denyCritiqueOn: 'aCollection do: [ :e | result add: e size ]; yourself'.
+	self denyCritiqueOnMethod: 'methodOn: aCollection ^ aCollection notNil ifTrue: [ | result | result := OrderedCollection new. aCollection do: [ :e | result add: e size ] ]'.
+	self denyCritiqueOnMethod: 'methodOn: aCollection ^ [ | result | result := OrderedCollection new. aCollection do: [ :e | result add: e size ] ] value'
 ]
 
 { #category : 'tests' }
