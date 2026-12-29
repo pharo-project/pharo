@@ -43,8 +43,18 @@ NativeBrowserOpenVisitor class >> openOn: aFileReference [
 	(ref isNil or: [ ref exists not ]) ifTrue: [ ^ nil ].
 
 	self new
-		pathString: ref pathString;
+		pathString: ref asAbsolute canonicalize pathString;
 		visit
+]
+
+{ #category : 'private' }
+NativeBrowserOpenVisitor >> commandForMacOS [
+	^ 'open ' , (self shellQuote: self validatedPathString)
+]
+
+{ #category : 'private' }
+NativeBrowserOpenVisitor >> commandForUnix [
+	^ 'xdg-open ' , (self shellQuote: self validatedPathString)
 ]
 
 { #category : 'accessing' }
@@ -64,14 +74,43 @@ NativeBrowserOpenVisitor >> privShellExecute: lpOperation file: lpFile parameter
         			int nShowCmd)) module: #shell32
 ]
 
+{ #category : 'private' }
+NativeBrowserOpenVisitor >> shellQuote: aString [
+	(aString includes: Character null) ifTrue: [
+		self error: 'Path cannot contain NUL character' ].
+	^ String streamContents: [ :stream |
+		stream nextPut: $'.
+		aString do: [ :char |
+			char = $'
+				ifTrue: [
+					stream
+						nextPut: $';
+						nextPut: $\;
+						nextPut: $';
+						nextPut: $' ]
+				ifFalse: [ stream nextPut: char ] ].
+		stream nextPut: $' ]
+]
+
+{ #category : 'private' }
+NativeBrowserOpenVisitor >> validatedPathString [
+	(pathString isNil or: [ pathString isEmpty ])
+		ifTrue: [ self error: 'Path cannot be empty' ].
+	(pathString includes: Character null)
+		ifTrue: [ self error: 'Path cannot contain NUL character' ].
+	^ (pathString beginsWith: '-')
+		ifTrue: [ './' , pathString ]
+		ifFalse: [ pathString ]
+]
+
 { #category : 'visiting' }
 NativeBrowserOpenVisitor >> visitMacOS: aPlatform [
-	LibC runCommand: ('open "{1}"' format: {pathString})
+	LibC runCommand: self commandForMacOS
 ]
 
 { #category : 'visiting' }
 NativeBrowserOpenVisitor >> visitUnix: aPlatform [
-	LibC runCommand: ('xdg-open "{1}"' format: {pathString})
+	LibC runCommand: self commandForUnix
 ]
 
 { #category : 'visiting' }
@@ -79,7 +118,7 @@ NativeBrowserOpenVisitor >> visitWindows: aPlatform [
 
 	self
 		privShellExecute: 'explore' asWin32WideString
-		file: pathString asWin32WideString
+		file: self validatedPathString asWin32WideString
 		parameters: '' asWin32WideString
 		directory: '' asWin32WideString
 		show: 5 "SW_SHOW"

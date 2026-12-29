@@ -24,11 +24,29 @@ WebBrowser class >> example [
 WebBrowser class >> openOn: anURLOrString [
 	"Open the webbrowser on the given URL or String"
 
-	"^ Smalltalk os openNativeWebBrowserOn: anURLOrString asString"
+	anURLOrString ifNil: [ self error: 'URL cannot be nil' ].
 
 	^ self new
 		  url: anURLOrString asString;
 		  visit
+]
+
+{ #category : 'private' }
+WebBrowser >> allowedSchemePrefixes [
+
+	^ #( 'http://' 'https://' 'mailto:' )
+]
+
+{ #category : 'private' }
+WebBrowser >> commandForMacOS [
+
+	^ 'open ' , (self shellQuote: self validatedUrlString)
+]
+
+{ #category : 'private' }
+WebBrowser >> commandForUnix [
+
+	^ 'xdg-open ' , (self shellQuote: self validatedUrlString) , ' &'
 ]
 
 { #category : 'windows' }
@@ -44,25 +62,57 @@ WebBrowser >> shellExecute: lpOperation file: lpFile parameters: lpParameters di
         			int nShowCmd)) module: #shell32
 ]
 
+{ #category : 'private' }
+WebBrowser >> shellQuote: aString [
+
+	(aString includes: Character null) ifTrue: [
+		self error: 'URL cannot contain NUL character' ].
+	^ String streamContents: [ :stream |
+		stream nextPut: $'.
+		aString do: [ :char |
+			char = $'
+				ifTrue: [
+					stream
+						nextPut: $';
+						nextPut: $\;
+						nextPut: $';
+						nextPut: $' ]
+				ifFalse: [ stream nextPut: char ] ].
+		stream nextPut: $' ]
+]
+
 { #category : 'accessing' }
 WebBrowser >> url: anObject [
 	url := anObject
 ]
 
+{ #category : 'private' }
+WebBrowser >> validatedUrlString [
+
+	| urlString lower hasAllowedScheme |
+	url ifNil: [ self error: 'URL cannot be nil' ].
+	urlString := url asString.
+	urlString isEmpty ifTrue: [ self error: 'URL cannot be empty' ].
+	(urlString anySatisfy: [ :ch | ch asInteger < 32 or: [ ch asInteger = 127 ] ])
+		ifTrue: [ self error: 'URL cannot contain control characters' ].
+	lower := urlString asLowercase.
+	hasAllowedScheme := self allowedSchemePrefixes anySatisfy: [ :prefix |
+		(lower beginsWith: prefix) and: [ urlString size > prefix size ] ].
+	hasAllowedScheme ifFalse: [
+		self error: 'Unsupported or unsafe URL scheme' ].
+	^ urlString
+]
+
 { #category : 'visiting' }
 WebBrowser >> visitMacOS: aPlatform [
 
-	| openCommand |
-	openCommand := 'open "{1}"' format: { url }.
-	LibC system: openCommand
+	LibC system: self commandForMacOS
 ]
 
 { #category : 'visiting' }
 WebBrowser >> visitUnix: aPlatform [
 
-	| openCommand |
-	openCommand := 'xdg-open ''{1}'' &' format: { url }.
-	LibC system: openCommand
+	LibC system: self commandForUnix
 ]
 
 { #category : 'visiting' }
@@ -70,7 +120,7 @@ WebBrowser >> visitWindows: aPlatform [
 
 	^ self
 		  shellExecute: 'open'
-		  file: url
+		  file: self validatedUrlString
 		  parameters: ''
 		  directory: ''
 		  show: 5 "SW_SHOW"
