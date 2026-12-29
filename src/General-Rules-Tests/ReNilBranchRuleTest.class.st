@@ -26,3 +26,17 @@ ReNilBranchRuleTest >> testRuleWithIfTrue [
 	self generateMethod: 'method 1 < 0 ifTrue: [ 1 ] ifFalse: [ nil ]'.
 	self assert: (self myCritiquesOnMethod: self class >> #method) size equals: 1
 ]
+
+{ #category : 'tests' }
+ReNilBranchRuleTest >> testRuleWithReturnedIfFalse [
+
+	self generateMethod: 'method ^ 1 < 0 ifFalse: [ 1 ] ifTrue: [ nil ]'.
+	self assertEmpty: (self myCritiquesOnMethod: self class >> #method)
+]
+
+{ #category : 'tests' }
+ReNilBranchRuleTest >> testRuleWithReturnedIfTrue [
+
+	self generateMethod: 'method ^ 1 < 0 ifTrue: [ 1 ] ifFalse: [ nil ]'.
+	self assertEmpty: (self myCritiquesOnMethod: self class >> #method)
+]
