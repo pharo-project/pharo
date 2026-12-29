@@ -256,6 +256,14 @@ RBAbstractClass >> compileTree: aMethodNode [
 	^ (self methodFor: aMethodNode selector) compileTree: aMethodNode
 ]
 
+{ #category : 'compiling' }
+RBAbstractClass >> compiler [
+
+	^ self class compiler
+		environment: self environment;
+		class: self
+]
+
 { #category : 'transforming' }
 RBAbstractClass >> convertMethod: selector using: searchReplacer [
 
@@ -345,6 +353,14 @@ RBAbstractClass >> directlyDefinesPoolDictionary: aString [
 RBAbstractClass >> directlyDefinesVariable: aVariableName [
 	^(self directlyDefinesClassVariable: aVariableName)
 		or: [self directlyDefinesInstanceVariable: aVariableName]
+]
+
+{ #category : 'accessing' }
+RBAbstractClass >> environment [
+
+	^ model
+		ifNotNil: [ model environment systemDictionary ]
+		ifNil: [ self class environment ]
 ]
 
 { #category : 'method accessing' }
@@ -502,6 +518,23 @@ RBAbstractClass >> initialize [
 	name := #'Unknown Class'
 ]
 
+{ #category : 'private' }
+RBAbstractClass >> innerBindingOf: aSymbol [
+
+	| instanceClass |
+	instanceClass := self isMeta
+		ifTrue: [ model ifNotNil: [ self instanceSide ] ]
+		ifFalse: [ self ].
+	instanceClass ifNil: [ ^ nil ].
+	(instanceClass privateClassVariables
+		detect: [ :each | each name = aSymbol ]
+		ifNone: [ nil ]) ifNotNil: [ :variable | ^ variable ].
+	(instanceClass sharedPoolNames ifNil: [ #(  ) ]) do: [ :poolName |
+		(self environment at: poolName asSymbol ifAbsent: [ nil ]) ifNotNil: [ :pool |
+			(pool bindingOf: aSymbol) ifNotNil: [ :binding | ^ binding ] ] ].
+	^ instanceClass superclass ifNotNil: [ :sup | sup innerBindingOf: aSymbol ]
+]
+
 { #category : 'accessing - navigation' }
 RBAbstractClass >> instanceSide [
 	"Return the class of the couple class/metaclass. Useful to avoid explicit test."
@@ -591,6 +624,28 @@ RBAbstractClass >> localSlots: aCollection [
 		         yourself
 ]
 
+{ #category : 'private' }
+RBAbstractClass >> lookupSlotNamed: aSymbol [
+
+	(self privateSlots
+		detect: [ :slot | slot name = aSymbol ]
+		ifNone: [ nil ]) ifNotNil: [ :slot | ^ slot ].
+	^ self superclass ifNotNil: [ :sup | sup lookupSlotNamed: aSymbol ]
+]
+
+{ #category : 'method accessing' }
+RBAbstractClass >> lookupVar: aName [
+
+	| symbol |
+	symbol := aName asSymbol.
+	(self lookupSlotNamed: symbol) ifNotNil: [ :slot | ^ slot ].
+	(self innerBindingOf: symbol) ifNotNil: [ :binding | ^ binding ].
+	(self environment lookupVar: symbol) ifNotNil: [ :binding | ^ binding ].
+	(model isNotNil and: [ model includesClassNamed: symbol ]) ifTrue: [
+		^ GlobalVariable key: symbol value: (model classNamed: symbol) ].
+	^ nil
+]
+
 { #category : 'method accessing' }
 RBAbstractClass >> methodFor: aSelector [
 
@@ -631,6 +686,23 @@ RBAbstractClass >> newMethods [
 	^ newMethods ifNil: [ newMethods := IdentityDictionary new ] ifNotNil: [ newMethods ]
 ]
 
+{ #category : 'accessing' }
+RBAbstractClass >> package [
+
+	| pkgName |
+	pkgName := self packageName.
+	(model isNotNil and: [ pkgName isNotNil ]) ifTrue: [
+		(model packageNamed: pkgName) ifNotNil: [ :pkg | ^ pkg ] ].
+	self realClass ifNotNil: [ :cls | ^ cls package ].
+	^ RBPackage named: (pkgName ifNil: [ #Unpackaged ])
+]
+
+{ #category : 'accessing' }
+RBAbstractClass >> packageName [
+
+	^ self subclassResponsibility
+]
+
 { #category : 'method accessing' }
 RBAbstractClass >> parseTreeForSelector: aSelector [
 
@@ -639,7 +711,7 @@ RBAbstractClass >> parseTreeForSelector: aSelector [
 	class ifNil: [ ^ nil ].
 	method := class methodFor: aSelector.
 	method ifNil: [ ^ nil ].
-	^ method parseTree doSemanticAnalysis
+	^ method parseTree ifNotNil: [ :tree | tree doSemanticAnalysisIn: class ]
 ]
 
 { #category : 'accessing' }

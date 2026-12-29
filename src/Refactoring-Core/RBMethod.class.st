@@ -160,7 +160,7 @@ RBMethod >> parseTree [
 	tree := self parserClass
 		  parseMethod: self source
 		  onError: [ :str :pos | ^ nil ].
-	tree ifNotNil: [ tree doSemanticAnalysis ].
+	tree ifNotNil: [ tree doSemanticAnalysisIn: class ].
 	^ tree
 ]
 

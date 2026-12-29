@@ -51,8 +51,9 @@ OCMethodNode >> doSemanticAnalysis [
 { #category : '*OpalCompiler-Core' }
 OCMethodNode >> doSemanticAnalysisIn: behavior [
 
-	behavior compiler
-		ast: self
+	behavior ifNil: [ ^ self doSemanticAnalysis ].
+	^ behavior compiler
+		ast: self;
 		doSemanticAnalysis
 ]
 

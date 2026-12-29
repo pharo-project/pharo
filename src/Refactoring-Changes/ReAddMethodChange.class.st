@@ -132,7 +132,7 @@ ReAddMethodChange >> parseTree [
 	tree := self parserClass
 		  parseMethod: self source
 		  onError: [ :str :pos | ^ nil ].
-	tree ifNotNil: [ tree doSemanticAnalysis ].
+	tree ifNotNil: [ tree doSemanticAnalysisIn: self changeClass ].
 	^ tree
 ]
 

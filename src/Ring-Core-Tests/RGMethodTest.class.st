@@ -153,6 +153,27 @@ RGMethodTest >> testPackages [
 ]
 
 { #category : 'tests' }
+RGMethodTest >> testParseTreeAndAstScopeVariablesToMethodClass [
+
+	| env cls slot method brokenMethod |
+	env := RGEnvironment new.
+	cls := env ensureClassNamed: #SomeGhostClass.
+	cls layout: (RGFixedLayout parent: cls).
+	slot := RGInstanceVariableSlot named: #ghostInstVar parent: cls layout.
+	cls layout addSlot: slot.
+
+	method := cls ensureLocalMethodNamed: #readGhost.
+	method sourceCode: 'readGhost ^ ghostInstVar'.
+	self assert: method parseTree body statements first value variable equals: slot.
+	self assert: method ast body statements first value variable equals: slot.
+
+	brokenMethod := cls ensureLocalMethodNamed: #broken.
+	brokenMethod sourceCode: 'broken ^ 1 +'.
+	self assert: brokenMethod parseTree isNil.
+	self assert: brokenMethod ast isNil
+]
+
+{ #category : 'tests' }
 RGMethodTest >> testRemovePackage [
 	| method class |
 	method := RGMethod unnamed.
