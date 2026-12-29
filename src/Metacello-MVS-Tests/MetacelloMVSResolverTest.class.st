@@ -676,6 +676,24 @@ MetacelloMVSResolverTest >> testAVersionAskedOfAProjectInstalledFromADirectoryIs
 		equals: #( #installedAtNoVersion )
 ]
 
+{ #category : 'tests - installed' }
+MetacelloMVSResolverTest >> testAVersionAskedOfAProjectInstalledFromAnUnreadableRepositoryIsAnError [
+	"Like the projects Pharo comes with: installed from pharo://, which names no version, and whose versions Iceberg may fail to read"
+
+	| resolution |
+	self versions: #( 'v1.0.0' ) of: 'a'.
+	self versions: #( 'v1.0.0' ) of: 'b'.
+	source repository: (self repo: 'pharo') failsWith: 'no network'.
+	self version: 'v1.0.0' of: 'a' requires: #( 'b:v1.0.0' ).
+	self version: 'v1.0.0' of: 'b' requires: #(  ).
+	resolution := (MetacelloMVSResolver on: graph source: source)
+		              registry: (self registryInstalling: { (self installed: (self repo: 'pharo') project: 'b') });
+		              resolve: (self repo: 'a:v1.0.0') project: 'a'.
+	self
+		assert: (resolution errors collect: [ :each | each kind ]) asArray
+		equals: #( #installedAtNoVersion )
+]
+
 { #category : 'tests - warnings' }
 MetacelloMVSResolverTest >> testAWarningOfASelectedVersionIsAFinding [
 	"The same floating version asked by the selected Album stays a warning"

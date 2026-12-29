@@ -246,7 +246,7 @@ MetacelloMVSResolver >> hasVersions: aProjectSpec ifFail: aBlock [
 	repository := [ self repositoryUrlOf: aProjectSpec ]
 		              on: Error
 		              do: [ :error | ^ aBlock value: (graph descriptionOf: aProjectSpec) , ': ' , error description ].
-	^ (self versionsOf: repository ifFail: aBlock) isNotEmpty
+	^ (self versionsOf: repository ifFail: [ :text | ^ aBlock value: text ]) isNotEmpty
 ]
 
 { #category : 'resolving' }
