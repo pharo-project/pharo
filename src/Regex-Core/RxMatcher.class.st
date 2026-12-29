@@ -317,13 +317,16 @@ RxMatcher >> makeQuantified: anRxmLink min: min max: max [
 	"Perform recursive poor-man's transformation of the {<min>,<max>} quantifiers."
 	| aMatcher |
 
+	(min = 0 and: [ max = 0 ]) ifTrue: [
+		^ self syntaxEpsilon ].
+
 	"<atom>{,<max>}       ==>  (<atom>{1,<max>})?"
 	min = 0 ifTrue: [
 		^ self makeOptional: (self makeQuantified: anRxmLink min: 1 max: max) ].
 
 	"<atom>{<min>,}       ==>  <atom>{<min>-1, <min>-1}<atom>+"
 	max ifNil: [
-		^ (self makeQuantified: anRxmLink min: 1 max: min-1) pointTailTo: (self makePlus: anRxmLink copy) ].
+		^ (self makeQuantified: anRxmLink min: min - 1 max: min - 1) pointTailTo: (self makePlus: anRxmLink copy) ].
 
 	"<atom>{<max>,<max>}  ==>  <atom><atom> ... <atom>"
 	min = max
@@ -728,9 +731,14 @@ RxMatcher >> syntaxEpsilon [
 RxMatcher >> syntaxLookaround: lookaroundNode [
 	"Double dispatch from the syntax tree.
 	Special link can handle lookarounds (look ahead, positive and negative)."
-	| piece |
+	| piece link |
 	piece := lookaroundNode piece dispatchTo: self.
-	^ RxmLookahaed with: piece
+	piece terminateWith: RxmTerminator new.
+	link := RxmLookahaed with: piece.
+	lookaroundNode isPositive
+		ifTrue: [ link bePositive ]
+		ifFalse: [ link beNegative ].
+	^ link
 ]
 
 { #category : 'double dispatch' }

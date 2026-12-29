@@ -31,6 +31,12 @@ RxsLookaround >> bePositive [
 	positive := true
 ]
 
+{ #category : 'testing' }
+RxsLookaround >> canMatchEmptyUnconditionally [
+
+	^ self isPositive and: [ piece canMatchEmptyUnconditionally ]
+]
+
 { #category : 'accessing' }
 RxsLookaround >> dispatchTo: aBuilder [
 	"Inform the matcher of the kind of the node, and it
@@ -41,7 +47,20 @@ RxsLookaround >> dispatchTo: aBuilder [
 { #category : 'initialization' }
 RxsLookaround >> initializePiece: anRsxPiece [
 	super initialize.
-	piece := anRsxPiece
+	piece := anRsxPiece.
+	positive := true
+]
+
+{ #category : 'testing' }
+RxsLookaround >> isNullable [
+
+	^ true
+]
+
+{ #category : 'testing' }
+RxsLookaround >> isPositive [
+
+	^ positive
 ]
 
 { #category : 'accessing' }

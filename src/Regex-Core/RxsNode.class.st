@@ -11,6 +11,13 @@ Class {
 	#tag : 'Nodes'
 }
 
+{ #category : 'testing' }
+RxsNode >> canMatchEmptyUnconditionally [
+	"True if the node can match an empty sequence of characters at any position without requiring a context condition or lookaround."
+
+	^ false
+]
+
 { #category : 'constants' }
 RxsNode >> indentCharacter [
 	"Normally, #printOn:withIndent: method in subclasses

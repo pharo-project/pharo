@@ -98,7 +98,10 @@ RxMatchOptimizer >> initialize: aRegex ignoreCase: aBoolean [
 	lookarounds := Set new: 3.
 	aRegex dispatchTo: self.	"If the whole expression is nullable,
 		end-of-line is an implicit can-match condition!"
-	aRegex isNullable ifTrue: [conditions add: #atEndOfLine].
+	aRegex isNullable ifTrue: [
+		conditions add: (aRegex canMatchEmptyUnconditionally
+			ifTrue: [ #any ]
+			ifFalse: [ #atEndOfLine ]) ].
 	testBlock := self determineTestMethod
 ]
 
@@ -112,12 +115,10 @@ RxMatchOptimizer >> methodPredicateTester [
 			["might be a pretty common case"
 			selector := p first.
 			[:char :matcher |
-			RxParser doHandlingMessageNotUnderstood:
-				[char perform: selector]]]
+			RxParser evaluateCharacterPredicate: selector for: char]]
 		ifFalse:
 			[[:char :m |
-			RxParser doHandlingMessageNotUnderstood:
-				[p contains: [:sel | char perform: sel]]]]
+			p contains: [:sel | RxParser evaluateCharacterPredicate: sel for: char]]]
 ]
 
 { #category : 'accessing' }
@@ -129,12 +130,10 @@ RxMatchOptimizer >> nonMethodPredicateTester [
 		ifTrue:
 			[selector := p first.
 			[:char :matcher |
-			RxParser doHandlingMessageNotUnderstood:
-				[(char perform: selector) not]]]
+			(RxParser evaluateCharacterPredicate: selector for: char) not]]
 		ifFalse:
 			[[:char :m |
-			RxParser doHandlingMessageNotUnderstood:
-				[p contains: [:sel | (char perform: sel) not]]]]
+			p contains: [:sel | (RxParser evaluateCharacterPredicate: sel for: char) not]]]
 ]
 
 { #category : 'private' }
@@ -281,8 +280,10 @@ RxMatchOptimizer >> syntaxEpsilon [
 { #category : 'double dispatch' }
 RxMatchOptimizer >> syntaxLookaround: lookaroundNode [
 
-
-	lookarounds add: lookaroundNode
+	lookarounds add: lookaroundNode.
+	(lookaroundNode isPositive and: [ lookaroundNode piece isNullable not ])
+		ifTrue: [ lookaroundNode piece dispatchTo: self ]
+		ifFalse: [ conditions add: #any ]
 ]
 
 { #category : 'double dispatch' }
@@ -300,8 +301,9 @@ RxMatchOptimizer >> syntaxNonWordBoundary [
 
 { #category : 'double dispatch' }
 RxMatchOptimizer >> syntaxPiece: pieceNode [
-	"Pass on to the atom."
+	"Pass on to the atom unless the piece matches zero occurrences."
 
+	pieceNode max = 0 ifTrue: [ ^ self ].
 	pieceNode atom dispatchTo: self
 ]
 

@@ -25,6 +25,13 @@ RxsRegex >> branch [
 	^branch
 ]
 
+{ #category : 'testing' }
+RxsRegex >> canMatchEmptyUnconditionally [
+
+	^ branch canMatchEmptyUnconditionally
+		or: [ regex isNotNil and: [ regex canMatchEmptyUnconditionally ] ]
+]
+
 { #category : 'accessing' }
 RxsRegex >> dispatchTo: aMatcher [
 	"Inform the matcher of the kind of the node, and it

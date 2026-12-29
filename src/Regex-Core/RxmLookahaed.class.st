@@ -23,9 +23,27 @@ RxmLookahaed class >> with: aPiece [
 ]
 
 { #category : 'initialization' }
+RxmLookahaed >> beNegative [
+
+	positive := false
+]
+
+{ #category : 'initialization' }
+RxmLookahaed >> bePositive [
+
+	positive := true
+]
+
+{ #category : 'initialization' }
 RxmLookahaed >> initialize [
 	super initialize.
 	positive := true
+]
+
+{ #category : 'testing' }
+RxmLookahaed >> isPositive [
+
+	^ positive
 ]
 
 { #category : 'accessing' }
@@ -40,19 +58,12 @@ RxmLookahaed >> lookahead: anRxmLink [
 
 { #category : 'matching' }
 RxmLookahaed >> matchAgainst: aMatcher [
-	"Match if the predicate block evaluates to true when given the
-	current stream character as the argument."
+	"Match without consuming input if the lookahead subexpression matches (when positive) or fails (when negative)."
 
 	| original result |
 	original := aMatcher currentState.
 	result := lookahead matchAgainst: aMatcher.
 	aMatcher restoreState: original.
-	^ result not
+	^ result = positive
 		and: [ next matchAgainst: aMatcher ]
-]
-
-{ #category : 'building' }
-RxmLookahaed >> terminateWith: aNode [
-	lookahead terminateWith: aNode.
-	super terminateWith: aNode
 ]

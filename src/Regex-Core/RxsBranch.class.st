@@ -25,6 +25,13 @@ RxsBranch >> branch [
 	^branch
 ]
 
+{ #category : 'testing' }
+RxsBranch >> canMatchEmptyUnconditionally [
+
+	^ piece canMatchEmptyUnconditionally
+		and: [ branch isNil or: [ branch canMatchEmptyUnconditionally ] ]
+]
+
 { #category : 'accessing' }
 RxsBranch >> dispatchTo: aMatcher [
 	"Inform the matcher of the kind of the node, and it

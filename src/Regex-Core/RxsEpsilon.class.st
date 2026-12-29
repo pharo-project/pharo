@@ -11,6 +11,12 @@ Class {
 	#tag : 'Nodes'
 }
 
+{ #category : 'testing' }
+RxsEpsilon >> canMatchEmptyUnconditionally [
+
+	^ true
+]
+
 { #category : 'building' }
 RxsEpsilon >> dispatchTo: aBuilder [
 	"Inform the matcher of the kind of the node, and it

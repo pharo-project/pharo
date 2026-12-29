@@ -29,7 +29,7 @@ RxmPredicate >> bePerform: aSelector [
 
 	self predicate:
 		[:char |
-		RxParser doHandlingMessageNotUnderstood: [char perform: aSelector]]
+		RxParser evaluateCharacterPredicate: aSelector for: char]
 ]
 
 { #category : 'initialization' }
@@ -38,7 +38,7 @@ RxmPredicate >> bePerformNot: aSelector [
 
 	self predicate:
 		[:char |
-		RxParser doHandlingMessageNotUnderstood: [(char perform: aSelector) not]]
+		(RxParser evaluateCharacterPredicate: aSelector for: char) not]
 ]
 
 { #category : 'matching' }

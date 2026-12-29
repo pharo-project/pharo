@@ -32,6 +32,18 @@ RxParser class >> doHandlingMessageNotUnderstood: aBlock [
 		do: [:ex | RxParser signalMatchException: 'invalid predicate selector']
 ]
 
+{ #category : 'exception signaling' }
+RxParser class >> evaluateCharacterPredicate: aSelector for: aCharacter [
+
+	| answer |
+	(Character includesSelector: aSelector) ifFalse: [
+		self signalMatchException: 'invalid predicate selector' ].
+	answer := self doHandlingMessageNotUnderstood: [ aCharacter perform: aSelector ].
+	(answer == true or: [ answer == false ]) ifFalse: [
+		self signalMatchException: 'invalid predicate selector' ].
+	^ answer
+]
+
 { #category : 'class initialization' }
 RxParser class >> initialize [
 
@@ -312,18 +324,28 @@ RxParser >> inputUpToAny: aDelimiterString errorMessage: aString [
 	^accumulator contents
 ]
 
+{ #category : 'private' }
+RxParser >> isValidUnarySelectorString: aString [
+
+	aString isEmpty ifTrue: [ ^ false ].
+	(aString first isLetter or: [ aString first = $_ ]) ifFalse: [ ^ false ].
+	^ aString allSatisfy: [ :ch | ch isAlphaNumeric or: [ ch = $_ ] ]
+]
+
 { #category : 'recursive descent' }
 RxParser >> lookAround [
 	"Parse a lookaround expression after: (?<lookround>)
 	<lookround> ::= !<regex> | =<regex>"
-	| lookaround |
+	| lookaround isPositive |
 	(lookahead = $!
-	or: [ lookahead = $=])
+	or: [ lookahead = $= ])
 		ifFalse: [ ^ self signalParseError: 'Invalid lookaround expression ?', lookahead asString ].
+	isPositive := lookahead = $=.
 	self next.
 	lookaround := RxsLookaround with: self regex.
-	lookahead = $!
-		ifTrue: [ lookaround beNegative ].
+	isPositive
+		ifTrue: [ lookaround bePositive ]
+		ifFalse: [ lookaround beNegative ].
 	^ lookaround
 ]
 
@@ -344,12 +366,15 @@ RxParser >> messagePredicate [
 
 	| spec negated |
 	spec := self inputUpTo: $: errorMessage: ' no terminating ":"'.
+	spec isEmpty ifTrue: [ self signalParseError: 'invalid predicate selector' ].
 	negated := false.
 	spec first = $^
 		ifTrue: [
 			negated := true.
-			spec := spec copyFrom: 2 to: spec size].
-	^RxsMessagePredicate new
+			spec := spec copyFrom: 2 to: spec size ].
+	(self isValidUnarySelectorString: spec)
+		ifFalse: [ self signalParseError: 'invalid predicate selector' ].
+	^ RxsMessagePredicate new
 		initializeSelector: spec asSymbol
 		negated: negated
 ]
@@ -372,6 +397,14 @@ RxParser >> parse: aString [
 	input stream position as the parameter."
 
 	^self parseStream: (ReadStream on: aString)
+]
+
+{ #category : 'private' }
+RxParser >> parseQuantifierInteger: aString [
+
+	(aString isEmpty or: [ (aString allSatisfy: [ :ch | ch asciiValue between: 48 and: 57 ]) not ])
+		ifTrue: [ self signalParseError: 'invalid quantifier number' ].
+	^ Integer readFrom: aString readStream
 ]
 
 { #category : 'accessing' }
@@ -433,16 +466,23 @@ RxParser >> quantifiedAtom: atom [
 		{<minmax>}       which is the same as with repeated limits: {<number>,<number>}
 		{<min>,}         match at least <min> occurrences
 		{,<max>}         match maximally <max> occurrences, which is the same as {0,<max>}"
-	| min max |
+	| min max maxSpec |
 	self next.
-	lookahead = $,
-		ifTrue: [ min := 0 ]
-		ifFalse: [
-			max := min := (self inputUpToAny: ',}' errorMessage: ' no terminating "}"') asUnsignedInteger ].
 	lookahead = $,
 		ifTrue: [
 			self next.
-			max := (self inputUpToAny: ',}' errorMessage: ' no terminating "}"') asUnsignedInteger ].
+			min := 0.
+			maxSpec := self inputUpToAny: ',}' errorMessage: ' no terminating "}"'.
+			max := self parseQuantifierInteger: maxSpec ]
+		ifFalse: [
+			max := min := self parseQuantifierInteger:
+				(self inputUpToAny: ',}' errorMessage: ' no terminating "}"').
+			lookahead = $, ifTrue: [
+				self next.
+				maxSpec := self inputUpToAny: ',}' errorMessage: ' no terminating "}"'.
+				max := maxSpec isEmpty
+					ifTrue: [ nil ]
+					ifFalse: [ self parseQuantifierInteger: maxSpec ] ] ].
 	self match: $}.
 	atom isNullable
 		ifTrue: [ self signalNullableClosureParserError ].

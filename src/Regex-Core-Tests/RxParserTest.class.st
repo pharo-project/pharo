@@ -111,6 +111,53 @@ RxParserTest >> testLookaround [
 ]
 
 { #category : 'tests' }
+RxParserTest >> testLookaroundInLaterAlternatives [
+
+	| posAlt negAlt anchorAlt nestedAlt |
+	posAlt := 'foo|bar(?=baz)' asRegex.
+	self assert: (posAlt search: 'foo').
+	self assert: ('barbaz' allRegexMatches: 'foo|bar(?=baz)') asArray equals: #( 'bar' ).
+	self deny: (posAlt search: 'barqux').
+
+	negAlt := 'cat|dog(?!s)' asRegex.
+	self assert: (negAlt search: 'cat').
+	self assert: (negAlt search: 'dog').
+	self deny: (negAlt matches: 'dogs').
+	self deny: (negAlt search: 'dogs').
+
+	anchorAlt := '$|(?=a)' asRegex.
+	self assert: (anchorAlt search: 'a').
+	self assert: (anchorAlt search: 'b').
+	self assert: (anchorAlt matchesPrefix: 'a').
+	self deny: (anchorAlt matchesPrefix: 'b').
+
+	nestedAlt := 'x|y(?=a|b(?=c))' asRegex.
+	self assert: ('ybc' allRegexMatches: 'x|y(?=a|b(?=c))') asArray equals: #( 'y' ).
+	self deny: (nestedAlt search: 'ybd').
+	self assert: ('cd' allRegexMatches: 'a|b|c(?=d)') asArray equals: #( 'c' )
+]
+
+{ #category : 'tests' }
+RxParserTest >> testLookaroundOptimizerWithAlternation [
+
+	| negativeAlt positiveAlt |
+	negativeAlt := '(?!foo)xyz|baz' asRegex.
+	self assert: (negativeAlt search: 'xyz').
+	self assert: (negativeAlt search: 'baz').
+	self deny: (negativeAlt search: 'foo').
+
+	positiveAlt := '(?=foo)foobar|baz' asRegex.
+	self assert: (positiveAlt search: 'foobar').
+	self assert: (positiveAlt search: 'baz').
+	self deny: (positiveAlt search: 'bar').
+
+	self assert: ('(?!foo)|baz' asRegex matchesPrefix: 'xyz').
+	self assert: ('(?=a*)|baz' asRegex matchesPrefix: 'xyz').
+	self should: [ '(?=foo)*' asRegex ] raise: RegexSyntaxError.
+	self should: [ '(?!foo)+' asRegex ] raise: RegexSyntaxError
+]
+
+{ #category : 'tests' }
 RxParserTest >> testMatchesInwW [
 	"1. Backslash escapes similar to those in Perl are allowed in patterns:
 	\w	any word constituent character (equivalent to [a-zA-Z0-9:=])
@@ -121,6 +168,23 @@ RxParserTest >> testMatchesInwW [
 
 	"why do we get that"
 	self assert: ('\w' asRegex matchesIn: 'now') asArray equals: #('n' 'o' 'w')
+]
+
+{ #category : 'tests' }
+RxParserTest >> testMessagePredicateValidation [
+
+	self assert: ('5' matchesRegex: ':isDigit:').
+	self deny: ('a' matchesRegex: ':isDigit:').
+	self assert: ('a' matchesRegex: ':^isDigit:').
+
+	#( '::' ':^:' ':123:' ':a+b:' ':a b:' ) do: [ :badPattern |
+		self should: [ badPattern asRegex ] raise: RegexSyntaxError.
+		self assert: (RxParser safelyParse: badPattern) isNil ].
+
+	#( ':halt:' ':yourself:' ':asciiValue:' ':unknownCharacterPredicate:' ) do: [ :badSelectorPattern |
+		| matcher |
+		matcher := badSelectorPattern asRegex.
+		self should: [ matcher matches: 'a' ] raise: RegexMatchingError ]
 ]
 
 { #category : 'tests' }
@@ -140,6 +204,19 @@ example: `a|'.  However, it is an error to apply `*', `+', or `?' to
 such expression: `(a|)*' is an invalid expression."
 
 	self should: ['(a|)*' asRegex] raise: Error
+]
+
+{ #category : 'tests' }
+RxParserTest >> testPositiveLookahead [
+
+	self assert: ('ABC' matchesRegex: '(?=ABC).*').
+	self deny: ('AB' matchesRegex: '(?=ABC).*').
+	self deny: ('XYZ' matchesRegex: '(?=ABC).*').
+
+	self assert: ('foobar' allRegexMatches: 'foo(?=bar)') asArray equals: #( 'foo' ).
+	self assert: ('foobaz' allRegexMatches: 'foo(?=bar)') asArray equals: #(  ).
+	self assert: ('foobaz' allRegexMatches: 'foo(?!bar)') asArray equals: #( 'foo' ).
+	self assert: ('foobar' allRegexMatches: 'foo(?!bar)') asArray equals: #(  )
 ]
 
 { #category : 'tests' }
@@ -184,6 +261,65 @@ RxParserTest >> testQuantifierSimple [
 	self assert: ('ab'   matchesRegex: '(ab){,1}').
 	self assert: (''     matchesRegex: '(ab){,1}').
 	self deny:   ('abab' matchesRegex: '(ab){,1}')
+]
+
+{ #category : 'tests' }
+RxParserTest >> testQuantifierValidationAndZeroCount [
+
+	#( 'a{0}' 'a{0,0}' 'a{,0}' ) do: [ :pattern |
+		self assert: ('' matchesRegex: pattern).
+		self deny: ('a' matchesRegex: pattern).
+		self deny: ('aa' matchesRegex: pattern).
+		self assert: ('bc' matchesRegex: 'b' , pattern , 'c').
+		self deny: ('bac' matchesRegex: 'b' , pattern , 'c') ].
+	self assert: ('b' matchesRegex: 'a{0}b').
+	self deny: ('ab' matchesRegex: 'a{0}b').
+
+	self deny: ('' matchesRegex: 'a{3,}').
+	self deny: ('a' matchesRegex: 'a{3,}').
+	self deny: ('aa' matchesRegex: 'a{3,}').
+	self assert: ('aaa' matchesRegex: 'a{3,}').
+	self assert: ('aaaa' matchesRegex: 'a{3,}').
+
+	#( 'a{}' 'a{,}' 'a{abc}' 'a{foo3bar}' 'a{2,abc}' 'a{,abc}' 'a{-1}' 'a{2,3,4}' 'a{3,2}' ) do: [ :invalid |
+		self should: [ invalid asRegex ] raise: RegexSyntaxError.
+		self assert: (RxParser safelyParse: invalid) isNil ]
+]
+
+{ #category : 'tests' }
+RxParserTest >> testQuantifierZeroPreservesSubexpressionNumbering [
+
+	| nested |
+	#( '(a){0}(b)' '(a){0,0}(b)' '(a){,0}(b)' ) do: [ :pattern |
+		| matcher |
+		matcher := pattern asRegex.
+		self assert: (matcher matches: 'b').
+		self assert: matcher subexpressionCount equals: 3.
+		self assert: (matcher subexpression: 1) equals: 'b'.
+		self assert: (matcher subexpression: 2) isNil.
+		self assert: (matcher subexpression: 3) equals: 'b' ].
+
+	nested := '(a(b){0}(c))' asRegex.
+	self assert: (nested matches: 'ac').
+	self assert: nested subexpressionCount equals: 4.
+	self assert: (nested subexpression: 2) equals: 'ac'.
+	self assert: (nested subexpression: 3) isNil.
+	self assert: (nested subexpression: 4) equals: 'c'.
+
+	self assert: ('(:unknownCharacterPredicate:){0}b' asRegex search: 'xb').
+	self should: [ '((a){0})*' asRegex ] raise: RegexSyntaxError.
+
+	self assert: ('a{0}|b' asRegex matchesPrefix: 'xyz').
+	self assert: ('(a){0}|b' asRegex matchesPrefix: 'xyz').
+	self assert: ('a*|baz' asRegex matchesPrefix: 'xyz').
+	self assert: ('|baz' asRegex matchesPrefix: 'xyz').
+	self
+		assert: ('a{0}|b' asRegex matchingRangesIn: 'xyz') asArray
+		equals: { (1 to: 0). (2 to: 1). (3 to: 2). (4 to: 3) }.
+	nested := '(b)|(a){0}' asRegex.
+	self assert: (nested search: 'xyzb').
+	self assert: (nested subexpression: 1) equals: ''.
+	self assert: nested position equals: 0
 ]
 
 { #category : 'tests' }

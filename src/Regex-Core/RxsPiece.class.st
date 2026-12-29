@@ -27,6 +27,12 @@ RxsPiece >> atom [
 	^atom
 ]
 
+{ #category : 'testing' }
+RxsPiece >> canMatchEmptyUnconditionally [
+
+	^ min = 0 or: [ atom canMatchEmptyUnconditionally ]
+]
+
 { #category : 'accessing' }
 RxsPiece >> character [
 	"If this node is atomic, answer the character it
