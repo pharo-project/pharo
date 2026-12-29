@@ -509,6 +509,12 @@ RxMatcher >> position [
 	^stream position
 ]
 
+{ #category : 'streaming' }
+RxMatcher >> position: anInteger [
+
+	stream position: anInteger
+]
+
 { #category : 'private' }
 RxMatcher >> proceedSearchingStream: aStream [
 
@@ -736,7 +742,7 @@ RxMatcher >> syntaxLookaround: lookaroundNode [
 	Special link can handle lookarounds (look ahead, positive and negative)."
 	| piece |
 	piece := lookaroundNode piece dispatchTo: self.
-	^ RxmLookahaed with: piece
+	^ (RxmLookahaed with: piece) positive: lookaroundNode isPositive
 ]
 
 { #category : 'double dispatch' }
