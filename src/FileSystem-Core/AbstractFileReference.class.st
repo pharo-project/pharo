@@ -21,6 +21,8 @@ AbstractFileReference >> , extension [
 AbstractFileReference >> / aString [
 	"aString is either a file or path.  If aString is relative, it is appended to the receiver, if it is absolute, an instance of the receiver with the path is answered"
 
+	"an empty string would be read as the root"
+	aString = '' ifTrue: [ ^ self ].
 	^ self withPath: (self path resolvePath: (self fileSystem pathFromString: aString))
 ]
 
@@ -820,6 +822,8 @@ AbstractFileReference >> resolve [
 
 { #category : 'navigating' }
 AbstractFileReference >> resolve: anObject [
+	"an empty string would be read as the root"
+	anObject = '' ifTrue: [ ^ self ].
 	^ anObject asResolvedBy: self
 ]
 
