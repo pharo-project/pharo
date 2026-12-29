@@ -521,6 +521,40 @@ ZnClientTest >> testOptions [
 ]
 
 { #category : 'tests' }
+ZnClientTest >> testOptionsUnification [
+
+	| client |
+	[
+		client := ZnClient new.
+		self assert: client timeout equals: (ZnOptions globalDefault at: #socketStreamTimeout).
+		client timeout: 17.
+		self assert: client timeout equals: 17.
+		self assert: (client localOptions at: #socketStreamTimeout) equals: 17.
+		client headerAt: 'User-Agent' put: 'CustomAgent/1.0'.
+		self assert: (client optionAt: #timeout put: 23) identicalTo: client.
+		self assert: client timeout equals: 23.
+		self assert: (client request headers at: 'User-Agent') equals: 'CustomAgent/1.0'.
+		self assert: (client certificate: 'cert.pem') identicalTo: client.
+
+		self
+			assert: client maximumNumberOfDictionaryEntries
+			equals: (ZnOptions globalDefault at: #maximumNumberOfDictionaryEntries).
+		client maximumNumberOfDictionaryEntries: 64.
+		self assert: client maximumNumberOfDictionaryEntries equals: 64.
+		client optionAt: #maximumNumberOfDictionaryEntries put: 96.
+		self assert: client maximumNumberOfDictionaryEntries equals: 96.
+
+		client maximumEntitySize: 4096.
+		self assert: client maximumEntitySize equals: 4096.
+		client maximumLineLength: 1024.
+		self assert: client maximumLineLength equals: 1024.
+		client signalProgress: true.
+		self assert: client signalProgress ]
+		on: Deprecation
+		do: [ :dep | self fail: 'Deprecated option fallback triggered: ' , dep messageText asString ]
+]
+
+{ #category : 'tests' }
 ZnClientTest >> testPatch [
 	| client |
 	self withServerDo: [ :server |

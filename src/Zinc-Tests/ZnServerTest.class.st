@@ -455,6 +455,42 @@ ZnServerTest >> testOSAssignedPort [
 ]
 
 { #category : 'tests' }
+ZnServerTest >> testOptionsUnification [
+
+	| server |
+	[
+		server := ZnSingleThreadedServer basicNew initialize.
+		self assert: (server optionAt: #customKey ifAbsentPut: [ #initialized ]) equals: #initialized.
+		self assert: (server optionAt: #customKey ifAbsent: [ nil ]) equals: #initialized.
+
+		self assert: server timeout equals: (ZnOptions globalDefault at: #socketStreamTimeout).
+		server timeout: 19.
+		self assert: server timeout equals: 19.
+		self assert: (server optionAt: #timeout put: 29) identicalTo: server.
+		self assert: server timeout equals: 29.
+		self assert: (server debugMode: true) identicalTo: server.
+
+		self
+			assert: server maximumNumberOfDictionaryEntries
+			equals: (ZnOptions globalDefault at: #maximumNumberOfDictionaryEntries).
+		server maximumNumberOfDictionaryEntries: 48.
+		self assert: server maximumNumberOfDictionaryEntries equals: 48.
+		server optionAt: #maximumNumberOfDictionaryEntries put: 72.
+		self assert: server maximumNumberOfDictionaryEntries equals: 72.
+
+		server listenBacklogSize: 64.
+		self assert: server listenBacklogSize equals: 64.
+		server maximumEntitySize: 8192.
+		self assert: server maximumEntitySize equals: 8192.
+		server maximumLineLength: 2048.
+		self assert: server maximumLineLength equals: 2048.
+		server maximumNumberOfConcurrentConnections: 16.
+		self assert: server maximumNumberOfConcurrentConnections equals: 16 ]
+		on: Deprecation
+		do: [ :dep | self fail: 'Deprecated option fallback triggered: ' , dep messageText asString ]
+]
+
+{ #category : 'tests' }
 ZnServerTest >> testRequestLineTooLong [
 	self usingClassicSocketStreamsOnWindowsDo: [
 		self withServerDo: [ :server |

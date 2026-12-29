@@ -971,10 +971,24 @@ ZnClient >> maxNumberOfRedirects: count [
 ]
 
 { #category : 'options' }
+ZnClient >> maximumEntitySize [
+	"Return the maximum entity size in bytes that I will read from a stream before signalling ZnEntityTooLarge."
+
+	^ self localOptions at: #maximumEntitySize
+]
+
+{ #category : 'options' }
 ZnClient >> maximumEntitySize: integer [
 	"Set the maximum entity size in bytes that I will read from a stream before signalling ZnEntityTooLarge"
 
 	self localOptions at: #maximumEntitySize put: integer
+]
+
+{ #category : 'options' }
+ZnClient >> maximumLineLength [
+	"Return the maximum line length in bytes that I will read from a stream before signalling ZnLineTooLong."
+
+	^ self localOptions at: #maximumLineLength
 ]
 
 { #category : 'options' }
@@ -988,9 +1002,7 @@ ZnClient >> maximumLineLength: integer [
 ZnClient >> maximumNumberOfDictionaryEntries [
 	"Return the maximum number of entries allowed in ZnMutliValueDictionaries before signalling ZnTooManyDictionaryEntries. This protects us from overflow attacks."
 
-	^ self
-		optionAt: #maximumNumberOfDictionaryEntries
-		ifAbsent: [ ZnMaximumNumberOfDictionaryEntries value ]
+	^ self localOptions at: #maximumNumberOfDictionaryEntries
 ]
 
 { #category : 'options' }
@@ -1066,9 +1078,13 @@ ZnClient >> numberOfRetries: count [
 { #category : 'accessing' }
 ZnClient >> optionAt: key ifAbsent: block [
 	"Return my option/settings stored under key.
-	Execute block if I have no such option/setting.
-	This is a generic interface, see my options protocol for specific usages."
+	Known ZnOptions keys resolve through localOptions (including global defaults);
+	otherwise execute block if I have no such instance option."
 
+	| optionKey |
+	optionKey := key == #timeout ifTrue: [ #socketStreamTimeout ] ifFalse: [ key ].
+	(self localOptions includesKey: optionKey)
+		ifTrue: [ ^ self localOptions at: optionKey ].
 	options ifNil: [ ^ block value ].
 	^ options at: key ifAbsent: block
 ]
@@ -1076,9 +1092,13 @@ ZnClient >> optionAt: key ifAbsent: block [
 { #category : 'accessing' }
 ZnClient >> optionAt: key ifAbsentPut: block [
 	"Return my option/settings stored under key.
-	If I have no such option/setting, store the result of evaluating block as new value and return it.
-	This is a generic interface, see my options protocol for specific usages."
+	Known ZnOptions keys resolve through localOptions (including global defaults);
+	otherwise store the result of evaluating block if absent and return it."
 
+	| optionKey |
+	optionKey := key == #timeout ifTrue: [ #socketStreamTimeout ] ifFalse: [ key ].
+	(self localOptions includesKey: optionKey)
+		ifTrue: [ ^ self localOptions at: optionKey ].
 	options ifNil: [ options := Dictionary new ].
 	^ options at: key ifAbsentPut: block
 ]
@@ -1088,6 +1108,14 @@ ZnClient >> optionAt: key put: value [
 	"Set my option/setting identified by key to be value.
 	This is a generic interface, see my options protocol for specific usages."
 
+	| optionKey |
+	optionKey := key == #timeout ifTrue: [ #socketStreamTimeout ] ifFalse: [ key ].
+	(self localOptions includesKey: optionKey)
+		ifTrue: [
+			self localOptions at: optionKey put: value.
+			optionKey == #userAgentString
+				ifTrue: [ self postLocalOptionsChanged ].
+			^ self ].
 	options ifNil: [ options := Dictionary new ].
 	options at: key put: value
 ]
@@ -1495,6 +1523,13 @@ ZnClient >> signalHTTPProgress: message [
 ]
 
 { #category : 'options' }
+ZnClient >> signalProgress [
+	"Return whether I will signal HTTPProgress notifications during execution."
+
+	^ self localOptions at: #signalProgress
+]
+
+{ #category : 'options' }
 ZnClient >> signalProgress: boolean [
 	"Set whether I will signal HTTPProgress notifications during execution to boolean."
 
@@ -1533,7 +1568,7 @@ ZnClient >> timeout [
 	"Return the timeout in seconds for network socket stream operations
 	like connecting, reading and writing. Defaults to a global setting."
 
-	^ self optionAt: #timeout ifAbsent: [ ZnNetworkingUtils defaultSocketStreamTimeout ]
+	^ self localOptions at: #socketStreamTimeout
 ]
 
 { #category : 'options' }
