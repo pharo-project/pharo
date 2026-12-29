@@ -45,7 +45,8 @@ RGMetaclassTraitStrategy >> definition [
 		stream
 			nextPutAll: self baseTrait name;
 			nextPutAll: ' clasTrait';
-			crtab;
+			newLine;
+			tab;
 			nextPutAll: 'uses: ';
 			nextPutAll: self owner traitCompositionString]
 ]

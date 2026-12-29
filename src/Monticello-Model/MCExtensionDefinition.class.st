@@ -60,11 +60,11 @@ MCExtensionDefinition >> printDefinitionOn: stream [
 
 	stream
 		nextPutAll: 'Extension << #' , self className;
-		cr;
+		newLine;
 		tab;
 		nextPutAll: 'extendedClass: #';
 		nextPutAll: extendedClassName;
-		cr.
+		newLine.
 
 	stream
 		tab;
