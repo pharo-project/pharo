@@ -333,6 +333,28 @@ ZnUrlTest >> testParsingEscape [
 ]
 
 { #category : 'tests' }
+ZnUrlTest >> testParsingPercentEncodedDotSegments [
+	| url base |
+	url := ZnUrl fromString: 'http://example.com/a/b/%2e/c'.
+	self assert: url pathSegments asArray equals: #( 'a' 'b' 'c' ).
+
+	url := ZnUrl fromString: 'http://example.com/a/b/%2e%2e/c'.
+	self assert: url pathSegments asArray equals: #( 'a' 'c' ).
+
+	url := ZnUrl fromString: 'http://example.com/a/b/%2E%2e/c'.
+	self assert: url pathSegments asArray equals: #( 'a' 'c' ).
+
+	url := ZnUrl fromString: 'http://example.com/%2e%2e/%2e%2e/etc/passwd'.
+	self assert: url pathSegments asArray equals: #( 'etc' 'passwd' ).
+	self deny: (url pathSegments includes: '..').
+
+	base := 'http://a/b/c/d' asZnUrl.
+	self assert: (base withRelativeReference: '%2e%2e/g') asString equals: 'http://a/b/g'.
+	self assert: (base withRelativeReference: '%2e%2e') asString equals: 'http://a/b/'.
+	self assert: (base withRelativeReference: 'foo%2f..') isFilePath
+]
+
+{ #category : 'tests' }
 ZnUrlTest >> testParsingPortOutOfRange [
 
 	self should: [ ZnUrl fromString: 'http://foo:0' ] raise: ZnPortNotANumber.

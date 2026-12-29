@@ -35,6 +35,45 @@ FSSymlinkTest >> testDeleteSymbolicLink [
 ]
 
 { #category : 'tests' }
+FSSymlinkTest >> testRelativeSymbolicLinkTargetPath [
+	| tempDir outsideDir webDir secretFile dirLink trickyLink relLink loopLink absLoopLink status |
+	OSPlatform current isWindows ifTrue: [ ^ self ].
+	tempDir := FileReference newTempFilePrefix: 'testRelSymlinkTargetPath' suffix: 'dir'.
+	[
+		outsideDir := (tempDir / 'outside' / 'sub') ensureCreateDirectory.
+		webDir := (tempDir / 'web' / 'nested') ensureCreateDirectory.
+		secretFile := tempDir / 'outside' / 'secret.txt'.
+		secretFile writeStreamDo: [ :s | s nextPutAll: 'secret' ].
+		dirLink := tempDir / 'web' / 'dirlink'.
+		trickyLink := tempDir / 'web' / 'tricky.txt'.
+		relLink := webDir / 'up.txt'.
+		loopLink := tempDir / 'web' / 'loop'.
+		absLoopLink := tempDir / 'web' / 'absloop'.
+
+		status := LibC uniqueInstance system: ('ln -s ''../outside/sub'' ''{1}''' format: { dirLink fullName }).
+		self assert: status equals: 0.
+		status := LibC uniqueInstance system: ('ln -s ''dirlink/../secret.txt'' ''{1}''' format: { trickyLink fullName }).
+		self assert: status equals: 0.
+		status := LibC uniqueInstance system: ('ln -s ''../../outside/secret.txt'' ''{1}''' format: { relLink fullName }).
+		self assert: status equals: 0.
+		status := LibC uniqueInstance system: ('ln -s ''loop/../b'' ''{1}''' format: { loopLink fullName }).
+		self assert: status equals: 0.
+		status := LibC uniqueInstance system: ('ln -s ''{1}/../b'' ''{2}''' format: { absLoopLink asAbsolute fullName. absLoopLink fullName }).
+		self assert: status equals: 0.
+
+		self assert: dirLink symlinkEntry targetFileReference equals: outsideDir resolve.
+		self assert: relLink symlinkEntry targetFileReference equals: secretFile resolve.
+		self assert: trickyLink symlinkEntry targetFileReference equals: secretFile resolve.
+		[
+			self should: [ loopLink symlinkEntry targetPath ] raise: FileException.
+			self should: [ (tempDir / 'web' / 'loop' / '..' / 'b') canonicalize ] raise: FileException.
+			self should: [ absLoopLink symlinkEntry targetPath ] raise: FileException ]
+			valueWithin: 500 milliSeconds
+			onTimeout: [ self fail: 'Looping symlink targetPath hung instead of signaling FileException' ] ]
+		ensure: [ tempDir ensureDeleteAll ]
+]
+
+{ #category : 'tests' }
 FSSymlinkTest >> testSymbolicLink [
 	"The delete visitor should not follow symbolic links and should delete them as a file."
 	| tempDir aDir bDir symbolicLink symlinkCommand status |
