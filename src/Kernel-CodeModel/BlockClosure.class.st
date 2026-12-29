@@ -861,7 +861,7 @@ BlockClosure >> whileFalse [
 	This is in case the message is sent to other than a literal block.
 	Evaluate the receiver, as long as its value is false."
 
-	self value ifFalse: [ self whileFalse ]
+	[ self value ] whileFalse
 ]
 
 { #category : 'controlling' }
@@ -870,7 +870,7 @@ BlockClosure >> whileFalse: aBlock [
 	This is in case the message is sent to other than a literal block.
 	Evaluate the argument, aBlock, as long as the value of the receiver is false."
 
-	self value ifFalse: [ aBlock value. self whileFalse: aBlock ].
+	[ self value ] whileFalse: [ aBlock value ].
 	^ nil
 ]
 
@@ -893,7 +893,7 @@ BlockClosure >> whileTrue [
 	This is in case the message is sent to other than a literal block.
 	Evaluate the receiver, as long as its value is true."
 
-	self value ifTrue: [ self whileTrue ]
+	[ self value ] whileTrue
 ]
 
 { #category : 'controlling' }
@@ -902,7 +902,7 @@ BlockClosure >> whileTrue: aBlock [
 	This is in case the message is sent to other than a literal block.
 	Evaluate the argument, aBlock, as long as the value of the receiver is true."
 
-	self value ifTrue: [ aBlock value. self whileTrue: aBlock ].
+	[ self value ] whileTrue: [ aBlock value ].
 	^ nil
 ]
 
