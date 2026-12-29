@@ -79,16 +79,25 @@ FastInflateStream >> decompressBlock: llTable with: dTable [
 			extra := (value bitShift: -16).
 			distance := value bitAnd: 16rFFFF.
 			extra > 0 ifTrue:[distance := distance + (self nextBits: extra)].
+			(distance < 1 or: [ distance > readLimit ]) ifTrue: [
+				^ self error: 'Invalid distance' ].
 			(readLimit + length >= collection size) ifTrue:[
 				bitBuf := oldBits.
 				bitPos := oldBitPos.
 				sourcePos := oldPos.
 				^self].
-			collection
-					replaceFrom: readLimit+1
-					to: readLimit + length
-					with: collection
-					startingAt: readLimit - distance + 1.
+			distance < length
+				ifTrue: [
+					1 to: length do: [ :i |
+						collection
+							at: readLimit + i
+							put: (collection at: readLimit - distance + i) ] ]
+				ifFalse: [
+					collection
+						replaceFrom: readLimit + 1
+						to: readLimit + length
+						with: collection
+						startingAt: readLimit - distance + 1 ].
 			readLimit := readLimit + length.
 		].
 	]

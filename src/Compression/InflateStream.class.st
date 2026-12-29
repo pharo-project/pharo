@@ -298,16 +298,25 @@ InflateStream >> decompressBlock: llTable with: dTable [
 			distance := #(1 2 3 4 5 7 9 13 17 25 33 49 65 97 129 193 257 385 513 769
 						1025 1537 2049 3073 4097 6145 8193 12289 16385 24577) at: value+1.
 			extra > 0 ifTrue:[distance := distance + (self nextBits: extra)].
+			(distance < 1 or: [ distance > readLimit ]) ifTrue: [
+				^ self error: 'Invalid distance' ].
 			(readLimit + length >= collection size) ifTrue:[
 				bitBuf := oldBits.
 				bitPos := oldBitPos.
 				sourcePos := oldPos.
 				^self].
-			collection
-					replaceFrom: readLimit+1
-					to: readLimit + length + 1
-					with: collection
-					startingAt: readLimit - distance + 1.
+			distance < length
+				ifTrue: [
+					1 to: length do: [ :i |
+						collection
+							at: readLimit + i
+							put: (collection at: readLimit - distance + i) ] ]
+				ifFalse: [
+					collection
+						replaceFrom: readLimit + 1
+						to: readLimit + length
+						with: collection
+						startingAt: readLimit - distance + 1 ].
 			readLimit := readLimit + length.
 		].
 	]
