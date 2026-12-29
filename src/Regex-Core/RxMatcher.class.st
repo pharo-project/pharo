@@ -317,13 +317,16 @@ RxMatcher >> makeQuantified: anRxmLink min: min max: max [
 	"Perform recursive poor-man's transformation of the {<min>,<max>} quantifiers."
 	| aMatcher |
 
+	"<atom>{0,0}          ==>  <empty>"
+	max = 0 ifTrue: [ ^ RxmLink new ].
+
 	"<atom>{,<max>}       ==>  (<atom>{1,<max>})?"
 	min = 0 ifTrue: [
 		^ self makeOptional: (self makeQuantified: anRxmLink min: 1 max: max) ].
 
 	"<atom>{<min>,}       ==>  <atom>{<min>-1, <min>-1}<atom>+"
 	max ifNil: [
-		^ (self makeQuantified: anRxmLink min: 1 max: min-1) pointTailTo: (self makePlus: anRxmLink copyChain) ].
+		^ (self makeQuantified: anRxmLink min: min-1 max: min-1) pointTailTo: (self makePlus: anRxmLink copyChain) ].
 
 	"<atom>{<max>,<max>}  ==>  <atom><atom> ... <atom>"
 	min = max
