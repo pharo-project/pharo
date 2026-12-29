@@ -318,6 +318,7 @@ ZnBufferedWriteStream >> truncate [
 ZnBufferedWriteStream >> truncate: anInteger [
 
 	self flushBuffer.
+	stream position > anInteger ifTrue: [ stream position: anInteger ].
 	stream truncate: anInteger
 ]
 

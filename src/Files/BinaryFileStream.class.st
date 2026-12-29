@@ -59,13 +59,14 @@ BinaryFileStream >> skip: n [
 { #category : 'positioning' }
 BinaryFileStream >> truncate [
 
-	self truncate: 0
+	self truncate: self position
 ]
 
 { #category : 'positioning' }
 BinaryFileStream >> truncate: pos [
 	"Truncate to this position"
 
+	self position > pos ifTrue: [ self position: pos ].
 	^ File truncate: handle to: pos
 ]
 

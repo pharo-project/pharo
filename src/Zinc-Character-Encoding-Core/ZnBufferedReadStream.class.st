@@ -101,6 +101,11 @@ ZnBufferedReadStream >> discardBuffer [
 	position := 1
 ]
 
+{ #category : 'testing' }
+ZnBufferedReadStream >> hasBufferedElements [
+	^ position <= limit
+]
+
 { #category : 'initialization' }
 ZnBufferedReadStream >> initialize [
 	super initialize.

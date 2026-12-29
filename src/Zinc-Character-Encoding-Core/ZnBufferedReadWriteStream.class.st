@@ -31,11 +31,15 @@ ZnBufferedReadWriteStream class >> on: writeStream [
 ]
 
 { #category : 'convenience' }
-ZnBufferedReadWriteStream class >> on: readStream do: block [
-	"Execute block with as argument a ZnBufferedReadStream on readStream.
-	Return the value of block."
+ZnBufferedReadWriteStream class >> on: aStream do: block [
+	"Execute block with as argument a ZnBufferedReadWriteStream on aStream,
+	making sure #flush is called at the end. Return the value of block."
 
-	^ block value: (self on: readStream)
+	| bufferedStream result |
+	bufferedStream := self on: aStream.
+	result := block value: bufferedStream.
+	bufferedStream closed ifFalse: [ bufferedStream flush ].
+	^ result
 ]
 
 { #category : 'testing' }
@@ -47,7 +51,7 @@ ZnBufferedReadWriteStream >> atEnd [
 { #category : 'accessing' }
 ZnBufferedReadWriteStream >> close [
 
-	writeStream flush.
+	self flush.
 	writeStream close
 ]
 
@@ -56,10 +60,10 @@ ZnBufferedReadWriteStream >> closed [
 	^ readStream closed
 ]
 
-{ #category : 'accessing' }
+{ #category : 'flushing' }
 ZnBufferedReadWriteStream >> flush [
 
-	self writingActionDo: [ writeStream flush ]
+	lastRead ifFalse: [ writeStream flush ]
 ]
 
 { #category : 'testing' }
@@ -190,6 +194,7 @@ ZnBufferedReadWriteStream >> setToEnd [
 
 { #category : 'accessing' }
 ZnBufferedReadWriteStream >> size [
+	self flush.
 	^ readStream size
 ]
 
@@ -242,9 +247,11 @@ ZnBufferedReadWriteStream >> writingActionDo: aBlock [
 
 	"Writing to the write stream.
 	We should
-	 - write the write stream
-	 - discard the read buffer (which may contain incorrect data)"
+	 - sync the underlying stream position if the read buffer read ahead
+	 - discard both buffers"
 	lastRead ifTrue: [
+		readStream hasBufferedElements ifTrue: [
+			self wrappedStream position: readStream position ].
 		writeStream discardBuffer ].
 	readStream discardBuffer.
 	^ aBlock ensure: [ lastRead := false ]
