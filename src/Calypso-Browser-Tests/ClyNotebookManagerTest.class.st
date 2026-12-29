@@ -38,17 +38,6 @@ ClyNotebookManagerTest >> compile: aString [
 	self updateBrowser
 ]
 
-{ #category : 'running' }
-ClyNotebookManagerTest >> runCase [
-	"The UI process also updates and draws the browser. With a higher priority, I am not interrupted by it."
-
-	| process priority |
-	process := Processor activeProcess.
-	priority := process priority.
-	process priority: Processor userInterruptPriority.
-	[ super runCase ] ensure: [ process priority: priority ]
-]
-
 { #category : 'helpers' }
 ClyNotebookManagerTest >> selectTab: aToolClass [
 
