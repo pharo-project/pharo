@@ -32,7 +32,7 @@ ReSharedVariableHasReferencesInDefiningClass >> violationMessageOn: aStream [
             nextPutAll: method printString;
             nextPutAll: ' references shared variable ';
             nextPutAll: variable;
-            nextPut: Character cr ]
+            newLine ]
 ]
 
 { #category : 'accessing' }

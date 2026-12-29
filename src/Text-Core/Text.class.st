@@ -695,6 +695,6 @@ Text >> withNoLineLongerThan: aNumber [
 				"eliminate spaces at beginning of next line"
 				lineStart := self indexOfAnyOf: CharacterSet separators complement startingAt: lineEnd ifAbsent: [pastEnd].
 				lineStart <= endWithoutDelimiters ]
-					whileTrue: [stream cr].
+					whileTrue: [stream newLine].
 				stream nextPutAll: (self copyFrom: pastEnd to: end) ] ].
 ]

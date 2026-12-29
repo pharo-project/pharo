@@ -155,6 +155,16 @@ PBBootstrap >> buildNumber: aBuildNumber [
 	buildNumber := aBuildNumber
 ]
 
+{ #category : 'pre-requisites' }
+PBBootstrap >> compileMissingHostMethods [
+	"The host image runs an older Pharo, which misses some methods the new Metacello uses. Compile them before loading Metacello.
+	String class>>#newLine exists since Pharo 15. Remove this method when the host image runs Pharo 15 or later, or when it does not load the new Metacello anymore."
+
+	(String class canUnderstand: #newLine) ifFalse: [
+		String class compile: 'newLine
+	^ self cr' classified: 'instance creation' ]
+]
+
 { #category : 'preparation' }
 PBBootstrap >> createHermesPackageListFiles [
 	"In order to not duplicate the packages to load by hermes in the baselines and in the build.sh file, we export the list of packages to load in files.
@@ -188,6 +198,9 @@ PBBootstrap >> ensureBaselineOfPharoBootstrap [
 
 	logger log: '[+] Patching Monticello'.
 	self updateMonticello.
+
+	logger log: '[+] Compiling the methods missing in the host image'.
+	self compileMissingHostMethods.
 
 	logger log: '[+] Loading new Metacello'.
 	self updatedMetacelloPackageNames do: [ :p |
