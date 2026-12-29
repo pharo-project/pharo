@@ -236,6 +236,15 @@ STON class >> fromStringWithComments: string [
 ]
 
 { #category : 'accessing' }
+STON class >> jsonReader [
+	"Shortcut to create a new STONReader instance configured to parse strict JSON"
+
+	^ STONReader new
+		jsonMode: true;
+		yourself
+]
+
+{ #category : 'accessing' }
 STON class >> jsonWriter [
 	"Shortcut to create a new STONWriter instance configured to output JSON"
 

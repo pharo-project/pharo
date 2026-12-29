@@ -36,10 +36,46 @@ MetacelloFileTreeBaselineTest >> testAnswersNoBaselineItDoesNotHold [
 ]
 
 { #category : 'tests' }
+MetacelloFileTreeBaselineTest >> testReadonlyRepositoryDoesNotWriteFiletreeFile [
+	| emptyDir repo secondDir secondRepo |
+	emptyDir := FileSystem memory / 'readonly-repo'.
+	emptyDir ensureCreateDirectory.
+	repo := MCFileTreeRepository new
+		readonly: true;
+		directory: emptyDir;
+		yourself.
+	self assert: repo repositoryProperties isDictionary.
+	self deny: (emptyDir / '.filetree') exists.
+
+	secondDir := FileSystem memory / 'readonly-after-directory'.
+	secondDir ensureCreateDirectory.
+	secondRepo := MCFileTreeRepository new
+		directory: secondDir;
+		readonly: true;
+		yourself.
+	self assert: secondRepo repositoryProperties isDictionary.
+	self deny: (secondDir / '.filetree') exists
+]
+
+{ #category : 'tests' }
 MetacelloFileTreeBaselineTest >> testReadsTheBaselineItHolds [
 
 	self writeBaselineOfFoo.
 	self assert: ((self repository baselineOf: 'Foo') detect: [ :each | each isMethodDefinition ]) selector equals: #baseline:
+]
+
+{ #category : 'tests' }
+MetacelloFileTreeBaselineTest >> testRejectsPolymorphicStonInMetadataFiles [
+	self writeBaselineOfFoo.
+	(directory / 'BaselineOfFoo.package' / 'BaselineOfFoo.class' / 'properties.json')
+		ensureDelete;
+		writeStreamDo: [ :stream | stream nextPutAll: 'Point[1,2]' ].
+	self should: [ self repository baselineOf: 'Foo' ] raise: STONReaderError.
+
+	(directory / '.filetree')
+		ensureDelete;
+		writeStreamDo: [ :stream | stream nextPutAll: 'Point[1,2]' ].
+	self should: [ self repository repositoryProperties ] raise: STONReaderError
 ]
 
 { #category : 'running' }

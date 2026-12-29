@@ -155,7 +155,7 @@ SpIconPacksFetchPresenter >> fetchPacks [
 	| jsonResponse fetchedJSONList |
 	[ 
 		fetchedJSONList := self class fetchJsonList.
-		((jsonResponse := STON fromString: fetchedJSONList) isDictionary)
+		((jsonResponse := STONJSON fromString: fetchedJSONList) isDictionary)
 			ifTrue: [ self checkAPILimitExceeded: jsonResponse ]
 			ifFalse: [ self jsonList: fetchedJSONList ]
 	]

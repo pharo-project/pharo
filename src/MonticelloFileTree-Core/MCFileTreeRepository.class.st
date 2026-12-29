@@ -107,6 +107,8 @@ MCFileTreeRepository >> basicStoreVersion: aVersion [
     ifTrue: [ 
       ^ self error: 'The filetree repository: ' , self description printString
             , ' was created read only.' ].
+  (self directory entries anySatisfy: [ :entry | entry name = '.filetree' ])
+    ifFalse: [ self writeRepositoryProperties ].
   MCFileTreeWriter fileOut: aVersion on: self
 ]
 
@@ -246,9 +248,8 @@ MCFileTreeRepository >> repositoryProperties [
 				detect: [ :entry | entry name = '.filetree' ]
 				ifFound: [ :configEntry | 
 					configEntry
-						readStreamDo: [ :fileStream | repositoryProperties := STON fromStream: fileStream ] ]
-				ifNone: [ repositoryProperties := self defaultRepositoryProperties.
-					self writeRepositoryProperties ] ].
+						readStreamDo: [ :fileStream | repositoryProperties := STONJSON fromStream: fileStream ] ]
+				ifNone: [ repositoryProperties := self defaultRepositoryProperties ] ].
 	^ repositoryProperties
 ]
 

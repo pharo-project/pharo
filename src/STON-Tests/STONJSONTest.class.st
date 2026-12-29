@@ -34,6 +34,20 @@ STONJSONTest >> testCircular [
 ]
 
 { #category : 'tests' }
+STONJSONTest >> testExponentBoundsAndNegativeIntegerExponent [
+	| decoded |
+	decoded := STONJSON fromString: '1e-2'.
+	self assert: decoded isFloat.
+	self assert: (decoded closeTo: 0.01).
+	self assert: ((STONJSON fromString: (STONJSON toString: decoded)) closeTo: 0.01).
+	[
+		self should: [ STONJSON fromString: '1e999999999' ] raise: STONReaderError.
+		self should: [ STONJSON fromString: '1e-999999999' ] raise: STONReaderError ]
+		valueWithin: 500 milliSeconds
+		onTimeout: [ self fail: 'JSON exponent bomb timed out' ]
+]
+
+{ #category : 'tests' }
 STONJSONTest >> testFloats [
 	self assert: (STONJSON toString: 1.0) equals: '1.0'.
 	self assert: (STONJSON toString: 0.0) equals: '0.0'.
@@ -106,6 +120,46 @@ STONJSONTest >> testOrderedDictionary [
 		assertCollection: dict asArray hasSameElements: odict asArray;
 		assert: dict equals: odict dictionary;
 		deny: dict asArray equals: odict asArray
+]
+
+{ #category : 'tests' }
+STONJSONTest >> testRejectsPolymorphicObjectsAndEnforcesStrictJsonReader [
+	| props |
+	#(
+		'Point[1,2]'
+		'Bag{#a:2}'
+		'FILE[''/etc/passwd'']'
+		'[1,@1]'
+		'@1'
+		'1/2'
+		'1/3s2'
+		'["a":1]'
+		'{1:2}'
+		'{"a":Point[1,2]}'
+		'-'
+		'-.5'
+		'1.'
+	) do: [ :nonJson |
+		self
+			should: [ STONJSON fromString: nonJson ]
+			raise: STONReaderError ].
+
+	"Tonel .properties and legacy Cypress .ston compatibility (symbols/single-quoted strings without polymorphic objects)"
+	props := STONJSON fromStream: '{ #format : #tonel }' readStream.
+	self assert: (props at: #format) equals: #tonel.
+	self assert: (STONJSON fromString: '{ } }') equals: Dictionary new.
+
+	"Strict RFC 8259 JSON mode via STON jsonReader additionally rejects symbols, single-quoted strings, and nil"
+	#(
+		'#symbol'
+		'''singleQuoted'''
+		'nil'
+		'{#a:1}'
+		'"\''"'
+	) do: [ :stonLiteral |
+		self
+			should: [ (STON jsonReader on: stonLiteral readStream) next ]
+			raise: STONReaderError ]
 ]
 
 { #category : 'tests' }

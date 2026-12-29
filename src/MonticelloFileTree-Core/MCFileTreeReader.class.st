@@ -57,7 +57,7 @@ MCFileTreeReader >> addClassAndMethodDefinitionsFromEntry: classEntry [
 		detect: [ :entry | self isPropertyFile: entry ]
 		ifFound: [ :propertyEntry | 
 			propertyEntry
-				readStreamDo: [ :fileStream | classPropertiesDict := STON fromStream: fileStream ] ].
+				readStreamDo: [ :fileStream | classPropertiesDict := STONJSON fromStream: fileStream ] ].
 	entries
 		detect: [ :entry | entry name = 'README.md' ]
 		ifFound: [ :commentEntry | 
@@ -69,7 +69,7 @@ MCFileTreeReader >> addClassAndMethodDefinitionsFromEntry: classEntry [
 		ifFound: [ :propertyEntry | 
 			propertyEntry
 				readStreamDo:
-					[ :fileStream | "Issue 33: https://github.com/dalehenrich/filetree/issues/33" methodPropertiesDict := STON fromStream: fileStream ] ].
+					[ :fileStream | "Issue 33: https://github.com/dalehenrich/filetree/issues/33" methodPropertiesDict := STONJSON fromStream: fileStream ] ].
 	self
 		addClassDefinitionFrom: classPropertiesDict
 		comment: classComment withInternalLineEndings.
@@ -125,14 +125,14 @@ MCFileTreeReader >> addExtensionClassAndMethodDefinitionsFromEntry: classEntry [
 		detect: [ :entry | self isPropertyFile: entry ]
 		ifFound: [ :propertyEntry | 
 			propertyEntry
-				readStreamDo: [ :fileStream | classPropertiesDict := STON fromStream: fileStream ] ].
+				readStreamDo: [ :fileStream | classPropertiesDict := STONJSON fromStream: fileStream ] ].
 	methodPropertiesDict := Dictionary new.
 	entries
 		detect: [ :entry | self isMethodPropertyFile: entry ]
 		ifFound: [ :propertyEntry | 
 			propertyEntry
 				readStreamDo:
-					[ :fileStream | "Issue 33: https://github.com/dalehenrich/filetree/issues/33" methodPropertiesDict := STON fromStream: fileStream ] ].
+					[ :fileStream | "Issue 33: https://github.com/dalehenrich/filetree/issues/33" methodPropertiesDict := STONJSON fromStream: fileStream ] ].
 	self
 		addMethodDefinitionsForClass: (classPropertiesDict at: 'name')
 		methodProperties: methodPropertiesDict
@@ -189,7 +189,7 @@ MCFileTreeReader >> addTraitAndMethodDefinitionsFromEntry: classEntry [
 		detect: [ :entry | self isPropertyFile: entry ]
 		ifFound: [ :propertyEntry | 
 			propertyEntry
-				readStreamDo: [ :fileStream | classPropertiesDict := STON fromStream: fileStream ] ].
+				readStreamDo: [ :fileStream | classPropertiesDict := STONJSON fromStream: fileStream ] ].
 	entries
 		detect: [ :entry | entry name = 'README.md' ]
 		ifFound: [ :commentEntry | 
@@ -202,7 +202,7 @@ MCFileTreeReader >> addTraitAndMethodDefinitionsFromEntry: classEntry [
 		ifFound: [ :propertyEntry | 
 			propertyEntry
 				readStreamDo:
-					[ :fileStream | "Issue 33: https://github.com/dalehenrich/filetree/issues/33" methodPropertiesDict := STON fromStream: fileStream ] ].
+					[ :fileStream | "Issue 33: https://github.com/dalehenrich/filetree/issues/33" methodPropertiesDict := STONJSON fromStream: fileStream ] ].
 	self
 		addTraitDefinitionFrom: classPropertiesDict
 		comment: classComment withInternalLineEndings.
