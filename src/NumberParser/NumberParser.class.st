@@ -146,10 +146,23 @@ NumberParser >> expected: aString [
 	Therefore format errors on numbers are rare (arbitrary) occurences (see callers).
 	If the first character of a stream is a digit (or a minus followed by a digit), these occurences are even more rare."
 
-	| errorString |
+	| errorString outermostContext current failOuterCode |
 
 	errorString := aString , ' expected'.
-	failBlock ifNotNil: [ ^ failBlock cull: errorString cull: sourceStream position + 1 ].
+	failBlock ifNotNil: [
+		failOuterCode := failBlock isBlock ifTrue: [ failBlock compiledBlock outerCode ].
+		outermostContext := thisContext.
+		current := outermostContext sender.
+		[ current isNotNil
+			and: [ current closure ~~ failBlock
+			and: [ current method ~~ failOuterCode
+			and: [ (current isBlockContext not
+				and: [ current receiver == self
+				and: [ current selector == #expected: ] ]) not ] ] ] ] whileTrue: [
+			(current isBlockContext not and: [ current receiver == self ])
+				ifTrue: [ outermostContext := current ].
+			current := current sender ].
+		^ outermostContext return: (failBlock cull: errorString cull: sourceStream position + 1) ].
 	self error: 'Reading a number failed: ' , errorString
 ]
 
@@ -245,7 +258,7 @@ NumberParser >> nextElementaryLargeIntegerBase: aRadix [
 	lastWasUnderscore := false.
 	
 	(sourceStream peekFor: $_)
-		ifTrue: [ self expected: 'No leading underscore in numeric token'].
+		ifTrue: [ ^ self expected: 'No leading underscore in numeric token' ].
 	
 	[value isLarge or: [(char := sourceStream next) isNil
 		or: [digit := char digitValue.
@@ -262,7 +275,7 @@ NumberParser >> nextElementaryLargeIntegerBase: aRadix [
 			sourceStream peek = $_ ifTrue: [ 
 				lastWasUnderscore := true.
 				sourceStream next ] ].
-	lastWasUnderscore ifTrue: [ self expected: 'No trailing underscore in numeric token' ].
+	lastWasUnderscore ifTrue: [ ^ self expected: 'No trailing underscore in numeric token' ].
 	
 	^value
 ]
@@ -273,6 +286,8 @@ NumberParser >> nextFraction [
 	numerator := self nextInteger.
 	(sourceStream peekFor: $/) ifFalse: [^numerator].
 	denominator := self nextInteger.
+	(denominator = 0 and: [ failBlock isNotNil ])
+		ifTrue: [ ^ self expected: 'non-zero denominator' ].
 	^numerator / denominator
 ]
 
@@ -438,7 +453,7 @@ NumberParser >> nextUnsignedIntegerBase: aRadix [
 
 	| value |
 	value := self nextUnsignedIntegerOrNilBase: aRadix.
-	value ifNil: [^self expected: ('a digit between 0 and ' copyWith: (Character digitValue: (aRadix min: 36) - 1))].
+	value ifNil: [^self expected: ('a digit between 0 and ' copyWith: (Character digitValue: ((aRadix min: 36) max: 2) - 1))].
 	^value
 ]
 
@@ -534,10 +549,7 @@ NumberParser >> readExponent [
 		
 	"If the exponent is bigger than our max exponent, we return an error"
 	exponent > self maxExponent
-		ifTrue: [ 
-				self expected: 'Exponent is larger than ' , self maxExponent printString , ' (Check Settings)'.
-				exponent := 0.
-				^ false ].
+		ifTrue: [ ^ self expected: 'Exponent is larger than ' , self maxExponent printString , ' (Check Settings)' ].
 		
 	eneg ifTrue: [ exponent := exponent negated ].
 	^ true
@@ -556,7 +568,7 @@ NumberParser >> readNamedFloatOrFail [
 		ifTrue: [^ neg
 			ifTrue: [Float infinity negated]
 			ifFalse: [Float infinity]].
-	^self expected: 'a digit between 0 and ' , (String with: (Character digitValue: base - 1))
+	^ self expected: ('a digit between 0 and ' copyWith: (Character digitValue: ((base min: 36) max: 2) - 1))
 ]
 
 { #category : 'private - parsing' }

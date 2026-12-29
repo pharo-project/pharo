@@ -30,6 +30,97 @@ NumberParserTest >> testFail [
 ]
 
 { #category : 'tests - Fail' }
+NumberParserTest >> testFailOnInvalidRadixMantissa [
+
+	#( '16r-XYZ' '16rXYZ' '16r.5' '16r-.5' '2r2' ) do: [ :input |
+		| captured |
+		self assert: (NumberParser parse: input onError: [ nil ]) isNil.
+		self assert: (NumberParser parse: input onError: [ 42 ]) equals: 42.
+		captured := nil.
+		self
+			assert: (NumberParser parse: input onError: [ :msg | captured := msg ])
+			equals: captured.
+		self assert: captured isNotNil ]
+]
+
+{ #category : 'tests - Fail' }
+NumberParserTest >> testFailOnLargeBaseWithoutDigits [
+
+	| message |
+	message := (NumberParser on: '~')
+		failBlock: [ :msg | msg ];
+		nextNumberBase: 40.
+	self assert: message equals: 'a digit between 0 and Z expected'.
+	self
+		assert: ((NumberParser on: '')
+			failBlock: [ 42 ];
+			nextNumberBase: 64)
+		equals: 42.
+	self
+		assert: ((NumberParser on: 'x')
+			failBlock: [ 42 ];
+			nextNumberBase: 0)
+		equals: 42
+]
+
+{ #category : 'tests - Fail' }
+NumberParserTest >> testFailOnMalformedUnderscores [
+
+	#( '_123' '123_' '12__34' '1.5_e2' '1e_2' '123456789012345678901234567890_' ) do: [ :input |
+		self assert: (NumberParser parse: input onError: [ nil ]) isNil.
+		self assert: (NumberParser parse: input onError: [ 42 ]) equals: 42 ].
+	self
+		assert: ((NumberParser on: '_123')
+			failBlock: [ nil ];
+			nextElementaryLargeIntegerBase: 10)
+		isNil
+]
+
+{ #category : 'tests - Fail' }
+NumberParserTest >> testFailOnOverflowingExponent [
+
+	#( '1.5e99999' '1e99999' '-2.5e-99999' ) do: [ :input |
+		self assert: (NumberParser parse: input onError: [ nil ]) isNil.
+		self assert: (NumberParser parse: input onError: [ 42 ]) equals: 42 ].
+	self
+		assert: ((NumberParser on: '10e99999')
+			failBlock: [ nil ];
+			nextInteger)
+		isNil.
+	self
+		assert: ((NumberParser on: '12/xyz')
+			failBlock: [ nil ];
+			nextFraction)
+		isNil
+]
+
+{ #category : 'tests - Fail' }
+NumberParserTest >> testFailOnZeroDenominatorFraction [
+
+	| parser |
+	#( '1/0' '-5/0' '0/0' '1/00' '1/2r0' ) do: [ :input |
+		self
+			assert: ((NumberParser on: input)
+				failBlock: [ nil ];
+				nextFraction)
+			isNil.
+		self
+			assert: ((NumberParser on: input)
+				failBlock: [ 42 ];
+				nextFraction)
+			equals: 42 ].
+	self should: [ (NumberParser on: '1/0') nextFraction ] raise: ZeroDivide.
+
+	parser := NumberParser on: '16rXYZ'.
+	parser failBlock: [
+		parser
+			on: '1/0';
+			failBlock: [ 99 ];
+			nextFraction ].
+	self assert: parser nextNumber equals: 99
+]
+
+{ #category : 'tests - Fail' }
 NumberParserTest >> testFailParsingGarbage [
 
 	| failed |
@@ -46,6 +137,34 @@ NumberParserTest >> testFailParsingGarbage [
 				 nextInteger)
 		equals: 42;
 		assert: failed
+]
+
+{ #category : 'tests - Fail' }
+NumberParserTest >> testFailUnwindsAcrossBlockAndEnsureFrames [
+
+	| parserClass unwound |
+	parserClass := NumberParser newAnonymousSubclass.
+	parserClass compile: 'nextNumber
+		^ [ [ super nextNumber + 1 ]
+			on: Warning
+			do: [ :warning | warning resume ] ]
+			ensure: [ maxExponent := 777 ]'.
+
+	unwound := parserClass new
+		on: '10';
+		failBlock: [ 42 ];
+		yourself.
+	self assert: unwound nextNumber equals: 11.
+	self assert: unwound maxExponent equals: 777.
+
+	unwound := parserClass new
+		on: '16rXYZ';
+		failBlock: [ 42 ];
+		yourself.
+	self assert: unwound nextNumber equals: 42.
+	self assert: unwound maxExponent equals: 777.
+
+	self assert: (parserClass parse: '16rXYZ' onError: [ nil ]) isNil
 ]
 
 { #category : 'tests - Fail' }
