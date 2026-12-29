@@ -143,13 +143,21 @@ TestResource class >> resetOrAddResourcesTo: aCollection [
 
 { #category : 'running' }
 TestResource class >> resetResources: topLevelResources [
-	"Reset all imperfectly-set-up resources while gathering the rest for ordered resetting."
 
-	| availableResources |
-	availableResources := OrderedCollection new: topLevelResources size.
+	self resetResources: topLevelResources keeping: #()
+]
+
+{ #category : 'running' }
+TestResource class >> resetResources: topLevelResources keeping: keptResources [
+	"Reset all imperfectly-set-up resources while gathering the rest for ordered resetting. Do not reset keptResources, nor the resources that they need."
+
+	| kept availableResources |
+	kept := OrderedCollection new.
+	keptResources do: [:each | each resetOrAddResourcesTo: kept].
+	availableResources := kept copy.
 	topLevelResources
 		do: [:each | each resetOrAddResourcesTo: availableResources].
-	availableResources reverseDo: [:each | each reset]
+	(availableResources allButFirst: kept size) reverseDo: [:each | each reset]
 ]
 
 { #category : 'accessing' }

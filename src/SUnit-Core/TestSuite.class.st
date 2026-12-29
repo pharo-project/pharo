@@ -15,7 +15,8 @@ Class {
 		'resources',
 		'name',
 		'announcer',
-		'randomGenerator'
+		'randomGenerator',
+		'outerResources'
 	],
 	#category : 'SUnit-Core-Kernel',
 	#package : 'SUnit-Core',
@@ -71,7 +72,8 @@ TestSuite >> cleanTestCase: aTestCase [
 { #category : 'private' }
 TestSuite >> cleanTestSuite: aTestSuite [
 
-	aTestSuite testSuiteAnnouncer: nil
+	aTestSuite testSuiteAnnouncer: nil.
+	aTestSuite outerResources: nil
 ]
 
 { #category : 'running' }
@@ -79,11 +81,17 @@ TestSuite >> debug [
 
 	| result |
 	result := TestResult new.
-	self runWith: [ :test |
-			[ test debug: result ] ensure: [
-					result dispatchResultsIntoHistory.
-					self testSuiteAnnouncer announce: (TestSuiteEnded result: result) ] ].
+	self debug: result.
 	^ result
+]
+
+{ #category : 'running' }
+TestSuite >> debug: aResult [
+
+	self runWith: [ :test |
+			[ test debug: aResult ] ensure: [
+					aResult dispatchResultsIntoHistory.
+					self testSuiteAnnouncer announce: (TestSuiteEnded result: aResult) ] ]
 ]
 
 { #category : 'accessing' }
@@ -117,6 +125,19 @@ TestSuite >> name: aString [
 	name := aString
 ]
 
+{ #category : 'accessing' }
+TestSuite >> outerResources [
+	"The resources of the suites that run me. They reset them, I do not. There are none when I am run alone."
+
+	^ outerResources ifNil: [ #() ]
+]
+
+{ #category : 'accessing' }
+TestSuite >> outerResources: anArray [
+
+	outerResources := anArray
+]
+
 { #category : 'private' }
 TestSuite >> prepareTestCase: aTestCase [
 
@@ -129,7 +150,8 @@ TestSuite >> prepareTestCase: aTestCase [
 { #category : 'private' }
 TestSuite >> prepareTestSuite: aTestSuite [
 	
-	aTestSuite testSuiteAnnouncer: self testSuiteAnnouncer
+	aTestSuite testSuiteAnnouncer: self testSuiteAnnouncer.
+	aTestSuite outerResources: self resources asArray , self outerResources
 ]
 
 { #category : 'private' }
@@ -252,7 +274,7 @@ TestSuite >> suite [
 
 { #category : 'running' }
 TestSuite >> tearDown [
-	self resourceClass resetResources: self resources
+	self resourceClass resetResources: self resources keeping: self outerResources
 ]
 
 { #category : 'announcing' }
