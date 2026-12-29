@@ -2138,10 +2138,10 @@ StringTest >> testWithInternetLineEndings [
 { #category : 'tests - converting' }
 StringTest >> testWithNoLineLongerThan [
 
-	self assert: ('Hello World' withNoLineLongerThan: 5) equals: ('Hello' , String cr , 'World').
+	self assert: ('Hello World' withNoLineLongerThan: 5) equals: ('Hello' , String newLine , 'World').
 
 	self assert: ('Sample text to line break at some point' withNoLineLongerThan: 28)
-		  equals: ('Sample text to line break at' , String cr , 'some point').
+		  equals: ('Sample text to line break at' , String newLine , 'some point').
 
 	self assert: ('Sample text' , String cr , 'to line break' , String cr , 'at some point' withNoLineLongerThan: 28)
 		  equals: ('Sample text' , String cr , 'to line break' , String cr , 'at some point')

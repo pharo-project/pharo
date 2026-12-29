@@ -350,14 +350,14 @@ ClyCommandDeclarationGenerator >> sourceOfDeclaration: conversions selector: aSe
 			  stream
 				  nextPutAll: aSelector;
 				  nextPutAll: ' aCommandMap';
-				  cr;
-				  cr;
+				  newLine;
+				  newLine;
 				  tab;
 				  nextPutAll: '<calypsoCommands>'.
 			  statements
 				  do: [ :statement |
 						  stream
-							  cr;
+							  newLine;
 							  tab;
 							  nextPutAll: statement ]
 				  separatedBy: [ stream nextPut: $. ] ]
