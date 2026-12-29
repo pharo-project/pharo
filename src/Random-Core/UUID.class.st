@@ -90,7 +90,7 @@ UUID class >> nilUUID [
 UUID class >> randomGenerator [
 	"I am used by String>>#asAlphaNumeric:extraChars:mergeUID:. I don't know a better place to save this generator even if it's not used by UUID."
 
-	RandomGenerator ifNil: [ RandomGenerator := Random new ]
+	^ RandomGenerator ifNil: [ RandomGenerator := Random new ]
 ]
 
 { #category : 'comparing' }

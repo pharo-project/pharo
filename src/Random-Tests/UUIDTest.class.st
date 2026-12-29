@@ -54,6 +54,20 @@ UUIDTest >> testNilUUID [
 ]
 
 { #category : 'tests' }
+UUIDTest >> testRandomGenerator [
+
+	| generator uid |
+	generator := UUID randomGenerator.
+	self assert: generator class equals: Random.
+	self assert: UUID randomGenerator identicalTo: generator.
+
+	uid := 'Monticello' asAlphaNumeric: 31 extraChars: nil mergeUID: 10.
+	self assert: uid size equals: 31.
+	self assert: (uid beginsWith: 'Monticello_').
+	self assert: ((uid allButFirst: 'Monticello_' size) allSatisfy: #isAlphaNumeric)
+]
+
+{ #category : 'tests' }
 UUIDTest >> testString [
 
 	| s1 s2 s3 |
