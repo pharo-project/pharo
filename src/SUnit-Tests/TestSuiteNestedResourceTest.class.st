@@ -57,11 +57,26 @@ TestSuiteNestedResourceTest >> suiteOf: aCollection [
 		  yourself
 ]
 
+{ #category : 'utilities' }
+TestSuiteNestedResourceTest >> suiteWithABrokenResource [
+	"SimpleTestResourceA needs SimpleTestResourceA1, which works, and SimpleTestResourceA2, which the tests prevent."
+
+	^ self suiteOf: ((1 to: 2) collect: [ :each | self suiteOf: { (SimpleBlockTestCase needing: { SimpleTestResourceA } do: [ ]) } ])
+]
+
 { #category : 'running' }
 TestSuiteNestedResourceTest >> tearDown [
 
 	self resetResources.
 	super tearDown
+]
+
+{ #category : 'tests' }
+TestSuiteNestedResourceTest >> testDebugResetsAResourceThatABrokenOneNeeds [
+
+	SimpleTestResourceA2 preventAvailabilityDuring: [
+		self should: [ self suiteWithABrokenResource debug ] raise: self classForTestResult failure ].
+	self deny: SimpleTestResourceA1 isAlreadyAvailable
 ]
 
 { #category : 'tests' }
@@ -105,6 +120,15 @@ TestSuiteNestedResourceTest >> testResourceThatOnlyInnerSuitesHaveIsResetByEach 
 	self assertSeenOnceSetUp: 2.
 	self assert: onlyInner asIdentitySet size equals: 2.
 	onlyInner do: [ :each | self assert: each runningState equals: each stoppedStateSymbol ]
+]
+
+{ #category : 'tests' }
+TestSuiteNestedResourceTest >> testRunResetsAResourceThatABrokenOneNeeds [
+
+	| result |
+	result := SimpleTestResourceA2 preventAvailabilityDuring: [ self suiteWithABrokenResource run ].
+	self assert: result failureCount equals: 2.
+	self deny: SimpleTestResourceA1 isAlreadyAvailable
 ]
 
 { #category : 'tests' }
