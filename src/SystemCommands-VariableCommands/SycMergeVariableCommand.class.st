@@ -93,7 +93,7 @@ SycMergeVariableCommand >> prepareFullExecution [
 
 	super prepareFullExecution.
 	variable := self context lastSelectedVariable.
-	newName := StBrowserSearchPresenter searchConfiguring: [ :presenter :dialog |
+	newName := self context browser searchConfiguring: [ :presenter :dialog |
 			           dialog title: 'Select a variable'.
 			           presenter items: (self context browser itemsForQuery: ClyAllInstanceVariablesQuery sorted inScope: (ClyClassScope of: variable definingClass) withInheritedScope) ]
 ]

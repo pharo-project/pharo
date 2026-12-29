@@ -47,3 +47,15 @@ ClyBrowserMorph >> isMethodSelected: aMethod [
 
 	^self methodSelection includesActualObject: aMethod
 ]
+
+{ #category : '*Calypso-SystemTools-Core' }
+ClyBrowserMorph >> searchConfiguring: aBlock [
+	"Open the search dialog that aBlock configures, see StBrowserSearchPresenter class>>#searchConfiguring:.
+	The answer is for this browser, so the dialog closes with it. A browser in a tab also closes with the window of its group."
+
+	^ StBrowserSearchPresenter searchConfiguring: [ :presenter :dialog |
+		  self ownerChain
+			  select: [ :each | each isSystemWindow ]
+			  thenDo: [ :window | window announcer weak when: WindowClosed send: #close to: dialog ].
+		  aBlock value: presenter value: dialog ]
+]

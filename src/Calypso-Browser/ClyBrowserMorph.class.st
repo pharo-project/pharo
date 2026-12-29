@@ -302,7 +302,7 @@ ClyBrowserMorph >> changeStateOf: aQueryView by: aBlock [
 { #category : 'opening/closing' }
 ClyBrowserMorph >> close [
 	| currentWindow |
-	currentWindow := self window.
+	currentWindow := self window ifNil: [ ^ self "already closed" ].
 
 	(currentWindow ownerThatIsA: GroupWindowMorph) ifNotNil: [ :group |
 		^ self okToChange ifTrue: [
