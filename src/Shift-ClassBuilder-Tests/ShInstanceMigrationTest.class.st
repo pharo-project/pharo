@@ -80,6 +80,32 @@ ShInstanceMigrationTest >> testModificationThatKeepsTheShapeOfTheInstancesMigrat
 ]
 
 { #category : 'tests' }
+ShInstanceMigrationTest >> testReadOnlyInstancesThatBecomeWeakAreWritable [
+	"The virtual machine has no read-only weak object nor ephemeron"
+
+	{
+		WeakLayout.
+		EphemeronLayout } do: [ :layoutClass |
+			| instance |
+			root := classFactory make: [ :builder |
+				        builder
+					        layoutClass: VariableLayout;
+					        slots: #( a b ) ].
+			instance := root new: 1.
+			instance
+				instVarNamed: #a put: self;
+				beReadOnlyObject.
+
+			self redefine: root with: [ :builder | builder layoutClass: layoutClass ].
+
+			self assert: root classLayout class identicalTo: layoutClass.
+			self assert: instance class identicalTo: root.
+			self assert: (instance instVarNamed: #a) identicalTo: self.
+			self deny: instance isReadOnlyObject.
+			self assertHierarchyIsConsistent ]
+]
+
+{ #category : 'tests' }
 ShInstanceMigrationTest >> testSlotThatDoesNotChangeRunsNoCode [
 	"Its definition is the same, so it stores its value in the same way: the installer copies the field"
 

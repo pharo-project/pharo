@@ -338,10 +338,10 @@ ShClassModification >> needsToRebuild: anOldClass from: anOldDefinition [
 
 { #category : 'private' }
 ShClassModification >> object: anObject isReadOnly: aBoolean [
-	"As Object>>#setIsReadOnlyObject:, without a message to anObject, which can be a proxy"
+	"As Object>>#setIsReadOnlyObject:, without a message to anObject, which can be a proxy. The virtual machine refuses read-only weak objects and ephemerons: an instance that becomes one stays writable. This is no error, as the classes are already replaced"
 
 	<primitive: 164 error: errorCode>
-	^ self primitiveFailed
+	^ nil
 ]
 
 { #category : 'planning' }
