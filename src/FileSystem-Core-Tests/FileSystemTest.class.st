@@ -702,6 +702,15 @@ FileSystemTest >> testReferenceTo [
 ]
 
 { #category : 'tests' }
+FileSystemTest >> testResolveEmptyCollectionThatIsNotAString [
+
+	| reference |
+	reference := filesystem / 'griffle'.
+	self should: [ reference resolve: #[  ] ] raise: MessageNotUnderstood.
+	self should: [ reference resolve: '' asText ] raise: MessageNotUnderstood
+]
+
+{ #category : 'tests' }
 FileSystemTest >> testResolveEmptyString [
 	| reference |
 	reference := filesystem / 'griffle'.
@@ -738,6 +747,15 @@ FileSystemTest >> testSlashEmptyString [
 	self assert: reference / '' equals: reference.
 	self assert: reference / '' / 'plonk' equals: reference / 'plonk'.
 	self assert: filesystem / '' equals: filesystem root
+]
+
+{ #category : 'tests' }
+FileSystemTest >> testWithoutExtensionOfFileWithOnlyAnExtension [
+
+	| reference |
+	reference := filesystem / 'plonk' / '.griffle'.
+	self assert: reference withoutExtension equals: reference.
+	self assert: (filesystem / 'plonk' / 'a.griffle') withoutExtension equals: filesystem / 'plonk' / 'a'
 ]
 
 { #category : 'tests' }

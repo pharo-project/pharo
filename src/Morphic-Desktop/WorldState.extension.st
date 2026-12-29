@@ -114,7 +114,11 @@ WorldState >> saveAs [
 		             chooseForSaveFileReference: 'Save Image as?'
 		             extensions: #( 'image' )
 		             path: Smalltalk imageFile nextVersion.
-	reference ifNotNil: [ Smalltalk saveAs: reference parent / (reference basenameWithoutExtension: 'image') ]
+	reference ifNotNil: [
+		"a file named .image has no name before the extension"
+		Smalltalk saveAs: ((reference basenameWithoutExtension: 'image')
+				 ifEmpty: [ reference ]
+				 ifNotEmpty: [ :name | reference parent / name ]) ]
 ]
 
 { #category : '*Morphic-Desktop' }
