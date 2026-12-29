@@ -17,7 +17,8 @@ Class {
 		'sslSession',
 		'in',
 		'out',
-		'connecting'
+		'connecting',
+		'decryptedBuffer'
 	],
 	#category : 'Zodiac-Core',
 	#package : 'Zodiac-Core'
@@ -29,16 +30,18 @@ ZdcSecureSocketStream >> accept [
 
 	| count result |
 	self resetEncryptedBuffers.
+	decryptedBuffer ifNotNil: [ decryptedBuffer reset ].
 	count := 0.
 	connecting := true.
-	[ self sslSession isConnected ] whileFalse: [
-		count := self readEncryptedBytes: in startingAt: 1 count: in size.
-		result := self sslSession accept: in from: 1 to: count into: out.
-		result < -1 ifTrue: [
-			^ self sslException: 'accept failed' code: result ].
-		result > 0 ifTrue: [
-			self flushEncryptedBytes: out startingAt: 1 count: result ] ].
-	connecting := false
+	[
+		[ self sslSession isConnected ] whileFalse: [
+			count := self readEncryptedBytes: in startingAt: 1 count: in size.
+			result := self sslSession accept: in from: 1 to: count into: out.
+			result < -1 ifTrue: [
+				^ self sslException: 'accept failed' code: result ].
+			result > 0 ifTrue: [
+				self flushEncryptedBytes: out startingAt: 1 count: result ] ] ]
+		ensure: [ connecting := false ]
 ]
 
 { #category : 'testing' }
@@ -48,6 +51,7 @@ ZdcSecureSocketStream >> atEnd [
 	available at the socket, and the socket must be closed"
 
 	readBuffer isEmpty ifFalse: [ ^ false ].
+	(decryptedBuffer isNotNil and: [ decryptedBuffer isEmpty not ]) ifTrue: [ ^ false ].
 	socket ifNotNil: [ "Try reading (there might stil be data in the SSL session) and test again"
 		[ self fillReadBufferNoWait ]
 			on: ConnectionClosed
@@ -65,6 +69,9 @@ ZdcSecureSocketStream >> close [
 		sslSession ifNotNil: [
 			sslSession destroy.
 			sslSession := nil ].
+		decryptedBuffer ifNotNil: [
+			decryptedBuffer close.
+			decryptedBuffer := nil ].
 		ZdcByteArrayManager current recycle: in; recycle: out.
 		in := out := nil ]
 ]
@@ -75,15 +82,38 @@ ZdcSecureSocketStream >> connect [
 
 	| count result |
 	self resetEncryptedBuffers.
+	decryptedBuffer ifNotNil: [ decryptedBuffer reset ].
 	count := 0.
 	connecting := true.
-	[ (result := self sslSession connect: in from: 1 to: count into: out) = 0 ] whileFalse: [
-		result < -1 ifTrue: [
-			^ self sslException: 'connect failed' code: result ].
-		result > 0 ifTrue: [
-			self flushEncryptedBytes: out startingAt: 1 count: result ].
-		count := self readEncryptedBytes: in startingAt: 1 count: in size ].
-	connecting := false
+	[
+		[ (result := self sslSession connect: in from: 1 to: count into: out) = 0 ] whileFalse: [
+			result < -1 ifTrue: [
+				^ self sslException: 'connect failed' code: result ].
+			result > 0 ifTrue: [
+				self flushEncryptedBytes: out startingAt: 1 count: result ].
+			count := self readEncryptedBytes: in startingAt: 1 count: in size ] ]
+		ensure: [ connecting := false ]
+]
+
+{ #category : 'private - in' }
+ZdcSecureSocketStream >> copyDecryptedCount: processedCount into: bytes startingAt: offset maxCount: count [
+	| copyCount remaining |
+	copyCount := processedCount min: count.
+	bytes
+		replaceFrom: offset
+		to: offset + copyCount - 1
+		with: out
+		startingAt: 1.
+	remaining := processedCount - copyCount.
+	remaining > 0 ifTrue: [
+		decryptedBuffer ifNil: [
+			decryptedBuffer := ZdcIOBuffer onByteArrayOfSize: (16 + 1) * 1024 ].
+		decryptedBuffer compact.
+		decryptedBuffer
+			next: remaining
+			putAll: out
+			startingAt: copyCount + 1 ].
+	^ copyCount
 ]
 
 { #category : 'private - in' }
@@ -91,25 +121,41 @@ ZdcSecureSocketStream >> fillBytes: bytes startingAt: offset count: count [
 	"Ask to read count elements into bytes starting at offset. Do not wait. Return read count.
 	Overwritten: decrypt and if necessary ask the socket for encrypted data using a super call."
 
-	| processedCount inCount |
+	| processedCount inCount copyCount |
+	count <= 0 ifTrue: [ ^ 0 ].
+	(decryptedBuffer isNotNil and: [ decryptedBuffer isEmpty not ])
+		ifTrue: [
+			copyCount := count min: decryptedBuffer availableForReading.
+			bytes
+				replaceFrom: offset
+				to: offset + copyCount - 1
+				with: decryptedBuffer buffer
+				startingAt: decryptedBuffer contentsStart.
+			decryptedBuffer advanceReadPointer: copyCount.
+			^ copyCount ].
 	self resetEncryptedBuffers.
 	"The SSL session might contain left over state, get it"
 	processedCount := self sslSession decrypt: in from: 1 to: 0 into: out.
-	"We explicitly ignore possible errors here"
-	processedCount > 0
-		ifTrue: [
-			bytes replaceFrom: offset to: offset + processedCount - 1 with: out startingAt: 1.
-			^ processedCount ].
+	processedCount < -1 ifTrue: [
+		^ self sslException: 'decrypt failed' code: processedCount ].
+	processedCount > 0 ifTrue: [
+		^ self
+			copyDecryptedCount: processedCount
+			into: bytes
+			startingAt: offset
+			maxCount: count ].
 	"Now, get new encrypted bytes and decrypt if needed"
 	inCount := self fillEncryptedBytes: in startingAt: 1 count: in size.
-	inCount > 0
-		ifTrue: [
-			processedCount := self sslSession decrypt: in from: 1 to: inCount into: out.
-			"We explicitly ignore possible errors here"
-			processedCount > 0
-				ifTrue: [
-					bytes replaceFrom: offset to: offset + processedCount - 1 with: out startingAt: 1.
-					^ processedCount ] ].
+	inCount > 0 ifTrue: [
+		processedCount := self sslSession decrypt: in from: 1 to: inCount into: out.
+		processedCount < -1 ifTrue: [
+			^ self sslException: 'decrypt failed' code: processedCount ].
+		processedCount > 0 ifTrue: [
+			^ self
+				copyDecryptedCount: processedCount
+				into: bytes
+				startingAt: offset
+				maxCount: count ] ].
 	^ 0
 ]
 
@@ -178,6 +224,7 @@ ZdcSecureSocketStream >> isDataAvailable [
 	This does not block."
 
 	readBuffer isEmpty ifFalse: [ ^ true ].
+	(decryptedBuffer isNotNil and: [ decryptedBuffer isEmpty not ]) ifTrue: [ ^ true ].
 	socket ifNotNil: [ "Try reading (there might stil be data in the SSL session) and test again"
 		[ self fillReadBufferNoWait ]
 			on: ConnectionClosed
