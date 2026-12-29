@@ -74,10 +74,26 @@ LibC >> currentProcessId [
 ]
 
 { #category : 'api - accessing' }
-LibC >> fgetc: stream [
-	"Get character from stream."
+LibC >> ffiFgetc: stream [
 
-	 ^self ffiCall: #(int* fgetc(void* stream))
+	^ self ffiCall: #(int fgetc(void* stream))
+]
+
+{ #category : 'api - piping' }
+LibC >> ffiPipeClose: stream [
+
+	^ self ffiCall: (OSPlatform current isWindows
+		ifTrue: [ #(int _pclose(void* stream)) ]
+		ifFalse: [ #(int pclose(void* stream)) ])
+]
+
+{ #category : 'api - accessing' }
+LibC >> fgetc: stream [
+	"Get character from stream, returning byte value 0..255 or -1 on EOF/error."
+
+	(stream isNil or: [ stream isNull ])
+		ifTrue: [ self error: 'Cannot read from NULL stream' ].
+	^ self ffiFgetc: stream
 ]
 
 { #category : 'api - accessing' }
@@ -130,9 +146,9 @@ LibC >> pipe: command mode: mode [
 LibC >> pipeClose: stream [
 	"Close the given pipe stream."
 
-	^self ffiCall: (OSPlatform current isWindows
-							ifTrue: [ #(int* _pclose(void* stream)) ]
-							ifFalse: [ #(int* pclose(void* stream)) ])
+	(stream isNil or: [ stream isNull ])
+		ifTrue: [ self error: 'Cannot close NULL stream' ].
+	^ self ffiPipeClose: stream
 ]
 
 { #category : 'api - pseudo-terminals' }
@@ -149,14 +165,18 @@ LibC >> read: fildes buffer: buf size: nbyte [
 
 { #category : 'process actions' }
 LibC >> resultOfCommand: cmd [
-	|file last s |
+	| file last bytes |
 	file := self pipe: cmd mode: 'r'.
-	s := String new writeStream.
-	[[ last := (self fgetc: file) value.
-	  last = 16rFFFFFFFF ] whileFalse: [
-			s nextPut: (Character value: last)
-	]] ensure: [ self pipeClose: file ].
-	^s contents
+	(file isNil or: [ file isNull ])
+		ifTrue: [ self error: 'Failed to open command pipe' ].
+	bytes := ByteArray new writeStream.
+	[
+		[ (last := self fgetc: file) = -1 ]
+			whileFalse: [ bytes nextPut: (last bitAnd: 16rFF) ] ]
+		ensure: [ self pipeClose: file ].
+	^ [ bytes contents utf8Decoded ]
+		on: ZnCharacterEncodingError
+		do: [ bytes contents asString ]
 ]
 
 { #category : 'process actions' }
