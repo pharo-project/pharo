@@ -38,16 +38,16 @@ ObjCLibrary >> nsStringOf: aString [
 
 	| class selector encoded param |
 	class := self lookupClass: 'NSString'.
-	selector:= self lookupSelector: 'stringWithUTF8String:'.
+	selector := self lookupSelector: 'stringWithUTF8String:'.
 
 	encoded := aString utf8Encoded.
 	param := ByteArray new: encoded size + 1.
+	param replaceFrom: 1 to: encoded size with: encoded startingAt: 1.
+	param at: encoded size + 1 put: 0.
 	param pinInMemory.
 
-	LibC memCopy: encoded to: param size: encoded size.
-	param at: encoded size + 1 put: 0.
-
-	^ self sendMessage: selector to: class with: param
+	^ [ self sendMessage: selector to: class with: param ]
+		ensure: [ param unpinInMemory ]
 ]
 
 { #category : 'utilities - objectiveC' }

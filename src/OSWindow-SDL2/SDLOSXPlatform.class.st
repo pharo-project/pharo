@@ -24,9 +24,7 @@ SDLOSXPlatform >> afterSetWindowTitle: aString onWindow: aOSSDLWindow [
 
 	selector := ObjCLibrary uniqueInstance lookupSelector: 'setTitleWithRepresentedFilename:'.
 
-	ObjCLibrary uniqueInstance sendMessage: selector to: cocoaWindow getHandle with: aParam.
-
-	ObjCLibrary uniqueInstance release: aParam
+	ObjCLibrary uniqueInstance sendMessage: selector to: cocoaWindow getHandle with: aParam
 ]
 
 { #category : 'private - initialization' }
@@ -51,9 +49,7 @@ SDLOSXPlatform >> allowTouchpadInertia [
 		sendMessage: setBoolForKeySel
 		to: standardUserDefaults
 		with: (ExternalAddress fromAddress: 1)
-		with: key.
-		
-	ObjCLibrary uniqueInstance release: key.
+		with: key
 ]
 
 { #category : 'operations' }
