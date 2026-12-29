@@ -64,9 +64,3 @@ RxmLookahaed >> matchAgainst: aMatcher [
 RxmLookahaed >> positive: aBoolean [
 	positive := aBoolean
 ]
-
-{ #category : 'building' }
-RxmLookahaed >> terminateWith: aNode [
-	lookahead terminateWith: aNode.
-	super terminateWith: aNode
-]

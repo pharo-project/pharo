@@ -739,9 +739,11 @@ RxMatcher >> syntaxEpsilon [
 { #category : 'double dispatch' }
 RxMatcher >> syntaxLookaround: lookaroundNode [
 	"Double dispatch from the syntax tree.
-	Special link can handle lookarounds (look ahead, positive and negative)."
+	Special link can handle lookarounds (look ahead, positive and negative).
+	The links of a lookaround end with it: #buildFrom: does not terminate all the branches it can be in."
 	| piece |
 	piece := lookaroundNode piece dispatchTo: self.
+	piece terminateWith: RxmTerminator new.
 	^ (RxmLookahaed with: piece) positive: lookaroundNode isPositive
 ]
 

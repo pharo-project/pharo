@@ -1043,6 +1043,15 @@ RxMatcherTest >> testHenry137 [
 	self runRegex: #('\((.*), (.*)\)' '(a, b)' true (2 'a' 3 'b'))
 ]
 
+{ #category : 'tests - extensions' }
+RxMatcherTest >> testLookaheadInAlternative [
+
+	self deny: ('c(x|(?!a)b)' asRegex search: 'ca').
+	self assert: ('cb' matchesRegex: 'c(x|(?!a)b)').
+	self assert: ('cab' matchesRegex: 'c(x|(?=ab)a)b').
+	self deny: ('caa' matchesRegex: 'c(x|(?=ab)a)a')
+]
+
 { #category : 'tests - protocol' }
 RxMatcherTest >> testMatches [
 	| matcher |
@@ -1115,6 +1124,14 @@ RxMatcherTest >> testMatchingRangesIn [
 			self assert: range first equals: expected removeFirst.
 			self assert: range last equals: expected removeFirst ].
 	self assertEmpty: expected
+]
+
+{ #category : 'tests - extensions' }
+RxMatcherTest >> testOptionalLookahead [
+
+	self assert: ('a' matchesRegex: '(?!a)?a').
+	self assert: ('cab' matchesRegex: 'c((?=ab)a)?b').
+	self assert: ('ca' matchesRegex: 'c(?!a){0,2}a')
 ]
 
 { #category : 'tests - extensions' }
