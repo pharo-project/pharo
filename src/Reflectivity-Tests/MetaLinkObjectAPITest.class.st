@@ -9,6 +9,20 @@ Class {
 	#tag : 'Base'
 }
 
+{ #category : 'asserting' }
+MetaLinkObjectAPITest >> assertLinkToInstVarOf: aTrait option: option isOn: nodes [
+
+	| link |
+	link := self link.
+	aTrait link: link toSlotNamed: #instVar option: option.
+	self assertCollection: link nodes hasSameElements: nodes.
+	nodes do: [ :node | self assert: node hasMetaLinks ].
+
+	link uninstall.
+	self assertEmpty: link nodes.
+	nodes do: [ :node | self deny: node hasMetaLinks ]
+]
+
 { #category : 'initialization' }
 MetaLinkObjectAPITest >> link [
 	^ MetaLink new
@@ -456,4 +470,20 @@ MetaLinkObjectAPITest >> testLinkToTempVarNameWrites [
 
 	self assert: tag size equals: 2.
 	self assert: (tag allSatisfy: [ :t | t == instance ])
+]
+
+{ #category : 'class api' }
+MetaLinkObjectAPITest >> testLinkTraitToSlotNamed [
+
+	{
+		TReflectivityExamples.
+		TReflectivityExamples class } do: [ :trait |
+			| read write |
+			read := (trait >> #instVar) ast statements first value.
+			write := (trait >> #instVar:) ast statements first.
+			self assertLinkToInstVarOf: trait option: #read isOn: { read }.
+			self assertLinkToInstVarOf: trait option: #write isOn: { write }.
+			self assertLinkToInstVarOf: trait option: #all isOn: {
+				read.
+				write } ]
 ]
