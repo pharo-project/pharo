@@ -316,7 +316,9 @@ Symbol class >> with: aCharacter [
 
 { #category : 'instance creation' }
 Symbol class >> withAll: aCollection [
-	^ (String withAll: aCollection) asSymbol
+
+	(aCollection isCollection and: [ aCollection isSequenceable not ]) ifTrue: [ ^ (String withAll: aCollection) asSymbol ].
+	^ self newFrom: aCollection
 ]
 
 { #category : 'copying' }
