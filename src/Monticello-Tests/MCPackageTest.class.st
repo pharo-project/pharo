@@ -10,7 +10,7 @@ Class {
 MCPackageTest >> aMethodRemoved: anEvent [
 	"Force cleaning of the protocol."
 
-	(anEvent protocol name = self mockExtensionProtocol and: [ anEvent methodClass == MCSnapshotTest ]) ifTrue: [
+	(anEvent protocol name = self mockExtensionProtocol asSymbol and: [ anEvent methodClass == MCSnapshotTest ]) ifTrue: [
 		anEvent methodClass removeProtocolIfEmpty: self mockExtensionProtocol ]
 ]
 

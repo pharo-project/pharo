@@ -251,19 +251,20 @@ FileLocatorTest >> testLocalDirectory [
 
 { #category : 'tests - compatibility' }
 FileLocatorTest >> testMoveTo [
-	| old new |
+	| suffix old new |
+	suffix := UUID new asString36.
 	[
-		old := FileLocator imageDirectory / 'testMoveTo_old'.
+		old := FileLocator imageDirectory / ('testMoveTo_old-' , suffix).
 		old ensureCreateFile.
 
-		new := FileLocator home / 'testMoveTo_new'.
+		new := FileLocator home / ('testMoveTo_new-' , suffix).
 		old moveTo: new.
 
 		self deny: old exists.
 		self assert: new exists.
 	] ensure: [
-		old ensureDelete.
-		new ensureDelete.
+		old ifNotNil: [ old ensureDelete ].
+		new ifNotNil: [ new ensureDelete ].
 	]
 ]
 

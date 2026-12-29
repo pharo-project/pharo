@@ -68,6 +68,22 @@ BehaviorTest >> testAllMethods [
 ]
 
 { #category : 'tests' }
+BehaviorTest >> testAllReferencesTo [
+	| result |
+	result := SystemNavigation new allReferencesTo: Point binding.
+	result do: [ :each | self assert: (each compiledMethod hasLiteral: Point binding) ].
+	self assert: (result anySatisfy: [ :each | each methodClass = self class and: [ each selector = #testAllReferencesTo ] ]).
+
+	result := SystemNavigation new allReferencesTo: #printOn:.
+	result do: [ :each | self assert: (each compiledMethod refersToLiteral: #printOn:) ].
+	self assert: (result anySatisfy: [ :each | each methodClass = self class and: [ each selector = #testAllReferencesTo ] ]).
+
+	result := SystemNavigation new allReferencesTo: #+.
+	result do: [ :each | self assert: ((each compiledMethod sendsSelector: #+) or: [ each compiledMethod refersToLiteral: #+ ]) ].
+	self assert: (result anySatisfy: [ :each | each methodClass = self class and: [ each selector = #testAllReferencesTo ] ])
+]
+
+{ #category : 'tests' }
 BehaviorTest >> testAllSelectors [
 	self assert: ProtoObject allSelectors asSet equals: ProtoObject selectors asSet.
 	self assert: Object allSelectors asSet equals: (Object selectors asSet union: ProtoObject selectors).

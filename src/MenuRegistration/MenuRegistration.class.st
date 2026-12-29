@@ -452,6 +452,14 @@ MenuRegistration >> printOn: aStream [
 		<< ' ) '
 ]
 
+{ #category : 'accessing' }
+MenuRegistration >> registerIn: aDictionary [
+	"Register myself and all my children by name. When several items have the same name, the first one wins, as in #itemNamed:"
+
+	aDictionary at: self name ifAbsentPut: [ self ].
+	self itemList ifNotNil: [ :items | items do: [ :item | item registerIn: aDictionary ] ]
+]
+
 { #category : 'initialization' }
 MenuRegistration >> release [
 	itemList := nil

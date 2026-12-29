@@ -796,10 +796,23 @@ EncoderForSistaV1 class >> readsSelfFor: compiledMethod [
 { #category : 'instruction stream support' }
 EncoderForSistaV1 class >> readsThisContextFor: compiledMethod [
 	"Answer whether compiledMethod reads thisContext"
+	| scanner extended |
+	scanner := InstructionStream on: compiledMethod.
+	"With an extension, this bytecode pushes thisProcess"
+	extended := false.
+	^ scanner scanFor:
+		[:instr | (instr = 82 and: [ extended not ]) or: [ extended := instr = 225. false ] ]
+]
+
+{ #category : 'instruction stream support' }
+EncoderForSistaV1 class >> readsThisProcessFor: compiledMethod [
+	"Answer whether compiledMethod reads thisProcess: push thisContext (82) with Extend B = 1"
 	| scanner |
 	scanner := InstructionStream on: compiledMethod.
-	^ scanner scanFor:
-		[:instr |  instr = 82 ]
+	^ scanner scanFor: [ :instr |
+		  instr = 225 and: [
+			  (compiledMethod at: scanner pc + 1) = 1 and: [
+				  (compiledMethod at: scanner pc + 2) = 82 ] ] ]
 ]
 
 { #category : 'bytecode decoding' }

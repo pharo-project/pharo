@@ -9,7 +9,7 @@ Class {
 { #category : 'tests' }
 RBExtractMethodToComponentRefactoringTest >> testExtractMethodAtEndOfMethodThatNeedsReturn [
 	| refactoring class selectorsSize |
-	refactoring := RBExtractMethodToComponentRefactoring extract: (52 to: 133) from: #openEditor in: RBLintRuleTestData.
+	refactoring := RBExtractMethodToComponentRefactoring model: (self modelOnTestClassesAnd: { Collection }) extract: (52 to: 133) from: #openEditor in: RBLintRuleTestData.
 	self setupMethodNameFor: refactoring toReturn: #foo:.
 	refactoring selfArgumentName:'asdf'.
 	self setupVariableToMoveToFor: refactoring toReturn: 'rules'.
@@ -66,7 +66,7 @@ RBExtractMethodToComponentRefactoringTest >> testFailureNonExistantSelector [
 { #category : 'tests' }
 RBExtractMethodToComponentRefactoringTest >> testMoveWithoutSelfReference [
 	| refactoring class selectorsSize |
-	refactoring := RBExtractMethodToComponentRefactoring extract: (118 to: 285) from: #copyDictionary: in: OCReadBeforeWrittenTester.
+	refactoring := RBExtractMethodToComponentRefactoring model: (self modelOnTestClassesAnd: { Dictionary. OCReadBeforeWrittenTester }) extract: (118 to: 285) from: #copyDictionary: in: OCReadBeforeWrittenTester.
 	self setupMethodNameFor: refactoring toReturn: #copyWithAssociations.
 	self setupVariableToMoveToFor: refactoring toReturn: 'aDictionary'.
 	self setupVariableTypesFor: refactoring toReturn: (Array with: (refactoring model classNamed: #Dictionary)).

@@ -143,10 +143,10 @@ ChunkImportTestCase >> testImportAClass [
 	class := self importAClass.
 	self assert: class superclass equals: Object.
 	self assert: #CodeImportTestCaseTestClass equals: class name.
-	self assert: (class instVarNames includes: 'var1').
-	self assert: (class instVarNames includes: 'var2').
-	self assert: (class instVarNames includes: 'var3').
-	self assert: class package name equals: 'Generated-CodeImport-Tests-Garbage'
+	self assert: (class instVarNames includes: #var1).
+	self assert: (class instVarNames includes: #var2).
+	self assert: (class instVarNames includes: #var3).
+	self assert: class package name equals: #'Generated-CodeImport-Tests-Garbage'
 ]
 
 { #category : 'tests' }
@@ -204,7 +204,7 @@ ChunkImportTestCase >> testImportAMethodWithSpacesInItsCategory [
 	CodeImporter evaluateString: ('!{1} methodsFor: ''some protocol'' stamp: ''GuillermoPolito 5/2/2012 13:35''!someMethod
 	^true' format: { class name asString }).
 
-	self assert: (class >> #someMethod) protocolName equals: 'some protocol'
+	self assert: (class >> #someMethod) protocolName equals: #'some protocol'
 ]
 
 { #category : 'tests' }

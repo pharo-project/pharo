@@ -19,11 +19,6 @@ Class {
 }
 
 { #category : 'visitor' }
-AthensPathSegment >> accept: aVisitor [
-	self subclassResponsibility
-]
-
-{ #category : 'visitor' }
 AthensPathSegment >> convertWith: anObject [
 	self subclassResponsibility
 ]

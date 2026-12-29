@@ -12,6 +12,11 @@ Class {
 	#tag : 'Installer'
 }
 
+{ #category : 'notifications' }
+ShiftAnonymousClassInstaller >> announceModificationOf: aClass from: anAnnouncementCopy [
+	"An anonymous class is not announced, as in #notifyChanges"
+]
+
 { #category : 'accessing' }
 ShiftAnonymousClassInstaller >> comment: newClass [
 ]

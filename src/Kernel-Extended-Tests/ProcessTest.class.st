@@ -445,6 +445,17 @@ ProcessTest >> testIsTerminatedAfterSelfTermination [
 	self assert: process isTerminated
 ]
 
+{ #category : 'tests' }
+ProcessTest >> testIsTerminatedForProcessSubclass [
+
+	| subclass process |
+	subclass := Process newAnonymousSubclass.
+	process := subclass forContext: [ 3 ] asContext priority: Processor activePriority.
+	self deny: process isTerminated.
+	process terminate.
+	self assert: process isTerminated
+]
+
 { #category : 'tests - termination' }
 ProcessTest >> testIsTerminatingForcedTermination [
 	| process unwound started terminator unwindChecks terminationSemaphore |
@@ -701,13 +712,13 @@ ProcessTest >> testResumeAfterBCR [
 	executedReturnTwo := false.
 	error := false.
 	sync := Semaphore new.
-	[[sync signal.
-	      [expr ifTrue: [^1].
+	[[[[expr ifTrue: [^1].
 	       executedReturnTwo := true. ^2]
 	        on: BlockCannotReturn
 	        do: #resume]
 			on: Error
-			do: [error := true]] fork.
+			do: [error := true]]
+		ensure: [sync signal]] fork.
 	sync wait.
 	self deny: executedReturnTwo.
 	self assert: error

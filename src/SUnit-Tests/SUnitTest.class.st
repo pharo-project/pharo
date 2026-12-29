@@ -130,7 +130,7 @@ SUnitTest >> hangedTestDueToFailedChildProcess [
 
 	self failedChildProcessTest.
 
-	150 milliSeconds wait
+	5 seconds wait
 ]
 
 { #category : 'testing' }
@@ -147,7 +147,7 @@ SUnitTest >> hasSetup [
 SUnitTest >> longRunningTest [
 
 	self timeLimit: 10 milliSeconds.
-	20 milliSeconds wait
+	5 seconds wait
 ]
 
 { #category : 'helpers' }

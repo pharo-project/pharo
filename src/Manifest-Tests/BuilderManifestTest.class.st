@@ -252,6 +252,17 @@ BuilderManifestTest >> testDateOfToDo [
 ]
 
 { #category : 'tests' }
+BuilderManifestTest >> testFalsePositiveOfAbsentPackage [
+
+	manifestBuilder
+		compileSelector: (manifestBuilder selectorFalsePositiveOf: 'test' version: 0)
+		returnValue: '#(#(#(#RGPackageDefinition #(#''Manifest-Absent-Package'')) #''2025-02-22T10:33:41+00:00''))'.
+
+	self assertEmpty: (manifestBuilder falsePositiveOf: 'test' version: 0).
+	self deny: (manifestBuilder isFalsePositive: MFClassA package onRule: 'test' version: 0)
+]
+
+{ #category : 'tests' }
 BuilderManifestTest >> testInstallFalsePositive [
 
 	self deny: (manifestBuilder hasFalsePositiveOf: 'test' version: 0).

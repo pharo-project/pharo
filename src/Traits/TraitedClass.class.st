@@ -138,7 +138,7 @@ TraitedClass >> hasTraitComposition [
 { #category : 'testing' }
 TraitedClass >> includesLocalSelector: aSymbol [
 	<reflection: 'Class structural inspection - Shared pool inspection'>
-	^ self isLocalSelector: aSymbol
+	^ self localMethodDict includesKey: aSymbol
 ]
 
 { #category : 'testing' }
@@ -163,12 +163,6 @@ TraitedClass >> isLocalAliasSelector: aSymbol [
 	in my trait composition."
 
 	^ self traitComposition isLocalAliasSelector: aSymbol
-]
-
-{ #category : 'testing' }
-TraitedClass >> isLocalSelector: aSelector [
-	<reflection: 'Class structural inspection - Selectors and methods inspection'>
-	^ self localMethodDict includesKey: aSelector
 ]
 
 { #category : 'accessing' }

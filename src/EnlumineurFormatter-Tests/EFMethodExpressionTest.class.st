@@ -277,7 +277,7 @@ EFMethodExpressionTest >> spaceIndentConfiguration [
 { #category : 'tests' }
 EFMethodExpressionTest >> testBasic [
 	| expr source |
-	expr := OCParser parseMethod: 'aMethod <pragma> "aComment" body'.
+	expr := OCParser parseMethod: 'aMethod "aComment" <pragma> body'.
 	configurationSelector := #basicConfiguration.
 	source := self newFormatter format: expr.
 	self assert: source equals:
@@ -290,7 +290,7 @@ EFMethodExpressionTest >> testBasic [
 { #category : 'tests' }
 EFMethodExpressionTest >> testBasic2 [
 	| expr source |
-	expr := OCParser parseMethod: 'aMethod <pragma1> <pragma2> "aComment1" "aComment2"  body'.
+	expr := OCParser parseMethod: 'aMethod "aComment1" "aComment2" <pragma1> <pragma2> body'.
 	configurationSelector := #newLineBetweenTopCommentsConfiguration.
 	source := self newFormatter format: expr.
 	self assert: source equals:
@@ -305,7 +305,7 @@ EFMethodExpressionTest >> testBasic2 [
 { #category : 'tests' }
 EFMethodExpressionTest >> testBasicSpaceIndent [
 	| expr source |
-	expr := OCParser parseMethod: 'aMethod <pragma> "aComment" body'.
+	expr := OCParser parseMethod: 'aMethod "aComment" <pragma> body'.
 	configurationSelector := #spaceIndentConfiguration.
 	source := self newFormatter format: expr.
 	self assert: source equals:

@@ -922,9 +922,7 @@ DebugPointTest >> testTwoDebugPointsOnSameTargetBothActivate [
 
 	| his node2 |
 	"watches the values of argument variable `anId`"
-	node2 := (DummyTestClass methods select: [ :method |
-		          method name = 'DummyTestClass>>#id:' ]) first ast children
-		         second children first children first children first.
+	node2 := (DummyTestClass >> #id:) ast assignmentNodes first value.
 	dp := DebugPointManager installNew: WatchDebugPoint on: node2.
 	dp2 := DebugPointManager installNew: WatchDebugPoint on: node2.
 	his := OrderedCollection new.
@@ -997,9 +995,7 @@ DebugPointTest >> testWatchDebugPoint [
 
 	| his node2 |
 	"watches the values of argument variable `anId`"
-	node2 := (DummyTestClass methods select: [ :method |
-		          method name = 'DummyTestClass>>#id:' ]) first ast children
-		         second children first children first children first.
+	node2 := (DummyTestClass >> #id:) ast assignmentNodes first value.
 	dp := DebugPointManager installNew: WatchDebugPoint on: node2.
 	his := OrderedCollection new.
 
