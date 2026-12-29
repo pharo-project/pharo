@@ -22,14 +22,23 @@ DelaySemaphoreScheduler >> initializeTicker: aDelayTicker suspendedDelaysHeap: a
 
 { #category : 'initialization' }
 DelaySemaphoreScheduler >> schedule: aDelay [
-	"This is the front-half of scheduling a delay. For back-half see #timingPrioritySchedule:"
+	"This is the front-half of scheduling a delay. For back-half see #scheduleAtTimingPriority"
 
-	"Only one signal is sent when delay expires. Check if that is already spoken for"
-	aDelay beingWaitedOn ifTrue: [^self error: 'This Delay has already been scheduled.'].
-
-	readyToSchedule wait.  "Starts signalled. Resignalled from back-end #scheduleAtTimingPriority"
-	delayToStart := aDelay.
-	timingSemaphore signal. "Transfer execution to back-end #scheduleAtTimingPriority"
+	| assigned |
+	aDelay beingWaitedOn ifTrue: [ ^ self error: 'This Delay has already been scheduled.' ].
+	assigned := false.
+	readyToSchedule
+		consumeForHandoff: [
+			delayToStart := aDelay.
+			assigned := true.
+			timingSemaphore signal ]
+		ifNotTransferred: [
+			assigned not or: [
+				delayToStart == aDelay
+					ifTrue: [
+						delayToStart := nil.
+						true ]
+					ifFalse: [ false ] ] ]
 ]
 
 { #category : 'initialization' }
@@ -43,9 +52,20 @@ DelaySemaphoreScheduler >> scheduleAtTimingPriority [
 
 { #category : 'initialization' }
 DelaySemaphoreScheduler >> unschedule: aDelay [
-	readyToUnschedule  wait.  "Starts signalled. Resignalled from back-end #unscheduleAtTimingPriority"
-	delayToStop := aDelay.
-	timingSemaphore signal. "Transfer execution to back-end #unscheduleAtTimingPriority"
+	| assigned |
+	assigned := false.
+	readyToUnschedule
+		consumeForHandoff: [
+			delayToStop := aDelay.
+			assigned := true.
+			timingSemaphore signal ]
+		ifNotTransferred: [
+			assigned not or: [
+				delayToStop == aDelay
+					ifTrue: [
+						delayToStop := nil.
+						true ]
+					ifFalse: [ false ] ] ]
 ]
 
 { #category : 'initialization' }
