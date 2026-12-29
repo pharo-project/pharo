@@ -1044,6 +1044,16 @@ RxMatcherTest >> testHenry137 [
 ]
 
 { #category : 'tests - extensions' }
+RxMatcherTest >> testLookaheadAtStartOfAlternative [
+	"The characters that can start a match are not only those of the other alternatives"
+
+	self assert: ('(?=a)a|b' asRegex search: 'a').
+	self assert: ('b|(?!a)c' asRegex search: 'c').
+	self assert: ('ac' matchesRegex: '((?=a)a)*c').
+	self deny: ('b|(?!a)a' asRegex search: 'a')
+]
+
+{ #category : 'tests - extensions' }
 RxMatcherTest >> testLookaheadInAlternative [
 
 	self deny: ('c(x|(?!a)b)' asRegex search: 'ca').
