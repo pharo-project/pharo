@@ -10,14 +10,11 @@ echo $(date -u) "Bootstrap: Beginning to build the new image"
 SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" ; pwd -P)"
 . ${SCRIPTS}/envvars.sh
 
-set_version_variables
-
 # A POSIX variable
 OPTIND=1         # Reset in case getopts has been used previously in the shell.
 
 function show_help {
-  echo
-  "Pharo Build Script
+  echo "Pharo Build Script
   ==================
   This script assumes the existence of a new uninitialized image. Then it proceeds to its initialization and loading metacello on its.
   * Step 1:
@@ -75,6 +72,8 @@ done
 shift $((OPTIND-1))
 [ "$1" = "--" ] && shift
 
+set_version_variables
+
 if [ -z "${ARCH_DESCRIPTION}" ]; then
   echo "No architecture specified. Please set the BOOTSTRAP_ARCH environment variable or use the -a argument";
   exit 1;
@@ -131,7 +130,7 @@ ${VM} "${COMPILER_IMAGE_NAME}.image" perform --save BasicHermesTool load: --as-a
 
 # Now that System-Version is loaded, we can initialize the version.
 # Step 2 needs it: FilesSourcesManager class>>initialize reads SystemVersion current.
-${VM} "${COMPILER_IMAGE_NAME}.image" perform  --save SystemVersion setMajor:minor:patch:suffix:build:commitHash: ${PHARO_MAJOR} ${PHARO_MINOR} ${PHARO_PATCH} ${PHARO_SUFFIX} ${BUILD_NUMBER} ${PHARO_COMMIT_HASH}
+${VM} "${COMPILER_IMAGE_NAME}.image" perform --save SystemVersion setMajor:minor:patch:suffix:build:commitHash: "${PHARO_MAJOR}" "${PHARO_MINOR}" "${PHARO_PATCH}" "${PHARO_SUFFIX}" "${BUILD_NUMBER}" "${PHARO_COMMIT_HASH}"
 
 # Step 2: the loadHermes command installs the rest, tolerating undeclared variables
 # that later packages of the list define.

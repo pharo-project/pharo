@@ -8,7 +8,7 @@
 # answers if we are in a release commit (tagged with vMAJOR.MINOR.PATCH[-EXTRA])
 function is_release_build() {
 	set -f
-	local versionTag=$(git tag --list --points-at HEAD | grep -E "^v[0-9]+\.[0-9]+.[0-9]+(\-[a-zA-Z0-9_]+)?$")
+	local versionTag=$(git tag --list --points-at HEAD | grep -E "^v[0-9]+\.[0-9]+\.[0-9]+(\-[a-zA-Z0-9_.-]+)?$")
     set +f
 	if [ "${versionTag}" == "" ]; then
         echo 0
@@ -51,12 +51,17 @@ function set_version_common() {
 	# HACK: Since this may beforehand a PR branch, I do not have all information I need. I assume I will have a tag indicating Pharo version.
 	# Note: do not use `--first-parent` here, since Jenkins is crazy and use the PR as the first parent wheras useful version information in the targeted branch.
     # Set the common env vars extracting version information. Requires that prefix and suffix are set beforehand
-    PHARO_MAJOR="$(git describe --tags --first-parent | cut -d'-' -f 1 | cut -c 2- | cut -d'.' -f 1-1)"
-    PHARO_MINOR="$(git describe --tags --first-parent | cut -d'-' -f 1 | cut -c 2- | cut -d'.' -f 2-2)"
-    PHARO_PATCH="$(git describe --tags --first-parent | cut -d'-' -f 1 | cut -c 2- | cut -d'.' -f 3-3)"
+	local rawTag="${1:-$(git describe --tags --first-parent)}"
+    PHARO_MAJOR="$(echo "${rawTag}" | cut -d'-' -f 1 | cut -c 2- | cut -d'.' -f 1-1)"
+    PHARO_MINOR="$(echo "${rawTag}" | cut -d'-' -f 1 | cut -c 2- | cut -d'.' -f 2-2)"
+    PHARO_PATCH="$(echo "${rawTag}" | cut -d'-' -f 1 | cut -c 2- | cut -d'.' -f 3-3)"
 
-	# This will answer "Pharo7.0-PR"
-	PHARO_NAME_PREFIX="Pharo${PHARO_MAJOR}.${PHARO_MINOR}-${PHARO_SUFFIX}"
+	# This will answer "Pharo7.0-PR" when PHARO_SUFFIX is non-empty, or "Pharo7.0" on a plain vX.Y.Z release tag
+	if [ -n "${PHARO_SUFFIX}" ]; then
+		PHARO_NAME_PREFIX="Pharo${PHARO_MAJOR}.${PHARO_MINOR}-${PHARO_SUFFIX}"
+	else
+		PHARO_NAME_PREFIX="Pharo${PHARO_MAJOR}.${PHARO_MINOR}"
+	fi
     # This will answer "70"
 	PHARO_SHORT_VERSION="${PHARO_MAJOR}${PHARO_MINOR}"
 }
@@ -64,10 +69,20 @@ function set_version_common() {
 # sets variables when we are in a release build
 function set_version_release_variables() {
 	# I'm a release, I have all values needed in a TAG
-	# This will answer "Pharo7.0"
-    
-    PHARO_SUFFIX=""
-    set_version_common
+	# Prefer an exact final vX.Y.Z tag on HEAD over pre-release tags on the same commit.
+	local versionTag
+	set -f
+	versionTag=$(git tag --list --points-at HEAD | grep -E "^v[0-9]+\.[0-9]+\.[0-9]+$" | sort -V | tail -n 1 || true)
+	if [ -z "${versionTag}" ]; then
+		versionTag=$(git tag --list --points-at HEAD | grep -E "^v[0-9]+\.[0-9]+\.[0-9]+\-[a-zA-Z0-9_.-]+$" | sort -V | tail -n 1 || true)
+	fi
+	set +f
+	if [[ "${versionTag}" == *-* ]]; then
+		PHARO_SUFFIX="${versionTag#*-}"
+	else
+		PHARO_SUFFIX=""
+	fi
+	set_version_common "${versionTag}"
 }
 
 # sets variables when we are in a snapshot build

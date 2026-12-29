@@ -7,7 +7,11 @@ SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" ; pwd -P)"
 
 # I will use the name of the image to determine the vm version (because file name is in the format Pharo7.0.0-rc1)
 #
-PHARO_NAME_PREFIX=$(find . -name "Pharo*-bootstrap*.zip" | head -n 1 | cut -d'/' -f 2 | cut -d'-' -f 1-2)
+PHARO_NAME_PREFIX=$(find . -name "Pharo*-bootstrap*.zip" | head -n 1 | sed -E 's|^\./||; s|-bootstrap.*$||')
+if [ -z "${PHARO_NAME_PREFIX}" ]; then
+	echo "ERROR: Could not find Pharo*-bootstrap*.zip in $(pwd)" >&2
+	exit 1
+fi
 PHARO_SHORT_VERSION=$(git describe --long --tags --first-parent | cut -d'-' -f 1 | cut -c 2- | cut -d'.' -f 1-2 | sed 's/\.//')
 
 PACKAGED_VERSIONS="latest*.zip"
