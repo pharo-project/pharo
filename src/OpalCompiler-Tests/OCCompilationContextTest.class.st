@@ -79,7 +79,7 @@ OCCompilationContextTest >> testWhileMethodsOfBlockClosureStayInlined [
 				          compilationContext: (OCCompilationContext new
 						           parseOptions: options;
 						           yourself);
-				          compile.
+				          compileOrFail.
 			self deny: (method sendsSelector: selector).
 
 			turns := 0.
