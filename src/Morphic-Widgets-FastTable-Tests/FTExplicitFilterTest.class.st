@@ -75,6 +75,20 @@ FTExplicitFilterTest >> testFilteringStartsNoProcess [
 ]
 
 { #category : 'tests' }
+FTExplicitFilterTest >> testLiveTypingInvalidThenValidRegexFilter [
+
+	table enableFilter: FTRegexFilter.
+	table explicitFunction.
+	table function field model setText: '('.
+	self runAlarmsAfterAPause.
+	self assert: table dataSource numberOfRows equals: 0.
+
+	table function field model setText: '(apple|banana)'.
+	self runAlarmsAfterAPause.
+	self assert: table dataSource numberOfRows equals: 2
+]
+
+{ #category : 'tests' }
 FTExplicitFilterTest >> testSettingTheFilterTextFiltersTheRows [
 
 	table function field model setText: 'an'.
