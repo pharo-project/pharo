@@ -4,6 +4,11 @@ handle holds a (typically 32-bit) pointer to an externally managed object.
 Class {
 	#name : 'FT2Handle',
 	#superclass : 'FFIExternalObject',
+	#classVars : [
+		'RetainedParents',
+		'RetainedParentsMutex',
+		'RetainedParentsSession'
+	],
 	#pools : [
 		'FT2Constants'
 	],
@@ -24,6 +29,43 @@ FT2Handle class >> compileAllFieldsInOrder [
  	FTCharMapRec compileFields.
  	FTGlyphSlotRec compileFields.
  	FTFaceRec compileFields
+]
+
+{ #category : 'resource retention' }
+FT2Handle class >> releaseParentResource: aResource [
+	aResource ifNil: [ ^ self ].
+	self retainedParentsMutex critical: [
+		| dict remaining |
+		dict := self retainedParentsForCurrentSession.
+		remaining := (dict at: aResource ifAbsent: [ ^ self ]) - 1.
+		remaining <= 0
+			ifTrue: [ dict removeKey: aResource ]
+			ifFalse: [ dict at: aResource put: remaining ] ]
+]
+
+{ #category : 'resource retention' }
+FT2Handle class >> retainParentResource: aResource [
+	aResource ifNil: [ ^ self ].
+	self retainedParentsMutex critical: [
+		| dict |
+		dict := self retainedParentsForCurrentSession.
+		dict at: aResource put: (dict at: aResource ifAbsent: [ 0 ]) + 1 ]
+]
+
+{ #category : 'resource retention' }
+FT2Handle class >> retainedParentsForCurrentSession [
+	| session |
+	session := SessionManager default currentSession.
+	(RetainedParents isNil or: [ RetainedParentsSession ~~ session ])
+		ifTrue: [
+			RetainedParents := IdentityDictionary new.
+			RetainedParentsSession := session ].
+	^ RetainedParents
+]
+
+{ #category : 'resource retention' }
+FT2Handle class >> retainedParentsMutex [
+	^ RetainedParentsMutex ifNil: [ RetainedParentsMutex := Mutex new ]
 ]
 
 { #category : 'initialization' }

@@ -56,14 +56,21 @@ Class {
 }
 
 { #category : 'finalization' }
-FT2Face class >> finalizeResourceData: handle [
-
-	handle ifNil: [ ^ self ].
-	handle isNull
-		ifTrue: [ ^ self ].
-
-	FT2Library current ffiDoneFace: handle.
-	handle beNull
+FT2Face class >> finalizeResourceData: resourceData [
+	| faceHandle parentMemory |
+	resourceData ifNil: [ ^ self ].
+	resourceData isArray
+		ifTrue: [
+			faceHandle := resourceData first.
+			parentMemory := resourceData second ]
+		ifFalse: [
+			faceHandle := resourceData.
+			parentMemory := nil ].
+	[
+		(faceHandle isNotNil and: [ faceHandle isNull not ]) ifTrue: [
+			FT2Library current ffiDoneFace: faceHandle.
+			faceHandle beNull ] ]
+		ensure: [ FT2Handle releaseParentResource: parentMemory ]
 ]
 
 { #category : 'rendering' }
@@ -538,7 +545,10 @@ FT2Face >> newFaceFromExternalMemory: aFreeTypeExternalMemory index: anInteger [
 			signal: 'Error reading new face from memory' ].
 
 	handle := holder value.
-	self autoRelease
+	FT2Handle retainParentResource: aFreeTypeExternalMemory.
+	FFIExternalResourceManager
+		addResource: self
+		data: { handle. aFreeTypeExternalMemory }
 ]
 
 { #category : 'initialization' }
