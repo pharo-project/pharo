@@ -24,6 +24,18 @@ SemaphoreTest >> criticalError [
 ]
 
 { #category : 'tests' }
+SemaphoreTest >> testAfterCriticalReleasingOnErrorWait [
+
+	| s p |
+	s := Semaphore new.
+	p := [ s criticalReleasingOnError: [ ] ] forkAt: Processor activePriority - 1.
+	[ p suspendingList == s ] whileFalse: [ (Delay forMilliseconds: 5) wait ].
+	s signal.
+	p terminate.
+	self assert: (s instVarNamed: #excessSignals) equals: 1
+]
+
+{ #category : 'tests' }
 SemaphoreTest >> testAfterCriticalWait [
 	"This tests whether a semaphore that has just left the wait in Semaphore>>critical: leaves it with signaling the associated semaphore."
 
@@ -54,6 +66,26 @@ SemaphoreTest >> testCriticalIfError [
 	lock := Semaphore forMutualExclusion.
 	[lock critical: [self criticalError onErrorDo:[]]] forkAt: Processor userInterruptPriority.
 	self assert: lock isSignaled
+]
+
+{ #category : 'tests' }
+SemaphoreTest >> testCriticalReleasingOnErrorReleasesOnException [
+
+	| lock |
+	lock := Semaphore forMutualExclusion.
+	self should: [ lock criticalReleasingOnError: [ Error signal ] ] raise: Error.
+	self assert: lock isSignaled
+]
+
+{ #category : 'tests' }
+SemaphoreTest >> testInCriticalReleasingOnErrorWait [
+
+	| s p |
+	s := Semaphore new.
+	p := [ s criticalReleasingOnError: [ ] ] fork.
+	[ p suspendingList == s ] whileFalse: [ Processor yield ].
+	p terminate.
+	self assert: (s instVarNamed: #excessSignals) equals: 0
 ]
 
 { #category : 'tests' }

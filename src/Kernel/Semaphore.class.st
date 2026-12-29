@@ -126,6 +126,22 @@ test is written carefully so that it will result in bytecodes only."
 ]
 
 { #category : 'mutual exclusion' }
+Semaphore >> criticalAcquire: acquireBlock [
+	"Acquire the receiver and evaluate acquireBlock before returning.
+	If this process is terminated after consuming a signal and before acquireBlock finishes,
+	release the signal so mutual exclusion is preserved."
+
+	| acquired |
+	acquired := false.
+	[
+		acquired := true.
+		self wait.
+		acquireBlock value.
+		acquired := false
+	] ensure: [ acquired ifTrue: [ self signal ] ]
+]
+
+{ #category : 'mutual exclusion' }
 Semaphore >> criticalReleasingOnError: mutuallyExcludedBlock [
 	"This is like #critical: but releasing the lock if there is an exception in the block"
 	| blockValue caught |
@@ -135,9 +151,11 @@ Semaphore >> criticalReleasingOnError: mutuallyExcludedBlock [
 		self wait.
 		blockValue := mutuallyExcludedBlock
 			on: Exception
-			do: [ :e | caught ifTrue: [self signal].
-				caught := false.
-				e pass.].
+			do: [ :e |
+				caught ifTrue: [
+					caught := false.
+					self signal ].
+				e pass ].
 
 	] ensure: [caught ifTrue: [self signal]].
 
@@ -147,9 +165,14 @@ Semaphore >> criticalReleasingOnError: mutuallyExcludedBlock [
 { #category : 'process termination handling' }
 Semaphore >> handleProcessTerminationOfWaitingContext: suspendedContext [
 
-	^suspendedContext homeMethod == (Semaphore compiledMethodAt: #critical:)
-		ifTrue: [ suspendedContext home]
-		ifFalse: [ suspendedContext]
+	| method |
+	method := suspendedContext homeMethod.
+	^ ((method == (Semaphore compiledMethodAt: #critical:)
+		or: [ method == (Semaphore compiledMethodAt: #criticalReleasingOnError:)
+			or: [ method == (Semaphore compiledMethodAt: #criticalAcquire:) ] ])
+		and: [ suspendedContext home receiver == self ])
+			ifTrue: [ suspendedContext home ]
+			ifFalse: [ suspendedContext ]
 ]
 
 { #category : 'comparing' }
