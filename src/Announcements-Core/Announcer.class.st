@@ -55,9 +55,12 @@ Announcer >> basicSubscribe: subscription [
 { #category : 'announce' }
 Announcer >> delayAnnouncementsAfter: aBlock [
 	"I will execute a block and store all the announcements I am making during the execution of this block.
-	Once the execution is done, I will announce everything at once."
+	Once the outermost suspension is done, I will announce everything at once."
 
-	(self suspendAllWhileStoring: aBlock) do: [ :announcement | self announce: announcement ]
+	| stored |
+	stored := self suspendAllWhileStoring: aBlock.
+	self isSuspended ifTrue: [ ^ self ].
+	stored do: [ :announcement | self announce: announcement ]
 ]
 
 { #category : 'testing' }
@@ -138,31 +141,33 @@ Announcer >> subscriptionsForClass: subscriberClass [
 { #category : 'announce' }
 Announcer >> suspendAllWhile: aBlock [
 	"Returns the result of the block execution."
-	
-	suspendedCount := suspendedCount + 1.
-	^aBlock ensure: [ 
-		suspendedCount := suspendedCount - 1 ]
+
+	| incremented |
+	incremented := false.
+	^ [
+		suspendedCount := suspendedCount + 1.
+		incremented := true.
+		aBlock value
+	] ensure: [
+		incremented ifTrue: [ suspendedCount := suspendedCount - 1 ] ]
 ]
 
 { #category : 'announce' }
 Announcer >> suspendAllWhileStoring: aBlock [
-	| reentring |
-	" Suspend all the announcements, storing them in an OrderedCollection, then returns this collection"
+	"Suspend all the announcements, storing them in an OrderedCollection, then return this collection."
 
-	reentring := storedAnnouncements isNotNil.
-
-	reentring ifFalse:[
-		storedAnnouncements := OrderedCollection new.
-	].
-
-	[
+	| allocated localStored startIndex |
+	allocated := false.
+	^ [
+		storedAnnouncements ifNil: [
+			storedAnnouncements := OrderedCollection new.
+			allocated := true ].
+		localStored := storedAnnouncements.
+		startIndex := localStored size.
 		self suspendAllWhile: aBlock.
-		^ storedAnnouncements.
-	] ensure:[
-		reentring ifFalse:[
-			storedAnnouncements := nil.
-		]
-	]
+		localStored copyFrom: startIndex + 1 to: localStored size
+	] ensure: [
+		allocated ifTrue: [ storedAnnouncements := nil ] ]
 ]
 
 { #category : 'accessing' }

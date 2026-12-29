@@ -137,6 +137,29 @@ AnnouncerTest >> testConcurrentSuspendAllWhile [
 	self deny: announcer isSuspended.	
 ]
 
+{ #category : 'tests' }
+AnnouncerTest >> testDelayAnnouncementsAfterNestedDoesNotDuplicateOrCorrupt [
+
+	| delivered |
+	delivered := OrderedCollection new.
+	announcer
+		when: AnnouncementMockB
+		do: [ :ann | delivered add: ann parameter ]
+		for: self.
+
+	announcer delayAnnouncementsAfter: [
+		1 to: 5 do: [ :i | announcer announce: (AnnouncementMockB with: i) ].
+		announcer delayAnnouncementsAfter: [
+			6 to: 10 do: [ :i | announcer announce: (AnnouncementMockB with: i) ].
+			announcer delayAnnouncementsAfter: [
+				11 to: 15 do: [ :i | announcer announce: (AnnouncementMockB with: i) ] ] ].
+		16 to: 20 do: [ :i | announcer announce: (AnnouncementMockB with: i) ] ].
+
+	self assert: delivered asArray equals: (1 to: 20) asArray.
+	self deny: announcer isSuspended.
+	self assert: (announcer instVarNamed: 'storedAnnouncements') isNil
+]
+
 { #category : 'tests - subscribers' }
 AnnouncerTest >> testHandleSubscriberClass [
 
@@ -403,11 +426,13 @@ AnnouncerTest >> testSuspendAllWhileStoring [
 { #category : 'tests' }
 AnnouncerTest >> testSuspendAllWhileStoringNested [
 
-	| stored |
-	stored := announcer suspendAllWhileStoring: [ announcer suspendAllWhileStoring: [ announcer announce: AnnouncementMockA ] ].
+	| stored inner |
+	stored := announcer suspendAllWhileStoring: [
+		announcer announce: AnnouncementMockA.
+		inner := announcer suspendAllWhileStoring: [ announcer announce: AnnouncementMockB ] ].
 
-	self assert: stored size equals: 1.
-	self assert: (stored at: 1) equals: AnnouncementMockA
+	self assert: inner asArray equals: { AnnouncementMockB }.
+	self assert: stored asArray equals: { AnnouncementMockA. AnnouncementMockB }
 ]
 
 { #category : 'tests' }
