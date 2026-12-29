@@ -129,6 +129,15 @@ Stream >> next: anInteger putAll: aCollection startingAt: startIndex [
 ]
 
 { #category : 'accessing' }
+Stream >> nextBytesPutAll: aCollection [
+	"Append the bytes of aCollection to the sequence of bytes accessible
+	by the receiver. Answer aCollection.
+	Streams that can copy raw bytes, such as a WriteStream on a ByteArray, override me. By default the elements are written one by one, as with #nextPutAll:."
+
+	^ self nextPutAll: aCollection
+]
+
+{ #category : 'accessing' }
 Stream >> nextMatchAll: aColl [
     "Answer true if next N objects are the ones in aColl,
      else false.  Advance stream of true, leave as was if false."

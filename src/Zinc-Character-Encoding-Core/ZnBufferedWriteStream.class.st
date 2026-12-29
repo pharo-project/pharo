@@ -179,6 +179,13 @@ ZnBufferedWriteStream >> next: count putAll: collection startingAt: offset [
 				ifFalse: [ self next: count putAll: collection startingAt: offset ] ]
 ]
 
+{ #category : 'accessing' }
+ZnBufferedWriteStream >> nextBytesPutAll: aCollection [
+	"I am not a Stream, so I do not inherit Stream>>#nextBytesPutAll:. My #nextPutAll: already copies aCollection through the buffer."
+
+	^ self nextPutAll: aCollection
+]
+
 { #category : 'accessing - bytes' }
 ZnBufferedWriteStream >> nextInt32Put: integer [
 	^ self nextIntegerOfSize: 4 signed: true bigEndian: true put: integer

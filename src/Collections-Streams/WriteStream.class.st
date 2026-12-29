@@ -47,6 +47,25 @@ WriteStream >> << anObject [
 ]
 
 { #category : 'private' }
+WriteStream >> basicNextPutAll: aCollection [
+	"Copy aCollection after the current position, growing the collection if needed. Answer aCollection.
+	The senders check that the copy is valid: see #nextPutAll: and #nextBytesPutAll:."
+
+	| newEnd |
+	newEnd := position + aCollection size.
+	newEnd > writeLimit ifTrue: [ self growTo: newEnd + 10 ].
+
+	collection
+		replaceFrom: position + 1
+		to: newEnd
+		with: aCollection
+		startingAt: 1.
+	position := newEnd.
+
+	^ aCollection
+]
+
+{ #category : 'private' }
 WriteStream >> braceArray [
 	"This method is used in compilation of brace constructs.
 	It MUST NOT be deleted or altered."
@@ -186,6 +205,18 @@ WriteStream >> next: anInteger putAll: aCollection startingAt: startIndex [
 ]
 
 { #category : 'accessing' }
+WriteStream >> nextBytesPutAll: aCollection [
+	"Append the bytes of aCollection to the sequence of bytes accessible
+	by the receiver. Answer aCollection.
+	Unlike #nextPutAll:, I copy the raw bytes when the classes differ but have the same bits layout, for example a String to a stream on a ByteArray, without creating a converted copy first. Other collections are written element by element."
+
+	(collection class isBits and: [
+		 collection class instSpec == aCollection class instSpec ])
+		ifFalse: [ ^ super nextPutAll: aCollection ].
+	^ self basicNextPutAll: aCollection
+]
+
+{ #category : 'accessing' }
 WriteStream >> nextPut: anObject [
 	"Primitive. Insert the argument at the next position in the Stream
 	represented by the receiver. Fail if the collection of this stream is not an
@@ -203,19 +234,10 @@ WriteStream >> nextPut: anObject [
 { #category : 'accessing' }
 WriteStream >> nextPutAll: aCollection [
 
- 	| newEnd |
- 	(collection class == aCollection class or: [
- 		aCollection class == ByteSymbol and: [ collection class == ByteString ] ]) ifFalse:
- 		[^ super nextPutAll: aCollection ].
-
- 	newEnd := position + aCollection size.
- 	newEnd > writeLimit ifTrue:
- 		[self growTo: newEnd + 10].
-
- 	collection replaceFrom: position+1 to: newEnd  with: aCollection startingAt: 1.
- 	position := newEnd.
-
-	^ aCollection
+	(collection class == aCollection class or: [
+		 aCollection class == ByteSymbol and: [ collection class == ByteString ] ])
+		ifFalse: [ ^ super nextPutAll: aCollection ].
+	^ self basicNextPutAll: aCollection
 ]
 
 { #category : 'initialization' }

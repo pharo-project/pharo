@@ -355,6 +355,13 @@ DeflateStream >> next: bytesCount putAll: aCollection startingAt: startIndex [
 ]
 
 { #category : 'accessing' }
+DeflateStream >> nextBytesPutAll: aCollection [
+	"The raw copy of WriteStream>>#nextBytesPutAll: would bypass the deflating of full blocks done by #nextPutAll:."
+
+	^ self nextPutAll: aCollection
+]
+
+{ #category : 'accessing' }
 DeflateStream >> nextPutAll: aCollection [
 	^ self next: aCollection size putAll: aCollection startingAt: 1
 ]
