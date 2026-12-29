@@ -456,12 +456,17 @@ EpMonitor >> methodModified: aMethodModified [
 { #category : 'announcement handling' }
 EpMonitor >> methodRecategorized: aMethodRecategorized [
 
-	| oldMethod newMethod |
+	| oldMethod newMethod oldPackage |
 	"Workaround: When a trait is removed from the trait composition,
 		then this announcement is wrongly announced."
 	aMethodRecategorized methodRecategorized ifNil: [ ^ self ].
+	"The method is already in its new package, and only the old protocol tells which one was the old package."
+	oldPackage := aMethodRecategorized methodRecategorized methodClass packageOrganizer
+		              packageForProtocol: aMethodRecategorized oldProtocol
+		              from: aMethodRecategorized methodRecategorized methodClass.
 	oldMethod := aMethodRecategorized methodRecategorized asEpiceaRingDefinition
 		             protocol: aMethodRecategorized oldProtocol name;
+		             package: oldPackage name;
 		             yourself.
 	newMethod := aMethodRecategorized methodRecategorized asEpiceaRingDefinition
 		             protocol: aMethodRecategorized newProtocol name;
