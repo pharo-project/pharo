@@ -858,6 +858,7 @@ BlockClosure >> valueWithPossibleArgument: anArg [
 { #category : 'controlling' }
 BlockClosure >> whileFalse [
 	"Ordinarily compiled in-line, and therefore not overridable.
+	The compiler decides it in OCMessageNode>>#isInlineWhile and does it in OCASTTranslator>>#emitWhileFalse:.
 	This is in case the message is sent to other than a literal block.
 	Evaluate the receiver, as long as its value is false."
 
@@ -867,6 +868,7 @@ BlockClosure >> whileFalse [
 { #category : 'controlling' }
 BlockClosure >> whileFalse: aBlock [
 	"Ordinarily compiled in-line, and therefore not overridable.
+	The compiler decides it in OCMessageNode>>#isInlineWhile and does it in OCASTTranslator>>#emitWhileFalse:.
 	This is in case the message is sent to other than a literal block.
 	Evaluate the argument, aBlock, as long as the value of the receiver is false."
 
@@ -890,6 +892,7 @@ BlockClosure >> whileNotNil: aBlock [
 { #category : 'controlling' }
 BlockClosure >> whileTrue [
 	"Ordinarily compiled in-line, and therefore not overridable.
+	The compiler decides it in OCMessageNode>>#isInlineWhile and does it in OCASTTranslator>>#emitWhileTrue:.
 	This is in case the message is sent to other than a literal block.
 	Evaluate the receiver, as long as its value is true."
 
@@ -899,6 +902,7 @@ BlockClosure >> whileTrue [
 { #category : 'controlling' }
 BlockClosure >> whileTrue: aBlock [
 	"Ordinarily compiled in-line, and therefore not overridable.
+	The compiler decides it in OCMessageNode>>#isInlineWhile and does it in OCASTTranslator>>#emitWhileTrue:.
 	This is in case the message is sent to other than a literal block.
 	Evaluate the argument, aBlock, as long as the value of the receiver is true."
 
