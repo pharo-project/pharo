@@ -157,7 +157,8 @@ PBBootstrap >> buildNumber: aBuildNumber [
 
 { #category : 'pre-requisites' }
 PBBootstrap >> compileMissingHostMethods [
-	"The host image runs an older Pharo, which misses some methods the new Metacello uses. Compile them before loading Metacello."
+	"The host image runs an older Pharo, which misses some methods the new Metacello uses. Compile them before loading Metacello.
+	String class>>#newLine exists since Pharo 15. Remove this method when the host image runs Pharo 15 or later, or when it does not load the new Metacello anymore."
 
 	(String class canUnderstand: #newLine) ifFalse: [
 		String class compile: 'newLine
