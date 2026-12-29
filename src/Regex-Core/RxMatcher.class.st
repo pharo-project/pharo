@@ -225,12 +225,13 @@ RxMatcher >> copyStream: aStream to: writeStream translatingMatchesUsing: aBlock
 { #category : 'privileged' }
 RxMatcher >> currentState [
 	"Answer an opaque object that can later be used to restore the
-	matcher's state (for backtracking)"
+	matcher's state (for backtracking).
+	The marker positions need no copy: #markerPositionAt:add: replaces them and never changes them."
 
 	| origPosition origMarkerPositions |
 
 	origPosition := stream position.
-	origMarkerPositions := markerPositions collect: [ :collection | collection copy ].
+	origMarkerPositions := markerPositions.
 	^[ stream position: origPosition.
 		markerPositions := origMarkerPositions ]
 ]
@@ -361,9 +362,11 @@ RxMatcher >> makeStar: aMatcher [
 
 { #category : 'privileged' }
 RxMatcher >> markerPositionAt: anIndex add: position [
-	"Remember position of another instance of the given marker."
+	"Remember position of another instance of the given marker.
+	Change copies only: a state answered by #currentState may refer to the current marker positions."
 
-	(markerPositions at: anIndex) addFirst: position
+	markerPositions := markerPositions copy.
+	markerPositions at: anIndex put: ((markerPositions at: anIndex) copy addFirst: position; yourself)
 ]
 
 { #category : 'accessing' }
