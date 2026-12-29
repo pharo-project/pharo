@@ -812,6 +812,15 @@ ZnClient >> isRedirect [
 		ifNotNil: [ response isRedirect ]
 ]
 
+{ #category : 'private - protocol' }
+ZnClient >> isSameOrigin: firstUrl as: secondUrl [
+	(firstUrl isNil or: [ secondUrl isNil ]) ifTrue: [ ^ false ].
+	(firstUrl host isNil or: [ secondUrl host isNil ]) ifTrue: [ ^ false ].
+	^ firstUrl schemeOrDefault = secondUrl schemeOrDefault
+		and: [ (firstUrl host sameAs: secondUrl host)
+			and: [ firstUrl portOrDefault = secondUrl portOrDefault ] ]
+]
+
 { #category : 'testing' }
 ZnClient >> isSuccess [
 	"Return true it the last executed HTTP request returned an HTTP success response code."
@@ -1191,7 +1200,8 @@ ZnClient >> prepareRedirect [
 	and that the body data is dropped, except for a 307 or 308 where this is explicitly forbidden.
 	Note the cookie handling too."
 
-	| targetUrl |
+	| previousUrl targetUrl |
+	previousUrl := request url.
 	targetUrl := self redirectUrl.
 	self logRedirect: targetUrl.
 	self receiveCookies.
@@ -1202,6 +1212,10 @@ ZnClient >> prepareRedirect [
 				ifTrue: [ self method: #GET ].
 			request hasEntity
 				ifTrue: [ request resetEntity: nil ] ].
+	(self isSameOrigin: previousUrl as: targetUrl asZnUrlWithDefaults)
+		ifFalse: [
+			request headers removeKey: 'Authorization' ifAbsent: [ ].
+			request headers removeKey: 'Cookie' ifAbsent: [ ] ].
 	self url: targetUrl.
 	self sendCookies
 ]
@@ -1347,6 +1361,8 @@ ZnClient >> request: aRequest [
 	"Replace my current request with aRequest.
 	This is a low level operation only needed in special cases."
 
+	(request isNotNil and: [ request url isNotNil and: [ aRequest url isNotNil and: [ request url scheme ~= aRequest url scheme ] ] ])
+		ifTrue: [ self close ].
 	self validateConnectionForHost: aRequest url host port: aRequest url port.
 	request := aRequest
 ]
@@ -1562,16 +1578,18 @@ ZnClient >> uploadEntityFrom: path [
 { #category : 'accessing - request' }
 ZnClient >> url: urlObject [
 	"Modify the URL of the current request object to urlObject.
-	This is done using ZnUrl>>#inContextOf: so that either scheme,
-	host, port or path are set and merged.
+	Relative URLs are merged with the existing request URL using ZnUrl>>#inContextOf:,
+	while absolute URLs replace the origin cleanly.
 	Default the URL using ZnUrl>>#asZnUrlWithDefaults to fall back
 	to http or the default http/https ports."
 
 	| url |
 	url := urlObject asZnUrl.
-	request url
-		ifNotNil: [ url := url inContextOf: request url ].
+	(url isAbsolute not and: [ request url isNotNil ])
+		ifTrue: [ url := url inContextOf: request url ].
 	url := url asZnUrlWithDefaults.
+	(request url isNotNil and: [ request url scheme ~= url scheme ])
+		ifTrue: [ self close ].
 	self validateConnectionForHost: url host port: url port.
 	request url: url.
 	url hasUsername & url hasPassword

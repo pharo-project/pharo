@@ -631,6 +631,32 @@ ZnClientTest >> testPostTwice [
 ]
 
 { #category : 'tests' }
+ZnClientTest >> testPrepareRedirectStripsAuthorizationOnCrossHostAndSchemeDowngrade [
+
+	| client |
+	client := ZnClient new.
+	client url: 'https://api.example.com:8443/v1/secret'.
+	client setBearerAuthentication: 'top-secret'.
+	client request setCookie: 'sid=secure-only'.
+	client instVarNamed: 'response' put: (ZnResponse redirect: 'https://other.example.com/landing').
+	client prepareRedirect.
+	self assert: (client request headers at: 'Authorization' ifAbsent: [ nil ]) isNil.
+	self assert: (client request headers at: 'Cookie' ifAbsent: [ nil ]) isNil.
+	self assert: client request url host equals: 'other.example.com'.
+	self assert: client request url port equals: 443.
+
+	client := ZnClient new.
+	client url: 'https://api.example.com/v1/secret'.
+	client setBearerAuthentication: 'top-secret'.
+	client request setCookie: 'sid=secure-only'.
+	client instVarNamed: 'response' put: (ZnResponse redirect: 'http://api.example.com/v1/secret').
+	client prepareRedirect.
+	self assert: (client request headers at: 'Authorization' ifAbsent: [ nil ]) isNil.
+	self assert: (client request headers at: 'Cookie' ifAbsent: [ nil ]) isNil.
+	self assert: client request url scheme equals: #http
+]
+
+{ #category : 'tests' }
 ZnClientTest >> testPrepareRequest [
 	| client |
 	self withServerDo: [ :server |
@@ -705,6 +731,57 @@ ZnClientTest >> testRedirect [
 			get: target;
 			response ] on: ZnTooManyRedirects do: [ :exception | exception resume: #doNotRetry ].
 	self assert: response isRedirect
+]
+
+{ #category : 'tests' }
+ZnClientTest >> testRedirectAuthorizationPolicyAcrossOrigins [
+
+	self withServerDo: [ :originServer |
+		self withServerDo: [ :otherServer |
+			| sameOriginAuth sameOriginCookie crossOriginAuth crossOriginCookie client |
+			sameOriginAuth := nil.
+			sameOriginCookie := nil.
+			crossOriginAuth := nil.
+			crossOriginCookie := nil.
+			originServer onRequestRespond: [ :request |
+				request uri firstPathSegment = 'same-start'
+					ifTrue: [ ZnResponse redirect: '/same-end' ]
+					ifFalse: [
+						request uri firstPathSegment = 'same-end'
+							ifTrue: [
+								sameOriginAuth := request headers at: 'Authorization' ifAbsent: [ nil ].
+								sameOriginCookie := request headers at: 'Cookie' ifAbsent: [ nil ].
+								ZnResponse ok: (ZnEntity text: 'same-ok') ]
+							ifFalse: [
+								ZnResponse redirect: (otherServer localUrl addPathSegment: 'cross-end'; yourself) ] ] ].
+			otherServer onRequestRespond: [ :request |
+				crossOriginAuth := request headers at: 'Authorization' ifAbsent: [ nil ].
+				crossOriginCookie := request headers at: 'Cookie' ifAbsent: [ nil ].
+				ZnResponse ok: (ZnEntity text: 'cross-ok') ].
+
+			client := ZnClient new.
+			client
+				url: originServer localUrl;
+				addPathSegment: 'same-start';
+				setBearerAuthentication: 'secret-token';
+				headerAt: 'Cookie' put: 'sid=origin-secret';
+				get.
+			self assert: client contents equals: 'same-ok'.
+			self assert: sameOriginAuth equals: 'Bearer secret-token'.
+			self assert: sameOriginCookie equals: 'sid=origin-secret'.
+			client close.
+
+			client := ZnClient new.
+			client
+				url: originServer localUrl;
+				addPathSegment: 'cross-start';
+				setBearerAuthentication: 'secret-token';
+				headerAt: 'Cookie' put: 'sid=origin-secret';
+				get.
+			self assert: client contents equals: 'cross-ok'.
+			self assert: crossOriginAuth isNil.
+			self assert: crossOriginCookie isNil.
+			client close ] ]
 ]
 
 { #category : 'tests' }
