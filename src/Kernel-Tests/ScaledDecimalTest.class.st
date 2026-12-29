@@ -207,6 +207,25 @@ ScaledDecimalTest >> testConvertFromNonDecimalFraction [
 ]
 
 { #category : 'tests' }
+ScaledDecimalTest >> testHashOfEqualNumbers [
+	"Equal numbers have equal hashes, whatever their scale or class"
+
+	{
+		(1.00s2 -> 1.0s1).
+		(1.00s2 -> 1).
+		(1.00s2 -> 1.0).
+		(0.50s2 -> 0.5s1).
+		(0.50s2 -> (1 / 2)).
+		(0.50s2 -> 0.5).
+		(-3.25s2 -> (-13 / 4)).
+		(((1 / 3) asScaledDecimal: 4) -> (1 / 3)) } do: [ :each |
+		self assert: each key equals: each value.
+		self assert: each key hash equals: each value hash ].
+	self assert: ((Set with: 1.00s2) includes: 1).
+	self assert: ((Set with: (1 / 2)) includes: 0.50s2)
+]
+
+{ #category : 'tests' }
 ScaledDecimalTest >> testLiteral [
 
 	| sd |
