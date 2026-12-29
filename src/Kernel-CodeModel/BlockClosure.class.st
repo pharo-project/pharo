@@ -860,8 +860,10 @@ BlockClosure >> whileFalse [
 	"Ordinarily compiled in-line, and therefore not overridable.
 	The compiler decides it in OCMessageNode>>#isInlineWhile and does it in OCASTTranslator>>#emitWhileFalse:.
 	This is in case the message is sent to other than a literal block.
-	Evaluate the receiver, as long as its value is false."
+	Evaluate the receiver, as long as its value is false.
+	The loop below must be inlined, whatever the default options are: else it would send this message without end."
 
+	<compilerOptions: #( + optionInlineWhile - optionInlineNone )>
 	[ self value ] whileFalse
 ]
 
@@ -870,8 +872,10 @@ BlockClosure >> whileFalse: aBlock [
 	"Ordinarily compiled in-line, and therefore not overridable.
 	The compiler decides it in OCMessageNode>>#isInlineWhile and does it in OCASTTranslator>>#emitWhileFalse:.
 	This is in case the message is sent to other than a literal block.
-	Evaluate the argument, aBlock, as long as the value of the receiver is false."
+	Evaluate the argument, aBlock, as long as the value of the receiver is false.
+	The loop below must be inlined, whatever the default options are: else it would send this message without end."
 
+	<compilerOptions: #( + optionInlineWhile - optionInlineNone )>
 	[ self value ] whileFalse: [ aBlock value ].
 	^ nil
 ]
@@ -894,8 +898,10 @@ BlockClosure >> whileTrue [
 	"Ordinarily compiled in-line, and therefore not overridable.
 	The compiler decides it in OCMessageNode>>#isInlineWhile and does it in OCASTTranslator>>#emitWhileTrue:.
 	This is in case the message is sent to other than a literal block.
-	Evaluate the receiver, as long as its value is true."
+	Evaluate the receiver, as long as its value is true.
+	The loop below must be inlined, whatever the default options are: else it would send this message without end."
 
+	<compilerOptions: #( + optionInlineWhile - optionInlineNone )>
 	[ self value ] whileTrue
 ]
 
@@ -904,8 +910,10 @@ BlockClosure >> whileTrue: aBlock [
 	"Ordinarily compiled in-line, and therefore not overridable.
 	The compiler decides it in OCMessageNode>>#isInlineWhile and does it in OCASTTranslator>>#emitWhileTrue:.
 	This is in case the message is sent to other than a literal block.
-	Evaluate the argument, aBlock, as long as the value of the receiver is true."
+	Evaluate the argument, aBlock, as long as the value of the receiver is true.
+	The loop below must be inlined, whatever the default options are: else it would send this message without end."
 
+	<compilerOptions: #( + optionInlineWhile - optionInlineNone )>
 	[ self value ] whileTrue: [ aBlock value ].
 	^ nil
 ]

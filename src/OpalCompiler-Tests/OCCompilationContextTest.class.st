@@ -65,3 +65,30 @@ OCCompilationContextTest >> testParseOptionsWithoutDirectiveIsAddition [
 	
 	self assert: cc options equals: #(a b c) asSet.  
 ]
+
+{ #category : 'tests' }
+OCCompilationContextTest >> testWhileMethodsOfBlockClosureStayInlined [
+	"These methods run an inlined loop: not inlined, it would send the same message again without end"
+
+	#( #whileTrue #whileTrue: #whileFalse #whileFalse: ) do: [ :selector |
+		#( #( + optionInlineNone ) #( - optionInlineWhile ) ) do: [ :options |
+			| method turns block arguments |
+			method := OpalCompiler new
+				          class: BlockClosure;
+				          source: (BlockClosure >> selector) sourceCode;
+				          compilationContext: (OCCompilationContext new
+						           parseOptions: options;
+						           yourself);
+				          compile.
+			self deny: (method sendsSelector: selector).
+
+			turns := 0.
+			block := [
+			         turns := turns + 1.
+			         (turns < 5) = (selector beginsWith: 'whileTrue') ].
+			arguments := selector isKeyword
+				             ifTrue: [ { [  ] } ]
+				             ifFalse: [ #(  ) ].
+			method valueWithReceiver: block arguments: arguments.
+			self assert: turns equals: 5 ] ]
+]
