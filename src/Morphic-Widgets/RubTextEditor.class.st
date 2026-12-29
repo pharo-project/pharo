@@ -1036,28 +1036,41 @@ RubTextEditor >> findAgainAndReplace [
 
 { #category : 'find-select' }
 RubTextEditor >> findAll: aRegex endingAt: searchIdx [
-	| ranges |
-	ranges := aRegex matchingRangesIn: (self string copyFrom: 1 to: searchIdx).
-	^ ranges
+	aRegex ifNil: [ ^ OrderedCollection new ].
+	searchIdx < 1 ifTrue: [ ^ OrderedCollection new ].
+	^ (aRegex matchingRangesIn: self string)
+		select: [ :range | range first <= searchIdx ]
 ]
 
 { #category : 'find-select' }
 RubTextEditor >> findAll: aRegex startingAt: searchIdx [
-	| ranges |
-	ranges := aRegex matchingRangesIn: (self string copyFrom: searchIdx to: self string size).
-	^ ranges collect: [:i | i + searchIdx - 1]
+	| ranges stream |
+	aRegex ifNil: [ ^ OrderedCollection new ].
+	(searchIdx < 1 or: [ searchIdx > (self string size + 1) ])
+		ifTrue: [ ^ OrderedCollection new ].
+	ranges := OrderedCollection new.
+	stream := self string readStream.
+	stream position: searchIdx - 1.
+	aRegex
+		matchesOnStream: stream
+		do: [ :match | ranges add: (aRegex position - match size + 1 to: aRegex position) ].
+	^ ranges
 ]
 
 { #category : 'find-select' }
 RubTextEditor >> findAndSelect: aRegex startingAt: anIndex searchBackwards: searchBackwards [
-	| oldSelectionInterval where |
+	| clampedIndex oldSelectionInterval where |
+	aRegex ifNil: [ ^ nil ].
+	(searchBackwards and: [ anIndex < 1 ]) ifTrue: [ ^ nil ].
+	(searchBackwards not and: [ anIndex > (self string size + 1) ]) ifTrue: [ ^ nil ].
 	self closeTypeIn.
 	oldSelectionInterval := self selectionInterval.
-	self selectInvisiblyFrom: anIndex to: anIndex - 1.
-	where :=  searchBackwards
-		ifTrue: [self findAndSelectPreviousOccurrenceOf: aRegex]
-		ifFalse: [self findAndSelectNextOccurrenceOf: aRegex].
-	where ifNil: [self selectInterval: oldSelectionInterval].
+	clampedIndex := (anIndex max: 1) min: self string size + 1.
+	self selectInvisiblyFrom: clampedIndex to: clampedIndex - 1.
+	where := searchBackwards
+		ifTrue: [ self findAndSelectPreviousOccurrenceOf: aRegex ]
+		ifFalse: [ self findAndSelectNextOccurrenceOf: aRegex ].
+	where ifNil: [ self selectInterval: oldSelectionInterval ].
 	^ where
 ]
 
@@ -1080,12 +1093,14 @@ RubTextEditor >> findAndSelectPreviousOccurrenceOf: aRegex [
 
 { #category : 'find-select' }
 RubTextEditor >> findNext: aRegex startingAt: searchIdx [
-	| strm match range |
-	strm := (self string copyFrom: searchIdx to: self string size) readStream.
-	aRegex searchStream: strm.
+	| strm match |
+	aRegex ifNil: [ ^ nil ].
+	(searchIdx < 1 or: [ searchIdx > (self string size + 1) ]) ifTrue: [ ^ nil ].
+	strm := self string readStream.
+	strm position: searchIdx - 1.
+	(aRegex searchStream: strm) ifFalse: [ ^ nil ].
 	match := aRegex subexpression: 1.
-	match ifNotNil: [range := (aRegex position + searchIdx - match size) to: (aRegex position + searchIdx - 1)].
-	^ range
+	^ match ifNotNil: [ (aRegex position - match size + 1) to: aRegex position ]
 ]
 
 { #category : 'find-select' }
@@ -2028,6 +2043,7 @@ RubTextEditor >> replace: xoldInterval with: newText and: selectingBlock selecti
 
 { #category : 'find-select' }
 RubTextEditor >> replaceAll: aRegex with: aText [
+	aRegex ifNil: [ ^ self ].
 	self
 		undoRedoTransaction: [
 			| selec ranges |
@@ -2042,6 +2058,7 @@ RubTextEditor >> replaceAll: aRegex with: aText [
 
 { #category : 'find-select' }
 RubTextEditor >> replaceAll: aRegex with: aText startingAt: startIdx [
+	aRegex ifNil: [ ^ self ].
 	self
 		undoRedoTransaction: [
 			| selec ranges |
