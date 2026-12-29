@@ -316,7 +316,7 @@ Symbol class >> with: aCharacter [
 
 { #category : 'instance creation' }
 Symbol class >> withAll: aCollection [
-	^ self newFrom: aCollection
+	^ (String withAll: aCollection) asSymbol
 ]
 
 { #category : 'copying' }

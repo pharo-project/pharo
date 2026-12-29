@@ -907,6 +907,24 @@ ArrayTest >> testSumNumberItemsWithoutBlock [
 	self assert: #(1 2 3) sumNumbers equals: 6
 ]
 
+{ #category : 'tests - creation' }
+ArrayTest >> testWithAllOfCollectionWithoutIndexes [
+
+	{ #( 5 3 200 7 ) asSet. #( 5 3 3 200 ) asBag. { (#a -> 5). (#b -> 200) } asDictionary } do: [ :collection |
+		{ Array. ByteArray. WeakArray. IntegerArray } do: [ :class |
+			self
+				assert: (class withAll: collection) asOrderedCollection
+				equals: (OrderedCollection withAll: collection) ] ]
+]
+
+{ #category : 'tests - creation' }
+ArrayTest >> testWithAllOfDictionaryWithIndexesAsKeys [
+
+	| dictionary |
+	dictionary := OrderedDictionary newFrom: { (2 -> #b). (1 -> #a) }.
+	self assert: (Array withAll: dictionary) equals: #( a b )
+]
+
 { #category : 'requirements' }
 ArrayTest >> unsortedCollection [
 	^unsortedCollection

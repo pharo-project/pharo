@@ -623,3 +623,11 @@ TextTest >> testUnembellished [
 	anotherText addAttribute: TextFontChange font2.
 	self deny: anotherText unembellished
 ]
+
+{ #category : 'tests' }
+TextTest >> testWithAllOfSet [
+
+	| set |
+	set := 'abc' asSet.
+	self assert: (Text withAll: set) equals: (String withAll: set) asText
+]
