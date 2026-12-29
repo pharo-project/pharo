@@ -18,6 +18,8 @@ TKTReadyTaskState >> cancelTaskExecution: aTaskExecution reason: aReason [
 { #category : 'cancelling' }
 TKTReadyTaskState >> performTaskExecution: aTaskExecution [
 	aTaskExecution setRunningState.
-	aTaskExecution doExecuteTask.
-	aTaskExecution setFinishedState
+	[ aTaskExecution doExecuteTask ]
+		ensure: [
+			aTaskExecution isRunning
+				ifTrue: [ aTaskExecution setFinishedState ] ]
 ]
