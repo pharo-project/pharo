@@ -555,7 +555,7 @@ ProcessTest >> testIsTerminatingNormalTermination [
 	process := [ started := true.
 	[ sem wait ]
 		ensure: [ terminator := Processor activeProcess.
-			unwound := true ] ] fork.
+			unwound := true ] ] forkAt: Processor activePriority - 1.
 	self deny: process isSuspended.
 	self deny: process isTerminating.
 	self deny: process isTerminated.
