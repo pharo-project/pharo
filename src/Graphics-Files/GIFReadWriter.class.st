@@ -104,9 +104,10 @@ GIFReadWriter class >> wantsToHandleGIFs [
 
 { #category : 'accessing' }
 GIFReadWriter >> backgroundColor [
-	backgroundColorIndex ifNotNil: [
-		colorPalette ifNotNil: [
-			^ colorPalette at: backgroundColorIndex + 1]].
+	(backgroundColorIndex isNotNil and: [
+		 colorPalette isNotNil and: [
+			 backgroundColorIndex + 1 between: 1 and: colorPalette size ] ])
+		ifTrue: [ ^ colorPalette at: backgroundColorIndex + 1 ].
 	^ Color transparent
 ]
 
@@ -182,6 +183,11 @@ GIFReadWriter >> loopCount: aNumber [
 	"Set loop count, 0 for infinite. If nil, the GIF will not loop.
 	This must be done before any image is written!"
 	loopCount := aNumber
+]
+
+{ #category : 'stream access' }
+GIFReadWriter >> next [
+	^ stream next ifNil: [ self error: 'Unexpected end of GIF stream' ]
 ]
 
 { #category : 'accessing' }
@@ -309,9 +315,9 @@ GIFReadWriter >> readApplicationExtension [
 			s
 				nextPut: self next asCharacter ] ]).
 	caughtInfo := (appName size + appAuthCode size).
-	caughtInfo = bytesFollow ifFalse: [
-		(bytesFollow = caughtInfo) timesRepeat: [
-			self next ] ].
+	bytesFollow < caughtInfo
+		ifTrue: [ ^ self error: 'Corrupt GIF Application Extension' ].
+	(bytesFollow - caughtInfo) timesRepeat: [ self next ].
 	numSubBlocks := self next.
 	appName = 'NETSCAPE'
 		ifTrue: [
@@ -328,7 +334,8 @@ GIFReadWriter >> readApplicationExtension [
 	"For now we ignore Application Extensions
 	that are not the NETSCAPE kind"
 	[ numSubBlocks = 0 ] whileFalse: [
-		self next: numSubBlocks.
+		(self next: numSubBlocks) size = numSubBlocks
+			ifFalse: [ self error: 'Truncated GIF sub-block' ].
 		numSubBlocks := self next ]
 ]
 
@@ -372,10 +379,11 @@ GIFReadWriter >> readBitDataOnFrame: aFrame [
 		minimumCodeSize: initCodeSize;
 		maxCode: maxOutCodes;
 		onDecodedBit: [ :bit |
-			bytes
-				at: (ypos * rowByteSize + xpos + 1)
-				put: bit.
-			self updatePixelPosition ].
+			(width > 0 and: [ ypos < height ]) ifTrue: [
+				bytes
+					at: (ypos * rowByteSize + xpos + 1)
+					put: bit.
+				self updatePixelPosition ] ].
 	decoder decode.
 	c bits copyFromByteArray: bytes.
 	^ c
@@ -391,7 +399,7 @@ GIFReadWriter >> readBody [
 		block := self next.
 
 		"If we have reached the terminator byte, return."
-		block = Terminator ifTrue: [ ^ frame ].
+		block = Terminator ifTrue: [ ^ frames ].
 		block = ImageSeparator
 			ifTrue: [
 				frame ifNil: [ frame := AnimatedImageFrame new ].
@@ -400,7 +408,6 @@ GIFReadWriter >> readBody [
 
 				frames add: frame.
 				self processColorsFor: frame.
-				self next = Terminator ifTrue: [ ^ frames last ].
 				frame := nil. ]
 			ifFalse:
 				[ "If it's not actual image data, perhaps
@@ -437,13 +444,14 @@ GIFReadWriter >> readColorTable: numberOfEntries [
 
 { #category : 'private - decoding' }
 GIFReadWriter >> readCommentExtension [
-	| blockTerminator |
-	blockTerminator := self next.
-	blockTerminator > 0
-		ifTrue: [ comment := self next: blockTerminator.
-			blockTerminator := self next ].
-	blockTerminator = 0
-		ifFalse: [ ^ self error: 'Invalid Block Terminator' ]
+	| subBlockSize |
+	comment := ByteArray streamContents: [ :out |
+		[ (subBlockSize := self next) > 0 ] whileTrue: [
+			| chunkBytes |
+			chunkBytes := self next: subBlockSize.
+			chunkBytes size = subBlockSize
+				ifFalse: [ ^ self error: 'Truncated GIF Comment Extension' ].
+			out nextPutAll: chunkBytes ] ]
 ]
 
 { #category : 'private - decoding' }
@@ -509,6 +517,15 @@ GIFReadWriter >> readExtensionBlock: aGifBlock withFrame: anImageFrame [
 
 	extensionType = 254 ifTrue: [
 		^ self readCommentExtension ].
+
+	extensionType = 1 ifTrue: [
+		| subBlockSize |
+		subBlockSize := self next.
+		[ subBlockSize > 0 ] whileTrue: [
+			(self next: subBlockSize) size = subBlockSize
+				ifFalse: [ self error: 'Truncated GIF sub-block' ].
+			subBlockSize := self next ].
+		^ self ].
 
 	"If we get to this point, we don't know the Extension Type"
 	^ self error: 'Unknown GIF Extension: ', extensionType asString

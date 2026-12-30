@@ -33,7 +33,8 @@ Class {
 		'numLeftoverBits',
 		'codeStream',
 		'codeStreamBuffer',
-		'outBlock'
+		'outBlock',
+		'reachedBlockTerminator'
 	],
 	#category : 'Graphics-Files',
 	#package : 'Graphics-Files'
@@ -60,28 +61,32 @@ LzwGifDecoder >> checkCodeSize [
 
 { #category : 'private' }
 LzwGifDecoder >> codeStream: aReadableStream [
-	"Set the stream of encoded bytes we will decode
-	to be the internal codeStream. We read off the first
-	byte immediately, which tells us how many subsequent bytes
-	to use in our buffer for decoding"
+	"Set the stream of encoded bytes we will decode to be the internal codeStream."
 	| chunkSize |
 	codeStream := aReadableStream.
 	chunkSize := codeStream next.
-	codeStreamBuffer := ReadStream on: (codeStream next: chunkSize)
+	(chunkSize isNil or: [ chunkSize = 0 ])
+		ifTrue: [
+			reachedBlockTerminator := true.
+			codeStreamBuffer := #[ ] readStream ]
+		ifFalse: [
+			reachedBlockTerminator := false.
+			codeStreamBuffer := ReadStream on: (codeStream next: chunkSize) ]
 ]
 
 { #category : 'api' }
 LzwGifDecoder >> decode [
 	| currentCode prevCode outStream |
 	self initializeTables.
-	outStream := WriteStream with: (ByteArray new).
+	outStream := WriteStream with: ByteArray new.
 	numLeftoverBits := 0.
-	currentCode := self nextCode.
-	currentCode = clearCode ifFalse: [ ^ self error: 'First code on the stream should always be the clear code!' ].
-
-	"The first real code simply gets output
-	onto the stream, then we enter the loop"
-	currentCode := self nextCode.
+	self nextCode = clearCode
+		ifFalse: [ ^ self error: 'First code on the stream should always be the clear code!' ].
+	currentCode := self nextNonClearCode.
+	currentCode = eoiCode ifTrue: [
+		self drainRemainingSubBlocks.
+		^ outStream contents ].
+	currentCode < clearCode ifFalse: [ ^ self error: 'Invalid initial LZW code' ].
 	self writeBit: currentCode on: outStream.
 	prevCode := currentCode.
 	currentCode := self nextCode.
@@ -89,15 +94,34 @@ LzwGifDecoder >> decode [
 		currentCode = clearCode
 			ifTrue: [
 				self initializeTables.
-				currentCode := self nextCode.
-				self
-					writeBit: (suffixTable at: (currentCode + 1))
-					on: outStream.
-				prevCode := nil ]
-			ifFalse: [ self handleCode: currentCode withPreviousCode: prevCode on: outStream ].
-		prevCode := currentCode.
-		currentCode := self nextCode ].
+				currentCode := self nextNonClearCode.
+				currentCode = eoiCode ifFalse: [
+					prevCode := self decodeFirstCodeAfterClear: currentCode on: outStream.
+					currentCode := self nextCode ] ]
+			ifFalse: [
+				self handleCode: currentCode withPreviousCode: prevCode on: outStream.
+				prevCode := currentCode.
+				currentCode := self nextCode ] ].
+	self drainRemainingSubBlocks.
 	^ outStream contents
+]
+
+{ #category : 'private' }
+LzwGifDecoder >> decodeFirstCodeAfterClear: aCode on: outStream [
+	aCode < clearCode ifFalse: [ self error: 'Invalid LZW code after clear' ].
+	self writeBit: (suffixTable at: aCode + 1) on: outStream.
+	^ aCode
+]
+
+{ #category : 'private - packing' }
+LzwGifDecoder >> drainRemainingSubBlocks [
+	codeStream ifNil: [ ^ self ].
+	[ reachedBlockTerminator or: [ codeStream atEnd ] ] whileFalse: [
+		| subBlockSize |
+		subBlockSize := codeStream next.
+		(subBlockSize isNil or: [ subBlockSize = 0 ])
+			ifTrue: [ reachedBlockTerminator := true ]
+			ifFalse: [ codeStream next: subBlockSize ] ]
 ]
 
 { #category : 'private' }
@@ -130,6 +154,8 @@ LzwGifDecoder >> handleCode: anInteger withPreviousCode: prevInteger on: aWriteS
 						self writeBit: int on: aWriteStream ] ].
 			]
 		ifFalse: [
+			(anInteger = nextAvailableCode and: [ prevInteger isNotNil ])
+				ifFalse: [ ^ self error: 'Invalid LZW code' ].
 			"Here, the incoming code is not yet in the code tables"
 			prevInteger < clearCode
 				ifTrue: [
@@ -164,11 +190,21 @@ LzwGifDecoder >> handleCode: anInteger withPreviousCode: prevInteger on: aWriteS
 ]
 
 { #category : 'initialization' }
+LzwGifDecoder >> initialize [
+	super initialize.
+	reachedBlockTerminator := false
+]
+
+{ #category : 'initialization' }
 LzwGifDecoder >> initializeTables [
 	"The two arrays are our lookup tables.
 	We do this instead of Dictionaries because
 	the method is much, much faster"
 
+	(minimumCodeSize isNil or: [ (minimumCodeSize between: 1 and: 11) not ])
+		ifTrue: [ ^ self error: 'Invalid GIF LZW minimum code size' ].
+	maxCode < ((1 bitShift: minimumCodeSize) + 2)
+		ifTrue: [ ^ self error: 'LZW maxCode smaller than initial table' ].
 	prefixTable := Array new: maxCode.
 	suffixTable := Array new: maxCode. "The initial code size and mask settings
 	also get reinitialized each time"
@@ -195,11 +231,13 @@ LzwGifDecoder >> minimumCodeSize: anInteger [
 { #category : 'private - packing' }
 LzwGifDecoder >> nextByte [
 	| nextChunkSize |
-	codeStreamBuffer atEnd
-		ifTrue: [
-			nextChunkSize := codeStream next.
-			nextChunkSize = 0 ifTrue: [ ^ self error: 'Next chunk size was 0!' ].
-			codeStreamBuffer := (codeStream next: nextChunkSize) readStream ].
+	codeStreamBuffer atEnd ifTrue: [
+		(reachedBlockTerminator or: [ codeStream isNil ]) ifTrue: [ ^ nil ].
+		nextChunkSize := codeStream next.
+		(nextChunkSize isNil or: [ nextChunkSize = 0 ]) ifTrue: [
+			reachedBlockTerminator := true.
+			^ nil ].
+		codeStreamBuffer := (codeStream next: nextChunkSize) readStream ].
 	^ codeStreamBuffer next
 ]
 
@@ -231,6 +269,16 @@ LzwGifDecoder >> nextCode [
 	^ integer + (byte bitShift: shiftAmount) bitAnd: bitMask
 ]
 
+{ #category : 'private' }
+LzwGifDecoder >> nextNonClearCode [
+	| code |
+	code := self nextCode.
+	[ code = clearCode ] whileTrue: [
+		self initializeTables.
+		code := self nextCode ].
+	^ code
+]
+
 { #category : 'accessing' }
 LzwGifDecoder >> onDecodedBit: aBlock [
 	"This block will be executed once each time a new
@@ -242,11 +290,13 @@ LzwGifDecoder >> onDecodedBit: aBlock [
 { #category : 'private - packing' }
 LzwGifDecoder >> peekByte [
 	| nextChunkSize |
-	codeStreamBuffer atEnd
-		ifTrue: [
-			nextChunkSize := codeStream next.
-			nextChunkSize = 0 ifTrue: [ ^ self error: 'Next chunk size is 0!' ].
-			codeStreamBuffer := (codeStream next: nextChunkSize) readStream ].
+	codeStreamBuffer atEnd ifTrue: [
+		(reachedBlockTerminator or: [ codeStream isNil ]) ifTrue: [ ^ nil ].
+		nextChunkSize := codeStream next.
+		(nextChunkSize isNil or: [ nextChunkSize = 0 ]) ifTrue: [
+			reachedBlockTerminator := true.
+			^ nil ].
+		codeStreamBuffer := (codeStream next: nextChunkSize) readStream ].
 	^ codeStreamBuffer peek
 ]
 

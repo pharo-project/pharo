@@ -31,7 +31,8 @@ Class {
 		'biXPelsPerMeter',
 		'biYPelsPerMeter',
 		'biClrUsed',
-		'biClrImportant'
+		'biClrImportant',
+		'topDown'
 	],
 	#category : 'Graphics-Files',
 	#package : 'Graphics-Files'
@@ -47,7 +48,10 @@ BMPReadWriter class >> typicalFileExtensions [
 BMPReadWriter >> nextImage [
 	| colors |
 	self readHeader.
-	biBitCount = 24 ifTrue:[^self read24BmpFile].
+	bfType = 19778 "BM" ifFalse: [ self error: 'Invalid BMP signature' ].
+	biBitCount = 24 ifTrue: [
+		self skipToPixelDataFromOffset: 14 + biSize.
+		^ self read24BmpFile ].
 	"read the color map"
 	colors := self readColorMap.
 	^self readIndexedBmpFile: colors
@@ -115,24 +119,28 @@ BMPReadWriter >> nextPutImage: aForm [
 { #category : 'reading' }
 BMPReadWriter >> read24BmpFile [
 	"Read 24-bit pixel data from the given a BMP stream."
-	| form formBits pixelLine bitsIndex bitBlt |
+	| form formBits pixelLine bitsIndex bitBlt rowByteCount rowStep |
 	form := Form
 		extent: biWidth @ biHeight
 		depth: 32.
-	pixelLine := ByteArray new: (24 * biWidth + 31) // 32 * 4.
-	bitsIndex := (form height - 1) * biWidth + 1.
+	rowByteCount := (24 * biWidth + 31) // 32 * 4.
+	bitsIndex := topDown
+		ifTrue: [ 1 ]
+		ifFalse: [ (form height - 1) * biWidth + 1 ].
+	rowStep := topDown ifTrue: [ biWidth ] ifFalse: [ biWidth negated ].
 	formBits := form bits.
 	1
 		to: biHeight
 		do:
 			[ :i |
-			pixelLine := stream nextInto: pixelLine.
+			pixelLine := stream next: rowByteCount.
+			pixelLine size < rowByteCount ifTrue: [ self error: 'Truncated BMP pixel data' ].
 			self
 				read24BmpLine: pixelLine
 				into: formBits
 				startingAt: bitsIndex
 				width: biWidth.
-			bitsIndex := bitsIndex - biWidth ].
+			bitsIndex := bitsIndex + rowStep ].
 	bitBlt := BitBlt toForm: form.
 	bitBlt combinationRule: 7.	"bitOr:with:"
 	bitBlt halftoneForm: (Bitmap with: 4278190080).
@@ -159,12 +167,18 @@ BMPReadWriter >> read24BmpLine: pixelLine into: formBits startingAt: formBitsInd
 { #category : 'reading' }
 BMPReadWriter >> readColorMap [
 	"Read colorCount BMP color map entries from the given binary stream. Answer an array of Colors."
-	| colorCount colors maxLevel b g r ccStream |
-	colorCount := (bfOffBits - 14 - biSize) // 4.
+	| colorCount colors maxLevel maxColors ccBytes b g r ccStream |
 	"Note: some programs (e.g. Photoshop 4.0) apparently do not set colorCount; assume that any data between the end of the header and the start of the pixel data is the color map"
-	biBitCount >= 16 ifTrue: [ ^ nil ].
+	biBitCount >= 16 ifTrue: [
+		self skipToPixelDataFromOffset: 14 + biSize.
+		^ nil ].
+	maxColors := 1 bitShift: biBitCount.
+	colorCount := biClrUsed > 0
+		ifTrue: [ biClrUsed min: maxColors ]
+		ifFalse: [ (((bfOffBits - 14 - biSize) // 4) max: 0) min: maxColors ].
 	colorCount = 0 ifTrue:
 		[ "this BMP file does not have a color map"
+		self skipToPixelDataFromOffset: 14 + biSize.
 		"default monochrome color map"
 		biBitCount = 1 ifTrue:
 			[ ^ Array
@@ -173,7 +187,10 @@ BMPReadWriter >> readColorMap [
 		"default gray-scale color map"
 		maxLevel := (2 raisedTo: biBitCount) - 1.
 		^ (0 to: maxLevel) collect: [ :level | Color gray: level asFloat / maxLevel ] ].
-	ccStream := (stream next: colorCount * 4) readStream.
+	ccBytes := stream next: colorCount * 4.
+	ccBytes size < (colorCount * 4) ifTrue: [ self error: 'Truncated BMP color map' ].
+	self skipToPixelDataFromOffset: 14 + biSize + (colorCount * 4).
+	ccStream := ccBytes readStream.
 	colors := Array new: colorCount.
 	1
 		to: colorCount
@@ -195,17 +212,24 @@ BMPReadWriter >> readColorMap [
 
 { #category : 'reading' }
 BMPReadWriter >> readHeader [
-
+	| rawHeight extraHeaderLength |
 	bfType := self nextLittleEndianNumber: 2.
 	bfType = 19778 "BM" ifFalse: [ ^ self ].
 	bfSize := self nextLittleEndianNumber: 4.
 	self nextLittleEndianNumber: 4. "reserved, do nothing with it"
 	bfOffBits := self nextLittleEndianNumber: 4.
 	biSize := self nextLittleEndianNumber: 4.
-	biWidth := self nextLittleEndianNumber: 4.
-	biHeight := self nextLittleEndianNumber: 4.
+	(biSize between: 40 and: 65536) ifFalse: [ self error: 'Unsupported BMP header size' ].
+	biWidth := self nextIntegerOfSize: 4 signed: true bigEndian: false.
+	rawHeight := self nextIntegerOfSize: 4 signed: true bigEndian: false.
+	topDown := rawHeight < 0.
+	biHeight := rawHeight abs.
+	((biWidth between: 1 and: 65535) and: [ biHeight between: 1 and: 65535 ])
+		ifFalse: [ self error: 'Invalid BMP dimensions' ].
 	biPlanes := self nextLittleEndianNumber: 2.
 	biBitCount := self nextLittleEndianNumber: 2.
+	(#(1 4 8 16 24 32) includes: biBitCount)
+		ifFalse: [ self error: 'Unsupported BMP bit depth' ].
 	biCompression := self nextLittleEndianNumber: 4.
 	biSizeImage := self nextLittleEndianNumber: 4.
 	biXPelsPerMeter := self nextLittleEndianNumber: 4.
@@ -213,13 +237,16 @@ BMPReadWriter >> readHeader [
 	biClrUsed := self nextLittleEndianNumber: 4.
 	biClrImportant := self nextLittleEndianNumber: 4.
 	"Newer info headers (BITMAPV4HEADER: 108 bytes, BITMAPV5HEADER: 124 bytes) extend the 40 bytes read above; skip the rest"
-	(biSize > 40 and: [ biSize <= 124 ]) ifTrue: [ stream next: biSize - 40 ]
+	extraHeaderLength := biSize - 40.
+	extraHeaderLength > 0 ifTrue: [
+		(stream next: extraHeaderLength) size < extraHeaderLength
+			ifTrue: [ self error: 'Truncated BMP header' ] ]
 ]
 
 { #category : 'reading' }
 BMPReadWriter >> readIndexedBmpFile: colors [
 	"Read uncompressed pixel data of depth d from the given BMP stream, where d is 1, 4, 8, or 16"
-	| form bytesPerRow pixelData pixelLine startIndex map bitBlt mask |
+	| form bytesPerRow pixelData pixelLine startIndex map bitBlt mask rowIndices |
 	colors
 		ifNil:
 			[ form := Form
@@ -232,12 +259,14 @@ BMPReadWriter >> readIndexedBmpFile: colors [
 			form colors: colors ].
 	bytesPerRow := (biBitCount * biWidth + 31) // 32 * 4.
 	pixelData := ByteArray new: bytesPerRow * biHeight.
-	biHeight
-		to: 1
-		by: -1
+	rowIndices := topDown
+		ifTrue: [ 1 to: biHeight ]
+		ifFalse: [ biHeight to: 1 by: -1 ].
+	rowIndices
 		do:
 			[ :y |
 			pixelLine := stream next: bytesPerRow.
+			pixelLine size < bytesPerRow ifTrue: [ self error: 'Truncated BMP pixel data' ].
 			startIndex := (y - 1) * bytesPerRow + 1.
 			pixelData
 				replaceFrom: startIndex
@@ -269,6 +298,16 @@ BMPReadWriter >> readIndexedBmpFile: colors [
 	^ form
 ]
 
+{ #category : 'private' }
+BMPReadWriter >> skipToPixelDataFromOffset: currentOffset [
+	| remaining |
+	bfOffBits <= currentOffset ifTrue: [ ^ self ].
+	remaining := bfOffBits - currentOffset.
+	remaining > 1048576 ifTrue: [ self error: 'Invalid BMP pixel data offset' ].
+	(stream next: remaining) size < remaining
+		ifTrue: [ self error: 'Truncated BMP header gap' ]
+]
+
 { #category : 'writing' }
 BMPReadWriter >> store24BitBmpLine: pixelLine from: formBits startingAt: formBitsIndex width: width [
 	"Stores a single scanline containing 32bpp RGBA values in a 24bpp scanline. Swizzles the bytes as needed."
@@ -287,7 +326,7 @@ BMPReadWriter >> store24BitBmpLine: pixelLine from: formBits startingAt: formBit
 
 { #category : 'testing' }
 BMPReadWriter >> understandsImageFormat [
-	self readHeader.
+	[ self readHeader ] on: Error do: [ ^ false ].
 	bfType = 19778 "BM" ifFalse:[^false].
 	(#(40 52 56 108 124) includes: biSize) ifFalse:[^false].
 	biPlanes = 1 ifFalse:[^false].

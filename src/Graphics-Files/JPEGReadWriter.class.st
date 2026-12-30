@@ -41,14 +41,12 @@ JPEGReadWriter class >> putForm: aForm onFileNamed: fileName [
 { #category : 'image reading/writing' }
 JPEGReadWriter class >> putForm: aForm quality: quality progressiveJPEG: progressiveFlag onFileNamed: fileName [
 	"Store the given Form as a JPEG file of the given name, overwriting any existing file of that name. Quality goes from 0 (low) to 100 (high), where -1 means default. If progressiveFlag is true, encode as a progressive JPEG."
-	| writer |
 	fileName asFileReference ensureDelete.
-	writer := self on: fileName asFileReference binaryWriteStream.
-	writer
-		nextPutImage: aForm
-		quality: quality
-		progressiveJPEG: progressiveFlag.
-	writer close
+	fileName asFileReference binaryWriteStreamDo: [ :out |
+		(self on: out)
+			nextPutImage: aForm
+			quality: quality
+			progressiveJPEG: progressiveFlag ]
 ]
 
 { #category : 'image reading/writing' }
@@ -68,7 +66,7 @@ JPEGReadWriter >> compress: aForm quality: quality [
 		ifFalse: [ aForm asFormOfDepth: 32 ].
 	jpegCompressStruct := ByteArray new: self primJPEGCompressStructSize.
 	jpegErrorMgr2Struct := ByteArray new: self primJPEGErrorMgr2StructSize.
-	buffer := ByteArray new: sourceForm width * sourceForm height + 1024.
+	buffer := ByteArray new: sourceForm width * sourceForm height * 4 + 4096.
 	byteCount := self
 		primJPEGWriteImage: jpegCompressStruct
 		onByteArray: buffer
@@ -76,6 +74,15 @@ JPEGReadWriter >> compress: aForm quality: quality [
 		quality: quality
 		progressiveJPEG: false
 		errorMgr: jpegErrorMgr2Struct.
+	byteCount = 0 ifTrue: [
+		buffer := ByteArray new: buffer size * 2.
+		byteCount := self
+			primJPEGWriteImage: jpegCompressStruct
+			onByteArray: buffer
+			form: sourceForm
+			quality: quality
+			progressiveJPEG: false
+			errorMgr: jpegErrorMgr2Struct ].
 	byteCount = 0 ifTrue: [ self error: 'buffer too small for compressed data' ].
 	^ buffer
 		copyFrom: 1
@@ -113,8 +120,8 @@ JPEGReadWriter >> nextImage [
 JPEGReadWriter >> nextImageSuggestedDepth: depth [
 	"Decode and answer a Form of the given depth from my stream. Close the stream if it is a file stream. Possible depths are 16-bit and 32-bit."
 	| bytes width height form jpegDecompressStruct jpegErrorMgr2Struct depthToUse |
-	bytes := stream upToEnd.
-	stream close.
+	bytes := [ stream upToEnd ] ensure: [ stream close ].
+	bytes ifEmpty: [ self error: 'Empty JPEG stream' ].
 	jpegDecompressStruct := ByteArray new: self primJPEGDecompressStructSize.
 	jpegErrorMgr2Struct := ByteArray new: self primJPEGErrorMgr2StructSize.
 	self
@@ -158,20 +165,30 @@ JPEGReadWriter >> nextPutImage: aForm quality: quality progressiveJPEG: progress
 		ifFalse: [ aForm asFormOfDepth: 32 ].
 	jpegCompressStruct := ByteArray new: self primJPEGCompressStructSize.
 	jpegErrorMgr2Struct := ByteArray new: self primJPEGErrorMgr2StructSize.
-	buffer := ByteArray new: sourceForm width * sourceForm height + 1024.
-	byteCount := self
-		primJPEGWriteImage: jpegCompressStruct
-		onByteArray: buffer
-		form: sourceForm
-		quality: quality
-		progressiveJPEG: progressiveFlag
-		errorMgr: jpegErrorMgr2Struct.
-	byteCount = 0 ifTrue: [ self error: 'buffer too small for compressed data' ].
-	stream
-		next: byteCount
-		putAll: buffer
-		startingAt: 1.
-	self close
+	[
+		buffer := ByteArray new: sourceForm width * sourceForm height * 4 + 4096.
+		byteCount := self
+			primJPEGWriteImage: jpegCompressStruct
+			onByteArray: buffer
+			form: sourceForm
+			quality: quality
+			progressiveJPEG: progressiveFlag
+			errorMgr: jpegErrorMgr2Struct.
+		byteCount = 0 ifTrue: [
+			buffer := ByteArray new: buffer size * 2.
+			byteCount := self
+				primJPEGWriteImage: jpegCompressStruct
+				onByteArray: buffer
+				form: sourceForm
+				quality: quality
+				progressiveJPEG: progressiveFlag
+				errorMgr: jpegErrorMgr2Struct ].
+		byteCount = 0 ifTrue: [ self error: 'buffer too small for compressed data' ].
+		stream
+			next: byteCount
+			putAll: buffer
+			startingAt: 1 ]
+		ensure: [ self close ]
 ]
 
 { #category : 'primitives' }

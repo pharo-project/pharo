@@ -31,15 +31,19 @@ JPEGReadStream class >> initialize [
 
 { #category : 'huffman trees' }
 JPEGReadStream >> buildLookupTable: values counts: counts [
-	| min max |
+	| min max total |
 	min := max := nil.
+	total := 0.
 	1
 		to: counts size
 		do:
 			[ :i |
 			(counts at: i) = 0 ifFalse:
 				[ min ifNil: [ min := i - 1 ].
-				max := i ] ].
+				max := i.
+				total := total + (counts at: i) ] ].
+	min ifNil: [ self error: 'Empty JPEG Huffman counts' ].
+	total <= values size ifFalse: [ self error: 'Invalid JPEG Huffman counts' ].
 	^ self
 		createHuffmanTables: values
 		counts: {  0  } , counts
@@ -166,9 +170,10 @@ JPEGReadStream >> fillBuffer [
 	| byte |
 	[ bitsInBuffer <= 16 ] whileTrue:
 		[ byte := self next.
+		byte ifNil: [ ^ bitsInBuffer ].
 		(byte = 255 and: [ (self peekFor: 0) not ]) ifTrue:
 			[ self position: self position - 1.
-			^ 0 ].
+			^ bitsInBuffer ].
 		bitBuffer := (bitBuffer bitShift: 8) bitOr: byte.
 		bitsInBuffer := bitsInBuffer + 8 ].
 	^ bitsInBuffer
