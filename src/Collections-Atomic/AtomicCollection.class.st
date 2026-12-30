@@ -39,6 +39,11 @@ AtomicCollection >> signalAddedNewItem [
 ]
 
 { #category : 'signaling' }
+AtomicCollection >> signalMayHaveItems [
+	"Optional, override in subclass(es) to wake waiting consumers when items remain after unlocking."
+]
+
+{ #category : 'signaling' }
 AtomicCollection >> signalNoMoreItems [
 	"Optional, override in subclass(es) to signal that queue is currently empty.
 	Default implementation does nothing"

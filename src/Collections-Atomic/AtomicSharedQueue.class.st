@@ -16,6 +16,14 @@ Class {
 	#tag : 'Base'
 }
 
+{ #category : 'testing' }
+AtomicSharedQueue >> hasPendingItems [
+
+	(self isEmpty and: [ tail object == dummy ])
+		ifTrue: [ ^ false ].
+	^ true
+]
+
 { #category : 'initialization' }
 AtomicSharedQueue >> initialize [
 	super initialize.
@@ -42,9 +50,17 @@ AtomicSharedQueue >> signalAddedNewItem [
 ]
 
 { #category : 'signaling' }
+AtomicSharedQueue >> signalMayHaveItems [
+	(availSema isSignaled not and: [ self hasPendingItems ])
+		ifTrue: [ availSema signal ]
+]
+
+{ #category : 'signaling' }
 AtomicSharedQueue >> signalNoMoreItems [
-	"queue is empty, reset sema signals"
-	availSema consumeAllSignals
+	"Queue appeared empty; drain stale excess signals and re-check so concurrent producers are not lost."
+	availSema consumeAllSignals.
+	self hasPendingItems
+		ifTrue: [ availSema signal ]
 ]
 
 { #category : 'signaling' }

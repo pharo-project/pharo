@@ -249,6 +249,56 @@ FIFOQueueTest >> testHeavyContention2 [
 ]
 
 { #category : 'tests' }
+FIFOQueueTest >> testHighPriorityConsumerDoesNotStarveLowPriorityHolder [
+	| q first got lowDone highDone lowPriority highPriority lowProc highProc |
+	q := AtomicSharedQueue new.
+	q nextPut: #firstItem.
+	(q instVarNamed: #availSema) consumeAllSignals.
+	lowPriority := Processor activePriority - 2.
+	highPriority := Processor activePriority - 1.
+	got := nil.
+	lowDone := Semaphore new.
+	highDone := Semaphore new.
+	[
+		lowProc := [
+			first := q dummy makeCircular.
+			highProc := [
+				got := q next.
+				highDone signal ] forkAt: highPriority.
+			q dummy next: first.
+			q signalMayHaveItems.
+			lowDone signal ] forkAt: lowPriority.
+
+		self deny: (lowDone waitTimeoutSeconds: 2).
+		self deny: (highDone waitTimeoutSeconds: 2).
+		self assert: got equals: #firstItem ]
+		ensure: [
+			highProc ifNotNil: [ highProc terminate ].
+			lowProc ifNotNil: [ lowProc terminate ] ]
+]
+
+{ #category : 'tests' }
+FIFOQueueTest >> testLockedReaderHandoffWakesBlockedConsumer [
+	| q first got done |
+	q := AtomicSharedQueue new.
+	q nextPut: #remaining.
+	(q instVarNamed: #availSema) consumeAllSignals.
+
+	first := q dummy makeCircular.
+	got := nil.
+	done := Semaphore new.
+	[ got := q next.
+	  done signal ] fork.
+	Processor yield.
+
+	q dummy next: first.
+	q signalMayHaveItems.
+
+	self deny: (done waitTimeoutSeconds: 2).
+	self assert: got equals: #remaining
+]
+
+{ #category : 'tests' }
 FIFOQueueTest >> testNextOrNilSuchThat [
 	| q item |
 	q := self newQueue.
@@ -260,6 +310,38 @@ FIFOQueueTest >> testNextOrNilSuchThat [
 
 	self assert: q nextOrNil equals: 5.
 	self should: q nextOrNil isNil
+]
+
+{ #category : 'tests' }
+FIFOQueueTest >> testPeekDoesNotConsumeSignals [
+	| q sema |
+	q := AtomicSharedQueue new.
+	sema := q instVarNamed: #availSema.
+	sema signal.
+	self assert: q peek isNil.
+	self assert: sema isSignaled
+]
+
+{ #category : 'tests' }
+FIFOQueueTest >> testSignalNoMoreItemsPreservesConcurrentProducerWakeup [
+	| q sema got done consumer |
+	q := AtomicSharedQueue new.
+	sema := q instVarNamed: #availSema.
+	q nextPut: #arrived.
+	q signalNoMoreItems.
+	self assert: sema isSignaled.
+
+	got := nil.
+	done := Semaphore new.
+	[
+		consumer := [
+			q waitForNewItems.
+			got := q nextOrNil.
+			done signal ] fork.
+
+		self deny: (done waitTimeoutSeconds: 2).
+		self assert: got equals: #arrived ]
+		ensure: [ consumer ifNotNil: [ consumer terminate ] ]
 ]
 
 { #category : 'tests' }

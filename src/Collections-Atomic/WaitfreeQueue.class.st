@@ -128,13 +128,16 @@ WaitfreeQueue >> flushAllSuchThat: aBlock [
 	[ | object |
 		object := item object.
 		object == dummy ifFalse: [
-			( [ aBlock value: object ] ifCurtailed: [ dummy next: first ] ) ifTrue: [
+			( [ aBlock value: object ] ifCurtailed: [
+				dummy next: first.
+				self signalMayHaveItems ] ) ifTrue: [
 				item object: dummy.
 			] ].
 
 		item isCircular ifTrue: [
 			"this was the last one"
 			dummy next: first.
+			self signalMayHaveItems.
 			^ self
 			].
 		item := item next.
@@ -218,14 +221,16 @@ WaitfreeQueue >> nextIfNone: aBlock [
 
 	[ (result := item object) == dummy ] whileTrue: [
 		item isCircular ifTrue: [
+			dummy next: item.
 			self signalNoMoreItems.
-			dummy next: item. ^ aBlock value ].
+			^ aBlock value ].
 		item := item next.
 	].
 
 	item object: dummy.
 
 	dummy next: item next.
+	self signalMayHaveItems.
 	^ result
 ]
 
@@ -253,8 +258,9 @@ WaitfreeQueue >> nextOrNilSuchThat: aBlock [
 	"Remove any zombie objects from the start of the list"
 	[ (object := first object) == dummy ] whileTrue: [
 		first isCircular ifTrue: [
+			dummy next: first.
 			self signalNoMoreItems.
-			dummy next: first. ^ nil ].
+			^ nil ].
 		first := first next.
 	].
 
@@ -269,13 +275,16 @@ WaitfreeQueue >> nextOrNilSuchThat: aBlock [
 			item isCircular ifFalse: [
 				previous next: item next ] ]
 		ifFalse: [
-			( [ aBlock value: object ] ifCurtailed: [ dummy next: first ] ) ifTrue: [
+			( [ aBlock value: object ] ifCurtailed: [
+				dummy next: first.
+				self signalMayHaveItems ] ) ifTrue: [
 				item object: dummy.
 				previous ifNotNil: [
 					previous next: item next.
 					dummy next: first ]
 				ifNil:
 					[ dummy next: item next ].
+				self signalMayHaveItems.
 				^ object ]
 			ifFalse:
 				[ previous := item ] ].
@@ -283,6 +292,7 @@ WaitfreeQueue >> nextOrNilSuchThat: aBlock [
 		item isCircular ifTrue: [
 			"this was the last one"
 			dummy next: first.
+			self signalMayHaveItems.
 			^ nil
 			].
 
@@ -327,9 +337,7 @@ WaitfreeQueue >> peek [
 	item := dummy next.
 
 	[ (result := item object) == dummy ] whileTrue: [
-		item isCircular ifTrue: [
-			self signalNoMoreItems.
-			^ nil ].
+		item isCircular ifTrue: [ ^ nil ].
 		item := item next.
 	].
 
