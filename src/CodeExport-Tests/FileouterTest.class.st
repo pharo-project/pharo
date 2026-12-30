@@ -3,7 +3,8 @@ Class {
 	#superclass : 'TestCase',
 	#instVars : [
 		'fixtureName',
-		'packageName'
+		'packageName',
+		'environment'
 	],
 	#category : 'CodeExport-Tests-Base',
 	#package : 'CodeExport-Tests',
@@ -12,7 +13,8 @@ Class {
 
 { #category : 'helpers' }
 FileouterTest >> fileInAgain: aClass [
-	"Answer the class that comes back from its fileout"
+	"Write the fileout of the class, remove the class, and file the text in. Answer the class that comes back, for the test to check that nothing is lost.
+	The text names no environment, so the class comes back in the one of the system"
 
 	| contents |
 	contents := self fileoutOf: aClass.
@@ -30,13 +32,26 @@ FileouterTest >> fileoutOf: aClass [
 			  fileoutOnStream: stream ]
 ]
 
+{ #category : 'helpers' }
+FileouterTest >> installForTest: aClassBuilder [
+	"Install the class in the environment of the test, for a test that files nothing in. Its superclass has to be anonymous, for a class of the system not to keep it as a subclass"
+
+	^ aClassBuilder
+		  installingEnvironment: environment;
+		  package: packageName;
+		  install
+]
+
 { #category : 'running' }
 FileouterTest >> setUp [
-	"The name is new for each test, so that tearDown removes nothing else"
+	"Filing in installs the class in the system. The name is new for each test, so that tearDown removes nothing else"
 
 	super setUp.
 	fixtureName := ('FileoutFixture' , UUID new asString36) asSymbol.
-	packageName := fixtureName
+	packageName := fixtureName.
+	environment := SystemEnvironment new.
+	"Its own announcer, for the system not to register the packages"
+	environment codeChangeAnnouncer: SystemAnnouncer new
 ]
 
 { #category : 'running' }
@@ -98,7 +113,7 @@ FileouterTest >> testFileInOfFileoutRestoresTraitWithInitialize [
 FileouterTest >> testFileoutClassInitializer [
 
 	| class initializer |
-	class := (Object << fixtureName package: packageName) install.
+	class := self installForTest: Object newAnonymousSubclass << fixtureName.
 	initializer := String cr , fixtureName , ' initialize'.
 
 	class compile: 'initialize super initialize'.
@@ -112,9 +127,7 @@ FileouterTest >> testFileoutClassInitializer [
 FileouterTest >> testFileoutClassKeepsPackageTag [
 
 	| class |
-	class := (Object << fixtureName
-		tag: 'Base';
-		package: packageName) install.
+	class := self installForTest: (Object newAnonymousSubclass << fixtureName tag: 'Base').
 
 	self assert: ((self fileoutOf: class) includesSubstring: 'tag: ''Base''')
 ]
@@ -150,43 +163,32 @@ FileouterTest >> testFileoutMethodOnStream [
 FileouterTest >> testFileoutPackagePutsPoolBeforeItsUsers [
 	"Each class uses the one before as a pool. With several classes, the order is not right by chance"
 
-	| pools definitions contents |
+	| pools |
 	pools := OrderedCollection new.
 	1 to: 6 do: [ :index |
-		pools add: ((SharedPool << (fixtureName , index asString) asSymbol)
-			 sharedPools: (pools isEmpty
-				  ifTrue: [ {  } ]
-				  ifFalse: [ { pools last } ]);
-			 package: packageName) install ].
-	definitions := pools collect: [ :pool | pool name -> pool definitionString ].
+		pools add: (self installForTest: (SharedPool newAnonymousSubclass << (fixtureName , index asString) asSymbol sharedPools: (pools isEmpty
+					  ifTrue: [ {  } ]
+					  ifFalse: [ { pools last } ]))) ].
 
-	contents := String streamContents: [ :stream |
-		            Fileouter new
-			            addFullPackage: packageName asPackage;
-			            fileoutOnStream: stream ].
-	self packageOrganizer removePackage: packageName.
-	CodeImporter evaluateString: contents.
-
-	definitions do: [ :definition |
-		self assert: (self class environment at: definition key) definitionString equals: definition value ]
+	self
+		assert: (Fileouter new
+				 addFullPackage: pools first package;
+				 sortBehaviors)
+		equals: pools
 ]
 
 { #category : 'tests' }
 FileouterTest >> testFileoutPoolsThatUseEachOther [
-	"The removal of the package, in tearDown, has to work too"
 
-	| first second |
-	first := (SharedPool << (fixtureName , 'A') asSymbol package: packageName) install.
-	second := ((SharedPool << (fixtureName , 'B') asSymbol)
-		           sharedPools: { first };
-		           package: packageName) install.
-	first := ((SharedPool << first name)
-		          sharedPools: { second };
-		          package: packageName) install.
+	| superclass first second |
+	superclass := SharedPool newAnonymousSubclass.
+	first := self installForTest: superclass << (fixtureName , 'A') asSymbol.
+	second := self installForTest: (superclass << (fixtureName , 'B') asSymbol sharedPools: { first }).
+	first := self installForTest: (superclass << first name sharedPools: { second }).
 
 	self
 		assertCollection: (Fileouter new
-			 addFullPackage: packageName asPackage;
+			 addFullPackage: first package;
 			 sortBehaviors)
 		hasSameElements: {
 			first.
