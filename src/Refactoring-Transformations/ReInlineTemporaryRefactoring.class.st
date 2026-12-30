@@ -50,7 +50,10 @@ ReInlineTemporaryRefactoring >> applicabilityPreconditions [
 			   definingNode: sourceTree).
 		  (ReVariablesNotReadBeforeWrittenCondition new
 			   variables: { assignmentNode variable name };
-			   subtree: sourceTree) }
+			   subtree: sourceTree).
+		  (ReVariablesNotReassignedBeforeReadCondition new
+			   assignmentNode: assignmentNode;
+			   definingNode: sourceTree) }
 ]
 
 { #category : 'transforming' }

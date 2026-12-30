@@ -54,6 +54,20 @@ ReInlineTemporaryParametrizedTest >> testFailureInlineTemporaryReadBeforeWritten
 				 RBClassDataForRefactoringTest })
 ]
 
+{ #category : 'tests - failures' }
+ReInlineTemporaryParametrizedTest >> testFailureInlineTemporaryVariableReassignedBeforeRead [
+
+	| class source start refactoring |
+	source := 'nextCount: aNumber | count old | count := aNumber. old := count. count := count + 1. ^ old'.
+	class := model classNamed: #RBClassDataForRefactoringTest.
+	class compile: source classified: #( #accessing ).
+	start := source findString: 'old := count'.
+	refactoring := self createRefactoringWithArguments: { (start to: start + 11). #nextCount:. class }.
+	refactoring model: model.
+
+	self shouldFail: refactoring
+]
+
 { #category : 'tests' }
 ReInlineTemporaryParametrizedTest >> testInlineTemporary [
 	| refactoring |
