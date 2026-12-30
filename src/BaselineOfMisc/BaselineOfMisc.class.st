@@ -15,5 +15,6 @@ BaselineOfMisc >> baseline: spec [
 				package: 'System-CommandLine-TextSupport';
 				package: 'Files-Prompt';
 				package: 'System-SourcesCondenser';
+				package: 'System-SourcesCondenser-Tests' with: [ spec requires: #( 'System-SourcesCondenser' ) ];
 				package: 'ScriptingExtensions' ]
 ]
