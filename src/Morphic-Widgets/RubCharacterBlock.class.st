@@ -96,6 +96,11 @@ RubCharacterBlock >> floor [
 	^ surface floor
 ]
 
+{ #category : 'comparing' }
+RubCharacterBlock >> hash [
+	^ self species hash bitXor: stringIndex hash
+]
+
 { #category : 'accessing' }
 RubCharacterBlock >> height [
 	^ surface height

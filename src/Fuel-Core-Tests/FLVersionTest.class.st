@@ -77,7 +77,9 @@ FLVersionTest >> testEquals [
 		patch: 6.
 		
 	self assert: version1 equals: version1.
-	self assert: version1 equals: version2
+	self assert: version1 equals: version2.
+	self assert: version1 hash equals: version2 hash.
+	self assert: ((Set with: version1) includes: version2)
 ]
 
 { #category : 'tests' }

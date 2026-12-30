@@ -17,7 +17,10 @@ Class {
 
 { #category : 'comparing' }
 VTermOutputStyle >> = aStyle [
-	^ (self font = aStyle font and: [ self background = aStyle background ]) and: [ self styles = aStyle styles ]
+	self == aStyle ifTrue: [ ^ true ].
+	self species = aStyle species ifFalse: [ ^ false ].
+	^ (self font = aStyle font and: [ self background = aStyle background ])
+		and: [ self styles = aStyle styles ]
 ]
 
 { #category : 'styling' }
@@ -36,12 +39,19 @@ VTermOutputStyle >> font [
 	^ font
 ]
 
+{ #category : 'comparing' }
+VTermOutputStyle >> hash [
+	^ ((self species hash bitXor: self font hash) bitXor: self background hash)
+		bitXor: self styles hash
+]
+
 { #category : 'initialization' }
 VTermOutputStyle >> initialize [
 
+	super initialize.
 	styles := Set new.
-	font := VTermOutputFont new style: self.
-	background := VTermOutputBackground new style: self
+	font := VTermOutputFont new.
+	background := VTermOutputBackground new
 ]
 
 { #category : 'copying' }

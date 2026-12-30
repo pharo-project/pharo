@@ -14,10 +14,12 @@ Class {
 
 { #category : 'comparing' }
 VTermOutputBackground >> = aBackground [
-	^ self color isVTermDefaultColor and: [ aBackground color isVTermDefaultColor ]
+	self == aBackground ifTrue: [ ^ true ].
+	self species = aBackground species ifFalse: [ ^ false ].
+	^ self color = aBackground color
 ]
 
 { #category : 'comparing' }
 VTermOutputBackground >> hash [
-	^ self color hash
+	^ self species hash bitXor: self color hash
 ]

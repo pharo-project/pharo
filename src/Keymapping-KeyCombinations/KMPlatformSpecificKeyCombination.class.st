@@ -24,6 +24,8 @@ KMPlatformSpecificKeyCombination class >> with: aShortcut onPlatform: aPlatform 
 
 { #category : 'comparing' }
 KMPlatformSpecificKeyCombination >> = aShortcut [
+	self == aShortcut ifTrue: [ ^ true ].
+	self species = aShortcut species ifFalse: [ ^ false ].
 	platform = aShortcut platform
 		ifFalse: [ ^ false ].
 	^ shortcut = aShortcut shortcut
@@ -37,6 +39,12 @@ KMPlatformSpecificKeyCombination >> combinationsDo: aBlock [
 { #category : 'comparing' }
 KMPlatformSpecificKeyCombination >> hash [
 	^ platform hash bitXor: shortcut hash
+]
+
+{ #category : 'matching' }
+KMPlatformSpecificKeyCombination >> includes: aShortcut [
+
+	^ self = aShortcut
 ]
 
 { #category : 'testing' }

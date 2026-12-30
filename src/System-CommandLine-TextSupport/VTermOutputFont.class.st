@@ -11,11 +11,12 @@ Class {
 
 { #category : 'comparing' }
 VTermOutputFont >> = aFont [
-
-	^self color isVTermDefaultColor and: [ aFont color isVTermDefaultColor ]
+	self == aFont ifTrue: [ ^ true ].
+	self species = aFont species ifFalse: [ ^ false ].
+	^ self color = aFont color
 ]
 
 { #category : 'comparing' }
 VTermOutputFont >> hash [
-	^ self color hash
+	^ self species hash bitXor: self color hash
 ]

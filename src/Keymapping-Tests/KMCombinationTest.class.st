@@ -9,6 +9,33 @@ Class {
 }
 
 { #category : 'tests' }
+KMCombinationTest >> testChoiceEqualityAndHashContract [
+
+	| emptyChoice choiceA choiceB reorderedChoice choiceC morph |
+	emptyChoice := KMKeyCombinationChoice withShortcuts: #(  ).
+	choiceA := $a command | $b ctrl.
+	choiceB := $a command | $b ctrl.
+	reorderedChoice := $b ctrl | $a command.
+	choiceC := $b ctrl | $c alt.
+	self assert: emptyChoice equals: emptyChoice.
+	self assert: choiceA equals: choiceB.
+	self assert: choiceA hash equals: choiceB hash.
+	self assert: choiceA equals: reorderedChoice.
+	self assert: choiceA hash equals: reorderedChoice hash.
+	self deny: choiceA equals: $a command.
+	self deny: $a command equals: choiceA.
+	self deny: choiceA equals: choiceC.
+	self deny: choiceA equals: nil.
+
+	morph := Morph new.
+	morph bindKeyCombination: choiceA toAction: [ ].
+	self assert: (morph kmDispatcher keymapForShortcut: $a command) isNotNil.
+	self assert: (morph kmDispatcher keymapForShortcut: $b ctrl) isNotNil.
+	morph removeKeyCombination: $b ctrl.
+	self assert: (morph kmDispatcher keymapForShortcut: $a command) isNil
+]
+
+{ #category : 'tests' }
 KMCombinationTest >> testCombinationOfSimpleShortcuts [
 
 	| shortcut otherShortcut combination |

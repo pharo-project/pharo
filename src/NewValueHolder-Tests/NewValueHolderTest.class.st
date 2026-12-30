@@ -21,6 +21,27 @@ NewValueHolderTest >> testChange [
 ]
 
 { #category : 'tests' }
+NewValueHolderTest >> testEqualityAndHash [
+
+	| first second different set cyclic |
+	first := ValueHolder new contents: 'alpha'; yourself.
+	second := ValueHolder new contents: 'alpha'; yourself.
+	different := ValueHolder new contents: 'beta'; yourself.
+	self assert: first equals: second.
+	self assert: first hash equals: second hash.
+	self deny: first equals: different.
+	set := Set with: first.
+	self assert: (set includes: second).
+	first contents: 'mutated'.
+	self assert: (set includes: first).
+
+	cyclic := ValueHolder new.
+	cyclic contents: cyclic.
+	self assert: cyclic equals: cyclic.
+	self assert: cyclic hash equals: first hash
+]
+
+{ #category : 'tests' }
 NewValueHolderTest >> testValuesInBlock [
 	| valueHolder old new ann |
 	valueHolder := CollectionValueHolder value: 'old'.

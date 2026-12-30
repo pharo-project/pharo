@@ -15,3 +15,8 @@ Color >> closestXTermPixelValue [
 	"compute nearest entry in the 6*6*6 color cube"
 	^ 16 + (self red * 6*6*5) asInteger + (self green * 6*5) asInteger + (self blue * 5) asInteger
 ]
+
+{ #category : '*System-CommandLine-TextSupport' }
+Color >> isVTermDefaultColor [
+	^ false
+]

@@ -23,7 +23,9 @@ KMKeyCombinationChoice class >> withShortcuts: someShortcuts [
 { #category : 'comparing' }
 KMKeyCombinationChoice >> = another [
 
-	^ shortcuts anySatisfy: [ :each | another = each ]
+	self == another ifTrue: [ ^ true ].
+	self species = another species ifFalse: [ ^ false ].
+	^ shortcuts asSet = another shortcuts asSet
 ]
 
 { #category : 'iterating' }
@@ -36,9 +38,16 @@ KMKeyCombinationChoice >> combinationsDo: aBlock [
 	^shortcuts do: aBlock
 ]
 
+{ #category : 'comparing' }
+KMKeyCombinationChoice >> hash [
+
+	^ self species hash bitXor: shortcuts asSet hash
+]
+
 { #category : 'matching' }
 KMKeyCombinationChoice >> includes: aShortcut [
-	^shortcuts includes: aShortcut
+	^ self = aShortcut or: [
+		shortcuts anySatisfy: [ :each | each includes: aShortcut ] ]
 ]
 
 { #category : 'matching' }
@@ -75,6 +84,11 @@ KMKeyCombinationChoice >> prettyPrintOn: aStream [
 	(shortcuts select:[ :e | e platform = OSPlatform current platformFamily or: [ e platform = #all ] ])
 		do: [ :e | e prettyPrintOn: aStream ]
 		separatedBy: [ aStream << ' | ' ]
+]
+
+{ #category : 'accessing' }
+KMKeyCombinationChoice >> shortcuts [
+	^ shortcuts
 ]
 
 { #category : 'accessing' }
