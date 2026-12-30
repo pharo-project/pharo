@@ -15,6 +15,7 @@ Class {
 { #category : 'initialization' }
 CoTypingVisitor >> initialize [
 
+	super initialize.
 	typeStack := Stack new.
 	typeStack push: Dictionary new
 ]
@@ -57,14 +58,20 @@ CoTypingVisitor >> visitBlockNode: aBlockNode [
 
 { #category : 'visiting' }
 CoTypingVisitor >> visitGlobalNode: aGlobalNode [
-	aGlobalNode
-		propertyAt: #type
-		put: aGlobalNode binding read class
+	aGlobalNode binding ifNotNil: [ :binding |
+		aGlobalNode
+			propertyAt: #type
+			put: binding read class ]
 ]
 
 { #category : 'visiting' }
 CoTypingVisitor >> visitLiteralArrayNode: aLiteralNode [
-	 aLiteralNode propertyAt: #type put: Array
+	super visitLiteralArrayNode: aLiteralNode.
+	aLiteralNode
+		propertyAt: #type
+		put: (aLiteralNode isForByteArray
+			ifTrue: [ ByteArray ]
+			ifFalse: [ Array ])
 ]
 
 { #category : 'visiting' }
@@ -74,16 +81,19 @@ CoTypingVisitor >> visitLiteralNode: aLiteralNode [
 
 { #category : 'visiting' }
 CoTypingVisitor >> visitSelfNode: aSelfNode [
-	aSelfNode propertyAt: #type put: aSelfNode methodNode methodClass
+	aSelfNode methodNode ifNotNil: [ :methodNode |
+		methodNode methodClass ifNotNil: [ :cls |
+			aSelfNode propertyAt: #type put: cls ] ]
 ]
 
 { #category : 'visiting' }
 CoTypingVisitor >> visitSuperNode: aSuperNode [
 	| class |
-	class := aSuperNode methodNode methodClass.
-	"the type of super of a Trait is not known"
-	class isTrait ifTrue: [ ^self ].
-	aSuperNode propertyAt: #type put: class superclass
+	class := aSuperNode methodNode ifNotNil: [ :methodNode | methodNode methodClass ].
+	"the type of super of a Trait, DoIt, or ProtoObject is not known"
+	(class isNil or: [ class isTrait ]) ifTrue: [ ^ self ].
+	class superclass ifNotNil: [ :superclass |
+		aSuperNode propertyAt: #type put: superclass ]
 ]
 
 { #category : 'visiting' }
