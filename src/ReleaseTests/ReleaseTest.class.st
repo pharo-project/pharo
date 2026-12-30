@@ -550,11 +550,16 @@ ReleaseTest >> testShouldFileLocatorBeBeforeSystemSettingsPersistenceInStartupLi
 ReleaseTest >> testShouldWorldMorphBeAfterFontClassesInStartupList [
 	"This test documents issue https://pharo.manuscript.com/f/cases/17834"
 	"The Startup of he WorldMorph is now done in the UIManagerHandler"
-	| startupList |
-	startupList := (SessionManager default startupList collect: [:each | each handlerId]).
-	#(StrikeFont LogicalFont FreeTypeSettings FreeTypeCache)
-		do: [ :fontClass |
-			self should: [ (startupList indexOf: #ErrorHandlerSessionHandler) > (startupList indexOf: #SystemSettingsPersistence) ] ]
+
+	| startupList errorHandlerIndex |
+	startupList := SessionManager default startupList collect: [ :each | each handlerId ].
+	errorHandlerIndex := startupList indexOf: #ErrorHandlerSessionHandler.
+	self assert: errorHandlerIndex > 0.
+	#( StrikeFont LogicalFont FreeTypeSettings FreeTypeCache ) do: [ :fontClass |
+		| fontIndex |
+		fontIndex := startupList indexOf: fontClass.
+		self assert: fontIndex > 0.
+		self assert: errorHandlerIndex > fontIndex ]
 ]
 
 { #category : 'tests' }

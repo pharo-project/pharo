@@ -15,6 +15,15 @@ NoUnusedVariablesLeftTest class >> defaultTimeLimit [
 	^ 2 minute
 ]
 
+{ #category : 'private' }
+NoUnusedVariablesLeftTest >> methodHasUnusedTemporaryVariable: aCompiledMethod [
+
+	(aCompiledMethod hasTemporaries or: [
+		 aCompiledMethod sourceCode includes: $| ]) ifFalse: [ ^ false ].
+	^ aCompiledMethod ast allSequenceNodes anySatisfy: [ :sequence |
+		  sequence temporaries anySatisfy: [ :temp | temp binding isUsed not ] ]
+]
+
 { #category : 'tests' }
 NoUnusedVariablesLeftTest >> testNoUnusedClassVariablesLeft [
 
@@ -52,9 +61,7 @@ NoUnusedVariablesLeftTest >> testNoUnusedTemporaryVariablesLeft [
 	"Fail if there are methods who have unused temporary variables, in the method or in one of its blocks"
 	| found validExceptions |
 	found := SystemNavigation default allMethodsSelect: [ :m |
-		(m hasTemporaries or: [ m allBlocks anySatisfy: [ :block | block hasTemporaries ] ]) and: [
-			m ast allSequenceNodes anySatisfy: [ :sequence |
-				sequence temporaries anySatisfy: [ :x | x binding isUsed not ] ] ] ].
+		         self methodHasUnusedTemporaryVariable: m ].
 
 	"No other exceptions beside the ones mentioned here should be allowed"
 	validExceptions := { MFClassA>>#method. MFClassB>>#method3. MFClassB>>#method2. TemporaryVariableTest>>#testIsReferenced }.
@@ -73,4 +80,22 @@ NoUnusedVariablesLeftTest >> testNoUnusedTemporaryVariablesLeft [
 	found removeAll: validExceptions.
 
 	self assert: found isEmpty description: ('the following methods have unused temporary variables and should be cleaned: ', found asString)
+]
+
+{ #category : 'tests' }
+NoUnusedVariablesLeftTest >> testUnusedTemporaryDetectionCoversConstantAndInlinedBlocks [
+
+	| constantBlockMethod inlinedBlockMethod cleanMethod |
+	constantBlockMethod := self class compiler
+		                       source: 'probeConstant ^ [ | unusedTemp | 42 ]';
+		                       compile.
+	inlinedBlockMethod := self class compiler
+		                      source: 'probeInlined ^ true ifTrue: [ | unusedInlined | 42 ]';
+		                      compile.
+	cleanMethod := self class compiler
+		               source: 'probeUsed ^ true ifTrue: [ | usedTemp | usedTemp := 42. usedTemp ]';
+		               compile.
+	self assert: (self methodHasUnusedTemporaryVariable: constantBlockMethod).
+	self assert: (self methodHasUnusedTemporaryVariable: inlinedBlockMethod).
+	self deny: (self methodHasUnusedTemporaryVariable: cleanMethod)
 ]
