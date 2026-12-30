@@ -295,6 +295,16 @@ ReInteractionDriver >> model: aRBBrowserEnvironment [
 	model := aRBBrowserEnvironment
 ]
 
+{ #category : 'utilities' }
+ReInteractionDriver >> modelOnAllScopes [
+	"The preview lets the user switch between the scopes, so the changes should be computed for all of them."
+
+	scopes isEmptyOrNil ifTrue: [ ^ model ifNil: [ RBNamespace new ] ].
+	^ self refactoringScopeOn: (scopes allButFirst
+			   inject: scopes first asRBEnvironment
+			   into: [ :environment :each | environment | each asRBEnvironment ])
+]
+
 { #category : 'execution' }
 ReInteractionDriver >> openPreviewWithChanges: changes [
 	| presenter |

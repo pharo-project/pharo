@@ -9,6 +9,24 @@ Class {
 	#tag : 'Driver'
 }
 
+{ #category : 'helpers' }
+ReRenameClassDriver2Test >> classesWithUpdatedReferencesBy: driver [
+
+	| renameChange |
+	renameChange := driver changes changes detect: [ :change | change class = ReRenameClassChange ].
+	^ renameChange changes collect: [ :change | change changeClassName ]
+]
+
+{ #category : 'helpers' }
+ReRenameClassDriver2Test >> scope [
+
+	^ RBClassEnvironment classes: {
+			  Object.
+			  ReClassToBeRenamed.
+			  ReClassToBeRenamedChild.
+			  ReClassWithSharedVarAndRefToRenamingClass }
+]
+
 { #category : 'tests' }
 ReRenameClassDriver2Test >> testBrowseMethodsShowsTheMethodsThatWouldBeShadowed [
 
@@ -46,7 +64,7 @@ ReRenameClassDriver2Test >> testChangesAfterReconfiguration [
 	driver := ReRenameClassDriver2 new
 		oldName: #ReClassToBeRenamed;
 		newName: #NewName;
-		scopes: { RBBrowserEnvironment default };
+		scopes: { self scope };
 		yourself.
 
 	driver createAndSetNewRefactoring.
@@ -79,7 +97,7 @@ ReRenameClassDriver2Test >> testChangesCanBeRequestedTwice [
 	driver := ReRenameClassDriver2 new
 		oldName: #ReClassToBeRenamed;
 		newName: #NewName;
-		scopes: { RBBrowserEnvironment default };
+		scopes: { self scope };
 		yourself.
 
 	driver createAndSetNewRefactoring.
@@ -100,7 +118,7 @@ ReRenameClassDriver2Test >> testDetectsBehaviorPreservingPrecondition [
     driver := ReRenameClassDriver2 new
         oldName: #ReClassToBeRenamedChild;
         newName: #SharedVar;
-        scopes: { RBBrowserEnvironment default };
+        scopes: { self scope };
         configureRefactoring.
 
     driver createAndSetNewRefactoring.
@@ -118,13 +136,60 @@ ReRenameClassDriver2Test >> testInvalidNewClassNameFails [
 	driver
 		oldName: #ReClassToBeRenamed;
 		newName: #newClass;
-		scopes: { RBBrowserEnvironment default };
+		scopes: { self scope };
 		configureRefactoring.
 
 	driver createAndSetNewRefactoring.
 
 	self deny: driver applicabilityPreconditionsAreSatisfied.
 	self deny: driver checkApplicabilityPreconditions isEmptyOrNil 
+]
+
+{ #category : 'tests' }
+ReRenameClassDriver2Test >> testNewNameOfClassOutsideScopeFails [
+
+	| driver |
+	driver := ReRenameClassDriver2 new
+		          oldName: #ReClassToBeRenamed;
+		          newName: #OrderedCollection;
+		          scopes: { self scope };
+		          yourself.
+
+	driver createAndSetNewRefactoring.
+
+	self deny: driver applicabilityPreconditionsAreSatisfied
+]
+
+{ #category : 'tests' }
+ReRenameClassDriver2Test >> testReferencesAreSearchedInAllScopes [
+
+	| driver |
+	driver := ReRenameClassDriver2 new
+		          oldName: #ReClassToBeRenamed;
+		          newName: #NewName;
+		          scopes: {
+				          (RBClassEnvironment classes: { ReClassToBeRenamed }).
+				          (RBClassEnvironment classes: { ReClassWithSharedVarAndRefToRenamingClass }) };
+		          yourself.
+
+	driver createAndSetNewRefactoring.
+
+	self assert: ((self classesWithUpdatedReferencesBy: driver) includes: #ReClassWithSharedVarAndRefToRenamingClass)
+]
+
+{ #category : 'tests' }
+ReRenameClassDriver2Test >> testReferencesOutsideScopeAreNotChanged [
+
+	| driver |
+	driver := ReRenameClassDriver2 new
+		          oldName: #ReClassToBeRenamed;
+		          newName: #NewName;
+		          scopes: { (RBClassEnvironment classes: { ReClassToBeRenamed }) };
+		          yourself.
+
+	driver createAndSetNewRefactoring.
+
+	self deny: ((self classesWithUpdatedReferencesBy: driver) includes: #ReClassWithSharedVarAndRefToRenamingClass)
 ]
 
 { #category : 'tests' }
@@ -137,7 +202,7 @@ ReRenameClassDriver2Test >> testValidRenameClassPreconditions [
 	driver
 		oldName: #ReClassToBeRenamed;
 		newName: #NewName;
-		scopes: { RBBrowserEnvironment default };
+		scopes: { self scope };
 		configureRefactoring.
 
 	driver createAndSetNewRefactoring.
