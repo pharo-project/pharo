@@ -45,15 +45,18 @@ ZnDefaultServerDelegate >> bytes: request [
 	Optionally take the size from the URI, as in /bytes/32 for 32 bytes, default to 64 bytes.
 	The main goal is to be efficient, esp. in benchmarks, that's why we cache (non-thread-safe)"
 
-	| count |
+	| count payload |
 	count := Integer readFrom: request uri lastPathSegment ifFail: [ 64 ].
-	(byteArray isNil or: [ byteArray size ~= count ])
+	(count < 0 or: [ count > self maxPayloadSize ])
+		ifTrue: [ ^ ZnResponse badRequest: request ].
+	count = 0 ifTrue: [ ^ ZnResponse ok: (ZnEntity bytes: #[ ]) ].
+	payload := count <= 65536
 		ifTrue: [
-			byteArray := ByteArray new: count.
-			1 to: count - 1 do: [ :each |
-				byteArray at: each put: (#(65 66 67 68) at: (each \\ 4 + 1)) ].
-			byteArray at: count put: 10 ].
-	^ ZnResponse ok: (ZnEntity bytes: byteArray)
+			(byteArray isNil or: [ byteArray size ~= count ])
+				ifTrue: [ byteArray := self patternBytesOfSize: count ].
+			byteArray ]
+		ifFalse: [ self patternBytesOfSize: count ].
+	^ ZnResponse ok: (ZnEntity bytes: payload)
 ]
 
 { #category : 'responses' }
@@ -69,6 +72,8 @@ ZnDefaultServerDelegate >> echoRequest: request [
 
 	| delay info entity |
 	delay := Integer readFrom: (request uri queryAt: 'delay' ifAbsent: [ '' ]) ifFail: [ 0 ].
+	(delay < 0 or: [ delay > self maxEchoDelaySeconds ])
+		ifTrue: [ ^ ZnResponse badRequest: request ].
 	delay > 0 ifTrue: [ (Delay forSeconds: delay) wait ].
 	info := self generateEchoRequestString: request.
 	entity := ZnEntity textCRLF: info.
@@ -324,6 +329,27 @@ ZnDefaultServerDelegate >> map: prefix to: handler [
 		put: handler
 ]
 
+{ #category : 'limits' }
+ZnDefaultServerDelegate >> maxEchoDelaySeconds [
+	^ 30
+]
+
+{ #category : 'limits' }
+ZnDefaultServerDelegate >> maxPayloadSize [
+	^ ZnCurrentOptions at: #maximumEntitySize
+]
+
+{ #category : 'private' }
+ZnDefaultServerDelegate >> patternBytesOfSize: count [
+
+	| buffer |
+	buffer := ByteArray new: count.
+	1 to: count - 1 do: [ :each |
+		buffer at: each put: (#(65 66 67 68) at: (each \\ 4 + 1)) ].
+	buffer at: count put: 10.
+	^ buffer
+]
+
 { #category : 'accessing' }
 ZnDefaultServerDelegate >> prefixMap [
 	^ prefixMap ifNil: [ prefixMap := Dictionary new ]
@@ -344,6 +370,9 @@ ZnDefaultServerDelegate >> random: request [
 
 	| count hexString |
 	count := Integer readFrom: request uri lastPathSegment ifFail: [ 64 ].
+	(count < 0 or: [ count > self maxPayloadSize ])
+		ifTrue: [ ^ ZnResponse badRequest: request ].
+	count = 0 ifTrue: [ ^ ZnResponse ok: (ZnEntity text: '') ].
 	hexString := String new: count streamContents: [ :stream |
 		count - 1 timesRepeat: [ stream nextPut: '0123456789ABCDEF' atRandom ].
 		stream lf ].
