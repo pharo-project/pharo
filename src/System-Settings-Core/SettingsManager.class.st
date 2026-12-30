@@ -189,8 +189,9 @@ SettingsManager >> settingsFromIdentifiers: identifiers [
 
 	^ identifiers
 		  collect: [ :identifier |
-				  self settings detect: [ :setting |
-					  setting settingIdentifier = identifier ] ]
+				  self settings
+					  detect: [ :setting | setting settingIdentifier = identifier ]
+					  ifNone: [ nil ] ]
 		  thenReject: [ :each | each isNil ]
 ]
 
@@ -222,9 +223,8 @@ SettingsManager >> storeIdentifier: aSettingIdentifier [
 
 { #category : 'storing' }
 SettingsManager >> storeIdentifiers: aListOfSettingIdentifiers [
-	
-	settings := self settingsFromIdentifiers: aListOfSettingIdentifiers.
-	self storeSettings: settings 
+
+	self storeSettings: (self settingsFromIdentifiers: aListOfSettingIdentifiers)
 ]
 
 { #category : 'storing' }

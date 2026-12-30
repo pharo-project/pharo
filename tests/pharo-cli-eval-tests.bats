@@ -14,7 +14,7 @@ teardown() {
 @test "eval --help prints help" {
   run_pharo eval --help
   assert_success
-  assert_output --partial "Usage: evaluate [--help] [--save] [--keepAlive] [--no-quit] [--rename] [<EXPR>]"
+  assert_output --partial "Usage: evaluate [--help] [--save] [--keepAlive] [--no-quit] [--rename <NAME>] [<EXPR>]"
   assert_line --partial  "--help      Prints this documentation"
 }
 
@@ -82,4 +82,80 @@ teardown() {
   assert_line "123"
 }
 
+@test "eval --rename --save saves into the renamed image without modifying the original" {
+  copy_image "test-rename-orig.image"
+  run_pharo eval --rename renamed-target --save "Smalltalk at: #RenamedGlobal put: 456."
+  assert_success
+  assert_file_exists "$WORKDIR/renamed-target.image"
+  assert_file_exists "$WORKDIR/renamed-target.changes"
 
+  run_pharo eval "Smalltalk includesKey: #RenamedGlobal"
+  assert_success
+  assert_line "false"
+
+  IMAGE="$WORKDIR/renamed-target.image"
+  run_pharo eval "Smalltalk at: #RenamedGlobal"
+  assert_success
+  assert_line "456"
+}
+
+@test "eval --rename without --save rejects existing targets and leaves no orphan changes file" {
+  copy_image "test-rename-nosave.image"
+  printf "precious-changes" > "$WORKDIR/already-there.changes"
+
+  run_pharo eval --rename already-there "1 + 1"
+  assert_failure
+  assert_equal "$(cat "$WORKDIR/already-there.changes")" "precious-changes"
+
+  run_pharo eval --rename transient-name "1 + 1"
+  assert_success
+  assert_output "2"
+  refute_file_exists "$WORKDIR/transient-name.image"
+  refute_file_exists "$WORKDIR/transient-name.changes"
+}
+
+@test "eval --rename cleans up unsaved changes file when evaluation fails and allows retry" {
+  copy_image "test-rename-fail.image"
+
+  run_pharo eval --rename retry-target "1 / 0"
+  assert_failure
+  refute_file_exists "$WORKDIR/retry-target.image"
+  refute_file_exists "$WORKDIR/retry-target.changes"
+
+  run_pharo eval --rename retry-target --save "1 := ."
+  assert_failure
+  refute_file_exists "$WORKDIR/retry-target.image"
+  refute_file_exists "$WORKDIR/retry-target.changes"
+
+  run_pharo eval --rename retry-target "Halt now"
+  assert_failure
+  refute_file_exists "$WORKDIR/retry-target.image"
+  refute_file_exists "$WORKDIR/retry-target.changes"
+
+  run_pharo eval --rename retry-target --save "[ Halt now ] on: Halt do: [ :h | h resume ]. 40 + 2"
+  assert_success
+  assert_file_exists "$WORKDIR/retry-target.image"
+  assert_file_exists "$WORKDIR/retry-target.changes"
+}
+
+@test "eval --rename --save preserves original image when a Warning is signaled" {
+  copy_image "test-rename-warn.image"
+  local orig_image="$IMAGE"
+  local orig_changes="${IMAGE%.image}.changes"
+  local orig_img_cksum
+  local orig_chg_cksum
+  orig_img_cksum="$(cksum "$orig_image")"
+  orig_chg_cksum="$(cksum "$orig_changes")"
+
+  run_pharo eval --rename warn-fresh --save "Object compile: 'batch1EvalWarnProbe ^ 789'. Warning signal: 'harmless'. Smalltalk at: #EvalWarnGlobal put: Object new batch1EvalWarnProbe."
+  assert_success
+  assert_file_exists "$WORKDIR/warn-fresh.image"
+  assert_file_exists "$WORKDIR/warn-fresh.changes"
+  assert_equal "$(cksum "$orig_image")" "$orig_img_cksum"
+  assert_equal "$(cksum "$orig_changes")" "$orig_chg_cksum"
+
+  IMAGE="$WORKDIR/warn-fresh.image"
+  run_pharo eval "(Object >> #batch1EvalWarnProbe) sourceCode"
+  assert_success
+  assert_output --partial "batch1EvalWarnProbe ^ 789"
+}

@@ -137,6 +137,27 @@ SettingsManagerTest >> testSettingFindsItsParentGroupDeclaredElsewhere [
 ]
 
 { #category : 'tests' }
+SettingsManagerTest >> testStoreIdentifiersPreservesRegisteredSettingsAndIgnoresUnknown [
+
+	| firstId secondId resolved |
+	firstId := (manager settingNamed: #testValue) settingIdentifier.
+	secondId := (manager settingNamed: #otherTestValue) settingIdentifier.
+	self class
+		testValue: 2;
+		otherTestValue: 20.
+
+	manager storeIdentifiers: { firstId. #nonExistentSettingIdentifier }.
+	self assert: manager settings size equals: 2.
+
+	manager storeIdentifier: secondId.
+	resolved := manager settingsFromIdentifiers: { firstId. #unknownSetting. secondId }.
+	self assert: resolved size equals: 2.
+	self
+		assertCollection: self storedIdentifiers
+		hasSameElements: { firstId. secondId }
+]
+
+{ #category : 'tests' }
 SettingsManagerTest >> testStoreSettingsSeparatelyKeepsBoth [
 
 	self class

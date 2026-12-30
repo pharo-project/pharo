@@ -16,7 +16,7 @@ teardown() {
 @test "lint --help prints help" {
   run_pharo lint --help
   assert_success
-  assert_output --partial "Usage: lint [--help] [--rules-from <rules-from-value>] [--fail-on-critique] [--rename] [<PACKAGE>]"
+  assert_output --partial "Usage: lint [--help] [--rules-from <rules-from-value>] [--fail-on-critique] [--rename <NAME>] [<PACKAGE>]"
 }
 
 @test "lint prints where each critique is" {
