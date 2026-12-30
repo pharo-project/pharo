@@ -37,10 +37,21 @@ FileHandle class >> startUp: resuming [
 	resuming ifTrue: [self allInstancesDo: [:ea | ea startUp]]
 ]
 
+{ #category : 'registry' }
+FileHandle class >> unregister: aFileHandle [
+	"Unregister the given FileHandle so garbage collection does not close it a second time"
+
+	^ self registry remove: aFileHandle ifAbsent: [ ]
+]
+
 { #category : 'public' }
 FileHandle >> assureOpen [
 	"Compatibility method to make the FileHandle Tests pass"
-	self isOpen ifFalse: [ id := self basicOpen ]
+
+	self isOpen ifTrue: [ ^ self ].
+	self unregister.
+	id := self basicOpen.
+	id ifNotNil: [ self register ]
 ]
 
 { #category : 'public' }
@@ -77,13 +88,16 @@ FileHandle >> binaryWriteStream [
 
 { #category : 'public' }
 FileHandle >> close [
-	File close: id.
+	id ifNotNil: [ File close: id ].
+	self unregister.
 	id := nil
 ]
 
 { #category : 'finalization' }
 FileHandle >> finalize [
-	File close: id
+	id ifNotNil: [
+		File close: id.
+		id := nil ]
 ]
 
 { #category : 'public' }
@@ -133,7 +147,11 @@ FileHandle >> startUp [
 	Try to reopen the file, but fail silently: just leave the id as nil. #isOpen will
 	answer false, and we'll raise an error if anyone tries to do IO."
 
-	self basicOpen
+	self unregister.
+	id := [ self basicOpen ]
+		on: Error
+		do: [ nil ].
+	id ifNotNil: [ self register ]
 ]
 
 { #category : 'public' }
@@ -157,4 +175,11 @@ FileHandle >> truncateTo: anInteger [
 	File setPosition: id to: anInteger.
 	File truncate: id to: anInteger.
 	self reopen
+]
+
+{ #category : 'finalization' }
+FileHandle >> unregister [
+	"Unregister the instance so garbage collection does not double-close its handle"
+
+	^ self class unregister: self
 ]
