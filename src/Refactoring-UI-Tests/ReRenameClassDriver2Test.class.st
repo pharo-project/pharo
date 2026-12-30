@@ -10,6 +10,35 @@ Class {
 }
 
 { #category : 'tests' }
+ReRenameClassDriver2Test >> testBrowseMethodsShowsTheMethodsThatWouldBeShadowed [
+
+	| driver messageList tools shownMethods |
+	messageList := MockObject new.
+	messageList
+		on: #browse:title:from:
+		withArguments: { MockObject any. MockObject any. MockObject any }
+		verify: [ :methods :title :aClass | shownMethods := methods ].
+	tools := ToolRegistry new.
+	tools register: messageList as: #messageList.
+
+	driver := ReRenameClassDriver2 new
+		          oldName: #ReClassToBeRenamedChild;
+		          newName: #SharedVar;
+		          scopes: { (RBClassEnvironment classes: {
+						          ReClassToBeRenamed.
+						          ReClassToBeRenamedChild }) };
+		          application: (StApplicationForRefactorDriverMock new tools: tools);
+		          yourself.
+	driver createAndSetNewRefactoring.
+	driver checkBehaviorPreconditions.
+	driver browseMethods.
+
+	self assertCollection: (driver refactoring violations collect: [ :method | method selector ]) hasSameElements: #( checkBehaviorPrecondition ).
+	self verify: messageList.
+	self assertCollection: shownMethods hasSameElements: { (ReClassToBeRenamed >> #checkBehaviorPrecondition) }
+]
+
+{ #category : 'tests' }
 ReRenameClassDriver2Test >> testChangesAfterReconfiguration [
 
 	| driver firstRefactoring firstChanges secondChanges |

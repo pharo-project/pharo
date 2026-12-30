@@ -46,7 +46,7 @@ ClyShowClassRefCommand >> executeRefactoring [
 { #category : 'testing' }
 ClyShowClassRefCommand >> isAvailableInMenuOf: aToolContext [
 
-	^ aToolContext isFullBrowserClassContext or: [ aToolContext isQueryBrowserContext or: [ aToolContext isSourceCodeContext ] ]
+	^ aToolContext isFullBrowserClassContext or: [ aToolContext isSourceCodeContext ]
 ]
 
 { #category : 'accessing' }
