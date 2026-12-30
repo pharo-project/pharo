@@ -222,10 +222,7 @@ MCClassDefinition >> createVariableFromString: aString [
 		  on: Error
 		  do: [ "if an error happens, we parse the slot definition to an ast.
 			and create a UndefinedSlot"
-				  | ast slotName |
-				  ast := OCParser parseExpression: aString.
-				  slotName := ast receiver value.
-				  UndefinedSlot named: slotName ast: ast ]
+				  UndefinedSlot fromAST: (OCParser parseExpression: aString) ]
 ]
 
 { #category : 'printing' }
