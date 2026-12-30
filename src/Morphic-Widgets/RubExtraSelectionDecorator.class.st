@@ -52,7 +52,7 @@ RubExtraSelectionDecorator >> computeSecondarySelectionShapesFrom: topLeft to: b
 	otherRanges := findReplaceRanges ifNil: [ #(  ) ].
 	selection := self selection asString.
 	selection trimBoth ifEmpty: [ ^ secondarySelectionShapes := #(  ) ].
-	(secondarySelRanges := (((self visibleStringFrom: topLeft to: bottomRight) allRangesOfSubstring: selection) collect: [ :r | r + topLeftBlk stringIndex - 1 ])
+	secondarySelRanges := ((((self visibleStringFrom: topLeft to: bottomRight) allRangesOfSubstring: selection) collect: [ :r | r + topLeftBlk stringIndex - 1 ])
 		                       reject: [ :i |
 		                       (otherRanges anySatisfy: [ :r | (r rangeIncludes: i first) or: [ r rangeIncludes: i last ] ]) or: [
 			                       i = primary or: [ i first > self text size ] ] ]) collect: [ :i | i first to: (i last min: self text size) ].
