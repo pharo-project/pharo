@@ -32,10 +32,10 @@ CodeExporterV200 >> writeFileoutVersion [
 { #category : 'writing - low level' }
 CodeExporterV200 >> writePackageDefinitionOf: aPackage [
 
-	writeStream cr.
+	writeStream newLine.
 	writeStream bang.
 	writeStream nextPut: #PackageDefinition.
 
-	writeStream cr.
+	writeStream newLine.
 	writeStream nextPut: aPackage name
 ]
