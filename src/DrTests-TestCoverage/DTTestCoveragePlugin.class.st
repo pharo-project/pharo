@@ -104,7 +104,7 @@ DTTestCoveragePlugin >> runSuite: aTestSuite withResult: aResult [
 		self announceStatusChanged: ('Running test {1}.' format: { testAnnouncement test asString }) ]
 	for: self.
 	[ aTestSuite run: aResult ] ensure: [
-		aTestSuite unsubscribe: TestAnnouncement ]
+		aTestSuite unsubscribe: self ]
 ]
 
 { #category : 'api' }

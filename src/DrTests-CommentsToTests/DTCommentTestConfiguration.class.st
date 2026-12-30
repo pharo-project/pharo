@@ -14,7 +14,7 @@ DTCommentTestConfiguration >> asTestSuite [
 
 	| suite classes methods |
 	suite := TestSuite named: 'Test Generated From Comments'.
-	classes := self items addAll: (self items collect: [ :each | each class ]); yourself.
+	classes := self items asArray , (self items asArray collect: [ :each | each class ]).
 	methods := classes flatCollect: [ :each | each methods ].
 	"keep only methods defined in a selected package or methods whose classes are defined in a selected package."
 	methods := methods select: [ :m | (packagesSelected includes: m package) or: [ packagesSelected includes: m origin package ] ].

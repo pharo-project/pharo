@@ -269,8 +269,8 @@ TestSuite >> tests [
 ]
 
 { #category : 'announcing' }
-TestSuite >> unsubscribe: anAnnouncementClass [
-	self testSuiteAnnouncer unsubscribe: anAnnouncementClass
+TestSuite >> unsubscribe: aSubscriber [
+	announcer ifNotNil: [ announcer unsubscribe: aSubscriber ]
 ]
 
 { #category : 'announcing' }
