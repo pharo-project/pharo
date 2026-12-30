@@ -702,6 +702,23 @@ FileSystemTest >> testReferenceTo [
 ]
 
 { #category : 'tests' }
+FileSystemTest >> testResolveEmptyCollectionThatIsNotAString [
+
+	| reference |
+	reference := filesystem / 'griffle'.
+	self should: [ reference resolve: #[  ] ] raise: MessageNotUnderstood.
+	self should: [ reference resolve: '' asText ] raise: MessageNotUnderstood
+]
+
+{ #category : 'tests' }
+FileSystemTest >> testResolveEmptyString [
+	| reference |
+	reference := filesystem / 'griffle'.
+	self assert: (reference resolve: '') equals: reference.
+	self assert: (filesystem root resolve: '') equals: filesystem root
+]
+
+{ #category : 'tests' }
 FileSystemTest >> testRoot [
 	self assert: filesystem root fileSystem equals: filesystem.
 	self assert: filesystem root path equals: Path root.
@@ -721,6 +738,24 @@ FileSystemTest >> testRootIsDirectory [
 { #category : 'tests' }
 FileSystemTest >> testRootIsNotAFile [
 	self deny: (filesystem isFile: Path root)
+]
+
+{ #category : 'tests' }
+FileSystemTest >> testSlashEmptyString [
+	| reference |
+	reference := filesystem / 'griffle'.
+	self assert: reference / '' equals: reference.
+	self assert: reference / '' / 'plonk' equals: reference / 'plonk'.
+	self assert: filesystem / '' equals: filesystem root
+]
+
+{ #category : 'tests' }
+FileSystemTest >> testWithoutExtensionOfFileWithOnlyAnExtension [
+
+	| reference |
+	reference := filesystem / 'plonk' / '.griffle'.
+	self assert: reference withoutExtension equals: reference.
+	self assert: (filesystem / 'plonk' / 'a.griffle') withoutExtension equals: filesystem / 'plonk' / 'a'
 ]
 
 { #category : 'tests' }
