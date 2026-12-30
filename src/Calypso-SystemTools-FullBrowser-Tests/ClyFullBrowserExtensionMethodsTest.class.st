@@ -88,14 +88,17 @@ ClyFullBrowserExtensionMethodsTest >> testSwitchingToClassSideAndBackShowsOnlyTh
 ]
 
 { #category : 'tests' }
-ClyFullBrowserExtensionMethodsTest >> testSwitchingToClassSidePreservesNonExtensionProtocolSelection [
+ClyFullBrowserExtensionMethodsTest >> testSwitchingToClassSideDoesNotSelectExtensionGroupWhenOtherProtocolWasSelected [
 
 	browser classSelection selectItemsWith: { firstClass }.
 	browser selectMethodGroupNamed: 'accessing'.
 	self assert: self shownMethods equals: { firstClass >> #ownMethod } asSet.
 
 	browser switchToMetaLevelScope: ClyClassSideScope.
-	self assert: self shownMethods equals: { firstClass classSide >> #ownClassMethod } asSet
+	self deny: browser isCurrentExtensionMethodGroupSelected.
+	self
+		assert: self shownMethods
+		equals: { firstClass classSide >> #ownClassMethod. firstClass classSide >> #extensionClassMethod } asSet
 ]
 
 { #category : 'tests' }
