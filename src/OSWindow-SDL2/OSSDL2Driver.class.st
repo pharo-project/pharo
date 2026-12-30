@@ -27,7 +27,16 @@ Class {
 { #category : 'accessing' }
 OSSDL2Driver class >> allWindows [
 
+	self ensureWindowMap.
 	^ WindowMapMutex critical: [ WindowMap values ]
+]
+
+{ #category : 'private' }
+OSSDL2Driver class >> ensureWindowMap [
+
+	WindowMapMutex class == Mutex
+		ifFalse: [ WindowMapMutex := Mutex new ].
+	WindowMap ifNil: [ WindowMap := WeakValueDictionary new ]
 ]
 
 { #category : 'testing' }
@@ -139,12 +148,19 @@ OSSDL2Driver >> createWindowWithAttributes: attributes osWindow: osWindow [
 { #category : 'events - processing' }
 OSSDL2Driver >> dispatchEvent: mappedEvent [
 
-	| window |
+	| window windowId |
+	windowId := mappedEvent windowID.
+	windowId ifNil: [ ^ self sendEventWithoutWindow: mappedEvent ].
+	(windowId = 0 and: [ mappedEvent class == SDL_DropEvent ])
+		ifTrue: [ ^ self sendEventWithoutWindow: mappedEvent ].
 
-	mappedEvent windowID ifNil: [ ^ self sendEventWithoutWindow: mappedEvent ].
-
-	WindowMapMutex critical: [
-		window := WindowMap at: mappedEvent windowID ifAbsent: [ ^ nil ] ].
+	self class ensureWindowMap.
+	window := WindowMapMutex critical: [
+		WindowMap at: windowId ifAbsent: [ nil ] ].
+	window ifNil: [
+		mappedEvent class == SDL_DropEvent
+			ifTrue: [ ^ self sendEventWithoutWindow: mappedEvent ].
+		^ nil ].
 
 	^ window handleNewSDLEvent: mappedEvent
 ]
@@ -239,10 +255,7 @@ OSSDL2Driver >> initializeJoystickMap [
 { #category : 'window creation and deletion' }
 OSSDL2Driver >> initializeWindowMap [
 
-	WindowMap ifNil: [
-		WindowMap := WeakValueDictionary new.
-	].
-	WindowMapMutex := Semaphore forMutualExclusion
+	self class ensureWindowMap
 ]
 
 { #category : 'global events' }
@@ -291,7 +304,10 @@ OSSDL2Driver >> registerGlobalListener: globalListener [
 
 { #category : 'window creation and deletion' }
 OSSDL2Driver >> registerWindow: aBackendWindow [
-	WindowMap at: aBackendWindow sdl2Window windowID put: aBackendWindow
+
+	self class ensureWindowMap.
+	WindowMapMutex critical: [
+		WindowMap at: aBackendWindow sdl2Window windowID put: aBackendWindow ]
 ]
 
 { #category : 'global events' }
@@ -300,6 +316,7 @@ OSSDL2Driver >> sendEventWithoutWindow: event [
 	converted := event accept: self.
 	converted ifNil: [ ^ self ].
 	globalListeners do: [ :list | list handleEvent: converted ].
+	self class ensureWindowMap.
 	windows := WindowMapMutex critical: [ WindowMap values ].
 	windows do: [ :window | window deliverGlobalEvent: converted ]
 ]
@@ -372,9 +389,9 @@ OSSDL2Driver >> unregisterGlobalListener: globalListener [
 { #category : 'window creation and deletion' }
 OSSDL2Driver >> unregisterWindowWithId: windowId [
 
+	self class ensureWindowMap.
 	WindowMapMutex critical: [
-		WindowMap removeKey: windowId ifAbsent: [].
-	].
+		WindowMap removeKey: windowId ifAbsent: [ ] ].
 
 	"Does it make sense to keep the SDL event loop process running even if no OSWindow is currently open ?"
 	"WindowMap ifEmpty: [
@@ -442,6 +459,19 @@ OSSDL2Driver >> visitControllerDeviceRemovedEvent: controllerEvent [
 		which: controllerEvent which;
 		mapped: true;
 		hasMapping: true
+]
+
+{ #category : 'global events' }
+OSSDL2Driver >> visitDropEvent: dropEvent [
+	| fileHandle fileName |
+	fileHandle := dropEvent file.
+	(fileHandle isNil or: [ fileHandle isNull ]) ifTrue: [ ^ nil ].
+	fileName := [ fileHandle utf8StringFromCString ]
+		ensure: [ SDL2 free: fileHandle ].
+	^ OSWindowDropEvent new
+		timestamp: dropEvent timestamp;
+		filePath: fileName;
+		yourself
 ]
 
 { #category : 'events - processing' }

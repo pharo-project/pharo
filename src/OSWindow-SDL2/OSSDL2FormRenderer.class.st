@@ -104,37 +104,22 @@ OSSDL2FormRenderer >> updateAll [
 { #category : 'updating screen' }
 OSSDL2FormRenderer >> updateAreas: allDamage immediate: forceToScreen [
 
-	| pixels pitch intersection updateUnion externalForm |
+	| intersection updateUnion |
 	mutex critical: [
 		self validate ifFalse: [ ^ self ].
-
-		pixels := ExternalAddress new.
-		ExternalAddress allocate: 4 bytesDuring: [ :pitchHolder |
-			texture lockPixels: pixels pitch: pitchHolder.
-			pitch := pitchHolder signedLongAt: 1 ].
-
 		updateUnion := nil.
-		[
-		externalForm := OSSDL2ExternalForm
-			                extent: extent
-			                depth: 32
-			                bits: pixels.
-		allDamage do: [ :rectangle |
-			intersection := rectangle
-				                intersect: (0 @ 0 corner: extent)
-				                ifNone: [ nil ].
-
-			intersection ifNotNil: [
-				self
-					primitiveUpdateRectangle: rectangle
-					externalForm: externalForm.
-				updateUnion
-					ifNil: [ updateUnion := intersection ]
-					ifNotNil: [ updateUnion := updateUnion merge: intersection ] ] ] ]
-			ensure: [
-				texture unlock.
-				externalForm destroySurface ].
-
+		self withLockedExternalFormDo: [ :externalForm |
+			allDamage do: [ :rectangle |
+				intersection := rectangle
+					intersect: (0 @ 0 corner: extent)
+					ifNone: [ nil ].
+				intersection ifNotNil: [
+					self
+						primitiveUpdateRectangle: intersection
+						externalForm: externalForm.
+					updateUnion := updateUnion
+						ifNil: [ intersection ]
+						ifNotNil: [ updateUnion merge: intersection ] ] ] ].
 		updateUnion ifNotNil: [
 			self copyAndPresentTextureRectangle: updateUnion ] ]
 ]
@@ -142,30 +127,20 @@ OSSDL2FormRenderer >> updateAreas: allDamage immediate: forceToScreen [
 { #category : 'updating screen' }
 OSSDL2FormRenderer >> updateRectangle: rectangle [
 
-	| intersection pixels pitch externalForm |
+	| intersection updated |
 	mutex critical: [
-		intersection := rectangle
-			                intersect: (0 @ 0 corner: backendWindow extent)
-			                ifNone: [ ^ self ].
 		self validate ifFalse: [ ^ self ].
-
-		pixels := ExternalAddress new.
-		ExternalAddress allocate: 4 bytesDuring: [ :pitchHolder |
-			texture lockPixels: pixels pitch: pitchHolder.
-			pitch := pitchHolder signedLongAt: 1 ].
-
-		[
-		externalForm := OSSDL2ExternalForm
-			                extent: extent
-			                depth: 32
-			                bits: pixels.
-		self
-			primitiveUpdateRectangle: intersection
-			externalForm: externalForm ] ensure: [
-			texture unlock.
-			externalForm destroySurface ].
-
-		self copyAndPresentTextureRectangle: intersection ]
+		intersection := rectangle
+			intersect: (0 @ 0 corner: extent)
+			ifNone: [ ^ self ].
+		updated := false.
+		self withLockedExternalFormDo: [ :externalForm |
+			self
+				primitiveUpdateRectangle: intersection
+				externalForm: externalForm.
+			updated := true ].
+		updated ifTrue: [
+			self copyAndPresentTextureRectangle: intersection ] ]
 ]
 
 { #category : 'private' }
@@ -184,4 +159,29 @@ OSSDL2FormRenderer >> validate [
 	(texture isNil or: [texture isNull or: [ form extent ~= extent ]])
 		ifTrue: [ self createTexture ].
 	^ true
+]
+
+{ #category : 'private' }
+OSSDL2FormRenderer >> withLockedExternalFormDo: aBlock [
+
+	| pixels pitch lockStatus externalForm |
+	pixels := ExternalAddress new.
+	pitch := 0.
+	lockStatus := -1.
+	ExternalAddress allocate: 4 bytesDuring: [ :pitchHolder |
+		lockStatus := texture lockPixels: pixels pitch: pitchHolder.
+		pitch := pitchHolder signedLongAt: 1 ].
+	(lockStatus = 0 and: [ pixels isNull not ]) ifFalse: [ ^ self ].
+
+	externalForm := nil.
+	[
+		externalForm := OSSDL2ExternalForm
+			extent: extent
+			depth: 32
+			pitch: pitch
+			bits: pixels.
+		aBlock value: externalForm ]
+		ensure: [
+			texture unlock.
+			externalForm ifNotNil: [ externalForm destroySurface ] ]
 ]

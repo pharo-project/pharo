@@ -28,6 +28,16 @@ Class {
 	#tag : 'Base'
 }
 
+{ #category : 'instance creation' }
+OSSDL2ExternalForm class >> extent: extentPoint depth: bitsPerPixel pitch: rowPitch bits: aPointer [
+
+	^ self basicNew
+		setExtent: extentPoint
+		depth: bitsPerPixel
+		pitch: rowPitch
+		bits: aPointer
+]
+
 { #category : 'initialization' }
 OSSDL2ExternalForm >> allocateSpace [
 	"Convenient way to allocate space for the pixels.  This isn't done by default, because it is common to use a pointer obtained from elsewhere."
@@ -85,24 +95,39 @@ OSSDL2ExternalForm >> primManualSurface: surfaceID setPointer: aPointer [
 
 { #category : 'initialization' }
 OSSDL2ExternalForm >> setExtent: extent depth: bitsPerPixel [
-	bits ifNotNil: [self error: 'bits are already set'].
-	bitsPerPixel == 32 ifFalse: [self error: 'only 32 bits for now'.  "see 'rowPitch' below"].
-	width := extent x asInteger.
-	width < 0 ifTrue: [width := 0].
-	height := extent y asInteger.
-	height < 0 ifTrue: [height := 0].
-	depth := bitsPerPixel.
-	bits := self
-		primCreateManualSurfaceWidth: width
-		height: height
-		rowPitch: width * 4
-		depth: bitsPerPixel
-		isMSB: true
+
+	self setExtent: extent depth: bitsPerPixel pitch: nil
 ]
 
 { #category : 'initialization' }
 OSSDL2ExternalForm >> setExtent: extent depth: bitsPerPixel bits: aPointer [
 	self setExtent: extent depth: bitsPerPixel.
+	self setManualSurfacePointer: aPointer
+]
+
+{ #category : 'initialization' }
+OSSDL2ExternalForm >> setExtent: extent depth: bitsPerPixel pitch: rowPitch [
+	| effectivePitch |
+	bits ifNotNil: [ self error: 'bits are already set' ].
+	bitsPerPixel == 32 ifFalse: [ self error: 'only 32 bits for now' ].
+	width := extent x asInteger max: 0.
+	height := extent y asInteger max: 0.
+	depth := bitsPerPixel.
+	effectivePitch := (rowPitch isNil or: [ rowPitch <= 0 ])
+		ifTrue: [ width * 4 ]
+		ifFalse: [ rowPitch ].
+	bits := self
+		primCreateManualSurfaceWidth: width
+		height: height
+		rowPitch: effectivePitch
+		depth: bitsPerPixel
+		isMSB: true
+]
+
+{ #category : 'initialization' }
+OSSDL2ExternalForm >> setExtent: extent depth: bitsPerPixel pitch: rowPitch bits: aPointer [
+
+	self setExtent: extent depth: bitsPerPixel pitch: rowPitch.
 	self setManualSurfacePointer: aPointer
 ]
 
