@@ -47,6 +47,25 @@ TKTTaskTimeoutTest >> testTaskTimeoutIfTaskExecutionIsLonger [
 ]
 
 { #category : 'tests' }
+TKTTaskTimeoutTest >> testTimeoutDoesNotReleaseAMutexHeldByAnotherProcess [
+
+	| mutex worker handler next |
+
+	mutex := Mutex new.
+	worker := TKTWorker new.
+	handler := TKTTestExceptionHandler new.
+	worker exceptionHandler: handler.
+	worker start.
+	[
+		mutex critical: [
+			worker schedule: [ mutex critical: [ ] ] asTask timeout: 50 milliSeconds.
+			next := worker future: [ handler error class ].
+			self assert: (next synchronizeTimeout: 2 seconds) equals: TKTCancelledTaskException.
+			self deny: mutex semaphore isSignaled ]
+	] ensure: [ worker stop ]
+]
+
+{ #category : 'tests' }
 TKTTaskTimeoutTest >> testTimeoutReleasesAWorkerThatWaitsOnASemaphore [
 
 	| worker gate next handler |

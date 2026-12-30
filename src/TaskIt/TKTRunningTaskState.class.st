@@ -12,11 +12,22 @@ Class {
 { #category : 'cancelling' }
 TKTRunningTaskState >> cancelTaskExecution: aTaskExecution reason: aReason [
 
-	"Wake a task that waits on a semaphore when the timeout expires."
+	| process exception waitList |
 
 	aTaskExecution setCancelStateWithReason: aReason.
-	aTaskExecution executionProcess signalException:
-		(TKTCancelledTaskException new messageText: aReason; yourself)
+	process := aTaskExecution executionProcess.
+	exception := TKTCancelledTaskException new
+		             messageText: aReason;
+		             yourself.
+	process isWaiting ifFalse: [ ^ process signalException: exception ].
+
+	"As in Process>>terminate, skip the release in Semaphore>>critical:
+	if the process never acquired the lock."
+	waitList := process suspend.
+	process suspendedContext:
+		(waitList handleProcessTerminationOfWaitingContext: process suspendedContext).
+	process signalException: exception.
+	waitList ifNotNil: [ process resume ]
 ]
 
 { #category : 'testing' }
