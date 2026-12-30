@@ -96,11 +96,11 @@ MCTraitDefinition >> printClassDefinitionOn: stream [
 { #category : 'printing' }
 MCTraitDefinition >> printDefinitionOn: stream [
 	stream nextPutAll: 'Trait named: #', self className;
-		 cr;
+		 newLine;
 		 tab;
 		 nextPutAll: 'uses: ';
 		 nextPutAll: self traitCompositionString;
-		 cr.
+		 newLine.
 
 	self instanceVariablesString isEmpty ifFalse: [
 			stream 
@@ -109,7 +109,7 @@ MCTraitDefinition >> printDefinitionOn: stream [
 				nextPut: $';
 		 		nextPutAll: self instanceVariablesString;
 				nextPut: $';
-				cr ].
+				newLine ].
 		
 	stream
 		 tab;

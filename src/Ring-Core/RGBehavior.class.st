@@ -1135,7 +1135,7 @@ RGBehavior >> slotDefinitionString [
 				special := slot needsFullDefinition]
 			separatedBy: [
 				str nextPutAll: ' . '.
-				special ifTrue: [ str cr;tab;tab;tab;tab ]].
+				special ifTrue: [ str newLine;tab;tab;tab;tab ]].
 		str nextPutAll: ' }'. ]
 ]
 
