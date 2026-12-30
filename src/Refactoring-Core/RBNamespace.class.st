@@ -192,7 +192,7 @@ RBNamespace >> allImplementorsOf: aSelector do: aBlock [
 
 { #category : 'accessing' }
 RBNamespace >> allImplementorsOf: aSelector inPackages: aColl [
-	^ implementorsCache at: aSelector ifAbsentPut: [ self privateImplementorsOf: aSelector in: aColl ]
+	^ self privateImplementorsOf: aSelector in: aColl
 ]
 
 { #category : 'accessing' }
@@ -214,7 +214,7 @@ RBNamespace >> allReferencesTo: aSymbol in: classes [
 
 { #category : 'accessing' }
 RBNamespace >> allReferencesTo: aSymbol inPackages: aColl [
-	^ sendersCache at: aSymbol ifAbsentPut: [ self privateReferencesTo: aSymbol inPackages: aColl ]
+	^ self privateReferencesTo: aSymbol inPackages: aColl
 ]
 
 { #category : 'accessing' }
