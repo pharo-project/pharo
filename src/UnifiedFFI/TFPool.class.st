@@ -29,19 +29,20 @@ TFPool class >> newProvider: aBlock size: aNumber releaseBlock: aReleaseBlock [
 { #category : 'accessing' }
 TFPool >> elements [
 
-	^ elements copy
+	^ mutex critical: [ elements copy ]
 ]
 
 { #category : 'private' }
 TFPool >> growBy: aNumber [
 
-	elements := elements, (self populate: (Array new: aNumber))
+	mutex critical: [
+		elements := elements , (self populate: (Array new: aNumber)) ]
 ]
 
 { #category : 'accessing' }
 TFPool >> growRate [
 
-	^ initialSize // 2
+	^ (initialSize // 2) max: 1
 ]
 
 { #category : 'initialization' }
@@ -56,7 +57,7 @@ TFPool >> initializeProvider: aBlock size: aNumber releaseBlock: aReleaseBlock [
 
 	self initialize.
 	provider := aBlock.
-	initialSize := aNumber.
+	initialSize := aNumber max: 0.
 	releaseBlock := aReleaseBlock.
 	pointer := 1.
 	elements := self populate: (Array new: initialSize)
@@ -65,7 +66,7 @@ TFPool >> initializeProvider: aBlock size: aNumber releaseBlock: aReleaseBlock [
 { #category : 'testing' }
 TFPool >> isEmpty [
 
-	^ elements allSatisfy: #isNil
+	^ mutex critical: [ elements allSatisfy: #isNil ]
 ]
 
 { #category : 'testing' }
@@ -96,21 +97,26 @@ TFPool >> printOn: stream [
 { #category : 'initialization' }
 TFPool >> release [
 
-	releaseBlock ifNotNil: [ elements do: releaseBlock ].
-	elements := nil
+	mutex critical: [
+		elements ifNotNil: [
+			releaseBlock ifNotNil: [
+				elements do: [ :each | each ifNotNil: [ releaseBlock value: each ] ] ] ].
+		elements := #().
+		pointer := 1 ]
 ]
 
 { #category : 'accessing' }
 TFPool >> returnOne: anObject [
 
+	anObject ifNil: [ ^ self ].
 	mutex critical: [
 		| index |
 		index := pointer - 1.
 		index > 0 ifFalse: [
 			"This can happen if a new session starts in middle of a call."
 			'Returning an object but pool is full' newLineTrace.
-			releaseBlock value:anObject.
-			^ self  ].
+			releaseBlock ifNotNil: [ releaseBlock value: anObject ].
+			^ self ].
 		elements at: index put: anObject.
 		pointer := index ]
 ]
@@ -118,7 +124,7 @@ TFPool >> returnOne: anObject [
 { #category : 'accessing' }
 TFPool >> size [
 
-	^ elements size
+	^ mutex critical: [ elements size ]
 ]
 
 { #category : 'accessing' }
