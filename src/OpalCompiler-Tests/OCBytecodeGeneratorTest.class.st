@@ -66,3 +66,42 @@ OCBytecodeGeneratorTest >> testExample2 [
 	self assert: (cm valueWithReceiver: 2 @ 2 arguments: #(3)) equals: 'yes'.
 	^ cm
 ]
+
+{ #category : 'tests - execution' }
+OCBytecodeGeneratorTest >> testSistaV1RefersInBytecodeToCharacterAndNilLiterals [
+	| asciiMethod wideMethod maxBmpMethod nilReturnMethod |
+	asciiMethod := self bytecodeGenerator
+		numArgs: 0;
+		numTemps: 0;
+		pushLiteral: $a;
+		returnTop;
+		compiledMethod.
+	self assert: (asciiMethod hasLiteral: $a).
+	self deny: (asciiMethod hasLiteral: $b).
+	self deny: (asciiMethod hasLiteral: (Character value: 16r0361)).
+
+	wideMethod := self bytecodeGenerator
+		numArgs: 0;
+		numTemps: 0;
+		pushLiteral: (Character value: 16r0361);
+		returnTop;
+		compiledMethod.
+	self assert: (wideMethod hasLiteral: (Character value: 16r0361)).
+	self deny: (wideMethod hasLiteral: $a).
+	self deny: (wideMethod hasLiteral: (Character value: 16r1F600)).
+
+	maxBmpMethod := self bytecodeGenerator
+		numArgs: 0;
+		numTemps: 0;
+		pushLiteral: (Character value: 16rFFFF);
+		returnTop;
+		compiledMethod.
+	self assert: (maxBmpMethod hasLiteral: (Character value: 16rFFFF)).
+
+	nilReturnMethod := ((OpalCompiler new compile: 'm ^ [ ]') literals
+		detect: [ :lit | lit isEmbeddedBlock ]) compiledBlock.
+	self assert: (EncoderForSistaV1
+		method: nilReturnMethod
+		refersInBytecodeToLiteral: nil
+		specialSelectorIndex: nil)
+]
