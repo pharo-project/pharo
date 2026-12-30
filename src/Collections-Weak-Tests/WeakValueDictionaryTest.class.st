@@ -38,6 +38,21 @@ WeakValueDictionaryTest >> keyWithGarbageCollectedValue [
 ]
 
 { #category : 'tests' }
+WeakValueDictionaryTest >> testAssociationAtIfPresentAndIfAbsentUnwrapAndSkipCollected [
+	| dictionary presentCalled assoc |
+	dictionary := self dictionaryWithGarbageCollectedValue.
+	presentCalled := false.
+	self assert: (dictionary associationAt: self keyWithGarbageCollectedValue ifPresent: [ :a | presentCalled := true ]) isNil.
+	self deny: presentCalled.
+	self assert: (dictionary associationAt: self keyWithGarbageCollectedValue ifAbsent: [ #missing ]) equals: #missing.
+
+	dictionary at: #explicitNil put: nil.
+	assoc := dictionary associationAt: #explicitNil ifPresent: [ :a | a ].
+	self assert: assoc key equals: #explicitNil.
+	self assert: assoc value isNil
+]
+
+{ #category : 'tests' }
 WeakValueDictionaryTest >> testAssociationsWithGarbageCollectedValue [
 	self assertEmpty: self dictionaryWithGarbageCollectedValue associations
 ]
@@ -121,6 +136,27 @@ WeakValueDictionaryTest >> testDoesNotIncludeNilAfterGarbageCollection [
 ]
 
 { #category : 'tests' }
+WeakValueDictionaryTest >> testGrowAndRehashPurgeTombstonesAndSyncTally [
+	| dictionary initialCapacity |
+	dictionary := self classToBeTested new.
+	1 to: 20 do: [ :i | dictionary at: i put: Object new ].
+	dictionary at: #survivor put: #alive.
+	SmalltalkImage current garbageCollect.
+
+	dictionary rehash.
+	self assert: dictionary size equals: 1.
+	self assert: (dictionary instVarNamed: #tally) equals: 1.
+	self assert: (dictionary at: #survivor) equals: #alive.
+
+	dictionary := self classToBeTested new.
+	initialCapacity := dictionary capacity.
+	1 to: 40 do: [ :i |
+		dictionary at: i put: Object new.
+		SmalltalkImage current garbageCollect ].
+	self assert: dictionary capacity <= (initialCapacity * 4)
+]
+
+{ #category : 'tests' }
 WeakValueDictionaryTest >> testIncludesKeyAnswerFalseForGarbageCollectedValues [
 	"This test should not be called #testIncludesKey to not override that test of the same name in the superclass."
 
@@ -141,6 +177,35 @@ WeakValueDictionaryTest >> testRehashDoesNotTransformAssociations [
 	self assert: (d privateAssociations anyOne isKindOf: WeakValueAssociation).
 	d rehash.
 	self assert: (d privateAssociations anyOne isKindOf: WeakValueAssociation)
+]
+
+{ #category : 'tests' }
+WeakValueDictionaryTest >> testRemoveKeyAndFilteredCollectUnwrapCollectionElement [
+	| dictionary rejected selected |
+	dictionary := self dictionaryWithGarbageCollectedValue.
+	self
+		assert: (dictionary removeKey: self keyWithGarbageCollectedValue ifAbsent: [ #gone ])
+		equals: #gone.
+
+	dictionary at: #nilKey put: nil.
+	self assert: (dictionary removeKey: #nilKey) isNil.
+	self deny: (dictionary includesKey: #nilKey).
+
+	dictionary at: #nilKey put: nil.
+	dictionary at: #numKey put: 5.
+	rejected := dictionary
+		reject: [ :v | v = 5 ]
+		thenCollect: [ :v |
+			self assert: v isNil.
+			#mappedNil ].
+	self assert: (rejected at: #nilKey) equals: #mappedNil.
+	self deny: (rejected includesKey: #numKey).
+
+	selected := dictionary
+		select: [ :v | v isNil ]
+		thenCollect: [ :v | #keptNil ].
+	self assert: (selected at: #nilKey) equals: #keptNil.
+	self deny: (selected includesKey: #numKey)
 ]
 
 { #category : 'tests' }
