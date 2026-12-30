@@ -93,8 +93,9 @@ SocketStream class >> openConnectionToHost: hostIP port: portNumber [
 SocketStream class >> openConnectionToHost: hostIP port: portNumber timeout: timeout [
 	| socket |
 	socket := Socket new.
-	socket connectTo: hostIP port: portNumber waitForConnectionFor: timeout.
-	^self on: socket
+	[ socket connectTo: hostIP port: portNumber waitForConnectionFor: timeout ]
+		ifCurtailed: [ socket destroy ].
+	^ self on: socket
 ]
 
 { #category : 'instance creation' }
@@ -242,8 +243,8 @@ SocketStream >> close [
 	"Flush any data still not sent
 	and take care of the socket."
 
-	self flush.
-	socket closeAndDestroy: 30
+	[ self flush ] ensure: [
+		socket ifNotNil: [ socket closeAndDestroy: 30 ] ]
 ]
 
 { #category : 'stream out' }
