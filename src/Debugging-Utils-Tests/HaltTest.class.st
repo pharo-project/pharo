@@ -68,6 +68,21 @@ HaltTest >> runWithNoHandlers: aBlock [
 ]
 
 { #category : 'helpers' }
+HaltTest >> shouldGoOnAfterResumingHaltIn: aBlock [
+	"aBlock halts, then answers #done"
+
+	| signalerContext answer |
+	answer := aBlock
+		          on: Halt
+		          do: [ :halt |
+			          signalerContext := halt signalerContext.
+			          halt resume ].
+	"The debugger opens on the signaler context: it must be the code that halts, not the code of Halt"
+	self assert: signalerContext closure identicalTo: aBlock.
+	self assert: answer equals: #done
+]
+
+{ #category : 'helpers' }
 HaltTest >> shouldHaltAfter: aNumber times: aBlock [
 	
 	self shouldHaltWhen: [ aNumber timesRepeat: aBlock ].
@@ -413,6 +428,61 @@ HaltTest >> testOnce [
 		Halt initialize.
 		self should: [ Halt once ] raise: Halt.
 		Halt resetOnce ]
+]
+
+{ #category : 'tests' }
+HaltTest >> testResumeHaltIfBlock [
+
+	<haltOrBreakpointForTesting>
+	self shouldGoOnAfterResumingHaltIn: [
+		Halt if: [ true ].
+		#done ]
+]
+
+{ #category : 'tests' }
+HaltTest >> testResumeHaltIfBlockWithCallingObject [
+
+	<haltOrBreakpointForTesting>
+	self shouldGoOnAfterResumingHaltIn: [
+		Halt if: [ :receiver | receiver == self ].
+		#done ]
+]
+
+{ #category : 'tests' }
+HaltTest >> testResumeHaltIfBoolean [
+
+	<haltOrBreakpointForTesting>
+	self shouldGoOnAfterResumingHaltIn: [
+		Halt if: true.
+		#done ]
+]
+
+{ #category : 'tests' }
+HaltTest >> testResumeHaltIfNotTest [
+
+	<haltOrBreakpointForTesting>
+	DefaultExecutionEnvironment beActiveDuring: [
+		self shouldGoOnAfterResumingHaltIn: [
+			Halt ifNotTest.
+			#done ] ]
+]
+
+{ #category : 'tests' }
+HaltTest >> testResumeHaltIfSelector [
+
+	<haltOrBreakpointForTesting>
+	self shouldGoOnAfterResumingHaltIn: [
+		Halt if: #testResumeHaltIfSelector.
+		#done ]
+]
+
+{ #category : 'tests' }
+HaltTest >> testResumeHaltIfTest [
+
+	<haltOrBreakpointForTesting>
+	self shouldGoOnAfterResumingHaltIn: [
+		Halt ifTest.
+		#done ]
 ]
 
 { #category : 'tests' }
