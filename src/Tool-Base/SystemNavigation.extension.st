@@ -130,7 +130,7 @@ SystemNavigation >> browseAllUsersOfTrait: aTrait [
 
 	"Launch a class-list list browser on all classes or traits which import aTrait"
 
-	^ (self tools toolNamed: #messageList) browseClasses: aTrait traitUsers
+	^ self browseClasses: aTrait traitUsers
 ]
 
 { #category : '*Tool-Base' }
@@ -203,7 +203,7 @@ SystemNavigation >> browseClassesWithNamesContaining: aString caseSensitive: cas
 		           class name
 			           includesSubstring: aString
 			           caseSensitive: caseSensitive ].
-	^ (self tools toolNamed: #messageList) browseClasses: classes
+	^ self browseClasses: classes
 ]
 
 { #category : '*Tool-Base' }
@@ -266,6 +266,16 @@ SystemNavigation >> browseMessageList: messageList name: labelString autoSelect:
 		  highlight: autoSelectString;
 		  acceptBlock: aBlock;
 		  open
+]
+
+{ #category : '*Tool-Base' }
+SystemNavigation >> browseClasses: aCollection [
+	| tool |
+	tool := self tools toolNamed: #messageList.
+	(tool respondsTo: #browseClasses:)
+		ifTrue: [ ^ tool browseClasses: aCollection ].
+	aCollection ifNotEmpty: [ ^ aCollection first browse ].
+	^ (self tools toolNamed: #browser) open
 ]
 
 { #category : '*Tool-Base' }
