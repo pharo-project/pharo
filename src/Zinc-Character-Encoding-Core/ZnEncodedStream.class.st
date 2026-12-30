@@ -16,7 +16,7 @@ Class {
 
 { #category : 'accessing' }
 ZnEncodedStream class >> defaultEncoder [
-	^ ZnCharacterEncoder utf8
+	^ ZnUTF8Encoder new
 ]
 
 { #category : 'testing' }
@@ -57,12 +57,14 @@ ZnEncodedStream >> encoder [
 
 { #category : 'initialization' }
 ZnEncodedStream >> encoder: characterEncoder [
-	encoder := characterEncoder
+	encoder := characterEncoder == ZnUTF8Encoder default
+		ifTrue: [ ZnUTF8Encoder new ]
+		ifFalse: [ characterEncoder ]
 ]
 
 { #category : 'initialization' }
 ZnEncodedStream >> encoding: encoding [
-	encoder := encoding asZnCharacterEncoder
+	self encoder: encoding asZnCharacterEncoder
 ]
 
 { #category : 'accessing' }

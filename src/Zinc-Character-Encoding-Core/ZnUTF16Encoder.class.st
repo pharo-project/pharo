@@ -42,7 +42,7 @@ ZnUTF16Encoder >> backOnStream: stream [
 
 	| word |
 	word := self back16BitWordOnStream: stream.
-	(self isSurrogateCodePoint: word)
+	(word between: 16rDC00 and: 16rDFFF)
 		ifTrue: [
 			self back16BitWordOnStream: stream ]
 ]
@@ -58,6 +58,9 @@ ZnUTF16Encoder >> byteOrderMarkLE [
 ZnUTF16Encoder >> encodedByteCountForCodePoint: codePoint [
 	"Return how many bytes are needed to encode integer code point"
 
+	codePoint < 0 ifTrue: [ ^ self errorOutsideRangeByteCount: codePoint ].
+	(self isSurrogateCodePoint: codePoint)
+		ifTrue: [ ^ self errorOutsideRangeByteCount: codePoint ].
 	codePoint <= 65535 ifTrue: [ ^ 2 ].
 	codePoint <= self maximumUTFCode ifTrue: [ ^ 4 ].
 	^ self errorOutsideRangeByteCount: codePoint
@@ -88,8 +91,10 @@ ZnUTF16Encoder >> forwardOnStream: stream [
 	| firstUnit |
 	"Read the first 16-bit code unit because character are on 2 or 4 bytes."
 	firstUnit := self read16BitWordFromStream: stream.
-	"If we have a surrogate code point, we need to read two more bytes."	
-	(self isSurrogateCodePoint: firstUnit) ifFalse: [ ^ self ].
+	(firstUnit between: 16rDC00 and: 16rDFFF)
+		ifTrue: [ ^ self errorOutsideRange: firstUnit from: stream ].
+	"If we have a leading surrogate code point, we need to read two more bytes."
+	(firstUnit between: 16rD800 and: 16rDBFF) ifFalse: [ ^ self ].
 	stream next ifNil: [ self errorIncompleteFrom: stream ].
 	stream next ifNil: [ self errorIncompleteFrom: stream ]
 ]
@@ -101,22 +106,40 @@ ZnUTF16Encoder >> isFixedLength [
 	^ false
 ]
 
+{ #category : 'private' }
+ZnUTF16Encoder >> isLeadingByteOrderMark: word from: stream wasNewStream: wasNewStream [
+
+	(#( 16rFEFF 16rFFFE ) includes: word) ifFalse: [ ^ false ].
+	self ignoreByteOrderMark ifFalse: [ ^ false ].
+	^ (self
+		   isAtLeadingByteOrderMarkAfterReading: 2
+		   from: stream
+		   wasNewStream: wasNewStream) and: [
+		  self processByteOrderMark: word ]
+]
+
 { #category : 'encoding - decoding' }
 ZnUTF16Encoder >> nextCodePointFromStream: stream [
 	"Read and return the next integer code point from stream"
 
-	| word leadSurrogate trailSurrogate code |
+	| word leadSurrogate trailSurrogate code wasNewStream |
 	word := self read16BitWordFromStream: stream.
-	((self processByteOrderMark: word) and: [ self ignoreByteOrderMark ])
+	wasNewStream := lastStream ~~ stream.
+	wasNewStream ifTrue: [ lastStream := stream ].
+	(self
+		 isLeadingByteOrderMark: word
+		 from: stream
+		 wasNewStream: wasNewStream)
 		ifTrue: [ word := self read16BitWordFromStream: stream ].
-	^ (word < 16rD800 or: [ word > 16rDBFF ])
-		ifTrue: [
-			word ]
-		ifFalse: [
-			leadSurrogate := word.
-			trailSurrogate := self read16BitWordFromStream: stream.
-			code := (leadSurrogate - 16rD800) * 16r400 + (trailSurrogate - 16rDC00).
-			16r10000 + code ]
+	(word between: 16rDC00 and: 16rDFFF)
+		ifTrue: [ ^ self errorOutsideRange: word from: stream ].
+	(word < 16rD800 or: [ word > 16rDBFF ]) ifTrue: [ ^ word ].
+	leadSurrogate := word.
+	trailSurrogate := self read16BitWordFromStream: stream.
+	(trailSurrogate between: 16rDC00 and: 16rDFFF)
+		ifFalse: [ ^ self errorOutsideRange: trailSurrogate from: stream ].
+	code := (leadSurrogate - 16rD800) * 16r400 + (trailSurrogate - 16rDC00).
+	^ 16r10000 + code
 ]
 
 { #category : 'encoding - decoding' }
