@@ -14,12 +14,6 @@ Class {
 	#tag : 'Bytecode'
 }
 
-{ #category : 'instructions' }
-OCIRReconstructorBuilder >> blockReturnTop [
-	self fixPushNilsForTemps.
-	^ super blockReturnTop
-]
-
 { #category : 'initialization' }
 OCIRReconstructorBuilder >> createTempVectorNamed: name withVars: anArray [
 	" Don't add the temp yet, we only know it's index at the end of the block or method "
@@ -39,19 +33,6 @@ OCIRReconstructorBuilder >> currentSequence: aSeq [
 	currentSequence := aSeq
 ]
 
-{ #category : 'removing' }
-OCIRReconstructorBuilder >> fixPushNilsForTemps [
-
-	<ignoreNotImplementedSelectors: #(blockSequence definedTemps)>
-	" There are pushConstant: nil in the beginning of the blocksequence for all of the defined temps.
-	  We got these pushConstant: nil in. Now our closure will generate them again, meaning we will double
-	  the number of pushConstant: nil in the final block. To avoid this, we strip the ones we got in from the IR.  "
-
-	| blocksequence |
-	blocksequence := self currentScope blockSequence sequence.
-	self currentScope definedTemps do: [ :temp | blocksequence removeFirst ]
-]
-
 { #category : 'initialization' }
 OCIRReconstructorBuilder >> initialize [
 	temps := Dictionary new.
@@ -59,13 +40,6 @@ OCIRReconstructorBuilder >> initialize [
 	closureCopiedValues := Dictionary new.
 	sourceMapByteIndex := 0.
 	super initialize
-]
-
-{ #category : 'testing' }
-OCIRReconstructorBuilder >> isLastClosureInstruction [
-	| nextJumps |
-	nextJumps := jumpAheadStacks at: sourceMapByteIndex + 1 ifAbsent: [ ^ false ].
-	^ nextJumps anySatisfy: [ :anOrigin | anOrigin = self currentScope ]
 ]
 
 { #category : 'instructions' }

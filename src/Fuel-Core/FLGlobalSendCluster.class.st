@@ -62,5 +62,5 @@ FLGlobalSendCluster >> serializeInstance: anObject with: anEncoder [
 	globalSend := globalSends at: anObject.
 	
 	self serializeGlobalAssociationKeyed: globalSend key on: anEncoder.
-	anEncoder encodeString: globalSend value.
+	anEncoder encodeName: globalSend value.
 ]

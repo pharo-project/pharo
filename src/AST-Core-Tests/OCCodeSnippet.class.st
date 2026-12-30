@@ -175,7 +175,7 @@ OCCodeSnippet class >> badComments [
 			         value: 1).
 		        (self new
 			         source: ' "a" 1 "b" max: "c" 2 "d" ; "e" min: "f" 3 "g" ';
-			         nodeAt: ' HHH E1III111111AAA17CBBBCCCOOOCCCCCCMMMCJ NNN ';
+			         nodeAt: ' 555 21666111111AAA17CBBBCCCJJJCCCCCCHHHCE III ';
 			         styled: ' """ n """ ssss """ n """ ; """ ssss """ n """ ';
 			         formattedCode: '"a" 1 "b" max: "c" 2 "d"; "e" min: "f" 3 "g"';
 			         value: 1).
@@ -1258,7 +1258,7 @@ OCCodeSnippet class >> badMethods [
 				            #( 18 17 18 'Variable or expression expected' ) )).
 		        (self new
 			         source: 'foo < bar ; baz > ';
-			         nodeAt: '0000222222888884AA';
+			         nodeAt: '000022222288888499';
 			         styled: 'ppp < <<<<X uuu X ';
 			         formattedCode: 'foo < bar ; baz. > ';
 			         notices:
@@ -1371,7 +1371,7 @@ OCCodeSnippet class >> badPositions [
 			         value: 1).
 		        (self new
 			         source: ' foo: arg ^ arg min: arg + 2 ; abs . ';
-			         nodeAt: '000000111033BBB5555558887779AAAAAA220';
+			         nodeAt: '0000001110336665555558887779AAAAAA220';
 			         styled: ' pppp AAA ^ aaa ssss aaa s n ; sss . ';
 			         formattedCode: 'foo: arg ^ arg min: arg + 2; abs';
 			         isScripting: false;
@@ -2063,7 +2063,7 @@ OCCodeSnippet class >> badSimpleExpressions [
 				            #( 2 1 2 'Cascade message expected' ) )).
 		        (self new
 			         source: '1;foo';
-			         nodeAt: '43333';
+			         nodeAt: '23333';
 			         styled: 'nXsss';
 			         formattedCode: '1 ; foo';
 			         notices: #( #( 1 1 2 'Message expected' ) )).
@@ -2083,7 +2083,7 @@ OCCodeSnippet class >> badSimpleExpressions [
 			         notices: #( #( 8 7 8 'Cascade message expected' ) )).
 		        (self new
 			         source: '1 foo:;bar';
-			         nodeAt: '5111114444';
+			         nodeAt: '2111114444';
 			         styled: 'n ssssXsss';
 			         formattedCode: '1 foo: ; bar';
 			         notices: #( #( 7 6 7 'Variable or expression expected' ) )). "The cascade is correct here. It's a simple error of a missing argument"
@@ -2096,13 +2096,13 @@ OCCodeSnippet class >> badSimpleExpressions [
 				            #( 1 6 7 'End of statement expected' ) )).
 		        (self new
 			         source: '(1 sign: 2);bar';
-			         nodeAt: '676666666865555';
+			         nodeAt: '232222222425555';
 			         styled: '0n sssss n0Xsss';
 			         formattedCode: '(1 sign: 2) ; bar';
 			         notices: #( #( 1 11 12 'Message expected' ) )).
 		        (self new
 			         source: '(1 sign);bar';
-			         nodeAt: '565555554444';
+			         nodeAt: '232222224444';
 			         styled: '0n ssss0Xsss';
 			         formattedCode: '1 sign ; bar';
 			         notices: #( #( 1 8 9 'Message expected' ) )). "FIXME the parentheses are lost, and this changes the meaning"
@@ -2118,7 +2118,7 @@ OCCodeSnippet class >> badSimpleExpressions [
 				            #( 3 2 3 'Cascade message expected' ) )).
 		        (self new
 			         source: '1 sign;;bar';
-			         nodeAt: '51111144444';
+			         nodeAt: '21111144444';
 			         styled: 'n ssss;Xsss';
 			         formattedCode: '1 sign; ; bar';
 			         notices: #( #( 8 7 8 'Cascade message expected' ) )).

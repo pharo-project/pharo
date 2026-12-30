@@ -9,6 +9,19 @@ Class {
 	#tag : 'Integration'
 }
 
+{ #category : 'asserting' }
+EpCodeChangeIntegrationTest >> assertSingleMoveFrom: oldPackageName protocol: oldProtocol to: newPackageName protocol: newProtocol [
+
+	| events event |
+	events := self allLogEventsWith: EpMethodModification.
+	self assert: events size equals: 1.
+	event := events anyOne.
+	self assert: event oldMethod package equals: oldPackageName.
+	self assert: event oldMethod protocol equals: oldProtocol.
+	self assert: event newMethod package equals: newPackageName.
+	self assert: event newMethod protocol equals: newProtocol
+]
+
 { #category : 'tests' }
 EpCodeChangeIntegrationTest >> packageNameForTesting [
 
@@ -264,6 +277,53 @@ EpCodeChangeIntegrationTest >> testMethodModificationWithWideString [
 	aClass compile: self wideStringSourceCode, ' '.
 
 	self assert: (self countLogEventsWith: EpMethodModification) equals: 1
+]
+
+{ #category : 'tests' }
+EpCodeChangeIntegrationTest >> testMethodMoveBetweenExtensions [
+
+	| otherPackageName |
+	aClass := classFactory newClass.
+	otherPackageName := (classFactory make: [ :aBuilder | aBuilder package: 'EpiceaTestingOtherPackage' ]) package name.
+	self packageOrganizer ensurePackage: self packageNameForTesting.
+	aClass compile: 'fortyTwo ^42' classified: '*' , self packageNameForTesting.
+	aClass >> #fortyTwo protocol: '*' , otherPackageName.
+
+	self
+		assertSingleMoveFrom: self packageNameForTesting
+		protocol: '*' , self packageNameForTesting
+		to: otherPackageName
+		protocol: '*' , otherPackageName
+]
+
+{ #category : 'tests' }
+EpCodeChangeIntegrationTest >> testMethodMoveFromExtension [
+
+	aClass := classFactory newClass.
+	self packageOrganizer ensurePackage: self packageNameForTesting.
+	aClass compile: 'fortyTwo ^42' classified: '*' , self packageNameForTesting.
+	aClass >> #fortyTwo protocol: #new.
+
+	self
+		assertSingleMoveFrom: self packageNameForTesting
+		protocol: '*' , self packageNameForTesting
+		to: aClass package name
+		protocol: #new
+]
+
+{ #category : 'tests' }
+EpCodeChangeIntegrationTest >> testMethodMoveToExtension [
+
+	aClass := classFactory newClass.
+	aClass compile: 'fortyTwo ^42' classified: #old.
+	self packageOrganizer ensurePackage: self packageNameForTesting.
+	aClass >> #fortyTwo protocol: '*' , self packageNameForTesting.
+
+	self
+		assertSingleMoveFrom: aClass package name
+		protocol: #old
+		to: self packageNameForTesting
+		protocol: '*' , self packageNameForTesting
 ]
 
 { #category : 'tests' }

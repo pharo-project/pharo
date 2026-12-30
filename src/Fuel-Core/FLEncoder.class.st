@@ -78,6 +78,18 @@ FLEncoder >> encodeInt64: aSmallInteger [
 ]
 
 { #category : 'encoding' }
+FLEncoder >> encodeName: aString [
+	"Encode the name of a class or a global, or a selector. A wide one starts with the length zero in four bytes. No other string does, because #encodeString: writes a length below 192 in one byte.
+	Earlier versions of Fuel cannot read past a wide name. They do not find what it names anyway. Do not use this for a string that they only read damaged, such as a comment: the whole stream would fail."
+
+	aString isWideString ifFalse: [ ^ self encodeString: aString ].
+	self
+		encodeUint32: 16rC0000000;
+		encodeUint32: aString size.
+	aString do: [ :each | self encodeUint32: each asInteger ]
+]
+
+{ #category : 'encoding' }
 FLEncoder >> encodeReferenceTo: anObject [
 	| index |
 	index := substitutionIndexes

@@ -439,12 +439,14 @@ MCClassDefinition >> printClassDefinitionOn: stream [
 		stream
 			nextPutAll: self className;
 			nextPutAll: ' class';
-			cr; tab.
+			newLine;
+			tab.
 		self hasClassTraitComposition ifTrue: [
 			stream 
 				nextPutAll: 'uses: ';
 		 		nextPutAll: self classTraitCompositionString;
-				cr; tab ].
+				newLine;
+				tab ].
 		stream
 			nextPutAll: 'instanceVariableNames: ';
 			store: self classInstanceVariablesString
@@ -457,7 +459,8 @@ MCClassDefinition >> printDefinitionBodyOn: stream [
 		stream
 			nextPutAll: 'uses: ';
 			nextPutAll: self classTraitCompositionString;
-			cr; tab ].
+			newLine;
+			tab ].
 	stream
 		nextPutAll: ' instanceVariableNames: '; 
 		store: self classInstanceVariablesString
@@ -470,22 +473,27 @@ MCClassDefinition >> printDefinitionOn: stream [
 			nextPutAll: self kindOfSubclass;
 			nextPut: $# ;
 			nextPutAll: self className;
-			cr; tab.
+			newLine;
+			tab.
 		self hasTraitComposition ifTrue: [
 			stream 
 				nextPutAll: 'uses: ';
 		 		nextPutAll: self traitCompositionString;
-				cr; tab ].
+				newLine;
+				tab ].
 		stream
 			nextPutAll: 'instanceVariableNames: ';
 			store: self instanceVariablesString;
-			cr; tab;
+			newLine;
+			tab;
 			nextPutAll: 'classVariableNames: ';
 			store: self classVariablesString;
-			cr; tab;
+			newLine;
+			tab;
 			nextPutAll: 'poolDictionaries: ';
 			store: self sharedPoolsString;
-			cr; tab;
+			newLine;
+			tab;
 			nextPutAll: 'category: ';
 			store: self category asString
 ]
@@ -494,7 +502,9 @@ MCClassDefinition >> printDefinitionOn: stream [
 MCClassDefinition >> printMetaDefinitionOn: stream [
 	stream 
 		nextPutAll: self className;
-		nextPutAll: ' class'; cr; tab.
+		nextPutAll: ' class';
+		newLine;
+		tab.
 	self printDefinitionBodyOn: stream
 ]
 

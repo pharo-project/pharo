@@ -1484,6 +1484,11 @@ File >> openForWrite: writeMode [
 		CannotDeleteFileException signal: name
 	].
 
+	"Unix opens a directory for reading, but then no read answers anything and the end is never reached."
+	(writeMode not and: [ self class isDirectory: name ]) ifTrue: [
+		self class close: fileHandle.
+		^ (FileException fileName: name) signal: 'Cannot open a directory as a file: ' , name ].
+
 	^ (BinaryFileStream handle: fileHandle file: self forWrite: writeMode)
 		register;
 		yourself

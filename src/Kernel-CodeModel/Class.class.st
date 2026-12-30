@@ -358,7 +358,7 @@ Class >> classVariableDefinitionString [
 				fullDef := global needsFullDefinition]
 			separatedBy: [
 				str nextPutAll: ' . '.
-				fullDef ifTrue: [ str cr;tab;tab;tab;tab ]].
+				fullDef ifTrue: [ str newLine;tab;tab;tab;tab ]].
 		str nextPutAll: ' }'. ]
 ]
 

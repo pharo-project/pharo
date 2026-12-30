@@ -81,6 +81,15 @@ LimitedWriteStream >> limitBlock: aBlock [
 ]
 
 { #category : 'accessing' }
+LimitedWriteStream >> next: anInteger putAll: aCollection startingAt: startIndex [
+	"Ensure that the limit is not exceeded"
+
+	position + anInteger > limit ifTrue: [
+		^ self nextPutAll: (aCollection copyFrom: startIndex to: startIndex + anInteger - 1) ].
+	^ super next: anInteger putAll: aCollection startingAt: startIndex
+]
+
+{ #category : 'accessing' }
 LimitedWriteStream >> nextPut: anObject [
 	"Ensure that the limit is not exceeded"
 

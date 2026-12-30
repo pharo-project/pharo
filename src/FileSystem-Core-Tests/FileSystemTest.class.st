@@ -671,6 +671,18 @@ FileSystemTest >> testReadStreamIfAbsent [
 ]
 
 { #category : 'tests - streams' }
+FileSystemTest >> testReadStreamOfDirectory [
+	| directory |
+	self markForCleanup: (directory := filesystem workingDirectory / 'plonk').
+	directory createDirectory.
+	{ [ directory binaryReadStream ]. [ directory readStream ] } do: [ :block |
+		self
+			should: block
+			raise: FileException
+			withExceptionDo: [ :error | self assert: (error messageText includesSubstring: 'plonk') ] ]
+]
+
+{ #category : 'tests - streams' }
 FileSystemTest >> testReadingAfterWriting [
 	| reference stream |
 	self markForCleanup: (reference := filesystem workingDirectory / 'griffle').

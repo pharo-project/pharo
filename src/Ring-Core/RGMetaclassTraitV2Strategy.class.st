@@ -65,12 +65,14 @@ RGMetaclassTraitV2Strategy >> definition [
 		  stream
 			  nextPutAll: self baseTrait name;
 			  nextPutAll: ' clasTrait';
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'uses: ';
 			  nextPutAll: self owner traitCompositionString.
 		  self owner slots size > 0 ifTrue: [
 			  stream
-				  crtab;
+				  newLine;
+				  tab;
 				  nextPutAll: 'slots: ';
 				  nextPutAll: self owner slotDefinitionString ] ]
 ]

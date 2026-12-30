@@ -19,10 +19,3 @@ Class {
 	#package : 'Athens-Core',
 	#tag : 'Paths'
 }
-
-{ #category : 'visitor' }
-AthensEllipticalArcSegment >> accept: aVisitor [
-
-	<ignoreNotImplementedSelectors: #(ellipticalArcSegment:)>
-	^ aVisitor ellipticalArcSegment: self
-]
