@@ -23,6 +23,76 @@ ReflectiveMethodTest >> testASTCacheIsCleanedAfterMetaLinkRemoval [
 	self deny: method ast blockNodes first bcToASTCache identicalTo: bcToASTCache
 ]
 
+{ #category : 'tests - links' }
+ReflectiveMethodTest >> testAfterMethodMultipleLinksDoNotDoubleWrap [
+
+	| log methodNode link1 link2 wrappedLiterals |
+	log := OrderedCollection new.
+	methodNode := (ReflectivityExamples >> #exampleMethod) ast.
+	link1 := MetaLink new
+		         metaObject: [ log add: #first ];
+		         selector: #value;
+		         control: #after;
+		         options: #( + optionCompileOnLinkInstallation ).
+	link2 := MetaLink new
+		         metaObject: [ log add: #second ];
+		         selector: #value;
+		         control: #after;
+		         options: #( + optionCompileOnLinkInstallation ).
+	[
+		methodNode link: link1.
+		methodNode link: link2.
+		self deny: (ReflectivityExamples >> #exampleMethod) reflectiveMethod wrapperNeeded.
+		wrappedLiterals := (ReflectivityExamples >> #exampleMethod) literals select: #isCompiledMethod.
+		self assert: wrappedLiterals size equals: 1.
+		self deny: (wrappedLiterals first hasSelector: #rFwithArgs:executeMethod:).
+		self assert: ReflectivityExamples new exampleMethod equals: 5.
+		self assertCollection: log asArray equals: #( #first #second ).
+		link1 uninstall.
+		log removeAll.
+		self assert: ReflectivityExamples new exampleMethod equals: 5.
+		self assertCollection: log asArray equals: #( #second ) ]
+		ensure: [
+			link1 uninstall.
+			link2 uninstall ].
+	self assert: (ReflectivityExamples >> #exampleMethod) reflectiveMethod isNil
+]
+
+{ #category : 'tests - links' }
+ReflectiveMethodTest >> testAfterMethodOnSourcelessMethodUnwrapsCleanly [
+
+	| count sourcelessMethod link |
+	count := 0.
+	sourcelessMethod := (OCIRBuilder buildIR: [ :builder |
+		                     builder
+			                     pushLiteral: 42;
+			                     returnTop ]) compiledMethod.
+	sourcelessMethod selector: #exampleGeneratedSourceless.
+	sourcelessMethod methodClass: ReflectivityExamples.
+	ReflectivityExamples
+		addSelectorSilently: #exampleGeneratedSourceless
+		withMethod: sourcelessMethod.
+	link := MetaLink new
+		        metaObject: [ count := count + 1 ];
+		        selector: #value;
+		        control: #after.
+	[
+		(ReflectivityExamples >> #exampleGeneratedSourceless) ast link: link.
+		self
+			assert: (ReflectivityExamples new perform: #exampleGeneratedSourceless)
+			equals: 42.
+		self assert: count equals: 1.
+		link uninstall.
+		self assert: (ReflectivityExamples >> #exampleGeneratedSourceless) reflectiveMethod isNil.
+		self
+			assert: (ReflectivityExamples new perform: #exampleGeneratedSourceless)
+			equals: 42.
+		self assert: count equals: 1 ]
+		ensure: [
+			link uninstall.
+			ReflectivityExamples removeSelector: #exampleGeneratedSourceless ]
+]
+
 { #category : 'tests - creation' }
 ReflectiveMethodTest >> testCreateReflectiveMethod [
 	| compiledMethod reflectiveMethod |
@@ -366,4 +436,34 @@ ReflectiveMethodTest >> testSetLinkWithPragmaOptionsPerClass [
 	self assert: (ReflectivityExamples class >> #exampleMethodWithMetaLinkOptionsViaClass) class equals: CompiledMethod.
 	self assert: (ReflectivityExamples class >> #exampleMethodWithMetaLinkOptionsViaClass) reflectiveMethod isNil.
 	ReflectivityExamples class recompile: #exampleMethodWithMetaLinkOptionsViaClass
+]
+
+{ #category : 'tests - links' }
+ReflectiveMethodTest >> testSetTwoLinksOnPrimitiveRemovesWithoutDoubleWrap [
+
+	| log methodNode link1 link2 |
+	log := OrderedCollection new.
+	methodNode := (ReflectivityExamples >> #examplePrimitiveMethod) ast.
+	link1 := MetaLink new
+		         metaObject: [ log add: 1 ];
+		         selector: #value.
+	link2 := MetaLink new
+		         metaObject: [ log add: 2 ];
+		         selector: #value.
+	[
+		methodNode link: link1.
+		methodNode link: link2.
+		self deny: (ReflectivityExamples >> #examplePrimitiveMethod) isRealPrimitive.
+		ReflectivityExamples new examplePrimitiveMethod.
+		self assertCollection: log asArray equals: #( 1 2 ).
+		methodNode removeLink: link1.
+		log removeAll.
+		ReflectivityExamples new examplePrimitiveMethod.
+		self assertCollection: log asArray equals: #( 2 ).
+		methodNode removeLink: link2 ]
+		ensure: [
+			link1 uninstall.
+			link2 uninstall ].
+	self assert: (ReflectivityExamples >> #examplePrimitiveMethod) isRealPrimitive.
+	self assert: (ReflectivityExamples >> #examplePrimitiveMethod) reflectiveMethod isNil
 ]
