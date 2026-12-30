@@ -395,3 +395,18 @@ FFIFunctionResolutionTest >> testResolveInstanceVariableShouldSetInstanceVariabl
 
 	self assert: stack pop equals: #(ivar 1)
 ]
+
+{ #category : 'tests' }
+FFIFunctionResolutionTest >> testResolveIndirectFunction [
+
+	| externalFunction |
+	externalFunction := TFExternalFunction
+		name: 'abs'
+		moduleName: LibC uniqueInstance libraryName
+		parameterTypes: #()
+		returnType: TFBasicType void.
+
+	FFIIndirectFunctionResolution new resolve: externalFunction.
+
+	self deny: externalFunction address isNull
+]
