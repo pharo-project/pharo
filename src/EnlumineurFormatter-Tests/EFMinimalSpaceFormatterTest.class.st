@@ -41,6 +41,17 @@ EFMinimalSpaceFormatterTest >> testAssertionOfMoreThanEightyColumnsIsSplit [
 	equals: 3' format: { name })
 ]
 
+{ #category : 'tests' }
+EFMinimalSpaceFormatterTest >> testAssertionOnMultilineReceiverIsSplit [
+
+	{ String cr. String lf. String crlf } do: [ :lineEnding |
+		| receiver |
+		receiver := '(self foo: ' , ('one' , lineEnding , 'two') printString , ')'.
+		self
+			assert: receiver , ' assert: 1 equals: 2'
+			isFormattedAs: receiver , String newLine , String tab , 'assert: 1' , String newLine , String tab , 'equals: 2' ]
+]
+
 { #category : 'tests - assertions' }
 EFMinimalSpaceFormatterTest >> testAssertionWidthIncludesTheIndentation [
 	"The assertion alone has 80 columns, but it is indented in the block."
