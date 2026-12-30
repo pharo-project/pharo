@@ -35,11 +35,13 @@ OCBytecodeToASTCacheTest >> testDecompiledMethodWithOtherBytecodesMapsToTheMetho
 	https://github.com/pharo-project/pharo/issues/18102"
 
 	| method ast |
-	method := OpalCompiler new compile: 'foo
+	method := OpalCompiler new
+		          source: 'foo
 	^ self new
 		bar: [ :e | e ];
 		baz: (1 to: 10) asArray;
-		yourself'.
+		yourself';
+		          compileOrFail.
 	method removeProperty: #source.
 	self deny: method hasSourceCode.
 	ast := method ast.
@@ -51,7 +53,9 @@ OCBytecodeToASTCacheTest >> testDecompiledMethodWithOtherBytecodesMapsToTheMetho
 OCBytecodeToASTCacheTest >> testDecompiledMethodWithSameBytecodesKeepsItsMapping [
 
 	| method ast |
-	method := OpalCompiler new compile: 'foo ^ self bar: 1 + 2'.
+	method := OpalCompiler new
+		          source: 'foo ^ self bar: 1 + 2';
+		          compileOrFail.
 	method removeProperty: #source.
 	ast := method ast.
 	self assert: ast ir compiledMethod bytecodes equals: method bytecodes.
