@@ -40,17 +40,24 @@ CairoFreetypeFontRenderer >> advance: aPoint [
 
 { #category : 'private' }
 CairoFreetypeFontRenderer >> applyKerningOn: aGlyphs of: aString from: start to: end [
-	"Apply kerning on a glyphs that represent aString from
-	start to end"
-	|kerning  previous|
+	"Apply kerning on glyphs representing aString from start to end."
+	| kerning previous maxCharIndex |
 	kerning := 0.
 	previous := nil.
-	aGlyphs doWithIndex: [ :glyph :index | |current|
-		current := aString at: start + (index - 1).
-		index > 1 ifTrue: [
-			kerning := kerning + (originalFont kerningLeft: previous right: current).
-			glyph x: glyph x + kerning ].
-		previous := current ]
+	maxCharIndex := end min: aString size.
+	aGlyphs doWithIndex: [ :glyph :index |
+		| charIndex |
+		charIndex := start + index - 1.
+		charIndex <= maxCharIndex
+			ifTrue: [
+				| current |
+				current := aString at: charIndex.
+				index > 1 ifTrue: [
+					kerning := kerning + (originalFont kerningLeft: previous right: current).
+					glyph x: glyph x + kerning ].
+				previous := current ]
+			ifFalse: [
+				index > 1 ifTrue: [ glyph x: glyph x + kerning ] ] ]
 ]
 
 { #category : 'accessing' }
@@ -77,6 +84,19 @@ http://www.cairographics.org/manual/cairo-User-Fonts.html#cairo-user-scaled-font
 			NULL,
 			NULL,
 			NULL))
+]
+
+{ #category : 'private' }
+CairoFreetypeFontRenderer >> copyGlyphsFromPointer: ptr count: glyphsSize of: aString interval: anInterval [
+	| glyphs |
+	font getExtentsOfGlyphs: ptr ofLength: glyphsSize into: glyphExtents.
+	advance := glyphExtents width @ glyphExtents height.
+	glyphs := CairoGlyphsArray new: glyphsSize.
+	glyphsSize > 0 ifTrue: [
+		LibC memCopy: ptr to: glyphs getHandle size: glyphsSize * glyphs typeSize ].
+	originalFont face hasKerning ifTrue: [
+		self applyKerningOn: glyphs of: aString from: anInterval first to: anInterval last ].
+	^ glyphs
 ]
 
 { #category : 'accessing' }
@@ -111,44 +131,41 @@ CairoFreetypeFontRenderer >> getGlyphWidth: aCharacter [
 
 { #category : 'accessing - font metrics' }
 CairoFreetypeFontRenderer >> glyphsOf: aString from: start to: end [
-	| len ptr glyphs lenValue glyphsSize utf8Len error |
+	| clampedStart clampedEnd len ptr lenValue utf8Len |
 
-	len := end-start+1.
-	utf8Len := utfConverter convert: aString from: start to: end.
-
+	clampedStart := start max: 1.
+	clampedEnd := end min: aString size.
+	clampedStart > clampedEnd ifTrue: [
+		advance := 0 @ 0.
+		^ CairoGlyphsArray new: 0 ].
+	len := clampedEnd - clampedStart + 1.
+	utf8Len := utfConverter convert: aString from: clampedStart to: clampedEnd.
 	ptr := ExternalAddress new.
 	lenValue := ByteArray new: 4.
 	lenValue unsignedLongAt: 1 put: len.
-
-	"somehow scaled font is buggy and calculated glyphs have wrong extents,
-	setting font size manually and retrieving 'fixed' scaled font solves the problem"
 	canvas
 		setScaledFont: font;
 		setFontSize: originalFont pixelSize.
-
-	error := self
-		convertString: utfConverter buffer
-		len: utf8Len
-		ofFont: canvas getScaledFont
-		toGlyphs: ptr
-		numGlyphs: lenValue
-		x: 0.0
-		y: 0.0.
-
-	error = CAIRO_STATUS_SUCCESS ifFalse: [  ^ CairoGlyphsArray new: 0 ].
-
-	glyphsSize := lenValue unsignedLongAt: 1.
-   font getExtentsOfGlyphs: ptr ofLength: glyphsSize into: glyphExtents.
-	advance := glyphExtents width @ glyphExtents height.
-
-	glyphs := CairoGlyphsArray new: glyphsSize.
-	LibC memCopy: ptr to: glyphs getHandle size: (glyphsSize * glyphs typeSize).
-	"Apply kerning on glyphs if font supports it"
-	originalFont face hasKerning
-		ifTrue: [ self applyKerningOn: glyphs of: aString from: start to: end ].
-	self freeGlyphs: ptr.
-
-	^ glyphs
+	^ [
+		(self
+			convertString: utfConverter buffer
+			len: utf8Len
+			ofFont: canvas getScaledFont
+			toGlyphs: ptr
+			numGlyphs: lenValue
+			x: 0.0
+			y: 0.0) = CAIRO_STATUS_SUCCESS
+			ifTrue: [
+				self
+					copyGlyphsFromPointer: ptr
+					count: (lenValue unsignedLongAt: 1)
+					of: aString
+					interval: (clampedStart to: clampedEnd) ]
+			ifFalse: [ CairoGlyphsArray new: 0 ] ]
+		ensure: [
+			ptr isNull ifFalse: [
+				self freeGlyphs: ptr.
+				ptr beNull ] ]
 ]
 
 { #category : 'initialization' }

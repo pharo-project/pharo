@@ -98,19 +98,23 @@ FT2GlyphRenderer >> loadSlotInfo [
 
 { #category : 'private' }
 FT2GlyphRenderer >> loadSurfaceTransform [
-	| m org xaxis yaxis sum xmin xmax ymin ymax formW formH fix face bbox |
+	| m org xaxis yaxis sum xmin xmax ymin ymax formW formH fix face bbox unitsPerEm |
 
 	face := font face.
 
 	face
 		setPixelWidth: pixelSize height: pixelSize.
 
+	unitsPerEm := face unitsPerEm.
+	(unitsPerEm isNil or: [ unitsPerEm = 0 ])
+		ifTrue: [ unitsPerEm := pixelSize max: 1 ].
+
 	bbox := face bbox.
 	m := surface pathTransform copy transposed.
 
 	org := m transform: 0@0.
-	xaxis := (m transform: bbox right - bbox left * pixelSize / face unitsPerEm @ 0) - org.
-	yaxis := (m transform: 0 @ (bbox bottom - bbox top * pixelSize / face unitsPerEm)) - org.
+	xaxis := (m transform: bbox right - bbox left * pixelSize / unitsPerEm @ 0) - org.
+	yaxis := (m transform: 0 @ (bbox bottom - bbox top * pixelSize / unitsPerEm)) - org.
 	sum := xaxis + yaxis.
 
 	xmin := 0 min: ((xaxis x min: yaxis x) min: sum x).
@@ -127,7 +131,7 @@ FT2GlyphRenderer >> loadSurfaceTransform [
 	bitmapX := (yaxis x negated + xmin * 64.0) rounded.
 	bitmapY := (xaxis y negated + ymin * 64.0) rounded.
 
-	descend := 0 @  ((face bbox height -  face bbox bottom  * pixelSize / face unitsPerEm) +1).
+	descend := 0 @ ((bbox height - bbox bottom * pixelSize / unitsPerEm) + 1).
 	descend := (m transform: descend) - org.
 	descend := descend + (xmin negated@(ymin negated)).
 	descend := (descend * 64 ) rounded.
