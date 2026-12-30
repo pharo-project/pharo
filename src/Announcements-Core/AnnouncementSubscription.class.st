@@ -23,16 +23,19 @@ AnnouncementSubscription >> makeStrong [
 { #category : 'converting' }
 AnnouncementSubscription >> makeWeak [
 
+	| weakSubscription |
 	action isBlock ifTrue: [
 		self error: 'Not currently available due to missing ephemerons support'
 	].
 
-	^ announcer replace: self with:
-		(WeakAnnouncementSubscription new
-			announcer: announcer;
-			action: action asWeakMessageSend;
-			subscriber: subscriber;
-			announcementClass: announcementClass)
+	weakSubscription := WeakAnnouncementSubscription new
+		announcer: announcer;
+		action: action asWeakMessageSend;
+		subscriber: subscriber;
+		announcementClass: announcementClass.
+	announcer ifNil: [ ^ weakSubscription ].
+	^ [ announcer replace: self with: weakSubscription ]
+		ifCurtailed: [ weakSubscription unregister ]
 ]
 
 { #category : 'accessing' }

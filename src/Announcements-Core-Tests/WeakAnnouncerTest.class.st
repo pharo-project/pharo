@@ -145,3 +145,65 @@ WeakAnnouncerTest >> testWeakSubscription [
 
 	self assert: obj identicalTo: subscription subscriber
 ]
+
+{ #category : 'tests' }
+WeakAnnouncerTest >> testWeakSubscriptionPartialUnsubscribeDoesNotOrphanSiblings [
+
+	| otherAnnouncer subscriber subA subB subStrong |
+	otherAnnouncer := Announcer new.
+	subscriber := Object new.
+
+	subA := announcer weak when: AnnouncementMockA send: #yourself to: subscriber.
+	subB := announcer weak when: AnnouncementMockB send: #yourself to: subscriber.
+	otherAnnouncer weak when: AnnouncementMockA send: #yourself to: subscriber.
+	subStrong := announcer weak when: AnnouncementMockC send: #yourself to: subscriber.
+
+	subStrong makeStrong.
+	self assert: subStrong class identicalTo: AnnouncementSubscription.
+	announcer removeSubscription: subStrong.
+
+	otherAnnouncer unsubscribe: subscriber.
+	announcer removeSubscription: subB.
+	announcer removeSubscription: subB.
+
+	self assert: announcer numberOfSubscriptions equals: 1.
+	self assert: subA subscriber identicalTo: subscriber.
+
+	subB := nil.
+	subStrong := nil.
+	subA := nil.
+	subscriber := nil.
+	3 timesRepeat: [ SmalltalkImage current garbageCollect ].
+
+	self assert: announcer numberOfSubscriptions equals: 0.
+	self assert: otherAnnouncer numberOfSubscriptions equals: 0
+]
+
+{ #category : 'tests' }
+WeakAnnouncerTest >> testWeakSubscriptionResetAndDetachedMakeWeakCleanUpFinalizers [
+
+	| localAnnouncer subscriber detached weakDetached removedStrong |
+	localAnnouncer := Announcer new.
+	subscriber := Object new.
+	localAnnouncer weak when: AnnouncementMockA send: #yourself to: subscriber.
+	self assert: (FinalizationRegistry default includes: subscriber).
+
+	localAnnouncer subscriptions reset.
+	self deny: (FinalizationRegistry default includes: subscriber).
+
+	detached := AnnouncementSubscription new
+		action: (MessageSend receiver: subscriber selector: #yourself);
+		subscriber: subscriber;
+		announcementClass: AnnouncementMockA;
+		yourself.
+	weakDetached := detached makeWeak.
+	self assert: weakDetached class identicalTo: WeakAnnouncementSubscription.
+	self assert: (FinalizationRegistry default includes: subscriber).
+	weakDetached unregister.
+	self deny: (FinalizationRegistry default includes: subscriber).
+
+	removedStrong := localAnnouncer when: AnnouncementMockA send: #yourself to: subscriber.
+	localAnnouncer removeSubscription: removedStrong.
+	self should: [ removedStrong makeWeak ] raise: NotFound.
+	self deny: (FinalizationRegistry default includes: subscriber)
+]

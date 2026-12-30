@@ -95,7 +95,10 @@ SubscriptionRegistry >> protected: aBlock [
 SubscriptionRegistry >> remove: subscription [
 
 	^ self protected: [
-		subscriptions remove: subscription ifAbsent: nil ]
+		(subscriptions remove: subscription ifAbsent: [ nil ])
+			ifNotNil: [ :removed |
+				removed unregister.
+				removed ] ]
 ]
 
 { #category : 'adding-removing' }
@@ -122,7 +125,14 @@ SubscriptionRegistry >> replace: subscription with: newOne [
 SubscriptionRegistry >> reset [
 	"subscriber -> subscriptions"
 
-	subscriptions := IdentitySet new
+	| resetBlock |
+	resetBlock := [
+		subscriptions ifNotNil: [
+			subscriptions do: [ :each | each unregister ] ].
+		subscriptions := IdentitySet new ].
+	monitor
+		ifNil: [ resetBlock value ]
+		ifNotNil: [ self protected: resetBlock ]
 ]
 
 { #category : 'accessing' }
