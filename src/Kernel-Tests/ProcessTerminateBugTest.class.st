@@ -221,8 +221,7 @@ ProcessTerminateBugTest >> testTerminationDuringNestedUnwindWithReturn1 [
 			x4 := true.
 		] valueWithExit
 	] newProcess.
-	p resume.
-	Processor yield.
+	p priority: Processor activePriority + 1; resume.
 	"make sure p is suspended and none of the unwind blocks has finished yet"
 	self assert: p isSuspended.
 	self deny: x1 | x2 | x3 | x4.
@@ -255,8 +254,7 @@ ProcessTerminateBugTest >> testTerminationDuringNestedUnwindWithReturn2 [
 			x4 := true.
 		] valueWithExit
 	] newProcess.
-	p resume.
-	Processor yield.
+	p priority: Processor activePriority + 1; resume.
 	"make sure p is suspended and none of the unwind blocks has finished yet"
 	self assert: p isSuspended.
 	self deny: x1 | x2 | x3 | x4.
@@ -272,14 +270,15 @@ ProcessTerminateBugTest >> testTerminationDuringUnwind [
 	"An illustration of the issue of process termination during unwind.
 	This uses a well-behaved unwind block that we should allow to complete
 	if at all possible."
-	| unwindStarted unwindFinished p |
+	| unwindStarted unwindFinished sem p |
 	unwindStarted := unwindFinished := false.
+	sem := Semaphore new.
 	p := [[] ensure:
 			[ unwindStarted := true.
-			Processor yield.
-			unwindFinished := true. ]] fork.
+			sem signal.
+			unwindFinished := true. ]] forkAt: Processor activePriority - 1.
 	self deny: unwindStarted.
-	Processor yield.
+	sem wait.
 	self assert: unwindStarted.
 	self deny: unwindFinished.
 	p terminate.
