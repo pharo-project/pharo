@@ -172,6 +172,13 @@ MethodDictionary >> fixCollisionsFrom: start [
 ]
 
 { #category : 'private' }
+MethodDictionary >> flushCache [
+	"Tell the virtual machine to flush its method lookup caches."
+
+	<primitive: 89>
+]
+
+{ #category : 'private' }
 MethodDictionary >> grow [
 	| newSelf |
 	newSelf := self species newForCapacity: self basicSize * 2.
@@ -260,7 +267,8 @@ MethodDictionary >> removeAll [
 	| newSelf |
 	tally = 0 ifTrue: [^self].
 	newSelf := self species newForCapacity: self basicSize.
-	self copyFrom: newSelf
+	self copyFrom: newSelf.
+	self flushCache
 ]
 
 { #category : 'private' }

@@ -517,7 +517,7 @@ BlockClosure >> on: exception fork: handlerAction return: answerAction [
 
 		"cut the stack of current process"
 		thisContext privSender: thisCtx.
-		answerAction cull: exception ]
+		answerAction cull: ex ]
 ]
 
 { #category : 'exceptions' }

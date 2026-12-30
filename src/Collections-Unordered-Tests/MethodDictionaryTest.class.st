@@ -299,6 +299,19 @@ MethodDictionaryTest >> testRehashPreservesElements [
 ]
 
 { #category : 'tests - removing' }
+MethodDictionaryTest >> testRemoveAllFlushesMethodLookupCache [
+	| anonymousClass instance |
+	anonymousClass := Object newAnonymousSubclass.
+	anonymousClass compile: 'value ^ 42'.
+	instance := anonymousClass new.
+	10 timesRepeat: [ self assert: instance value equals: 42 ].
+
+	anonymousClass methodDictionary removeAll.
+
+	self assert: instance value identicalTo: instance
+]
+
+{ #category : 'tests - removing' }
 MethodDictionaryTest >> testRemoveAllPreservesCapacity [
 	| methodSelector dictionary oldSize |
 	methodSelector := #testRemoveAllPreservesCapacity.

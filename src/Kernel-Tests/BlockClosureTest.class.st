@@ -522,6 +522,23 @@ BlockClosureTest >> testOnForkErrorTakesLessThanOneSecond [
 ]
 
 { #category : 'tests - on-fork' }
+BlockClosureTest >> testOnForkReturnPassesSignaledExceptionInstance [
+	| done forkedException returnedValue |
+	done := Semaphore new.
+	forkedException := nil.
+	returnedValue := [ Error signal: 'fork-return-detail' ]
+		on: Error
+		fork: [ :ex |
+			forkedException := ex.
+			done signal ]
+		return: [ :ex | ex messageText ].
+
+	done wait.
+	self assert: returnedValue equals: 'fork-return-detail'.
+	self assert: forkedException messageText equals: 'fork-return-detail'
+]
+
+{ #category : 'tests - on-fork' }
 BlockClosureTest >> testOnForkSplit [
 	"Test that when forking, the stack are split correctly (there is no any contexts referenced by both processes)"
 
