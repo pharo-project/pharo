@@ -164,50 +164,92 @@ DateAndTime class >> fromUnixTime: anInteger [
 
 { #category : 'instance creation' }
 DateAndTime class >> fuzzyReadFrom: aStream [
-	| bc year month day hour minute second nanos offset buffer ch |
+	| bc yearDigits year month day hour minute second nanos offset buffer readDigits |
 
+	readDigits := [
+		String streamContents: [ :out |
+			[ aStream atEnd not and: [ aStream peek isDigit ] ]
+				whileTrue: [ out nextPut: aStream next ] ] ].
 
-	aStream peek = $- ifTrue: [ aStream next. bc := -1] ifFalse: [bc := 1].
-	year := (aStream upTo: $-) asInteger * bc.
-	month := (aStream upTo: $-) asInteger ifNil: [1].
-	day := (aStream upTo: $T) asInteger ifNil: [1].
-	hour := (aStream upTo: $:) asInteger ifNil: [0].
- 	buffer := '00:' copy. ch := nil.
-	minute := buffer writeStream.
-	[ aStream atEnd | (ch = $:) | (ch = $+) | (ch = $-) ]
-		whileFalse: [ ch := minute nextPut: aStream next. ].
-	(ch isNil or: [ch isDigit]) ifTrue: [ ch := $: ].
-	minute := (buffer readStream upTo: ch) asInteger.
-	buffer := '00.' copy.
-	second := buffer writeStream.
-	[ aStream atEnd | (ch = $.) | (ch = $+) | (ch = $-) ]
-		whileFalse: [ ch := second nextPut: aStream next. ].
-	(ch isNil or: [ch isDigit]) ifTrue: [ ch := $. ].
-	second := (buffer readStream upTo: ch) asInteger.
-	buffer := '000000000' copy.
-	(ch = $.) ifTrue: [
-		nanos := buffer writeStream.
-		[ aStream atEnd | ((ch := aStream next) = $+) | (ch = $-) ]
-			whileFalse: [ nanos nextPut: ch. ].
-		(ch isNil or: [ch isDigit]) ifTrue: [ ch := $+ ].
-	].
+	aStream skipSeparators.
+	bc := (aStream peekFor: $-)
+		ifTrue: [ -1 ]
+		ifFalse: [
+			aStream peekFor: $+.
+			1 ].
+	yearDigits := readDigits value.
+	yearDigits ifEmpty: [ DateError signal: 'Invalid DateAndTime year' ].
+	year := yearDigits asInteger * bc.
+	month := (aStream peekFor: $-)
+		ifTrue: [
+			(readDigits value ifEmpty: [
+				DateError signal: 'Invalid DateAndTime month' ]) asInteger ]
+		ifFalse: [ 1 ].
+	day := (aStream peekFor: $-)
+		ifTrue: [
+			(readDigits value ifEmpty: [
+				DateError signal: 'Invalid DateAndTime day' ]) asInteger ]
+		ifFalse: [ 1 ].
 
-	nanos := buffer asInteger.
-	aStream atEnd
-		ifTrue: [ offset := Duration zero ]
-		ifFalse: [ch := aStream next.
-                       ch = $+ ifTrue: [ch := Character space].
-                       offset := Duration fromString: ch asString, '0:', aStream upToEnd, ':0'].
+	hour := minute := second := nanos := 0.
+	((aStream peekFor: $T) or: [ aStream peekFor: $t ])
+		ifFalse: [ aStream skipSeparators ].
+	(aStream atEnd not and: [ aStream peek isDigit ]) ifTrue: [
+		hour := readDigits value asInteger.
+		(aStream peekFor: $:) ifTrue: [
+			minute := (readDigits value ifEmpty: [ '0' ]) asInteger.
+			(aStream peekFor: $:) ifTrue: [
+				second := (readDigits value ifEmpty: [ '0' ]) asInteger ] ].
+		buffer := '000000000' copy.
+		((aStream peekFor: $.) or: [ aStream peekFor: $, ]) ifTrue: [
+			| nanoCount |
+			nanoCount := 0.
+			[ aStream atEnd not and: [ aStream peek isDigit ] ] whileTrue: [
+				| digit |
+				digit := aStream next.
+				nanoCount < 9 ifTrue: [
+					nanoCount := nanoCount + 1.
+					buffer at: nanoCount put: digit ] ] ].
+		nanos := buffer asInteger ].
+
+	aStream skipSeparators.
+	offset := ((aStream peekFor: $Z) or: [ aStream peekFor: $z ])
+		ifTrue: [ Duration zero ]
+		ifFalse: [
+			(aStream atEnd not and: [ '+-' includes: aStream peek ])
+				ifTrue: [
+					| offsetSign offsetDigits offHour offMin offSec |
+					offsetSign := aStream next = $- ifTrue: [ -1 ] ifFalse: [ 1 ].
+					offsetDigits := readDigits value.
+					offsetDigits size = 6
+						ifTrue: [
+							offHour := (offsetDigits first: 2) asInteger.
+							offMin := (offsetDigits copyFrom: 3 to: 4) asInteger.
+							offSec := (offsetDigits last: 2) asInteger ]
+						ifFalse: [
+							offsetDigits size = 4
+								ifTrue: [
+									offHour := (offsetDigits first: 2) asInteger.
+									offMin := (offsetDigits last: 2) asInteger ]
+								ifFalse: [
+									offHour := (offsetDigits ifEmpty: [ '0' ]) asInteger.
+									offMin := (aStream peekFor: $:)
+										ifTrue: [ (readDigits value ifEmpty: [ '0' ]) asInteger ]
+										ifFalse: [ 0 ] ].
+							offSec := (aStream peekFor: $:)
+								ifTrue: [ (readDigits value ifEmpty: [ '0' ]) asInteger ]
+								ifFalse: [ 0 ] ].
+					Duration seconds: offsetSign * ((offHour * 3600) + (offMin * 60) + offSec) ]
+				ifFalse: [ Duration zero ] ].
+
 	^ self
 		year: year
 		month: month
 		day: day
 		hour: hour
 		minute: minute
-
 		second: second
-		nanoSecond:  nanos
-
+		nanoSecond: nanos
 		offset: offset
 ]
 

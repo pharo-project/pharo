@@ -646,6 +646,30 @@ DurationTest >> testReadFromBogus [
 
 	self should: [Duration readFrom: '+0:01:02' readStream] raise: Error.
 	"Seconds should be supplied as per ANSI 5.8.2.16: [-]D:HH:MM:SS[.S]"
+	#('' '1' '1:02' '1:02:03' '0:01:02:' 'abc') do: [ :invalid |
+		self
+			should: [ [ Duration readFrom: invalid readStream ]
+				on: MessageNotUnderstood
+				do: [ :mnu | self fail: 'Unexpected MessageNotUnderstood' ] ]
+			raise: DateError ]
+]
+
+{ #category : 'tests' }
+DurationTest >> testReadFromExtraFractionalDigits [
+	| stream parsed |
+	stream := '1:02:03:04.123456789987654 trailing' readStream.
+	parsed := Duration readFrom: stream.
+	self
+		assert: parsed
+		equals: (Duration days: 1 hours: 2 minutes: 3 seconds: 4 nanoSeconds: 123456789).
+	self assert: stream upToEnd equals: ' trailing'.
+
+	stream := '1:02:03:04 trailing.5' readStream.
+	parsed := Duration readFrom: stream.
+	self
+		assert: parsed
+		equals: (Duration days: 1 hours: 2 minutes: 3 seconds: 4 nanoSeconds: 0).
+	self assert: stream upToEnd equals: ' trailing.5'
 ]
 
 { #category : 'tests' }
