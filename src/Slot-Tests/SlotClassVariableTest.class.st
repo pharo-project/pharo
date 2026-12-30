@@ -75,6 +75,33 @@ SlotClassVariableTest >> testWantsInitializationAddsInitializeSlot [
 ]
 
 { #category : 'tests' }
+SlotClassVariableTest >> testWantsInitializationPreservesCommentsTempsAndSkipsClassSide [
+	| class1 instance |
+	class1 := self make: [ :builder |
+		builder
+			name: self aClassName;
+			superclass: Object ].
+	class1
+		compile: '   "leading comment"
+initialize
+	"doc comment"
+	| localValue |
+	super initialize.
+	localValue := 7.
+	^ self'
+		classified: 'initialization'.
+
+	class1 addSlot: #foo => WriteOnceSlot new.
+	self assert: (class1 >> #initialize hasLiteral: #initializeSlots:).
+	instance := class1 new.
+	self assert: instance class identicalTo: class1.
+
+	class1 class compile: 'initialize ^ 99' classified: 'class initialization'.
+	class1 class addSlot: #bar => WriteOnceSlot new.
+	self deny: (class1 class >> #initialize hasLiteral: #initializeSlots:)
+]
+
+{ #category : 'tests' }
 SlotClassVariableTest >> testWantsInitializationSkipInitializeSlotIfAlreadyInHierarchy [
 	| class1 class2 |
 
