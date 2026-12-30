@@ -27,6 +27,25 @@ Class {
 	#tag : 'Links'
 }
 
+{ #category : 'copying' }
+RxmLink >> copy [
+	"Answer a graph-preserving copy of the link chain reachable from the receiver,
+	preserving shared join nodes and loopback cycles."
+
+	^ self copyUsing: IdentityDictionary new
+]
+
+{ #category : 'copying' }
+RxmLink >> copyUsing: aDictionary [
+	| copy |
+
+	aDictionary at: self ifPresent: [ :existing | ^ existing ].
+	copy := self shallowCopy.
+	aDictionary at: self put: copy.
+	copy postCopyUsing: aDictionary.
+	^ copy
+]
+
 { #category : 'matching' }
 RxmLink >> matchAgainst: aMatcher [
 	"If a link does not match the contents of the matcher's stream,
@@ -60,9 +79,9 @@ RxmLink >> pointTailTo: anRxmLink [
 ]
 
 { #category : 'copying' }
-RxmLink >> postCopy [
-	super postCopy.
-	next := next copy
+RxmLink >> postCopyUsing: aDictionary [
+
+	next ifNotNil: [ next := next copyUsing: aDictionary ]
 ]
 
 { #category : 'building' }

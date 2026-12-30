@@ -1118,6 +1118,65 @@ RxMatcherTest >> testMatchingRangesIn [
 ]
 
 { #category : 'tests' }
+RxMatcherTest >> testQuantifiedGroupWithAlternation [
+	| matcher |
+	matcher := self matcherClass forString: '(a|b){2}'.
+	self assert: (matcher matches: 'aa').
+	self assert: (matcher matches: 'ab').
+	self assert: (matcher subexpressions: 2) equals: #('a' 'b').
+	self assert: (matcher matches: 'ba').
+	self assert: (matcher subexpressions: 2) equals: #('b' 'a').
+	self assert: (matcher matches: 'bb').
+	self deny: (matcher matches: 'a').
+	self deny: (matcher matches: 'b').
+	self deny: (matcher matches: 'aba').
+
+	matcher := self matcherClass forString: '(ab|cd){2,3}'.
+	self deny: (matcher matches: 'ab').
+	self assert: (matcher matches: 'abcd').
+	self assert: (matcher matches: 'cdab').
+	self assert: (matcher matches: 'cdcdab').
+	self deny: (matcher matches: 'abcdabef')
+]
+
+{ #category : 'tests' }
+RxMatcherTest >> testQuantifiedGroupWithLookaheadCopiesLookaheadChain [
+	| original copy inner |
+	inner := RxmLink new.
+	original := RxmLookahaed with: inner.
+	original next: RxmTerminator new.
+	copy := original copy.
+	self deny: copy identicalTo: original.
+	self deny: copy lookahead identicalTo: original lookahead.
+	self deny: copy next identicalTo: original next
+]
+
+{ #category : 'tests' }
+RxMatcherTest >> testQuantifiedGroupWithRepetition [
+	| matcher |
+	matcher := self matcherClass forString: '(a+b){2}'.
+	self assert: (matcher matches: 'abab').
+	self assert: (matcher matches: 'aaabab').
+	self assert: (matcher matches: 'aaabaab').
+	self deny: (matcher matches: 'aaab').
+	self deny: (matcher matches: 'ab').
+	self deny: (matcher matches: 'aaababb').
+
+	matcher := self matcherClass forString: '(a*b+){2,3}'.
+	self assert: (matcher matches: 'bb').
+	self assert: (matcher matches: 'abbabbb').
+	self deny: (matcher matches: 'aa').
+
+	matcher := self matcherClass forString: '((a|b)+c){2,}'.
+	self assert: (matcher matches: 'acbc').
+	self assert: (matcher matches: 'abcbacbbc').
+	self deny: (matcher matches: 'abc').
+	self
+		assert: (matcher instVarNamed: #matcher) copy class
+		equals: (matcher instVarNamed: #matcher) class
+]
+
+{ #category : 'tests' }
 RxMatcherTest >> testRegex001 [
 	self runRegex: #('^.*$'
 		'' true (1 '')

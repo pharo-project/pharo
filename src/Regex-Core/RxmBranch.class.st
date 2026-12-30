@@ -77,6 +77,13 @@ RxmBranch >> pointTailTo: aNode [
 		ifFalse: [super pointTailTo: aNode]
 ]
 
+{ #category : 'copying' }
+RxmBranch >> postCopyUsing: aDictionary [
+
+	super postCopyUsing: aDictionary.
+	alternative ifNotNil: [ alternative := alternative copyUsing: aDictionary ]
+]
+
 { #category : 'building' }
 RxmBranch >> terminateWith: aNode [
 	"See superclass for explanations."
