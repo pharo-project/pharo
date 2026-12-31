@@ -1,11 +1,14 @@
 "
-Some basic classes used in collections: `Link`, `Association`, `Weak*`, `CharacterSet`, `SetElement`, etc.
+I hold the small objects that the collections are made of: `Association`, the pair of a key and a value stored in a dictionary, `Link`, the element of a `LinkedList`, and `CollectionElement`, which lets a set contain `nil`.
 
-###Character Sets
-There are a number of options for holding sets of characters:
-`Set`, `CharacterSet` and `WideCharacterSet` can all be used where the set is empty by default and characters are explicitly added.
-`CharacterSetComplement` is used where all characters are in the set by default and characters are explicitly excluded.
+## Interactions with other packages
 
+*Used by*:
+- `Kernel`: a `Process` is a `Link`, so that the scheduler puts it in its lists.
+- `Kernel-CodeModel`: the properties of a compiled method are associations.
+- `Collections-Unordered` and `Collections-Weak`.
+
+I am part of the kernel that the bootstrap builds.
 "
 Class {
 	#name : 'ManifestCollectionsSupport',

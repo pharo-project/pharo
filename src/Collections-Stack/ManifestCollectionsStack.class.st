@@ -1,5 +1,7 @@
 "
-I only contain a Stack implementation.
+I hold `Stack`, a collection that gives back first the last element added.
+
+I am not part of the kernel that the bootstrap builds: `BaselineOfCompiler` loads me, because `OpalCompiler-Core` uses me.
 "
 Class {
 	#name : 'ManifestCollectionsStack',

@@ -1,5 +1,10 @@
 "
-I store metadata for this package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold a list whose elements know the next one and the previous one, so that a link is removed without walking through the list.
+`DoubleLinkedList` is the list, and `DoubleLink` wraps a value stored in it.
+
+## Interactions with other packages
+
+*Used by*: `System-Caching`, to order the entries of its caches, and `System-Finalization`, to keep the objects to finalize.
 "
 Class {
 	#name : 'ManifestCollectionsDoubleLinkedList',
