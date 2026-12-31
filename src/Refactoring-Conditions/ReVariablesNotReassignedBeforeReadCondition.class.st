@@ -63,7 +63,7 @@ ReVariablesNotReassignedBeforeReadCondition >> violationMessageOn: aStream [
 				nextPutAll: ''' is assigned before ''';
 				nextPutAll: assignmentNode variable name;
 				nextPutAll: ''' is used.' ]
-		separatedBy: [ aStream cr ]
+		separatedBy: [ aStream newLine ]
 ]
 
 { #category : 'accessing' }
