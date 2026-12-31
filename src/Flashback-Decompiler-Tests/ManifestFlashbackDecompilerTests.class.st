@@ -1,5 +1,6 @@
 "
-Includes unit tests for Flashback - a Decomplier for Pharo code
+I hold the tests of `Flashback-Decompiler`. They compile examples, decompile them and compare the result.
+The examples are in my class `FBDExamples` and in `OpalCompiler-Tests`, which must be loaded.
 "
 Class {
 	#name : 'ManifestFlashbackDecompilerTests',

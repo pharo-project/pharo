@@ -1,5 +1,28 @@
 "
-Manifest for AST-Core package
+I hold the syntax tree of Pharo code: the scanner and the parser that build it from source text, its nodes, and the visitors that walk through it.
+I also search code with patterns, where a name can match any expression. The names of my classes start with `OC`, although their old comments still say `AST` or `RB`.
+
+## Entry points
+
+- `OCParser` parses an expression or a method. `parseFaultyExpression:` and `parseFaultyMethod:` accept wrong code: its wrong parts become instances of `OCParseErrorNode`.
+- `OCProgramNodeVisitor` is the root of the visitors.
+- `OCParseTreeSearcher` finds the nodes that match a pattern.
+- `ast`, sent to a method, answers its tree from `OCASTCache`. Do not modify that tree: ask `parseTree` for a new one.
+
+```smalltalk
+OCParser parseExpression: '1 + 2'
+```
+
+## Interactions with other packages
+
+*Used by*: `OpalCompiler-Core` to compile, `ParseTreeRewriter`, `Refactoring-Core`, `Reflectivity`, `Flashback-Decompiler`, `ClassParser` and `Shout`.
+
+*Must not depend on*: any package outside the bootstrap. The rule `PharoBootstrapRule` of `Specific-Rules` checks it.
+
+## Extension points
+
+- `OCAbstractFormatter` is subclassed to add a formatter. I only have a simple one, `OCSimpleFormatter`: the one of the tools is in `EnlumineurFormatter`. A package chooses its formatter by redefining `formatter` in its manifest.
+- `OCASTCacheMissStrategy` says how a tree missing from the cache is built. `Reflectivity` replaces it with its own strategy.
 "
 Class {
 	#name : 'ManifestASTCore',
