@@ -10,11 +10,11 @@ Class {
 ComputedSlotTest >> testDefinitionString [
 
 	| formatter |
-	"The definition prints the block with the current formatter"
+	"The definition prints the block with the current formatter: use the one of AST-Core"
 	formatter := OCProgramNode formatterClass.
 	[
-	OCProgramNode formatterClass: EFFormatter.
-	self assert: (#slot1 => ComputedSlot with: [ :obj | 3 + 2 ]) definitionString equals: '#slot1 => ComputedSlot with: [ :obj | 3 + 2 ]'.
+	OCProgramNode formatterClass: OCSimpleFormatter.
+	self assert: (#slot1 => ComputedSlot with: [ :obj | 3 + 2 ]) definitionString equals: '#slot1 => ComputedSlot with: [:obj |  3 + 2 ]'.
 	self assert: (#slot1 => ComputedSlot with: #class) definitionString equals: '#slot1 => ComputedSlot with: #class' ] ensure: [
 		OCProgramNode formatterClass: formatter ]
 ]

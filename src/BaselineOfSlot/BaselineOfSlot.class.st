@@ -18,16 +18,11 @@ BaselineOfSlot >> baseline: spec [
 	<baseline>
 	spec
 		for: #common
-		do: [ spec baseline: 'EnlumineurFormatter' with: [ spec loads: #('Core') ].
-			spec baseline: 'MorphicCore'.
-
-			spec
-				"Undefined slots evaluate the class definition to rebuild it"
-				package: 'OpalCompiler-UI' with: [ spec requires: #('MorphicCore') ];
+		do: [ spec
 				package: 'Slot-Examples';
-				package: 'Slot-Tests' with: [ spec requires: #('Slot-Examples' 'VariablesLibrary' 'OpalCompiler-UI') ];
+				package: 'Slot-Tests' with: [ spec requires: #('Slot-Examples' 'VariablesLibrary') ];
 				package: 'VariablesLibrary';
-				package: 'VariablesLibrary-Tests' with: [ spec requires: #('VariablesLibrary' 'Slot-Tests' 'EnlumineurFormatter') ].
+				package: 'VariablesLibrary-Tests' with: [ spec requires: #('VariablesLibrary' 'Slot-Tests') ].
 
 			spec
 				group: 'core' with: #('VariablesLibrary');
