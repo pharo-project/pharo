@@ -45,7 +45,6 @@ BaselineOfGeneralTests >> baseline: spec [
 			package: 'Morphic-Tests';
 			package: 'Morphic-Widgets-FastTable-Tests';
 				package: 'Morphic-Widgets-ColorPicker-Tests';
-			package: 'NECompletion-Tests';
 			package: 'PragmaCollector-Tests';
 			package: 'Rubric-SpecFindReplaceDialog-Tests';
 			package: 'Rubric-Tests';

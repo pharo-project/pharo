@@ -26,11 +26,6 @@ Class {
 	#package : 'NECompletion-Preferences'
 }
 
-{ #category : 'private' }
-NECPreferences class >> availableEngines [
-	^ CompletionEngine allSubclasses
-]
-
 { #category : 'accessing' }
 NECPreferences class >> availablePopupShortcuts [
 	^ {Character space shift . Character tab asKeyCombination}
