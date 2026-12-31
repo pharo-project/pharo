@@ -1,5 +1,5 @@
 "
-Deprecated. The tests of ClassAnnotation, which will be removed in Pharo 16 (see ManifestClassAnnotation).
+I hold the tests of `ClassAnnotation`. I am deprecated like it, and will be removed with it in Pharo 16.
 "
 Class {
 	#name : 'ManifestClassAnnotationTests',
