@@ -9,6 +9,13 @@ Class {
 }
 
 { #category : 'running' }
+TaskListMorphTest >> runCase [
+	"The task list asks the current world for its windows and its width. Without a UI there is no world"
+
+	(WorldMorph new extent: 800 @ 600) becomeActiveDuring: [ super runCase ]
+]
+
+{ #category : 'running' }
 TaskListMorphTest >> setUp [
 
 	super setUp.
@@ -83,10 +90,14 @@ TaskListMorphTest >> testHasAllWindows [
 { #category : 'tests - max width' }
 TaskListMorphTest >> testLabelFontSizeIsScaled [
 
-	| aTaskList container labelFont |
+	| aTaskList container labelFont previousStyle |
 
+	previousStyle := TextStyle default.
+	[
+	"The font of the desktop. Morphic sets it when it starts its UI"
+	StandardFonts defaultFont: (LogicalFont familyName: 'Source Sans Pro' pointSize: 10).
 	aTaskList := self taskListWithTasks: (self newTasks: 30).
-	aTaskList updateButtonsAndPreview.
+	aTaskList updateButtonsAndPreview ] ensure: [ TextStyle setDefault: previousStyle ].
 	container := aTaskList submorphs first.
 	labelFont := (container submorphs second) font.
 

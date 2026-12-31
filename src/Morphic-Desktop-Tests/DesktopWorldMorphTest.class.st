@@ -54,7 +54,8 @@ DesktopWorldMorphTest >> testAltTabOpensTheTaskListOfTheDesktop [
 	hand := HandMorph new.
 	desktop addHand: hand.
 
-	self assert: (desktop rootEventHandlersTake: (self altTabWith: hand)).
+	"The task list asks the current world for its windows"
+	desktop becomeActiveDuring: [ self assert: (desktop rootEventHandlersTake: (self altTabWith: hand)) ].
 
 	self assert: (desktop submorphs anySatisfy: [ :morph | morph isKindOf: TaskListMorph ])
 ]
