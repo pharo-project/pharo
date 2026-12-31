@@ -15,7 +15,7 @@ I let Calypso browse code that is not installed in the image, described by a Rin
 
 ## Platform and loading
 
-I am loaded by `BaselineOfRing`, not by the baseline of Calypso.
+I am loaded by `BaselineOfCalypsoRing`, because neither Calypso nor Ring needs me.
 "
 Class {
 	#name : 'ManifestCalypsoRing',

@@ -256,6 +256,7 @@ def bootstrapImage(){
         isoTesters['Compiler'] = { defineIsoTestStage("Compiler", "\'OpalCompiler-Tests\'  \'DebugInfo-Tests\' \'Kernel-Extended-Tests\' \'Kernel-Tests-WithCompiler\'") }
         isoTesters['Files'] = { defineIsoTestStage("Files") }
         isoTesters['Zinc-Character-Encoding'] = { defineIsoTestStage("ZincCharacterEncoding") }
+        isoTesters['Ring'] = { defineIsoTestStage("Ring") }
         isoTesters['System-SessionManager'] = { defineIsoTestStage("SystemSessionManager") }
         isoTesters['System-Platforms'] = { defineIsoTestStage("SystemPlatforms") }
         isoTesters['Announcements-Core'] = { defineIsoTestStage("Announcements") }
