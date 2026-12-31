@@ -1,5 +1,6 @@
 "
-Please describe the package using the class comment of the included manifest class. The manifest class also includes other additional metadata for the package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold the main plugin of `DrTests`: it runs the selected tests, shows them by result, and lets the user debug a failure or run some of them again.
+`TestRunner-Core` runs the tests.
 "
 Class {
 	#name : 'ManifestDrTestsTestsRunner',

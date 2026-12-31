@@ -1,5 +1,5 @@
 "
-Please describe the package using the class comment of the included manifest class. The manifest class also includes other additional metadata for the package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold the plugin of `DrTests` that runs the examples written in comments, such as `1 + 2 >>> 3`, and reports the ones that answer another value.
 "
 Class {
 	#name : 'ManifestDrTestsCommentsToTests',
