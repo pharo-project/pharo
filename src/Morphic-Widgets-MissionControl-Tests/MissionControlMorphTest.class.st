@@ -31,13 +31,6 @@ MissionControlMorphTest >> openTestWindows: anInteger [
 ]
 
 { #category : 'running' }
-MissionControlMorphTest >> runCase [
-	"A window tells the current world that it closes. Without a UI there is no world"
-
-	self newWorld becomeActiveDuring: [ super runCase ]
-]
-
-{ #category : 'running' }
 MissionControlMorphTest >> setUp [
 
 	super setUp.
