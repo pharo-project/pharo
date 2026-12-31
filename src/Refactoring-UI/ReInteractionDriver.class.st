@@ -179,7 +179,7 @@ ReInteractionDriver >> failedPreconditionsErrorString [
 	^ String streamContents: [ :stream |
 		  refactoring failedApplicabilityPreconditions do: [ :cond |
 				  cond violationMessageOn: stream.
-				  stream cr ] ]
+				  stream newLine ] ]
 ]
 
 { #category : 'ui - dialogs' }
@@ -188,7 +188,7 @@ ReInteractionDriver >> failedPreconditionsErrorString: conditions [
 	^ String streamContents: [ :stream |
 		  conditions do: [ :cond |
 				  cond violationMessageOn: stream.
-				  stream cr ] ]
+				  stream newLine ] ]
 ]
 
 { #category : 'accessing' }

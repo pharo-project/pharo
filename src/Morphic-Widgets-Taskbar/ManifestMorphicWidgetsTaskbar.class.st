@@ -1,5 +1,12 @@
 "
-Please describe the package using the class comment of the included manifest class. The manifest class also includes other additional metadata for the package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold the taskbar at the bottom of the world, with a button for each window, and the list of windows that opens with Alt and Tab.
+
+- `TaskbarMorph` is the taskbar, and `TaskListMorph` the list.
+- `TaskbarRootEventHandler` adds the keys of the taskbar to a world.
+
+*Used by*: `Morphic-Desktop`, which adds me to the desktop, and `Spec2-Adapters-Morphic`.
+
+*Extension point*: a morph uses the trait `TShowInTaskbar` to have a button in the taskbar without being a window.
 "
 Class {
 	#name : 'ManifestMorphicWidgetsTaskbar',

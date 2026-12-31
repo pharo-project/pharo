@@ -12,6 +12,10 @@ BaselineOfEquals >> baseline: spec [
 	spec for: #'common' do: [
 		spec 
 			package: #Equals;
-			package: #'Equals-Tests' with: [ spec requires: #(Equals) ] ].
+			package: #'Equals-Tests' with: [ spec requires: #(Equals) ].
+		spec
+			group: 'Core' with: #( 'Equals' );
+			group: 'Tests' with: #( 'Equals-Tests' );
+			group: 'default' with: #( 'Core' 'Tests' ) ]
 
 ]

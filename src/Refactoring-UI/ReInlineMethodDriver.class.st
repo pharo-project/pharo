@@ -111,13 +111,13 @@ ReInlineMethodDriver >> labelBasedOnBreakingChanges [
 	^ String streamContents: [ :stream |
 			  refactoring failedBreakingChangePreconditions do: [ :cond |
 					  cond violationMessageOn: stream.
-					  stream cr ].
+					  stream newLine ].
 			  self isLastSender ifTrue: [
 					  stream
 						  nextPutAll: 'This is the last sender of ';
 						  nextPutAll: refactoring inlineSelector;
 						  nextPutAll: '.' ].
-			  stream cr.
+			  stream newLine.
 			  stream nextPutAll: 'Select a strategy' ]
 ]
 

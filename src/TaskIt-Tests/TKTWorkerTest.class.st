@@ -102,6 +102,8 @@ TKTWorkerTest >> testWorkerProcessIsWorkingUntilAllTasksAreDone [
 	self waitGarbageCollect.
 	self assert: process isRunning.
 	finish signal.
+	"The worker process stops once the worker is collected: do not wait for the next full GC"
+	self waitGarbageCollect.
 	waitFuture waitForCompletion: 100 second.
 	self deny: process isRunning
 ]

@@ -22,7 +22,7 @@ RGMCClassTest >> testClassesWithTraits [
 RGMCClassTest >> testNormalClass [
 
 	"a class with instance variables, class variables and class instance variables"
-	self testClass: MCMockClassB
+	self testClass: RGMCMockClass
 ]
 
 { #category : 'tests' }
