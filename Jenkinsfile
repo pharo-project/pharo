@@ -250,6 +250,7 @@ def bootstrapImage(){
         def isoTesters = [:]
         isoTesters['Beacon'] = { defineIsoTestStage("Beacon") }
 	      isoTesters['EnlumineurFormatter'] = { defineIsoTestStage("EnlumineurFormatter") }
+        isoTesters['Monticello'] = { defineIsoTestStage("Monticello") }
         isoTesters['ReferenceFinder'] = { defineIsoTestStage("ReferenceFinder") }
         isoTesters['SUnit'] = { defineIsoTestStage("SUnit") }
         isoTesters['Kernel'] = { defineIsoTestStage("Kernel", "\'Kernel-Tests\'  \'Kernel-CodeModel-Tests\'") }
