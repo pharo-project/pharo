@@ -24,6 +24,11 @@ SharedQueueTest >> testBasics [
 
 { #category : 'tests' }
 SharedQueueTest >> testContention1 [
+	"Verify that two concurrent consumers do not lose or duplicate items when one consumes an already-queued value and the second blocks waiting for a subsequent #nextPut:.
+	Step by step:
+	1. Two items (5, 10) are enqueued and 5 is removed, leaving a single item (10) in the queue.
+	2. Both reader processes are forked at a higher priority than the test process so they run deterministically before the next line: the first reader immediately pops 10 and finishes, while the second reader finds the queue empty and blocks waiting for an item.
+	3. When the test process then calls `q nextPut: 10`, the blocked second reader wakes up immediately (higher priority), receives 10, and finishes before the assertions run."
 
 	| q r1 r2 |
 	q := SharedQueue new.
