@@ -13,6 +13,11 @@ Class {
 	#tag : 'Callouts'
 }
 
+{ #category : 'resolving' }
+FFIIndirectFunctionResolution >> externalFunctionClass [
+	^ TFIndirectExternalFunction
+]
+
 { #category : 'testing' }
 FFIIndirectFunctionResolution >> isApplicableFor: aRequestor [
 	^ aRequestor optionAt: #optIndirectCall

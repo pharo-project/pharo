@@ -396,17 +396,38 @@ FFIFunctionResolutionTest >> testResolveInstanceVariableShouldSetInstanceVariabl
 	self assert: stack pop equals: #(ivar 1)
 ]
 
+{ #category : 'helpers' }
+FFIFunctionResolutionTest >> ffiIndirectRegisteredCallback: anInteger [
+	^ self
+		ffiCall: #(int registeredCallback(int anInteger))
+		module: TFTestLibraryUsingSameThreadRunner
+		options: #(+optIndirectCall)
+]
+
+{ #category : 'helpers' }
+FFIFunctionResolutionTest >> ffiRegisterCallback: aPointer [
+	^ self
+		ffiCall: #(void registerCallback(void *aPointer))
+		module: TFTestLibraryUsingSameThreadRunner
+]
+
 { #category : 'tests' }
 FFIFunctionResolutionTest >> testResolveIndirectFunction [
+	| library target function |
+	library := TFTestLibraryUsingSameThreadRunner uniqueInstance libraryName.
+	target := ExternalAddress loadSymbol: 'id_int' module: library.
+	self ffiRegisterCallback: target.
 
-	| externalFunction |
-	externalFunction := TFExternalFunction
-		name: 'abs'
-		moduleName: LibC uniqueInstance libraryName
+	function := TFExternalFunction
+		name: 'registeredCallback'
+		moduleName: library
 		parameterTypes: #()
 		returnType: TFBasicType void.
+	FFIIndirectFunctionResolution new resolve: function.
+	self assert: function address equals: target.
 
-	FFIIndirectFunctionResolution new resolve: externalFunction.
-
-	self deny: externalFunction address isNull
+	self assert: (self ffiIndirectRegisteredCallback: 7) equals: 7.
+	target := ExternalAddress loadSymbol: 'returnAnswer' module: library.
+	self ffiRegisterCallback: target.
+	self assert: (self ffiIndirectRegisteredCallback: 7) equals: 42
 ]
