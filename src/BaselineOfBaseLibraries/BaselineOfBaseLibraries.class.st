@@ -25,5 +25,5 @@ BaselineOfBaseLibraries >> baseline: spec [
 			spec baseline: 'Beacon' with: [ spec loads: #( 'CoreTests' ) ].
 			spec baseline: 'SystemBenchmark' with: [ spec loads: #( 'tests' ) ].
 			spec baseline: 'Clap' with: [ spec loads: #( 'Core' ) ].
-			spec baseline: 'TaskIt' with: [ spec loads: #( 'coreTests' ) ] ]
+			spec baseline: 'TaskIt' with: [ spec loads: #( 'Tests' ) ] ]
 ]
