@@ -1,5 +1,19 @@
 "
-I store metadata for this package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold the access to the network: sockets, the streams over them, and the resolution of host names.
+
+## Entry points
+
+- `SocketStream` reads and writes on a connection like on a stream. Prefer it to `Socket`, which is the lowest level.
+- `ConnectionQueue` listens on a port and collects the connections of the clients.
+- `NetNameResolver` finds the address of a host.
+- `NetworkSystemSettings` holds the settings of the network, mostly those of the HTTP proxy.
+- `NetworkError` is the superclass of the network errors, such as `ConnectionTimedOut` and `ConnectionClosed`.
+
+## Interactions with other packages
+
+*Depends on*: `Network-MIME`, to encode the user and the password of the proxy.
+
+*Used by*: `Zinc-HTTP` for HTTP, `Zodiac-Core` for the encrypted connections, and `Network-Protocols` for the mail and FTP clients.
 "
 Class {
 	#name : 'ManifestNetworkKernel',

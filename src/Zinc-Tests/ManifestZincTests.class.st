@@ -1,5 +1,6 @@
 "
-Please describe the package using the class comment of the included manifest class. The manifest class also includes other additional metadata for the package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold the tests of `Zinc-HTTP`. Many of them start a server on the local machine and send it requests.
+The tests of the examples are with them, in `Zinc-HTTP-Examples`, and those of HTTPS are in `Zinc-Zodiac-Tests`.
 "
 Class {
 	#name : 'ManifestZincTests',
