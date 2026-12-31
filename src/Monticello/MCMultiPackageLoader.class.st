@@ -1,5 +1,6 @@
 "
-A PackageLoader doing some additional cross-package checks
+I am a package loader for several packages.
+My superclass now does the checks across packages that I used to do. I only stay for the code that uses my name: use `MCPackageLoader` instead.
 "
 Class {
 	#name : 'MCMultiPackageLoader',
@@ -8,14 +9,3 @@ Class {
 	#package : 'Monticello',
 	#tag : 'Loading'
 }
-
-{ #category : 'private' }
-MCMultiPackageLoader >> analyze [
-	| index |
-	index := MCDefinitionIndex definitions: additions.
-	removals removeAllSuchThat: [:removal |
-		(index definitionLike: removal
-			ifPresent: [:addition | obsoletions at: addition put: removal]
-			ifAbsent: []) isNotNil].
-	super analyze
-]
