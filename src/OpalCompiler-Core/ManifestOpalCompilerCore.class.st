@@ -25,7 +25,7 @@ Smalltalk compiler evaluate: '1 + 2'
 
 ## Extension points
 
-`OCASTCompilerPlugin` is subclassed to transform the syntax tree before the generation of the bytecode. `UnifiedFFI` compiles its external calls this way. A plugin must not be in the same package as the classes that use it: its class comment says why.
+`OCASTCompilerPlugin` is subclassed to transform the syntax tree before the generation of the bytecode. `UnifiedFFI` subclasses it only to recognise the methods that make an external call. A plugin must not be in the same package as the classes that use it: its class comment says why.
 "
 Class {
 	#name : 'ManifestOpalCompilerCore',
