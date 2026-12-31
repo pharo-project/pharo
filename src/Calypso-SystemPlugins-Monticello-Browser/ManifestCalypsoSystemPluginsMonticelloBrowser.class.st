@@ -6,7 +6,7 @@ I work with Iceberg and not with Monticello, despite my name.
 
 *Depends on*:
 - `Iceberg` and `Iceberg-TipUI`, whose windows I extend with my commands.
-- `Ring-Core` and `Calypso-Ring`, to browse code that is not installed in the image.
+- `Ring-Core` and `Calypso-Ring`, to browse code that is not installed in the image. I also add `RGEnvironment>>#writeIntoFileTree:`, which uses a writer of Iceberg.
 
 ## Platform and loading
 

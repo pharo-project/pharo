@@ -330,9 +330,9 @@ RGReadOnlyImageBackendTest >> testTraitAlias [
 	env := RGEnvironment new.
 	env backend: (RGReadOnlyImageBackend for: env).
 
-	traitAlias := MOPTestClassD traitComposition transformations first asRingMinimalDefinitionIn: env.
+	traitAlias := RGMockClassWithTraitAlias traitComposition transformations first asRingMinimalDefinitionIn: env.
 	self assert: traitAlias isTraitAlias.
-	self assert: traitAlias subject name equals: #Trait2.
+	self assert: traitAlias subject name equals: #RGMockTraitWithMethods.
 	self assert: traitAlias aliases size equals: 1.
 	self assert: traitAlias aliases first key identicalTo: #c3.
 	self assert: traitAlias aliases first value identicalTo: #c2
@@ -364,9 +364,9 @@ RGReadOnlyImageBackendTest >> testTraitExclusions [
 	env := RGEnvironment new.
 	env backend: (RGReadOnlyImageBackend for: env).
 
-	traitExclusion := (MOPTestClassB traitComposition transformations second) asRingMinimalDefinitionIn: env.
+	traitExclusion := (RGMockClassWithTraitExclusion traitComposition transformations second) asRingMinimalDefinitionIn: env.
 	self assert: traitExclusion isTraitExclusion.
-	self assert: traitExclusion subject name equals: #Trait2.
+	self assert: traitExclusion subject name equals: #RGMockTraitWithMethods.
 	self assert: traitExclusion removedSelectors size equals: 1.
 	self assert: traitExclusion removedSelectors first equals: #c
 ]
@@ -374,16 +374,23 @@ RGReadOnlyImageBackendTest >> testTraitExclusions [
 { #category : 'tests' }
 RGReadOnlyImageBackendTest >> testUnknownSlots [
 
-	| env slot |
+	| env class slot |
 
 	env := RGEnvironment new.
 	env backend: (RGReadOnlyImageBackend for: env).
 
-	slot := (SlotExamplePerson slotNamed: #directedMovies) asRingMinimalDefinitionIn: env.
+	"Create the class here: a class cannot load with a slot of its own package"
+	class := self class classInstaller make: [ :aBuilder |
+		         aBuilder
+			         name: #RGMockClassWithSlot;
+			         slots: { (#size => RGMockSlot default: 5) };
+			         package: self class package name ].
+	[
+	slot := (class slotNamed: #size) asRingMinimalDefinitionIn: env.
 	self assert: slot isSlot.
-	self assert: slot name equals: #directedMovies.
-	self assert: slot expression equals: 'ToManyRelationSlot inverse: #director inClass: #SlotExampleMovie'.
+	self assert: slot name equals: #size.
+	self assert: slot expression equals: 'RGMockSlot default: 5'.
 	self assert: slot parent isLayout.
 	self assert: slot parent isFixedLayout.
-	self assert: slot parent parent name equals: #SlotExamplePerson
+	self assert: slot parent parent name equals: #RGMockClassWithSlot ] ensure: [ class removeFromSystem ]
 ]
