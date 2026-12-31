@@ -9,8 +9,14 @@ Class {
 { #category : 'tests' }
 ComputedSlotTest >> testDefinitionString [
 
+	| formatter |
+	"The definition prints the block with the current formatter"
+	formatter := OCProgramNode formatterClass.
+	[
+	OCProgramNode formatterClass: EFFormatter.
 	self assert: (#slot1 => ComputedSlot with: [ :obj | 3 + 2 ]) definitionString equals: '#slot1 => ComputedSlot with: [ :obj | 3 + 2 ]'.
-	self assert: (#slot1 => ComputedSlot with: #class) definitionString equals: '#slot1 => ComputedSlot with: #class'
+	self assert: (#slot1 => ComputedSlot with: #class) definitionString equals: '#slot1 => ComputedSlot with: #class' ] ensure: [
+		OCProgramNode formatterClass: formatter ]
 ]
 
 { #category : 'tests' }
