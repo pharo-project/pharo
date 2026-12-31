@@ -57,6 +57,12 @@ BaselineOf class >> allPackageNames [
 ]
 
 { #category : 'accessing' }
+BaselineOf class >> corePackageNames [
+
+	^ self deepPackagesOfGroupNamed: #Core
+]
+
+{ #category : 'accessing' }
 BaselineOf class >> deepPackagesOfGroupNamed: aName [
 	"Traverses the group tree to collect packages"
 	| allGroups projects group |
@@ -229,6 +235,14 @@ BaselineOf >> project: aProject [
 { #category : 'accessing' }
 BaselineOf >> projectClass [
     ^ MetacelloProject
+]
+
+{ #category : 'accessing' }
+BaselineOf >> projectFromRepositoryDescriptions: aListOfRepositoryDescriptions [
+	"My project, whose packages come from aListOfRepositoryDescriptions, as project answers it: subclasses override project to change it, such as its load type to #atomic"
+
+	self initalizeProjectWithRepositoryDescription: aListOfRepositoryDescriptions.
+	^ self project
 ]
 
 { #category : 'queries' }
