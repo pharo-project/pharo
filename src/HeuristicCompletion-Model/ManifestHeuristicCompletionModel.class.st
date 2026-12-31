@@ -1,31 +1,36 @@
 "
-HeuristicCompletion is a code completion engine using generators and heuristics. Instead of query the entire system and generate lots of potentially intermediate collections that we need to concatenate, copy, grow, iterate all those sub-collections in order. Generators provide a stream-like access to those collections (and sequences of collections) without scanning the full system eagerly.
+I compute the completions proposed while a user types code. From the syntax tree and the position of the cursor, I choose where to look for names, and give them one by one, so that the whole system is not scanned to show the first proposals.
 
-# Architecture
-This completion engine is done out of three main components:
+## Entry points
 
-- lazy fetchers implemented using generators (cf. `CoFetcher`),
-- a completion object that works as a result-set and groups the entries in bins: exact, approximate and subsequence matches (cf. `CoBinnedResultSet` and `CoResultBin`),
-- and several completion heuristics that are decided depending on the code being completed by looking at the AST (cf. `CoASTNodeFetcherHeuristic`).
+- `CoCompletionContext` is what an editor asks: it receives the source and the position, and answers the entries.
+- `CoASTHeuristicsResultSetBuilder` chooses the heuristics to apply, according to the node at the cursor.
+- `CoASTNodeFetcherHeuristic` is the superclass of the heuristics. Each one handles a kind of node or gives it to the next one.
+- `CoFetcher` is the superclass of the fetchers, which give the entries one at a time. Fetchers can be put in sequence, filtered and decorated.
+- `CoBinnedResultSet` groups the entries by kind of match: beginning with the text, close to it (typing mistakes), or abbreviated by it.
 
-# Plugging different heuristics
+## Interactions with other packages
 
-This completion engine is meant to be pluggable. New heuristics can be introduced, or the ones in the system can be completely replaced. If you want to implement your own completion you need to subclass CoASTResultSetBuilder or CoResultSetBuilder. CoASTResultSetBuilder provides already common behavior when basic the code completion algorithm on the AST. Then the completion engine can be configured with the required result set builder.
+*Depends on*:
+- `AST-Core`, for the syntax tree.
+- `NECompletion`, for the entries, and `NECompletion-Preferences`, for the settings.
+- `NewTools-DependencyAnalyser`, to propose first the names of the package and of its dependencies.
 
-```
+*Used by*: `HeuristicCompletion-Morphic`, which plugs me in the text editors, `Spec2-Code-Morphic` and the packages `NewTools-Spotter-*`.
+
+## Extension points
+
+- Add or replace heuristics: `CoASTHeuristicsResultSetBuilder class` keeps their lists in `messagesHeuristic`, `variablesHeuristic`, `methodNodesHeuristic` and `symbolsHeuristic`.
+- Subclass `CoASTResultSetBuilder` and define the `visit*` messages, to decide everything from the syntax tree. Each must answer a `CoBinnedResultSet`.
+- Subclass `CoResultSetBuilder` and define `buildCompletion`, to complete without a syntax tree.
+
+`CoCompletionEngine`, of `HeuristicCompletion-Morphic`, takes the builder to use:
+
+```smalltalk
 CoCompletionEngine new
-    complishonBuilder: MyResultSetBuilder new;
-    yourself
+	completionBuilder: CoASTHeuristicsResultSetBuilder new;
+	yourself
 ```
-
-## Subclassing CoResultSetBuilder
-The system will provide your builder with a completion context, and will then call `buildComplishon`. You need to redefine `buildComplishon` and return a `CoBinnedResultSet`.
-
-## Subclassing CoASTResultSetBuilder
-The system will provide your builder with a completion context, and will then call a default version of `buildComplishon`. By default it will parse the source code to get an AST, get the AST node corresponding to the caret position, and make a double dispatch on the node. As a result, the `ASTResultSetBuilder` will be sent a corresponding `visit*` with the corresponding node. You need to redefine `visit*` and return a `CoBinnedResultSet` configured depending on the AST node.
-
-## Subclassing CoASTHeuristicsResultSetBuilder
-`CoASTHeuristicsResultSetBuilder` is an `CoASTResultSetBuilder` based on heuristics. It has three sets of heuristics: one for messages, one for variables, and one for methods. You can redefine `messageHeuristic`, `methodHeuristic` or `variablesHeuristic` to change one of them.
 "
 Class {
 	#name : 'ManifestHeuristicCompletionModel',
