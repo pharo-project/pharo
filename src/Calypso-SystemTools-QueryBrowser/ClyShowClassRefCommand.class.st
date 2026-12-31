@@ -40,7 +40,7 @@ ClyShowClassRefCommand >> browser: anObject [
 { #category : 'execution' }
 ClyShowClassRefCommand >> executeRefactoring [
 
-	(Smalltalk tools toolNamed: #messageList) browseReferencesToClass: classes first
+	(Smalltalk tools toolNamed: #messageList) browseReferencesToClasses: classes
 ]
 
 { #category : 'testing' }
