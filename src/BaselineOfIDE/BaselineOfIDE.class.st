@@ -67,8 +67,7 @@ BaselineOfIDE >> baseline: spec [
 		spec package: 'Network-Mail-Tests'.
 		spec package: 'Rubric-SpecFindReplaceDialog'.
 
-		spec package: 'OpalCompiler-UI'.
-		spec package: 'OpalCompiler-UI-Tests'.
+		self load: 'Compiler' group: #( 'UI' 'UITests' ) spec: spec.
 
 		self load: 'Monticello' group: 'Tests' spec: spec.
 		self load: 'Metacello' group: 'Tests' spec: spec.

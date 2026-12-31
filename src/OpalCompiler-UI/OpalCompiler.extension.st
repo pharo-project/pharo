@@ -50,3 +50,9 @@ OpalCompiler >> evaluate: textOrString [
 		source: textOrString;
 		evaluate
 ]
+
+{ #category : '*OpalCompiler-UI' }
+OpalCompiler >> failBlock [
+
+	^ failBlock
+]
