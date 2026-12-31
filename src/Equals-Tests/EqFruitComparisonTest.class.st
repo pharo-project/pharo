@@ -9,8 +9,8 @@ Class {
 EqFruitComparisonTest >> testComparisonfOfApplesOfDifferentColorsShouldNotBeEquals [
 	| apple1 apple2 |
 	
-	apple1 := EqApple color: Color red.
-	apple2 := EqApple color: Color yellow.
+	apple1 := EqApple color: 'red'.
+	apple2 := EqApple color: 'yellow'.
 	
 	self deny: apple1 equals: apple2
 ]
@@ -19,9 +19,9 @@ EqFruitComparisonTest >> testComparisonfOfApplesOfDifferentColorsShouldNotBeEqua
 EqFruitComparisonTest >> testComparisonfOfApplesOfSameColorAtDifferentStagesShouldNotBeEquals [
 	| apple1 apple2 |
 	
-	apple1 := EqApple color: Color red.
+	apple1 := EqApple color: 'red'.
 	apple1 beRipe.
-	apple2 := EqApple color: Color yellow.
+	apple2 := EqApple color: 'yellow'.
 	apple2 beRotten.	
 		
 	self deny: apple1 equals: apple2
@@ -31,8 +31,8 @@ EqFruitComparisonTest >> testComparisonfOfApplesOfSameColorAtDifferentStagesShou
 EqFruitComparisonTest >> testComparisonfOfApplesOfSameColorShouldBeEquals [
 	| apple1 apple2 |
 	
-	apple1 := EqApple color: Color red.
-	apple2 := EqApple color: Color red.
+	apple1 := EqApple color: 'red'.
+	apple2 := EqApple color: 'red'.
 	
 	self assert: apple1 equals: apple2
 ]
@@ -41,7 +41,7 @@ EqFruitComparisonTest >> testComparisonfOfApplesOfSameColorShouldBeEquals [
 EqFruitComparisonTest >> testComparisonfOfYellowAppleAndBananaShouldNotBeEquals [
 	| apple banana |
 	
-	apple := EqApple color: Color yellow.
+	apple := EqApple color: 'yellow'.
 	banana := EqBanana new.
 	
 	self deny: apple equals: banana
