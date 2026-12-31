@@ -411,7 +411,7 @@ Process >> priority: anInteger [
 
 	| oldPriority |
 	(anInteger between: Processor lowestPriority and: Processor highestPriority) ifFalse: [
-		self error: 'Invalid priority: ' , anInteger printString ].
+		^self error: 'Invalid priority: ' , anInteger printString ].
 	oldPriority := priority.
 	priority := anInteger.
 	self isReady ifTrue: [
