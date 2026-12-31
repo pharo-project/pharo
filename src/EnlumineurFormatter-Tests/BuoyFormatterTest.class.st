@@ -13,6 +13,7 @@ BuoyFormatterTest >> formatExpression: aString maxLineLength: anInteger [
 
 	| formatter |
 	formatter := BuoyFormatter new.
+	formatter installNewContext: EFContext new.
 	formatter maxLineLength: anInteger.
 	^ formatter format: (OCParser parseExpression: aString)
 ]
