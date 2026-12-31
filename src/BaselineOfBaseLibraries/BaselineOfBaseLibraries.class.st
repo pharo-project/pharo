@@ -23,7 +23,7 @@ BaselineOfBaseLibraries >> baseline: spec [
 			spec baseline: 'FileSystem' with: [ spec loads: 'TestsFull' ].
 			spec baseline: 'Slot' with: [ spec loads: 'core' ].
 			spec baseline: 'Beacon' with: [ spec loads: #( 'CoreTests' ) ].
-			spec baseline: 'SystemBenchmark' with: [ spec loads: #( 'tests' ) ].
+			spec baseline: 'SystemBenchmark' with: [ spec loads: #( 'Tests' ) ].
 			spec baseline: 'Clap' with: [ spec loads: #( 'Core' ) ].
 			spec baseline: 'TaskIt' with: [ spec loads: #( 'Tests' ) ] ]
 ]

@@ -18,5 +18,5 @@ BaselineOfSystemBenchmark >> baseline: spec [
 
 		spec
 			group: 'default' with: #( 'System-Benchmark' );
-			group: 'tests' with: #( 'System-Benchmark-Tests' ) ]
+			group: 'Tests' with: #( 'System-Benchmark-Tests' ) ]
 ]
