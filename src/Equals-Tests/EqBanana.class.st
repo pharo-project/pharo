@@ -12,5 +12,5 @@ Class {
 
 { #category : 'accessing' }
 EqBanana >> color [
-	^Color yellow
+	^'yellow'
 ]
