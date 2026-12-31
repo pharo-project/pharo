@@ -79,6 +79,11 @@ NECDetailMorph >> drawOn: aCanvas [
 	arrowPosition ifNotNil: [ self drawArrowOn: aCanvas ]
 ]
 
+{ #category : 'drawing' }
+NECDetailMorph >> drawOnAthensCanvas: anAthensCanvas [
+	self drawOnCanvasWrapperFor: anAthensCanvas
+]
+
 { #category : 'accessing' }
 NECDetailMorph >> entryDescription: anECEntryDescription [
 

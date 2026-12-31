@@ -1,7 +1,7 @@
 "
 Demos for Athens, just run:
 
-	AthensDemoPresenter open
+	AthensDemoWindow open
 
 You can find an implementation of each figure in
 corresponding #figure<#>: method
