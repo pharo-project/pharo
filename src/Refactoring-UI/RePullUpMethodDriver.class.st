@@ -190,7 +190,7 @@ RePullUpMethodDriver >> labelBasedOnBreakingChanges [
 		  refactoring failedBreakingChangePreconditions do: [ :cond |
 			  cond check ifFalse: [
 				  cond violationMessageOn: stream.
-				  stream cr ] ].
+				  stream newLine ] ].
 		  stream nextPutAll: 'Select the strategies to apply' ]
 ]
 

@@ -37,9 +37,9 @@ ReMaxOneAssignmentWithReferencesCondition >> violationMessageOn: aStream [
 	aStream
 		nextPutAll:
 			'Cannot extract two or more assignments to temporaries without also extracting all the references.';
-		cr;
+		newLine;
 		nextPutAll: assignments asString;
-		cr;
+		newLine;
 		nextPutAll:
 			'Either reduce selection to remove one assignment or extend it to include all references to all temporaries.'
 ]
