@@ -1,5 +1,13 @@
 "
-Please describe the package using the class comment of the included manifest class. The manifest class also includes other additional metadata for the package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold the quality rules that the tools check on any Pharo code: possible bugs, bad idioms, slow code, design flaws and style. Each class is a rule.
+
+## Interactions with other packages
+
+*Depends on*: `Renraku`, the framework that defines what a rule is and runs it.
+
+*Used by*: nobody by name, except tests: `Renraku` finds the rules by looking at the subclasses of `ReAbstractRule`. `ReleaseTests` checks some of my rules on the whole image.
+
+The rules on tests are in `SUnit-Rules`, and those on one tool or on the architecture of Pharo in `Specific-Rules`.
 "
 Class {
 	#name : 'ManifestGeneralRules',

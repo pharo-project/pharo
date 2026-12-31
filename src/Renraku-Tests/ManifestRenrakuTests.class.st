@@ -1,5 +1,6 @@
 "
-Please describe the package using the class comment of the included manifest class. The manifest class also includes other additional metadata for the package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold the tests of `Renraku`: the framework and the rules on the protocols of methods.
+A test that needs code to check is a subclass of `ReCodeBasedTestCase`, which creates a class and a method, and removes them at the end.
 "
 Class {
 	#name : 'ManifestRenrakuTests',
