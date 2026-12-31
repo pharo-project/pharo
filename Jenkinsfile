@@ -263,6 +263,7 @@ def bootstrapImage(){
         isoTesters['System-CommandLineHandler'] = { defineIsoTestStage("SystemCommandLineHandler") }
         isoTesters['FileSystem'] = { defineIsoTestStage("FileSystem") }
         isoTesters['System-Finalization'] = { defineIsoTestStage("SystemFinalization") }
+        isoTesters['TaskIt'] = { defineIsoTestStage("TaskIt") }
         isoTesters['System-Support'] = { defineIsoTestStage("SystemSupport") }
         isoTesters['System-Version'] = { defineIsoTestStage("SystemVersion") }
         isoTesters['Collections'] = { defineIsoTestStage("Collections") }
