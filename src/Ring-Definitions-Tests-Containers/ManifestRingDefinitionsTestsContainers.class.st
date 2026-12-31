@@ -1,5 +1,5 @@
 "
-Manifest for DEPRECATED package for Ring containers tests
+I hold the tests of `RGPackageDefinition`, a class of `Ring-Definitions-Core`. I am deprecated like it.
 "
 Class {
 	#name : 'ManifestRingDefinitionsTestsContainers',
