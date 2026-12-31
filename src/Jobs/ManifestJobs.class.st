@@ -1,17 +1,27 @@
 "
-This package contains the code related to Jobs.
+I hold the jobs: blocks that run while they tell their progress, so that a user interface can show it.
 
-Jobs are a way to manage the run of a task and optionnaly make it easier to notify the user of the progress. They also announce the progress of the task (when it begins, progress and ends).
+## Entry points
 
-The main class to use is Job. Here is an example:
+```smalltalk
+[ :job |
+	job title: 'Let us get started'.
+	1 to: 10 do: [ :index |
+		job progress: index / 10 title: 'Step ' , index printString.
+		100 milliSeconds wait ] ] asJob run
+```
 
-[:job | job title: 'Let us get started'.
-	1 to: 10 do: [:each |
-		job
-			progress: (0.1 * each);
-			title: 'Youpi ', each printString.
-		100 milliSeconds wait.
-		] ]  asJob run
+- `Job` is the main class. `Job current` answers the job that runs in the active process.
+- `JobStart`, `JobChange` and `JobEnd` are announced by `Job jobAnnouncer`.
+
+## Interactions with other packages
+
+*Used by*:
+- `Morphic-Widgets`, which shows the progress bars, and `Spec2-Core`.
+- `Epicea`, to know which job a change comes from.
+- The code that takes time, such as `Monticello`, `Compression` and `MonticelloRemoteRepositories`.
+
+*Must not depend on*: any user interface. I only announce: without interface, a job runs and shows nothing.
 "
 Class {
 	#name : 'ManifestJobs',

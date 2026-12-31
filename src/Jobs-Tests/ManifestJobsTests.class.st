@@ -1,7 +1,5 @@
 "
-This package contains the code related to the tests of Jobs.
-
-See the comment of Jobs package for more informations.
+I hold the tests of `Jobs`.
 "
 Class {
 	#name : 'ManifestJobsTests',
