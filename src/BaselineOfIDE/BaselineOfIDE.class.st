@@ -250,7 +250,8 @@ BaselineOfIDE >> postload: loader package: packageSpec [
 		register: StSaveFilePresenter as: #fileSaveDialog;
 		register: StOpenDirectoryPresenter as: #directoryDialog;
 		register: FontChooser as: #fontChooser;
-		register: StSettingsBrowser as: #settingsBrowser.
+		register: StSettingsBrowser as: #settingsBrowser;
+		register: StPharoSettings as: #pharoAbout.
 
 	OCProgramNode formatterClass: (self class environment at: #EFFormatter ifAbsent: [ OCSimpleFormatter ]).
 
