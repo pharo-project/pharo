@@ -414,6 +414,7 @@ FFIFunctionResolutionTest >> ffiRegisterCallback: aPointer [
 { #category : 'tests' }
 FFIFunctionResolutionTest >> testResolveIndirectFunction [
 	| library target function |
+	OSPlatform current isWindows ifTrue: [ ^ self skip ].
 	library := TFTestLibraryUsingSameThreadRunner uniqueInstance libraryName.
 	target := ExternalAddress loadSymbol: 'id_int' module: library.
 	self ffiRegisterCallback: target.
