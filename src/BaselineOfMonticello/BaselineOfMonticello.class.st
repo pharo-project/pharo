@@ -38,6 +38,7 @@ BaselineOfMonticello >> baseline: spec [
 		spec baseline: 'Network' with: [ spec loads: #( 'Core' ) ].
 
 		spec baseline: 'Random' with: [ spec loads: #( 'Core' ) ].
+		spec baseline: 'Ston' with: [ spec loads: #( 'Core' ) ].
 		spec baseline: 'RandomTests' with: [
 			spec
 				className: 'BaselineOfRandom';
@@ -51,13 +52,12 @@ BaselineOfMonticello >> baseline: spec [
 			package: 'Monticello'
 			with: [ spec requires: #( 'Zinc' 'Compression' 'Random' 'Jobs' 'Monticello-Model' 'Ring-OldChunkImporter' ) ];
 			package: 'Monticello-Model' with: [ spec requires: #( 'Ring-Definitions-Core' ) ];
-			package: 'MonticelloFileTree-Core' with: [ spec requires: #( 'Random' 'Monticello' 'Monticello-Model' 'STON-Core' ) ];
+			package: 'MonticelloFileTree-Core' with: [ spec requires: #( 'Random' 'Monticello' 'Monticello-Model' 'Ston' ) ];
 			package: 'MonticelloRemoteRepositories'
 			with: [ spec requires: #( 'Zinc' 'Compression' 'Zodiac' 'Network' 'Monticello' 'MonticelloFileTree-Core'
-				   'STON-Core' ) ];
+				   'Ston' ) ];
 			package: 'Monticello-Tests';
 			package: 'MonticelloMocks';
-			package: 'STON-Core';
 			package: 'Ring-Definitions-Monticello' with: [ spec requires: #( 'Monticello-Model' 'Ring-Definitions-Core' ) ];
 			package: 'Ring-Definitions-Core-Tests';
 			package: 'Ring-Definitions-Monticello-Tests';
@@ -66,7 +66,7 @@ BaselineOfMonticello >> baseline: spec [
 		spec
 			group: 'Core'
 			with:
-				#( 'Ring-Definitions-Core' 'Ring-OldChunkImporter' 'Jobs' 'Random' 'Monticello-Model' 'Monticello' 'STON-Core' 'MonticelloFileTree-Core'
+				#( 'Ring-Definitions-Core' 'Ring-OldChunkImporter' 'Jobs' 'Random' 'Monticello-Model' 'Monticello' 'Ston' 'MonticelloFileTree-Core'
 				   'Ring-Definitions-Monticello' );
 			group: 'RemoteRepositories' with: #( 'Network' 'MonticelloRemoteRepositories' );
 			group: 'Tests'
