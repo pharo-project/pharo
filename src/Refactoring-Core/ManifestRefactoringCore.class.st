@@ -1,5 +1,20 @@
 "
-Please describe the package using the class comment of the included manifest class. The manifest class also includes other additional metadata for the package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold the base of the refactoring engine: the model of the code on which a refactoring works, and the superclasses of the refactorings and of their conditions.
+The refactorings themselves are in `Refactoring-Transformations`.
+
+## Entry points
+
+- `RBNamespace` is a model of the system. A refactoring changes the model, sees its own changes in it, and touches the real code only at the end. `RBClass`, `RBMethod` and `RBPackage` are the elements of the model.
+- `ReAbstractTransformation` is the root of all the operations. `generateChanges` answers their changes, and `execute` applies them.
+- `ReRefactoring` is the root of those that check that the behavior of the program is kept.
+
+## Interactions with other packages
+
+*Depends on*: `Refactoring-Environment` for the part of the system to work on, `Refactoring-Changes` for the result, `AST-Core` and `ParseTreeRewriter`.
+
+*Used by*: `Refactoring-Conditions`, `Refactoring-Transformations`, `Refactoring-UI` and the commands of the tools, such as `NewTools-Refactoring-Commands`.
+
+What to ask and to show to the user is in `Refactoring-UI`.
 "
 Class {
 	#name : 'ManifestRefactoringCore',

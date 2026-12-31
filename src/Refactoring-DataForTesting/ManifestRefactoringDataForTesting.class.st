@@ -1,5 +1,9 @@
 "
-Please describe the package using the class comment of the included manifest class. The manifest class also includes other additional metadata for the package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold the code on which the tests of the refactorings work: small hierarchies, traits, shared pools and methods written to be renamed, moved or extracted.
+My code does not always make sense, on purpose. Do not clean it, and do not refer to it from other code: the tests check who uses my classes.
+Some of my classes have a name that ends with `Test` but are data, such as `RBTestAsDataForExtractSetupTransformationTest`.
+
+*Used by*: `Refactoring-Core-Tests`, `Refactoring-Transformations-Tests`, `Refactoring-UI-Tests` and `NewTools-Refactoring-Commands-Tests`.
 "
 Class {
 	#name : 'ManifestRefactoringDataForTesting',
