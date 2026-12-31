@@ -44,12 +44,6 @@ FFIFloat64 >> emitPointerArityRoll: aBuilder context: aContext [
 		selector: #packAsDoubleToArity:
 ]
 
-{ #category : 'callbacks' }
-FFIFloat64 >> extractFromCallbackOn: aCallbackArgumentReader [
-
-	aCallbackArgumentReader extractDouble
-]
-
 { #category : 'accessing' }
 FFIFloat64 >> tfExternalType [
 

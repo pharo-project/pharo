@@ -35,15 +35,6 @@ FFIFloat32 >> basicHandle: aHandle at: index put: value [
 	^ aHandle floatAt: index put: value
 ]
 
-{ #category : 'accessing' }
-FFIFloat32 >> callbackReturnOn: callbackContext for: aFloat [
-
-	<ignoreNotImplementedSelectors: #( floatResult: singleFloatResult: )>
-	^ FFIArchitecture forCurrentArchitecture returnSingleFloatsAsDoubles
-		ifTrue: [ callbackContext floatResult: aFloat ]
-		ifFalse: [ callbackContext singleFloatResult: aFloat ]
-]
-
 { #category : 'emitting code' }
 FFIFloat32 >> emitPointerArityRoll: aBuilder context: aContext [
 	self loader
@@ -51,12 +42,6 @@ FFIFloat32 >> emitPointerArityRoll: aBuilder context: aContext [
 		context: aContext
 		arity: self pointerArity
 		selector: #packAsFloatToArity:
-]
-
-{ #category : 'callbacks' }
-FFIFloat32 >> extractFromCallbackOn: aCallbackArgumentReader [
-
-	aCallbackArgumentReader extractFloat
 ]
 
 { #category : 'accessing' }
