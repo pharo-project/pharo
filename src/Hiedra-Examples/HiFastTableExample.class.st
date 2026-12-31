@@ -20,8 +20,23 @@ HiFastTableExample class >> example60RandomCommits [
 { #category : 'examples' }
 HiFastTableExample class >> openExample: selector [
 
-	| commits dataSource table |
+	^ self openExample: selector in: self currentWorld
+]
+
+{ #category : 'examples' }
+HiFastTableExample class >> openExample: selector in: aWorld [
+
+	| commits |
 	commits := HiExampleCommit perform: selector.
+	^ (self tableOn: commits)
+		  openInWindowLabeled: ('Hiedra in FastTable - {1} - {2} elements' format: {selector. commits size})
+		  inWorld: aWorld
+]
+
+{ #category : 'examples' }
+HiFastTableExample class >> tableOn: commits [
+
+	| dataSource table |
 	dataSource := self new.
 
 	table := FTTableMorph new
@@ -34,7 +49,7 @@ HiFastTableExample class >> openExample: selector [
 
 	dataSource elements: commits.
 
-	^ table openInWindowLabeled: ('Hiedra in FastTable - {1} - {2} elements' format: {selector. commits size})
+	^ table
 ]
 
 { #category : 'accessing' }
