@@ -1,7 +1,6 @@
 "
-This package contains the core tests of Pharo's FileSystem manager. 
-
-A documentation of this library is available in the Deep Into Pharo book, «Chapter 3: Files with FileSystem».
+I hold the tests of `FileSystem-Core` and `FileSystem-Path`. I need `FileSystem-Disk`, and I write in the directory of temporary files.
+`FileSystem-Disk-Tests` and `FileSystem-Memory-Tests` subclass my abstract test classes, such as `FileSystemTest` and `FileSystemHandleTest`, to run the same tests on each kind of file system.
 "
 Class {
 	#name : 'ManifestFileSystemCoreTests',

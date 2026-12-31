@@ -1,7 +1,6 @@
 "
-This package contains the disk tests of Pharo's FileSystem manager.
-
-A documentation of this library is available in the Deep Into Pharo book, «Chapter 3: Files with FileSystem».
+I hold the tests of `FileSystem-Disk` that run on every operating system. I write on the disk.
+The other tests are in `FileSystem-PlatformSpecific-Tests`, which subclasses my `FileSystemResolverTest`, and in `FileSystem-Tests-Attributes`.
 "
 Class {
 	#name : 'ManifestFileSystemDiskTests',
