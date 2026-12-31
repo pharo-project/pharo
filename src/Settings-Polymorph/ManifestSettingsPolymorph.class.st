@@ -1,5 +1,6 @@
 "
-Please describe the package using the class comment of the included manifest class. The manifest class also includes other additional metadata for the package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold the settings of the appearance of the image: the theme, the background and logo of the desktop, the windows, the menus, the halos.
+`PolymorphSystemSettings` also gives the values themselves: `Morphic-Initialization` reads it to prepare the desktop, so I am more than a page of the settings browser.
 "
 Class {
 	#name : 'ManifestSettingsPolymorph',

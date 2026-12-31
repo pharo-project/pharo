@@ -1,9 +1,5 @@
 "
-Hiedra is a Pharo project to visually connect items in a history-like graph.
-
-It uses Athens, and provides support for Morphic and Spec.
-
-I contain the tests of the project.
+I hold the tests of `Hiedra`. `HiExamplesTest` opens the windows of `Hiedra-Examples`, and closes them.
 "
 Class {
 	#name : 'ManifestHiedraTests',

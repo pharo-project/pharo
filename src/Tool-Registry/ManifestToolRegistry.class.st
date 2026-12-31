@@ -1,5 +1,23 @@
 "
-Please describe the package using the class comment of the included manifest class. The manifest class also includes other additional metadata for the package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I let the code open a tool, such as the browser or the inspector, without a reference to its class. Another package can then replace the tool, or an image can have none.
+
+## Entry points
+
+`Smalltalk tools` answers the registry, a `PharoCommonTools`. Ask it for a tool by its name:
+
+```smalltalk
+Smalltalk tools toolNamed: #browser
+```
+
+## Interactions with other packages
+
+*Used by*: the packages that open tools, through the message `tools`: I do not name them, and they do not name the tools.
+
+*Must not depend on*: a tool. Tools register themselves.
+
+## Extension points
+
+A tool defines `registerToolsOn:` on its class side, and registers itself under a name with `register:as:`.
 "
 Class {
 	#name : 'ManifestToolRegistry',

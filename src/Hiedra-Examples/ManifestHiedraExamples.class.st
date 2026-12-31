@@ -1,9 +1,11 @@
 "
-Hiedra is a Pharo project to visually connect items in a history-like graph.
+I show how to use `Hiedra` in a table: `HiFastTableExample` with Morphic, and `HiSpecExamplePresenter` with Spec. The commits shown are examples too.
 
-It uses Athens, and provides support for Morphic and Spec.
+```smalltalk
+HiSpecExamplePresenter example60RandomCommits
+```
 
-I contains the examples of the project.
+`Hiedra-Tests` runs my examples.
 "
 Class {
 	#name : 'ManifestHiedraExamples',
