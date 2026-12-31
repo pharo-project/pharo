@@ -257,6 +257,7 @@ def bootstrapImage(){
         isoTesters['Files'] = { defineIsoTestStage("Files") }
         isoTesters['Zinc-Character-Encoding'] = { defineIsoTestStage("ZincCharacterEncoding") }
         isoTesters['System-SessionManager'] = { defineIsoTestStage("SystemSessionManager") }
+        isoTesters['SortFunctions'] = { defineIsoTestStage("SortFunctions") }
         isoTesters['System-Platforms'] = { defineIsoTestStage("SystemPlatforms") }
         isoTesters['Announcements-Core'] = { defineIsoTestStage("Announcements") }
         isoTesters['Shift-ClassBuilder'] = { defineIsoTestStage("Shift") }

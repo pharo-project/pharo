@@ -9,8 +9,10 @@ Class {
 BaselineOfSortFunctions >> baseline: spec [
 	<baseline>
 	spec for: #'common' do: [
+		"SortFunctions-Core extends Text, defined in Text-Core"
+		spec baseline: 'Fonts' with: [ spec loads: #( 'Core' ) ].
 		spec 
-			package: 'SortFunctions-Core';
+			package: 'SortFunctions-Core' with: [ spec requires: #( 'Fonts' ) ];
 			package: 'SortFunctions-Tests' with: [ spec requires: #( 'SortFunctions-Core') ].
 		spec 
 			group: 'Core' with: #('SortFunctions-Core');
