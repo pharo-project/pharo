@@ -1,5 +1,7 @@
 "
-I store metadata for this package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold the tests of `UnifiedFFI`.
+The classes whose name starts with `TF` call the C library `TestLibrary`, which must be found by the virtual machine. They run once in the thread of the virtual machine and once in a worker.
+The subclasses of `BenchTFFI` are benchmarks, not tests.
 "
 Class {
 	#name : 'ManifestUnifiedFFITests',
