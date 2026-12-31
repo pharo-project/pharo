@@ -99,11 +99,11 @@ ReRemoveClassDriver >> labelBasedOnBreakingChanges [
 
 	^ String streamContents: [ :stream | 
 		emptyClasses violationMessageOn: stream.
-		stream cr.
+		stream newLine.
 		noSubclasses violationMessageOn: stream.
-		stream cr.
+		stream newLine.
 		haveNoReferences violationMessageOn: stream.
-		stream cr.
+		stream newLine.
 		stream nextPutAll: 'Select a strategy' ]
 ]
 

@@ -90,7 +90,7 @@ RePushDownInstanceVariableDriver >> labelBasedOnBreakingChanges [
 	^ String streamContents: [ :stream |
 			  (referencesInstanceVariableCollection anySatisfy: [ :precond | precond isFalse ]) ifTrue: [
 					  referencesInstanceVariableCollection first violationMessageOn: stream.
-					  stream cr ].
+					  stream newLine ].
 			  stream nextPutAll: 'Select a strategy' ]
 ]
 

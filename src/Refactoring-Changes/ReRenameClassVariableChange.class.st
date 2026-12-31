@@ -32,7 +32,7 @@ ReRenameClassVariableChange >> printOn: aStream [
 		nextPutAll: self displayClassName;
 		nextPutAll: ' removeClassVarName: ';
 		print: self oldName;
-		cr.
+		nextPutAll: String newLine.
 	aStream
 		nextPutAll: self displayClassName;
 		nextPutAll: ' addClassVarName: ';
