@@ -14,6 +14,14 @@ Class {
 	#tag : 'Kernel'
 }
 
+{ #category : 'testing' }
+TCPSocketTest >> expectedFailures [
+	"The stock VM passes testLingerOption on Windows. See pharo-project/pharo-vm#1247."
+
+	OSPlatform current isWindows ifTrue: [ ^ super expectedFailures ].
+	^ super expectedFailures copyWith: #testLingerOption
+]
+
 { #category : 'setup' }
 TCPSocketTest >> listenerAddress [
 	^NetNameResolver loopBackAddress
@@ -74,7 +82,6 @@ TCPSocketTest >> testDataSending [
 { #category : 'tests' }
 TCPSocketTest >> testLingerOption [
 
-	<expectedFailure>
 	clientSocket := Socket newTCP.
 	clientSocket setOption: 'SO_LINGER' value: 5.
 	self assert: (clientSocket getOption: 'SO_LINGER') equals: #( 0 5 ).
