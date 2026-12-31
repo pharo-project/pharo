@@ -21,6 +21,13 @@ OSWindowTest >> testCreatingWindow [
 ]
 
 { #category : 'tests' }
+OSWindowTest >> testDefaultDriverAllWindowsIsEmpty [
+
+	self assertEmpty: OSWindowDriver allWindows.
+	self assertEmpty: OSNullWindowDriver allWindows
+]
+
+{ #category : 'tests' }
 OSWindowTest >> testNewWindowDefaults [
 	| window |
 	window := OSWindow newWithNullDriver.
@@ -28,6 +35,12 @@ OSWindowTest >> testNewWindowDefaults [
 	[ self assert: window isValid.
 	self assert: window extent equals: OSWindowAttributes defaultExtent ]
 		ensure: [ window destroy ]
+]
+
+{ #category : 'tests' }
+OSWindowTest >> testSDL2BackendWindowIsValidWhenHandleIsNil [
+
+	self deny: OSSDL2BackendWindow basicNew isValid
 ]
 
 { #category : 'tests' }
