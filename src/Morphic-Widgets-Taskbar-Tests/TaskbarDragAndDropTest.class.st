@@ -243,6 +243,21 @@ TaskbarDragAndDropTest >> testIndicatorStaysInPlaceWhenTheButtonsChange [
 ]
 
 { #category : 'tests' }
+TaskbarDragAndDropTest >> testMorphDroppedOnTheTaskbarStaysInTheWorld [
+
+	| morph target |
+	self addWindows: 1.
+	morph := Morph new.
+	target := (self buttonOf: '1') center.
+	hand position: 100 @ 50.
+	hand attachMorph: morph.
+	self
+		moveTo: target;
+		releaseAt: target.
+	self assert: morph owner identicalTo: world
+]
+
+{ #category : 'tests' }
 TaskbarDragAndDropTest >> testQuickDropUsesThePositionOfTheDrop [
 
 	| target |

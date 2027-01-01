@@ -101,7 +101,6 @@ TaskbarItemMorph >> initializeFor: aTaskbar [
 		hResizing: #rigid;
 		vResizing: #rigid;
 		useSquareCorners;
-		dropEnabled: true;
 		getMenuSelector: #taskbarButtonMenu:.
 		
 	"The following code works like this:

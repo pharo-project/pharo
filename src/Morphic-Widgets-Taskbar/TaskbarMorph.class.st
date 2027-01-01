@@ -230,7 +230,6 @@ TaskbarMorph >> initialize [
 	self
 		initializeLayout;
 		initializeAppearance;
-		dropEnabled: true;
 		tasks: #();
 		orderedTasks: OrderedCollection new
 ]
