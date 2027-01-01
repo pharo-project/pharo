@@ -19,6 +19,27 @@ TKTCommonQueueWorkerPoolTest >> testWorkerPoolCretesWorkersWhenExecutingATask [
 ]
 
 { #category : 'tests' }
+TKTCommonQueueWorkerPoolTest >> testWorkerOfAWaitingTaskIsNotWaitingForATask [
+	"The process of the worker waits for the semaphore of its task. To stop it would lose the task"
+
+	| pool started finish future |
+	pool := TKTCommonQueueWorkerPool new.
+	pool poolMaxSize: 1.
+	pool start.
+	started := Semaphore new.
+	finish := Semaphore new.
+	[
+		future := pool future: [
+			          started signal.
+			          finish wait.
+			          42 ].
+		self deny: (started waitTimeoutSeconds: 5).
+		self deny: pool workers anyOne isWaitingForTask.
+		finish signal.
+		self assert: (future synchronizeTimeout: 5 seconds) equals: 42 ] ensure: [ pool stop ]
+]
+
+{ #category : 'tests' }
 TKTCommonQueueWorkerPoolTest >> testWorkerPoolDoesNotExceedPoolSize [
 	| pool |
 	pool := TKTCommonQueueWorkerPool new.
