@@ -345,8 +345,9 @@ ProcessTest >> testIsNotSuspendedWhenItIsRunningButNotActiveProcess [
 
 	| semaphore process |
 	semaphore := Semaphore new.
-	process := [ semaphore signal ] forkAt: Processor activePriority - 1.
-	semaphore wait.
+	process := [ semaphore wait ] forkAt: Processor activePriority + 1.
+	process priority: Processor activePriority - 1.
+	semaphore signal.
 	self assert: process isReady.
 	self deny: process isTerminated.
 	self deny: process isSuspended.
