@@ -115,6 +115,20 @@ MetacelloInteractiveResolverTest >> testABaselineKeepsTheLoadTypeOfItsProject [
 ]
 
 { #category : 'tests' }
+MetacelloInteractiveResolverTest >> testAPackageInTwoGroupsAskedIsRecordedOnce [
+	"TestAtomicGroupsShared is asked for Core, then for default, which includes Core"
+
+	| names |
+	names := OrderedCollection new.
+	(Metacello new
+		 baseline: 'TestAtomicGroups';
+		 repository: 'http://repo.com';
+		 record) packageDirectivesDo: [ :each | names add: each packageName ].
+
+	self assert: names asArray equals: #( 'AtomicCore' 'AtomicExtra' )
+]
+
+{ #category : 'tests' }
 MetacelloInteractiveResolverTest >> testADependencyCycleIsAnErrorOfTheResolution [
 	"TestCycleA requires TestCycleB, which requires TestCycleA: there is no order to load them in"
 	self

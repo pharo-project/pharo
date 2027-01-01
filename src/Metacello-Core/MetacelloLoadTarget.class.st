@@ -38,6 +38,7 @@ MetacelloLoadTarget >> load: aDirective [
 MetacelloLoadTarget >> loadPackageDirectives: aCollectionOfDirectives [
 	"Load the packages of aCollectionOfDirectives together, saying first what loads: when a package fails to compile, the last line printed names it"
 
+	aCollectionOfDirectives ifEmpty: [ ^ self ].
 	MetacelloNotification signal: 'Loading -> ' , ((aCollectionOfDirectives collect: [ :each | each packageName ]) joinUsing: ', ') , ' (' , ((aCollectionOfDirectives collect: [ :each | each spec project label ]) asSet asSortedCollection joinUsing: ', ') , ')'.
 	engine loader loadAtomicPackageDirectives: aCollectionOfDirectives engine: engine
 ]
