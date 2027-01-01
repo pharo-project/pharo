@@ -13,19 +13,22 @@ OpalEvaluatorTest >> testCompilationErrorDoesNotExecuteTheCode [
 	array := Array new: 1.
 	OpalEvaluator new
 		receiver: array;
-		onCompilationError: [ :notice | nil ];
+		onCompilationError: [ nil ];
 		evaluate: 'self at: 1 put: 42. 1 +'.
 	self assert: array first isNil
 ]
 
 { #category : 'tests' }
-OpalEvaluatorTest >> testCompilationErrorEvaluatesTheBlockWithTheNotice [
+OpalEvaluatorTest >> testCompilationErrorHasAllTheNotices [
 
-	| notice |
-	notice := OpalEvaluator new
-		          onCompilationError: [ :aNotice | aNotice ];
-		          evaluate: '1 +'.
-	self assert: notice isSyntaxError
+	| error |
+	error := OpalEvaluator new
+		         onCompilationError: [ :anError | anError ];
+		         evaluate: '| unused | NotAClass new. NotAnotherClass new'.
+	self
+		assert: (error errorNotices collect: [ :notice | notice node name ]) asArray
+		equals: #( 'NotAClass' 'NotAnotherClass' ).
+	self assert: error notices size equals: 3
 ]
 
 { #category : 'tests' }
@@ -40,7 +43,7 @@ OpalEvaluatorTest >> testErrorOfTheCodeCompiledByTheExecutionIsNotACompilationEr
 
 	| failed evaluator |
 	failed := false.
-	evaluator := OpalEvaluator new onCompilationError: [ :notice | failed := true ].
+	evaluator := OpalEvaluator new onCompilationError: [ :error | failed := true ].
 	self should: [ evaluator evaluate: 'OpalEvaluator new evaluate: ''1 +''' ] raise: OCCodeError.
 	self deny: failed
 ]
@@ -70,7 +73,7 @@ OpalEvaluatorTest >> testExecutionErrorIsNotACompilationError [
 
 	| failed evaluator |
 	failed := false.
-	evaluator := OpalEvaluator new onCompilationError: [ :notice | failed := true ].
+	evaluator := OpalEvaluator new onCompilationError: [ :error | failed := true ].
 	self should: [ evaluator evaluate: '1 / 0' ] raise: ZeroDivide.
 	self deny: failed
 ]

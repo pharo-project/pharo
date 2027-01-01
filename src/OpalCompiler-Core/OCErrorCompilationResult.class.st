@@ -21,6 +21,22 @@ OCErrorCompilationResult >> ast: anObject [
 	ast := anObject
 ]
 
+{ #category : 'accessing' }
+OCErrorCompilationResult >> compilationError [
+	"The exception that describes this result, not signaled"
+
+	^ OCCompilationError new
+		  compilationResult: self;
+		  yourself
+]
+
+{ #category : 'accessing' }
+OCErrorCompilationResult >> errorNotices [
+	"The notices that made the compilation fail, the most important first"
+
+	^ ast allErrorNotices sorted
+]
+
 { #category : 'testing' }
 OCErrorCompilationResult >> isError [
 
@@ -30,7 +46,5 @@ OCErrorCompilationResult >> isError [
 { #category : 'testing' }
 OCErrorCompilationResult >> signalError [
 
-	^ OCCompilationError new
-		compilationResult: self;
-		signal
+	^ self compilationError signal
 ]

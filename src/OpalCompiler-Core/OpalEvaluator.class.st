@@ -4,12 +4,12 @@ I evaluate code: I compile it with a compiler, and I execute the result on a rec
 I know the receiver. The compiler only knows its class, to find the variables that the code uses.
 
 A compilation error and an execution error are different:
-- If the code I receive does not compile, I execute nothing. I evaluate the block of `onCompilationError:` with the notice of the error, and I answer its value. Without that block, I signal an `OCCodeError`.
+- If the code I receive does not compile, I execute nothing. I evaluate the block of `onCompilationError:` with an `OCCompilationError`, that knows all the notices, and I answer its value. Without that block, I signal an `OCCodeError`.
 - An error of the execution is signaled as any other error, and never evaluates that block. This is also the case when the code compiles other code that has an error.
 
 ```
 OpalEvaluator new
-	onCompilationError: [ :notice | notice messageText ];
+	onCompilationError: [ :error | error errorNotices collect: [ :notice | notice messageText ] ];
 	evaluate: '1 +'
 ```
 
@@ -84,9 +84,8 @@ OpalEvaluator >> evaluate: aString [
 	compilationResult := compiler doCompile.
 
 	compilationResult isError ifTrue: [
-		(compilationResult ast allNotices select: [ :e | e isErrorOn: compiler ]) sorted do: [ :n |
-			compilationErrorBlock ifNotNil: [ ^ compilationErrorBlock cull: n ].
-			n signalError ].
+		compilationErrorBlock ifNotNil: [ ^ compilationErrorBlock cull: compilationResult compilationError ].
+		compilationResult errorNotices do: [ :notice | notice signalError ].
 		^ nil
 	].
 
@@ -108,7 +107,7 @@ OpalEvaluator >> logged: aBoolean [
 
 { #category : 'accessing' }
 OpalEvaluator >> onCompilationError: aFullBlockClosure [
-	"Evaluate aFullBlockClosure with the notice of the error if the code does not compile. It is not used for the errors of the execution"
+	"Evaluate aFullBlockClosure with an `OCCompilationError` if the code does not compile. It is not used for the errors of the execution"
 
 	compilationErrorBlock := aFullBlockClosure
 ]
