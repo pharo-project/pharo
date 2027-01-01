@@ -90,7 +90,7 @@ RubScrolledTextMorphTest >> testMouseEnterSegmentIconOpensMenuInWorld [
 		menuOwner := menu owner.
 		menu delete ].
 
-	displayer mouseEnter: nil in: { segment }.
+	world becomeActiveDuring: [ displayer mouseEnter: nil in: { segment } ].
 
 	self assert: menuOwner identicalTo: world.
 	self assert: (menu items collect: [ :each | each contents asString ]) asArray equals: #( 'A message' )
