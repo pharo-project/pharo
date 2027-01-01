@@ -188,6 +188,55 @@ ZnStaticFileServerDelegateTest >> testIndexVariations [
 ]
 
 { #category : 'tests' }
+ZnStaticFileServerDelegateTest >> testPathTraversalAndSymlinkEscapeRejected [
+	| sandbox webRoot secretFile |
+	sandbox := FileReference newTempFilePrefix: 'zn-static-traversal-' suffix: 'dir'.
+	webRoot := sandbox / 'web'.
+	secretFile := sandbox / 'secret-outside-webroot.txt'.
+	[
+		webRoot ensureCreateDirectory.
+		(webRoot / 'index.html') writeStreamDo: [ :out | out nextPutAll: self indexHtml ].
+		secretFile writeStreamDo: [ :out | out nextPutAll: 'TOP_SECRET_OUTSIDE_WEBROOT' ].
+		ZnServer withOSAssignedPortDo: [ :server |
+			| delegate encodedAbsPath payloads |
+			(delegate := ZnStaticFileServerDelegate new)
+				directory: webRoot.
+			server delegate: delegate.
+
+			self assert: (delegate actualFilenameFor: (ZnUrl new
+				addPathSegment: '..';
+				addPathSegment: secretFile basename;
+				yourself)) isNil.
+
+			encodedAbsPath := secretFile asAbsolute pathString copyReplaceAll: '/' with: '%2f'.
+			payloads := {
+				'/%2e%2e/' , secretFile basename.
+				'/%2E%2e/' , secretFile basename.
+				'/' , encodedAbsPath.
+				'/sub%2f..%2f..%2f' , secretFile basename.
+				'/..%5c' , secretFile basename.
+				'/index.html%00'
+			}.
+			payloads do: [ :rawPath |
+				| stream response |
+				stream := ZdcSocketStream openConnectionToHostNamed: '127.0.0.1' port: server port.
+				response := [
+					stream
+						nextPutAll: ('GET {1} HTTP/1.1' format: { rawPath }) utf8Encoded;
+						nextPutAll: #[ 13 10 ];
+						nextPutAll: 'Host: localhost' utf8Encoded;
+						nextPutAll: #[ 13 10 ];
+						nextPutAll: 'Connection: close' utf8Encoded;
+						nextPutAll: #[ 13 10 13 10 ];
+						flush.
+					ZnResponse readFrom: stream ]
+					ensure: [ stream close ].
+				self assert: response code equals: 404.
+				self deny: (response hasEntity and: [ response contents includesSubstring: 'TOP_SECRET_OUTSIDE_WEBROOT' ]) ] ] ]
+		ensure: [ sandbox ensureDeleteAll ]
+]
+
+{ #category : 'tests' }
 ZnStaticFileServerDelegateTest >> testRedirect [
 	self
 		withServerDo: [ :server |
@@ -203,6 +252,54 @@ ZnStaticFileServerDelegateTest >> testRedirect [
 			self assert: (ZnUtils parseHttpDate: (client response headers at: 'Modification-Date')) equals: (ZnFileSystemUtils modificationTimeFor: 'index.html') asUTC.
 			self assert: (ZnUtils parseHttpDate: (client response headers at: 'Expires')) > (DateAndTime now + 10 days).
 			self assert: (client response headers at: 'Cache-Control') equals: (server delegate maxAgeFor: ZnMimeType textHtml) ]
+]
+
+{ #category : 'tests' }
+ZnStaticFileServerDelegateTest >> testSymlinkContainmentAndLegitimateSymlinks [
+	| sandbox outsideDir webRoot secretFile symlinkFile hop1File hop2File dirLink trickyLink legitTarget relLegitLink webLinkDir delegate symlinkedRootDelegate failingCandidate |
+	OSPlatform current isWindows ifTrue: [ ^ self ].
+	sandbox := FileReference newTempFilePrefix: 'zn-static-symlinks-' suffix: 'dir'.
+	outsideDir := sandbox / 'outside' / 'sub'.
+	webRoot := sandbox / 'web'.
+	secretFile := sandbox / 'outside' / 'secret-outside-webroot.txt'.
+	symlinkFile := webRoot / 'leak.html'.
+	hop2File := webRoot / 'sub' / 'hop2.html'.
+	hop1File := webRoot / 'hop1.html'.
+	dirLink := webRoot / 'dirlink'.
+	trickyLink := webRoot / 'tricky.html'.
+	legitTarget := webRoot / 'sub' / 'legit.html'.
+	relLegitLink := webRoot / 'rel-legit.html'.
+	webLinkDir := sandbox / 'web-root-symlink'.
+	[
+		outsideDir ensureCreateDirectory.
+		(webRoot / 'sub') ensureCreateDirectory.
+		(webRoot / 'index.html') writeStreamDo: [ :out | out nextPutAll: self indexHtml ].
+		secretFile writeStreamDo: [ :out | out nextPutAll: 'TOP_SECRET_OUTSIDE_WEBROOT' ].
+		legitTarget writeStreamDo: [ :out | out nextPutAll: 'LEGIT_IN_SUB' ].
+
+		self assert: (LibC system: ('ln -sf ''../outside/secret-outside-webroot.txt'' ''{1}''' format: { symlinkFile fullName })) equals: 0.
+		self assert: symlinkFile symlinkEntry isSymlink.
+		self assert: (LibC system: ('ln -sf ''{1}'' ''{2}''' format: { secretFile asAbsolute fullName. hop2File fullName })) equals: 0.
+		self assert: (LibC system: ('ln -sf ''{1}'' ''{2}''' format: { hop2File asAbsolute fullName. hop1File fullName })) equals: 0.
+		self assert: (LibC system: ('ln -sf ''../outside/sub'' ''{1}''' format: { dirLink fullName })) equals: 0.
+		self assert: (LibC system: ('ln -sf ''dirlink/../secret-outside-webroot.txt'' ''{1}''' format: { trickyLink fullName })) equals: 0.
+		self assert: (LibC system: ('ln -sf ''sub/legit.html'' ''{1}''' format: { relLegitLink fullName })) equals: 0.
+		self assert: (LibC system: ('ln -sf ''{1}'' ''{2}''' format: { webRoot asAbsolute fullName. webLinkDir fullName })) equals: 0.
+
+		delegate := ZnStaticFileServerDelegate new directory: webRoot; yourself.
+		self assert: (delegate actualFilenameFor: 'http://localhost/leak.html' asZnUrl) isNil.
+		self assert: (delegate actualFilenameFor: 'http://localhost/hop1.html' asZnUrl) isNil.
+		self assert: (delegate actualFilenameFor: 'http://localhost/tricky.html' asZnUrl) isNil.
+		self assert: (delegate actualFilenameFor: 'http://localhost/rel-legit.html' asZnUrl) notNil.
+
+		failingCandidate := (Object newAnonymousSubclass
+			compile: 'symlinkEntry FileException signal: ''stat error''';
+			yourself) new.
+		self assert: (delegate symlinkTargetPathFor: failingCandidate) isNil.
+
+		symlinkedRootDelegate := ZnStaticFileServerDelegate new directory: webLinkDir; yourself.
+		self assert: (symlinkedRootDelegate actualFilenameFor: 'http://localhost/index.html' asZnUrl) notNil ]
+		ensure: [ sandbox ensureDeleteAll ]
 ]
 
 { #category : 'private' }

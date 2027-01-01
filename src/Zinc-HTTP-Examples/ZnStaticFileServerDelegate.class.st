@@ -47,24 +47,45 @@ ZnStaticFileServerDelegate class >> defaultMimeTypeExpirations [
 { #category : 'private' }
 ZnStaticFileServerDelegate >> actualFilenameFor: uri [
 	| subElements subDir entry |
+	(self directory isNil or: [ self directory exists not ]) ifTrue: [ ^ nil ].
 	(uri isEmpty and: [ self prefix isEmpty ]) ifTrue: [ ^ self indexFileIn: self directory ].
 	(self prefix isEmpty or: [ uri isEmpty not and: [ uri pathSegments beginsWith: self prefix ] ]) ifFalse: [ ^ nil ].
 	subElements := (uri pathSegments allButFirst: self prefix size) reject: [ :each | each = $/ ].
+	(subElements allSatisfy: [ :each | self isValidPathSegment: each ]) ifFalse: [ ^ nil ].
 	subDir := (subElements ifNotEmpty: #allButLast ifEmpty: [ #() ]) 
 		inject: self directory 
 		into: [ :parent :sub | | file |
-			(file := parent / sub) exists
+			((file := parent / sub) exists and: [ self isReferenceWithinDirectory: file ])
 				ifTrue: [ file ]
 				ifFalse: [ ^ nil ] ]. 
 	subElements isEmpty
 		ifTrue: [ entry := subDir entry ]
 		ifFalse: [ | file |
-			 (file := subDir / subElements last) exists
+			 ((file := subDir / subElements last) exists and: [ self isReferenceWithinDirectory: file ])
 				ifTrue: [ entry := file entry ]
 				ifFalse: [ ^ nil ] ].
 	^ entry isDirectory
 		ifTrue: [ self indexFileIn: entry reference ]
 		ifFalse: [ entry reference fullName ]
+]
+
+{ #category : 'private' }
+ZnStaticFileServerDelegate >> canonicalReferenceFor: aFileReference [
+	| fs pending resolved hops |
+	fs := aFileReference fileSystem.
+	pending := OrderedCollection withAll: aFileReference asAbsolute path segments.
+	resolved := OrderedCollection new: pending size.
+	hops := 0.
+	[ pending isNotEmpty ] whileTrue: [
+		hops := self
+			stepCanonicalSegment: pending removeFirst
+			resolved: resolved
+			pending: pending
+			fileSystem: fs
+			hops: hops.
+		(hops isNil or: [ hops > self maxSymlinkHops ])
+			ifTrue: [ ^ nil ] ].
+	^ fs referenceTo: (AbsolutePath withAll: resolved)
 ]
 
 { #category : 'accessing' }
@@ -117,10 +138,29 @@ ZnStaticFileServerDelegate >> handleRequest: request [
 { #category : 'private' }
 ZnStaticFileServerDelegate >> indexFileIn: fileDirectory [
 	#( 'index.html' 'index.htm' ) do: [ :each | | file |
-			(file := fileDirectory / each) exists
+			((file := fileDirectory / each) exists and: [ self isReferenceWithinDirectory: file ])
 				ifTrue: [
 					^ file fullName ] ].
 	^ nil
+]
+
+{ #category : 'private' }
+ZnStaticFileServerDelegate >> isReferenceWithinDirectory: aFileReference [
+	| baseDir target |
+	(self directory isNil or: [ self directory exists not ])
+		ifTrue: [ ^ false ].
+	baseDir := self canonicalReferenceFor: self directory.
+	target := self canonicalReferenceFor: aFileReference.
+	(baseDir isNil or: [ target isNil ]) ifTrue: [ ^ false ].
+	^ target = baseDir or: [ baseDir contains: target ]
+]
+
+{ #category : 'private' }
+ZnStaticFileServerDelegate >> isValidPathSegment: aString [
+	(aString isEmpty or: [ #( '.' '..' ) includes: aString ])
+		ifTrue: [ ^ false ].
+	^ (aString anySatisfy: [ :ch |
+		{ $/. $\. Character null } includes: ch ]) not
 ]
 
 { #category : 'private' }
@@ -128,6 +168,12 @@ ZnStaticFileServerDelegate >> maxAgeFor: aMimeType [
 	| expiration |
 	expiration := self mimeTypeExpirations at: aMimeType ifAbsent: [ ^ nil ].
 	^ 'max-age=', expiration asString
+]
+
+{ #category : 'private' }
+ZnStaticFileServerDelegate >> maxSymlinkHops [
+
+	^ 40
 ]
 
 { #category : 'accessing' }
@@ -199,6 +245,42 @@ ZnStaticFileServerDelegate >> responseForFile: filename fromRequest: aRequest [
 				ifNotNil: [ :expirationDate | response headers at: 'Expires' put: expirationDate ] ]
 		ifFalse: [ response := ZnResponse notModified ].
 	^ response
+]
+
+{ #category : 'private' }
+ZnStaticFileServerDelegate >> stepCanonicalSegment: segment resolved: resolved pending: pending fileSystem: fileSystem hops: hops [
+	| candidate targetPath |
+	(segment isEmpty or: [ segment = '.' ]) ifTrue: [ ^ hops ].
+	segment = '..' ifTrue: [
+		resolved ifNotEmpty: [ resolved removeLast ].
+		^ hops ].
+	candidate := fileSystem referenceTo: (AbsolutePath withAll: (resolved copyWith: segment)).
+	targetPath := self symlinkTargetPathFor: candidate.
+	targetPath == #none ifTrue: [
+		resolved add: segment.
+		^ hops ].
+	targetPath ifNil: [ ^ nil ].
+	targetPath isAbsolute ifTrue: [ resolved removeAll ].
+	pending addAllFirst: targetPath segments.
+	^ hops + 1
+]
+
+{ #category : 'private' }
+ZnStaticFileServerDelegate >> symlinkTargetPathFor: candidate [
+	| entry |
+	entry := [
+		[ candidate symlinkEntry ]
+			on: FileAttributeNotSupported
+			do: [ :err | ^ #none ] ]
+		on: FileException
+		do: [ :err | ^ nil ].
+	(entry isNil or: [ entry isSymlink not ]) ifTrue: [ ^ #none ].
+	^ [
+		(entry respondsTo: #rawTargetPath)
+			ifTrue: [ entry rawTargetPath ]
+			ifFalse: [ entry targetPath ] ]
+		on: FileAttributeNotSupported , FileException
+		do: [ :err | nil ]
 ]
 
 { #category : 'public' }

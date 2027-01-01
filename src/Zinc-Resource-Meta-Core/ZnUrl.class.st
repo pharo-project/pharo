@@ -601,14 +601,14 @@ ZnUrl >> parseHostPort: stream [
 ZnUrl >> parsePath: stream [
 	stream peekFor: $/.
 	[ stream atEnd ] whileFalse: [ | segment |
-		segment := String streamContents: [ :stringStream |
+		segment := self decodePercent: (String streamContents: [ :stringStream |
 			[ stream atEnd not and: [ stream peek ~= $/ ] ] whileTrue: [
-				stringStream nextPut: stream next ] ].
+				stringStream nextPut: stream next ] ]).
 		segment = '.'
 			ifFalse: [
 				segment = '..'
 					ifTrue: [ self removeLastPathSegment ]
-					ifFalse: [ self addPathSegment: (self decodePercent: segment) ] ].
+					ifFalse: [ self addPathSegment: segment ] ].
 		((stream peekFor: $/) and: [ stream atEnd ])
 			ifTrue: [ self closePath ] ]
 ]
@@ -770,7 +770,7 @@ ZnUrl >> printQueryOn: stream [
 ZnUrl >> processRelativeReference: reference [
 	"Parse & resolve the relative reference using myself as base URL, destructively"
 
-	| index end |
+	| index end rawPath lastRawSegment |
 	reference first = $/ ifTrue: [ self clearPath ].
 	(self isFilePath and: [ ('?#' includes: reference first) not ] ) ifTrue: [ self removeLastPathSegment ].
 	end := reference size.
@@ -783,7 +783,11 @@ ZnUrl >> processRelativeReference: reference [
 			self query: (ZnResourceMetaUtils parseQueryFrom: (ReadStream on: reference from: index + 1 to: end)).
 			end := index - 1 ].
 	self parsePath: (ReadStream on: reference from: 1 to: end).
-	(reference = '.' ) | (reference = '..' ) | (reference endsWith: '/.') | (reference endsWith: '/..')
+	rawPath := reference copyFrom: 1 to: end.
+	lastRawSegment := (rawPath includes: $/)
+		ifTrue: [ rawPath copyAfterLast: $/ ]
+		ifFalse: [ rawPath ].
+	(#( '.' '..' ) includes: (self decodePercent: lastRawSegment))
 		ifTrue: [ self closePath ]
 ]
 
