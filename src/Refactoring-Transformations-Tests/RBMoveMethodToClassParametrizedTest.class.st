@@ -6,7 +6,7 @@ Class {
 	#tag : 'Parametrized'
 }
 
-{ #category : 'tests' }
+{ #category : 'building suites' }
 RBMoveMethodToClassParametrizedTest class >> testParameters [
 	^ ParametrizedTestMatrix new
 		addCase: { #rbClass -> ReMoveMethodToClassRefactoring };
@@ -14,22 +14,35 @@ RBMoveMethodToClassParametrizedTest class >> testParameters [
 		yourself
 ]
 
-{ #category : 'tests' }
+{ #category : 'accessing' }
 RBMoveMethodToClassParametrizedTest >> constructor [
 	^ #method:class:
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBMoveMethodToClassParametrizedTest >> testFailureMethodAlreadyDefined [
 
-	| method someClass |
-	someClass := model classNamed: #RBFooLintRuleTestData.
-	method := RBMethod
-		          for: someClass
-		          source: 'foo' , String cr , String tab , '^ 6'
-		          selector: #foo.
+	| method targetClass sourceClass |
+	sourceClass := model classNamed: #RBTransformationRuleTestData1.
+	targetClass := model classNamed: #RBFooLintRuleTestData.
+	method := (sourceClass methodFor: #foo) compiledMethod.
+	"refactoring will raise warning, so we proceed and test if the change was performed in the model"
+	self proceedThroughWarning: [
+		(self createRefactoringWithArguments: { method . targetClass }) generateChanges].
+	self deny: (sourceClass definesMethod: #foo).
+	self assert: (targetClass methodFor: #foo) source equals: 'foo' , String newLine , String tab , '^ foo'
+	
+]
 
-	self shouldFail: (self createRefactoringWithArguments: {
-				 method.
-				 someClass })
+{ #category : 'tests' }
+RBMoveMethodToClassParametrizedTest >> testMoveMethodCopiesSourceAndProtocol [
+
+	| method sourceClass targetClass |
+	sourceClass := model classNamed: #RBClassDataForRefactoringTest.
+	targetClass := model classNamed: #RBFooLintRuleTestData.
+	method := RBClassDataForRefactoringTest >> #threeElementPoint.
+	(self createRefactoringWithArguments: { method . targetClass }) generateChanges.
+	self deny: (sourceClass directlyDefinesMethod: #threeElementPoint).
+	self assert: (targetClass sourceCodeFor: #threeElementPoint) equals: method sourceCode.
+	self assert: (targetClass protocolsFor: #threeElementPoint) first equals: method protocolName
 ]

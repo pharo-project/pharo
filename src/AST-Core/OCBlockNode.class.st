@@ -281,7 +281,7 @@ OCBlockNode >> isConstant [
 		ifNotEmpty: [:statements | statements size = 1 and: [statements first isLiteralNode] ]
 ]
 
-{ #category : 'errors' }
+{ #category : 'notice' }
 OCBlockNode >> isFaulty [
 	self isError ifTrue: [ ^ true ].
 	^(self arguments anySatisfy: [:each | each isFaulty] ) or: [ self body isFaulty]
@@ -353,6 +353,13 @@ OCBlockNode >> postCopy [
 { #category : 'accessing' }
 OCBlockNode >> precedence [
 	^0
+]
+
+{ #category : 'testing' }
+OCBlockNode >> referencesVariableNamed: aVariableName [
+	"Return wether the variable named aVariable is accessed in read or write with the receiver."
+	
+	^ body referencesVariableNamed: aVariableName
 ]
 
 { #category : 'adding-removing' }

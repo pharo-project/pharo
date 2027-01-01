@@ -88,6 +88,17 @@ RenrakuTest >> testNoClassComment [
 ]
 
 { #category : 'tests' }
+RenrakuTest >> testRejectedRuleForPackage [
+
+	testPackage packageManifest class compile: 'rejectRules ^ #(' , ScreamerRule name , ')'.
+
+	ReRuleManager reset.
+
+	self assert: (testClass critiques noneSatisfy: [ :critic | critic rule class = ScreamerRule ]).
+	self assert: (testMethod critiques noneSatisfy: [ :critic | critic rule class = ScreamerRule ])
+]
+
+{ #category : 'tests' }
 RenrakuTest >> testUnclassifiedMethod [
 
 	self assert: (testMethod critiques anySatisfy: [ :critic |

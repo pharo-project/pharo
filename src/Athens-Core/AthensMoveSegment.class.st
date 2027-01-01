@@ -15,13 +15,6 @@ Class {
 	#tag : 'Paths'
 }
 
-{ #category : 'visitor' }
-AthensMoveSegment >> accept: aVisitor [
-
-	<ignoreNotImplementedSelectors: #(moveSegment:)>
-	^ aVisitor moveSegment: self
-]
-
 { #category : 'accessing' }
 AthensMoveSegment >> closed: aBoolean [
 	closed := aBoolean

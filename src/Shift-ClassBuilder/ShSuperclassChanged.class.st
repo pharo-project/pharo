@@ -15,6 +15,12 @@ ShSuperclassChanged >> hasToMigrateInstances [
 ]
 
 { #category : 'testing' }
+ShSuperclassChanged >> instancesHasShrinked [
+	
+	^ builder oldClass instSize > builder newClass instSize
+]
+
+{ #category : 'testing' }
 ShSuperclassChanged >> propagateToSubclasses: anotherBuilder [
 	anotherBuilder changes add: self
 ]

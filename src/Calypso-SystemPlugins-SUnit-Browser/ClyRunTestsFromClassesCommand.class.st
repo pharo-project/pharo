@@ -1,5 +1,5 @@
 "
-I run all selected test cases
+Run all selected test cases
 "
 Class {
 	#name : 'ClyRunTestsFromClassesCommand',
@@ -9,21 +9,10 @@ Class {
 	#tag : 'Commands'
 }
 
-{ #category : 'activation' }
-ClyRunTestsFromClassesCommand class >> contextClass [
-	^ClyClass asCalypsoItemContext
-]
-
-{ #category : 'accessing' }
-ClyRunTestsFromClassesCommand >> description [
-
-	^ 'Run all selected test cases'
-]
-
 { #category : 'execution' }
-ClyRunTestsFromClassesCommand >> execute [
+ClyRunTestsFromClassesCommand >> executeRefactoring [
 
-	testItems do: [ :each | self runTestCase: each actualObject]
+	self testItems do: [ :item | self runTestCase: item actualObject]
 ]
 
 { #category : 'execution' }

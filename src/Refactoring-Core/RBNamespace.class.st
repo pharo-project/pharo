@@ -1,50 +1,33 @@
 "
-I am a namespace for refactoring operations.
-I collect changes during refactoring and provide an environment for resolving named entities like
-classes, method senders or implementors. 
+I am the model of the system that a refactoring works on: I answer the model entities (`classNamed:`, `metaclassNamed:`, `packageNamed:`, `allImplementorsOf:`, `allReferencesTo:`...) as they are after the changes made so far, and I record each change in `changes`, a `ReCompositeChange`.
 
-The default environment for a namespace contains all classes in the system, but you can create 
-an instance of me with a scoped environment to apply the refactoring operations only on entities in 
-that environment.
+My scope is a browser environment (`environment`): by default all the classes of the system (`RBBrowserEnvironment new`), or a smaller one, to restrict a refactoring to some packages or classes.
 
-Resolving named entities includes classes and methods changed or added during refactoring, before
-actually applying this changes to the system. For this, I create model classes - RBClass and RBMetaclass - modeling real classes.
+My changing API (`defineClass:`, `removeClassNamed:`, `renameClass:to:around:`, `addInstanceVariable:to:`, `compile:in:classified:`, `addPackageNamed:`, `repackage:in:tag:`...) updates the model and adds the corresponding change; the model classes call it too when they are changed (e.g. `RBAbstractClass>>#compile:classified:`).
 
-The changes that will be applied to the system are collected as refactoring changes (RBRefactoryChange).
-
-Example: 
-This creates a new namespace on the default environment (all system classes):
+## Examples
 
 ```
- model := RBNamespace onEnvironment: RBBrowserEnvironment new.
+RBNamespace exampleChangesOfAddingAMethod
 ```
 
-This creates a Refactoring operation for adding a class, with me as the namespace model:
+## Design Rationale
 
-```
-    refactoring := RBAddClassRefactoring
-        model: model
-        addClass: #SomeClass
-        superclass: #Object
-        subclasses: {}
-        category: #Category.
-```
+- I keep only what differs from the system: `newClasses`, `changedClasses` and `removedClasses` (and the same for packages). Other entities are created from the real ones the first time they are asked for (`createNewClassFor:`, `createNewPackageFor:`) and kept in `changedClasses`, so that a refactoring always gets the same model object for a class.
+- Queries over the system (implementors, senders) start from the environment and are corrected with the model changes; they are cached (`implementorsCache`, `sendersCache`) and `flushCaches` empties the caches.
+- A class name is resolved first in the removed classes, then the new ones, then the changed ones, and only then in the environment, so that a removed class is not found even though it still exists in the system.
+- Trait methods are only partly modeled: some queries on senders and implementors are not exact for them.
 
-This will do a ""dry run"", only collect the changes of this refactoring:
+## Usage
 
-```
-    refactoring primitiveExecute.
-```
+1. Refactorings and tools create me with `onEnvironment:` (see `RBEntity` for who creates me and how my entities are used).
+2. Several refactorings may share me, each seeing the changes of the previous ones: a tool creates me, sets me as the `model` of the refactorings, and executes `changes` at the end.
+3. I am used for one refactoring session and then dropped; I am not meant to be shared between processes.
 
-Now can ask me for this list of changes:
+## Invariants and Assumptions
 
-```
-   model changes.
-```
-this acutally gives a composite refactory change that holds a list of all single refacoring changes.
-
-Note, some of my methods for querying method senders and implementors don't work well for Trait methods, because we don't have yet modeling classes for Traits and some refactoring operations don't support refactorings on trait methods.
-
+- `changes` holds every change made through me, in order: executing it brings the system to the state I model.
+- Each class model has one instance and one class side model (an `Array` of the two in `newClasses` and `changedClasses`).
 "
 Class {
 	#name : 'RBNamespace',
@@ -67,12 +50,44 @@ Class {
 	#tag : 'Model'
 }
 
+{ #category : 'examples' }
+RBNamespace class >> exampleChangesOfAddingAMethod [
+	"Adds a method to the model of Point and shows the changes the model recorded. The system itself is not changed: Point does not get the method."
+
+	<example>
+	| model |
+	model := self instanceOnWholeSystem.
+	(model classNamed: #Point) compile: 'double ^ self * 2' classified: #arithmetic.
+	^ model changes inspect
+]
+
+{ #category : 'instances' }
+RBNamespace class >> instanceOnWholeSystem [
+	"A model of all the classes of the system, with no change recorded yet."
+
+	<sampleInstance>
+	^ self onEnvironment: RBBrowserEnvironment new
+]
+
 { #category : 'instance creation' }
 RBNamespace class >> onEnvironment: aBrowserEnvironment [
 	^self basicNew
 		environment: aBrowserEnvironment;
 		initialize;
 		yourself
+]
+
+{ #category : 'private - changes' }
+RBNamespace >> addChange: aCompositeChange containing: aBlock [
+	"Add aCompositeChange to the current changes. Every change made while evaluating aBlock is recorded inside aCompositeChange, not next to it.
+	Use me when the changes made by aBlock only make sense as part of aCompositeChange, as with ReRenameClassChange."
+
+	| oldChanges |
+	changes addChange: aCompositeChange.
+	oldChanges := changes.
+	changes := aCompositeChange.
+	aBlock ensure: [ changes := oldChanges ].
+	^ aCompositeChange
 ]
 
 { #category : 'private - changes' }
@@ -114,6 +129,11 @@ RBNamespace >> addPool: aString to: aRBClass [
 RBNamespace >> addProtocolNamed: aString in: aClass [
 
 	^ changes addProtocolNamed: aString in: aClass
+]
+
+{ #category : 'private - changes' }
+RBNamespace >> addSlot: aSlot to: aRBClass [
+	^changes addSlot: aSlot to: aRBClass
 ]
 
 { #category : 'accessing' }
@@ -346,24 +366,43 @@ RBNamespace >> defineClass: aBlock [
 	newClass ifNil: [
 		| newMetaclass |
 		self unmarkAsRemoved: newClassName.
-		newClass := RBClass named: newClassName.
-		newMetaclass := RBMetaclass named: newClassName.
+		change builder isTrait
+			ifTrue: [
+				newClass := self rbTraitClass named: newClassName.
+				newMetaclass := self rbTraitedMetaclassClass named: newClassName ]
+			ifFalse: [
+				newClass := self rbClassClass named: newClassName.
+				newMetaclass := self rbMetaclassClass named: newClassName ].
 		newClass model: self.
 		newMetaclass model: self.
 		newClasses at: newClassName put: (Array with: newClass with: newMetaclass) ].
 	newClass superclass: (self classNamed: change superclassName).
-	newClass superclass
-		ifNil: [
-			self rootClasses add: newClass.
-			newClass classSide superclass: (self classFor: Object class superclass) ]
-		ifNotNil: [ newClass classSide superclass: newClass superclass classSide ].
-	newClass instanceVariableNames: (change instanceVariableNames ifNil: [ '' ]).
-	newClass classVariableNames: (change classVariableNames ifNil: [ '' ]).
+	newClass isTrait
+		ifTrue: [ newClass classSide superclass: (self classFor: Trait) ]
+		ifFalse: [
+			newClass superclass
+				ifNil: [
+					self rootClasses add: newClass.
+					newClass classSide superclass: (self classFor: Object class superclass) ]
+				ifNotNil: [ newClass classSide superclass: newClass superclass classSide ] ].
+	newClass layoutClass: change builder layoutClass.
+	newClass localSlots: change builder slots.
+	newClass classSide localSlots: change builder classSlots.
+	newClass classVariables: change builder sharedVariables.
 	newClass poolDictionaryNames: (change sharedPoolNames ifNil: [ '' ]).
+	newClass traitComposition: change traitComposition.
 	change comment ifNotNil: [ :comment | newClass comment: comment ].
 	newClass packageName: change package.
 	newClass tagName: change tag.
 	^ change
+]
+
+{ #category : 'changes' }
+RBNamespace >> defineTrait: aBlock [
+
+	^ self defineClass: [ :builder |
+		builder beTrait.
+		aBlock value: builder ]
 ]
 
 { #category : 'accessing' }
@@ -505,16 +544,6 @@ RBNamespace >> packageNamed: aSymbol [
 	^ (self createNewPackageFor: aSymbol) first
 ]
 
-{ #category : 'private - changes' }
-RBNamespace >> perform: aBlock onlyWithChange: aCompositeRefactoryChange [
-	| oldChanges |
-	changes addChange: aCompositeRefactoryChange.
-	oldChanges := changes.
-	changes := aCompositeRefactoryChange.
-	aBlock ensure: [changes := oldChanges].
-	^aCompositeRefactoryChange
-]
-
 { #category : 'private' }
 RBNamespace >> privateImplementorsOf: aSelector [
 	| classes |
@@ -642,11 +671,10 @@ RBNamespace >> removeProtocolNamed: aString in: aClass [
 { #category : 'changes' }
 RBNamespace >> renameClass: aRBClass to: aSymbol around: aBlock [
 
-	| change value dict oldChanges |
+	| change value dict |
 	change := changeFactory renameClass: aRBClass to: aSymbol.
-	changes addChange: change.
-	oldChanges := changes.
-	aBlock ensure: [ changes := oldChanges ].
+	"The reference changes must be recorded inside the rename change. See the ReRenameClassChange class comment."
+	self addChange: change containing: aBlock.
 	self flushCaches.
 
 	dict := (newClasses includesKey: aRBClass name)
@@ -672,10 +700,12 @@ RBNamespace >> renameClass: aRBClass to: aSymbol around: aBlock [
 { #category : 'private - changes' }
 RBNamespace >> renameInstanceVariable: oldName to: newName in: aRBClass around: aBlock [
 
-	^ self perform: aBlock onlyWithChange: (changeFactory
-			   renameInstanceVariable: oldName
-			   to: newName
-			   in: aRBClass)
+	^ self
+		  addChange: (changeFactory
+				   renameInstanceVariable: oldName
+				   to: newName
+				   in: aRBClass)
+		  containing: aBlock
 ]
 
 { #category : 'changes' }
@@ -683,7 +713,7 @@ RBNamespace >> renamePackage: aRBPackage to: aSymbol [
 
 	| change value dict |
 	change := changeFactory renamePackage: aRBPackage to: aSymbol.
-	self perform: [  ] onlyWithChange: change.
+	changes addChange: change.
 	self flushCaches.
 	dict := changedPackages.
 	self markPackageAsRemoved: aRBPackage name.
@@ -709,13 +739,14 @@ RBNamespace >> reparentClasses: aRBClassCollection to: newClass [
 					aBuilder
 						superclassName: newClass name;
 						name: aClass name;
-						slots: aClass instanceVariableNames;
-						sharedVariables: aClass classVariableNames;
+						layout: aClass layoutClass;
+						slots: aClass localSlots;
+						sharedVariables: aClass classVariables;
 						sharedPools: aClass sharedPoolNames;
 						package: aClass packageName;
 						traits: aClass traitComposition;
 						tag: aClass tagName;
-						classSlots: aClass classSide instanceVariableNames ] ]
+						classSlots: aClass classSide localSlots ] ]
 ]
 
 { #category : 'accessing' }

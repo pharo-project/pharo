@@ -26,14 +26,6 @@ Class {
 	#tag : 'Support'
 }
 
-{ #category : 'menu' }
-TransformMorph >> addCustomMenuItems: aCustomMenu hand: aHandMorph [
-	super addCustomMenuItems: aCustomMenu hand: aHandMorph.
-	smoothing = 1
-		ifTrue: [aCustomMenu add: 'turn on smoothing' selector: #smoothingOn]
-		ifFalse: [aCustomMenu add: 'turn off smoothing' selector: #smoothingOff]
-]
-
 { #category : 'accessing' }
 TransformMorph >> angle [
 	^ transform angle
@@ -79,7 +71,7 @@ TransformMorph >> containsPoint: aPoint [
 		ifFalse: [ true ]
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 TransformMorph >> defaultColor [
 	"answer the default color/fill style for the receiver"
 	^ Color lightGreen
@@ -91,16 +83,11 @@ TransformMorph >> drawSubmorphsOn: aCanvas [
 	aCanvas transformBy: transform
 		clippingTo: self innerBounds
 		during: [:myCanvas |
-			(self angle ~= 0.0 or: [self scale ~= 1.0])
-				ifTrue:[
-					FreeTypeSettings current forceNonSubPixelDuring:[
-						submorphs reverseDo:[:m | myCanvas fullDrawMorph: m] ] ]
-				ifFalse:[
-					submorphs reverseDo:[:m | myCanvas fullDrawMorph: m] ] ]
+			submorphs reverseDo:[:m | myCanvas fullDrawMorph: m] ]
 		smoothing: smoothing
 ]
 
-{ #category : 'accessing' }
+{ #category : 'geometry' }
 TransformMorph >> extent: aPoint [
 	"Changed to not cause layoutChanged on the receiver."
 
@@ -145,7 +132,7 @@ TransformMorph >> invalidRect: damageRect from: aMorph [
 		ifFalse:[super invalidRect: (((transform localBoundsToGlobal: damageRect) intersect: bounds ifNone: [ ^ self ] ) expandBy: 1) from: self]
 ]
 
-{ #category : 'geometry' }
+{ #category : 'layout' }
 TransformMorph >> layoutChanged [
 
 	"A submorph could have moved, thus changing my localBounds. Invalidate the cache."

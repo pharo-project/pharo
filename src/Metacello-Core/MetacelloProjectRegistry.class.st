@@ -21,22 +21,23 @@ MetacelloProjectRegistry class >> baselineClasses [
 
 { #category : 'copying' }
 MetacelloProjectRegistry class >> copyRegistryDuring: aBlock commitIfSuccess: aBoolean [
-	"install copy of registry for duration of <aBlock> execution."
+	"install copy of registry for duration of <aBlock> execution, and answer what <aBlock> answers."
 
 	"registrations will be copied on write during <aBlock> execution."
 
 	"if <aBlock> does not return control to this context, revert to the original
 	version of the registry. Otherwise leave the new copy installed."
 
-	| oldRegistry newRegistry |
+	| oldRegistry newRegistry answer |
 	oldRegistry := self registry.
 	newRegistry := self registry copy.
 	self registry: newRegistry.
-	aBlock ensure: [ "install old version of registry"
-		newRegistry := self registry. "see https://github.com/dalehenrich/metacello-work/issues/210"
-		self registry: oldRegistry ].
+	answer := aBlock ensure: [ "install old version of registry"
+			          newRegistry := self registry. "see https://github.com/dalehenrich/metacello-work/issues/210"
+			          self registry: oldRegistry ].
 
-	aBoolean ifTrue: [ self registry: newRegistry ]
+	aBoolean ifTrue: [ self registry: newRegistry ].
+	^ answer
 ]
 
 { #category : 'accessing' }
@@ -101,7 +102,7 @@ MetacelloProjectRegistry >> initialize [
 	registrations := OrderedCollection new
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MetacelloProjectRegistry >> isEmpty [
 
 	^ self registrations isEmpty
@@ -124,6 +125,24 @@ MetacelloProjectRegistry >> projectSpecForClassNamed: aClassName ifAbsent: absen
 MetacelloProjectRegistry >> projects [
 
 	^ self registrations collect: [ :registration | registration projectSpec ]
+]
+
+{ #category : 'registration' }
+MetacelloProjectRegistry >> registerLoaded: aProjectSpec [
+	"The project aProjectSpec describes is in the image, at its version and with the groups of its loads: register it as loaded. An existing registration takes aProjectSpec, its groups included, and keeps its lock"
+
+	| spec |
+	spec := aProjectSpec copy.
+	self
+		registrationNamed: spec className
+		ifPresent: [ :existing |
+			existing
+				projectSpec: spec;
+				loadedInImage: true ]
+		ifAbsent: [
+			self registerProjectRegistration: (spec asProjectRegistration
+				 loadedInImage: true;
+				 yourself) ]
 ]
 
 { #category : 'registration' }

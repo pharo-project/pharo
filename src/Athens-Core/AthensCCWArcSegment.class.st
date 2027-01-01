@@ -12,13 +12,6 @@ Class {
 }
 
 { #category : 'visitor' }
-AthensCCWArcSegment >> accept: aVisitor [
-
-	<ignoreNotImplementedSelectors: #(ccwArcSegment:)>
-	^ aVisitor ccwArcSegment: self
-]
-
-{ #category : 'visitor' }
 AthensCCWArcSegment >> sendCommandTo: aBuilder [
 	^ aBuilder ccwArcTo: endPoint angle: angle
 ]

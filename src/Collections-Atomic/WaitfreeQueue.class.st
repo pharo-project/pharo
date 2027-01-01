@@ -159,7 +159,7 @@ WaitfreeQueue >> initializeWithAll: aCollection [
 	tail := aCollection last
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 WaitfreeQueue >> isEmpty [
 	"Answer true if queue contains at least one element.
 	Note, that answer is non-deterministic, because sender could be interrupted at any moment,
@@ -219,7 +219,8 @@ WaitfreeQueue >> nextIfNone: aBlock [
 	[ (result := item object) == dummy ] whileTrue: [
 		item isCircular ifTrue: [
 			self signalNoMoreItems.
-			dummy next: item. ^ aBlock value ].
+			item isCircular ifTrue: [
+				dummy next: item. ^ aBlock value ] ].
 		item := item next.
 	].
 
@@ -254,7 +255,8 @@ WaitfreeQueue >> nextOrNilSuchThat: aBlock [
 	[ (object := first object) == dummy ] whileTrue: [
 		first isCircular ifTrue: [
 			self signalNoMoreItems.
-			dummy next: first. ^ nil ].
+			first isCircular ifTrue: [
+				dummy next: first. ^ nil ] ].
 		first := first next.
 	].
 
@@ -328,7 +330,6 @@ WaitfreeQueue >> peek [
 
 	[ (result := item object) == dummy ] whileTrue: [
 		item isCircular ifTrue: [
-			self signalNoMoreItems.
 			^ nil ].
 		item := item next.
 	].

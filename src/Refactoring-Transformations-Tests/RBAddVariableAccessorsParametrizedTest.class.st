@@ -6,7 +6,7 @@ Class {
 	#tag : 'Parametrized'
 }
 
-{ #category : 'tests' }
+{ #category : 'building suites' }
 RBAddVariableAccessorsParametrizedTest class >> testParameters [
 	^ ParametrizedTestMatrix new
 		addCase: { #rbClass -> ReCreateAccessorsForVariableTransformation };
@@ -46,14 +46,14 @@ RBAddVariableAccessorsParametrizedTest >> testExistingInstanceVariableAccessors 
 	self assertEmpty: refactoring changes changes
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAddVariableAccessorsParametrizedTest >> testFailureNonExistantClassVariable [
 
 	self shouldFail:
 		(rbClass classVariable: 'Foo' class: #RBBasicLintRuleTestData)
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAddVariableAccessorsParametrizedTest >> testFailureNonExistantInstanceVariable [
 
 	self shouldFail:

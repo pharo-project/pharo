@@ -6,7 +6,7 @@ Class {
 	#tag : 'Parametrized'
 }
 
-{ #category : 'tests' }
+{ #category : 'building suites' }
 RBPushDownMethodParametrizedTest class >> testParameters [
 	^ ParametrizedTestMatrix new
 		addCase: { #rbClass -> RePushDownMethodRefactoring };
@@ -19,7 +19,7 @@ RBPushDownMethodParametrizedTest >> constructor [
 	^ #pushDown:from:
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBPushDownMethodParametrizedTest >> testFailurePushDownNonExistantMenu [
 
 	| refactoring |

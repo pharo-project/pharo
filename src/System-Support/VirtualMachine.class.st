@@ -475,8 +475,8 @@ VirtualMachine >> maxExternalSemaphores: aSize [
 	self maxExternalSemaphores ifNil: [ ^ 0 ].
 
 	[ self maxExternalSemaphoresSilently: aSize.
-	SystemNotification signal: ('WARNING: Had to increase size of semaphore signal handling table due to many external objects concurrently in use', String cr,
-		'You should increase this size at startup using #maxExternalSemaphoresSilently:', String cr,
+	SystemNotification signal: ('WARNING: Had to increase size of semaphore signal handling table due to many external objects concurrently in use', String newLine,
+		'You should increase this size at startup using #maxExternalSemaphoresSilently:', String newLine,
 		'Current table size: ' , self maxExternalSemaphores printString) ] forkAt: Processor userBackgroundPriority.
 
 	self error: 'Not enough space for external objects, set a larger size at startup!'.
@@ -788,18 +788,6 @@ VirtualMachine >> processPreemptionYields: aBoolean [
 	"The Cog VM can be instructed not to yield on process preemption, i.e. not to put a preempted process at the back of its run queue.  By default preempting a process causes it to yield (Blue Book semantics) which can have unfortunate effects. This flag persists across snapshots, stored in the image header."
 
 	self parameterAt: 48 put: ((self parameterAt: 48) bitClear: 4) + (aBoolean ifTrue: [0] ifFalse: [2r100])
-]
-
-{ #category : 'primitives' }
-VirtualMachine >> readEnvironmentVariable: encodedVariableName [
-
-	"PRIVATE: This primitive call works on Strings, while the correct way to manage encodings is with raw data.
-	Use me through #rawAt: to correctly marshall data."
-
-	"Gets the value of an environment variable called `anEncodedVariableName` already encoded but in ByteString form."
-
-	<primitive: 'primitiveGetenv' module: '' error: ec>
-	self primitiveFail
 ]
 
 { #category : 'gc - parameters' }

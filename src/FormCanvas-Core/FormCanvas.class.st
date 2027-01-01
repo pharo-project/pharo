@@ -10,7 +10,6 @@ Class {
 		'form',
 		'port',
 		'transform',
-		'colorTransform',
 		'engine'
 	],
 	#classVars : [
@@ -291,7 +290,6 @@ FormCanvas >> ensuredEngine [
 	engine clipRect: clipRect.
 	engine deferred: false.
 
-	engine colorTransform: colorTransform.
 	engine edgeTransform: self transform.
 	^engine
 ]
@@ -488,23 +486,6 @@ FormCanvas >> line: pt1 to: pt2 width: w color: c [
 FormCanvas >> origin [
 	"Return the current origin for drawing operations"
 	^ origin
-]
-
-{ #category : 'drawing' }
-FormCanvas >> paragraph: para bounds: bounds color: c [
-
-	^ self paragraph: para bounds: bounds color: c scale: 1
-]
-
-{ #category : 'scaled drawing' }
-FormCanvas >> paragraph: para bounds: bounds color: c scale: scale [
-
-	| scanner |
-	self setPaintColor: c.
-	scanner := (port clippedBy: (bounds translateBy: origin)) displayScannerFor: para
-		foreground: c.
-	scanner scale: scale.
-	para displayOn: (self copyClipRect: bounds) using: scanner at: origin+ bounds topLeft
 ]
 
 { #category : 'accessing' }

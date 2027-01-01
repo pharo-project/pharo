@@ -15,7 +15,7 @@ RBRemoveSenderMethodParametrizedTest >> setUp [
 	index := 1
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveSenderMethodParametrizedTest >> testFailureClassDoesNotExist [
 	model := self modelOnClasses: {  }.
 	self shouldFail: (self createRefactoringWithArguments: {
@@ -26,7 +26,7 @@ RBRemoveSenderMethodParametrizedTest >> testFailureClassDoesNotExist [
 				 #RBMessageSendTransformationTest })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveSenderMethodParametrizedTest >> testFailureIsDirectlyUsed [
 
 	| refactoring |
@@ -41,7 +41,7 @@ RBRemoveSenderMethodParametrizedTest >> testFailureIsDirectlyUsed [
 	self shouldFail: refactoring
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveSenderMethodParametrizedTest >> testFailureIsDirectlyUsed2 [
 
 	| refactoring |
@@ -56,7 +56,7 @@ RBRemoveSenderMethodParametrizedTest >> testFailureIsDirectlyUsed2 [
 	self shouldFail: refactoring
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveSenderMethodParametrizedTest >> testFailureMethodDoesNotExist [
 	model := self modelOnClasses: { RBClassDataForRefactoringTest }.
 	self shouldFail: (self createRefactoringWithModel: model andArguments: {
@@ -67,7 +67,7 @@ RBRemoveSenderMethodParametrizedTest >> testFailureMethodDoesNotExist [
 				 #RBClassDataForRefactoringTest })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveSenderMethodParametrizedTest >> testFailureNonExistantSelector [
 	model := self modelOnClasses: { RBClassDataForRefactoringTest }.
 	self shouldFail: (self createRefactoringWithModel: model andArguments:
@@ -194,25 +194,26 @@ RBRemoveSenderMethodParametrizedTest >> testRemoveSenderIntoCascaded3Message [
 RBRemoveSenderMethodParametrizedTest >> testRemoveSenderIntoCascadedMessage [
 
 	| refactoring classUnderRef |
-	model := self modelOnClasses: { RBClassDataForRefactoringTest . Character class}.
+	model := self modelOnClasses: {
+			         RBClassDataForRefactoringTest.
+			         Character class }.
 	classUnderRef := model classNamed: #RBClassDataForRefactoringTest.
-	refactoring := self createRefactoringWithModel: model andArguments:
-			{{(	32 to: 63) . #cr}.
-			(#called:, #on:) asSymbol .
-			#RBClassDataForRefactoringTest}.
-	refactoring classOfTheMethodToInline: classUnderRef.		
-	self proceedThroughWarning: [ 
-		self setupInlineExpressionFor: refactoring toReturn: false.
-		self
-			setupImplementorToInlineFor: refactoring
-			toReturn: (refactoring model classNamed: #RBClassDataForRefactoringTest).	
-		self executeRefactoring: refactoring ].
-	self assert: ((refactoring model classNamed: #RBClassDataForRefactoringTest) parseTreeForSelector: (#called:, #on:) asSymbol )
-		equals: (self parseMethod: 'called: anObject on: aBlock
+	refactoring := self createRefactoringWithModel: model andArguments: {
+			               {
+				               (32 to: 68).
+				               #cr }.
+			               (#called: , #on:) asSymbol.
+			               #RBClassDataForRefactoringTest }.
+	refactoring classOfTheMethodToInline: classUnderRef.
+	self proceedThroughWarning: [
+			self setupInlineExpressionFor: refactoring toReturn: false.
+			self setupImplementorToInlineFor: refactoring toReturn: (refactoring model classNamed: #RBClassDataForRefactoringTest).
+			self executeRefactoring: refactoring ].
+	self assert: ((refactoring model classNamed: #RBClassDataForRefactoringTest) parseTreeForSelector: (#called: , #on:) asSymbol) equals: (self parseMethod: 'called: anObject on: aBlock
 
 	| anObject1 |
 	anObject1 := anObject printString.
-	anObject1 traceCr.
+	anObject1 traceNewLine.
 	aBlock value')
 ]
 

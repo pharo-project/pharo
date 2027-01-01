@@ -1,5 +1,5 @@
 "
-I am a command to format source code in given code editor.
+Formats source code in given code editor
  
 Internal Representation and Key Implementation Points.
 
@@ -8,49 +8,37 @@ Internal Representation and Key Implementation Points.
 "
 Class {
 	#name : 'SycFormatSourceCodeCommand',
-	#superclass : 'CmdCommand',
-	#instVars : [
-		'sourceCodeEditor'
-	],
+	#superclass : 'SycSourceCodeCommand',
 	#category : 'SystemCommands-SourceCodeCommands',
 	#package : 'SystemCommands-SourceCodeCommands'
 }
 
+{ #category : 'execution' }
+SycFormatSourceCodeCommand >> applyCommandResult [
+
+	"Nothing"
+]
+
+{ #category : 'executing' }
+SycFormatSourceCodeCommand >> execute [
+
+	self context editor formatSourceCode
+]
+
 { #category : 'accessing' }
-SycFormatSourceCodeCommand >> defaultMenuIconName [
+SycFormatSourceCodeCommand >> iconName [
+
 	^ #smallJustified
 ]
 
 { #category : 'accessing' }
-SycFormatSourceCodeCommand >> defaultMenuItemName [
+SycFormatSourceCodeCommand >> name [
+
 	^ 'Format code'
 ]
 
 { #category : 'accessing' }
-SycFormatSourceCodeCommand >> description [
+SycFormatSourceCodeCommand >> order [
 
-	^ 'Formats source code in given code editor'.
-]
-
-{ #category : 'execution' }
-SycFormatSourceCodeCommand >> execute [
-
-	sourceCodeEditor formatSourceCode
-]
-
-{ #category : 'execution' }
-SycFormatSourceCodeCommand >> prepareFullExecutionInContext: aToolContext [
-	super prepareFullExecutionInContext: aToolContext.
-
-	sourceCodeEditor := aToolContext editor
-]
-
-{ #category : 'accessing' }
-SycFormatSourceCodeCommand >> sourceCodeEditor [
-	^ sourceCodeEditor
-]
-
-{ #category : 'accessing' }
-SycFormatSourceCodeCommand >> sourceCodeEditor: anObject [
-	sourceCodeEditor := anObject
+	^ 100000
 ]

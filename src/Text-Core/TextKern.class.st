@@ -36,13 +36,13 @@ TextKern >> = other [
 		and: [other kern = kern]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 TextKern >> dominatedByCmd0 [
 	"Cmd-0 should turn off kerning"
 	^ true
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 TextKern >> dominates: other [
 	"NOTE: The use of active in this code is specific to its use in the method
 		Text class addAttribute: att toArray: others"

@@ -542,7 +542,7 @@ SmalltalkImage >> fixObsoleteBindings [
 			obsName := binding value name.
 			self
 				trace: 'Binding: ';
-				traceCr: obsName.
+				traceNewLine: obsName.
 			realName := obsName copyReplaceAll: 'AnObsolete' with: ''.
 			realClass := Smalltalk globals at: realName asSymbol ifAbsent: [ UndefinedObject ].
 			binding key: binding key value: realClass ].
@@ -740,7 +740,7 @@ SmalltalkImage >> isInteractive [
 	^ false
 ]
 
-{ #category : 'printing' }
+{ #category : 'self evaluating' }
 SmalltalkImage >> isSelfEvaluating [
 	self == Smalltalk ifTrue: [^true].
 	^super isSelfEvaluating
@@ -804,7 +804,7 @@ SmalltalkImage >> logStdErrorDuring: aBlock [
 		"install the line end conversion and force initialize the converter"
 		stderr := ZnNewLineWriterStream on: (ZnCharacterWriteStream
 			on: Stdio stderr
-			encoding: 'utf8').
+			encoding: 'utf8debug').
 
 		"log in red"
 		stderr nextPut: Character escape; nextPutAll: '[31m'.
@@ -1020,7 +1020,7 @@ SmalltalkImage >> openLog [
 			((File named: Smalltalk logFileName) writeStream
 				setToEnd;
 				yourself)
-		encoding: 'utf8')] on: FileException do: [ NullStream new ]
+		encoding: 'utf8debug')] on: FileException do: [ NullStream new ]
 ]
 
 { #category : 'system attribute' }

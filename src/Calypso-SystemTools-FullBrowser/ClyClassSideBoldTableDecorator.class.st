@@ -12,28 +12,7 @@ Class {
 { #category : 'decoration' }
 ClyClassSideBoldTableDecorator class >> decorateTableCell: anItemCellMorph of: aDataSourceItem [
 
-	anItemCellMorph label clyAddEmphasis: TextEmphasis bold
-]
-
-{ #category : 'decoration' }
-ClyClassSideBoldTableDecorator class >> methodDecorationStrategy [
-	<classAnnotation>
-
-	^ClyTableDecorationStrategyAnnotation for: ClyFullBrowserMethodContext
-]
-
-{ #category : 'decoration' }
-ClyClassSideBoldTableDecorator class >> methodGroupDecorationStrategy [
-	<classAnnotation>
-
-	^ClyTableDecorationStrategyAnnotation for: ClyFullBrowserMethodGroupContext
-]
-
-{ #category : 'decoration' }
-ClyClassSideBoldTableDecorator class >> variableDecorationStrategy [
-	<classAnnotation>
-
-	^ClyTableDecorationStrategyAnnotation for: ClyFullBrowserVariableContext
+	anItemCellMorph beBold
 ]
 
 { #category : 'testing' }

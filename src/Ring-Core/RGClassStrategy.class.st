@@ -12,7 +12,7 @@ Class {
 	#tag : 'Kernel'
 }
 
-{ #category : 'private - backend access' }
+{ #category : 'visiting' }
 RGClassStrategy >> acceptVisitor: aVisitor [
 
 	^ aVisitor visitClass: self owner
@@ -90,7 +90,7 @@ RGClassStrategy >> category: aString [
 	self announcer behaviorRecategorized: self."
 ]
 
-{ #category : 'private - backend access' }
+{ #category : 'accessing' }
 RGClassStrategy >> classSide [
 
 	^ self owner metaclass
@@ -113,7 +113,7 @@ RGClassStrategy >> classVariableDefinitionString [
 				special := global needsFullDefinition]
 			separatedBy: [
 				str nextPutAll: ' . '.
-				special ifTrue: [ str cr;tab;tab;tab;tab ]].
+				special ifTrue: [ str newLine;tab;tab;tab;tab ]].
 		str nextPutAll: ' }'. ]
 ]
 
@@ -164,7 +164,7 @@ RGClassStrategy >> comment: anRGComment [
 	self owner announcer behaviorCommentModified: self
 ]
 
-{ #category : 'private - backend access' }
+{ #category : 'copying' }
 RGClassStrategy >> copyForBehaviorDefinitionPostCopy [
 
 	| newVariables newSharedPools |
@@ -190,7 +190,7 @@ RGClassStrategy >> defaultComment [
 	^ self owner defaultCommentStubIn: self owner
 ]
 
-{ #category : 'testing' }
+{ #category : 'default model values' }
 RGClassStrategy >> defaultMetaClass [
 
 	^ self owner environment backend createNewUnresolvedMetaclassFor: self owner
@@ -221,41 +221,48 @@ RGClassStrategy >> definition [
 
 		  self layout isFixedLayout ifFalse: [
 			  aStream
-				  crtab;
+				  newLine;
+				  tab;
 				  nextPutAll: 'layout: ';
 				  nextPutAll: self layout layoutName;
 				  nextPutAll: ';' ].
 
 		  self owner hasTraitComposition ifTrue: [
 			  aStream
-				  crtab;
+				  newLine;
+				  tab;
 				  nextPutAll: 'traits: ';
 				  nextPutAll: self owner traitCompositionString;
 				  nextPut: $; ].
 		  aStream
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'slots: ';
 			  nextPutAll: self owner slotDefinitionString;
 			  nextPut: $;.
 		  aStream
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'sharedVariables: ';
 			  nextPutAll: self owner classVariableDefinitionString;
 			  nextPut: $;.
 		  self owner sharedPools ifNotEmpty: [
 			  aStream
-				  crtab;
+				  newLine;
+				  tab;
 				  nextPutAll: 'sharedPools: ';
 				  nextPutAll: self owner sharedPoolsDefinitionString;
 			  nextPut: $;. ].
 		  self owner packageTag ifNotNil: [ :tag |
 			  aStream
-				  crtab;
+				  newLine;
+				  tab;
 				  nextPutAll: 'tag: ';
 				  print: tag;
 				  nextPut: $; ].
 		  aStream
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'package: ';
 			  print: self owner package name ]
 ]
@@ -324,7 +331,7 @@ RGClassStrategy >> isClassStrategy [
 	^ true
 ]
 
-{ #category : 'default model values' }
+{ #category : 'private - backend access' }
 RGClassStrategy >> makeResolved [
 
 
@@ -464,7 +471,7 @@ RGClassStrategy >> pvtRemoveSharedPool: anRGPoolVariableDefinition [
 	sharedPools remove: anRGPoolVariableDefinition
 ]
 
-{ #category : 'initialization' }
+{ #category : 'utilities' }
 RGClassStrategy >> pvtResolvableProperties [
 
 	^ super pvtResolvableProperties, {
@@ -543,13 +550,13 @@ RGClassStrategy >> sharedPoolsDo: aBlock [
 	self owner backend forBehavior sharedPoolsFor: self owner do: aBlock
 ]
 
-{ #category : 'private - backend access' }
+{ #category : 'utilities' }
 RGClassStrategy >> sibling [
 
 	^ self owner metaclass
 ]
 
-{ #category : 'testing' }
+{ #category : 'utilities' }
 RGClassStrategy >> storeName [
 
 	^ 'RGClass'

@@ -53,10 +53,11 @@ FreeTypeFont class >> face: freeTypeFace pointSize: pointSize simulatedEmphasis:
 				font pointSize = pointSize and: [
 					font basicSimulatedEmphasis = simulatedEmphasis ] ] ]
 		ifNone: [
-			(self all add: self new)
+			"Add the font only once it is complete: another process may search the cache at any time, and the hash of a font depends on its point size."
+			self all add: (self new
 				setFace: freeTypeFace pointSize: pointSize;
 				simulatedEmphasis: simulatedEmphasis;
-				yourself ]
+				yourself) ]
 ]
 
 { #category : 'instance creation' }
@@ -696,6 +697,18 @@ FreeTypeFont >> printOn: aStream [
 FreeTypeFont >> releaseCachedState [
 	face releaseCachedState.
 	FreeTypeCache current removeAllForFont: self
+]
+
+{ #category : 'character scanning' }
+FreeTypeFont >> scanByteCharactersFrom: startIndex to: stopIndex in: aByteString with: aCharacterScanner rightX: rightX [
+	"scan a single byte character string"
+	^aCharacterScanner scanKernableByteCharactersFrom: startIndex to: stopIndex in: aByteString rightX: rightX
+]
+
+{ #category : 'character scanning' }
+FreeTypeFont >> scanMultibyteCharactersFrom: startIndex to: stopIndex in: aWideString with: aCharacterScanner rightX: rightX [
+	"scan a multibyte character string"
+	^aCharacterScanner scanKernableMultibyteCharactersFrom: startIndex to: stopIndex in: aWideString rightX: rightX
 ]
 
 { #category : 'accessing' }

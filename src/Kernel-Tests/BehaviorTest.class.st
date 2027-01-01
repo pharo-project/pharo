@@ -68,6 +68,22 @@ BehaviorTest >> testAllMethods [
 ]
 
 { #category : 'tests' }
+BehaviorTest >> testAllReferencesTo [
+	| result |
+	result := SystemNavigation new allReferencesTo: Point binding.
+	result do: [ :each | self assert: (each compiledMethod hasLiteral: Point binding) ].
+	self assert: (result anySatisfy: [ :each | each methodClass = self class and: [ each selector = #testAllReferencesTo ] ]).
+
+	result := SystemNavigation new allReferencesTo: #printOn:.
+	result do: [ :each | self assert: (each compiledMethod refersToLiteral: #printOn:) ].
+	self assert: (result anySatisfy: [ :each | each methodClass = self class and: [ each selector = #testAllReferencesTo ] ]).
+
+	result := SystemNavigation new allReferencesTo: #+.
+	result do: [ :each | self assert: ((each compiledMethod sendsSelector: #+) or: [ each compiledMethod refersToLiteral: #+ ]) ].
+	self assert: (result anySatisfy: [ :each | each methodClass = self class and: [ each selector = #testAllReferencesTo ] ])
+]
+
+{ #category : 'tests' }
 BehaviorTest >> testAllSelectors [
 	self assert: ProtoObject allSelectors asSet equals: ProtoObject selectors asSet.
 	self assert: Object allSelectors asSet equals: (Object selectors asSet union: ProtoObject selectors).
@@ -384,15 +400,15 @@ BehaviorTest >> testThoroughWhichMethodsReferTo [
 	| array |
 	array := #(thisIsOnlyHereIntestthoroughWhichMethodsReferTo).
 	"normal case"
-	self assert: (Point thoroughWhichMethodsReferTo: #x) notEmpty.
+	self assert: (Point thoroughWhichMethodsReferTo: #x) isNotEmpty.
 	"we understand send bytecodes for special selectors"
-	self assert: (Point thoroughWhichMethodsReferTo: #+) notEmpty.
+	self assert: (Point thoroughWhichMethodsReferTo: #+) isNotEmpty.
 	"we dive into literal arrays"
-	self assert: (self class thoroughWhichMethodsReferTo: array first) notEmpty.
+	self assert: (self class thoroughWhichMethodsReferTo: array first) isNotEmpty.
 	"and we are false for non existing symbols"
 	self assert: (self class thoroughWhichMethodsReferTo: ('this', 'doesNotExist') asSymbol) isEmpty.
 	"we can search for Literal Variable references, but it is faster to use the non-thorough version"
-	self assert: (self class thoroughWhichSelectorsReferTo: Point binding) notEmpty
+	self assert: (self class thoroughWhichSelectorsReferTo: Point binding) isNotEmpty
 ]
 
 { #category : 'tests - queries' }
@@ -400,11 +416,11 @@ BehaviorTest >> testThoroughWhichMethodsReferToSpecialIndex [
 	| array |
 	array := #(thisIsOnlyHereIntestthoroughWhichMethodsReferTo).
 	"normal case"
-	self assert: (Point thoroughWhichMethodsReferTo: #x specialIndex: ( Smalltalk specialSelectorIndexOrNil: #+)) notEmpty.
+	self assert: (Point thoroughWhichMethodsReferTo: #x specialIndex: ( Smalltalk specialSelectorIndexOrNil: #+)) isNotEmpty.
 	"we understand send bytecodes for special selectors"
-	self assert: (Point thoroughWhichMethodsReferTo: #+ specialIndex: ( Smalltalk specialSelectorIndexOrNil: #+)) notEmpty.
+	self assert: (Point thoroughWhichMethodsReferTo: #+ specialIndex: ( Smalltalk specialSelectorIndexOrNil: #+)) isNotEmpty.
 	"we dive into literal arrays"
-	self assert: (self class thoroughWhichMethodsReferTo: array first specialIndex: nil) notEmpty.
+	self assert: (self class thoroughWhichMethodsReferTo: array first specialIndex: nil) isNotEmpty.
 	"and we are false for non existing symbols"
 	self assert: (self class thoroughWhichMethodsReferTo: ('this', 'doesNotExist') asSymbol specialIndex: nil) isEmpty
 ]
@@ -414,15 +430,15 @@ BehaviorTest >> testThoroughWhichSelectorsReferTo [
 	| array |
 	array := #(thisIsOnlyHereIntestthoroughWhichSelectorsReferTo).
 	"normal case"
-	self assert: (Point thoroughWhichSelectorsReferTo: #x) notEmpty.
+	self assert: (Point thoroughWhichSelectorsReferTo: #x) isNotEmpty.
 	"we understand send bytecodes for special selectors"
-	self assert: (Point thoroughWhichSelectorsReferTo: #+) notEmpty.
+	self assert: (Point thoroughWhichSelectorsReferTo: #+) isNotEmpty.
 	"we dive into literal arrays"
-	self assert: (self class thoroughWhichSelectorsReferTo: array first) notEmpty.
+	self assert: (self class thoroughWhichSelectorsReferTo: array first) isNotEmpty.
 	"and we are false for non existing symbols"
 	self assert: (self class thoroughWhichSelectorsReferTo: ('this', 'doesNotExist') asSymbol) isEmpty.
 	"we can search for Literal Variable references, but it is faster to use the non-thorough version"
-	self assert: (self class thoroughWhichSelectorsReferTo: Point binding) notEmpty
+	self assert: (self class thoroughWhichSelectorsReferTo: Point binding) isNotEmpty
 ]
 
 { #category : 'tests - queries' }

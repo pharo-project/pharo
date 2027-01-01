@@ -63,8 +63,7 @@ SemaphoreTest >> testInCriticalWait [
 
 	| s p |
 	s := Semaphore new.
-	p := [ s critical: [  ] ] fork.
-	Processor yield.
+	p := [ s critical: [  ] ] forkAt: Processor activePriority + 1.
 	self assert: p suspendingList identicalTo: s.
 	p terminate.
 	self assert: (s instVarNamed: #excessSignals) equals: 0
@@ -109,18 +108,15 @@ SemaphoreTest >> testReturnsAsManyWaitsAsSignalsReceived [
 		semaphore wait.
 		semaphoreReturnedOnce := true.
 		semaphore wait.
-		semaphoreReturnedTwice := true ] fork.
+		semaphoreReturnedTwice := true ] forkAt: Processor activePriority + 1.
 
-	Processor yield.
 	self deny: semaphoreReturnedOnce.
 
 	semaphore signal.
-	Processor yield.
 	self assert: semaphoreReturnedOnce.
 	self deny: semaphoreReturnedTwice.
 
 	semaphore signal.
-	Processor yield.
 	self assert: semaphoreReturnedTwice
 ]
 
@@ -160,15 +156,12 @@ SemaphoreTest >> testSimpleCommunication [
 	[
 		wasBlockStarted := true.
 		semaphore wait.
-		wasBlockFinished := true ] fork.
-
-	Processor yield.
+		wasBlockFinished := true ] forkAt: Processor activePriority + 1.
 
 	self assert: wasBlockStarted.
 	self deny: wasBlockFinished.
 
 	semaphore signal.
-	Processor yield.
 
 	self assert: wasBlockFinished
 ]
@@ -190,7 +183,7 @@ SemaphoreTest >> testWaitAndWaitTimeoutTogether [
 	"The waitTimeoutProcess should already have timed out.  This should release the waitProcess"
 	semaphore signal.
 
-	[ waitProcess isTerminated and: [ waitTimeoutProcess isTerminated ] ] whileFalse: [ (Delay forMilliseconds: 100) wait ].
+	[ waitProcess isTerminated and: [ waitTimeoutProcess isTerminated ] ] whileFalse: [ (Delay forMilliseconds: 10) wait ].
 
 	self assert: value equals: #wait
 ]

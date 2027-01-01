@@ -53,6 +53,13 @@ CmUICommand >> displayStrategy: anObject [
 	displayStrategy := anObject
 ]
 
+{ #category : 'accessing' }
+CmUICommand >> dynamicIcon [
+	"The icon to show now. Subclasses whose icon depends on their context override me, as #dynamicName does for the name."
+
+	^ self icon
+]
+
 { #category : 'testing' }
 CmUICommand >> hasIcon [
 

@@ -1,4 +1,6 @@
 "
+Go backward in the navigation history
+
 I am a command to go back in the browser.
 I move browser to previous navigation state.
 
@@ -12,27 +14,17 @@ Class {
 	#tag : 'NavigationHistory'
 }
 
-{ #category : 'accessing' }
-ClyNavigateBrowserBackCommand class >> defaultShortcut [
-	^Character arrowLeft alt
+{ #category : 'execution' }
+ClyNavigateBrowserBackCommand >> executeRefactoring [
+	self browser navigateBack
 ]
 
 { #category : 'accessing' }
-ClyNavigateBrowserBackCommand >> defaultMenuIconName [
+ClyNavigateBrowserBackCommand >> iconName [
 	^#back
 ]
 
 { #category : 'accessing' }
-ClyNavigateBrowserBackCommand >> defaultMenuItemName [
+ClyNavigateBrowserBackCommand >> name [
 	^'go backward'
-]
-
-{ #category : 'accessing' }
-ClyNavigateBrowserBackCommand >> description [
-	^'go backward in the navigation history'
-]
-
-{ #category : 'execution' }
-ClyNavigateBrowserBackCommand >> execute [
-	browser navigateBack
 ]

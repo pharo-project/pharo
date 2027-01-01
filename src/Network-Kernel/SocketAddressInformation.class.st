@@ -66,16 +66,15 @@ SocketAddressInformation class >> forHost: hostName service: servName flags: fla
 	| result addr |
 	PrimitiveAccessProtect critical: [
 		NetNameResolver initializeNetwork.
-			NetNameResolver
-				primGetAddressInfoHost: hostName
-				service: servName
-				flags: flags
-				family: family
-				type: type
-				protocol: protocol.
-			result := OrderedCollection new.
-			[(addr := NetNameResolver nextSocketAddressInformation) notNil]
-				whileTrue: [result add: addr]].
+		NetNameResolver
+			primGetAddressInfoHost: hostName
+			service: servName
+			flags: flags
+			family: family
+			type: type
+			protocol: protocol.
+		result := OrderedCollection new.
+		[ (addr := NetNameResolver nextSocketAddressInformation) isNotNil ] whileTrue: [ result add: addr ] ].
 	^ result
 ]
 
@@ -170,8 +169,8 @@ SocketAddressInformation >> connect [
 	sock := Socket newTCP: addressFamily.
 	sock connectTo: socketAddress.
 	sock waitForConnectionFor: Socket standardTimeout
-		ifTimedOut: [ConnectionTimedOut signal: ('Cannot connect to {1}' translated format: {self})]
-		ifRefused: [ConnectionRefused signal: ('Cannot connect to {1}' translated format: {self})].
+		ifTimedOut: [ConnectionTimedOut signal: ('Cannot connect to {1}' format: {self})]
+		ifRefused: [ConnectionRefused signal: ('Cannot connect to {1}' format: {self})].
 	^sock
 ]
 

@@ -9,10 +9,8 @@ Class {
 BaselineOfRefactoringUI >> baseline: spec [
 
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
 	spec for: #common do: [ "Here we have a dependency to spec and Commander that we may need to resolve"
-			spec baseline: 'Refactoring' with: [ spec repository: repository ].
+			spec baseline: 'Refactoring'.
 			spec
 				package: 'Refactoring-UI' with: [ spec requires: #( 'Refactoring' ) ];
 				package: 'Refactoring-UI-Tests' with: [ spec requires: #( 'Refactoring' 'Refactoring-UI' ) ].

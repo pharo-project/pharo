@@ -29,12 +29,12 @@ CommandLineTestRunner >> createStdout [
 CommandLineTestRunner >> done [
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 CommandLineTestRunner >> increaseTestCount [
 	currentTest := currentTest + 1
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 CommandLineTestRunner >> print: longErrorMessage short: shortErrorMessage of: aTestCase [
 	| cr |
 
@@ -63,7 +63,7 @@ CommandLineTestRunner >> printReport [
 CommandLineTestRunner >> printTestCase: aTestCase [
 ]
 
-{ #category : 'helper' }
+{ #category : 'running' }
 CommandLineTestRunner >> recordPassOf: aTestCase [
 	self
 		print: nil
@@ -71,7 +71,7 @@ CommandLineTestRunner >> recordPassOf: aTestCase [
 		of: aTestCase
 ]
 
-{ #category : 'helper' }
+{ #category : 'running' }
 CommandLineTestRunner >> recordSkip: aTestSkip duringTest: aTestCase [
 	self
 		print: nil
@@ -94,7 +94,7 @@ CommandLineTestRunner >> setUp [
 	maxTest := suite tests size
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 CommandLineTestRunner >> stackTraceFor: anError [
 
 	^ anError stackTraceString copyReplaceAll: String cr with: OSPlatform current lineEnding

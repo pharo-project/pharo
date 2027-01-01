@@ -1,49 +1,39 @@
 "
-I am a command to move method to the class side of defining class
+Move method to the class side.
 "
 Class {
 	#name : 'SycMoveMethodsToClassSideCommand',
-	#superclass : 'SycMethodCommand',
-	#instVars : [
-		'refactoringScopes'
-	],
+	#superclass : 'SycMethodRefactoringCommand',
 	#category : 'SystemCommands-MethodCommands',
 	#package : 'SystemCommands-MethodCommands'
 }
 
 { #category : 'testing' }
-SycMoveMethodsToClassSideCommand class >> canBeExecutedInContext: aToolContext [
-	^(super canBeExecutedInContext: aToolContext)
-		and: [ aToolContext isInstanceSideMethodSelected ]
+SycMoveMethodsToClassSideCommand >> canBeExecuted [
+
+	^ self hasContext and: [ self context isMethodSelected and: [ self context isInstanceSideMethodSelected ] ]
+]
+
+{ #category : 'execution' }
+SycMoveMethodsToClassSideCommand >> executeRefactoring [
+
+	(ReMoveMethodsToClassSideDriver scopes: self refactoringScopes methods: self methods) runRefactoring
 ]
 
 { #category : 'accessing' }
-SycMoveMethodsToClassSideCommand >> defaultMenuIconName [
+SycMoveMethodsToClassSideCommand >> iconName [
+
 	^ #smallRedo
 ]
 
 { #category : 'accessing' }
-SycMoveMethodsToClassSideCommand >> defaultMenuItemName [
-	^'Move to class side'
+SycMoveMethodsToClassSideCommand >> name [
+
+	^ 'Move to class side'
 ]
 
 { #category : 'accessing' }
-SycMoveMethodsToClassSideCommand >> description [
+SycMoveMethodsToClassSideCommand >> order [
 
-	^ 'Move method to the class side.'
-]
-
-{ #category : 'execution' }
-SycMoveMethodsToClassSideCommand >> execute [
-
-	(ReMoveMethodsToClassSideDriver 
-		scopes: refactoringScopes 
-		methods: methods) runRefactoring
-]
-
-{ #category : 'execution' }
-SycMoveMethodsToClassSideCommand >> prepareFullExecutionInContext: aToolContext [
-
-	super prepareFullExecutionInContext: aToolContext.
-	refactoringScopes := aToolContext refactoringScopes
+	^ 50
 ]

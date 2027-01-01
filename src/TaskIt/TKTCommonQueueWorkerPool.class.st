@@ -111,14 +111,16 @@ TKTCommonQueueWorkerPool >> printOn: aStream [
 
 { #category : 'private' }
 TKTCommonQueueWorkerPool >> privateFreeWorkers [
-	^ workers select: [ :each | each isFree ]
+	^ workers select: [ :each | each isRunning and: [ each isFree ] ]
 ]
 
 { #category : 'private' }
 TKTCommonQueueWorkerPool >> privateManageWorkersAfter [
 	| free toremove |
 	toremove := workers reject: #isRunning.
-	toremove do: [ :w | w stop ].
+	toremove do: [ :w |
+		w stop.
+		workers remove: w ].
 	free := self privateFreeWorkers.
 	taskQueue size > free size
 		ifTrue: [ self privateSpawnWorkerIfNeeded ]
@@ -144,11 +146,13 @@ TKTCommonQueueWorkerPool >> privateNewWorker [
 
 { #category : 'private' }
 TKTCommonQueueWorkerPool >> privateRemoveIdleWorkerIfNeeded [
-	| removing free |
+	| removing free waitingFree |
 	free := self privateFreeWorkers.
-	free size < taskQueue size
+	free size <= taskQueue size
 		ifTrue: [ ^ self ].
-	removing := free anyOne.
+	waitingFree := free select: [ :each | each process process isWaiting ].
+	waitingFree ifEmpty: [ ^ self ].
+	removing := waitingFree anyOne.
 	workers remove: removing.
 	removing stop
 ]
@@ -185,7 +189,7 @@ TKTCommonQueueWorkerPool >> scheduleTaskExecution: aTaskExecution [
 			self privateManageWorkersAfter ]
 ]
 
-{ #category : 'public' }
+{ #category : 'accessing' }
 TKTCommonQueueWorkerPool >> size [
 	^ workers size
 ]

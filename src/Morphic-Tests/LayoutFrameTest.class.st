@@ -9,7 +9,7 @@ Class {
 	#tag : 'Layouts'
 }
 
-{ #category : 'tests - conversion' }
+{ #category : 'tests - converting' }
 LayoutFrameTest >> testAsLayoutFrame [
 	| frame |
 
@@ -27,7 +27,7 @@ LayoutFrameTest >> testAsLayoutFrame [
 	self assert: frame bottomOffset equals: 25
 ]
 
-{ #category : 'tests - conversion' }
+{ #category : 'tests - converting' }
 LayoutFrameTest >> testIdentity [
 	self assert: LayoutFrame new equals: LayoutFrame identity
 ]

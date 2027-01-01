@@ -83,7 +83,7 @@ KeyboardEvent >> isMouseMove [
 	^false
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 KeyboardEvent >> isRepeat [
 
 	^ isRepeat

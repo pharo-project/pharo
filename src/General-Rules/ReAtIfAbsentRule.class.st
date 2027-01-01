@@ -22,7 +22,7 @@ ReAtIfAbsentRule class >> ruleName [
 	^ 'at:ifAbsent: -> at:ifAbsentPut:'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReAtIfAbsentRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

@@ -47,8 +47,27 @@ OSWindowTest >> testSettingUpWindow [
 ]
 
 { #category : 'tests' }
+OSWindowTest >> testTitle [
+
+	| window |
+	window := OSWindow createWithAttributes: (OSWindowAttributes newWithNullDriver
+			           title: 'my title';
+			           yourself).
+
+	[ self assert: window title equals: 'my title' ] ensure: [ window destroy ]
+]
+
+{ #category : 'tests' }
 OSWindowTest >> testTraceEvents [
 	"We do not trace events by default"
 
 	self deny: (OSWindow readClassVariableNamed: #TraceEvents)
+]
+
+{ #category : 'tests' }
+OSWindowTest >> testUpdateToNewResolutionWithNilRenderer [
+
+	| backendWindow |
+	backendWindow := OSSDL2BackendWindow new.
+	self shouldnt: [ backendWindow updateToNewResolution ] raise: MessageNotUnderstood
 ]

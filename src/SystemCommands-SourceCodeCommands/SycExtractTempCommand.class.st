@@ -15,26 +15,35 @@ Class {
 }
 
 { #category : 'testing' }
-SycExtractTempCommand class >> canBeExecutedInContext: aSourceCodeContext [
-		^ (super canBeExecutedInContext: aSourceCodeContext) and: [ aSourceCodeContext isMethodSelected not ]
-]
+SycExtractTempCommand >> canBeExecuted [
 
-{ #category : 'accessing' }
-SycExtractTempCommand >> defaultMenuIconName [
-	^ ##smallUpdate
-]
-
-{ #category : 'accessing' }
-SycExtractTempCommand >> defaultMenuItemName [
-	^ 'Extract temp'
+	^ super canBeExecuted and: [ self context isMethodSelected not ]
 ]
 
 { #category : 'execution' }
-SycExtractTempCommand >> execute [ 
+SycExtractTempCommand >> executeRefactoring [ 
 
 	(ReExtractTempDriver new
-		  extract: sourceNode sourceInterval
-		  from: method selector
-		  in: method origin;
+		  extract: self sourceNode sourceInterval
+		  from: self method selector
+		  in: self method origin;
 		  scopes: refactoringScopes) runRefactoring
+]
+
+{ #category : 'accessing' }
+SycExtractTempCommand >> iconName [
+
+	^ #smallUpdate
+]
+
+{ #category : 'accessing' }
+SycExtractTempCommand >> name [
+
+	^ 'Extract temp'
+]
+
+{ #category : 'accessing' }
+SycExtractTempCommand >> order [
+
+	^ 1.4
 ]

@@ -14,26 +14,43 @@ Class {
 	#tag : 'Commands-Classes'
 }
 
-{ #category : 'accessing' }
-ClyFindClassCommand >> defaultMenuIconName [
-	^#smallFind
+{ #category : 'execution' }
+ClyFindClassCommand >> classQuery [
+
+	| packages sortedClasses |
+	sortedClasses := ClyAllClassesQuery sorted.
+	packages := self context selectedPackages.
+	packages ifEmpty: [ ^ sortedClasses ].
+	^ ClyQuery
+		  unionFrom: (Package prepareClassQueriesFrom: packages in: self browser navigationEnvironment)
+		  as: sortedClasses requiredResult
+]
+
+{ #category : 'execution' }
+ClyFindClassCommand >> executeRefactoring [
+
+	self browser selectClass: class
 ]
 
 { #category : 'accessing' }
-ClyFindClassCommand >> defaultMenuItemName [
+ClyFindClassCommand >> iconName [
+	^#smallFind
+]
+
+{ #category : 'testing' }
+ClyFindClassCommand >> isAvailableInMenuOf: aToolContext [
+
+	^ aToolContext isFullBrowserPackageContext
+]
+
+{ #category : 'accessing' }
+ClyFindClassCommand >> name [
 	^'Find class'
 ]
 
 { #category : 'execution' }
-ClyFindClassCommand >> execute [
+ClyFindClassCommand >> prepareFullExecution [
 
-	browser selectClass: class
-]
-
-{ #category : 'execution' }
-ClyFindClassCommand >> prepareFullExecutionInContext: aToolContext [
-
-	super prepareFullExecutionInContext: aToolContext.
-
-	class := aToolContext requestSingleClass: 'Choose class'
+	super prepareFullExecution.
+	class := self context requestSingleClass: 'Choose class' fromQuery: self classQuery
 ]

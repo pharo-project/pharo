@@ -6,11 +6,6 @@ FTFilterFunction >> filterNowWith: patternString [
 	self pattern: patternString.
 	self field setText: self pattern.
 	self filterWith: self pattern.
+	self cancelPendingFilter.
 	self filter
-]
-
-{ #category : '*Calypso-Browser' }
-FTFilterFunction >> terminateFilterProcess [
-
-	self isEditingSemaphore ifNotNil: [ self isEditingSemaphore terminateProcess ]
 ]

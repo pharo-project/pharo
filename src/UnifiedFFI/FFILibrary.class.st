@@ -47,6 +47,12 @@ FFILibrary >> asFFILibrary [
 	^ self
 ]
 
+{ #category : 'accessing' }
+FFILibrary >> callbackRunningStrategy [
+
+	^ TFCallbackForkRunStrategy new
+]
+
 { #category : 'converting' }
 FFILibrary >> calloutAPIClass [
 
@@ -98,6 +104,16 @@ FFILibrary >> macLibraryName [
 	^ self subclassResponsibility
 ]
 
+{ #category : 'accessing' }
+FFILibrary >> newCallback: aCallbackClass signature: aSignature block: aBlock [
+	"Answer a new callback owned by the receiver, so it runs with the receiver's runner. Libraries that need another kind of callback can override this method."
+
+	^ aCallbackClass new
+		  ffiLibrary: self;
+		  signature: aSignature block: aBlock;
+		  yourself
+]
+
 { #category : 'accessing - platform' }
 FFILibrary >> options [
 
@@ -110,6 +126,12 @@ FFILibrary >> postMethodBuildContext: sender builder: builder spec: functionSpec
 
 { #category : 'extension - hooks' }
 FFILibrary >> preMethodBuildContext: sender builder: builder spec: functionSpec [
+]
+
+{ #category : 'accessing' }
+FFILibrary >> runner [
+
+	^ TFSameThreadRunner uniqueInstance
 ]
 
 { #category : 'accessing' }

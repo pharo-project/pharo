@@ -7,6 +7,7 @@ I am a Morph of the form of a Menubar that can be displayed at the top of the Wo
 You can disable me with: `self showMenubar: false`.
 
 For now, when you open me, by default I will use the world menu pragma to collect the items to display. If you want a custom menu, just update the WorldMenu pragma to use.
+When a method with this pragma changes, I am replaced at the next cycle of the world.
  
 Internal Representation and Key Implementation Points.
 --------------------
@@ -22,7 +23,8 @@ Class {
 		'menuBarItems'
 	],
 	#classVars : [
-		'ShowMenubar'
+		'ShowMenubar',
+		'WorldToReset'
 	],
 	#category : 'Morphic-Widgets-Menubar-View',
 	#package : 'Morphic-Widgets-Menubar',
@@ -39,10 +41,10 @@ MenubarMorph class >> closeAll [
 
 { #category : 'class initialization' }
 MenubarMorph class >> initialize [
+	"Opening the menubar in the world is part of starting Morphic (see MorphicInitialization)"
 
-	self showMenubar: true.
-	self install.
-	self reset
+	ShowMenubar := true.
+	self install
 ]
 
 { #category : 'instance creation' }
@@ -53,14 +55,15 @@ MenubarMorph class >> install [
 	self codeChangeAnnouncer weak when: MethodAnnouncement send: #methodAnnouncementReceived: to: self
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 MenubarMorph class >> menubarSettingOn: aBuilder [
+
 	<systemsettings>
 	(aBuilder setting: #showMenubar)
 		target: self;
-		parent: #morphic;
+		parentName: #morphic;
 		label: 'Show menubar';
-		default: true;
+		defaultValue: true;
 		description: 'Whether the world''s menubar should be shown or not.'
 ]
 
@@ -68,24 +71,46 @@ MenubarMorph class >> menubarSettingOn: aBuilder [
 MenubarMorph class >> methodAnnouncementReceived: anAnnouncement [
 
 	(anAnnouncement methodAffected hasPragmaNamed: #worldMenu)
-		ifTrue: [ self reset ]
+		ifTrue: [ self requestReset ]
 ]
 
 { #category : 'instance creation' }
 MenubarMorph class >> open [
 	<script>
 
+	self openIn: self currentWorld
+]
+
+{ #category : 'instance creation' }
+MenubarMorph class >> openIn: aWorld [
+	"Open a menubar at the top of aWorld, with the items of its world menu"
+
 	self showMenubar ifFalse: [ ^ self ].
 
 	self new
-		menuBarItems: self currentWorld worldState menuBuilder menuSpec items;
-		open
+		menuBarItems: aWorld worldState menuBuilder menuSpec items;
+		openIn: aWorld
+]
+
+{ #category : 'class initialization' }
+MenubarMorph class >> requestReset [
+	"Reset the menubar at the next cycle of the world, only once for all the requests received before it. Loading a package can add many methods to the world menu and this avoid to reset multiple times."
+
+	| world |
+	world := self currentWorld ifNil: [ ^ self ].
+	WorldToReset == world ifTrue: [ ^ self ].
+	WorldToReset := world.
+	world defer: [
+		WorldToReset := nil.
+		self reset ]
 ]
 
 { #category : 'class initialization' }
 MenubarMorph class >> reset [
+	"Reopen the menubar, to show a changed world menu. Before Morphic's initialization installs a world there is no menubar to reset"
 
 	<script>
+	self currentWorld ifNil: [ ^ self ].
 	self closeAll.
 	self open
 ]
@@ -111,7 +136,7 @@ MenubarMorph >> defaultBorderWidth [
 	^ self theme menubarBorderWidthFor: self
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 MenubarMorph >> defaultColor [
 	^ self theme menubarFillStyleFor: self
 ]
@@ -151,6 +176,12 @@ MenubarMorph >> newMenuItem [
 
 { #category : 'accessing' }
 MenubarMorph >> open [
+
+	self openIn: self currentWorld
+]
+
+{ #category : 'accessing' }
+MenubarMorph >> openIn: aWorld [
 	self menuBarItems
 		do: [ :each |
 			self
@@ -164,10 +195,10 @@ MenubarMorph >> open [
 				ifTrue: [ self addSeparator ] ].
 	self
 		adhereToTop;
-		openInWorld
+		openInWorld: aWorld
 ]
 
-{ #category : 'recategorized' }
+{ #category : 'events - processing' }
 MenubarMorph >> rejectsEvent: anEvent [
 	(anEvent isMouse and: [ anEvent isMouseDown ]) ifTrue: [ ^ (self submorphs anySatisfy: [ :each | each containsPoint: anEvent cursorPoint ]) not ].
 

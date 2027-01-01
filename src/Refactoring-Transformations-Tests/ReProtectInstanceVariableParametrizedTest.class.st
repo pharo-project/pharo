@@ -6,7 +6,7 @@ Class {
 	#tag : 'SingleParametrized'
 }
 
-{ #category : 'tests' }
+{ #category : 'building suites' }
 ReProtectInstanceVariableParametrizedTest class >> testParameters [
 
 	^ ParametrizedTestMatrix new
@@ -27,7 +27,7 @@ ReProtectInstanceVariableParametrizedTest >> setUp [
 			         RBSiblingOfSmallSubclass }
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 ReProtectInstanceVariableParametrizedTest >> testFailureVariableNotDefined [
 
 	self shouldFail: (self createRefactoringWithModel: model andArguments:

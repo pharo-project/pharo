@@ -1,6 +1,15 @@
 "
-I represent a package for the refactoring framework.
+I am the model of a package in a refactoring model. I know my `name` and the real package (`realPackage`, nil for a package that a refactoring adds).
 
+## Examples
+
+```
+RBPackage instanceKernel
+```
+
+## Usage
+
+`RBNamespace` creates me and answers me for `packageNamed:` (see `RBEntity`): it creates me with `existingNamed:model:`, also for a package added by a refactoring (`addPackageNamed:`), in which case my `realPackage` is nil. Package refactorings (add, remove, rename a package, move classes between packages) change me through the namespace, which records the changes.
 "
 Class {
 	#name : 'RBPackage',
@@ -28,6 +37,14 @@ RBPackage class >> existingNamed: aSymbol model: aRBNamespace [
 		model: aRBNamespace;
 		realPackageFor: aSymbol;
 		yourself
+]
+
+{ #category : 'instances' }
+RBPackage class >> instanceKernel [
+	"The model of the existing package Kernel."
+
+	<sampleInstance>
+	^ self existingNamed: #Kernel model: self modelOnWholeSystem
 ]
 
 { #category : 'instance creation' }

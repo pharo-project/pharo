@@ -123,7 +123,7 @@ ZnBufferedReadStream >> int8 [
 	^ self nextIntegerOfSize: 1 signed: true bigEndian: true
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ZnBufferedReadStream >> isBinary [
 	^ stream isBinary
 ]
@@ -290,6 +290,15 @@ ZnBufferedReadStream >> position: anInteger [
 			"We reset the buffer and update the position in the underlying stream"
 			self discardBuffer.
 			stream position: anInteger ]
+]
+
+{ #category : 'accessing' }
+ZnBufferedReadStream >> rawStream [
+	"Answer the innermost stream wrapped by the receiver, e.g. a raw binary file stream,
+	socket stream, or regular Read/WriteStream.
+	Defer to the wrappedStream."
+
+	^ self wrappedStream rawStream
 ]
 
 { #category : 'private' }

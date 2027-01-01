@@ -87,6 +87,40 @@ TraitTest >> testAddingATraitToAClassWithSubclasses [
 ]
 
 { #category : 'tests' }
+TraitTest >> testAddingTraitWithPragmaUpdatesPragmaCache [
+
+	| trait aClass pragmas |
+	trait := self newTrait: #TWithPragma with: #(  ).
+	trait compile: 'aMethod
+		<testTraitPragmaCache>
+		^ 42'.
+	trait class compile: 'aClassMethod
+		<testTraitPragmaCache>
+		^ 42'.
+
+	aClass := self newClass: #CWithPragmaTrait superclass: Object traits: { trait }.
+
+	pragmas := Pragma allNamed: #testTraitPragmaCache.
+	self assert: (pragmas anySatisfy: [ :each | each method == (aClass >> #aMethod) ]).
+	self assert: (pragmas anySatisfy: [ :each | each method == (aClass class >> #aClassMethod) ])
+]
+
+{ #category : 'tests' }
+TraitTest >> testAddingTraitWithRecompiledPragmaMethodUpdatesPragmaCache [
+
+	| trait aClass pragmas |
+	trait := self newTrait: #TWithSlotAndPragma with: #( x ).
+	trait compile: 'aMethodWithSlot
+		<testRecompiledTraitPragmaCache>
+		^ x'.
+
+	aClass := self newClass: #CWithSlotPragmaTrait superclass: Object traits: { trait }.
+
+	pragmas := Pragma allNamed: #testRecompiledTraitPragmaCache.
+	self assert: (pragmas anySatisfy: [ :each | each method == (aClass >> #aMethodWithSlot) ])
+]
+
+{ #category : 'tests' }
 TraitTest >> testClassHavingAnInstanceVariableUsersDifferenThanUsers [
 
 	| t1 aClass |
@@ -474,6 +508,22 @@ TraitTest >> testPackageIsUpdatedInInstanceSide [
 ]
 
 { #category : 'tests' }
+TraitTest >> testRebuildingWithAnotherExclusionChangesTheClass [
+
+	| t1 c1 |
+	t1 := self newTrait: #T1 with: #(  ).
+	t1 compile: 'first ^ 1'.
+	t1 compile: 'second ^ 2'.
+	c1 := self newClass: #C1 with: #(  ) traits: t1 - { #first }.
+	self deny: (c1 includesSelector: #first).
+
+	self class classInstaller update: c1 to: [ :builder | builder traitComposition: t1 - { #second } ].
+
+	self assert: (c1 includesSelector: #first).
+	self deny: (c1 includesSelector: #second)
+]
+
+{ #category : 'tests' }
 TraitTest >> testRecompilingTraitClassMethodRecompilesTheMethodInTheUsers [
 
 	| trait class priorTraitMethod priorClassMethod |
@@ -554,6 +604,19 @@ TraitTest >> testRemoveFromSystem [
 	aTrait removeFromSystem: false.
 	self deny: aClass hasTraitComposition.
 	self assert: aTrait isObsolete
+]
+
+{ #category : 'tests' }
+TraitTest >> testRemoveFromSystemWhenUsedInSumWithExclusion [
+
+	| aClass removedTrait keptTrait |
+	removedTrait := self newTrait: #T1.
+	keptTrait := self newTrait: #T2.
+	aClass := self newClass: #AClassForTests traits: removedTrait + keptTrait - { #foo }.
+
+	removedTrait removeFromSystem: false.
+
+	self assert: aClass traits asArray equals: { keptTrait }
 ]
 
 { #category : 'tests' }
@@ -754,6 +817,23 @@ TraitTest >> testSubclasses [
 
 	self deny: t1 hasSubclasses.
 	self deny: t2 hasSubclasses.
+]
+
+{ #category : 'tests' }
+TraitTest >> testSuperSendInABlockUsesTheClass [
+	"The block pushes the class whose superclass gets the message. It must not be the trait: the virtual machine would crash."
+
+	| t1 t2 class |
+	t1 := self newTrait: #T1.
+	t1 compile: 'superPrint ^ [ super printString ]'.
+	t2 := self newTrait: #T2.
+
+	{ t1. { t1 }. t1 + t2. t1 - { #other }. t1 @ { #aliased -> #superPrint } } do: [ :composition |
+		class := self newClass: #C1 traits: composition.
+		(class selectors select: [ :selector | #( superPrint aliased ) includes: selector ]) do: [ :selector |
+			(class >> selector) allBlocksDo: [ :block |
+				self assert: ((block literals select: [ :literal | literal isVariableBinding ]) allSatisfy: [ :binding | binding value == class ]) ] ].
+		self assert: (class new perform: #superPrint) value equals: 'a C1' ]
 ]
 
 { #category : 'tests' }

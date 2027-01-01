@@ -212,6 +212,18 @@ Date class >> yesterday [
 	^ self today previous
 ]
 
+{ #category : 'arithmetic' }
+Date >> + operand [
+	"operand conforms to protocol Duration.
+	Answer a Date when operand is a whole number of days, otherwise answer a Timespan."
+
+	| resultClass |
+	resultClass := (operand asDuration \\ self duration) isZero
+		ifTrue: [ self class ]
+		ifFalse: [ self species ].
+	^ resultClass starting: (self start + operand) duration: self duration
+]
+
 { #category : 'adding' }
 Date >> addDays: dayCount [
 	"((Date year: 2018 month: 9 day: 28) addDays: 3) printString >>> '1 October 2018'"
@@ -231,7 +243,7 @@ Date >> addMonths: monthCount [
 	^ (Date year: year month: month day: day) translateTo: self offset
 ]
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 Date >> asDate [
 	"(Date year: 2018 month: 9 day: 28) asDate printString >>> '28 September 2018'"
 
@@ -388,13 +400,17 @@ Date >> species [
 { #category : 'storing' }
 Date >> storeOn: aStream [
 
- 	aStream print: self printString; nextPutAll: ' asDate'
+	aStream
+		nextPutAll: '(Date readFrom: ';
+		print: self yyyymmdd;
+		nextPutAll: ' pattern: ''yyyy-mm-dd'')'
 ]
 
 { #category : 'adding' }
 Date >> subtractDate: aDate [
 	"Answer the number of days between self and aDate"
-	"((Date year: 2018 month: 9 day: 28) subtractDate: (Date fromString: '2018-09-27')) >>> 1"
+
+	"((Date year: 2018 month: 9 day: 28) subtractDate: (Date readFrom: '2018-09-27' pattern: 'yyyy-mm-dd')) >>> 1"
 
 	^ (self start - aDate asDateAndTime) days
 ]

@@ -8,7 +8,7 @@ Class {
 	#package : 'Morphic-Deprecated'
 }
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 PackageNodeExample >> asString [
 	^ self item packageName
 ]

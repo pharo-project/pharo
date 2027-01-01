@@ -196,7 +196,7 @@ SimpleHierarchicalListMorph >> adjustSubmorphPositions [
 		setScrollDeltas
 ]
 
-{ #category : 'actions' }
+{ #category : 'accessing' }
 SimpleHierarchicalListMorph >> adoptPaneColor: paneColor [
 	"Pass on to the border too."
 
@@ -351,7 +351,7 @@ SimpleHierarchicalListMorph >> currentlyExpanded [
 	^(scroller submorphs select: [ :each | each isExpanded]) collect: [ :each | each complexContents]
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 SimpleHierarchicalListMorph >> defaultColor [
 	^ self theme backgroundColor
 ]
@@ -602,7 +602,7 @@ SimpleHierarchicalListMorph >> keyStroke: event [
 	^ false
 ]
 
-{ #category : 'updating' }
+{ #category : 'event handling' }
 SimpleHierarchicalListMorph >> keyboardFocusChange: aBoolean [
 	"The message is sent to a morph when its keyboard focus changes.
 	Update for focus feedback."
@@ -1061,14 +1061,14 @@ SimpleHierarchicalListMorph >> startDrag: anEvent [
 	anEvent hand releaseMouseFocus: self
 ]
 
-{ #category : 'testing' }
+{ #category : 'event handling' }
 SimpleHierarchicalListMorph >> takesKeyboardFocus [
 	"Answer whether the receiver can normally take keyboard focus."
 
 	^true
 ]
 
-{ #category : 'private' }
+{ #category : 'theme' }
 SimpleHierarchicalListMorph >> themeChanged [
 	"Update the selection colour."
 
@@ -1128,7 +1128,7 @@ SimpleHierarchicalListMorph >> update: aSymbol [
 				[^(scroller submorphs at: 1 ifAbsent: [^self])
 					openItemPath: (aSymbol allButFirst: 2)].
 	((aSymbol isKindOf: Array)
-		and: [aSymbol notEmpty and: [aSymbol first == #openPath]])
+		and: [aSymbol isNotEmpty and: [aSymbol first == #openPath]])
 			ifTrue:
 				[^(scroller submorphs at: 1 ifAbsent: [^self])
 					openPath: aSymbol allButFirst].
@@ -1138,7 +1138,7 @@ SimpleHierarchicalListMorph >> update: aSymbol [
 			ifTrue:
 				[^self expandRoots].
 	((aSymbol isKindOf: Array)
-		and: [aSymbol notEmpty and: [aSymbol first = getListSelector and: [
+		and: [aSymbol isNotEmpty and: [aSymbol first = getListSelector and: [
 					aSymbol second == #expandAll]]])
 			ifTrue:
 				[^self expandAll]

@@ -58,7 +58,7 @@ RBAddMethodCommentTransformation >> privateTransform [
 	| tree signature sourceCode |
 	tree := self definingMethod.
 	signature := tree source copyFrom: 1 to: tree body start - 1.
-	sourceCode := signature , String cr , comment asComment , String cr
+	sourceCode := signature , String newLine , comment asComment , String newLine
 	              , tree body sourceCode.
 	self definingClass compileTree:
 		(self parserClass parseMethod: sourceCode)

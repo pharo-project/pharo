@@ -1,8 +1,15 @@
 "
-I represent the class side of a trait in a refactoring namespace. 
+I am the model of the class side of a trait in a refactoring model. I behave as an `RBMetaclass`; my class tells the class side of a trait from the one of a class.
 
-I shouldn't be created directly, but always be part of a refactoring namespace.
-My  namespace usally knows me and my non meta class.
+## Examples
+
+```
+RBTraitedMetaclass instanceTComparableClass
+```
+
+## Usage
+
+`RBNamespace` creates me together with my `RBTrait` (see `RBEntity`).
 "
 Class {
 	#name : 'RBTraitedMetaclass',
@@ -11,3 +18,11 @@ Class {
 	#package : 'Refactoring-Core',
 	#tag : 'Model'
 }
+
+{ #category : 'instances' }
+RBTraitedMetaclass class >> instanceTComparableClass [
+	"The model of the class side of the existing trait TComparable."
+
+	<sampleInstance>
+	^ self existingNamed: #TComparable model: self modelOnWholeSystem
+]

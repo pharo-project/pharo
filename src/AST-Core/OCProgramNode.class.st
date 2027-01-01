@@ -419,7 +419,7 @@ OCProgramNode >> clearReplacements [
 	parent clearReplacements
 ]
 
-{ #category : 'enumeration' }
+{ #category : 'enumerating' }
 OCProgramNode >> collect: aBlock [
 	"Hacked to fit collection protocols"
 
@@ -501,7 +501,7 @@ OCProgramNode >> debugHighlightStop [
 	^ self stop
 ]
 
-{ #category : 'enumeration' }
+{ #category : 'enumerating' }
 OCProgramNode >> do: aBlock [
 	"Hacked to fit collection protocols"
 
@@ -565,13 +565,7 @@ OCProgramNode >> exactNodeDefines: aName [
 { #category : 'printing' }
 OCProgramNode >> formattedCode [
 
-	^ self formattedCodeIn: self class
-]
-
-{ #category : 'printing' }
-OCProgramNode >> formattedCodeIn: context [
-
-	^ context formatter format: self
+	^ self class formatter format: self
 ]
 
 { #category : 'accessing' }
@@ -780,7 +774,7 @@ OCProgramNode >> isInstanceVariable [
 OCProgramNode >> isLast: aNode [
 	| children |
 	children := self children.
-	^children notEmpty and: [children last == aNode]
+	^children isNotEmpty and: [children last == aNode]
 ]
 
 { #category : 'testing - matching' }
@@ -1099,7 +1093,7 @@ OCProgramNode >> parent: aProgramNode [
 	parent := aProgramNode
 ]
 
-{ #category : 'hook' }
+{ #category : 'hooks' }
 OCProgramNode >> parserClass [
 	^ OCParser
 ]
@@ -1183,6 +1177,22 @@ OCProgramNode >> recurseIntoCharacter [
 	^$`
 ]
 
+{ #category : 'deprecation' }
+OCProgramNode >> references: aVariableName [
+
+	self
+		deprecated: 'Use #referencesVariableNamed: instead'
+		transformWith: '`@receiver references: `@argument' -> '`@receiver referencesVariableNamed: `@argument'.
+	^ self referencesVariableNamed: aVariableName
+]
+
+{ #category : 'testing' }
+OCProgramNode >> referencesVariableNamed: aVariableName [
+	"Return wether the variable named aVariable is accessed in read or write with the receiver."
+
+	^ self children anySatisfy: [:each | each referencesVariableNamed: aVariableName]
+]
+
 { #category : 'replacing' }
 OCProgramNode >> removeDeadCode [
 	self children do: [:each | each removeDeadCode]
@@ -1250,7 +1260,7 @@ OCProgramNode >> replaceWith: aNode [
 	parent replaceNode: self withNode: aNode
 ]
 
-{ #category : 'enumeration' }
+{ #category : 'enumerating' }
 OCProgramNode >> reverseNodesDo: aBlock [
 	self children reverseDo: [ :each | each reverseNodesDo: aBlock ].
 	aBlock value: self
@@ -1276,7 +1286,7 @@ OCProgramNode >> sentMessages [
 				yourself ]
 ]
 
-{ #category : 'enumeration' }
+{ #category : 'accessing' }
 OCProgramNode >> size [
 	"Hacked to fit collection protocols"
 

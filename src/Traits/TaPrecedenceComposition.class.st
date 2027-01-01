@@ -9,6 +9,13 @@ Class {
 	#tag : 'Compositions'
 }
 
+{ #category : 'comparing' }
+TaPrecedenceComposition >> = anotherComposition [
+	"The preferred trait is part of the composition"
+
+	^ super = anotherComposition and: [ preferedTrait = anotherComposition preferedTrait ]
+]
+
 { #category : 'accessing' }
 TaPrecedenceComposition >> classComposition [
 	^ (self class withAll: (members collect: [:each | each classComposition]))
@@ -16,7 +23,7 @@ TaPrecedenceComposition >> classComposition [
 		yourself
 ]
 
-{ #category : 'accessing' }
+{ #category : 'copying' }
 TaPrecedenceComposition >> copyTraitExpression [
 
 	^ (self class withAll: (members collect: [:each | each copyTraitExpression]))
@@ -24,7 +31,7 @@ TaPrecedenceComposition >> copyTraitExpression [
 		yourself
 ]
 
-{ #category : 'accessing' }
+{ #category : 'copying' }
 TaPrecedenceComposition >> copyWithoutTrait: aTrait [
 	| newMembers |
 
@@ -35,6 +42,12 @@ TaPrecedenceComposition >> copyWithoutTrait: aTrait [
 	^ (self class withAll: newMembers)
 		preferedTrait: (preferedTrait copyWithoutTrait: aTrait);
 		yourself
+]
+
+{ #category : 'comparing' }
+TaPrecedenceComposition >> hash [
+
+	^ super hash bitXor: preferedTrait hash
 ]
 
 { #category : 'testing' }
@@ -67,7 +80,7 @@ TaPrecedenceComposition >> preferedTrait: anObject [
 	preferedTrait := anObject
 ]
 
-{ #category : 'accessing' }
+{ #category : 'printing' }
 TaPrecedenceComposition >> traitCompositionExpression [
 
 	^  '(' , (super traitCompositionExpression) , ' withPrecedenceOf: ' , preferedTrait traitCompositionExpression , ')'

@@ -20,7 +20,7 @@ MockMessageSendTest >> setUp [
 	
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 MockMessageSendTest >> testBinaryMessagePrintOn [
 	mockMessage := MockMessageSend on: #binaryMsg: with: #(true) do: [ ].
 	
@@ -29,7 +29,7 @@ MockMessageSendTest >> testBinaryMessagePrintOn [
 	self assert: (testStream contents includesSubstring: 'binaryMsg: true')
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 MockMessageSendTest >> testKeywordMessageArrayPrintOn [
 	mockMessage := MockMessageSend on: #keyWord:msg: with: #('hello' #(1 2 3)) do: [ ].
 	
@@ -38,7 +38,7 @@ MockMessageSendTest >> testKeywordMessageArrayPrintOn [
 	self assert: (testStream contents includesSubstring: 'keyWord:msg: ( ''hello'', #(1 2 3) )')
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 MockMessageSendTest >> testKeywordMessagePrintOn [
 	mockMessage := MockMessageSend on: #keyWord:msg: with: #('hello' 'world') do: [ ].
 	
@@ -47,7 +47,7 @@ MockMessageSendTest >> testKeywordMessagePrintOn [
 	self assert: (testStream contents includesSubstring: 'keyWord:msg: ( ''hello'', ''world'' )')
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 MockMessageSendTest >> testUnaryMessagePrintOn [
 	mockMessage := MockMessageSend on: #unaryMsg with: #() do: [ ].
 	

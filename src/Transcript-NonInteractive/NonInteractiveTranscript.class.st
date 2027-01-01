@@ -116,20 +116,6 @@ NonInteractiveTranscript >> close [
 ]
 
 { #category : 'streaming' }
-NonInteractiveTranscript >> cr [
-	"Output a cr on the receiver, buffered and not yet shown"
-
-	self newLine
-]
-
-{ #category : 'streaming' }
-NonInteractiveTranscript >> crShow: anObject [
-	"Output anObject asString on the receiver preceded by a cr and show the output"
-
-	self critical: [ self cr; show: anObject ]
-]
-
-{ #category : 'streaming' }
 NonInteractiveTranscript >> critical: block [
 	"Execute block making sure only one thread accesses the receiver"
 
@@ -226,6 +212,16 @@ NonInteractiveTranscript >> newLine [
 	"Output a cr on the receiver, buffered and not yet shown"
 
 	self nextPutAll: OSPlatform current lineEnding
+]
+
+{ #category : 'streaming' }
+NonInteractiveTranscript >> newLineShow: anObject [
+	"Output anObject asString on the receiver preceded by a line return and show the output"
+
+	self critical: [
+			self
+				newLine;
+				show: anObject ]
 ]
 
 { #category : 'streaming' }

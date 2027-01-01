@@ -10,13 +10,17 @@ Class {
 
 { #category : 'private' }
 ZnImageExampleDelegateTest >> image [
-	^ ZnClient new
-		beOneShot;
-		get: 'http://zn.stfx.eu/zn/Hot-Air-Balloon.gif';
-		entity
+	| bytes |
+	bytes := ByteArray streamContents: [ :out |
+		         GIFReadWriter
+			         putForm: ((Form extent: 4 @ 4 depth: 8)
+				          fillColor: Color blue;
+				          yourself)
+			         onStream: out ].
+	^ ZnEntity with: bytes type: ZnMimeType imageGif
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnImageExampleDelegateTest >> testDefaultImage [
 	self withServerDo: [ :server |
 		| client |
@@ -29,7 +33,7 @@ ZnImageExampleDelegateTest >> testDefaultImage [
 		client close ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnImageExampleDelegateTest >> testMainPage [
 	self withServerDo: [ :server |
 		| client |
@@ -42,7 +46,7 @@ ZnImageExampleDelegateTest >> testMainPage [
 		client close ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnImageExampleDelegateTest >> testUpload [
 	self withServerDo: [ :server |
 		| image client |

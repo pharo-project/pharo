@@ -113,6 +113,15 @@ OCIRBuilder >> addTemp: tempKey [
 ]
 
 { #category : 'initialization' }
+OCIRBuilder >> addTempForVariable: aVariable [
+	"Reserve a slot for an already resolved local variable, without looking up its name in the current source scope"
+
+	| tempMap |
+	tempMap := self currentScope tempMap.
+	aVariable index: (tempMap at: aVariable name ifAbsentPut: [ tempMap size + 1 ])
+]
+
+{ #category : 'initialization' }
 OCIRBuilder >> addTemps: newKeys [
 	newKeys do: [ :key | self addTemp: key ]
 ]
@@ -140,8 +149,10 @@ OCIRBuilder >> cacheIndex: tempKey [
 	self sourceNode ifNotNil: [ :sourceNode |
 		| var |
 		var := sourceNode scope lookupVar: tempKey.
-		"some vars (e.g. limits in loops) do not exist on the AST level"
-		var ifNotNil: [ var index: (self currentScope tempMap at: tempKey) ] ]
+		"some vars (e.g. limits in loops) do not exist on the AST level.
+		When doing the lookupVar above, some scopes (e.g., playground requestors) may return undeclared variables"
+		(var isNotNil and: [ var isUndeclaredVariable not ])
+			ifTrue: [ var index: (self currentScope tempMap at: tempKey) ] ]
 ]
 
 { #category : 'accessing' }
@@ -327,13 +338,31 @@ OCIRBuilder >> pushDup [
 { #category : 'instructions' }
 OCIRBuilder >> pushFullClosureCompiledBlock: compiledBlock copiedValues: copiedValues [
 
-	^ self add: (OCIRInstruction pushFullClosureCompiledBlock: compiledBlock copiedValues: copiedValues)
+	^ self
+		  pushFullClosureCompiledBlock: compiledBlock
+		  copiedValues: copiedValues
+		  outerContextNeeded: true
 ]
 
 { #category : 'instructions' }
 OCIRBuilder >> pushFullClosureCompiledBlock: compiledBlock copiedValues: copiedValues outerContextNeeded: aBoolean [
 
-	^ self add: (OCIRInstruction pushFullClosureCompiledBlock: compiledBlock copiedValues: copiedValues outerContextNeeded: aBoolean)
+	^ self
+		  pushFullClosureCompiledBlock: compiledBlock
+		  copiedValues: copiedValues
+		  outerContextNeeded: aBoolean
+		  receiverOnStack: false
+]
+
+{ #category : 'instructions' }
+OCIRBuilder >> pushFullClosureCompiledBlock: compiledBlock copiedValues: copiedValues outerContextNeeded: outerContextNeeded receiverOnStack: receiverOnStack [
+	"With receiverOnStack, the block's receiver is the value pushed before the closure instead of self"
+
+	^ self add: (OCIRInstruction
+			   pushFullClosureCompiledBlock: compiledBlock
+			   copiedValues: copiedValues
+			   outerContextNeeded: outerContextNeeded
+			   receiverOnStack: receiverOnStack)
 ]
 
 { #category : 'instructions' }

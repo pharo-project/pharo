@@ -6,7 +6,7 @@ Class {
 	#tag : 'Parametrized'
 }
 
-{ #category : 'tests' }
+{ #category : 'building suites' }
 RBAddVariableAccessorsWithLazyInitializationParametrizedTest class >> testParameters [
 	^ ParametrizedTestMatrix new
 		addCase: { #rbClass -> RBCreateLazyAccessorsForVariableTransformation };
@@ -52,7 +52,7 @@ RBAddVariableAccessorsWithLazyInitializationParametrizedTest >> testExistingInst
 		equals: (self parseMethod: 'name ^name ifNil: [name := nil]')
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAddVariableAccessorsWithLazyInitializationParametrizedTest >> testFailureBadDefaultValueForNewArgument [
 
 	self shouldFail: (self createRefactoringWithArguments: {
@@ -62,7 +62,7 @@ RBAddVariableAccessorsWithLazyInitializationParametrizedTest >> testFailureBadDe
 				 'foo:' })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAddVariableAccessorsWithLazyInitializationParametrizedTest >> testFailureBadInitializationCode1 [
 
 	self shouldFail: (self createRefactoringWithArguments: {
@@ -72,7 +72,7 @@ RBAddVariableAccessorsWithLazyInitializationParametrizedTest >> testFailureBadIn
 				 '''string' })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAddVariableAccessorsWithLazyInitializationParametrizedTest >> testFailureNonExistantName [
 
 	self

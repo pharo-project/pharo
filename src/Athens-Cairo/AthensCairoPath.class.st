@@ -11,7 +11,7 @@ Class {
 	#tag : 'Paths'
 }
 
-{ #category : 'instance creation' }
+{ #category : 'finalization' }
 AthensCairoPath class >> finalizeResourceData: aHandle [
 
 	self primDestroyPath: aHandle

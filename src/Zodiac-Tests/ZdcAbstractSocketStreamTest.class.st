@@ -74,7 +74,7 @@ ZdcAbstractSocketStreamTest >> runClient: block [
 ZdcAbstractSocketStreamTest >> runServer: block [
 	| serverSocket semaphore |
 	serverSocket := self serverSocketOn: 0.
-	self assert: serverSocket notNil.
+	self assert: serverSocket isNotNil.
 	port := serverSocket port.
 	
 	semaphore := Semaphore new.

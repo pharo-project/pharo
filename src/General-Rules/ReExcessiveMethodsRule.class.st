@@ -15,7 +15,7 @@ Class {
 	#tag : 'Design Flaws'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReExcessiveMethodsRule class >> checksClass [
 	^ true
 ]
@@ -36,7 +36,7 @@ ReExcessiveMethodsRule class >> ruleName [
 	^ 'Excessive number of methods'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReExcessiveMethodsRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

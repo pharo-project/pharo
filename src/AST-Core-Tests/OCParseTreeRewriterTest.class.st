@@ -217,6 +217,37 @@ OCParseTreeRewriterTest >> testPatternCascade [
 ]
 
 { #category : 'tests - ok' }
+OCParseTreeRewriterTest >> testPatternCascadeEndingWithUnaryListSelector [
+
+	rewriter replace: 'Object new x: `@a; `@b' with: 'Object new y: `@a; `@b'.
+	self
+		compare: (rewriter
+				 executeTree: (self parseExpression: 'Object new x: 1; yourself');
+				 tree)
+		to: (self parseExpression: 'Object new y: 1; yourself')
+]
+
+{ #category : 'tests - ok' }
+OCParseTreeRewriterTest >> testPatternUnaryListSelectorMatchesOnlyUnaryMessages [
+
+	rewriter replace: 'Object new `@b' with: 'Object basicNew `@b'.
+	self
+		compare: (rewriter
+				 executeTree: (self parseExpression: 'Object new yourself. Object new foo: 3');
+				 tree)
+		to: (self parseExpression: 'Object basicNew yourself. Object new foo: 3')
+]
+
+{ #category : 'tests - ok' }
+OCParseTreeRewriterTest >> testRewriteBinaryReceiverOfBinaryGetsNoParentheses [
+	"The rewritten message is still the receiver of the next one, where a binary message needs no parentheses."
+
+	rewriter := OCParseTreeRewriter new replace: '`@a << (`@b , `@c)' with: '`@a << `@b << `@c'.
+	rewriter executeTree: (self parseMethod: 'run ^ s << (''x'' , y) << z').
+	self assert: rewriter tree newSource equals: 'run ^ s << ''x'' << y << z'
+]
+
+{ #category : 'tests - ok' }
 OCParseTreeRewriterTest >> testRewriteDoesNotReuseOriginalNodes [
 	"Due to a bug in ASTPatternVariableNode copyInContext method, creating a new astTree from the rewriter reused some nodes
 	 of the original tree, this results in two trees sharing the identical nodes. The original AST now contained statement nodes

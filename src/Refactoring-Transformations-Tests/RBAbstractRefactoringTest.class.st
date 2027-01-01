@@ -43,9 +43,7 @@ RBAbstractRefactoringTest >> constructor [
 { #category : 'helpers' }
 RBAbstractRefactoringTest >> createRefactoringWithArguments: aParameterCollection [
 
-	^ rbClass
-		  perform: self constructor
-		  withArguments: aParameterCollection
+	^ self createRefactoringWithModel: model andArguments: aParameterCollection
 ]
 
 { #category : 'helpers' }
@@ -71,14 +69,14 @@ RBAbstractRefactoringTest >> executeRefactorings: aRefactoringColl [
 RBAbstractRefactoringTest >> methodSignatureStringForSymbol: aSymbol withArgumentString: aString [
 	"The method is written this way to make sure that we can rename test input (methods) and do not break the tests."
 	
-	^ aSymbol asString, aString, Character cr asString
+	^ aSymbol asString, aString, String newLine
 ]
 
 { #category : 'tests' }
 RBAbstractRefactoringTest >> methodSignatureStringForUnarySymbol: aSymbol [
 	"The method is written this way to make sure that we can rename test input (methods) and do not break the tests."
 	
-	^ aSymbol asString, Character cr asString
+	^ aSymbol asString, String newLine
 ]
 
 { #category : 'helpers' }
@@ -111,7 +109,7 @@ RBAbstractRefactoringTest >> rbClass: anObject [
 { #category : 'running' }
 RBAbstractRefactoringTest >> setUp [
 	super setUp.
-	model := self defaultNamespaceClass new
+	model := self modelOnTestClasses
 ]
 
 { #category : 'setup' }

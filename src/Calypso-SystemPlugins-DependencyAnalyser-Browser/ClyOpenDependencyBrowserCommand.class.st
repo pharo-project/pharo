@@ -8,22 +8,13 @@ Class {
 	#package : 'Calypso-SystemPlugins-DependencyAnalyser-Browser'
 }
 
-{ #category : 'activation' }
-ClyOpenDependencyBrowserCommand class >> packageContextMenuActivation [
-	<classAnnotation>
+{ #category : 'execution' }
+ClyOpenDependencyBrowserCommand >> executeRefactoring [
 
-	^CmdContextMenuActivation byItemOf: ClyQueryMenuGroup for: Package asCalypsoItemContext
+	(StPackageDependenciesPresenter onPackagesNamed: (packages collect: [ :package | package name ])) open
 ]
 
 { #category : 'accessing' }
-ClyOpenDependencyBrowserCommand >> defaultMenuItemName [
+ClyOpenDependencyBrowserCommand >> name [
 	^'Browse dependencies'
-]
-
-{ #category : 'execution' }
-ClyOpenDependencyBrowserCommand >> execute [
-
-	| packageNames |
-	packageNames := packages collect: [ :each | each name ].
-	(StPackageDependenciesPresenter onPackagesNamed: packageNames) open
 ]

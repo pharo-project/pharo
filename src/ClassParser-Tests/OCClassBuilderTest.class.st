@@ -8,25 +8,13 @@ Class {
 { #category : 'running' }
 OCClassBuilderTest >> buildClassFromDefinition: aString [
 
-	^ self buildClassFromDefinition: aString allowUndefined: false
-]
-
-{ #category : 'running' }
-OCClassBuilderTest >> buildClassFromDefinition: aString allowUndefined: aBoolean [
-
-	| ast builder |
-	ast := CDFluidClassDefinitionParser parse: aString.
-
-	builder := ShiftClassBuilder new buildEnvironment: self class environment.
-
-	aBoolean ifTrue: [ builder useUndefinedClass ].
-
-	^ builder
-		  buildFromAST: ast;
+	^ ShiftClassBuilder new
+		  buildEnvironment: self class environment;
+		  buildFromAST: (CDFluidClassDefinitionParser parse: aString);
 		  build
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 OCClassBuilderTest >> testCreateEphemeronClassNamed [
 
 	| class |
@@ -36,7 +24,7 @@ OCClassBuilderTest >> testCreateEphemeronClassNamed [
 	self assert: class name equals: #TestSubClass
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 OCClassBuilderTest >> testCreateEphemeronClassWithAll [
 
 	| class |
@@ -54,7 +42,7 @@ OCClassBuilderTest >> testCreateEphemeronClassWithAll [
 	self assert: class classVarNames equals: #( #classVar #pouet #var )
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 OCClassBuilderTest >> testCreateImmediateClassNamed [
 
 	| class |
@@ -64,7 +52,7 @@ OCClassBuilderTest >> testCreateImmediateClassNamed [
 	self assert: class name equals: #TestSubClass
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 OCClassBuilderTest >> testCreateImmediateClassWithAll [
 
 	| class |
@@ -82,7 +70,7 @@ OCClassBuilderTest >> testCreateImmediateClassWithAll [
 	self assert: class classVarNames equals: #( #classVar #pouet #var )
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 OCClassBuilderTest >> testCreateNilSubclass [
 
 	| class |
@@ -99,17 +87,6 @@ OCClassBuilderTest >> testCreateNormalClassNamed [
 	class := self buildClassFromDefinition: 'Object << #TestClass'.
 
 	self assert: class name equals: #TestClass
-]
-
-{ #category : 'tests' }
-OCClassBuilderTest >> testCreateNormalClassSuperClass [
-
-	[
-	| class |
-	class := self buildClassFromDefinition: 'Xcrd << #TestSubClass' allowUndefined: true.
-
-	self assert: class superclass equals: (self class environment classNamed: #Xcrd) ] ensure: [
-		self class environment at: #Xcrd ifPresent: [ :aClass | aClass removeFromSystem ] ]
 ]
 
 { #category : 'tests' }
@@ -142,13 +119,10 @@ OCClassBuilderTest >> testCreateNormalClassWithPackage [
 { #category : 'tests' }
 OCClassBuilderTest >> testCreateNormalClassWithSharedPools [
 
-	| class resTest |
-	class := self buildClassFromDefinition: 'Class << #TestSubClass sharedPools: { TestSharedPool . ShTestSharedPool }'.
+	| class |
+	class := self buildClassFromDefinition: 'Class << #TestSubClass sharedPools: { ChronologyConstants . ZipConstants }'.
 
-	resTest := OrderedCollection new.
-	resTest add: 'TestSharedPool' asSymbol.
-	resTest add: 'ShTestSharedPool' asSymbol.
-	self assert: class sharedPoolNames equals: resTest
+	self assert: class sharedPoolNames asArray equals: #( #ChronologyConstants #ZipConstants )
 ]
 
 { #category : 'tests' }
@@ -195,7 +169,7 @@ OCClassBuilderTest >> testCreateTraitWithoutOtherTraits [
 	self assertEmpty: class traits
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 OCClassBuilderTest >> testCreateVariableByteClassNamed [
 
 	| class |
@@ -204,7 +178,7 @@ OCClassBuilderTest >> testCreateVariableByteClassNamed [
 	self assert: class name equals: #TestSubClass
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 OCClassBuilderTest >> testCreateVariableByteClassWithAll [
 
 	| class |
@@ -221,7 +195,7 @@ OCClassBuilderTest >> testCreateVariableByteClassWithAll [
 	self assert: class classVarNames equals: #( #classVar #pouet #var )
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 OCClassBuilderTest >> testCreateVariableClassNamed [
 
 	| class |
@@ -230,7 +204,7 @@ OCClassBuilderTest >> testCreateVariableClassNamed [
 	self assert: class name equals: #TestSubClass
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 OCClassBuilderTest >> testCreateVariableClassWithAll [
 
 	| class |
@@ -248,7 +222,7 @@ OCClassBuilderTest >> testCreateVariableClassWithAll [
 	self assert: class classVarNames equals: #( #classVar #pouet #var )
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 OCClassBuilderTest >> testCreateVariableWordClassNamed [
 
 	| class |
@@ -258,7 +232,7 @@ OCClassBuilderTest >> testCreateVariableWordClassNamed [
 	self assert: class name equals: #TestSubClass
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 OCClassBuilderTest >> testCreateVariableWordClassWithAll [
 
 	| class |
@@ -276,7 +250,7 @@ OCClassBuilderTest >> testCreateVariableWordClassWithAll [
 	self assert: class classLayout class equals: WordLayout
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 OCClassBuilderTest >> testCreateWeakClassNamed [
 
 	| class |
@@ -286,7 +260,7 @@ OCClassBuilderTest >> testCreateWeakClassNamed [
 	self assert: class name equals: #TestSubClass
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 OCClassBuilderTest >> testCreateWeakClassWithAll [
 
 	| class |
@@ -307,21 +281,4 @@ OCClassBuilderTest >> testCreateWeakClassWithAll [
 OCClassBuilderTest >> testDefaultResolve [
 
 	self should: [ self buildClassFromDefinition: 'cdfgdf << #TestSubClass traits: TOccurrencesTest' ] raise: Error
-]
-
-{ #category : 'resolveSuperclass' }
-OCClassBuilderTest >> testUseUndefinedClass [
-
-	| ast |
-	ast := CDFluidClassDefinitionParser parse: 'PoPouet << #TestClass'.
-	[
-	ShiftClassInstaller new make: [ :builder |
-		builder
-			useUndefinedClass;
-			buildEnvironment: self class environment;
-			buildFromAST: ast ].
-	self assert: [ (self class environment at: #PoPouet) isUndefined ] ] ensure: [
-		self class environment at: #PoPouet ifPresent: [ :class | "We first need to remove TestClass before removing PoPouet."
-			class subclassesDo: [ :subclass | subclass removeFromSystem ].
-			class removeFromSystem ] ]
 ]

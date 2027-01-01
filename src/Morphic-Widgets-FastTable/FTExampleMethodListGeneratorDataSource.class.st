@@ -10,7 +10,7 @@ Class {
 	#tag : 'Examples'
 }
 
-{ #category : 'initialization' }
+{ #category : 'accessing' }
 FTExampleMethodListGeneratorDataSource >> elementAt: anIndex [
 
 	^ self

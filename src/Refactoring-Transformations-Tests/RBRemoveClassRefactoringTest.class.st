@@ -35,7 +35,7 @@ RBRemoveClassRefactoringTest >> testCanRemoveAReferencedClassNotHavingReferenceI
 		(refactoring model classNamed: #RBTransformationDummyRuleTest1) isNil
 ]
 
-{ #category : 'tests environment' }
+{ #category : 'tests - environment' }
 RBRemoveClassRefactoringTest >> testCanRemoveUnreferencedClassUsingLimitedEnvironmentButReferencedElsewhere [
 
 	| refactoring package |
@@ -55,7 +55,7 @@ RBRemoveClassRefactoringTest >> testCanRemoveUnreferencedClassUsingLimitedEnviro
 		(refactoring model classNamed: #RBTransformationDummyRuleTest1) isNil
 ]
 
-{ #category : 'tests environment' }
+{ #category : 'tests - environment' }
 RBRemoveClassRefactoringTest >> testCanRemoveUnreferencedClassWithFullEnvironment [
 
 	| refactoring |
@@ -72,7 +72,7 @@ RBRemoveClassRefactoringTest >> testCanRemoveUnreferencedClassWithFullEnvironmen
 	self assert: (refactoring model classNamed: 'RBUnusedRootClass' asSymbol) isNil
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveClassRefactoringTest >> testFailureRaisesRBRefactoringErrorWhenRemovingNonEmptySuperclass [
 
 	| class |
@@ -81,7 +81,7 @@ RBRemoveClassRefactoringTest >> testFailureRaisesRBRefactoringErrorWhenRemovingN
 		(ReRemoveClassRefactoring model: model classNames: { class })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveClassRefactoringTest >> testFailureRemoveClassWithBadNameRaisesRBRefactoringError [
 
 	self shouldFail: (ReRemoveClassRefactoring
@@ -89,7 +89,7 @@ RBRemoveClassRefactoringTest >> testFailureRemoveClassWithBadNameRaisesRBRefacto
 			 classNames: { #NonExistantClassName })
 ]
 
-{ #category : 'tests preconditions' }
+{ #category : 'tests - preconditions' }
 RBRemoveClassRefactoringTest >> testPreconditionHasNoReferencesWithClassesWithReferencesBetweenThem [
 
 	| refact classes |
@@ -138,7 +138,7 @@ RBRemoveClassRefactoringTest >> testRemoveAClassAndTheirSubclass [
 	self deny: (model includesClassNamed: #RBSharedPoolForTestData1)
 ]
 
-{ #category : 'tests environment' }
+{ #category : 'tests - environment' }
 RBRemoveClassRefactoringTest >> testRemoveAClassAndTheirSubclass2UsingAlimitedEnvironment [
 	"This test verifies that the preconditions do not escape the metamodel."
 
@@ -235,7 +235,7 @@ RBRemoveClassRefactoringTest >> testRemovingAnNonEmptyLeafClassIsAllowed [
 		(refactoring model includesClassNamed: 'MyClassNonEmptyLeafUnused' asSymbol) 
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveClassRefactoringTest >> testShouldWarnWhenRemovingClassWithReferences [
 
 	self shouldWarn: 

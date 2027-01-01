@@ -9,7 +9,7 @@ Class {
 	#tag : 'Coding Idiom Violation'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReNoClassCommentRule class >> checksClass [
 	^ true
 ]
@@ -30,7 +30,7 @@ ReNoClassCommentRule class >> ruleName [
 	^ 'No class comment'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReNoClassCommentRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

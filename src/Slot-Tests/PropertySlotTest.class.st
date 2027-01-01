@@ -152,8 +152,8 @@ PropertySlotTest >> testRemovePropertySlotWithInstance [
 
 	aClass removeSlot: propertySlot1.
 
-	self assert:	(aClass hasSlot: propertySlot2).
-	self deny: 	(aClass hasSlot: propertySlot1)
+	self assert:	(aClass hasSlotNamed: #prop2).
+	self deny: 	(aClass hasSlotNamed: #prop1)
 ]
 
 { #category : 'tests' }

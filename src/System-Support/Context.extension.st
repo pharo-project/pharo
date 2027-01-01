@@ -27,13 +27,12 @@ Context >> errorReportOn: stream [
 		nextPutAll: ' - ';
 		nextPutAll: Smalltalk vm version;
 		cr.
-	
+
+	"During the bootstrap, SystemVersion can be loaded before what printing it needs (NumberParser). Reporting must not fail, or reporting that failure recurses forever."
 	self class environment at: #SystemVersion ifPresent: [ :class |
-		stream
-			nextPutAll: 'Image: ';
-			nextPutAll: class current asString;
-			cr.
- ].
+		stream nextPutAll: 'Image: '.
+		[ stream nextPutAll: class current asString ] onErrorDo: [ :err | stream nextPutAll: '<< version not available >>' ].
+		stream cr ].
 
 	stream cr. "Note: The following is an open-coded version of  Context>>stackOfSize: since this method may be called during a  low space condition and we might run out of space for allocating the  full stack."
 	stackDepth := 0.

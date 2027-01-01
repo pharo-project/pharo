@@ -1,3 +1,6 @@
+"
+Recompiles all the methods of the selected packages.
+"
 Class {
 	#name : 'SycRecompilePackageCommand',
 	#superclass : 'SycPackageCommand',
@@ -5,15 +8,20 @@ Class {
 	#package : 'SystemCommands-PackageCommands'
 }
 
-{ #category : 'accessing' }
-SycRecompilePackageCommand >> defaultMenuItemName [
-	^'Recompile'
+{ #category : 'testing' }
+SycRecompilePackageCommand >> canBeExecuted [
+
+	^ context isAboutBrowserItemType: Package
 ]
 
 { #category : 'execution' }
-SycRecompilePackageCommand >> execute [
-	packages
-		do: [ :eachPackage |
-			eachPackage methods do: [ :eachMethod | eachMethod recompile ] ]
-		displayingProgress: [:eachPackage | 'Recompiling ', eachPackage name]
+SycRecompilePackageCommand >> executeRefactoring [
+
+	self packages do: [ :package | package methods do: [ :method | method recompile ] ] displayingProgress: [ :package | 'Recompiling ' , package name ]
+]
+
+{ #category : 'accessing' }
+SycRecompilePackageCommand >> name [
+
+	^ 'Recompile'
 ]

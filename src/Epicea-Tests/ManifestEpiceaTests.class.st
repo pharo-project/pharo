@@ -1,5 +1,7 @@
 "
-Please describe the package using the class comment of the included manifest class. The manifest class also includes other additional metadata for the package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold the tests of `Epicea`.
+The integration tests use their own `EpMonitor`, and create and remove classes in the image.
+`NewTools-Epicea-Tests` uses my helpers.
 "
 Class {
 	#name : 'ManifestEpiceaTests',

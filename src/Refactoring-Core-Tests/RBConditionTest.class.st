@@ -233,7 +233,7 @@ RBConditionTest >> testHierarchyOfReferencesSharedVariableNotAccessing [
 RBConditionTest >> testInvalidArgumentsForSelector [
 
 	| aModel aClass |
-	aModel := RBNamespace new.
+	aModel := RBNamespace onEnvironment: (RBClassEnvironment class: Object).
 	aModel defineClass: [ :aBuilder |
 		aBuilder
 			superclass: Object;
@@ -287,6 +287,15 @@ RBConditionTest >> testIsClassNamedDefinedInNot [
 			slots: { #asdf };
 			package: #'Refactory-Test data' ].
 	self deny: (RBCondition isClassNamed: #FOOBAR2 definedIn: aModel) check
+]
+
+{ #category : 'tests' }
+RBConditionTest >> testNegationViolationMessageSaysWhatHolds [
+
+	| condition |
+	condition := (RBCondition withBlock: [ true ] errorString: 'it <1?holds:does not hold>') not.
+	self deny: condition check.
+	self assert: (String streamContents: [ :stream | condition violationMessageOn: stream ]) equals: 'it holds'
 ]
 
 { #category : 'tests' }

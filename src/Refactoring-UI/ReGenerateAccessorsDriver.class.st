@@ -24,7 +24,7 @@ ReGenerateAccessorsDriver class >> driverName [
 { #category : 'execution' }
 ReGenerateAccessorsDriver >> gatherUserInput [
 
-	(refactoring refactorings allSatisfy: [ :each | each findGetterMethod notNil and: [ each findSetterMethod notNil ] ]) ifTrue: [
+	(refactoring refactorings allSatisfy: [ :each | each findGetterMethod isNotNil and: [ each findSetterMethod isNotNil ] ]) ifTrue: [
 			InformativeNotification signal: 'Accessors already exist for selected variables.'.
 			^ false ].
 	^ true

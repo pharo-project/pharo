@@ -1,17 +1,19 @@
 Extension { #name : 'ClyInheritedMethodGroup' }
 
 { #category : '*Calypso-SystemTools-FullBrowser' }
-ClyInheritedMethodGroup >> decorateTableCell: anItemCellMorph of: groupItem [
-	super decorateTableCell: anItemCellMorph of: groupItem.
-	anItemCellMorph setBalloonText: self tooltipText.
+ClyInheritedMethodGroup class >> calypsoSystemToolsFullBrowserCommandsIn: aCommandMap [
 
-	visibilityLevels do: [ :each |
-		each decorateMethodGroupTableCell: anItemCellMorph of: groupItem ]
+	<calypsoCommands>
+	(aCommandMap contextMenu group: ClyMethodGroupExtraMenuGroup)
+		add: SycInspectVariableCommand order: 10;
+		add: ClyInvertMethodVisibilityHierarchyCommand order: 20;
+		add: ClyInvertVariableOrderCommand order: 30
 ]
 
 { #category : '*Calypso-SystemTools-FullBrowser' }
-ClyInheritedMethodGroup >> tooltipText [
+ClyInheritedMethodGroup >> decorateTableCell: aRowDecoration of: groupItem [
+	super decorateTableCell: aRowDecoration of: groupItem.
 
-	^'Expand me to toggle method visibility of concrete class.
-Use checkbox at the right of label to make all inherited methods visible in browser (it skips Object methods). Select me to see all inherited methods which are not overriden by selected class'
+	visibilityLevels do: [ :each |
+		each decorateMethodGroupTableCell: aRowDecoration of: groupItem ]
 ]

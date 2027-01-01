@@ -147,6 +147,7 @@ Slot >> ensureSlotInitializationFor: aClass [
 
 	source := (aClass >> #initialize) sourceCode allButFirst: 10.
 	source := 'initialize
+	"The following line is mandatory to support the implementation of ObservableSlot. Do not remove it if you continue to get your class using observable slots."
 
 	self class initializeSlots: self.' , source.
 
@@ -207,7 +208,7 @@ Slot >> isReferenced [
 		  (class hasMethodAccessingVariable: self) or: [ class allSubclasses anySatisfy: [ :subclass | subclass hasMethodAccessingVariable: self ] ] ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'self evaluating' }
 Slot >> isSelfEvaluating [
 	^true
 ]

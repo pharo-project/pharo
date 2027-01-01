@@ -231,6 +231,15 @@ CompiledMethodEvaluationTest >> testPragmaAt [
 ]
 
 { #category : 'accessing - pragmas & properties' }
+CompiledMethodEvaluationTest >> testPragmaAtFindsWhatHasPragmaNamedFinds [
+	"pragmaAt: compares the names like hasPragmaNamed:, so both find the same pragmas, also for a name given as a String"
+
+	| method |
+	method := self someClass >> #methodWithPragma.
+	self assert: (method pragmaAt: 'bebou') notNil equals: (method hasPragmaNamed: 'bebou')
+]
+
+{ #category : 'accessing - pragmas & properties' }
 CompiledMethodEvaluationTest >> testProperties [
 
 	| method tmp |

@@ -30,6 +30,8 @@ The method #drawOn: is responsible of my rendering.
 Class {
 	#name : 'FTTableContainerMorph',
 	#superclass : 'Morph',
+	#traits : 'TMorphicWidget',
+	#classTraits : 'TMorphicWidget classTrait',
 	#instVars : [
 		'needsRefreshExposedRows',
 		'headerRow',
@@ -216,7 +218,7 @@ FTTableContainerMorph >> createResizableHeaderWith: aMorph between: leftColumn a
 		yourself
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 FTTableContainerMorph >> defaultColor [
 
 	^Color transparent

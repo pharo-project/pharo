@@ -18,7 +18,7 @@ RubSelectionTest >> setUp [
 	editor addString: 'abcde fghi jklm'
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 RubSelectionTest >> testCaretAtBeginningHasNoWordAtCaret [
 
 	editor selectAt: 1.
@@ -26,7 +26,7 @@ RubSelectionTest >> testCaretAtBeginningHasNoWordAtCaret [
 	self assert: editor wordAtCaret isEmpty
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 RubSelectionTest >> testCaretInBetweenTwoWordsHasNoWordAtCaret [
 
 	"Words are abcde fghi. Put caret after space, just before $f"
@@ -35,7 +35,7 @@ RubSelectionTest >> testCaretInBetweenTwoWordsHasNoWordAtCaret [
 	self assert: editor wordAtCaret isEmpty
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 RubSelectionTest >> testCaretInTheEndOfSecondWordHasSecondWordUpToCaret [
 
 	"Words are abcde fghi. Put caret after space, just before $i"
@@ -44,7 +44,7 @@ RubSelectionTest >> testCaretInTheEndOfSecondWordHasSecondWordUpToCaret [
 	self assert: editor wordAtCaret equals: 'fghi'
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 RubSelectionTest >> testCaretInTheEndOfWordHasWordUpToCaret [
 
 	"Word is abcde. Put caret after $e"
@@ -53,7 +53,7 @@ RubSelectionTest >> testCaretInTheEndOfWordHasWordUpToCaret [
 	self assert: editor wordAtCaret equals: 'abcde'
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 RubSelectionTest >> testCaretInTheMiddleOfSecondWordHasSecondWordUpToCaret [
 
 	"Words are abcde fghi. Put caret after space, just before $i"
@@ -62,7 +62,7 @@ RubSelectionTest >> testCaretInTheMiddleOfSecondWordHasSecondWordUpToCaret [
 	self assert: editor wordAtCaret equals: 'fgh'
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 RubSelectionTest >> testCaretInTheMiddleOfWordHasWordUpToCaret [
 
 	"Word is abcde. Put caret after $c"

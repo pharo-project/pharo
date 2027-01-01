@@ -6,7 +6,7 @@ Class {
 	#tag : 'SingleParametrized'
 }
 
-{ #category : 'tests' }
+{ #category : 'building suites' }
 RBExtractSetUpMethodParametrizedTest class >> testParameters [
 	^ ParametrizedTestMatrix new
 		addCase: { #rbClass -> RBExtractSetUpMethodRefactoring };
@@ -30,7 +30,7 @@ RBExtractSetUpMethodParametrizedTest >> testExtractSetUp [
 	"Pay attention that method body is created this way to support potential selector rename"
 	self 
 		assert: (class parseTreeForSelector: #testExtractSetupExample5) 
-		equals: (self parseMethod: #testExtractSetupExample5 asString, Character cr asString,
+		equals: (self parseMethod: #testExtractSetupExample5 asString, String newLine,
 '	self assert: true').
 
 	self 
@@ -53,7 +53,7 @@ RBExtractSetUpMethodParametrizedTest >> testExtractSetUpAndConvertTempsToInstVar
 	"Pay attention that method body is created this way to support potential selector rename"
 	self 
 		assert: (class parseTreeForSelector: #testExtractSetupExample6) 
-		equals: (self parseMethod: #testExtractSetupExample6 asString, Character cr asString,
+		equals: (self parseMethod: #testExtractSetupExample6 asString, String newLine,
 '	| aNumber |
 	aNumber := 4.
 	self assert: aString2 isNotEmpty.
@@ -62,7 +62,7 @@ RBExtractSetUpMethodParametrizedTest >> testExtractSetUpAndConvertTempsToInstVar
 	
 	self 
 		assert: (class parseTreeForSelector: #testExtractSetupExample7) 
-		equals: (self parseMethod: #testExtractSetupExample7 asString, Character cr asString,
+		equals: (self parseMethod: #testExtractSetupExample7 asString, String newLine,
 '	| aNumber |
 	aString2 := ''sa''.
 	self someMethod.
@@ -90,13 +90,13 @@ RBExtractSetUpMethodParametrizedTest >> testExtractSetUpAndConvertTwoTempsToInst
 	
 	self 
 		assert: (class parseTreeForSelector: #testExtractSetupExample6) 
-		equals: (self parseMethod: #testExtractSetupExample6 asString, Character cr asString,
+		equals: (self parseMethod: #testExtractSetupExample6 asString, String newLine,
 'self assert: aString2 isNotEmpty.
 	self deny: (aString2 , aNumber asString) isEmpty.
 	self assert: true').
 	
 	
-	self assert: (class parseTreeForSelector: #testExtractSetupExample7) equals: (self parseMethod: #testExtractSetupExample7 asString, Character cr asString,
+	self assert: (class parseTreeForSelector: #testExtractSetupExample7) equals: (self parseMethod: #testExtractSetupExample7 asString, String newLine,
 '	aString2 := ''sa''.
 	self someMethod.
 	aNumber := 4.
@@ -111,7 +111,7 @@ RBExtractSetUpMethodParametrizedTest >> testExtractSetUpAndConvertTwoTempsToInst
 	aNumber := 4')
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBExtractSetUpMethodParametrizedTest >> testFailureBadClass [
 	model := self modelOnClasses: { RBLintRuleTestData }.
 	
@@ -121,7 +121,7 @@ RBExtractSetUpMethodParametrizedTest >> testFailureBadClass [
 				 RBLintRuleTestData })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBExtractSetUpMethodParametrizedTest >> testFailureBadInterval [
 	model := self modelOnClasses: { RBTestAsDataForExtractSetupTransformationTest }.
 	
@@ -129,7 +129,7 @@ RBExtractSetUpMethodParametrizedTest >> testFailureBadInterval [
 		{ (14 to: 35) . #testExtractSetupExample1 . RBTestAsDataForExtractSetupTransformationTest })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBExtractSetUpMethodParametrizedTest >> testFailureExtractSetUpWhenIsNotFirstsSentences [
 	model := self modelOnClasses: { RBTestAsDataForExtractSetupTransformationTest }.
 
@@ -139,7 +139,7 @@ RBExtractSetUpMethodParametrizedTest >> testFailureExtractSetUpWhenIsNotFirstsSe
 				 RBTestAsDataForExtractSetupTransformationTest })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBExtractSetUpMethodParametrizedTest >> testFailureModelExistingSetUpMethod [
 
 	| class |

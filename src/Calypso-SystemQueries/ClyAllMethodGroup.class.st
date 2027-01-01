@@ -37,3 +37,9 @@ ClyAllMethodGroup >> importMethod: aMethod [
 
 	aMethod unclassify
 ]
+
+{ #category : 'testing' }
+ClyAllMethodGroup >> isClassSide [
+
+	^ methodQuery scope localScopeClass = ClyClassSideScope
+]

@@ -5,7 +5,7 @@ Extension >> asClassDefinition [
 
 	| definition |
 	definition := (MCExtensionDefinition named: self name)
-		              extendedClass: extendedClass name;
+		              extendedClassName: extendedClass name;
 		              packageName: self package name;
 		              comment: self comment.
 

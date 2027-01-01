@@ -13,7 +13,7 @@ Class {
 	#tag : 'Coding Idiom Violation'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReDefineBasicCheckRule class >> checksClass [
 	^ true
 ]

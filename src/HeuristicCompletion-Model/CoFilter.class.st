@@ -23,6 +23,12 @@ CoFilter >> accepts: aCandidate [
 ]
 
 { #category : 'testing' }
+CoFilter >> isCaseSensitive [
+
+	^ false
+]
+
+{ #category : 'testing' }
 CoFilter >> isLessNarrowThanCaseInsensitive: anotherFilter [
 
 	^ self subclassResponsibility
@@ -44,6 +50,13 @@ CoFilter >> isLessNarrowThanNegation: anotherFilter [
 CoFilter >> isMoreNarrowThan: anotherFilter [
 
 	^ self subclassResponsibility
+]
+
+{ #category : 'testing' }
+CoFilter >> matchesBeyondPrefix [
+	"Answer whether I can accept a name that does not begin with the token."
+
+	^ false
 ]
 
 { #category : 'testing' }

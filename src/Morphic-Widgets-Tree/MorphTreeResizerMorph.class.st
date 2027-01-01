@@ -24,7 +24,7 @@ MorphTreeResizerMorph class >> fastSplitterResize [
 	^ true
 ]
 
-{ #category : 'Polymorph-Widgets' }
+{ #category : 'accessing' }
 MorphTreeResizerMorph >> adoptPaneColor: paneColor [
 	"Change our color too."
 	super adoptPaneColor: paneColor.
@@ -47,7 +47,7 @@ MorphTreeResizerMorph >> container: aTreeMorph index: anInteger [
 	index := anInteger
 ]
 
-{ #category : 'dependents access' }
+{ #category : 'submorphs - add/remove' }
 MorphTreeResizerMorph >> delete [
 	super delete.
 	self release
@@ -119,18 +119,17 @@ MorphTreeResizerMorph >> mouseMove: anEvent [
 		ifFalse: [self updateFromEvent: anEvent]
 ]
 
-{ #category : 'Polymorph-Widgets' }
+{ #category : 'event handling' }
 MorphTreeResizerMorph >> mouseUp: anEvent [
 	"Change the cursor back to normal if necessary and change the color back to normal."
 
-	self canResizeColumn ifFalse: [^ self].
-	(self bounds containsPoint: anEvent cursorPoint)
-		ifFalse: [anEvent hand showTemporaryCursor: nil].
-	self class fastSplitterResize
-		ifTrue: [self updateFromEvent: anEvent].
-	traceMorph ifNotNil: [traceMorph delete. traceMorph := nil].
-	self adoptPaneColor: self paneColor.
-	self triggerEvent: #mouseUp
+	self canResizeColumn ifFalse: [ ^ self ].
+	(self bounds containsPoint: anEvent cursorPoint) ifFalse: [ anEvent hand showTemporaryCursor: nil ].
+	self class fastSplitterResize ifTrue: [ self updateFromEvent: anEvent ].
+	traceMorph ifNotNil: [
+		traceMorph delete.
+		traceMorph := nil ].
+	self adoptPaneColor: self paneColor
 ]
 
 { #category : 'instance creation' }
@@ -161,11 +160,10 @@ MorphTreeResizerMorph >> release [
 
 	traceMorph := nil.
 	oldColor := nil.
-	container := nil.
-	self releaseActionMap "we are not sure if we need it"
+	container := nil
 ]
 
-{ #category : 'instance creation' }
+{ #category : 'accessing' }
 MorphTreeResizerMorph >> resizeCursor [
 	^ Cursor resizeForEdge: #left
 ]
@@ -177,7 +175,7 @@ MorphTreeResizerMorph >> setGrabbedColor [
 	self fillStyle: self pressedFillStyle
 ]
 
-{ #category : 'Polymorph-Widgets' }
+{ #category : 'testing' }
 MorphTreeResizerMorph >> shouldDraw [
 	^ true
 ]
@@ -187,7 +185,7 @@ MorphTreeResizerMorph >> splitsTopAndBottom [
 	^ false
 ]
 
-{ #category : 'Polymorph-Widgets' }
+{ #category : 'theme' }
 MorphTreeResizerMorph >> themeChanged [
 	"Update the fill style."
 	self fillStyle: self normalFillStyle.

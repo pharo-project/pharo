@@ -6,7 +6,7 @@ Class {
 	#tag : 'Parametrized'
 }
 
-{ #category : 'tests' }
+{ #category : 'building suites' }
 RBRenameInstanceVariableParametrizedTest class >> testParameters [
 	^ ParametrizedTestMatrix new
 		addCase: { #rbClass -> RBRenameInstanceVariableRefactoring .
@@ -18,14 +18,14 @@ RBRenameInstanceVariableParametrizedTest class >> testParameters [
 		yourself
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRenameInstanceVariableParametrizedTest >> testFailureAlreadyExistingName [
 
 	self shouldFail: (self createRefactoringWithArguments:
 			 { 'classBlock'. 'name'. #RBBasicLintRuleTestData })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRenameInstanceVariableParametrizedTest >> testFailureMetaclassFailure [
 
 	self shouldFail: (self createRefactoringWithArguments: {
@@ -34,7 +34,7 @@ RBRenameInstanceVariableParametrizedTest >> testFailureMetaclassFailure [
 				 RBTransformationRuleTestData class name })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRenameInstanceVariableParametrizedTest >> testFailureNonExistantName [
 
 	self shouldFail: (self createRefactoringWithArguments:
@@ -102,6 +102,26 @@ RBRenameInstanceVariableParametrizedTest >> testRenameInstVarFromTrait [
 	"self
 		assert: (class parseTreeFor: #msg2)
 		equals: (self parseMethod: 'msg2 var11')"
+]
+
+{ #category : 'tests' }
+RBRenameInstanceVariableParametrizedTest >> testRenameInstVarKeepsTheKindOfTheSlot [
+	"The class exists only in the model, so the model alone knows the slot"
+
+	| slot |
+	model defineClass: [ :aBuilder |
+		aBuilder
+			superclass: Object;
+			name: #RBRenamedSlotClass;
+			slots: { (ReChangeMockSlot named: #foo tag: 5) };
+			package: #'Refactory-Test data' ].
+
+	self executeRefactoring: (self createRefactoringWithModel: model andArguments: { 'foo'. 'bar'. #RBRenamedSlotClass } , extraArgument).
+
+	slot := (model classNamed: #RBRenamedSlotClass) localSlots first.
+	self assert: slot name equals: #bar.
+	self assert: slot class equals: ReChangeMockSlot.
+	self assert: slot tag equals: 5
 ]
 
 { #category : 'tests' }

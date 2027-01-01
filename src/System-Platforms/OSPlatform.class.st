@@ -61,6 +61,32 @@ OSPlatform >> accept: aVisitor [
 	self subclassResponsibility
 ]
 
+{ #category : 'environment' }
+OSPlatform >> basicGetEnvRaw: anEncodedKeyString [
+	"PRIVATE: Fallback of #rawEnvironmentVariableAt: for VMs without #primitiveGetEnvironmentAsByteArray.
+	The primitive takes and answers ByteStrings holding the encoded bytes. Answer nil if there is no such variable."
+
+	<primitive: 'primitiveGetenv' module: '' error: ec>
+	^ self primitiveFailed
+]
+
+{ #category : 'private' }
+OSPlatform >> basicRawEnvironmentVariableAt: anEncodedKey [
+	"PRIVATE: Use #rawEnvironmentVariableAt:ifAbsent:.
+	Answer the value of the environment variable called `anEncodedKey` as a ByteArray, or nil if there is no such variable.
+	The primitive takes one argument, so the absent case cannot be a block here.
+
+	VMs without #primitiveGetEnvironmentAsByteArray fall back to #primitiveGetenv, which on Windows only supports ASCII."
+
+	"COMPATIBILITY, to remove once every supported VM has #primitiveGetEnvironmentAsByteArray.
+	The old primitive wrongly takes and answers Strings instead of bytes.
+	#asString and #asByteArray do not encode or decode here: they only copy the already-encoded bytes into and out of a ByteString.
+	Never copy between Strings and ByteArrays like this elsewhere: encode and decode."
+
+	<primitive: 'primitiveGetEnvironmentAsByteArray' module: '' error: ec>
+	^ (self basicGetEnvRaw: anEncodedKey asString) ifNotNil: [ :value | value asByteArray ]
+]
+
 { #category : 'accessing' }
 OSPlatform >> current [
 	^ self
@@ -104,6 +130,23 @@ OSPlatform >> defaultEncoding [
 OSPlatform >> defaultMaximumPathLength [
 	"This method returns the default maximum path length for the getCurrentWorkingDirectory implementation"
 	 ^self subclassResponsibility
+]
+
+{ #category : 'environment' }
+OSPlatform >> environmentVariableEncoding [
+	"The encoding of the bytes the VM reads environment variables in"
+
+	^ self defaultEncoding
+]
+
+{ #category : 'environment' }
+OSPlatform >> environmentVariableNamed: aKey ifAbsent: aBlock [
+	"Gets the value of an environment variable called `aKey`. Execute aBlock if absent.
+	Keys and values travel as bytes in #environmentVariableEncoding."
+
+	| encoding |
+	encoding := self environmentVariableEncoding.
+	^ (self rawEnvironmentVariableAt: (aKey encodeWith: encoding) ifAbsent: [ ^ aBlock value ]) decodeWith: encoding
 ]
 
 { #category : 'accessing' }
@@ -190,6 +233,14 @@ OSPlatform >> platformFamily [
 { #category : 'compatibility' }
 OSPlatform >> platformName [
 	^ self name
+]
+
+{ #category : 'environment' }
+OSPlatform >> rawEnvironmentVariableAt: anEncodedKey ifAbsent: aBlock [
+	"Answer the value of the environment variable called `anEncodedKey` as a ByteArray. Execute aBlock if there is no such variable.
+	`anEncodedKey` is a ByteArray in #environmentVariableEncoding. The answer comes in the same encoding."
+
+	^ (self basicRawEnvironmentVariableAt: anEncodedKey) ifNil: [ aBlock value ]
 ]
 
 { #category : 'accessing' }

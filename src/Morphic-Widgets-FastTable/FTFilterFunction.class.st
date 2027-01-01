@@ -6,7 +6,7 @@ In general, my entry point is through #keyStroke:, because I intend to react to 
 
 I save an initial data source if the user want to see some result already filter.
 
-I use a semaphore in order to let a delay before I filter the table. With this the user is able to type more than 1 letter before I filter.
+I wait for a short pause in typing before I filter the table. With this the user is able to type more than 1 letter before I filter. I wait with an alarm of the table's world, so I filter in the UI process.
 
 /!\ To use me the data source must implement the method #newDataSourceMatching: aRegex
 "
@@ -16,13 +16,19 @@ Class {
 	#instVars : [
 		'initialDataSource',
 		'pattern',
-		'isEditingSemaphore',
 		'filterClass'
 	],
 	#category : 'Morphic-Widgets-FastTable-Functions',
 	#package : 'Morphic-Widgets-FastTable',
 	#tag : 'Functions'
 }
+
+{ #category : 'updating' }
+FTFilterFunction >> cancelPendingFilter [
+	"Forget the filter waiting for a pause in typing"
+
+	table world ifNotNil: [ :world | world removeAlarm: #filter for: self ]
+]
 
 { #category : 'updating' }
 FTFilterFunction >> colorText: aText [
@@ -61,9 +67,10 @@ FTFilterFunction >> filterClass: aFTFilterClass [
 
 { #category : 'updating' }
 FTFilterFunction >> filterWith: aStringOrText [
-	initialDataSource ifNil: [ self initializeFilter ].	"I do this in case the filter is use explicictly in the FT, at the first call the Filter will not be initialize."
+
+	initialDataSource ifNil: [ self initializeFilter ]. "I do this in case the filter is use explicictly in the FT, at the first call the Filter will not be initialize."
 	pattern := aStringOrText asString trimBoth.
-	isEditingSemaphore signal
+	self scheduleFilter
 ]
 
 { #category : 'widget API' }
@@ -89,21 +96,8 @@ FTFilterFunction >> initialize [
 
 { #category : 'initialization' }
 FTFilterFunction >> initializeFilter [
-	initialDataSource := table dataSource.
-	isEditingSemaphore := Semaphore new.
-	self spawnFilterUpdateThread
-]
 
-{ #category : 'accessing' }
-FTFilterFunction >> isEditingSemaphore [
-
-	^ isEditingSemaphore
-]
-
-{ #category : 'accessing' }
-FTFilterFunction >> isEditingSemaphore: anObject [
-
-	isEditingSemaphore := anObject
+	initialDataSource := table dataSource
 ]
 
 { #category : 'event handling' }
@@ -155,6 +149,19 @@ FTFilterFunction >> reset [
 	"self filter"
 ]
 
+{ #category : 'updating' }
+FTFilterFunction >> scheduleFilter [
+	"Filter in the UI process once the user stops typing for 200 milliseconds. A table out of any world has no UI loop to wait in, so I filter right away."
+
+	table world ifNil: [ self filter ] ifNotNil: [ :world |
+		world removeAlarm: #filter for: self.
+		world
+			addAlarm: #filter
+			withArguments: #(  )
+			for: self
+			at: Time millisecondClockValue + 200 ]
+]
+
 { #category : 'private' }
 FTFilterFunction >> showFilterFieldFromKeystrokeEvent: anEvent [
 	| text ed |
@@ -169,23 +176,6 @@ FTFilterFunction >> showFilterFieldFromKeystrokeEvent: anEvent [
 	ed autoAccept: true.
 	ed whenEditorEscapedDo:[self reinitializeTable ].
 	ed openEditorWithContents: (self colorText: text)
-]
-
-{ #category : 'updating' }
-FTFilterFunction >> spawnFilterUpdateThread [
-	"Runs in background, thank to Henrik Johansen for this"
-
-	[ | oldPattern |
-	oldPattern := nil.
-	[ isEditingSemaphore wait.
-	"If pattern has changed, see if we need to filter.
-	If not, it's probably an extraneous signal received while we were waiting for 0.2 seconds, and we discard then till we end up waiting for filterChangeSemaphore again"
-	oldPattern ~= pattern
-		ifTrue: [ oldPattern := pattern.
-			0.2 seconds wait.
-			"Pattern still the same? If not, just loop again and end up waiting for another 0.2 secs"
-			oldPattern = pattern
-				ifTrue: [ self filter ] ] ] repeat ] forkAt: Processor userBackgroundPriority
 ]
 
 { #category : 'updating' }

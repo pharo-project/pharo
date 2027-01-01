@@ -13,8 +13,7 @@ BaselineOfReflectivity >> baseline: spec [
 		spec postLoadDoIt: #postload:package:.
 
 		spec
-			baseline: 'Instrumentation'
-			with: [ spec repository: (self packageRepositoryURLForSpec: spec) ];
+			baseline: 'Instrumentation';
 			package: 'Reflectivity' with: [ spec requires: 'Instrumentation' ];
 			package: 'Reflectivity-Tools'
 			with: [ spec requires: 'Reflectivity' ];
@@ -38,5 +37,6 @@ BaselineOfReflectivity >> baseline: spec [
 { #category : 'baselines' }
 BaselineOfReflectivity >> postload: loader package: packageSpec [
 
-	OCASTCache cacheMissStrategy: RFReflectivityASTCacheStrategy new
+	"The class is not there yet when this baseline is compiled"
+	OCASTCache cacheMissStrategy: (self class environment at: #RFReflectivityASTCacheStrategy) new
 ]

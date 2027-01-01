@@ -1,5 +1,5 @@
 "
-I am a command to show local method version.
+Show local method version.
 
 Local version has not relation to actual source code system. Versions are retrieved form changes file.
 
@@ -10,7 +10,7 @@ Internal Representation and Key Implementation Points.
 "
 Class {
 	#name : 'SycShowMethodVersionCommand',
-	#superclass : 'CmdCommand',
+	#superclass : 'SycMethodCommand',
 	#instVars : [
 		'method'
 	],
@@ -18,35 +18,25 @@ Class {
 	#package : 'SystemCommands-MethodCommands'
 }
 
-{ #category : 'testing' }
-SycShowMethodVersionCommand class >> canBeExecutedInContext: aToolContext [
-	^aToolContext isMethodSelected
+{ #category : 'execution' }
+SycShowMethodVersionCommand >> executeRefactoring [
+
+	(Smalltalk tools toolNamed: #versionBrowser) browseVersionsForMethod: method
 ]
 
 { #category : 'accessing' }
-SycShowMethodVersionCommand >> defaultMenuIconName [
+SycShowMethodVersionCommand >> iconName [
 	^#history
 ]
 
 { #category : 'accessing' }
-SycShowMethodVersionCommand >> defaultMenuItemName [
+SycShowMethodVersionCommand >> name [
 	^'Versions'
 ]
 
-{ #category : 'accessing' }
-SycShowMethodVersionCommand >> description [
-
-	^ 'Show local method version.'
-]
-
 { #category : 'execution' }
-SycShowMethodVersionCommand >> execute [
-	(Smalltalk tools toolNamed: #versionBrowser) browseVersionsForMethod: method
-]
+SycShowMethodVersionCommand >> prepareFullExecution [
 
-{ #category : 'execution' }
-SycShowMethodVersionCommand >> prepareFullExecutionInContext: aToolContext [
-	super prepareFullExecutionInContext: aToolContext.
-
-	method := aToolContext lastSelectedMethod
+	super prepareFullExecution.
+	method := self context lastSelectedMethod
 ]

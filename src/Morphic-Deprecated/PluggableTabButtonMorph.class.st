@@ -140,7 +140,7 @@ PluggableTabButtonMorph >> drawTabOn: aCanvas [
 			color: myColor]
 ]
 
-{ #category : 'event' }
+{ #category : 'event handling' }
 PluggableTabButtonMorph >> handlesKeyboard: evt [
 	"Yes, we do it here."
 
@@ -160,7 +160,7 @@ PluggableTabButtonMorph >> innerExtent: aPoint [
 	self extent: (aPoint x + (self cornerRadius * 2)) @ (aPoint y)
 ]
 
-{ #category : 'event' }
+{ #category : 'event handling' }
 PluggableTabButtonMorph >> keyDown: event [
 
 	(self navigationKey: event) ifTrue: [^self].
@@ -205,7 +205,7 @@ PluggableTabButtonMorph >> subMorph: aMorph [
 	subMorph := aMorph
 ]
 
-{ #category : 'event' }
+{ #category : 'event handling' }
 PluggableTabButtonMorph >> takesKeyboardFocus [
 	"Answer whether the receiver can normally take keyboard focus."
 

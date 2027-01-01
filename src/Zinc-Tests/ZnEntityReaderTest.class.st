@@ -5,7 +5,7 @@ Class {
 	#package : 'Zinc-Tests'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEntityReaderTest >> testChunked [
 	| input headers reader entity |
 	input := '3' , String crlf , 'con' , String crlf , '8' , String crlf , 'sequence' , String crlf , '0' , String crlf , String crlf.
@@ -19,7 +19,7 @@ ZnEntityReaderTest >> testChunked [
 	self assert: entity contents equals: 'consequence'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEntityReaderTest >> testChunkedWithExtraHeaders [
 	| input headers reader entity |
 	input := '3' , String crlf , 'con' , String crlf , '8' , String crlf , 'sequence' , String crlf , '0' , String crlf , 'X-Foo:bar' , String crlf , String crlf.
@@ -34,7 +34,24 @@ ZnEntityReaderTest >> testChunkedWithExtraHeaders [
 	self assert: (headers at: 'X-Foo') equals: 'bar'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
+ZnEntityReaderTest >> testGzippedUpToEndFromUnpositionableStream [
+	| text compressed headers reader |
+	text := String streamContents: [ :out |
+		1 to: 50000 do: [ :each | out print: each; space ] ].
+	compressed := ByteArray streamContents: [ :out |
+		(GZipWriteStream on: out) nextPutAll: text asByteArray; close ].
+	(headers := ZnHeaders new)
+		at: 'Content-Type' put: 'text/plain';
+		at: 'Content-Encoding' put: 'gzip'.
+	(reader := ZnEntityReader new)
+		headers: headers;
+		stream: (ZnUnpositionableReadStream on: compressed readStream);
+		allowReadingUpToEnd.
+	self assert: reader readEntity contents equals: text
+]
+
+{ #category : 'tests' }
 ZnEntityReaderTest >> testReadStreaming [
 	| data headers reader entity |
 	data := ((1 to: 32) collect: [ :each | (0 to: 9) atRandom ]) asByteArray.
@@ -51,7 +68,7 @@ ZnEntityReaderTest >> testReadStreaming [
 	self assert: entity contents equals: data
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEntityReaderTest >> testReadStreamingWriting [
 	| data headers reader entity output |
 	data := ((1 to: 32) collect: [ :each | (0 to: 9) atRandom ]) asByteArray.

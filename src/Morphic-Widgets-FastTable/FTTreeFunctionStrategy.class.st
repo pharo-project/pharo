@@ -76,7 +76,7 @@ FTTreeFunctionStrategy >> dataSource: anObject [
 	dataSource := anObject
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 FTTreeFunctionStrategy >> filter [
 	"I need to return a new dataSource that filter my dataSource."
 
@@ -88,7 +88,7 @@ FTTreeFunctionStrategy >> isMatching: anItem [
 	^ (dataSource toString: anItem) beginsWith: pattern
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 FTTreeFunctionStrategy >> optionalOperations [
 	^ pattern isEmptyOrNil
 		ifTrue: [ #() ]
@@ -100,14 +100,14 @@ FTTreeFunctionStrategy >> pattern: aStringOrRegex [
 	pattern := aStringOrRegex
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 FTTreeFunctionStrategy >> realSearch [
 	"I need to return a collection of index that match the elements I find."
 
 	self subclassResponsibility
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 FTTreeFunctionStrategy >> search [
 	^ self optionalOperations
 		ifNotNil: [ :res | res ]

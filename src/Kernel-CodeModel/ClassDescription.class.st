@@ -121,52 +121,78 @@ ClassDescription >> authors [
 
 { #category : 'accessing - comment' }
 ClassDescription >> classCommentBlank [
-	"Classes can override this method to show another template."
 
-	"There are two use cases: a class hierarchy can give information about what kind of comment is
-	useful (see 'PackageManifest class'). If in addition, '#hasComment ^true' can be implemented in
-	cases where the class does not need a dedicated comment. See 'TestCase class'for an example"
+	^ 'Write the comment in the first person, as the class speaking ("I represent..."). Keep the sections in this order, drop the last two (Internal representation, Implementation points) when they have nothing to say, and never leave a placeholder. Only include sections that provide information not readily available from the code. Omit irrelevant sections rather than filling them with generic statements.
 
-	| stream |
-	stream := (String new: 100) writeStream.
-	stream nextPutAll: 'Please comment me using the following template inspired by Class Responsibility Collaborator (CRC) design:
+Describe the concept represented by this class and the problem it addresses. Focus on its role in the design, rather than restating what its methods do. Describe me in a short paragraph, e.g. "I represent a paragraph of text." This paragraph can mention the main collaborators (not the tests) and one or two key messages.
 
-For the Class part:  State a one line summary. For example, "I represent a paragraph of text".
+## Examples
 
-For the Responsibility part: Three sentences about my main responsibilities - what I do, what I know.
+One code block calling a class-side <example>/<script> method.
+The example in the class comment should always refer to an executable method. This way tools can check that the example can still be executed. 
 
-For the Collaborators Part: State my main collaborators and one line about how I interact with them.
+```
+MyClass exampleDefault
+```
 
-Public API and Key Messages
+## Design Rationale
 
-- message one
-- message two
-- (for bonus points) how to create instances.
+Explain why the class is designed this way. Document decisions that cannot be easily inferred from the code.
+Use bullets.
 
-   One simple example is simply gorgeous.
+Consider:
+- Why this abstraction or design was chosen over alternatives.
+- Important trade-offs and constraints.
+- Non-obvious design choices or seemingly unusual behavior.
+- Properties the design intentionally preserves.
 
-Internal Representation and Key Implementation Points.'.
-	self instanceVariables ifNotEmpty: [
-		stream
-			cr;
-			cr;
-			nextPutAll: '    Instance Variables' ].
+Examples:
+- "We use a linked list rather than an array because..."
+- "This class deliberately avoids caching because..."
+- "The separation between these two objects allows..."
 
-	self instVarNames sorted do: [ :each |
-		stream
-			cr;
-			tab;
-			nextPutAll: each;
-			nextPut: $:;
-			tab;
-			tab;
-			nextPutAll: '<Object>' ].
-	stream cr.
-	stream
-		cr;
-		cr;
-		nextPutAll: '    Implementation Points'.
-	^ stream contents
+Describe the intended usage and lifecycle of instances. Who creates me and who uses me. Do not mention tests. 
+
+A few numbered steps telling the story of my instances: who creates them (which class and method), 
+who keeps them, who uses them and how (which messages they send me), and how they change or go away. 
+Name the collaborating classes and methods (`MyCreator>>createSomething`), checked against the senders and references in the image. 
+For a hierarchy, write this section once in the root class ("who creates and who uses them"); subclasses only add what is 
+specific to them.
+
+## Usage 
+
+Consider:
+- **Mutability:** Is the object immutable, mutable, or partially mutable?
+- **Reusability:** Is it intended to be reused across multiple operations, or consumed by a single use?
+- **Thread safety:** Can it be safely shared across threads? Are there concurrency restrictions?
+- **Statefulness:** Does it maintain state between operations? Does its behavior depend on previous interactions?
+- **Lifecycle:** Who creates and owns instances? When do they become invalid or need to be discarded?
+
+Examples:
+- "Instances are immutable and can safely be shared across threads."
+- "An instance represents a single compilation attempt and should not be reused."
+- "Instances are mutable but are not intended to be accessed concurrently."
+
+## Implementation Notes
+
+Document implementation decisions, constraints, performance considerations, and technical subtleties that future maintainers should understand before changing the implementation.
+
+Examples:
+- "The lookup is intentionally linear because..."
+- "This uses weak references to avoid..."
+- "Changing the order of these operations would break..."
+
+## Invariants and Assumptions
+
+Document important invariants, assumptions, and preconditions that are not sufficiently expressed by the code.
+
+Distinguish between guarantees provided by this class and assumptions imposed by its clients or environment.
+
+Examples:
+- "The collection is always sorted by..."
+- "All nodes must belong to the same..."
+- "The caller guarantees that the input has already been validated."
+'
 ]
 
 { #category : 'subclass creation' }
@@ -251,9 +277,10 @@ ClassDescription >> commentStamp [
 
 { #category : 'accessing - class hierarchy' }
 ClassDescription >> commonSuperclassWith: aClass [
-	"return the next common superclass between me and aClass. If I am the superclass of aClass, that is me"
+	"Return the closest class that is both in my hierarchy and in the one of aClass, both included. This is symmetric: if one of the two inherits from the other, that is the answer"
+
 	<reflection: 'Class structural inspection - Iterating and querying hierarchy'>
-	^ self withAllSuperclasses detect: [ :class | (aClass allSuperclasses includes: class) ] ifNone: nil
+	^ self withAllSuperclasses detect: [ :class | aClass withAllSuperclasses includes: class ] ifNone: nil
 ]
 
 { #category : 'slots' }
@@ -287,41 +314,6 @@ ClassDescription >> dependentClasses [
 			(literal isVariableBinding and: [ literal isGlobalClassNameBinding and: [ method isExtension not ] ]) ifTrue: [ classes add: literal value ] ] ].
 
 	^ classes asArray
-]
-
-{ #category : 'accessing' }
-ClassDescription >> deprecatedAliases [
-	"I return a potential list of alias names for myself that are deprecated."
-
-	^ self propertyAt: #deprecatedAliases ifAbsent: [ {  } ]
-]
-
-{ #category : 'accessing' }
-ClassDescription >> deprecatedAliases: aCollection [
-	"I allow one to declare deperecated names for myself. Typically, in case I get renamed, I can be used to declare the old name as a deprecated name.
-	Compared to the use of #isDeprecated, I have some advantages such as:
-	- Not needing to maintain a deprecated class
-	- Keep #isKindOf: working
-	- Keep #on:do: working
-	- And more cases like the previous two.
-	
-	In the future this should be improved so that we can declare the deprecated aliases in the FluidClassBuilder. But it requires a way to persist this information in Tonel.
-	Maybe we should also do another improvement that is to remove from the system dectionary the aliases if we set some aliases while I already had some set before."
-
-	| environment |
-	environment := self class environment.
-	
-	"If a global already has the name of an alias then we should warn the user."
-	aCollection do: [ :alias |
-		environment at: alias asSymbol ifPresent: [ :class |
-			"If the global exists but points to the same class then it means that we are just reaaplying the aliases."
-			class ~= self ifTrue: [
-				self notify: alias , ' is been applied as a deprecated alias for ' , self class name , ' but a global already exists under this name.' ] ] ].
-
-	self propertyAt: #deprecatedAliases put: (aCollection collect: [ :name | name asSymbol ]).
-	self deprecatedAliases do: [ :deprecatedName |
-		environment at: deprecatedName put: self.
-		(environment lookupVar: deprecatedName) isDeprecated: true ]
 ]
 
 { #category : 'queries - protocols' }
@@ -526,13 +518,6 @@ ClassDescription >> isInstanceSide [
 	^ self isClassSide not
 ]
 
-{ #category : 'testing' }
-ClassDescription >> isLocalSelector: aSelector [
-
-	<reflection: 'Class structural inspection - Selectors and methods inspection'>
-	^ self methodDict includesKey: aSelector
-]
-
 { #category : 'accessing - deprecated parallel hierarchy' }
 ClassDescription >> isMeta [
 	<reflection: 'Class structural inspection - Class kind testing'>
@@ -666,13 +651,17 @@ ClassDescription >> package [
 { #category : 'accessing - packages' }
 ClassDescription >> package: aPackage [
 
-	^ (self packageOrganizer ensurePackage: aPackage) addClass: self
+	(self packageOrganizer ensurePackage: aPackage) addClass: self.
+	^ self 
 ]
 
 { #category : 'accessing - packages' }
 ClassDescription >> package: aPackage tag: aTag [
 
-	self deprecated: 'Please use directly the package organizer'.
+	self
+		deprecated: 'Please use directly the package organizer'
+		on: '2026-03-23'
+		in: #Pharo14.
 	^ ((self packageOrganizer ensurePackage: aPackage) ensureTag: aTag) addClass: self
 ]
 
@@ -766,13 +755,6 @@ ClassDescription >> protocols [
 ClassDescription >> protocols: aCollection [
 	
 	protocols := aCollection
-]
-
-{ #category : 'compiling' }
-ClassDescription >> reformatAll [
-	"Reformat all methods in this class"
-
-	self methods do: [ :method | method reformat ]
 ]
 
 { #category : 'protocols' }

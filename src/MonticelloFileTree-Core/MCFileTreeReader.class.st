@@ -21,7 +21,7 @@ MCFileTreeReader class >> extension [
 { #category : 'class initialization' }
 MCFileTreeReader class >> initialize [
 	"Aliases added in Pharo 14 development. To be removed in a few Pharo versions."
-	self deprecatedAliases: { #MCFileTreeAbstractReader. #MCFileTreeStCypressReader }
+	self deprecatedAliases: { #MCFileTreeAbstractReader. #MCFileTreeStCypressReader } in: #Pharo14
 ]
 
 { #category : 'accessing' }

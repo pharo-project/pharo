@@ -63,7 +63,7 @@ RBRemoveMethodTransformation >> applicabilityPreconditions [
 	^ { (RBCondition definesSelector: selector in: self definingClass) }
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 RBRemoveMethodTransformation >> privateTransform [
 
 	self definingClass removeMethod: selector

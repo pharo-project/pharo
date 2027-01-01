@@ -4,6 +4,8 @@ I draw the node part of a tree.
 Class {
 	#name : 'MorphTreeNodeMorph',
 	#superclass : 'Morph',
+	#traits : 'TMorphicWidget',
+	#classTraits : 'TMorphicWidget classTrait',
 	#instVars : [
 		'parent',
 		'index',
@@ -21,7 +23,7 @@ Class {
 	#package : 'Morphic-Widgets-Tree'
 }
 
-{ #category : 'drag and drop' }
+{ #category : 'dropping/grabbing' }
 MorphTreeNodeMorph >> acceptDroppingMorph: toDrop event: evt [
 	complexContents acceptDroppingObject: toDrop complexContents.
 	toDrop delete.
@@ -42,7 +44,7 @@ MorphTreeNodeMorph >> addChildrenForList: hostList addingTo: morphList withExpan
 		atLevel: indentLevel + 1
 ]
 
-{ #category : 'updating' }
+{ #category : 'accessing' }
 MorphTreeNodeMorph >> adoptPaneColor: aColor [
 ]
 
@@ -240,7 +242,7 @@ MorphTreeNodeMorph >> controls [
 	^ controls
 ]
 
-{ #category : 'updating' }
+{ #category : 'submorphs - add/remove' }
 MorphTreeNodeMorph >> delete [
 
 	parent := nil.
@@ -456,7 +458,7 @@ MorphTreeNodeMorph >> fullBounds [
 			fullBounds]
 ]
 
-{ #category : 'mouse events' }
+{ #category : 'events - processing' }
 MorphTreeNodeMorph >> handleMouseUp: anEvent [
 	container enabled ifFalse: [ ^ false ].
 	(container commandOrCrontrolKeyPressed: anEvent)
@@ -662,7 +664,7 @@ MorphTreeNodeMorph >> matchPath: anAssociation [
 			^ matchingChildren select: [ :e | e isNotNil ] ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'layout' }
 MorphTreeNodeMorph >> minWidth [
 	"Fixed to work such that guessed width is unnecessary in
 	#adjustSubmorphPositions."
@@ -672,7 +674,7 @@ MorphTreeNodeMorph >> minWidth [
 	^ gap  max: super minWidth
 ]
 
-{ #category : 'mouse events' }
+{ #category : 'event handling' }
 MorphTreeNodeMorph >> mouseDown: event [
 	container enabled ifFalse: [ ^self ].
 	complexContents mouseDown: event
@@ -836,10 +838,10 @@ MorphTreeNodeMorph >> recursiveDelete [
 { #category : 'private' }
 MorphTreeNodeMorph >> retrieveCheckIcon [
 	^ self selected
-		ifTrue: [ self iconNamed: #checkedBoxIcon ]
+		ifTrue: [ self iconNamed: #checkedBox ]
 		ifFalse: [ self isPartialMatch
-				ifTrue: [ self iconNamed: #partialCheckedBoxIcon ]
-				ifFalse: [ self iconNamed: #uncheckedBoxIcon ] ]
+				ifTrue: [ self iconNamed: #partialCheckedBox ]
+				ifFalse: [ self iconNamed: #uncheckedBox ] ]
 ]
 
 { #category : 'accessing' }
@@ -939,7 +941,7 @@ MorphTreeNodeMorph >> takeHighlight [
 	container selectionChanged
 ]
 
-{ #category : 'updating' }
+{ #category : 'theme' }
 MorphTreeNodeMorph >> themeChanged [
 
 	self allMorphsDo: [ :m | (m isKindOf: StringMorph) ifTrue: [ m color: self theme textColor ] ].

@@ -133,7 +133,7 @@ MCGitBasedNetworkRepository class >> initialize [
 	self resetCacheDirectoryIfInvalid
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MCGitBasedNetworkRepository class >> isAbstract [
     "abstract as far as creating new repositories interactively? yes"
 
@@ -328,12 +328,19 @@ MCGitBasedNetworkRepository >> allFileNames [
 	^ self localRepository allFileNames
 ]
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 MCGitBasedNetworkRepository >> asRepositorySpec [
 
 	^ (MetacelloRepositorySpec description: self description)
 		  type: self class basicDescription;
 		  yourself
+]
+
+{ #category : 'metacello' }
+MCGitBasedNetworkRepository >> baselineOf: aProjectName [
+	"The baseline at the ref my description names"
+
+	^ self baselineOf: aProjectName atVersion: projectVersion
 ]
 
 { #category : 'accessing' }
@@ -361,7 +368,7 @@ MCGitBasedNetworkRepository >> canUpgradeTo: anMCGitBasedRepository [
 			  self projectVersion = anMCGitBasedRepository projectVersion ] ]
 ]
 
-{ #category : 'descriptions' }
+{ #category : 'accessing' }
 MCGitBasedNetworkRepository >> description [
   | desc |
   desc := self class description , self projectPath , ':'
@@ -530,6 +537,13 @@ MCGitBasedNetworkRepository >> projectPath: aProjectPath projectVersion: aProjec
 { #category : 'private' }
 MCGitBasedNetworkRepository >> projectTagsUrlFor: aProjectPath [
 	self subclassResponsibility
+]
+
+{ #category : 'metacello' }
+MCGitBasedNetworkRepository >> projectUrl [
+	"My description without the version and the path it names: type://owner/name"
+
+	^ self class basicDescription , '://' , self projectPath
 ]
 
 { #category : 'accessing' }

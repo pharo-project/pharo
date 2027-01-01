@@ -100,7 +100,7 @@ OCParseErrorNode >> isError [
 	^true
 ]
 
-{ #category : 'errors' }
+{ #category : 'notice' }
 OCParseErrorNode >> isFaulty [
 	^true
 ]
@@ -185,4 +185,11 @@ OCParseErrorNode >> value [
 { #category : 'accessing' }
 OCParseErrorNode >> value: aString [
 	value := aString
+]
+
+{ #category : 'accessing' }
+OCParseErrorNode >> variable [
+	"be polymorphic with variable nodes"
+
+	^ nil
 ]

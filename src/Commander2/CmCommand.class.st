@@ -19,15 +19,25 @@ Class {
 	#tag : 'Commands'
 }
 
-{ #category : 'default' }
+{ #category : 'defaults' }
 CmCommand class >> defaultDescription [
 	^ 'Not described command.'
 ]
 
-{ #category : 'default' }
+{ #category : 'defaults' }
 CmCommand class >> defaultName [
 
 	^ 'Unnamed'
+]
+
+{ #category : 'accessing' }
+CmCommand >> basicDescription [
+	^ basicDescription
+]
+
+{ #category : 'accessing' }
+CmCommand >> basicName [
+	^ basicName
 ]
 
 { #category : 'testing' }

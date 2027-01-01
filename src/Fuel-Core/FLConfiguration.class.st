@@ -60,7 +60,7 @@ FLConfiguration class >> defaultSignature [
 	^ 'FUEL'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'instance creation' }
 FLConfiguration class >> new [
 	self == FLConfiguration ifTrue: [
 		FLConfigurationError signal: 'Use one of my subclasses' ].

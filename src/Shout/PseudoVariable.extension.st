@@ -3,5 +3,5 @@ Extension { #name : 'PseudoVariable' }
 { #category : '*Shout' }
 PseudoVariable >> styleNameIn: aVariableNode [
 
-	^ self class variableName
+	^ self class variableName asString
 ]

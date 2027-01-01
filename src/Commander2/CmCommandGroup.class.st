@@ -18,12 +18,12 @@ Class {
 	#tag : 'Groups'
 }
 
-{ #category : 'default' }
+{ #category : 'defaults' }
 CmCommandGroup class >> defaultDescription [
 	^ 'I''m group and I should provide a nice description for my user.'
 ]
 
-{ #category : 'default' }
+{ #category : 'defaults' }
 CmCommandGroup class >> defaultName [
 	^ 'Unnamed group'
 ]

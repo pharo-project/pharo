@@ -59,12 +59,12 @@ OCProgramNode >> hasBeenExecuted [
 
 { #category : '*Reflectivity' }
 OCProgramNode >> hasBreakpoint [
-	^ (self hasProperty: #breakpoints) and: [ self breakpoints notEmpty ]
+	^ (self hasProperty: #breakpoints) and: [ self breakpoints isNotEmpty ]
 ]
 
 { #category : '*Reflectivity' }
 OCProgramNode >> hasMetaLinks [
-	^ self links isNotNil and: [ self links notEmpty ]
+	^ self links isNotNil and: [ self links isNotEmpty ]
 ]
 
 { #category : '*Reflectivity' }

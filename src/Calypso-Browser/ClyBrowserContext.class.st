@@ -21,7 +21,7 @@ There are several operation with browser which can be performed using me:
 "
 Class {
 	#name : 'ClyBrowserContext',
-	#superclass : 'CmdToolContext',
+	#superclass : 'ClyToolContext',
 	#instVars : [
 		'selectedItems'
 	],
@@ -29,6 +29,18 @@ Class {
 	#package : 'Calypso-Browser',
 	#tag : 'Contexts'
 }
+
+{ #category : 'commands' }
+ClyBrowserContext class >> calypsoBrowserCommandsIn: aCommandMap [
+
+	<calypsoCommands>
+	aCommandMap tabActions addAllConcreteSubclassesOf: ClyBrowserNavigationCommand.
+	aCommandMap shortcuts
+		add: ClyCloseBrowserCommand key: $w meta;
+		add: ClyNavigateBrowserBackCommand key: Character arrowLeft alt;
+		add: ClyNavigateBrowserForwardCommand key: Character arrowRight alt.
+	aCommandMap tableDecorators add: ClyCommandBasedTableDecorator
+]
 
 { #category : 'instance creation' }
 ClyBrowserContext class >> of: selectedItems for: aBrowser [
@@ -87,7 +99,7 @@ ClyBrowserContext >> firstSelectedObjectIn: selectedObjects [
 
 { #category : 'testing' }
 ClyBrowserContext >> hasSelectedItems [
-	^selectedItems notEmpty
+	^selectedItems isNotEmpty
 ]
 
 { #category : 'initialization' }
@@ -125,9 +137,10 @@ ClyBrowserContext >> isAboutSelectedItem: aDataSourceItem [
 ]
 
 { #category : 'testing' }
-ClyBrowserContext >> isQueryBrowserContext [
+ClyBrowserContext >> isDescribedByCommandAnchor: anAnchorClass [
+	"An anchor can also be the type of the selected items, such as ClyMethod or Package."
 
-	^ false.
+	^ (super isDescribedByCommandAnchor: anAnchorClass) or: [ self isAboutBrowserItemType: anAnchorClass ]
 ]
 
 { #category : 'testing' }

@@ -11,7 +11,7 @@ Class {
 
 { #category : 'accessing' }
 CoGlobalEntry >> hightlightSymbol [
-	^ #globalVar
+	^ 'globalVar'
 ]
 
 { #category : 'accessing' }

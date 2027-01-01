@@ -247,7 +247,7 @@ MockObject >> on: aSymbol withArguments: anArray verify: aBlock [
 MockObject >> verifyIn: aTestCase [
 	"Verify that the test did not fail and that all the messages got consumed."
 	
-	aTestCase deny: failed notEmpty description: 'Incorrect message sequence'.
+	aTestCase deny: failed isNotEmpty description: 'Incorrect message sequence'.
 	aTestCase
 		assert: messages isEmpty
 		description: 'Mock still has messages pending'

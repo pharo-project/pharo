@@ -51,10 +51,15 @@ TaSingleComposition >> compiledMethodAt: aSelector [
 
 { #category : 'copying' }
 TaSingleComposition >> copyWithoutTrait: aTrait [
-	(self = aTrait or: [ inner = aTrait ])
-		ifTrue: [ ^ inner copyWithoutTrait: aTrait ].
+	"My inner composition can be a sum of traits, as in (T1 + T2) - { #foo }. So I remove the trait from it and keep my own operation on the traits that are left."
+
+	| newInner |
+	newInner := inner copyWithoutTrait: aTrait.
+	(self = aTrait or: [ newInner isEmpty ]) ifTrue: [ ^ newInner ].
 
 	^ self copy
+		  inner: newInner;
+		  yourself
 ]
 
 { #category : 'comparing' }

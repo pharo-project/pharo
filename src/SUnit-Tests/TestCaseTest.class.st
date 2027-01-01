@@ -52,7 +52,7 @@ TestCaseTest >> testAnnouncement [
 	self assert: announcements equals: oldCollection
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 TestCaseTest >> testAssertEqualsActualAndExpectedOrder [
 	self
 		should: [

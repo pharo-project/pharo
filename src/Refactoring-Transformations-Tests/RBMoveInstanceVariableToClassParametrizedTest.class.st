@@ -18,7 +18,7 @@ RBMoveInstanceVariableToClassParametrizedTest >> constructor [
 	^ #variable:fromClass:toClass:
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBMoveInstanceVariableToClassParametrizedTest >> testFailureVariableAlreadyExists [
 
 	
@@ -30,7 +30,7 @@ RBMoveInstanceVariableToClassParametrizedTest >> testFailureVariableAlreadyExist
 		toClass: #RBBasicLintRuleTestData) generateChanges ] raise: RBRefactoringError
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBMoveInstanceVariableToClassParametrizedTest >> testFailureVariableDoesNotExistInOldClass [
 
 	self deny: (RBFooLintRuleTestData instVarNames includes: #abc).

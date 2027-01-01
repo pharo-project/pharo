@@ -168,7 +168,7 @@ String class >> empty [
 String class >> expandMacro: macroType argument: argument withExpansions: expansions [
 	macroType = $s ifTrue: [^expansions at: argument].
 	macroType = $p ifTrue: [^(expansions at: argument) printString].
-	macroType = $n ifTrue: [^String cr].
+	macroType = $n ifTrue: [^String newLine].
 	macroType = $t ifTrue: [^String tab].
 	self error: 'unknown expansion type'
 ]
@@ -365,6 +365,14 @@ String class >> newCaseSensitiveOrder [
 			[newTab  at: i put: (order := order+1)]].
 	order = 255 ifFalse: [self error: 'order problem'].
 	^ newTab
+]
+
+{ #category : 'instance creation' }
+String class >> newLine [
+	"Pharo uses internally cr as new line but we want to move to lf in the long run. This method is here to hardcode the value in only one place.
+	When there is an exchange with an external source (files, sockets), users should explicitly use newline conversions."
+
+	^ self cr
 ]
 
 { #category : 'private - accessing' }
@@ -801,7 +809,7 @@ String >> asValidSelector [
 				ifFalse: [ 'v' , nonEmptyString ]
 		]
 	)
-) ifEmpty: [ 'v' ]), ((self isNotEmpty and: [ self last = $: ]) ifTrue: [ ':' ] ifFalse: [ #() ]) )asSymbol
+) ifEmpty: [ 'v' ]), ((self isNotEmpty and: [ self last = $: ]) ifTrue: [ ':' ] ifFalse: [ '' ]) )asSymbol
 ]
 
 { #category : 'converting' }
@@ -1217,7 +1225,7 @@ String >> endsWithAColon [
 	"'displayStringOn:' endsWithAColon >>> true"
 	"'displayStringOn:foo' endsWithAColon >>> false"
 
-	^ self notEmpty and: [ self last == $: ]
+	^ self isNotEmpty and: [ self last == $: ]
 ]
 
 { #category : 'testing' }
@@ -1227,7 +1235,7 @@ String >> endsWithDigit [
 	"'foo10foo' endsWithDigit >>> false"
 	"'foo1' endsWithDigit >>> true"
 
-	^ self notEmpty and: [self last isDigit]
+	^ self isNotEmpty and: [self last isDigit]
 ]
 
 { #category : 'converting' }
@@ -1371,10 +1379,16 @@ String >> expandMacrosWithArguments: anArray [
 
 { #category : 'finding/searching' }
 String >> findAnySubstring: aCollection startingAt: start [
-	"Answer the index where an element of aCollection begins. If none are found, answer size + 1. aCollection is an Array of Strings or Characters."
+	"Answer the index of the first occurrence, from start on, of any element of aCollection. The elements can be Strings or Characters. If none is found, answer the size of the receiver + 1. Senders such as #findBetweenSubstrings: use me to find the next delimiter."
 
-	"('abcdef' findAnySubstring: 'cde' startingAt: 1) >>> 3"
-	
+	"('abcdef' findAnySubstring: #('ef' 'cd') startingAt: 1) >>> 3"
+	"('abcdef' findAnySubstring: #('ef' 'cd') startingAt: 4) >>> 5"
+	"('a=b;c' findAnySubstring: { $;. $= } startingAt: 1) >>> 2"
+	"('abcdef' findAnySubstring: #('xy') startingAt: 1) >>> ('abcdef' size + 1)"
+
+	"A String is a collection of Characters, so this finds any of its Characters:"
+	"('a=b' findAnySubstring: '=' startingAt: 1) >>> 2"
+
 	^aCollection inject: 1 + self size into: [:min :searchTerm |
 		| ind |
 		ind := searchTerm isCharacter
@@ -1759,10 +1773,17 @@ String >> hasWideCharacterFrom: start to: stop [
 { #category : 'comparing' }
 String >> hash [
 	"#hash is implemented, because #= is implemented"
-	"ar 4/10/2005: I had to change this to use ByteString hash as initial
-	hash in order to avoid having to rehash everything and yet compute
-	the same hash for ByteString and WideString."
-	^ self class stringHash: self initialHash: ByteString hash
+	
+	
+	"Use the hardcoded value of ByteString hash.
+	It is as arbitrary as any other value.
+	
+	Hardcoding the value instead of computing the hash everytime improves hash calculation
+	 - by 2x on ~20-sized small strings
+	 - by 1.2x on ~200-sized strings
+	 - it is not much very noticeable on ~2k-sized large strings"
+
+	^ self class stringHash: self initialHash: 13312
 ]
 
 { #category : 'comparing' }
@@ -1780,6 +1801,22 @@ String >> howManyMatch: string [
 		(self at: index) = (string at: index )
 			ifTrue: [ count := count + 1 ]].
 	^  count
+]
+
+{ #category : 'testing' }
+String >> includesInOrder: aString caseSensitive: aBoolean [
+	"Answer whether the receiver contains the characters of aString in the same order, other characters possibly between them."
+	
+	"('StDebugger' includesInOrder: 'sde' caseSensitive: false) >>> true"
+	"('StDebugger' includesInOrder: 'sde' caseSensitive: true) >>> false"
+
+	| index |
+	aBoolean ifTrue: [ ^ self includesInOrder: aString ].
+	index := 0.
+	aString do: [ :each |
+		index := self findString: each asString startingAt: index + 1 caseSensitive: false.
+		index = 0 ifTrue: [ ^ false ] ].
+	^ true
 ]
 
 { #category : 'testing' }
@@ -2377,7 +2414,7 @@ String >> repeat: aNumber [
 			1 to: aNumber do: [ :idx | stringStream nextPutAll: self ] ]
 ]
 
-{ #category : 'private' }
+{ #category : 'accessing' }
 String >> replaceFrom: start to: stop with: replacement startingAt: repStart [
 	"Primitive. This destructively replaces elements from start to stop in the receiver starting at index, repStart, in the collection, replacement. Answer the receiver. Range checks are performed in the primitive only. Optional. See Object documentation whatIsAPrimitive."
 	<primitive: 105>
@@ -2821,9 +2858,9 @@ String >> withCRs [
 
 { #category : 'platform conventions' }
 String >> withInternalLineEndings [
-	"Answer a new instance where all occurrences of CRLF and LF are substituted with CR. Pharo internally uses CR for carriage return."
+	"Answer a new instance where all occurrences of CRLF, LF and CR are substituted with the line ending Pharo uses internally (see String class>>#newLine)."
 
-	^ self withLineEndings: String cr
+	^ self withLineEndings: String newLine
 ]
 
 { #category : 'platform conventions' }
@@ -2886,7 +2923,7 @@ String >> withNoLineLongerThan: aNumber [
 				"eliminate spaces at beginning of next line"
 				lineStart := self indexOfAnyOf: CSNonSeparators startingAt: lineEnd ifAbsent: [pastEnd].
 				lineStart <= endWithoutDelimiters ]
-					whileTrue: [stream cr].
+					whileTrue: [stream newLine].
 				stream nextPutAll: (self copyFrom: pastEnd to: end) ] ]
 ]
 

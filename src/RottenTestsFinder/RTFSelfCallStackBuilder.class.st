@@ -17,7 +17,7 @@ Class {
 	#tag : 'SelfInterpreter'
 }
 
-{ #category : 'example' }
+{ #category : 'examples' }
 RTFSelfCallStackBuilder class >> example [
 	^ RTFSelfCallStackBuilder new
 		considerClassesThat: [ :class | class inheritsFrom: Collection ];

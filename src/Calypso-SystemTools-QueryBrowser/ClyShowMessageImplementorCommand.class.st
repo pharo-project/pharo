@@ -1,12 +1,12 @@
 "
-I am a command to show all message implementors.
+Show all message implementors.
 
 To show implementors I ask the browser to spawn new query browser.
 
 Internal Representation and Key Implementation Points.
 
     Instance Variables
-	browser:		<ClyBrowser>
+	browser:		<ClyBrowserMorph>
 "
 Class {
 	#name : 'ClyShowMessageImplementorCommand',
@@ -20,34 +20,6 @@ Class {
 }
 
 { #category : 'activation' }
-ClyShowMessageImplementorCommand class >> methodBrowserToolbarActivation [
-	<classAnnotation>
-
-	^ClyToolbarActivation byItemOf: ClyButtonToolbarGroup for: ClyMethod asCalypsoItemContext
-]
-
-{ #category : 'activation' }
-ClyShowMessageImplementorCommand class >> methodMenuActivation [
-	<classAnnotation>
-
-	^CmdContextMenuActivation byItemOf: ClyQueryMenuGroup for: ClyMethod asCalypsoItemContext
-]
-
-{ #category : 'activation' }
-ClyShowMessageImplementorCommand class >> methodShortcutActivation [
-	<classAnnotation>
-
-	^CmdShortcutActivation by: $m meta for: ClyMethod asCalypsoItemContext
-]
-
-{ #category : 'activation' }
-ClyShowMessageImplementorCommand class >> sourceCodeMenuActivation [
-	<classAnnotation>
-
-	^SycSourceCodeMenuActivation byItemOf: ClyQueryMenuGroup for: ClySourceCodeContext
-]
-
-{ #category : 'activation' }
 ClyShowMessageImplementorCommand class >> sourceCodeShortcutActivation [
 	"it is not supported yet. Look senders command"
 
@@ -56,34 +28,25 @@ ClyShowMessageImplementorCommand class >> sourceCodeShortcutActivation [
 	^ClyShortcutCommandActivator by: $m meta for: ClySourceCodeContext"
 ]
 
+{ #category : 'execution' }
+ClyShowMessageImplementorCommand >> executeRefactoring [
+
+	(Smalltalk tools toolNamed: #messageList) browseImplementorsOfAll: (messages collect: [ :message | message selector ])
+]
+
 { #category : 'accessing' }
-ClyShowMessageImplementorCommand >> defaultMenuIconName [
+ClyShowMessageImplementorCommand >> iconName [
 	^ #smallFind
 ]
 
 { #category : 'accessing' }
-ClyShowMessageImplementorCommand >> defaultMenuItemName [
+ClyShowMessageImplementorCommand >> name [
 	^'Implementors'
 ]
 
-{ #category : 'accessing' }
-ClyShowMessageImplementorCommand >> description [
-
-	^ 'Show all message implementors.'
-]
-
 { #category : 'execution' }
-ClyShowMessageImplementorCommand >> execute [
+ClyShowMessageImplementorCommand >> prepareFullExecution [
 
-	| selectors |
-
-	selectors := messages collect: [ :each | each selector ].
-	(Smalltalk tools toolNamed: #messageList) browseImplementorsOfAll: selectors from: messages anyOne contextUser methodClass
-]
-
-{ #category : 'execution' }
-ClyShowMessageImplementorCommand >> prepareFullExecutionInContext: aToolContext [
-	super prepareFullExecutionInContext: aToolContext.
-
-	browser := aToolContext browser
+	super prepareFullExecution.
+	browser := self context browser
 ]

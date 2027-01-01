@@ -39,12 +39,12 @@ OCPerformTest >> doPerformOldSmallFrame [
 		withArguments: (Array new: 15)
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 OCPerformTest >> testPerformWithArgsLargeFrame [
 	self doPerformOldLargeFrame
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 OCPerformTest >> testPerformWithArgsSmallFrame [
 	self doPerformOldSmallFrame
 ]

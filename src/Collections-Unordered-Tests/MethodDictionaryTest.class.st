@@ -119,7 +119,7 @@ MethodDictionaryTest >> setUp [
 	nonEmptyDict at: #nonEmpty put: (self class >> #nonEmpty)
 ]
 
-{ #category : 'requirement' }
+{ #category : 'requirements' }
 MethodDictionaryTest >> speciesClass [
 	^ MethodDictionary
 ]

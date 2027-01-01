@@ -1,62 +1,33 @@
 "
-I am a command to inspect given package.
-
-Internal Representation and Key Implementation Points.
-
-Instance Variables
-
-package:		<Package>
+Opens an inspector on the last selected package.
 "
 Class {
 	#name : 'SycInspectPackageCommand',
-	#superclass : 'CmdCommand',
-	#instVars : [
-		'package'
-	],
+	#superclass : 'SycPackageCommand',
 	#category : 'SystemCommands-PackageCommands',
 	#package : 'SystemCommands-PackageCommands'
 }
 
 { #category : 'testing' }
-SycInspectPackageCommand class >> canBeExecutedInContext: aToolContext [
-	^aToolContext isPackageSelected
+SycInspectPackageCommand >> canBeExecuted [
+
+	^ context isAboutBrowserItemType: Package
 ]
 
-{ #category : 'activation' }
-SycInspectPackageCommand class >> fullBrowserMenuActivation [
+{ #category : 'execution' }
+SycInspectPackageCommand >> executeRefactoring [
 
-	<classAnnotation>
-	^ CmdContextMenuActivation
-		  byItemOf: CmdExtraMenuGroup
-		  for: Package asCalypsoItemContext
+	(Smalltalk tools toolNamed: #inspector) openOn: context lastSelectedPackage
 ]
 
 { #category : 'accessing' }
-SycInspectPackageCommand >> defaultMenuIconName [
+SycInspectPackageCommand >> iconName [
+
 	^ #inspect
 ]
 
 { #category : 'accessing' }
-SycInspectPackageCommand >> defaultMenuItemName [
-	^'Inspect'
-]
+SycInspectPackageCommand >> name [
 
-{ #category : 'accessing' }
-SycInspectPackageCommand >> description [
-
-	^ 'Inspect package'
-]
-
-{ #category : 'execution' }
-SycInspectPackageCommand >> execute [
-
-	(Smalltalk tools toolNamed: #inspector) openOn: package
-]
-
-{ #category : 'execution' }
-SycInspectPackageCommand >> prepareFullExecutionInContext: aToolContext [
-
-	super prepareFullExecutionInContext: aToolContext.
-
-	package := aToolContext lastSelectedPackage
+	^ 'Inspect'
 ]

@@ -4,6 +4,8 @@ A custom transform morph for a morphic based tree
 Class {
 	#name : 'MorphTreeTransformMorph',
 	#superclass : 'TransformMorph',
+	#traits : 'TMorphicWidget',
+	#classTraits : 'TMorphicWidget classTrait',
 	#category : 'Morphic-Widgets-Tree',
 	#package : 'Morphic-Widgets-Tree'
 }
@@ -166,7 +168,7 @@ MorphTreeTransformMorph >> topVisibleRowForCanvas: aCanvas startingAt: aPos [
         ^ self rowAtLocation: (aCanvas clipRect topLeft) startingAt: aPos
 ]
 
-{ #category : 'testing' }
+{ #category : 'stepping' }
 MorphTreeTransformMorph >> wantsSteps [
 	^ false
 ]

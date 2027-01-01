@@ -9,7 +9,7 @@ Class {
 	#tag : 'Potential Bugs'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReUnaryAccessingMethodWithoutReturnRule class >> checksMethod [
 	^ true
 ]
@@ -25,7 +25,7 @@ ReUnaryAccessingMethodWithoutReturnRule class >> ruleName [
 	^ 'Unary "accessing" method without explicit return'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReUnaryAccessingMethodWithoutReturnRule class >> uniqueIdentifierName [
 
 	^ 'UnaryAccessingMethodWithoutReturnRule'
@@ -36,5 +36,6 @@ ReUnaryAccessingMethodWithoutReturnRule >> basicCheck: aMethod [
 
 	(aMethod numArgs > 0 or: [ aMethod isAbstract ]) ifTrue: [ ^ false ].
 	(aMethod protocolName beginsWith: 'accessing') ifFalse: [ ^ false ].
+	(aMethod selector = #initialize) ifTrue: [ ^ false ].
 	^ aMethod ast withAllChildren noneSatisfy: [ :each | each isReturn ]
 ]

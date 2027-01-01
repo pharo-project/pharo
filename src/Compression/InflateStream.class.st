@@ -270,15 +270,6 @@ InflateStream >> decodeValueFrom: table [
 	^value
 ]
 
-{ #category : 'private' }
-InflateStream >> decompressAll [
-	"Profile the decompression speed"
-	[self atEnd] whileFalse:[
-		position := readLimit.
-		self next "Provokes decompression"
-	]
-]
-
 { #category : 'inflating' }
 InflateStream >> decompressBlock: llTable with: dTable [
 	"Process the compressed data in the block.
@@ -326,6 +317,12 @@ InflateStream >> decompressBlock: llTable with: dTable [
 InflateStream >> distanceMap [
 	"This is used by the fast decompressor"
 	^nil
+]
+
+{ #category : 'private' }
+InflateStream >> errorBadBlock [
+
+	^ self error: 'Bad block format'
 ]
 
 { #category : 'private' }
@@ -682,23 +679,16 @@ InflateStream >> reset [
 	position := readLimit := 0.
 	sourcePos := 0.
 	bitBuf := bitPos := 0.
-	state := 0
+	state := StateNewBlock.
+	sourceStream ifNotNil: [
+		sourceStream reset.
+		self getFirstBuffer ]
 ]
 
 { #category : 'accessing' }
 InflateStream >> size [
 	"This is a compressed stream - we don't know the size beforehand"
 	^self shouldNotImplement
-]
-
-{ #category : 'accessing' }
-InflateStream >> sourceLimit [
-	^sourceLimit
-]
-
-{ #category : 'positioning' }
-InflateStream >> sourcePosition [
-	^sourcePos
 ]
 
 { #category : 'accessing' }

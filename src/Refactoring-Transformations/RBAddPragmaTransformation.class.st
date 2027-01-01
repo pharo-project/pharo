@@ -76,7 +76,7 @@ RBAddPragmaTransformation >> checkPreconditions [
 	self eagerlyCheckApplicabilityPreconditions 
 ]
 
-{ #category : 'preconditions' }
+{ #category : 'condition definitions' }
 RBAddPragmaTransformation >> classExist [
 
 	^ RBCondition
@@ -93,7 +93,7 @@ RBAddPragmaTransformation >> pragma: aString inMethod: aSelector inClass: aClass
 	pragma := aString
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 RBAddPragmaTransformation >> privateTransform [
 	"the transformation is straighforward: just add the node at the last position of the method.
 	 #todo the case in which the context is a block"

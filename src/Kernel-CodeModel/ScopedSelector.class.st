@@ -76,7 +76,7 @@ ScopedSelector >> bindAliasIn: aClass [
 
 	"Prevent conflicts!"
 	existingMethod := aClass methodDict at: self symbol ifAbsent: [ nil ].
-	isLegacyExtension := Extension allowMigration and: [existingMethod notNil and: [ existingMethod isExtension ] ].
+	isLegacyExtension := Extension allowMigration and: [existingMethod isNotNil and: [ existingMethod isExtension ] ].
 
 	locallyDefined := (aClass includesSelector: self symbol) and: [ isLegacyExtension not ].
 	methodsInConflict := locallyDefined
@@ -231,7 +231,7 @@ ScopedSelector >> lookupAliasedMethodOnReceiverClass: aClass lookupClass: lookup
 	theLookupClass := lookupClass ifNil: [ aClass ].
 
 	allVisibleExtensions := owner visibleExtensions.
-	[ theLookupClass notNil ] whileTrue: [
+	[ theLookupClass isNotNil ] whileTrue: [
 			| allVisibleExtensionsForThisClass |
 			
 			"For each class, look for a normal method or an extension with my same name.

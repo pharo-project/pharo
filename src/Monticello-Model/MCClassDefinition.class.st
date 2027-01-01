@@ -209,7 +209,8 @@ MCClassDefinition >> createClassInEnvironment: anEnvironent [
 			  comment: comment stamp: self commentStamp;
 			  package: self packageName;
 			  tag: self tagName;
-			  environment: targetEnvironment ] ]
+			  environment: targetEnvironment.
+		  superClass ifNotNil: [ builder superclassBinding: (self class environment associationAt: superclassName) ] ] ]
 		  on: Warning , DuplicatedVariableError
 		  do: [ :ex | ex resume ]
 ]
@@ -221,10 +222,7 @@ MCClassDefinition >> createVariableFromString: aString [
 		  on: Error
 		  do: [ "if an error happens, we parse the slot definition to an ast.
 			and create a UndefinedSlot"
-				  | ast slotName |
-				  ast := OCParser parseExpression: aString.
-				  slotName := ast receiver value.
-				  UndefinedSlot named: slotName ast: ast ]
+				  UndefinedSlot fromAST: (OCParser parseExpression: aString) ]
 ]
 
 { #category : 'printing' }
@@ -261,8 +259,8 @@ MCClassDefinition >> hasTraitComposition [
 { #category : 'comparing' }
 MCClassDefinition >> hash [
 
-	^ ((((((name hash bitXor: superclassName hash) bitXor: traitComposition hash) bitXor: classTraitComposition hash) bitXor: packageName hash) bitXor:
-		    tagName hash) bitXor: type hash) bitXor: variables hash
+	^ ((((((name hash bitXor: superclassName hash) bitXor: traitComposition hash) bitXor: classTraitComposition hash) bitXor:
+		     packageName hash) bitXor: tagName hash) bitXor: type hash) bitXor: self sortedVariables hash
 ]
 
 { #category : 'initialization' }
@@ -371,7 +369,8 @@ MCClassDefinition >> loadWithLoader: aLoader [
 					comment: comment stamp: self commentStamp;
 					package: self packageName;
 					tag: self tagName;
-					environment: targetEnvironment ] ]
+					environment: targetEnvironment.
+				superClass ifNotNil: [ builder superclassBinding: (self class environment associationAt: superclassName) ] ] ]
 				on: Warning , DuplicatedVariableError
 				do: [ :ex |
 					aLoader isStrict
@@ -419,7 +418,7 @@ MCClassDefinition >> poolDictionaries [
 { #category : 'accessing' }
 MCClassDefinition >> poolDictionaryNames: poolArray [
 
-	self addVariables: poolArray asSortedCollection ofType: MCPoolImportDefinition
+	self addVariables: poolArray ofType: MCPoolImportDefinition
 ]
 
 { #category : 'copying' }
@@ -437,12 +436,14 @@ MCClassDefinition >> printClassDefinitionOn: stream [
 		stream
 			nextPutAll: self className;
 			nextPutAll: ' class';
-			cr; tab.
+			newLine;
+			tab.
 		self hasClassTraitComposition ifTrue: [
 			stream 
 				nextPutAll: 'uses: ';
 		 		nextPutAll: self classTraitCompositionString;
-				cr; tab ].
+				newLine;
+				tab ].
 		stream
 			nextPutAll: 'instanceVariableNames: ';
 			store: self classInstanceVariablesString
@@ -455,7 +456,8 @@ MCClassDefinition >> printDefinitionBodyOn: stream [
 		stream
 			nextPutAll: 'uses: ';
 			nextPutAll: self classTraitCompositionString;
-			cr; tab ].
+			newLine;
+			tab ].
 	stream
 		nextPutAll: ' instanceVariableNames: '; 
 		store: self classInstanceVariablesString
@@ -468,22 +470,27 @@ MCClassDefinition >> printDefinitionOn: stream [
 			nextPutAll: self kindOfSubclass;
 			nextPut: $# ;
 			nextPutAll: self className;
-			cr; tab.
+			newLine;
+			tab.
 		self hasTraitComposition ifTrue: [
 			stream 
 				nextPutAll: 'uses: ';
 		 		nextPutAll: self traitCompositionString;
-				cr; tab ].
+				newLine;
+				tab ].
 		stream
 			nextPutAll: 'instanceVariableNames: ';
 			store: self instanceVariablesString;
-			cr; tab;
+			newLine;
+			tab;
 			nextPutAll: 'classVariableNames: ';
 			store: self classVariablesString;
-			cr; tab;
+			newLine;
+			tab;
 			nextPutAll: 'poolDictionaries: ';
 			store: self sharedPoolsString;
-			cr; tab;
+			newLine;
+			tab;
 			nextPutAll: 'category: ';
 			store: self category asString
 ]
@@ -492,7 +499,9 @@ MCClassDefinition >> printDefinitionOn: stream [
 MCClassDefinition >> printMetaDefinitionOn: stream [
 	stream 
 		nextPutAll: self className;
-		nextPutAll: ' class'; cr; tab.
+		nextPutAll: ' class';
+		newLine;
+		tab.
 	self printDefinitionBodyOn: stream
 ]
 
@@ -519,7 +528,7 @@ MCClassDefinition >> sharedPoolsString [
 	^ self stringForSortedVariablesOfType: #isPoolImport
 ]
 
-{ #category : 'accessing' }
+{ #category : 'comparing' }
 MCClassDefinition >> sortKey [
 	^ self className
 ]

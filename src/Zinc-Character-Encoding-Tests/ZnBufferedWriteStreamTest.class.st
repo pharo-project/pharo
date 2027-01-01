@@ -43,16 +43,20 @@ ZnBufferedWriteStreamTest >> testWritingOverflow [
 
 { #category : 'tests' }
 ZnBufferedWriteStreamTest >> testWritingReset [
+	"Use a temporary file and delete it, so that the test leaves no file behind"
 
 	| file writeStream readStream |
-	file := 'test.txt' asFileReference ensureCreateFile.
+	file := (FileReference newTempFilePrefix: 'ZnBufferedWriteStreamTest-' suffix: '.txt') ensureCreateFile.
+	[
+		writeStream := file binaryWriteStream.
+		writeStream nextPutAll: 'pedro'.
+		writeStream reset.
+		writeStream nextPutAll: 'pha'.
+		writeStream close.
 
-	writeStream := file binaryWriteStream.
-	writeStream nextPutAll: 'pedro'.
-	writeStream reset.
-	writeStream nextPutAll: 'pha'.
-	writeStream close.
-
-	readStream := file readStream.
-	self assert: readStream contents equals: 'pharo'
+		readStream := file readStream.
+		self assert: readStream contents equals: 'pharo' ]
+		ensure: [
+			readStream ifNotNil: [ readStream close ].
+			file ensureDelete ]
 ]

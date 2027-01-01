@@ -21,6 +21,8 @@ AbstractFileReference >> , extension [
 AbstractFileReference >> / aString [
 	"aString is either a file or path.  If aString is relative, it is appended to the receiver, if it is absolute, an instance of the receiver with the path is answered"
 
+	"an empty string would be read as the root"
+	aString = '' ifTrue: [ ^ self ].
 	^ self withPath: (self path resolvePath: (self fileSystem pathFromString: aString))
 ]
 
@@ -820,6 +822,8 @@ AbstractFileReference >> resolve [
 
 { #category : 'navigating' }
 AbstractFileReference >> resolve: anObject [
+	"an empty string would be read as the root. The string is the receiver of =, because an empty ByteArray or Text answers that it is equal to an empty string"
+	'' = anObject ifTrue: [ ^ self ].
 	^ anObject asResolvedBy: self
 ]
 
@@ -878,8 +882,10 @@ AbstractFileReference >> withPath: newPath [
 
 { #category : 'copying' }
 AbstractFileReference >> withoutExtension [
-  "Returns the new reference based on receiver with fullname without its extension"
+  "Returns the new reference based on receiver with fullname without its extension.
+  A file such as .profile has no name before the extension: answer the receiver"
 
+  self basenameWithoutExtension ifEmpty: [ ^ self ].
   ^  (self parent / self basenameWithoutExtension)
 ]
 

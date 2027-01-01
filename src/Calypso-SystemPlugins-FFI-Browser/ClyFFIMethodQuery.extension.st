@@ -1,8 +1,8 @@
 Extension { #name : 'ClyFFIMethodQuery' }
 
 { #category : '*Calypso-SystemPlugins-FFI-Browser' }
-ClyFFIMethodQuery >> decorateMethodGroupTableCell: anItemCellMorph of: groupItem [
-	super decorateMethodGroupTableCell: anItemCellMorph of: groupItem.
+ClyFFIMethodQuery >> decorateMethodGroupTableCell: aRowDecoration of: groupItem [
+	super decorateMethodGroupTableCell: aRowDecoration of: groupItem.
 
-	anItemCellMorph definitionIcon: #recoverLostChanges
+	aRowDecoration definitionIcon: #recoverLostChanges
 ]

@@ -21,15 +21,7 @@ Class {
 	#package : 'Calypso-SystemPlugins-MethodDiffTool'
 }
 
-{ #category : 'activation' }
-ClyMethodDiffToolMorph class >> browserTabActivation [
-	"This declaration specifies that in any browser when methods are selected, a diff tool will be available in a tab."
-
-	<classAnnotation>
-	^ClyTabActivationStrategyAnnotation for: ClyMethod asCalypsoItemContext
-]
-
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ClyMethodDiffToolMorph class >> shouldBeActivatedInContext: aBrowserContext [
 	^aBrowserContext selectedMethods size > 1
 ]

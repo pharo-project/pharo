@@ -1,47 +1,39 @@
 "
-I am a command to push down given methods
+Push down methods.
 "
 Class {
 	#name : 'SycPushDownMethodCommand',
-	#superclass : 'SycRefactoringMethodCommand',
-	#instVars : [
-		'refactoringScopes'
-	],
+	#superclass : 'SycMethodRefactoringCommand',
 	#category : 'SystemCommands-MethodCommands',
 	#package : 'SystemCommands-MethodCommands'
 }
 
-{ #category : 'execution' }
+{ #category : 'converting' }
 SycPushDownMethodCommand >> asRefactorings [
 
 	^ self shouldNotImplement
 ]
 
+{ #category : 'execution' }
+SycPushDownMethodCommand >> executeRefactoring [
+
+	^ ((RePushDownMethodDriver newApplication: self application) model: model scopes: self refactoringScopes pushDownMethods: self methods) runRefactoring
+]
+
 { #category : 'accessing' }
-SycPushDownMethodCommand >> defaultMenuIconName [
+SycPushDownMethodCommand >> iconName [
+
 	^ #down
 ]
 
 { #category : 'accessing' }
-SycPushDownMethodCommand >> defaultMenuItemName [
-	^'Push down'
+SycPushDownMethodCommand >> name [
+
+	^ 'Push down'
 ]
 
 { #category : 'accessing' }
-SycPushDownMethodCommand >> description [
+SycPushDownMethodCommand >> order [
 
-	^ 'Push down methods.'
-]
-
-{ #category : 'execution' }
-SycPushDownMethodCommand >> executeRefactorings [
-
-	^ ((RePushDownMethodDriver newApplication: self application) model: model scopes: refactoringScopes pushDownMethods: methods)
-		  runRefactoring
-]
-
-{ #category : 'execution' }
-SycPushDownMethodCommand >> prepareFullExecutionInContext: aToolContext [
-	super prepareFullExecutionInContext: aToolContext.
-	refactoringScopes := aToolContext refactoringScopes
+	^ 20
 ]

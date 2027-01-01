@@ -48,7 +48,7 @@ RBAddClassCommentTransformation >> comment: aString in: aClassName [
 	comment := aString
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 RBAddClassCommentTransformation >> privateTransform [
 
 	self definingClass comment: comment

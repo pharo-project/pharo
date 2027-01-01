@@ -1,3 +1,6 @@
+"
+Scope the browser to the packages selected in a dialog.
+"
 Class {
 	#name : 'ClySwitchToScopedModeCommand',
 	#superclass : 'ClyBrowserCommand',
@@ -9,22 +12,21 @@ Class {
 	#tag : 'Commands-Packages'
 }
 
-{ #category : 'activation' }
-ClySwitchToScopedModeCommand class >> fullBrowserMenuActivation [
-	<classAnnotation>
+{ #category : 'execution' }
+ClySwitchToScopedModeCommand >> executeRefactoring [
 
-	^CmdContextMenuActivation byRootGroupItemFor: ClyFullBrowserPackageContext
+	self browser switchToPackageScopeOf: packages
+]
+
+{ #category : 'testing' }
+ClySwitchToScopedModeCommand >> isAvailableInMenuOf: aToolContext [
+
+	^ aToolContext isFullBrowserPackageContext
 ]
 
 { #category : 'accessing' }
-ClySwitchToScopedModeCommand >> defaultMenuItemName [
+ClySwitchToScopedModeCommand >> name [
 	^'Set up scope'
-]
-
-{ #category : 'execution' }
-ClySwitchToScopedModeCommand >> execute [
-
-	browser switchToPackageScopeOf: packages
 ]
 
 { #category : 'accessing' }
@@ -38,14 +40,12 @@ ClySwitchToScopedModeCommand >> packages: anObject [
 ]
 
 { #category : 'execution' }
-ClySwitchToScopedModeCommand >> prepareFullExecutionInContext: aBrowserContext [
+ClySwitchToScopedModeCommand >> prepareFullExecution [
 
-	| items |
-	super prepareFullExecutionInContext: aBrowserContext.
-	items := aBrowserContext selectedPackageItems collect: [ :e | e actualObject ].
+	super prepareFullExecution.
 	packages := StBrowserSearchPresenter searchConfiguring: [ :presenter :dialog |
-		            dialog title: 'Select package scope'.
-		            presenter
-			            items: (self browser itemsForQuery: ClyAllPackagesQuery sorted);
-			            multipleSelection ]
+			            dialog title: 'Select package scope'.
+			            presenter
+				            items: (self browser itemsForQuery: ClyAllPackagesQuery sorted);
+				            multipleSelection ]
 ]

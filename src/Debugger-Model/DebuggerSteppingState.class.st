@@ -8,9 +8,3 @@ Class {
 	#package : 'Debugger-Model',
 	#tag : 'Core'
 }
-
-{ #category : 'accessing' }
-DebuggerSteppingState >> default [
-
-	^ nil
-]

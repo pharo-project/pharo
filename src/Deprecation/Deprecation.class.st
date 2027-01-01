@@ -37,29 +37,6 @@ Class {
 	#tag : 'Exceptions'
 }
 
-{ #category : 'logging' }
-Deprecation class >> deprecationsWhile: aBlock [
-	"returns a log of all deprecated methods seen while executing aBlock"
-	| oldLog result |
-	oldLog := log.
-	log := Set new.
-	aBlock value.
-	result := log.
-	oldLog ifNotNil: [oldLog addAll: result].
-	log := oldLog.
-	^result
-]
-
-{ #category : 'handling' }
-Deprecation >> defaultAction [
-    RecursionStopper during: [
-        self class addLog: self.
-        self showWarning ifTrue: [ self logTranscript ].
-        self raiseWarning ifTrue: [ super defaultAction ].
-        self shouldTransform ifTrue: [ self transform ]
-    ]
-]
-
 { #category : 'private' }
 Deprecation >> logTranscript [
 	DeprecationPerformedNotification signal: self messageText
@@ -101,6 +78,5 @@ Deprecation >> transform [
 		node replaceWith: rewriteRule tree.
 		aMethod origin
 			compile: aMethod ast formattedCode
-			classified: aMethod protocol.
-		self class addLog: self ]
+			classified: aMethod protocol ]
 ]

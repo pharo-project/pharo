@@ -161,7 +161,7 @@ RePullUpMethodDriver >> gatherUserInput [
 	^ true
 ]
 
-{ #category : 'initialization' }
+{ #category : 'testing' }
 RePullUpMethodDriver >> hasFailedBehaviorPreservingPreconditions [
 
 	notOverrides := refactoring preconditionNoOverrides.
@@ -190,7 +190,7 @@ RePullUpMethodDriver >> labelBasedOnBreakingChanges [
 		  refactoring failedBreakingChangePreconditions do: [ :cond |
 			  cond check ifFalse: [
 				  cond violationMessageOn: stream.
-				  stream cr ] ].
+				  stream newLine ] ].
 		  stream nextPutAll: 'Select the strategies to apply' ]
 ]
 

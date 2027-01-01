@@ -17,17 +17,25 @@ Class {
 	#package : 'BaselineOfDisplay'
 }
 
-{ #category : 'baseline' }
+{ #category : 'baselines' }
 BaselineOfDisplay >> baseline: spec [
 
 	<baseline>
 	spec for: #common do: [
+			"The BMP tests decode their images from Base64"
+			spec baseline: 'ZincCharacterEncoding' with: [ spec loads: #Core ].
+
 			spec
 				package: 'Colors';
 				package: 'Graphics-Display Objects';
 				package: 'Graphics-Primitives' with: [ spec requires: 'Graphics-Display Objects' ];
 				package: 'Graphics-Transformations';
-				package: 'Graphics-Files' ]
+				package: 'Graphics-Files';
+				package: 'Graphics-Tests' with: [ spec requires: #( 'Graphics-Primitives' 'Graphics-Files' 'ZincCharacterEncoding' ) ].
+			spec
+				group: 'default' with: #( 'Core' 'Graphics-Files' );
+				group: 'Core' with: #( 'Colors' 'Graphics-Display Objects' 'Graphics-Primitives' 'Graphics-Transformations' );
+				group: 'Tests' with: #( 'default' 'Graphics-Tests' ) ]
 ]
 
 { #category : 'accessing' }

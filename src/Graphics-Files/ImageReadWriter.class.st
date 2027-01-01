@@ -377,7 +377,7 @@ ImageReadWriter >> position: anInteger [
 	^stream position: anInteger
 ]
 
-{ #category : 'stream access' }
+{ #category : 'accessing' }
 ImageReadWriter >> size [
 
 	^stream size

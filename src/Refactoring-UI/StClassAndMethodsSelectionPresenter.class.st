@@ -53,7 +53,6 @@ StClassAndMethodsSelectionPresenter >> baseClassName: aString [
 	textInput text: aString
 ]
 
-
 { #category : 'accessing' }
 StClassAndMethodsSelectionPresenter >> basePackageName: aString [
 
@@ -64,6 +63,13 @@ StClassAndMethodsSelectionPresenter >> basePackageName: aString [
 StClassAndMethodsSelectionPresenter >> basePackageTagName: aString [
 
 	tagPresenter selectItem: aString
+]
+
+{ #category : 'accessing' }
+StClassAndMethodsSelectionPresenter >> baseSuperclass: aClass [
+	"Start the superclass list on aClass, the superclass of the class to copy"
+
+	selectedSuperclassPresenter selectItem: aClass
 ]
 
 { #category : 'accessing' }

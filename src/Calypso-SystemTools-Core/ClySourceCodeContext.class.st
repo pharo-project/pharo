@@ -37,6 +37,21 @@ Class {
 	#tag : 'Editors-Methods'
 }
 
+{ #category : 'commands' }
+ClySourceCodeContext class >> calypsoSystemToolsCoreCommandsIn: aCommandMap [
+
+	<calypsoCommands>
+	(aCommandMap contextMenu group: SycSourceCodeMenuGroup)
+		add: ClyRequestMethodPackageForEditorCommand;
+		add: ClyRequestProtocolForEditorCommand;
+		add: ClyResetProtocolForEditorCommand.
+	aCommandMap shortcuts
+		add: SycInspectVariableValueCommand key: $i meta;
+		addMenuOf: SycSourceCodeMenuGroup key: $t meta;
+		add: SycRenameClassCommand2 key: $r meta;
+		add: SycRenameVariableCommand key: $r meta
+]
+
 { #category : 'instance creation' }
 ClySourceCodeContext class >> for: anEditorTool selectedNode: aProgramNode [
 
@@ -44,18 +59,67 @@ ClySourceCodeContext class >> for: anEditorTool selectedNode: aProgramNode [
 		selectedSourceNode: aProgramNode
 ]
 
+{ #category : 'commands' }
+ClySourceCodeContext class >> systemCommandsSourceCodeCommandsIn: aCommandMap [
+
+	<calypsoCommands>
+	(aCommandMap contextMenu group: SycSourceCodeMenuGroup)
+		add: SycAbstractAllInstVarAccessorsCommand;
+		add: SycAbstractVariableCommand;
+		add: SycAddMessageArgumentCommand;
+		add: SycAddNewProtocolCommand;
+		add: SycCategorizeAllUnclassifiedMethodsCommand;
+		add: SycConvertTempToInstVarCommand;
+		add: SycDeprecateMessageCommand;
+		add: SycExtractMethodAndOccurrencesCommand;
+		add: SycExtractMethodCommand;
+		add: SycExtractSetUpCommand;
+		add: SycExtractTempCommand;
+		add: SycFindAndReplaceMethodCommand;
+		add: SycFormatSourceCodeCommand;
+		add: SycGenerateAllInstVarAccessorsCommand;
+		add: SycGenerateVariableAccessorCommand;
+		add: SycGenerateVariableAccessorsWithLazyInitializationCommand;
+		add: SycInlineIntoLocalSendersMessageCommand;
+		add: SycInlineMethodCommand;
+		add: SycInlineTempCommand;
+		add: SycInspectNodeCommand;
+		add: SycMergeVariableCommand;
+		add: SycMigrateReferencesOfClassCommand;
+		add: SycMoveInstanceVariableToClassSideCommand;
+		add: SycMoveTempDefinitionCommand;
+		add: SycNewExtractMethodCommand;
+		add: SycProtectVariableCommand;
+		add: SycPushDownVariableCommand;
+		add: SycPushUpVariableCommand;
+		add: SycRealizeClassCommand;
+		add: SycRemoveAllSendersCommand;
+		add: SycRemoveClassCommand;
+		add: SycRemoveEmptyMethodTagsCommand;
+		add: SycRemoveMessageArgumentCommand;
+		add: SycRemoveVariablesCommand;
+		add: SycRenameArgOrTempCommand;
+		add: SycRenameArgOrTempCommand2;
+		add: SycRenameClassCommand;
+		add: SycRenameClassCommand2;
+		add: SycRenameMessageCommand;
+		add: SycRenameVariableCommand;
+		add: SycReplaceMessageCommand;
+		add: SycRunTestCommand;
+		add: SycShowLocalSendersCommand.
+	(aCommandMap contextMenu group: SycSourceCodeQueryMenuGroup)
+		add: SycBrowseClassCommand;
+		add: SycBrowseVariableCommand;
+		add: SycInspectVariableValueCommand.
+	aCommandMap shortcuts
+		add: SycExtractMethodAndOccurrencesCommand key: $e meta , $m meta;
+		add: SycExtractMethodCommand key: $e meta , $m meta;
+		add: SycNewExtractMethodCommand key: $e meta , $m meta , $t meta
+]
+
 { #category : 'user requests' }
 ClySourceCodeContext >> confirmUnusedVariablesInDefiningClass: variables [
 	^self browser confirmUnusedVariablesInDefiningClass: variables
-]
-
-{ #category : 'command execution' }
-ClySourceCodeContext >> executeCommand: aCommand by: aCommandActivator [
-
-	aCommand isComplexRefactoring ifTrue: [
-		aCommand confirmRefactoringInContext: self by: aCommandActivator].
-
-	aCommand execute
 ]
 
 { #category : 'testing' }
@@ -67,7 +131,7 @@ ClySourceCodeContext >> hasUnacceptedEdits [
 ClySourceCodeContext >> isArgOrTempVariableSelected [
 
 	| sourceNode |
-	sourceNode := self selectedSourceNode.
+	sourceNode := self selectedSourceNode ifNil: [ ^ false ].
 	^ sourceNode isTempVariable or: [ sourceNode isArgumentVariable ]
 ]
 
@@ -85,28 +149,28 @@ ClySourceCodeContext >> isAssignmentSelected [
 ClySourceCodeContext >> isClassSelected [
 
 	| node |
-	node := self selectedSourceNode.
-	node isVariable ifFalse: [ ^false ].
+	node := self selectedSourceNode ifNil: [ ^ false ].
+	node isVariable ifFalse: [ ^ false ].
 
-	^node binding isLiteralVariable
+	^ node binding isLiteralVariable
 		and: [ node binding isGlobalClassNameBinding ]
 ]
 
 { #category : 'testing' }
 ClySourceCodeContext >> isGlobalVariableSelected [
-	| node binding |
-	node := self selectedSourceNode.
-	node isVariable ifFalse: [ ^false ].
 
-	binding := node binding.
+	| node |
+	node := self selectedSourceNode ifNil: [ ^ false ].
+	node isVariable ifFalse: [ ^ false ].
 
-	^binding isGlobalVariable
+	^ node binding isGlobalVariable
 ]
 
 { #category : 'testing' }
 ClySourceCodeContext >> isMessageSelected [
 
-	^self selectedSourceNode isMessage
+	self selectedSourceNode ifNil: [ ^ false ].
+	^ self selectedSourceNode isMessage
 ]
 
 { #category : 'testing' }
@@ -115,18 +179,31 @@ ClySourceCodeContext >> isMethodSelected [
 ]
 
 { #category : 'testing' }
+ClySourceCodeContext >> isSourceCodeContext [
+
+	^ true
+]
+
+{ #category : 'testing' }
 ClySourceCodeContext >> isTempVariableSelected [
+
+	self selectedSourceNode ifNil: [ ^ false ].
 	^ self selectedSourceNode isTempVariable
 ]
 
 { #category : 'testing' }
-ClySourceCodeContext >> isVariableSelected [
-	| node |
-	self isClassSelected ifTrue: [ ^ false ].
-	node := self selectedSourceNode.
-	node isVariable ifFalse: [ ^ false ].
+ClySourceCodeContext >> isTestMethodSelected [
 
-	^ node isLiteralVariable | node isInstanceVariable
+	^ false
+]
+
+{ #category : 'testing' }
+ClySourceCodeContext >> isVariableSelected [
+
+	self selectedSourceNode ifNil: [ ^ false ].
+	self isClassSelected ifTrue: [ ^ false ].
+	^ self selectedSourceNode isVariable
+		and: [ self selectedSourceNode isLiteralVariable | self selectedSourceNode isInstanceVariable ]
 ]
 
 { #category : 'selection' }

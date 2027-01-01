@@ -32,6 +32,22 @@ MemoryFileSystemTest >> testCurrentEqual [
 ]
 
 { #category : 'tests' }
+MemoryFileSystemTest >> testEnsureCreateDirectoryIgnoresConcurrentDirectoryExists [
+
+	| storeClass store path |
+	storeClass := MemoryStore newAnonymousSubclass.
+	storeClass compile: 'exists: aPath
+		(aPath basename = ''plonk'') ifTrue: [ ^ false ].
+		^ super exists: aPath'.
+	store := storeClass new.
+	path := Path * 'plonk'.
+	store createDirectory: path.
+
+	store ensureCreateDirectory: path.
+	self assert: (store isDirectory: path)
+]
+
+{ #category : 'tests' }
 MemoryFileSystemTest >> testIsMemoryFileSystem [
 	self assert: filesystem isMemoryFileSystem
 ]

@@ -8,28 +8,6 @@ SystemWindow >> basicTaskThumbnailOfSize: thumbExtent [
 ]
 
 { #category : '*Morphic-Widgets-Taskbar' }
-SystemWindow >> canBeMovedToLeft [
-
-
-	self worldTaskbar ifNil: [ ^ false ].
-	^ self worldTaskbar canMoveLeft: self
-]
-
-{ #category : '*Morphic-Widgets-Taskbar' }
-SystemWindow >> canBeMovedToRight [
-
-	self worldTaskbar ifNil: [ ^ false ].
-	^ self worldTaskbar canMoveRight: self
-]
-
-{ #category : '*Morphic-Widgets-Taskbar' }
-SystemWindow >> isTaskbarPresent [
-	"Answer whether there is a taskbar in the world."
-
-	^self worldTaskbar isNotNil
-]
-
-{ #category : '*Morphic-Widgets-Taskbar' }
 SystemWindow >> minimizeAfterGeneratingThumbnail [
 	"Minimize the window after thumbnail generation."
 
@@ -126,12 +104,12 @@ SystemWindow >> taskbarButtonLeft: aButton event: evt in: aMorph [
 SystemWindow >> taskbarButtonMenu: aMenu [
 	"Answer the menu for the task bar button."
 
-	| menu theme submenu  moveSubmenu |
+	| menu theme submenu |
 	theme :=  self theme.
 	menu := theme newMenuIn: self for: self.
 
 	menu
-		addToggle: 'Restore' translated
+		addToggle: 'Restore'
 		target: self
 		selector: #restore
 		getStateSelector: nil
@@ -141,7 +119,7 @@ SystemWindow >> taskbarButtonMenu: aMenu [
 		font: theme menuFont.
 
 	menu
-		addToggle: 'Minimize' translated
+		addToggle: 'Minimize'
 		target: self
 		selector: #minimize
 		getStateSelector: nil
@@ -151,7 +129,7 @@ SystemWindow >> taskbarButtonMenu: aMenu [
 		font: theme menuFont.
 
 	menu
-		addToggle: 'Maximize' translated
+		addToggle: 'Maximize'
 		target: self
 		selector: #maximize
 		getStateSelector: nil
@@ -162,79 +140,55 @@ SystemWindow >> taskbarButtonMenu: aMenu [
 
 	menu addLine.
 
-	moveSubmenu := theme newMenuIn: self for: self.
-	menu
-		add: 'Move'
-		iconFormSet: (self iconFormSetNamed: #blank)
-		subMenu: moveSubmenu.
-	moveSubmenu
-		addToggle: 'Move left' translated
-		target: self
-		selector: #taskbarMoveLeft
-		getStateSelector: nil
-		enablementSelector: #canBeMovedToLeft.
-	moveSubmenu
-		addToggle: 'Move right' translated
-		target: self
-		selector: #taskbarMoveRight
-		getStateSelector: nil
-		enablementSelector: #canBeMovedToRight.
-	moveSubmenu
-		addToggle: 'Move to...' translated
-		target: self
-		selector: #taskbarMoveTo
-		getStateSelector: nil.
-	menu addLine.
-
 	submenu := theme newMenuIn: self for: self.
 	menu
 		add: 'Close all'
 		iconFormSet: self theme windowCloseFormSet
 		subMenu: submenu.
 	submenu
-		addToggle: 'all windows' translated
+		addToggle: 'all windows'
 		target: self
 		selector: #taskbarCloseAllWindows
 		getStateSelector: nil
 		enablementSelector: true.
 	submenu
-		addToggle: 'windows to left' translated
+		addToggle: 'windows to left'
 		target: self
 		selector: #taskbarCloseAllToLeft
 		getStateSelector: nil
 		enablementSelector: true.
 	submenu
-		addToggle: 'windows to right' translated
+		addToggle: 'windows to right'
 		target: self
 		selector: #taskbarCloseAllToRight
 		getStateSelector: nil
 		enablementSelector: true.
 	submenu
-		addToggle: 'windows like this' translated
+		addToggle: 'windows like this'
 		target: self
 		selector: #taskbarCloseAllLikeThis
 		getStateSelector: nil
 		enablementSelector: true.
 	submenu
-		addToggle: 'unchanged windows' translated
+		addToggle: 'unchanged windows'
 		target: self currentWorld
 		selector: #closeAllUnchangedWindows
 		getStateSelector: nil
 		enablementSelector: true.
 	submenu
-		addToggle: 'hidden windows' translated
+		addToggle: 'hidden windows'
 		target: self
 		selector: #taskbarCloseHiddenWindows
 		getStateSelector: nil
 		enablementSelector: true.	submenu
-		addToggle: 'close all debuggers' translated
+		addToggle: 'close all debuggers'
 		target: OupsDebuggerSystem
 		selector: #closeAllDebuggers
 		getStateSelector: nil
 		enablementSelector: true.
 
 	menu
-		addToggle: 'Close' translated
+		addToggle: 'Close'
 		target: self
 		selector: #closeBoxHit
 		getStateSelector: nil
@@ -341,15 +295,4 @@ SystemWindow >> taskbarThumbnailExtent [
 	^self isMinimized
 		ifTrue: [self fullFrame extent min: self defaultTaskbarThumbnailExtent]
 		ifFalse: [super taskbarThumbnailExtent]
-]
-
-{ #category : '*Morphic-Widgets-Taskbar' }
-SystemWindow >> worldTaskbar [
-	"Answer the world taskbar or nil if none."
-
-	^self world ifNotNil: [ :world |
-		world
-		submorphThat: [ :morph | morph isTaskbar ]
-		ifNone: [ nil ]
-	]
 ]

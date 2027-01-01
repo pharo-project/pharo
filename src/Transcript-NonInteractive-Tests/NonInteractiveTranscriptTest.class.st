@@ -15,12 +15,12 @@ NonInteractiveTranscriptTest >> testAppend [
 	log ensureDelete.
 	transcript := NonInteractiveTranscript onFileNamed: log basename.
 	transcript
-		show: 'One'; cr;
-		show: 'Two'; cr;
+		show: 'One'; newLine;
+		show: 'Two'; newLine;
 		close.
 	transcript := NonInteractiveTranscript onFileNamed: log basename.
 	transcript
-		show: 'Three'; cr;
+		show: 'Three'; newLine;
 		close.
 	self assert: log contents lines equals: #('One' 'Two' 'Three').
 	log ensureDelete
@@ -35,11 +35,11 @@ NonInteractiveTranscriptTest >> testSimple [
 	transcript := NonInteractiveTranscript onFileNamed: log basename.
 	transcript
 		show: 'One';
-		cr;
+		newLine;
 		show: 'Two';
-		cr;
+		newLine;
 		show: 'Three';
-		cr;
+		newLine;
 		close.
 	self assert: log contents lines equals: #( 'One' 'Two' 'Three' ).
 	log ensureDelete 
@@ -47,10 +47,10 @@ NonInteractiveTranscriptTest >> testSimple [
 
 { #category : 'tests' }
 NonInteractiveTranscriptTest >> testStderr [
-	NonInteractiveTranscript stderr << 'Pharo writing to the standard error'; cr; flush
+	NonInteractiveTranscript stderr << 'Pharo writing to the standard error'; newLine; flush
 ]
 
 { #category : 'tests' }
 NonInteractiveTranscriptTest >> testStdout [
-	NonInteractiveTranscript stdout << 'Pharo writing to the standard output'; cr; flush
+	NonInteractiveTranscript stdout << 'Pharo writing to the standard output'; newLine; flush
 ]
