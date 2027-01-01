@@ -418,7 +418,7 @@ MCClassDefinition >> poolDictionaries [
 { #category : 'accessing' }
 MCClassDefinition >> poolDictionaryNames: poolArray [
 
-	self addVariables: poolArray asSortedCollection ofType: MCPoolImportDefinition
+	self addVariables: poolArray ofType: MCPoolImportDefinition
 ]
 
 { #category : 'copying' }

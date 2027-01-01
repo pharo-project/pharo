@@ -356,3 +356,13 @@ MCClassDefinitionTest >> testValidTraitComposition4 [
 	self assert: (cls selectors includesAll: { #c }).
 	self deny: (cls selectors includesAnyOf: { #c1 })
 ]
+
+{ #category : 'tests' }
+MCClassDefinitionTest >> testPoolDictionaryNamesPreservesOrder [
+
+	| definition |
+	definition := MCClassDefinition new.
+	definition poolDictionaryNames: #( PoolZ PoolA PoolM ).
+
+	self assert: definition poolDictionaries asArray equals: #( 'PoolZ' 'PoolA' 'PoolM' )
+]
