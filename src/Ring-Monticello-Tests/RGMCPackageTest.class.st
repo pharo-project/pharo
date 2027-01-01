@@ -14,5 +14,5 @@ RGMCPackageTest >> testAsMCSnapshotHasOrganization [
 
 	self assert: snapshot definitions size equals: 1.
 	self assert: snapshot definitions anyOne isOrganizationDefinition.
-	self assert: snapshot definitions anyOne packageName equals: 'Collections-Sequenceable'
+	self assert: snapshot definitions anyOne packageName equals: #'Collections-Sequenceable'
 ]

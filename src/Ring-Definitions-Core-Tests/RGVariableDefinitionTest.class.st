@@ -16,7 +16,7 @@ RGVariableDefinitionTest >> testClassInstanceVariable [
 
 	self assert: instVar isClassInstanceVariable.
 	self assert: instVar isVariable.
-	self assert: instVar name equals: 'sizes'.
+	self assert: instVar name equals: #sizes.
 	self assert: instVar parent isNil.
 	self assert: instVar isMeta.
 
@@ -35,7 +35,7 @@ RGVariableDefinitionTest >> testClassVariable [
 
 	self assert: instVar isClassVariable.
 	self assert: instVar isVariable.
-	self assert: instVar name equals: 'DependentsFields'.
+	self assert: instVar name equals: #DependentsFields.
 	self assert: instVar parent isNil.
 	self assert: instVar isMeta not.
 
@@ -56,7 +56,7 @@ RGVariableDefinitionTest >> testInstanceVariable [
 
 	self assert: instVar isInstanceVariable.
 	self assert: instVar isVariable.
-	self assert: instVar name equals: 'size'.
+	self assert: instVar name equals: #size.
 	self assert: instVar parent isNil.
 	self assert: instVar isMeta not.
 
@@ -73,7 +73,7 @@ RGVariableDefinitionTest >> testPoolVariable [
 
 	self assert: poolVar isPoolVariable.
 	self assert: poolVar isVariable.
-	self assert: poolVar name equals: 'TextConstants'.
+	self assert: poolVar name equals: #TextConstants.
 	self assert: poolVar parent isNil.
 	self assert: poolVar isMeta not.
 

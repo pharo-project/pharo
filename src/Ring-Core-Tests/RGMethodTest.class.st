@@ -23,11 +23,11 @@ RGMethodTest >> testFullName [
 
 	method := RGMethod named: #someMethod.
 	method parent: (method environment ensureClassNamed: #SomeClass).
-	self assert: method fullName equals: 'SomeClass>>#someMethod'.
+	self assert: method fullName equals: #'SomeClass>>#someMethod'.
 
 	method parent metaclass makeResolved.
 	method parent: method parent metaclass.
-	self assert: method fullName equals: 'SomeClass class>>#someMethod'
+	self assert: method fullName equals: #'SomeClass class>>#someMethod'
 ]
 
 { #category : 'tests' }
@@ -119,7 +119,7 @@ RGMethodTest >> testNewNamedMethod [
 	self assert: (method hasResolvedName).
 	self assert: (method hasUnresolved: #sourceCode).
 
-	self assert: method selector equals: 'someMessage'.
+	self assert: method selector equals: #someMessage.
 	self assert: method sourceCode lines first equals: 'someMessage'.
 
 	self deny: method isMeta

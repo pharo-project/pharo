@@ -10,7 +10,7 @@ RGClassStrategyTest >> testCategory [
 	| aClass |
 	aClass := RGClass named: #SomeClass.
 	aClass category: 'SomeCategory'.
-	self assert: aClass category equals: 'SomeCategory'
+	self assert: aClass category equals: #SomeCategory
 ]
 
 { #category : 'tests' }
