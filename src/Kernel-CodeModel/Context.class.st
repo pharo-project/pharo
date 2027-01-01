@@ -101,7 +101,7 @@ Context class >> contextEnsure: block [
 
 	| ctxt chain |
 	ctxt := thisContext.
-	[chain := thisContext sender cut: ctxt.
+	[chain := thisContext sender.
 
 		"As the jump will return to the current context inside the context ensure:
 		It is needed to emulate the return value of sending the message ensure:
@@ -110,7 +110,10 @@ Context class >> contextEnsure: block [
 		The receiver of jump should be a Top context, in this case it is not. "
 		ctxt push: nil.
 		ctxt jump] ensure: block.
-	"jump above will resume here without unwinding chain"
+	"jump above will resume here without unwinding chain.
+	Cut it only now: until the jump it is the stack of the active process, which would lose the rest
+	of it if it was terminated by another process in between"
+	chain cut: ctxt.
 	^ chain
 ]
 
@@ -120,7 +123,7 @@ Context class >> contextOn: exceptionClass do: block [
 
 	| ctxt chain |
 	ctxt := thisContext.
-	[chain := thisContext sender cut: ctxt.
+	[chain := thisContext sender.
 
 		"As the jump will return to the current context inside the context on:do:
 		It is needed to emulate the return value of sending the message on:do:
@@ -129,7 +132,10 @@ Context class >> contextOn: exceptionClass do: block [
 		The receiver of jump should be a Top context, in this case it is not. "
 		ctxt push:nil.
 		ctxt jump] on: exceptionClass do: block.
-	"jump above will resume here without unwinding chain"
+	"jump above will resume here without unwinding chain.
+	Cut it only now: until the jump it is the stack of the active process, which would lose the rest
+	of it if it was terminated by another process in between"
+	chain cut: ctxt.
 	^ chain
 ]
 
@@ -1699,8 +1705,9 @@ Context >> tryNamedPrimitiveIn: aCompiledMethod for: aReceiver withArgs: argumen
 Context >> unwindBlock [
 	"unwindContext only. access temporaries from BlockClosure>>#ensure: and BlockClosure>>#ifCurtailed:"
 
-	"The handler is in the first temporary"
-	^ self tempAt: self numArgs + 1
+	"The handler is in the first temporary. It is not set yet when the process was preempted as it entered the method:
+	then take the argument"
+	^ (self tempAt: self numArgs + 1) ifNil: [ self tempAt: self numArgs ]
 ]
 
 { #category : 'special context access' }

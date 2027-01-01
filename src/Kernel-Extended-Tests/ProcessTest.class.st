@@ -1122,6 +1122,48 @@ ProcessTest >> testTerminateInTerminate [
 ]
 
 { #category : 'tests - termination' }
+ProcessTest >> testTerminateProcessInterruptedByAnException [
+	"Another process signals an exception in the terminator at each point where it enters a method, and a handler of the
+	terminator returns. This happens with BlockClosure>>#valueWithin:onTimeout:. There should be no other error."
+
+	| point process victim done |
+	point := 0.
+	[
+		point := point + 1.
+		done := Semaphore new.
+		victim := [ Semaphore new wait ] forkAt: Processor activePriority + 1.
+		process := [ [ victim terminate ] on: Notification do: [ :exception | exception return ]. done signal ] newProcess.
+		process priority: Processor activePriority.
+		self step: process toPreemption: point ] whileTrue: [
+			process signalException: Notification new.
+			process resume.
+			self deny: (done waitTimeoutSeconds: 2).
+			victim terminate ].
+	victim terminate.
+	process terminate
+]
+
+{ #category : 'tests - termination' }
+ProcessTest >> testTerminateProcessThatTerminatesItself [
+	"From another process, at each point where it can be preempted once it has entered #ensure: (the second point)"
+
+	| point process unwound |
+	point := 1.
+	[
+		point := point + 1.
+		unwound := 0.
+		process := [
+			[ Processor activeProcess terminate ] ensure: [
+				[ ] ensure: [ unwound := unwound + 1 ] ] ] newProcess.
+		process priority: Processor activePriority.
+		self step: process toPreemption: point ] whileTrue: [
+			process terminate.
+			self assert: process isTerminated.
+			self assert: unwound equals: 1 ].
+	self assert: point > 2
+]
+
+{ #category : 'tests - termination' }
 ProcessTest >> testTerminateWhenRemovedFromItsSemaphoreAndResumed [
 
 	#( false true ) do: [ :isSameSemaphore |
