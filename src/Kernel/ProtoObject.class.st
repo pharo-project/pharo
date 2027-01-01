@@ -54,6 +54,9 @@ ProtoObject >> becomeForward: otherObject [
 	to the receiver now point to the argument.
 	When the argument is an immediate or read-only object, its identity hash
 	cannot be modified, so the receiver's identity hash is not copied.
+	Direct subclasses of ProtoObject do not necessarily understand #isReadOnlyObject,
+	so they keep copyHash: true; callers targeting a read-only ProtoObject subclass
+	should use #becomeForward:copyHash: directly.
 	Fails if the receiver is an immediate or read-only object."
 	<reflection: 'Chasing and swapping pointers - Bulk pointer swapping'>
 	| copyHash |
