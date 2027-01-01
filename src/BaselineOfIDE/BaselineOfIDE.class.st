@@ -96,7 +96,7 @@ BaselineOfIDE >> baseline: spec [
 		spec baseline: 'SortFunctions'.
 		spec baseline: 'Equals'.
 
-		self load: 'NewValueHolder' group: 'tests' spec: spec.
+		self load: 'NewValueHolder' group: 'Tests' spec: spec.
 		spec package: 'STON-Extensions'.
 
 		spec package: 'BaselineOfKernel'.
