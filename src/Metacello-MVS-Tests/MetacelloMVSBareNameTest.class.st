@@ -180,6 +180,33 @@ MetacelloMVSBareNameTest >> testAProjectInstalledFromThePharoVersionIsKept [
 ]
 
 { #category : 'tests' }
+MetacelloMVSBareNameTest >> testTwoBareNamesAskingTheSameGroupsAreBothSelected [
+
+	| resolution |
+	source
+		repository: 'github://acme/Foo'
+		version: 'v2.0.0'
+		project: 'Foo'
+		baseline: 'baseline: spec
+		<baseline>
+		spec for: #common do: [
+			spec baseline: ''Bar''.
+			spec baseline: ''Baz''.
+			spec package: ''Foo-Core'' with: [ spec requires: #( ''Bar'' ''Baz'' ) ] ]'.
+	#( 'Bar' 'Baz' ) do: [ :each |
+		source
+			repository: 'github://acme/Foo'
+			version: 'v2.0.0'
+			project: each
+			baseline: self barBaseline ].
+
+	resolution := self resolverInstalling: #(  ) resolve: 'github://acme/Foo:v2.0.0'.
+
+	self assert: resolution resolves.
+	self assertCollection: resolution buildList keys hasSameElements: #( 'Foo' 'Bar' 'Baz' )
+]
+
+{ #category : 'tests' }
 MetacelloMVSBareNameTest >> testTheReportSaysWhichBareNameIsUnknown [
 
 	self assert:
