@@ -18,7 +18,7 @@ InstructionStreamSteppingTest >> blockReturnTop [
 { #category : 'helpers' }
 InstructionStreamSteppingTest >> classUnderTest [
 
-	^ ClassUsedInInstructionStreamTest
+	^ ClassUsedInInstructionStreamSteppingTest
 ]
 
 { #category : 'helpers' }

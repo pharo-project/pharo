@@ -19,12 +19,6 @@ OpalCompiler class >> evaluate: textOrString [
 ]
 
 { #category : '*Deprecated14' }
-OpalCompiler >> failBlock [
-
-	^ failBlock
-]
-
-{ #category : '*Deprecated14' }
 OpalCompiler >> failBlock: anObject [
 
 	failBlock := anObject
