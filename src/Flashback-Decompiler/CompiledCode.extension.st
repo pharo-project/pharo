@@ -26,5 +26,5 @@ CompiledCode >> symbolic [
 			^ aStream nextPutAll: 'Quick return field ' , self returnField printString , ' (0-based)' ].
 
 		self isPrimitive ifTrue: [ self printPrimitiveOn: aStream ].
-		self symbolicBytecodes do: [ :each | each printOn: aStream ] separatedBy: [ aStream cr ] ]
+		self symbolicBytecodes do: [ :each | each printOn: aStream ] separatedBy: [ aStream newLine ] ]
 ]

@@ -113,7 +113,7 @@ FFIFunctionSpec >> asMethodSelectorAndArrayOfArguments [
 		stream
 			nextPutAll: functionName;
 			nextPutAll: ': argsArray';
-			cr;
+			newLine;
 			nextPut: $".
 		arguments
 			do: [ :each | stream nextPutAll: each first ]

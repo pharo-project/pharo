@@ -64,7 +64,7 @@ ClapValidationReport >> printOn: aStream [
 	problems do: [ :each |
 		aStream
 			nextPutAll: each printString;
-			cr ]
+			nextPutAll: String newLine ]
 ]
 
 { #category : 'accessing' }

@@ -150,7 +150,7 @@ RubCharacterBlock >> printOn: aStream [
 	textLine
 		ifNotNil: [
 			aStream
-				cr;
+				nextPutAll: String newLine;
 				nextPutAll: ' in '.
 			textLine printOn: aStream ]
 ]
