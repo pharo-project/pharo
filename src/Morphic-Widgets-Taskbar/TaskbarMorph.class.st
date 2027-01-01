@@ -1,5 +1,5 @@
 "
-Themed synchronous taskbar. It does not use #step to poll the state of the windows but creates task buttons providing visual feedback as to whether a window is active or minimised (collapsed) plus a popup menu with options to restore, minimise, maximise and close the associated window. The task buttons can be reordered with a drag and drop (polled through #step). Optional (via settings) preview of the window while mouse is over a taskbar button.
+Themed synchronous taskbar. It does not use #step to poll the state of the windows but creates task buttons providing visual feedback as to whether a window is active or minimised (collapsed) plus a popup menu with options to restore, minimise, maximise and close the associated window. The task buttons can be reordered with a drag and drop (it steps only during a drag, to follow it). Optional (via settings) preview of the window while mouse is over a taskbar button.
 "
 Class {
 	#name : 'TaskbarMorph',
@@ -193,7 +193,9 @@ TaskbarMorph >> finishDrag [
 	| transfer |
 	transfer := taskTransfer ifNil: [ ^ self ].
 	taskTransfer := nil.
-	self giveKeyboardFocusBack.
+	self
+		stopStepping;
+		giveKeyboardFocusBack.
 	transfer dropPosition ifNotNil: [ :position |
 		| targetIndex |
 		targetIndex := self taskIndexFor: position.
@@ -207,7 +209,8 @@ TaskbarMorph >> followTaskTransfer: aTransferMorph [
 
 	self finishDrag.
 	keyboardFocusBeforeDrag := self activeHand keyboardFocus.
-	taskTransfer := aTransferMorph
+	taskTransfer := aTransferMorph.
+	self startStepping
 ]
 
 { #category : 'drag and drop' }
@@ -610,6 +613,13 @@ TaskbarMorph >> updateTasks [
 	self updateTaskButtons.
 	self defer: [ "may have a different number of rows"
 		self layoutChanged ]
+]
+
+{ #category : 'stepping' }
+TaskbarMorph >> wantsSteps [
+	"I step only during a drag, see #followTaskTransfer: and #finishDrag."
+
+	^ taskTransfer isNotNil
 ]
 
 { #category : 'accessing' }

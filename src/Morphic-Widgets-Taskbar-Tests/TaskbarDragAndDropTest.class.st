@@ -124,8 +124,7 @@ TaskbarDragAndDropTest >> setUp [
 		addHand: hand;
 		activeHand: hand.
 	taskbar := TaskbarMorph new.
-	world addMorph: taskbar.
-	taskbar stopStepping
+	world addMorph: taskbar
 ]
 
 { #category : 'helpers' }
@@ -194,6 +193,19 @@ TaskbarDragAndDropTest >> testDragGivesTheKeyboardFocusBack [
 	hand newKeyboardFocus: morph.
 	self drag: '1' to: (self rightOf: '2').
 	self assert: hand keyboardFocus identicalTo: morph
+]
+
+{ #category : 'tests' }
+TaskbarDragAndDropTest >> testDragWorksAfterAnErrorInAStep [
+	"Morphic stops the stepping of a morph when its step fails."
+
+	self addWindows: 2.
+	self startDragging: '1'.
+	taskbar stopStepping.
+	self releaseAt: (self rightOf: '2').
+	self startDragging: '2'.
+	self assert: taskbar isStepping.
+	self assert: self labels equals: #( '2' '1' )
 ]
 
 { #category : 'tests' }
@@ -379,6 +391,19 @@ TaskbarDragAndDropTest >> testSlipDuringAClickIsStillAClick [
 		moveTo: button center + (7 @ 0);
 		releaseAt: button center + (7 @ 0).
 	self assert: clicks equals: 1
+]
+
+{ #category : 'tests' }
+TaskbarDragAndDropTest >> testTaskbarStepsOnlyDuringADrag [
+
+	self addWindows: 2.
+	self deny: taskbar isStepping.
+	self startDragging: '1'.
+	self assert: taskbar isStepping.
+	self releaseAt: (self rightOf: '2').
+	self assert: taskbar isStepping.
+	taskbar step.
+	self deny: taskbar isStepping
 ]
 
 { #category : 'tests' }
