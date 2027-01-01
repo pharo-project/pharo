@@ -198,3 +198,64 @@ ClyExtractMethodFormatAsYouReadTest >> unformattedSource [
 	a := nil ifNotNil: [ true ] ifNil: [ false ].
 	Transcript cr; show: a'
 ]
+
+
+{ #category : 'tests' }
+ClyExtractMethodFormatAsYouReadTest >> testCommandPreservesRefactoringTraitSupport [
+
+	self assert: (SycSourceCodeRefactoringCommand traits includes: TRefactoringCommandSupport).
+	self assert: (SycSourceCodeRefactoringCommand canUnderstand: #executeRefactoring).
+	self deny: (SycSourceCodeRefactoringCommand includesLocalSelector: #execute)
+]
+
+{ #category : 'tests' }
+ClyExtractMethodFormatAsYouReadTest >> testExtractParenthesizedExpressionWithoutParentheses [
+
+	| source editor text startIdx selection command mapped |
+	source := 'extractMethodRefactoringNotWorking
+
+	^ 2 * (3 + 4).'.
+	editor := self editorOn: source formatAsYouRead: true.
+	text := editor pendingText asString.
+	startIdx := text findString: '3 + 4'.
+	selection := startIdx to: startIdx + 4.
+	editor textMorph setSelection: selection.
+	command := SycExtractMethodCommand new
+		context: editor createCommandContext;
+		yourself.
+	mapped := command sourceIntervalFor: editor selectedTextInterval.
+	self assert: (editor editingMethod sourceCode copyFrom: mapped first to: mapped last) equals: '3 + 4'
+]
+
+{ #category : 'tests' }
+ClyExtractMethodFormatAsYouReadTest >> testPartialSequenceSelectionIsRefused [
+
+	| editor text startIdx command mapped |
+	editor := self editorOn: self unformattedSource formatAsYouRead: true.
+	text := editor pendingText asString.
+	startIdx := text findString: 'nil ifNotNil:'.
+	editor textMorph setSelection: (startIdx to: text size).
+	command := SycExtractMethodCommand new
+		context: editor createCommandContext;
+		yourself.
+	mapped := command sourceIntervalFor: editor selectedTextInterval.
+	self assert: mapped isEmpty
+]
+
+{ #category : 'tests' }
+ClyExtractMethodFormatAsYouReadTest >> testWhitespaceOnlySelectionBeforeReturnIsRefused [
+
+	| source editor text tabIdx command mapped |
+	source := 'extractMethodRefactoringNotWorking
+	self log: (1+2).
+	^ 3 + 7'.
+	editor := self editorOn: source formatAsYouRead: true.
+	text := editor pendingText asString.
+	tabIdx := (text findString: '^') - 1.
+	editor textMorph setSelection: (tabIdx to: tabIdx).
+	command := SycExtractMethodCommand new
+		context: editor createCommandContext;
+		yourself.
+	mapped := command sourceIntervalFor: editor selectedTextInterval.
+	self assert: mapped isEmpty
+]

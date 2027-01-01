@@ -1,9 +1,8 @@
-"
-I am a base class for commands which perform refactorings on method source code.
-"
 Class {
 	#name : 'SycSourceCodeRefactoringCommand',
 	#superclass : 'SycSourceCodeCommand',
+	#traits : 'TRefactoringCommandSupport',
+	#classTraits : 'TRefactoringCommandSupport classTrait',
 	#instVars : [
 		'refactoringScopes'
 	],
@@ -11,26 +10,21 @@ Class {
 	#package : 'SystemCommands-SourceCodeCommands'
 }
 
-{ #category : 'testing' }
-SycSourceCodeRefactoringCommand class >> isAbstract [
-	^self == SycSourceCodeRefactoringCommand
-]
-
 { #category : 'converting' }
 SycSourceCodeRefactoringCommand >> asRefactorings [
 	self subclassResponsibility
 ]
 
 { #category : 'execution' }
-SycSourceCodeRefactoringCommand >> execute [
+SycSourceCodeRefactoringCommand >> executeRefactoring [
 
-	self executeRefactorings
+	^ self executeRefactoring: self asRefactorings
 ]
 
-{ #category : 'execution' }
+{ #category : 'private' }
 SycSourceCodeRefactoringCommand >> executeRefactoring: refactoring [
 
-	[ refactoring execute ]
+	[ refactoring first execute ]
 		on: RBRefactoringError
 		do: [ :e | self morphicUIManager alert: e messageText ]
 ]
@@ -41,7 +35,7 @@ SycSourceCodeRefactoringCommand >> mapInterval: anInterval from: displayedText t
 	is enabled) to the corresponding interval in sourceText by matching syntax nodes.
 	Refuse uncertain matches by answering an empty interval."
 
-	| displayedAST sourceAST displayedNodes sourceNodes selectedNode mappedNode |
+	| displayedAST sourceAST displayedNodes sourceNodes selectedNode mappedNode nodeStart nodeStop |
 	displayedAST := OCParser parseMethod: displayedText onError: [ ^ 1 to: 0 ].
 	sourceAST := OCParser parseMethod: sourceText onError: [ ^ 1 to: 0 ].
 	displayedAST = sourceAST ifFalse: [ ^ 1 to: 0 ].
@@ -60,11 +54,20 @@ SycSourceCodeRefactoringCommand >> mapInterval: anInterval from: displayedText t
 			displayedNodes: displayedNodes
 			sourceNodes: sourceNodes ].
 
-	(anInterval first <= selectedNode start and: [ anInterval last >= selectedNode stop ])
+	nodeStart := selectedNode isValue
+		ifTrue: [ selectedNode startWithoutParentheses ]
+		ifFalse: [ selectedNode start ].
+	nodeStop := selectedNode isValue
+		ifTrue: [ selectedNode stopWithoutParentheses ]
+		ifFalse: [ selectedNode stop ].
+	(anInterval first <= nodeStart and: [ anInterval last >= nodeStop ])
 		ifFalse: [ ^ 1 to: 0 ].
 	mappedNode := self mapNode: selectedNode from: displayedNodes to: sourceNodes.
 	mappedNode ifNil: [ ^ 1 to: 0 ].
-	^ mappedNode sourceInterval
+	^ (selectedNode isValue and: [
+		anInterval first > selectedNode start or: [ anInterval last < selectedNode stop ] ])
+		ifTrue: [ mappedNode startWithoutParentheses to: mappedNode stopWithoutParentheses ]
+		ifFalse: [ mappedNode sourceInterval ]
 ]
 
 { #category : 'private' }
@@ -85,9 +88,9 @@ SycSourceCodeRefactoringCommand >> mapSequenceNode: aSequenceNode interval: anIn
 		and: [ anInterval first <= aSequenceNode leftBar ].
 	selectedStatements := aSequenceNode statements select: [ :stmt |
 		stmt stop >= anInterval first and: [ stmt start <= anInterval last ] ].
-	(includesTemporaries not and: [
-		selectedStatements isNotEmpty and: [
-			selectedStatements size < aSequenceNode statements size ] ]) ifTrue: [
+	selectedStatements isEmpty ifTrue: [ ^ 1 to: 0 ].
+
+	includesTemporaries ifFalse: [
 		(anInterval first <= selectedStatements first start
 			and: [ anInterval last >= selectedStatements last stop ])
 			ifFalse: [ ^ 1 to: 0 ].
@@ -96,6 +99,8 @@ SycSourceCodeRefactoringCommand >> mapSequenceNode: aSequenceNode interval: anIn
 		(firstMapped isNil or: [ lastMapped isNil ]) ifTrue: [ ^ 1 to: 0 ].
 		^ firstMapped start to: lastMapped stop ].
 
+	(anInterval first <= aSequenceNode start and: [ anInterval last >= aSequenceNode stop ])
+		ifFalse: [ ^ 1 to: 0 ].
 	^ (self mapNode: aSequenceNode from: displayedNodes to: sourceNodes)
 		ifNil: [ 1 to: 0 ]
 		ifNotNil: [ :mapped | mapped sourceInterval ]
