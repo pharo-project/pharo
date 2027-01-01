@@ -124,7 +124,9 @@ FastStepThroughController >> prepareContextForStepThrough: aContext [
 	
 	| maybeABlock |
 	
-	homeContext := aContext.
+	"Capture home before stepping because aContext becomes dead on return,
+	 which breaks Context>>#home -> #activeHome lookup for clean blocks."
+	homeContext := aContext home.
 	
 	1 to: aContext size do: [ :idx | self updateFullBlocksOf: aContext withIndex: idx ].
 
@@ -144,7 +146,7 @@ FastStepThroughController >> revertBlocks [
 FastStepThroughController >> shouldHaltInStepThroughForBlock: aHaltingBlock [
 	"We only halt if the block belongs to the same home method (and activation, when non-clean) as the stepped context."
 
-	^ aHaltingBlock compiledBlock method == homeContext home method
+	^ aHaltingBlock compiledBlock method == homeContext home method method
 		and: [ aHaltingBlock home isNil or: [ aHaltingBlock home == homeContext home ] ]
 ]
 
