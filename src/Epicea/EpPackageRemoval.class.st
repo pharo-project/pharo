@@ -23,6 +23,5 @@ EpPackageRemoval >> fileOutEntryOn: aWriteStream [
 		nextPutAll: 'self packageOrganizer removePackage: '.
 	(ChunkWriteStream on: aWriteStream)
 		nextPut: self packageName;
-		cr.
-
+		newLine.
 ]

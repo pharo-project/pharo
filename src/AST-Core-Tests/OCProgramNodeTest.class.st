@@ -458,7 +458,6 @@ a := 1111111111111111.
 
 { #category : 'tests - bestNodeFor' }
 OCProgramNodeTest >> testBestNodeForReturnAStatementWhenIntervalInStatementWithoutLeftPart [
-	<expectedFailure>
 	"This tests shows that when the selection is not close to variable but to the colon 
 	the assignment is not returned but a literal (the righ value)"
 	| ast start body |

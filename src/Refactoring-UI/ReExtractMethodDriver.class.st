@@ -140,8 +140,8 @@ ReExtractMethodDriver >> labelBasedOnBreakingChanges [
 	^ String streamContents: [ :stream |
 			  refactoring failedBreakingChangePreconditions do: [ :cond |
 					  cond violationMessageOn: stream.
-					  stream cr ].
-			  stream cr.
+					  stream newLine ].
+			  stream newLine.
 			  stream nextPutAll: 'Select a strategy' ]
 ]
 

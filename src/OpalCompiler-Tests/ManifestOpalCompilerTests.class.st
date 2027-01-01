@@ -1,3 +1,7 @@
+"
+I hold the tests of `OpalCompiler-Core`.
+Other test packages use my examples: `OCOpalExamples` and `OCIRBuilderTest` for the decompiler, `MockForCompilation` for `OpalCompiler-UI-Tests`.
+"
 Class {
 	#name : 'ManifestOpalCompilerTests',
 	#superclass : 'PackageManifest',

@@ -5,8 +5,9 @@ I only reuse the setup of my superclass: SUnit doesn't inherit tests from a conc
 Class {
 	#name : 'TestExecutionEnvironmentHaltTest',
 	#superclass : 'TestExecutionEnvironmentTest',
-	#category : 'Debugging-Utils-Tests',
-	#package : 'Debugging-Utils-Tests'
+	#category : 'SUnit-Tests-Core',
+	#package : 'SUnit-Tests',
+	#tag : 'Core'
 }
 
 { #category : 'tests' }

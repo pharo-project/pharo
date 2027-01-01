@@ -392,6 +392,11 @@ NECMenuMorph >> drawOn: aCanvas [
 ]
 
 { #category : 'drawing' }
+NECMenuMorph >> drawOnAthensCanvas: anAthensCanvas [
+	self drawOnCanvasWrapperFor: anAthensCanvas
+]
+
+{ #category : 'drawing' }
 NECMenuMorph >> drawTopScrollArrowOn: aCanvas [
 	| aPolygon point arrowHeight |
 	arrowHeight := self class scrollArrowSize.

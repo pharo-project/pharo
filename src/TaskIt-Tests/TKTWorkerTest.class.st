@@ -82,7 +82,7 @@ TKTWorkerTest >> testWorkerProcessDiesAfterWorkerIsCollected [
 { #category : 'tests' }
 TKTWorkerTest >> testWorkerProcessIsWorkingUntilAllTasksAreDone [
 
-	| worker process waitFuture started finish |
+	| worker process waitFuture started finish deadline |
 	worker := TKTWorker new.
 	worker start.
 	process := worker process.
@@ -102,7 +102,14 @@ TKTWorkerTest >> testWorkerProcessIsWorkingUntilAllTasksAreDone [
 	self waitGarbageCollect.
 	self assert: process isRunning.
 	finish signal.
-	waitFuture waitForCompletion: 100 second.
+	"Wait until the worker process finishes the task and clears currentTaskExecution before collecting the worker"
+	deadline := DateAndTime now + 5 seconds.
+	[ process isFree or: [ DateAndTime now >= deadline ] ] whileFalse: [
+		10 milliSeconds wait ].
+	self assert: process isFree.
+	"The worker process stops once the worker is collected: do not wait for the next full GC"
+	self waitGarbageCollect.
+	waitFuture waitForCompletion: 5 seconds.
 	self deny: process isRunning
 ]
 

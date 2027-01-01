@@ -154,31 +154,21 @@ OCProgramNode >> allDefinedVariables [
 
 { #category : 'notice' }
 OCProgramNode >> allErrorNotices [
-	"Include also error notices of all children.
-	The messages of a cascade share their receiver: take the error notices of each node once"
+	"Include also error notices of all children"
 
-	| result visited |
+	| result |
 	result := OrderedCollection new.
-	visited := IdentitySet new.
-	self nodesPostorderDo: [ :node |
-		(visited includes: node) ifFalse: [
-			visited add: node.
-			result addAll: node errorNotices ] ].
+	self nodesPostorderDo: [ :node | result addAll: node errorNotices ].
 	^ result
 ]
 
 { #category : 'notice' }
 OCProgramNode >> allNotices [
-	"Include also notices of all children.
-	The messages of a cascade share their receiver: take the notices of each node once"
+	"Include also notices of all children"
 
-	| result visited |
+	| result |
 	result := OrderedCollection new.
-	visited := IdentitySet new.
-	self nodesPostorderDo: [ :node |
-		(visited includes: node) ifFalse: [
-			visited add: node.
-			result addAll: node notices ] ].
+	self nodesPostorderDo: [ :node | result addAll: node notices ].
 	^ result
 ]
 

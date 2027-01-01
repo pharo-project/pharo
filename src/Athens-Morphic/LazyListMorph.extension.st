@@ -54,6 +54,18 @@ LazyListMorph >> athensDrawSelectionOn: anAthensCanvas [
 ]
 
 { #category : '*Athens-Morphic' }
+LazyListMorph >> athensDrawSeparatorAfter: aRow on: anAthensCanvas [
+
+	| frame rectangle height separatorColor |
+	height := listSource separatorSize.
+	separatorColor := listSource separatorColor.
+	frame := self selectionFrameForRow: aRow.
+	rectangle := (frame left @ (frame bottom - height)) corner: (frame right @ frame bottom).
+	anAthensCanvas setPaint: separatorColor.
+	anAthensCanvas drawShape: rectangle
+]
+
+{ #category : '*Athens-Morphic' }
 LazyListMorph >> athensHighlightPotentialDropRow: row on: anAthensCanvas [
 	| drawBounds |
 	drawBounds := self drawBoundsForRow: row.
@@ -65,7 +77,6 @@ LazyListMorph >> athensHighlightPotentialDropRow: row on: anAthensCanvas [
 { #category : '*Athens-Morphic' }
 LazyListMorph >> drawOnAthensCanvas: aCanvas [
 
-	<ignoreNotImplementedSelectors: #( athensDrawSeparatorAfter:on: )>
 	listItems isEmpty
 		ifTrue: [^ self].
 	"self drawSelectionOn: aCanvas."

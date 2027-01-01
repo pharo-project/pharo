@@ -20,7 +20,8 @@ AccessorInstanceVariableSlot >> installingIn: aClass [
 	reader := String streamContents: [ :str |
 		str
 			nextPutAll: self name;
-			cr;tab;
+			newLine;
+			tab;
 			nextPutAll: ' ^';
 			nextPutAll: self name.
 		 ].
@@ -28,7 +29,8 @@ AccessorInstanceVariableSlot >> installingIn: aClass [
 		str
 			nextPutAll: self name;
 			nextPutAll: ': anObject';
-			cr;tab;
+			newLine;
+			tab;
 			nextPutAll: self name;
 			nextPutAll: ':= anObject.'.
 		].

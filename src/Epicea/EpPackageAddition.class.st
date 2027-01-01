@@ -23,6 +23,5 @@ EpPackageAddition >> fileOutEntryOn: aWriteStream [
 		nextPutAll: 'self packageOrganizer ensurePackage: '.
 	(ChunkWriteStream on: aWriteStream)
 		nextPut: packageName;
-		cr.
-
+		newLine.
 ]

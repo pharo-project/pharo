@@ -1,5 +1,6 @@
 "
-Please describe the package using the class comment of the included manifest class. The manifest class also includes other additional metadata for the package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold the tests of `FreeType`, those of `LogicalFontManager`, which is in `Fonts-Infrastructure`, and a test of the drawing of Rubric texts from several processes.
+They need the FreeType library.
 "
 Class {
 	#name : 'ManifestFreeTypeTests',

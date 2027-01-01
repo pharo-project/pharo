@@ -81,7 +81,7 @@ OCCodeReparator >> defineClassOrTrait: aSymbol definitionString: aString [
 	"Prompts the user to define a new class oe trait."
 
 	| classBinding result definitionString |
-	definitionString := MorphicUIManager new
+	definitionString := UIManager default
 		multiLineRequest: 'Edit definition:'
 		initialAnswer: aString
 		answerHeight: 200.

@@ -161,6 +161,33 @@ PackageTagTest >> testPromoteAsPackage [
 ]
 
 { #category : 'tests' }
+PackageTagTest >> testPromoteAsPackageMovesAllClassesWithHashCollision [
+
+	| package1 package2 tag1 class1 class2 index |
+	package1 := self ensurePackage: #Test1.
+	class1 := self newClassNamed: 'TestClass1' in: package1 tag: 'TAG1'.
+	tag1 := package1 tagNamed: 'TAG1'.
+
+	"Create a second class whose identityHash collides with class1 in tag1's IdentitySet (initial capacity 5) so removing class1 during iteration shifts class2 into an already-visited slot."
+	index := 2.
+	[
+		class2 := self newClassNamed: 'TestClass' , index asString in: package1 tag: 'OTHER'.
+		(class2 identityHash \\ 5) = (class1 identityHash \\ 5) ] whileFalse: [
+		class2 removeFromSystem.
+		index := index + 1 ].
+	package1 moveClass: class2 toTag: tag1.
+
+	tag1 promoteAsPackage.
+
+	package2 := self organizer packageNamed: 'Test1-TAG1'.
+	self assert: package2 isNotNil.
+	self assert: (package2 includesClass: class1).
+	self assert: (package2 includesClass: class2).
+	self assertEmpty: tag1 classes.
+	self deny: (package1 hasTag: tag1)
+]
+
+{ #category : 'tests' }
 PackageTagTest >> testRemoveClass [
 
 	| package tag class |

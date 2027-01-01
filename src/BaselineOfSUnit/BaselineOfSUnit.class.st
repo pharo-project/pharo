@@ -36,7 +36,7 @@ BaselineOfSUnit >> baseline: spec [
 				package: 'SUnit-Basic-CLI' with: [ spec requires: #('SUnit-Core' 'DebuggingUtils') ];
 
 				package: 'SUnit-SmokeVerifier' with: [ spec requires: #('SUnit-Core') ];
-				package: 'SUnit-Tests' with: [ spec requires: #('SUnit-Core') ];
+				package: 'SUnit-Tests' with: [ spec requires: #('SUnit-Core' 'DebuggingUtils') ];
 				package: 'SUnit-SmokeVerifier-Tests' with: [ spec requires: #('SUnit-SmokeVerifier') ];
 				package: 'SUnit-Visitor-Tests' with: [ spec requires: #('SUnit-Visitor') ];
 				package: 'SUnit-MockObjects-Tests' with: [ spec requires: #('SUnit-MockObjects') ];

@@ -299,7 +299,7 @@ RBRefactoryTyper >> parseTreeSearcherClass [
 RBRefactoryTyper >> printOn: aStream [
 	aStream
 		nextPutAll: class name;
-		cr.
+		nextPutAll: String newLine.
 	class instanceVariableNames do:
 			[:each |
 			aStream
@@ -310,7 +310,7 @@ RBRefactoryTyper >> printOn: aStream [
 			self printTypeFor: each on: aStream.
 			aStream
 				nextPut: $>;
-				cr]
+				nextPutAll: String newLine]
 ]
 
 { #category : 'printing' }

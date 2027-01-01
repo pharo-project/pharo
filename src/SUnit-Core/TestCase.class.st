@@ -408,7 +408,7 @@ TestCase class >> lastRunMethodNamed: aSelector [
 	^ String streamContents: [ :str |
 		  str
 			  nextPutAll: aSelector asString;
-			  cr.
+			  newLine.
 		  str
 			  tab;
 			  nextPutAll: '^ ';
