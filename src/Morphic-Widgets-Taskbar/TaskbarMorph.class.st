@@ -194,7 +194,7 @@ TaskbarMorph >> finishDrag [
 	taskTransfer := nil.
 	transfer dropPosition ifNotNil: [ :position |
 		| targetIndex |
-		targetIndex := self dropIndicatorIndexFor: position.
+		targetIndex := self taskIndexFor: position.
 		(self taskOf: transfer passenger morph) ifNotNil: [ :task | self moveTask: task toIndex: targetIndex ] ].
 	self removeDropIndicator
 ]
@@ -477,6 +477,19 @@ TaskbarMorph >> taskButtonOf: aMorph [
 TaskbarMorph >> taskButtons [
 
 	^ self submorphs reject: [ :morph | morph = dropIndicator ]
+]
+
+{ #category : 'drag and drop' }
+TaskbarMorph >> taskIndexFor: aPoint [
+	"Answer the index in orderedTasks of a task dropped at aPoint. It can differ from the index of the button because some tasks have no button, for example when there are more tasks than the maximum number of buttons."
+
+	| buttons buttonIndex |
+	buttons := self taskButtons.
+	buttons ifEmpty: [ ^ 1 ].
+	buttonIndex := self dropIndicatorIndexFor: aPoint.
+	^ buttonIndex > buttons size
+		  ifTrue: [ (self orderedTasks indexOf: (self taskOf: buttons last model)) + 1 ]
+		  ifFalse: [ self orderedTasks indexOf: (self taskOf: (buttons at: buttonIndex) model) ]
 ]
 
 { #category : 'taskbar' }

@@ -211,6 +211,15 @@ TaskbarDragAndDropTest >> testDropOnTheSecondRowMovesTheTaskThere [
 ]
 
 { #category : 'tests' }
+TaskbarDragAndDropTest >> testDropWithHiddenTasksMovesTheTaskAmongTheVisibleOnes [
+
+	TaskbarMorph maximumButtons: 3.
+	self addWindows: 5.
+	self drag: '5' to: (self leftOf: '3').
+	self assert: self labels equals: #( '1' '2' '5' '3' '4' )
+]
+
+{ #category : 'tests' }
 TaskbarDragAndDropTest >> testEscapeCancelsTheDrag [
 
 	self addWindows: 5.
