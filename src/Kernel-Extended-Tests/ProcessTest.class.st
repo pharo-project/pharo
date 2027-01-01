@@ -445,6 +445,17 @@ ProcessTest >> testIsTerminatedAfterSelfTermination [
 	self assert: process isTerminated
 ]
 
+{ #category : 'tests' }
+ProcessTest >> testIsTerminatedForProcessSubclass [
+
+	| subclass process |
+	subclass := Process newAnonymousSubclass.
+	process := subclass forContext: [ 3 ] asContext priority: Processor activePriority.
+	self deny: process isTerminated.
+	process terminate.
+	self assert: process isTerminated
+]
+
 { #category : 'tests - termination' }
 ProcessTest >> testIsTerminatingForcedTermination [
 	| process unwound started terminator unwindChecks terminationSemaphore |
@@ -544,7 +555,7 @@ ProcessTest >> testIsTerminatingNormalTermination [
 	process := [ started := true.
 	[ sem wait ]
 		ensure: [ terminator := Processor activeProcess.
-			unwound := true ] ] fork.
+			unwound := true ] ] forkAt: Processor activePriority - 1.
 	self deny: process isSuspended.
 	self deny: process isTerminating.
 	self deny: process isTerminated.

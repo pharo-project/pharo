@@ -18,32 +18,15 @@ OCProgramNodeTest class >> packageNamesUnderTest [
 ]
 
 { #category : 'accessing' }
-OCProgramNodeTest >> getAllNodesFromAST [
-	| methodText |
-	methodText :=
-	'toto
-		"First comment"
-		| temp varaibles |
-		"Second comment"
-		assignement := " Third comment " #node.
-		"Fourth comment"
-		message "Fifth comment", ''node''.
-		"Sixth comment" cascade node; nodeux "Seventh comment"; notrois.
-		^ "return" nil
-		'.
-	^ OCParser parseMethod: methodText
-]
-
-{ #category : 'accessing' }
 OCProgramNodeTest >> getMethodString [
-	^'toto
+	^'exampleMethod
 		"First comment"
-		| temp variables |
+		| assignment message cascade |
 		"Second comment"
-		assignement := " Third comment " #node.
+		assignment := " Third comment " #node.
 		"Fourth comment"
 		message "Fifth comment", ''node''.
-		"Sixth comment" cascade node; nodeux "Seventh comment"; notrois.
+		"Sixth comment" cascade first; second "Seventh comment"; third.
 		^ "return" nil
 		'
 ]
@@ -406,7 +389,7 @@ OCProgramNodeTest >> testBestNodeForCommentInsideACascadeNodeOnReceiver [
 ]
 
 { #category : 'tests - best node for comments' }
-OCProgramNodeTest >> testBestNodeForCommentInsideAssignementNode [
+OCProgramNodeTest >> testBestNodeForCommentInsideAssignmentNode [
 	| ast string start |
 	string := '" Third comment "'.
 	start := self getMethodString findString: string.
@@ -475,7 +458,6 @@ a := 1111111111111111.
 
 { #category : 'tests - bestNodeFor' }
 OCProgramNodeTest >> testBestNodeForReturnAStatementWhenIntervalInStatementWithoutLeftPart [
-	<expectedFailure>
 	"This tests shows that when the selection is not close to variable but to the colon 
 	the assignment is not returned but a literal (the righ value)"
 	| ast start body |
@@ -506,7 +488,7 @@ OCProgramNodeTest >> testBestNodeForStatementInsideMethodNodeReturnsStatement [
 	self
 		assert: bestNode isAssignment;
 		assert: bestNode sourceCode
-		equals: 'assignement := " Third comment " #node'
+		equals: 'assignment := " Third comment " #node'
 ]
 
 { #category : 'tests - bestNodeFor' }
@@ -535,7 +517,7 @@ a := 3.'
 ]
 
 { #category : 'tests - bestNodeFor' }
-OCProgramNodeTest >> testBestNodeInsideAssignementGivesSelectedValue [
+OCProgramNodeTest >> testBestNodeInsideAssignmentGivesSelectedValue [
 	| ast string start |
 	string := '#node'.
 	start := self getMethodString findString: string.
@@ -545,13 +527,14 @@ OCProgramNodeTest >> testBestNodeInsideAssignementGivesSelectedValue [
 ]
 
 { #category : 'tests - bestNodeFor' }
-OCProgramNodeTest >> testBestNodeInsideAssignementGivesSelectedVariable [
+OCProgramNodeTest >> testBestNodeInsideAssignmentGivesSelectedVariable [
 	| ast string start |
-	string := 'assignement'.
-	start := self getMethodString findString: string.
+	string := 'assignment'.
+	start := self getMethodString findString: string , ' :='.
 	ast := (OCParser parseMethod: self getMethodString) bestNodeFor: (start to: start + string size - 1).
 	self assert: ast isVariable.
-	self assert: ast name equals: #assignement
+	self assert: ast name equals: #assignment.
+	self assert: ast parent isAssignment
 ]
 
 { #category : 'tests - bestNodeFor' }
@@ -1050,6 +1033,20 @@ OCProgramNodeTest >> testIsUsedAsReturnValueWhenNodeIsPartOfArrayExpectTrue [
 ]
 
 { #category : 'tests' }
+OCProgramNodeTest >> testNodesDoReachesCascadeReceiverOnce [
+	"The messages of a cascade share their receiver node: iterating over the tree reaches it once.
+	https://github.com/pharo-project/pharo/issues/20034"
+
+	| ast receivers |
+	ast := OCParser parseMethod: 'foo ^ Dictionary new at: 1 put: x; at: 2 put: y; yourself'.
+	self assert: (ast allVariables collect: [ :each | each name ]) asArray equals: #( #Dictionary #x #y ).
+	receivers := OrderedCollection new.
+	ast nodesDo: [ :each | (each isMessage and: [ each selector = #new ]) ifTrue: [ receivers add: each ] ].
+	self assert: receivers size equals: 1.
+	self assert: (ast allChildren count: [ :each | each isMessage and: [ each selector = #new ] ]) equals: 1
+]
+
+{ #category : 'tests' }
 OCProgramNodeTest >> testNumberOfSentMessages [
 	| tree messages |
 	tree := self parserClass parseMethod:
@@ -1099,6 +1096,15 @@ OCProgramNodeTest >> testPropertyAtIfPresentIfAbsent [
 	self node propertyAt: #foo put: true.
 	self assert: (self node propertyAt: #foo ifPresent:[ true ] ifAbsent: [ false ]).
 	self assert: (self node propertyAt: #toto ifPresent:[ false ] ifAbsent: [ true ])
+]
+
+{ #category : 'tests - replacing' }
+OCProgramNodeTest >> testRemoveNestedAssignmentFromTree [
+
+	| tree |
+	tree := OCParser parseMethod: 'm | test test2 | test := test2 := nil'.
+	tree body statements first value removeFromTree.
+	self assert: tree equals: (OCParser parseMethod: 'm | test test2 | test := nil')
 ]
 
 { #category : 'tests - properties' }

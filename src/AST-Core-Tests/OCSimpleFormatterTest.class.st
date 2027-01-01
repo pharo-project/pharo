@@ -70,6 +70,24 @@ OCSimpleFormatterTest >> testFormatPragmaWithLastIsSymbolArgument [
 ]
 
 { #category : 'tests' }
+OCSimpleFormatterTest >> testLineStartWithCRLF [
+
+	| formatter |
+	formatter := OCSimpleFormatter new.
+	formatter writeString: 'abdef' , String crlf , 'ef'.
+	self assert: formatter lineStart equals: 'abdef' size + 2
+]
+
+{ #category : 'tests' }
+OCSimpleFormatterTest >> testLineStartWithLF [
+
+	| formatter |
+	formatter := OCSimpleFormatter new.
+	formatter writeString: 'abdef' , String lf , 'ef'.
+	self assert: formatter lineStart equals: 'abdef' size + 1
+]
+
+{ #category : 'tests' }
 OCSimpleFormatterTest >> testLiteralDynamicArray [
 	| source tree1 |
 	source := 'foo ^ { ''film'' . ''FILM''} '.

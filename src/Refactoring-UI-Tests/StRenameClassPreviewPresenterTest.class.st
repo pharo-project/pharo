@@ -28,7 +28,7 @@ StRenameClassPreviewPresenterTest >> newDriver [
 
 	^ ReRenameClassDriver2 new
 		oldName: #ReClassToBeRenamed;
-		scopes: { RBBrowserEnvironment default };
+		scopes: { self scope };
 		configureRefactoring;
 		yourself
 ]
@@ -38,9 +38,19 @@ StRenameClassPreviewPresenterTest >> newPresenterFor: aDriver [
 
 	^ StControlledRenameClassPreviewPresenter new
 		driver: aDriver;
-		scopes: { RBBrowserEnvironment default };
+		scopes: { self scope };
 		name: aDriver oldName asString;
 		yourself
+]
+
+{ #category : 'helpers' }
+StRenameClassPreviewPresenterTest >> scope [
+
+	^ RBClassEnvironment classes: {
+			  Object.
+			  ReClassToBeRenamed.
+			  ReClassToBeRenamedChild.
+			  ReClassWithSharedVarAndRefToRenamingClass }
 ]
 
 { #category : 'tests' }
@@ -98,7 +108,7 @@ StRenameClassPreviewPresenterTest >> testCorrectingShadowingNameHidesWarning [
 	| driver presenter |
 	driver := ReRenameClassDriver2 new
 		oldName: #ReClassToBeRenamedChild;
-		scopes: { RBBrowserEnvironment default };
+		scopes: { self scope };
 		configureRefactoring;
 		yourself.
 	presenter := self newPresenterFor: driver.
@@ -224,7 +234,7 @@ StRenameClassPreviewPresenterTest >> testTypingValidNameGeneratesRenamePreview [
 	| presenter |
 	presenter := StRenameClassPreviewPresenter new
 		driver: self newDriver;
-		scopes: { RBBrowserEnvironment default };
+		scopes: { self scope };
 		name: 'ReClassToBeRenamed';
 		yourself.
 	presenter newNameInput text: 'IrisRenamedClass'.

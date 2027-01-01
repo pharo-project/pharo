@@ -78,12 +78,14 @@ RGMetaclassStrategy >> definition [
 		  strm print: self.
 		  self owner hasTraitComposition ifTrue: [
 			  strm
-				  crtab;
+				  newLine;
+				  tab;
 				  nextPutAll: 'uses: ';
 				  print: self traitComposition ].
 
 		  strm
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'slots: ';
 			  nextPutAll: self owner slotDefinitionString ]
 ]

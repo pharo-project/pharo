@@ -49,6 +49,22 @@ SettingsManagerTest class >> managerSettingsOn: aBuilder [
 		defaultValue: 10
 ]
 
+{ #category : 'settings' }
+SettingsManagerTest class >> orphanSettingsOn: aBuilder [
+	"The parent of the first setting is not declared, as when the package of its group is not loaded"
+
+	<settings_manager_test_orphans>
+	(aBuilder setting: #orphanValue)
+		parentName: #undeclaredGroup;
+		readBlock: [ testValue ];
+		writeBlock: [ :value | testValue := value ];
+		defaultValue: 1.
+	(aBuilder setting: #otherTestValue)
+		readBlock: [ otherTestValue ];
+		writeBlock: [ :value | otherTestValue := value ];
+		defaultValue: 10
+]
+
 { #category : 'accessing' }
 SettingsManagerTest class >> otherTestValue: anObject [
 
@@ -134,6 +150,28 @@ SettingsManagerTest >> testSettingFindsItsParentGroupDeclaredElsewhere [
 	grouped := settings detect: [ :each | each name = #groupedValue ].
 
 	self assert: grouped parent name equals: #testGroup
+]
+
+{ #category : 'tests' }
+SettingsManagerTest >> testSettingWithoutItsGroupIsLoadedWithTheOthers [
+
+	| orphan |
+	manager := SettingsManager forPragmaNamed: #settings_manager_test_orphans.
+	manager settingsFile: FileSystem memory root / 'preferences.ston'.
+	orphan := manager settingNamed: #orphanValue.
+	self class
+		testValue: 2;
+		otherTestValue: 20.
+	manager storeSettings.
+
+	self class
+		testValue: 3;
+		otherTestValue: 30.
+	manager loadSettings.
+
+	self deny: orphan hasParent.
+	self assert: orphan realValue equals: 2.
+	self assert: (manager settingNamed: #otherTestValue) realValue equals: 20
 ]
 
 { #category : 'tests' }

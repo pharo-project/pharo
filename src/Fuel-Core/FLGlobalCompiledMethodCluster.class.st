@@ -36,6 +36,6 @@ FLGlobalCompiledMethodCluster >> serializeInstance: aCompiledMethod with: anEnco
 		serializeGlobalClass: aCompiledMethod methodClass
 		on: anEncoder.
 	anEncoder
-		encodeString: aCompiledMethod selector;
+		encodeName: aCompiledMethod selector;
 		encodeUint16: aCompiledMethod bytecodesHash
 ]

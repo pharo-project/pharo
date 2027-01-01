@@ -44,7 +44,7 @@ ReMissingMethodCritique >> change [
 	"an 'add method' change that create the missing method"
 
 	^ ReChangeFactory instance
-		addMethodSource: (self methodHeader), String cr, String tab, source
+		addMethodSource: (self methodHeader), String newLine, String tab, source
 		in: class
 ]
 

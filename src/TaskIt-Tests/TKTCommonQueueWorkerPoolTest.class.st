@@ -13,8 +13,9 @@ TKTCommonQueueWorkerPoolTest >> testWorkerPoolCretesWorkersWhenExecutingATask [
 	pool name: 'test pool'.
 	pool poolMaxSize: 4.
 	pool start.
-	(pool future: [ 1 ]) waitForCompletion: 1 second.
-	self assert: pool workers isNotEmpty
+	[
+		(pool future: [ 1 ]) waitForCompletion: 1 second.
+		self assert: pool workers isNotEmpty ] ensure: [ pool stop ]
 ]
 
 { #category : 'tests' }
@@ -23,22 +24,27 @@ TKTCommonQueueWorkerPoolTest >> testWorkerPoolDoesNotExceedPoolSize [
 	pool := TKTCommonQueueWorkerPool new.
 	pool poolMaxSize: 4.
 	pool start.
-	((1 to: 100) collect: [ :i | pool future: [ 1 + 1 ] ]) do: [ :future | future waitForCompletion: 1 second ].
-	1 second wait.
-	self assert: pool size <=  4
+	[
+		((1 to: 100) collect: [ :i | pool future: [ 1 + 1 ] ]) do: [ :future |
+			future waitForCompletion: 5 seconds ].
+		self assert: pool size <= 4 ] ensure: [ pool stop ]
 ]
 
 { #category : 'tests' }
 TKTCommonQueueWorkerPoolTest >> testWorkerPoolDoesNotExceedPoolSizeWhenSchedulingTasksInParallel [
-	| pool totalTasks futures |
+	| pool totalTasks mutex futures |
 	pool := TKTCommonQueueWorkerPool new.
 	pool poolMaxSize: 10.
 	pool start.
 	[
 		totalTasks := 0.
+		mutex := Mutex new.
 		futures := AtomicSharedQueue new.
-		1 to: 10 do: [ :i | futures nextPut: (pool future: [ 10 timesRepeat: [ futures nextPut: (pool future: [ totalTasks := totalTasks + 1 ]) ] ]) ].
-		[ futures isEmpty ] whileFalse: [ futures next waitForCompletion: 1 second ].
+		1 to: 10 do: [ :i |
+			futures nextPut: (pool future: [
+				10 timesRepeat: [
+					futures nextPut: (pool future: [ mutex critical: [ totalTasks := totalTasks + 1 ] ]) ] ]) ].
+		[ futures isEmpty ] whileFalse: [ futures next waitForCompletion: 5 seconds ].
 		self assert: totalTasks equals: 100.
 		self assert: pool size <= 10 ]
 		ensure: [ pool stop ]

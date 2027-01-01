@@ -12,7 +12,7 @@ Class {
 OSWindowMorphicEventHandlerTest >> setUp [
 
 	super setUp.
-	handler := OSWindowMorphicEventHandler for: self currentWorld
+	handler := OSWindowMorphicEventHandler for: WorldMorph new
 ]
 
 { #category : 'tests' }

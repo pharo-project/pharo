@@ -222,10 +222,7 @@ MCClassDefinition >> createVariableFromString: aString [
 		  on: Error
 		  do: [ "if an error happens, we parse the slot definition to an ast.
 			and create a UndefinedSlot"
-				  | ast slotName |
-				  ast := OCParser parseExpression: aString.
-				  slotName := ast receiver value.
-				  UndefinedSlot named: slotName ast: ast ]
+				  UndefinedSlot fromAST: (OCParser parseExpression: aString) ]
 ]
 
 { #category : 'printing' }
@@ -421,7 +418,7 @@ MCClassDefinition >> poolDictionaries [
 { #category : 'accessing' }
 MCClassDefinition >> poolDictionaryNames: poolArray [
 
-	self addVariables: poolArray asSortedCollection ofType: MCPoolImportDefinition
+	self addVariables: poolArray ofType: MCPoolImportDefinition
 ]
 
 { #category : 'copying' }
@@ -439,12 +436,14 @@ MCClassDefinition >> printClassDefinitionOn: stream [
 		stream
 			nextPutAll: self className;
 			nextPutAll: ' class';
-			cr; tab.
+			newLine;
+			tab.
 		self hasClassTraitComposition ifTrue: [
 			stream 
 				nextPutAll: 'uses: ';
 		 		nextPutAll: self classTraitCompositionString;
-				cr; tab ].
+				newLine;
+				tab ].
 		stream
 			nextPutAll: 'instanceVariableNames: ';
 			store: self classInstanceVariablesString
@@ -457,7 +456,8 @@ MCClassDefinition >> printDefinitionBodyOn: stream [
 		stream
 			nextPutAll: 'uses: ';
 			nextPutAll: self classTraitCompositionString;
-			cr; tab ].
+			newLine;
+			tab ].
 	stream
 		nextPutAll: ' instanceVariableNames: '; 
 		store: self classInstanceVariablesString
@@ -470,22 +470,27 @@ MCClassDefinition >> printDefinitionOn: stream [
 			nextPutAll: self kindOfSubclass;
 			nextPut: $# ;
 			nextPutAll: self className;
-			cr; tab.
+			newLine;
+			tab.
 		self hasTraitComposition ifTrue: [
 			stream 
 				nextPutAll: 'uses: ';
 		 		nextPutAll: self traitCompositionString;
-				cr; tab ].
+				newLine;
+				tab ].
 		stream
 			nextPutAll: 'instanceVariableNames: ';
 			store: self instanceVariablesString;
-			cr; tab;
+			newLine;
+			tab;
 			nextPutAll: 'classVariableNames: ';
 			store: self classVariablesString;
-			cr; tab;
+			newLine;
+			tab;
 			nextPutAll: 'poolDictionaries: ';
 			store: self sharedPoolsString;
-			cr; tab;
+			newLine;
+			tab;
 			nextPutAll: 'category: ';
 			store: self category asString
 ]
@@ -494,7 +499,9 @@ MCClassDefinition >> printDefinitionOn: stream [
 MCClassDefinition >> printMetaDefinitionOn: stream [
 	stream 
 		nextPutAll: self className;
-		nextPutAll: ' class'; cr; tab.
+		nextPutAll: ' class';
+		newLine;
+		tab.
 	self printDefinitionBodyOn: stream
 ]
 

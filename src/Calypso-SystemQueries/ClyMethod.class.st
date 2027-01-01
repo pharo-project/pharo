@@ -46,14 +46,6 @@ ClyMethod class >> itemsSortOrderForCalypso [
 	^1
 ]
 
-{ #category : 'testing' }
-ClyMethod class >> match: aMethod forQueryBrowserFilter: aQueryBrowserFilter [
-
-	(aQueryBrowserFilter matchesString: aMethod selector) ifTrue: [ ^true ].
-	(aQueryBrowserFilter matchesString: aMethod origin name) ifTrue: [ ^true ].
-	^aQueryBrowserFilter matchesString: aMethod package name
-]
-
 { #category : 'printing' }
 ClyMethod class >> printSystemPathTo: aMethod [
 	^aMethod origin package name, ' / ' , aMethod origin name

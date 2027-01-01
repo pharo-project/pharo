@@ -193,7 +193,7 @@ SDLOSXPharoMenu >> allocatePharoMenuTarget [
 { #category : 'menu options' }
 SDLOSXPharoMenu >> doAbout [
 
-	UIManager default defer: [ StPharoSettings openPharoAbout ]
+	UIManager default defer: [ (Smalltalk tools toolNamed: #pharoAbout) openPharoAbout ]
 ]
 
 { #category : 'private' }
@@ -218,7 +218,7 @@ SDLOSXPharoMenu >> doCreatePharoMenu [
 { #category : 'menu options' }
 SDLOSXPharoMenu >> doPreferences [
 
-	UIManager default defer: [ (StSettingsBrowser newApplication: StPharoApplication current) open ]
+	UIManager default defer: [ (Smalltalk tools toolNamed: #settingsBrowser) open ]
 ]
 
 { #category : 'menu options' }

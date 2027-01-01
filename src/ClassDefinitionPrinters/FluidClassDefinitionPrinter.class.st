@@ -70,21 +70,28 @@ FluidClassDefinitionPrinter >> classDefinitionTemplateInPackage: aPackageName ta
 		  s
 			  nextPutAll: 'Object << ';
 			  print: aClassName asSymbol;
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'layout: FixedLayout;';
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'traits: {};';
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'slots: {};';
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'sharedVariables: {};';
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'sharedPools: {};';
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'tag: ''';
 			  nextPutAll: (aTagName ifNil: [ '' ]);
 			  nextPutAll: ''' ;';
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'package: ''';
 			  nextPutAll: aPackageName;
 			  nextPutAll: '''' ]
@@ -106,7 +113,7 @@ FluidClassDefinitionPrinter >> classVariableDefinitionsOn: aStream [
 				aStream space.]
 			separatedBy: [
 				aStream nextPutAll: '.'.
-				fullDef ifTrue: [ aStream cr;tab;tab;tab;tab ]].
+				fullDef ifTrue: [ aStream newLine;tab;tab;tab;tab ]].
 		aStream nextPutAll: '}'. ]
 ]
 
@@ -116,15 +123,18 @@ FluidClassDefinitionPrinter >> compactClassDefinitionTemplateInPackage: aPackage
 	^ String streamContents: [ :s |
 		  s
 			  nextPutAll: 'Object << #MyClass';
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'slots: {};';
-			  crtab.
+			  newLine;
+			  tab.
 		  aTagName ifNotNil: [
 			  s
 				  nextPutAll: 'tag: ';
 				  print: aTagName;
 				  nextPutAll: ';';
-				  crtab ].
+				  newLine;
+				  tab ].
 		  s
 			  nextPutAll: 'package: ''';
 			  nextPutAll: aPackageName;
@@ -148,7 +158,8 @@ FluidClassDefinitionPrinter >> expandedDefinitionString [
 			  forClass packageTag isRoot
 				  ifTrue: [
 						  s
-							  crtab;
+							  newLine;
+							  tab;
 							  nextPutAll: 'tag: '''';' ]
 				  ifFalse: [ self tagOn: s ].
 			  self packageOn: s ]
@@ -169,7 +180,7 @@ FluidClassDefinitionPrinter >> expandedMetaclassDefinitionString [
 						  s nextPutAll: forClass name ].
 
 			  self class customizers do: [ :customizer | customizer extendedFluidClassDefinitionFor: forClass on: s ].
-			  s crtab.
+			  s newLine; tab.
 			  s nextPutAll: 'slots: '.
 			  self slotDefinitionsOn: s ]
 ]
@@ -177,7 +188,7 @@ FluidClassDefinitionPrinter >> expandedMetaclassDefinitionString [
 { #category : 'elementary operations' }
 FluidClassDefinitionPrinter >> lastSlotsOn: s [
 
-	s crtab.
+	s newLine; tab.
 	s nextPutAll: 'slots: '.
 	self slotDefinitionsOn: s
 ]
@@ -186,7 +197,8 @@ FluidClassDefinitionPrinter >> lastSlotsOn: s [
 FluidClassDefinitionPrinter >> layoutOn: s [
 	"Layout is always followed by other message ultimately package: so it terminates with ;"
 	s
-		crtab;
+		newLine;
+		tab;
 		nextPutAll: 'layout: ';
 		nextPutAll: forClass classLayout class name;
 		nextPutAll: ';'
@@ -226,7 +238,8 @@ FluidClassDefinitionPrinter >> packageOn: s [
 	"The code to get the package name is not nice but it is possible we are asking the definition to a class that was uninstalled from the system and in that case it does not know its package anymore. And some code in the image expect to have the package of the class with the same name instead."
 
 	s
-		crtab;
+		newLine;
+		tab;
 		nextPutAll: 'package: ';
 		nextPut: $';
 		nextPutAll: forClass package name;
@@ -237,7 +250,8 @@ FluidClassDefinitionPrinter >> packageOn: s [
 FluidClassDefinitionPrinter >> sharedPoolsOn: s [
 	"shared pool message is always followed by other message ultimately package: so it terminates with ;"
 	s
-		crtab;
+		newLine;
+		tab;
 		nextPutAll: 'sharedPools: {'.
 	forClass sharedPools
 		do: [ :p |
@@ -253,7 +267,8 @@ FluidClassDefinitionPrinter >> sharedPoolsOn: s [
 FluidClassDefinitionPrinter >> sharedVariablesOn: s [
 	"shared variable is always followed by other message ultimately package: so it terminates with ;"
 	s
-		crtab;
+		newLine;
+		tab;
 		nextPutAll: 'sharedVariables: '.
 	self classVariableDefinitionsOn: s.
 	s
@@ -297,7 +312,7 @@ FluidClassDefinitionPrinter >> slotDefinitionsOn: aStream [
 FluidClassDefinitionPrinter >> slotShiftOn: aStream [
 
 	aStream
-		cr;
+		newLine;
 		tab;
 		tab;
 		tab
@@ -317,7 +332,8 @@ FluidClassDefinitionPrinter >> tagOn: aStream [
 	forClass packageTag isRoot ifTrue: [ ^ self ].
 
 	aStream
-		crtab;
+		newLine;
+		tab;
 		nextPutAll: 'tag: ''';
 		nextPutAll: forClass packageTag name asString;
 		nextPutAll: ''';'
@@ -329,12 +345,15 @@ FluidClassDefinitionPrinter >> testClassDefinitionTemplateInPackage: aPackageNam
 	^ String streamContents: [ :s |
 		  s
 			  nextPutAll: 'TestCase << #MyTest';
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'slots: {};';
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'tag: ''';
 			  nextPutAll: (aTagName ifNil: [ '' ]);
 			  nextPutAll: ''' ;';
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'package: ''' , aPackageName , '''' ]
 ]

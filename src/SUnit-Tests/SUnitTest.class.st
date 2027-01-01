@@ -130,7 +130,7 @@ SUnitTest >> hangedTestDueToFailedChildProcess [
 
 	self failedChildProcessTest.
 
-	150 milliSeconds wait
+	5 seconds wait
 ]
 
 { #category : 'testing' }
@@ -147,7 +147,7 @@ SUnitTest >> hasSetup [
 SUnitTest >> longRunningTest [
 
 	self timeLimit: 10 milliSeconds.
-	20 milliSeconds wait
+	5 seconds wait
 ]
 
 { #category : 'helpers' }
@@ -197,10 +197,9 @@ SUnitTest >> testAssert [
 SUnitTest >> testChildProcessShouldNotBeStoredStronglyByTestEnvironment [
 
 	| process weak |
-	process := [   ] forkNamed: 'child test process'.
+	process := [   ] forkAt: Processor activePriority + 1 named: 'child test process'.
 	weak := WeakArray with: process.
 	process := nil.
-	Processor yield.
 	Smalltalk garbageCollect.
 
 	self assert: weak first equals: nil

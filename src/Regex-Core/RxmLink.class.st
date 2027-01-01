@@ -27,6 +27,31 @@ Class {
 	#tag : 'Links'
 }
 
+{ #category : 'copying' }
+RxmLink >> copyChain [
+	"Answer a copy of all the links that can be reached from me."
+
+	^ self copyChainUsing: IdentityDictionary new
+]
+
+{ #category : 'copying' }
+RxmLink >> copyChainUsing: copies [
+	"Answer my copy. <copies> maps each link to its copy, so that each link is copied once:
+	the branches of a group share their end, and a loop goes back to an earlier link."
+
+	^ copies at: self ifAbsent: [
+		  (copies at: self put: self copy)
+			  copyLinksUsing: copies;
+			  yourself ]
+]
+
+{ #category : 'copying' }
+RxmLink >> copyLinksUsing: copies [
+	"Replace the links I refer to by their copies."
+
+	next := next ifNotNil: [ next copyChainUsing: copies ]
+]
+
 { #category : 'matching' }
 RxmLink >> matchAgainst: aMatcher [
 	"If a link does not match the contents of the matcher's stream,
@@ -57,12 +82,6 @@ RxmLink >> pointTailTo: anRxmLink [
 	next == nil
 		ifTrue: [next := anRxmLink]
 		ifFalse: [next pointTailTo: anRxmLink]
-]
-
-{ #category : 'copying' }
-RxmLink >> postCopy [
-	super postCopy.
-	next := next copy
 ]
 
 { #category : 'building' }

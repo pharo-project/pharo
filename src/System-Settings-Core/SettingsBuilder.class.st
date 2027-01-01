@@ -82,10 +82,14 @@ SettingsBuilder >> button: aString [
 
 { #category : 'private - building' }
 SettingsBuilder >> fixGroups [
+	"A setting whose group is not declared stays without a parent, and is shown at the top level"
 
 	settings 
 		select: [ :setting | setting hasParent not and: [ setting parentName isNotNil ] ]
-		thenDo: [ :setting | setting parentGroup: (settings detect: [ :s | s name = setting parentName ]) ]
+		thenDo: [ :setting |
+			settings
+				detect: [ :s | s name = setting parentName ]
+				ifFound: [ :group | setting parentGroup: group ] ]
 ]
 
 { #category : 'building' }

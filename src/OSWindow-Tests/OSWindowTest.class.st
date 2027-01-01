@@ -63,3 +63,11 @@ OSWindowTest >> testTraceEvents [
 
 	self deny: (OSWindow readClassVariableNamed: #TraceEvents)
 ]
+
+{ #category : 'tests' }
+OSWindowTest >> testUpdateToNewResolutionWithNilRenderer [
+
+	| backendWindow |
+	backendWindow := OSSDL2BackendWindow new.
+	self shouldnt: [ backendWindow updateToNewResolution ] raise: MessageNotUnderstood
+]

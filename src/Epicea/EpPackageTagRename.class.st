@@ -37,7 +37,7 @@ EpPackageTagRename >> fileOutEntryOn: aWriteStream [
 		nextPutAll: ' inPackage: '.
 	(ChunkWriteStream on: aWriteStream)
 		nextPut: self packageName;
-		cr
+		newLine
 ]
 
 { #category : 'accessing' }

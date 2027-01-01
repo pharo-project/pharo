@@ -126,7 +126,7 @@ RGTraitV2Strategy >> classVariableDefinitionString [
 				special := global needsFullDefinition]
 			separatedBy: [
 				str nextPutAll: ' . '.
-				special ifTrue: [ str cr;tab;tab;tab;tab ]].
+				special ifTrue: [ str newLine;tab;tab;tab;tab ]].
 		str nextPutAll: ' }'. ]
 ]
 
@@ -235,24 +235,28 @@ RGTraitV2Strategy >> definition [
 		  stream
 			  nextPutAll: ' << #';
 			  nextPutAll: self owner name;
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'traits: ';
 			  nextPutAll: self owner traitCompositionString;
 			  nextPut: $;.
 		  self owner slots size > 0 ifTrue: [
 			  stream
-				  crtab;
+				  newLine;
+				  tab;
 				  nextPutAll: 'slots: ';
 				  nextPutAll: self owner slotDefinitionString;
 				  nextPut: $; ].
 		  self owner packageTag ifNotNil: [ :tag |
 			  stream
-				  crtab;
+				  newLine;
+				  tab;
 				  nextPutAll: 'tag: ';
 				  print: tag;
 				  nextPut: $; ].
 		  stream
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'package: ';
 			  print: self owner package name ]
 ]

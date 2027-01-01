@@ -11,6 +11,7 @@ RBRenameAndDeprecateClassTransformationTest >> testTransform [
 
 	| transformation class |
 	transformation := RBRenameAndDeprecateClassTransformation
+		                  model: (self modelOnTestClassesAnd: { self changeMockClass })
 		                  rename: self changeMockClass name
 		                  to: #RBRefactoringChangeMock2.
 	transformation generateChanges.

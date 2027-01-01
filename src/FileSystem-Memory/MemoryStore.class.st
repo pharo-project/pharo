@@ -98,6 +98,8 @@ MemoryStore >> basicOpen: path writable: aBoolean [
 	^ self
 		nodeAt: path
 		ifPresent: [ :aMemoryFileSystemEntry |
+			aMemoryFileSystemEntry isDirectory ifTrue: [
+				^ (FileException fileName: path) signal: 'Cannot open a directory as a file: ' , path pathString ].
 			aMemoryFileSystemEntry
 				basicOpen;
 				yourself ]

@@ -301,6 +301,12 @@ FileLocatorTest >> testResolveCompoundString [
 ]
 
 { #category : 'tests - resolution' }
+FileLocatorTest >> testResolveEmptyString [
+	locator := FileLocator image / 'plonk'.
+	self assert: (locator resolve: '') equals: locator
+]
+
+{ #category : 'tests - resolution' }
 FileLocatorTest >> testResolvePath [
 	| result path |
 	locator := FileLocator image / 'plonk'.
@@ -338,6 +344,12 @@ FileLocatorTest >> testResolveString [
 FileLocatorTest >> testSlash [
 	locator := FileLocator image / 'griffle'.
 	self assert: locator equals: (FileLocator image / 'griffle')
+]
+
+{ #category : 'tests - compatibility' }
+FileLocatorTest >> testSlashEmptyString [
+	locator := FileLocator image / 'griffle'.
+	self assert: locator / '' equals: locator
 ]
 
 { #category : 'tests - compatibility' }

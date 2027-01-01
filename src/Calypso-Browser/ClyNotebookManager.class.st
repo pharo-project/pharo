@@ -17,6 +17,8 @@ In that case dirty method will indicate that it is now do not belongs to the con
 Tools implement method #belongsToCurrentBrowserContext to support this logic.
 For example method editor checks that browser still selects editing method.
 
+A tab that the user closed stays closed while the selection is the same, even when the code changes. I open it again for another selection.
+
 There is one complex part of my behaviour: the way how I choose what tab should be selected.
 In simple cases I just select the tab with lagest value of #activationPriority. But it is not enough.
 Problem that user want to keep current selected tab (the kind of tab) when he selects another item in the table.
@@ -48,7 +50,9 @@ Class {
 		'updatingStarted',
 		'selectionPriorities',
 		'desiredSelection',
-		'shouldSkipCurrentDesiredSelection'
+		'shouldSkipCurrentDesiredSelection',
+		'closedToolClasses',
+		'closedToolContexts'
 	],
 	#category : 'Calypso-Browser-Tabs',
 	#package : 'Calypso-Browser',
@@ -130,6 +134,8 @@ ClyNotebookManager >> buildToolsOn: toolsList for: aBrowserContext [
 ClyNotebookManager >> closeTab: tab [
 
 	tab model okToClose ifFalse: [ ^ self ].
+	closedToolClasses add: tab model class.
+	closedToolContexts := browser navigationContexts.
 	self tabMorph removePage: tab.
 	self tabDeleted: tab
 ]
@@ -150,6 +156,7 @@ ClyNotebookManager >> desiredSelection: toolClasses [
 	| currentSelection |
 
 	desiredSelection := toolClasses asIdentitySet.
+	closedToolClasses removeAllFoundIn: desiredSelection.
 	shouldSkipCurrentDesiredSelection ifFalse: [
 		currentSelection := self selectedTools collect: [ :each | each class ].
 		desiredSelection addAll: currentSelection ].
@@ -166,6 +173,15 @@ ClyNotebookManager >> focusActiveTab [
 	activeTool ifNotNil: [ tabMorph page: activeTool containerTab ]
 ]
 
+{ #category : 'private' }
+ClyNotebookManager >> forgetClosedToolsUnlessIn: browserContexts [
+	"The tabs that the user closed can open again as soon as the selection is another one"
+
+	closedToolClasses ifEmpty: [ ^ self ].
+	closedToolContexts with: browserContexts do: [ :closedContext :currentContext |
+		(closedContext isSimilarTo: currentContext) ifFalse: [ ^ closedToolClasses removeAll ] ]
+]
+
 { #category : 'initialization' }
 ClyNotebookManager >> initialize [
 	super initialize.
@@ -173,6 +189,8 @@ ClyNotebookManager >> initialize [
 	tools := SortedCollection sortBlock: [ :a :b | a tabOrder <= b tabOrder ].
 	selectionPriorities := IdentityDictionary new.
 	desiredSelection := IdentitySet new.
+	closedToolClasses := IdentitySet new.
+	closedToolContexts := #(  ).
 	shouldSkipCurrentDesiredSelection := false.
 	updatingStarted := false.
 	tabMorph := ClyNotebookMorph new.
@@ -243,6 +261,7 @@ ClyNotebookManager >> restoreBrowserState: aBrowserState [
 	| existingTools |
 	"Browser state do only hold selected tabs.
 	So first we should restore all tools in new context and then restore selection"
+	closedToolClasses removeAll.
 	self updateTools.
 
 	existingTools := aBrowserState selectedTabs
@@ -392,10 +411,12 @@ ClyNotebookManager >> tools: anObject [
 
 { #category : 'updating' }
 ClyNotebookManager >> updateTabs [
-	| toRemove toInstall recycler |
+	| toRemove toInstall recycler contexts |
 
-	recycler := ClyNotebookPageRecycler on: tools contexts: browser navigationContexts.
-	toInstall := recycler toolsToInstall.
+	contexts := browser navigationContexts.
+	self forgetClosedToolsUnlessIn: contexts.
+	recycler := ClyNotebookPageRecycler on: tools contexts: contexts.
+	toInstall := recycler toolsToInstall reject: [ :each | closedToolClasses includes: each activation toolClass ].
 	toRemove := recycler toolsToRemove.
 
 	"We need to install the new tabs before removing the old ones.
@@ -426,13 +447,20 @@ ClyNotebookManager >> updateToolsBy: aBlock [
 
 { #category : 'updating' }
 ClyNotebookManager >> updateToolsForChangedEnvironment [
-	| currentState |
+	| currentState selectedTools missingTools |
 	currentState := OrderedCollection new: tools size.
 	tools do: [ :each |
 		currentState add: each -> each isManagedByUser.
 		each isManagedByUser: true].
+	selectedTools := self selectedTools.
+	missingTools := desiredSelection difference: (tools collect: [ :each | each class ] as: IdentitySet).
 
-	self updateTools.
+	self updateToolsBy: [
+		self updateTabs.
+		"The selected tab stays selected, unless it was removed or a desired tab opens at last"
+		((tools includesAny: selectedTools) not or: [
+			tools anySatisfy: [ :each | missingTools includes: each class ] ])
+				ifTrue: [ self restoreSelectedTools: selectedTools ] ].
 
 	currentState do: [ :each | each key isManagedByUser: each value ]
 ]

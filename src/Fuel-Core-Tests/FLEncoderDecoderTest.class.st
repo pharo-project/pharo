@@ -123,3 +123,34 @@ FLEncoderDecoderTest >> testSmallIntegerSerializationForAllBitsWith8Bits [
 				assertIdentityOf: integer
 				using: #(encodeUint8: nextEncodedUint8) ]
 ]
+
+{ #category : 'tests' }
+FLEncoderDecoderTest >> testWideName [
+	"The lengths are those where the encoding of a byte string changes."
+
+	#( 0 1 191 192 ) do: [ :size |
+		| name |
+		name := WideString new: size withAll: (Character value: 265).
+		stream resetToStart.
+		encoder
+			encodeName: name;
+			encodeName: 'next';
+			flush.
+		stream reset.
+		self assert: decoder nextEncodedString equals: name.
+		self assert: decoder nextEncodedString equals: 'next' ]
+]
+
+{ #category : 'tests' }
+FLEncoderDecoderTest >> testWideStringIsReadableByEarlierVersions [
+	"The characters are lost, but earlier versions read the length and as many bytes, then the rest of the stream."
+
+	encoder
+		encodeString: (WideString new: 3 withAll: (Character value: 265));
+		encodeString: 'next';
+		flush.
+	stream reset.
+	self assert: stream next equals: 3.
+	stream next: 3.
+	self assert: decoder nextEncodedString equals: 'next'
+]

@@ -473,7 +473,7 @@ ClyBrowserToolMorph >> rebuildStatusBar [
 { #category : 'controlling' }
 ClyBrowserToolMorph >> removeFromBrowser [
 
-	containerTab owner removePage: containerTab
+	browser tabManager removeTool: self
 ]
 
 { #category : 'initialization' }

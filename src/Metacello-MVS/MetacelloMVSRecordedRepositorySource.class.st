@@ -230,7 +230,8 @@ MetacelloMVSRecordedRepositorySource >> storeBaseline: aBaselineDefinitions prob
 	| class |
 	class := aBaselineDefinitions definitions detect: [ :each | each isClassDefinition ].
 	aStream
-		crtab;
+		newLine;
+		tab;
 		nextPutAll: 'repository: ';
 		print: aRepository;
 		nextPutAll: ' at: ';
@@ -264,7 +265,8 @@ MetacelloMVSRecordedRepositorySource >> storeOn: aStream [
 	aStream nextPutAll: '(MetacelloMVSRecordedRepositorySource new'.
 	(versionNames keys sort: [ :a :b | a <= b ]) do: [ :repository |
 		aStream
-			crtab;
+			newLine;
+			tab;
 			nextPutAll: 'repository: ';
 			print: repository;
 			nextPutAll: ' versions: ';
@@ -272,7 +274,8 @@ MetacelloMVSRecordedRepositorySource >> storeOn: aStream [
 			nextPut: $;.
 		(dates at: repository ifAbsent: [ nil ]) ifNotNil: [ :each |
 			aStream
-				crtab;
+				newLine;
+				tab;
 				nextPutAll: 'repository: ';
 				print: repository;
 				nextPutAll: ' dates: {'.
@@ -285,7 +288,8 @@ MetacelloMVSRecordedRepositorySource >> storeOn: aStream [
 			aStream nextPutAll: '} asDictionary;' ] ].
 	(versionFailures keys sort: [ :a :b | a <= b ]) do: [ :repository |
 		aStream
-			crtab;
+			newLine;
+			tab;
 			nextPutAll: 'repository: ';
 			print: repository;
 			nextPutAll: ' failsWith: ';
@@ -293,7 +297,8 @@ MetacelloMVSRecordedRepositorySource >> storeOn: aStream [
 			nextPut: $; ].
 	(redirects keys sort: [ :a :b | a <= b ]) do: [ :written |
 		aStream
-			crtab;
+			newLine;
+			tab;
 			nextPutAll: 'redirect: ';
 			print: written;
 			nextPutAll: ' to: ';
@@ -314,7 +319,8 @@ MetacelloMVSRecordedRepositorySource >> storeOn: aStream [
 			at: (key copyAfterLast: $:)
 			on: aStream ].
 	aStream
-		crtab;
+		newLine;
+		tab;
 		nextPutAll: 'yourself)'
 ]
 
@@ -322,7 +328,8 @@ MetacelloMVSRecordedRepositorySource >> storeOn: aStream [
 MetacelloMVSRecordedRepositorySource >> storeUnreadable: aCollectionOfProblems of: aRepository at: aVersion on: aStream [
 
 	aStream
-		crtab;
+		newLine;
+		tab;
 		nextPutAll: 'repository: ';
 		print: aRepository;
 		nextPutAll: ' at: ';

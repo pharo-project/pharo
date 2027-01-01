@@ -84,6 +84,13 @@ ChunkWriteStream >> initialize [
 	flushChanges := true
 ]
 
+{ #category : 'writing' }
+ChunkWriteStream >> newLine [
+	"The decorated stream can be a file stream, which does not understand #newLine"
+
+	decoratedStream nextPutAll: String newLine
+]
+
 { #category : 'accessing' }
 ChunkWriteStream >> nextPut: aString [
 	"Append the argument, aString, to the receiver, doubling embedded ! terminators and adding a extra one"

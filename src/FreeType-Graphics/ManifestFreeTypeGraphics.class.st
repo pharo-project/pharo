@@ -1,5 +1,8 @@
 "
-Please describe the package using the class comment of the included manifest class. The manifest class also includes other additional metadata for the package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I draw the characters of the FreeType fonts: I turn a glyph into a `GlyphForm`, with or without sub-pixel anti-aliasing, and copy it on a form.
+I am the part of `FreeType` that knows `BitBlt` and `Form`. I add the drawing methods to `FreeTypeFont`, and a `FreeTypeFont` cannot draw without me.
+
+*Extension point*: `FreeTypeGlyphRenderer` is subclassed to produce the glyphs in another way, as `FreeTypeSubPixelAntiAliasedGlyphRenderer` does.
 "
 Class {
 	#name : 'ManifestFreeTypeGraphics',

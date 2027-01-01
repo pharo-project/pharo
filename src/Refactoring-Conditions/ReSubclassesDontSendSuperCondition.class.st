@@ -27,7 +27,7 @@ ReSubclassesDontSendSuperCondition >> violationMessageOn: aStream [
 			nextPutAll: ' is doing a super send using ';
 			nextPutAll: (', ' join: sels);
 			nextPut: $.;
-			cr.
+			newLine.
 	 ]
 ]
 

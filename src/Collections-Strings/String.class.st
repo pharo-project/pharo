@@ -809,7 +809,7 @@ String >> asValidSelector [
 				ifFalse: [ 'v' , nonEmptyString ]
 		]
 	)
-) ifEmpty: [ 'v' ]), ((self isNotEmpty and: [ self last = $: ]) ifTrue: [ ':' ] ifFalse: [ #() ]) )asSymbol
+) ifEmpty: [ 'v' ]), ((self isNotEmpty and: [ self last = $: ]) ifTrue: [ ':' ] ifFalse: [ '' ]) )asSymbol
 ]
 
 { #category : 'converting' }
@@ -1379,10 +1379,16 @@ String >> expandMacrosWithArguments: anArray [
 
 { #category : 'finding/searching' }
 String >> findAnySubstring: aCollection startingAt: start [
-	"Answer the index where an element of aCollection begins. If none are found, answer size + 1. aCollection is an Array of Strings or Characters."
+	"Answer the index of the first occurrence, from start on, of any element of aCollection. The elements can be Strings or Characters. If none is found, answer the size of the receiver + 1. Senders such as #findBetweenSubstrings: use me to find the next delimiter."
 
-	"('abcdef' findAnySubstring: 'cde' startingAt: 1) >>> 3"
-	
+	"('abcdef' findAnySubstring: #('ef' 'cd') startingAt: 1) >>> 3"
+	"('abcdef' findAnySubstring: #('ef' 'cd') startingAt: 4) >>> 5"
+	"('a=b;c' findAnySubstring: { $;. $= } startingAt: 1) >>> 2"
+	"('abcdef' findAnySubstring: #('xy') startingAt: 1) >>> ('abcdef' size + 1)"
+
+	"A String is a collection of Characters, so this finds any of its Characters:"
+	"('a=b' findAnySubstring: '=' startingAt: 1) >>> 2"
+
 	^aCollection inject: 1 + self size into: [:min :searchTerm |
 		| ind |
 		ind := searchTerm isCharacter
@@ -2917,7 +2923,7 @@ String >> withNoLineLongerThan: aNumber [
 				"eliminate spaces at beginning of next line"
 				lineStart := self indexOfAnyOf: CSNonSeparators startingAt: lineEnd ifAbsent: [pastEnd].
 				lineStart <= endWithoutDelimiters ]
-					whileTrue: [stream cr].
+					whileTrue: [stream newLine].
 				stream nextPutAll: (self copyFrom: pastEnd to: end) ] ]
 ]
 
