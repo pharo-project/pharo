@@ -263,6 +263,7 @@ def bootstrapImage(){
         isoTesters['System-SessionManager'] = { defineIsoTestStage("SystemSessionManager") }
         isoTesters['SortFunctions'] = { defineIsoTestStage("SortFunctions") }
         isoTesters['System-Platforms'] = { defineIsoTestStage("SystemPlatforms") }
+        isoTesters['TestRunner'] = { defineIsoTestStage("TestRunner") }
         isoTesters['Announcements-Core'] = { defineIsoTestStage("Announcements") }
         isoTesters['Shift-ClassBuilder'] = { defineIsoTestStage("Shift") }
         isoTesters['NewValueHolder'] = { defineIsoTestStage("NewValueHolder") }
