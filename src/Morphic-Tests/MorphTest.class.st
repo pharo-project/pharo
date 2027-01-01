@@ -6,7 +6,7 @@ This is the unit test for the class Morph. Unit tests are a good way to exercise
 "
 Class {
 	#name : 'MorphTest',
-	#superclass : 'TestCase',
+	#superclass : 'MorphicTestCase',
 	#instVars : [
 		'morph'
 	],

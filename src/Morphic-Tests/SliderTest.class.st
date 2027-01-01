@@ -1,6 +1,6 @@
 Class {
 	#name : 'SliderTest',
-	#superclass : 'TestCase',
+	#superclass : 'MorphicTestCase',
 	#instVars : [
 		'aSlider',
 		'window'

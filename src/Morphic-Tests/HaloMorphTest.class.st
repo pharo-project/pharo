@@ -1,6 +1,6 @@
 Class {
 	#name : 'HaloMorphTest',
-	#superclass : 'TestCase',
+	#superclass : 'MorphicTestCase',
 	#instVars : [
 		'outerMorph',
 		'innerMorph'

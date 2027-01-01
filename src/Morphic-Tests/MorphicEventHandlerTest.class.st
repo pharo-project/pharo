@@ -1,6 +1,6 @@
 Class {
 	#name : 'MorphicEventHandlerTest',
-	#superclass : 'TestCase',
+	#superclass : 'MorphicTestCase',
 	#instVars : [
 		'morph'
 	],
