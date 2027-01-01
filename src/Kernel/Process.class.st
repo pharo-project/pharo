@@ -159,12 +159,16 @@ Process >> doTerminationFromAnotherProcess [
 	It assumes that self is not the active process and the termination is requested from another process."
 
 	"Several processes can do this at the same time. The first one sets terminationSemaphore, and gives this process
-	the stack it unwinds itself from. The others do not touch the stack. All wait for the same semaphore.
+	the stack it unwinds itself from. The others do not touch the stack. They raise the priority if theirs is higher,
+	and resume this process if it is suspended. All wait for the same semaphore.
 
 	So no other process may run between the test of terminationSemaphore and #primitiveResume. The VM can only
 	preempt a process when it enters a method that is not a primitive, or when it jumps backwards. All that needs
 	such a send is done before, or later by this process, in the block of the helper. Note that stepping through
-	this critical section in a debugger can still allow another process to interleave between #suspend and #primitiveResume."
+	this critical section in a debugger can still allow another process to interleave between #primitiveSuspend and
+	#primitiveResume.
+	There is one exception. A primitive that fails enters its method, and #primitiveSuspend fails when this process is not
+	in the list it names. So terminationSemaphore and the new stack are set before it."
 
 	[ ] ensure: [ | semaphore helper activePriority oldList context |
 		terminating := true.
@@ -177,17 +181,23 @@ Process >> doTerminationFromAnotherProcess [
 
 		terminationSemaphore
 			ifNil: [
-				oldList := myList ifNotNil: [ self suspend ].
-				context := suspendedContext.
-				context ifNil: [ ^ self ].
-				suspendedContext := helper.
+				suspendedContext ifNil: [ ^ self ].
 				terminationSemaphore := semaphore.
 				priority := activePriority.
-				self primitiveResume ]
+				oldList := myList.
+				context := suspendedContext.
+				suspendedContext := helper.
+				oldList ifNotNil: [ self primitiveSuspend ].
+				"If this failed, another process may have resumed this one meanwhile. Then it is ready, or it runs or waits in a
+				context above the helper. Do not put it in a second list"
+				(suspendedContext == helper and: [ myList class ~~ ProcessList ]) ifTrue: [ self primitiveResume ] ]
 			ifNotNil: [
 				semaphore := terminationSemaphore.
-				myList ifNil: [ self primitiveResume ].
-				priority < activePriority ifTrue: [ self priority: activePriority ] ].
+				priority < activePriority ifTrue: [
+					priority := activePriority.
+					"If it is ready, move it to the list of its new priority"
+					myList class == ProcessList ifTrue: [ self primitiveSuspend ] ].
+				myList ifNil: [ self primitiveResume ] ].
 
 		"Let the next process that waits go on too"
 		semaphore wait; signal ]
@@ -402,6 +412,15 @@ Process >> primitiveResume [
 
 	<primitive: 87>
 	self primitiveFailed
+]
+
+{ #category : 'changing process state' }
+Process >> primitiveSuspend [
+	"As #suspend, but do nothing when I am not in the list that myList names. #suspend then clears myList and tries to
+	remove me from the list, and another process can run in between"
+
+	<primitive: 88>
+	^ nil
 ]
 
 { #category : 'printing' }

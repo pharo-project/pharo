@@ -40,6 +40,45 @@ ProcessTest >> assertTerminating: aBlock byProcessesAt: firstPriority and: other
 ]
 
 { #category : 'helpers' }
+ProcessTest >> assertTerminatingAProcessRemovedFromItsSemaphoreWhile: aBlock waitsForTheSameSemaphore: isSameSemaphore [
+	"As in Semaphore>>terminateProcess: the process still names the semaphore, but is not in its list. Another process
+	evaluates aBlock at each point where the terminator enters a method. While the process unwinds, it waits for a
+	semaphore. Only #signal may wake it up."
+
+	| point reached |
+	point := 0.
+	[
+		| semaphore gate done unwound process first |
+		point := point + 1.
+		semaphore := Semaphore new.
+		gate := isSameSemaphore ifTrue: [ semaphore ] ifFalse: [ Semaphore new ].
+		done := Semaphore new.
+		unwound := 0.
+		process := [ [ [ semaphore wait ] repeat ] ensure: [ gate wait. unwound := unwound + 1 ] ]
+			           forkAt: Processor activePriority + 1.
+		semaphore removeFirst.
+
+		first := [ process terminate. done signal ] newProcess.
+		reached := self step: first toPreemption: point.
+		reached ifTrue: [
+			[ aBlock value: process. done signal ] fork.
+			self waitForProcessesDownTo: Processor activePriority ].
+		first resume.
+		self waitForProcessesDownTo: Processor activePriority.
+		self assert: unwound equals: 0.
+		self assert: (gate includes: process).
+		"It must not be in two lists"
+		isSameSemaphore ifFalse: [ self assert: semaphore isEmpty ].
+
+		gate signal.
+		self deny: (done waitTimeoutSeconds: 2).
+		reached ifTrue: [ self deny: (done waitTimeoutSeconds: 2) ].
+		self assert: process isTerminated.
+		self assert: unwound equals: 1.
+		reached ] whileTrue
+]
+
+{ #category : 'helpers' }
 ProcessTest >> handleError: anError [
 	"I am the error handler of a process in a test: keep it, as a debugger does"
 
@@ -935,6 +974,15 @@ ProcessTest >> testTerminateByTwoProcessesDuringUnwind [
 ]
 
 { #category : 'tests - termination' }
+ProcessTest >> testTerminateByTwoProcessesWhenRemovedFromItsSemaphore [
+
+	#( false true ) do: [ :isSameSemaphore |
+		self
+			assertTerminatingAProcessRemovedFromItsSemaphoreWhile: [ :process | process terminate ]
+			waitsForTheSameSemaphore: isSameSemaphore ]
+]
+
+{ #category : 'tests - termination' }
 ProcessTest >> testTerminateByTwoProcessesWhileSuspended [
 
 	self
@@ -985,6 +1033,43 @@ ProcessTest >> testTerminateByTwoProcessesWithErrorDuringUnwind [
 ]
 
 { #category : 'tests - termination' }
+ProcessTest >> testTerminateDoesNotWakeUpAProcessThatUnwinds [
+	"A second process, of a higher priority, is preempted at each point of #terminate. There, a third one sends
+	#terminate too, and the unwinding goes on and waits for a semaphore. Only #signal may wake it up."
+
+	| point reached |
+	point := 0.
+	[
+		| gate done unwound process terminate first second |
+		point := point + 1.
+		gate := Semaphore new.
+		done := Semaphore new.
+		unwound := 0.
+		process := [ [ Semaphore new wait ] ensure: [ gate wait. unwound := unwound + 1 ] ]
+			           forkAt: Processor activePriority + 1.
+		terminate := [ process terminate. done signal ].
+		first := terminate newProcess.
+		first priority: Processor activePriority - 1.
+		self deny: (self step: first toPreemption: SmallInteger maxVal).
+
+		second := terminate newProcess.
+		reached := self step: second toPreemption: point.
+		terminate forkAt: first priority.
+		self waitForProcessesDownTo: first priority.
+		first resume.
+		second resume.
+		self waitForProcessesDownTo: first priority.
+		self assert: unwound equals: 0.
+		self assert: (gate includes: process).
+
+		gate signal.
+		3 timesRepeat: [ self deny: (done waitTimeoutSeconds: 2) ].
+		self assert: process isTerminated.
+		self assert: unwound equals: 1.
+		reached ] whileTrue
+]
+
+{ #category : 'tests - termination' }
 ProcessTest >> testTerminateInTerminate [
 	"Terminating a terminator process should unwind both the terminator and its terminatee process"
 	
@@ -1002,6 +1087,15 @@ ProcessTest >> testTerminateInTerminate [
 	terminator terminate.
 	self assert: terminator isTerminated. 
 	self assert: unwound
+]
+
+{ #category : 'tests - termination' }
+ProcessTest >> testTerminateWhenRemovedFromItsSemaphoreAndResumed [
+
+	#( false true ) do: [ :isSameSemaphore |
+		self
+			assertTerminatingAProcessRemovedFromItsSemaphoreWhile: [ :process | process resume ]
+			waitsForTheSameSemaphore: isSameSemaphore ]
 ]
 
 { #category : 'tests - termination' }
