@@ -458,6 +458,9 @@ ReleaseTest >> testObsoleteClasses [
 
 	Smalltalk fixObsoleteReferences.
 	Smalltalk garbageCollect.
+	"The query cache of Calypso keeps the queries whose result was collected until its next query"
+	ClyNavigationEnvironment currentImage cleanGarbageInCache.
+	Smalltalk garbageCollect.
 	obsoleteClasses := SystemNavigation new obsoleteClasses
 		reject: [ :each | each isAnonymous or: [ (self allowedObsoletes includes: each name) ] ].
 
