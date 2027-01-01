@@ -283,6 +283,8 @@ def bootstrapImage(){
         isoTesters['Athens'] = { defineIsoTestStage("Athens") }
         isoTesters['AthensMorphic'] = { defineIsoTestStage("AthensMorphic") }
         isoTesters['Fuel'] = { defineIsoTestStage("Fuel") }
+        isoTesters['Ston'] = { defineIsoTestStage("Ston") }
+        isoTesters['StonExtensions'] = { defineIsoTestStage("StonExtensions") }
         isoTesters['ClassParser'] = { defineIsoTestStage("ClassParser") }
         isoTesters['Display'] = { defineIsoTestStage("Display") }
         isoTesters['Fonts'] = { defineIsoTestStage("Fonts") }

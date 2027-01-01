@@ -97,7 +97,8 @@ BaselineOfIDE >> baseline: spec [
 		spec baseline: 'Equals'.
 
 		self load: 'NewValueHolder' group: 'Tests' spec: spec.
-		spec package: 'STON-Extensions'.
+		spec baseline: 'Ston'.
+		spec baseline: 'StonExtensions'.
 
 		spec package: 'BaselineOfKernel'.
 		spec package: 'BaselineOfCompiler'.
