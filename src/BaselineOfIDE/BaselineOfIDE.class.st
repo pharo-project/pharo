@@ -52,7 +52,7 @@ BaselineOfIDE >> baseline: spec [
 		self
 			load: 'Shift' group: 'shift-tests' spec: spec;
 			load: 'Traits' group: 'traits-tests' spec: spec;
-			load: 'Slot' group: 'slot-tests' spec: spec;
+			load: 'Slot' group: 'Tests' spec: spec;
 			load: 'Clap' group: 'Development' spec: spec.
 
 		spec
@@ -97,7 +97,8 @@ BaselineOfIDE >> baseline: spec [
 		spec baseline: 'Equals'.
 
 		self load: 'NewValueHolder' group: 'Tests' spec: spec.
-		spec package: 'STON-Extensions'.
+		spec baseline: 'Ston'.
+		spec baseline: 'StonExtensions'.
 
 		spec package: 'BaselineOfKernel'.
 		spec package: 'BaselineOfCompiler'.

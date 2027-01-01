@@ -992,7 +992,11 @@ MetacelloMVSResolver >> visit: aCandidate [
 	already := requiredFrom at: aCandidate project -> aCandidate version ifAbsentPut: [ Set new ].
 	specs do: [ :each |
 			| key |
-			key := each repositoryDescriptions asArray -> each loads.
+			"The name too: two projects named without a repository, or from the same one, can ask for the same groups"
+			key := {
+				       (graph projectOf: each).
+				       each repositoryDescriptions asArray.
+				       each loads }.
 			(already includes: key) ifFalse: [
 					already add: key.
 					self require: each by: aCandidate ] ]

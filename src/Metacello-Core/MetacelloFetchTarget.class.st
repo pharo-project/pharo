@@ -24,6 +24,7 @@ MetacelloFetchTarget >> visitLinearLoadDirective: aMetacelloLinearLoadDirective 
 { #category : 'visiting' }
 MetacelloFetchTarget >> visitPackageLoadDirective: aMetacelloPackageLoadDirective [
 
+	aMetacelloPackageLoadDirective isInImage ifTrue: [ ^ self ].
 	engine loader fetchPackageDirective: aMetacelloPackageLoadDirective
 ]
 

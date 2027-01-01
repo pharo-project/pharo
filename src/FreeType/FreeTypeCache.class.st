@@ -66,19 +66,17 @@ FreeTypeCache class >> initialize [
 { #category : 'system startup' }
 FreeTypeCache class >> shutDown: isImageQuitting [
 
-	isImageQuitting ifFalse: [ ^ self ].
-	(current isNotNil and: [ self clearCacheOnShutdown ])
-		ifTrue:[
-			self current removeAll.
-			current := nil ]
+	current ifNil: [ ^ self ].
+	"A glyph that is half rendered in the saved image crashes in the next session, where FreeType has not loaded it"
+	current waitForRendering ifFalse: [ current := nil ]. "the next session draws, and would wait for its mutex"
+	(isImageQuitting and: [ self clearCacheOnShutdown ]) ifTrue: [ current := nil ]
 ]
 
 { #category : 'system startup' }
 FreeTypeCache class >> startUp: isImageStarting [
 
-	isImageStarting ifFalse: [ ^ self ].
-	self current removeAll.
-	current := nil
+	"Do not use the mutex of the old cache: to wait for it here lets other processes run before the startup has ended"
+	isImageStarting ifTrue: [ current := nil ]
 ]
 
 { #category : 'adding-removing' }
@@ -324,4 +322,14 @@ FreeTypeCache >> shrinkTo: newSize [
 FreeTypeCache >> sizeOf: anObject [
 
 	^ anObject ftSize
+]
+
+{ #category : 'private' }
+FreeTypeCache >> waitForRendering [
+	"Wait until no process renders a glyph. Give up after one second, and answer false: the process can be suspended,
+	for example in a debugger."
+
+	(mutex waitTimeoutSeconds: 1) ifTrue: [ ^ false ].
+	mutex signal.
+	^ true
 ]

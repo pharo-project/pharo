@@ -159,6 +159,15 @@ MetacelloScriptEngine >> initialize [
 	specBuilder := MetacelloSpecBuilder new
 ]
 
+{ #category : 'testing' }
+MetacelloScriptEngine >> isInImage: aPackageLoadDirective [
+	"Whether the image already has the package of aPackageLoadDirective: it comes from the Pharo version of the image itself, and it is loaded. Loading it again is slow, and would lose the changes made to it in the image. With ignoreImage the script asks to load everything again. When the script gives a Pharo version, its code may be different. In both cases the package is always loaded"
+
+	self ignoreImage ifTrue: [ ^ false ].
+	(self options includesKey: #pharoVersion) ifTrue: [ ^ false ].
+	^ aPackageLoadDirective isFromPharoVersion and: [ self packageOrganizer hasPackage: aPackageLoadDirective packageName ]
+]
+
 { #category : 'actions api' }
 MetacelloScriptEngine >> list [
 	"Answer the project spec of each root, in order. Like the other registry actions (get, lock, unlock, register, unregister), it works on each root's registration on its own: it resolves and records nothing"

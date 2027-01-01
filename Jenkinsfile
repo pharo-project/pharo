@@ -263,6 +263,7 @@ def bootstrapImage(){
         isoTesters['System-SessionManager'] = { defineIsoTestStage("SystemSessionManager") }
         isoTesters['SortFunctions'] = { defineIsoTestStage("SortFunctions") }
         isoTesters['System-Platforms'] = { defineIsoTestStage("SystemPlatforms") }
+        isoTesters['TestRunner'] = { defineIsoTestStage("TestRunner") }
         isoTesters['Announcements-Core'] = { defineIsoTestStage("Announcements") }
         isoTesters['Shift-ClassBuilder'] = { defineIsoTestStage("Shift") }
         isoTesters['NewValueHolder'] = { defineIsoTestStage("NewValueHolder") }
@@ -275,6 +276,7 @@ def bootstrapImage(){
         isoTesters['System-Version'] = { defineIsoTestStage("SystemVersion") }
         isoTesters['Collections'] = { defineIsoTestStage("Collections") }
         isoTesters['Refactoring'] = { defineIsoTestStage("Refactoring") }
+        isoTesters['Slot'] = { defineIsoTestStage("Slot") }
         isoTesters['DebuggerCLI'] = { defineIsoTestStage("DebuggerCLI") }
         isoTesters['Clap'] = { defineIsoTestStage("Clap") }
         isoTesters['Commander2'] = { defineIsoTestStage("Commander2") }
@@ -283,6 +285,8 @@ def bootstrapImage(){
         isoTesters['Athens'] = { defineIsoTestStage("Athens") }
         isoTesters['AthensMorphic'] = { defineIsoTestStage("AthensMorphic") }
         isoTesters['Fuel'] = { defineIsoTestStage("Fuel") }
+        isoTesters['Ston'] = { defineIsoTestStage("Ston") }
+        isoTesters['StonExtensions'] = { defineIsoTestStage("StonExtensions") }
         isoTesters['ClassParser'] = { defineIsoTestStage("ClassParser") }
         isoTesters['Display'] = { defineIsoTestStage("Display") }
         isoTesters['Fonts'] = { defineIsoTestStage("Fonts") }
@@ -291,6 +295,7 @@ def bootstrapImage(){
         isoTesters['MorphicCore'] = { defineIsoTestStage("MorphicCore") }
         isoTesters['OSWindow'] = { defineIsoTestStage("OSWindow") }
         isoTesters['MorphicWidgets'] = { defineIsoTestStage("MorphicWidgets") }
+        isoTesters['ReflectionMirrors'] = { defineIsoTestStage("ReflectionMirrors") }
         isoTesters['Settings'] = { defineIsoTestStage("Settings") }
         isoTesters['MorphicDesktop'] = { defineIsoTestStage("MorphicDesktop") }
         isoTesters['Metacello'] = { defineIsoTestStage("Metacello") }

@@ -36,10 +36,13 @@ MetacelloLoadTarget >> load: aDirective [
 
 { #category : 'loading' }
 MetacelloLoadTarget >> loadPackageDirectives: aCollectionOfDirectives [
-	"Load the packages of aCollectionOfDirectives together, saying first what loads: when a package fails to compile, the last line printed names it"
+	"Load the packages of aCollectionOfDirectives together, without those the image already has (see MetacelloDirective>>beInImage). Say first what loads: when a package fails to compile, the last line printed names it"
 
-	MetacelloNotification signal: 'Loading -> ' , ((aCollectionOfDirectives collect: [ :each | each packageName ]) joinUsing: ', ') , ' (' , ((aCollectionOfDirectives collect: [ :each | each spec project label ]) asSet asSortedCollection joinUsing: ', ') , ')'.
-	engine loader loadAtomicPackageDirectives: aCollectionOfDirectives engine: engine
+	| directives |
+	directives := aCollectionOfDirectives reject: [ :each | each isInImage ].
+	directives ifEmpty: [ ^ self ].
+	MetacelloNotification signal: 'Loading -> ' , ((directives collect: [ :each | each packageName ]) joinUsing: ', ') , ' (' , ((directives collect: [ :each | each spec project label ]) asSet asSortedCollection joinUsing: ', ') , ')'.
+	engine loader loadAtomicPackageDirectives: directives engine: engine
 ]
 
 { #category : 'accessing' }
@@ -84,6 +87,7 @@ MetacelloLoadTarget >> visitPackageLoadDirective: aMetacelloPackageLoadDirective
 { #category : 'visiting' }
 MetacelloLoadTarget >> visitPostLoadDirective: aMetacelloPostLoadDirective [
 
+	aMetacelloPostLoadDirective isInImage ifTrue: [ ^ self ].
 	aMetacelloPostLoadDirective spec postLoadDoIt ifNotNil: [ :symbol |
 			MetacelloNotification signal: 'Executing: ' , aMetacelloPostLoadDirective label.
 			
@@ -99,6 +103,7 @@ MetacelloLoadTarget >> visitPostLoadDirective: aMetacelloPostLoadDirective [
 { #category : 'visiting' }
 MetacelloLoadTarget >> visitPreLoadDirective: aMetacelloPreLoadDirective [
 
+	aMetacelloPreLoadDirective isInImage ifTrue: [ ^ self ].
 	aMetacelloPreLoadDirective spec preLoadDoIt ifNotNil: [ :symbol |
 			MetacelloNotification signal: 'Executing: ' , aMetacelloPreLoadDirective label.
 

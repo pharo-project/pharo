@@ -115,6 +115,20 @@ MetacelloInteractiveResolverTest >> testABaselineKeepsTheLoadTypeOfItsProject [
 ]
 
 { #category : 'tests' }
+MetacelloInteractiveResolverTest >> testAPackageInTwoGroupsAskedIsRecordedOnce [
+	"TestAtomicGroupsShared is asked for Core, then for default, which includes Core"
+
+	| names |
+	names := OrderedCollection new.
+	(Metacello new
+		 baseline: 'TestAtomicGroups';
+		 repository: 'http://repo.com';
+		 record) packageDirectivesDo: [ :each | names add: each packageName ].
+
+	self assert: names asArray equals: #( 'AtomicCore' 'AtomicExtra' )
+]
+
+{ #category : 'tests' }
 MetacelloInteractiveResolverTest >> testADependencyCycleIsAnErrorOfTheResolution [
 	"TestCycleA requires TestCycleB, which requires TestCycleA: there is no order to load them in"
 	self
@@ -341,6 +355,24 @@ MetacelloInteractiveResolverTest >> testALoadWithResolutionErrorsLoadsNothing [
 	self assert: (error resolution errors collect: [ :each | each text ]) asArray equals: #( 'cannot resolve' ).
 	self assert: loader loaded isEmpty.
 	self assert: MetacelloProjectRegistry registry isEmpty
+]
+
+{ #category : 'tests' }
+MetacelloInteractiveResolverTest >> testAProjectAskedTwiceReadsItsBaselineOnce [
+	"TestGroups and TestGroupsLate ask for TestGroupsShared from the same repository. With ignoreImage the loader has no cache, so it loads the baseline each time the resolver reads it"
+
+	| loader |
+	loader := MetacelloTestLoader new.
+	Metacello new
+		baseline: 'TestGroups';
+		repository: 'http://repo.com';
+		loader: loader;
+		ignoreImage;
+		resolve.
+
+	self
+		assert: (loader loaded collect: [ :each | each key ]) asArray
+		equals: #( 'BaselineOfTestGroups' 'BaselineOfTestGroupsShared' 'BaselineOfTestGroupsLate' )
 ]
 
 { #category : 'tests' }
