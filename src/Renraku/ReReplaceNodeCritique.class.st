@@ -43,12 +43,9 @@ ReReplaceNodeCritique >> change [
                         parent statements identityIncludes: newTreeNode ] ] ] ] ])
         ifTrue: [ parent removeNode: newTreeNode ]
         ifFalse: [
-            (newNode isCascade and: [
-                parent isNotNil and: [
-                    parent isCascade and: [
-                        parent messages identityIncludes: newTreeNode ] ] ])
-                ifTrue: [ parent replaceNode: newTreeNode withNode: newNode copy ]
-                ifFalse: [
+            parent
+                ifNotNil: [ newTreeNode replaceWith: newNode copy ]
+                ifNil: [
                     newTreeNode replaceMethodSource: newNode.
                     newTreeNode becomeForward: newNode ] ].
 

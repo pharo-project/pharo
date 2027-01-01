@@ -182,17 +182,16 @@ OCCascadeNode >> removeNode: aNode [
 
 { #category : 'replacing' }
 OCCascadeNode >> replaceNode: aNode withNode: anotherNode [
+	"When anotherNode is a cascade, its messages take the place of aNode: a cascade cannot contain another one."
 
-	| newMessages |
+	| receiver |
 	anotherNode isCascade ifFalse: [
-		self messages: (messages collect: [ :each | each == aNode ifTrue: [ anotherNode ] ifFalse: [ each ] ]).
-		^ self ].
-	newMessages := OrderedCollection new: messages size + anotherNode messages size - 1.
-	messages do: [ :each |
-		each == aNode
-			ifTrue: [ newMessages addAll: anotherNode messages ]
-			ifFalse: [ newMessages add: each ] ].
-	self messages: newMessages
+		^ self messages: (messages collect: [ :each | each == aNode ifTrue: [ anotherNode ] ifFalse: [ each ] ]) ].
+	receiver := self receiver.
+	anotherNode receiver = receiver ifFalse: [
+		self error: 'Cannot insert a cascade into a cascade with a different receiver' ].
+	self messages: (messages flatCollect: [ :each | each == aNode ifTrue: [ anotherNode messages ] ifFalse: [ { each } ] ]).
+	messages do: [ :each | each receiver: receiver ]
 ]
 
 { #category : 'accessing - token' }
