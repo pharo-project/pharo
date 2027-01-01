@@ -99,9 +99,9 @@ NonInteractiveUIManager >> chooseFullFileNameMatching: patterns label: labelStri
 { #category : 'ui requests' }
 NonInteractiveUIManager >> chooseOrRequestFrom: labelList values: valueList lines: linesArray title: aString [
 	 ^ self nonInteractiveWarning: (String streamContents: [ :s|
-			s nextPutAll: 'Choice Request: '; nextPutAll: aString; cr.
+			s nextPutAll: 'Choice Request: '; nextPutAll: aString; newLine.
 			labelList with: valueList do: [ :label :value|
-				s tab; nextPutAll: label asString; nextPutAll: ':'; tab; print: value; cr ]])
+				s tab; nextPutAll: label asString; nextPutAll: ':'; tab; print: value; newLine ]])
 ]
 
 { #category : 'ui requests' }
@@ -154,11 +154,14 @@ NonInteractiveUIManager >> inform: aString [
 
 	| logBlock |
 	logBlock := [:logger |
-		logger cr;
-			nextPutAll: (String new: 79 withAll: $= ); cr;
+		logger newLine;
+			nextPutAll: (String new: 79 withAll: $= );
+			newLine;
 			nextPutAll: 'Notice: ';
-			nextPutAll: aString; cr;
-			nextPutAll: (String new: 79 withAll: $= ); cr].
+			nextPutAll: aString;
+			newLine;
+			nextPutAll: (String new: 79 withAll: $= );
+			newLine].
 
 	Smalltalk logDuring: logBlock
 ]
@@ -170,7 +173,7 @@ NonInteractiveUIManager >> logTitle: aString andDescription: aStringOrText to: a
 		nextPutAll: aString;
 		nextPutAll: ': ';
 		nextPutAll: aStringOrText asString;
-		cr
+		newLine
 ]
 
 { #category : 'ui requests' }
@@ -250,15 +253,15 @@ NonInteractiveUIManager >> quitFrom: aContext withMessage: aString [
 	" Print stacks of all current processes "
 
 	Smalltalk logDuring: [:logger |
-		logger nextPutAll: 'Processes and their stacks: ';cr.
+		logger nextPutAll: 'Processes and their stacks: ';newLine.
 
 		Process allInstances do: [:each | | ctx |
-			logger nextPutAll: 'Process: '; print: each; cr; nextPutAll: '  stack:'; cr; cr.
+			logger nextPutAll: 'Process: '; print: each; newLine; nextPutAll: '  stack:'; newLine; newLine.
 
 			ctx := each isActive ifTrue: [ thisContext sender ] ifFalse: [ each suspendedContext ].
 			ctx ifNotNil: [
-				(ctx stackOfSize: 20) do: [:s | logger print: s; cr ]].
-			logger nextPutAll: '------------------------------'; cr; cr.
+				(ctx stackOfSize: 20) do: [:s | logger print: s; newLine ]].
+			logger nextPutAll: '------------------------------'; newLine; newLine.
 		]].
 	] ensure: [ self exitFailure ]
 ]
