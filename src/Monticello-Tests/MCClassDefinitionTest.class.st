@@ -90,13 +90,26 @@ MCClassDefinitionTest >> testComparison [
 ]
 
 { #category : 'tests' }
+MCClassDefinitionTest >> testCreateVariableOfUndefinedSlotClass [
+
+	#( '#a => NotASlotClass' '#a => NotASlotClass type: #X' '#a => NotASlotClass type: #X opposite: #y'
+	   '#a => NotASlotClass type: #X; opposite: #y' ) do: [ :string |
+		| slot |
+		slot := MCClassDefinition basicNew createVariableFromString: string.
+
+		self assert: slot class equals: UndefinedSlot.
+		self assert: slot name equals: #a.
+		self assert: slot slotClassName equals: #NotASlotClass ]
+]
+
+{ #category : 'tests' }
 MCClassDefinitionTest >> testCreation [
 	| d |
 	d :=  self mockClassA asClassDefinition.
 	self assert: d className equals: #MCMockClassA.
 	self assert: d superclassName equals: #MCMock.
 	self assert: d type equals: #normal.
-	self assert: d category equals: self mockCategoryName.
+	self assert: d category equals: self mockCategoryName asSymbol.
 	self assert: d instVarNames asArray equals: #('ivar').
 	self assert: d classVarNames asArray equals: #('CVar' 'InitializationOrder').
 	self assert: d classInstVarNames asArray equals: #().
@@ -184,6 +197,38 @@ MCClassDefinitionTest >> testEqualsWithTraitDefinition [
 ]
 
 { #category : 'tests' }
+MCClassDefinitionTest >> testExtensionRequiresItsExtendedClass [
+
+	| definition |
+	definition := (MCExtensionDefinition named: #ExtensionOfClass)
+		              extendedClassName: 'ExtendedClass';
+		              yourself.
+
+	self assertCollection: definition requirements hasSameElements: #( #ExtendedClass )
+]
+
+{ #category : 'tests' }
+MCClassDefinitionTest >> testHashAgreesWithEquality [
+	"Equality sorts the variables, so their order must not change the hash either. Tonel reads a class's class variables before its pools, while the class definition of the same class in the image lists them the other way round."
+
+	| classVariablesFirst poolsFirst |
+	classVariablesFirst := (MCClassDefinition named: 'ClassA')
+		                       superclassName: 'SuperA';
+		                       packageName: self packageForTestName;
+		                       classVarNames: #( ClassVarA );
+		                       poolDictionaryNames: #( PoolA );
+		                       yourself.
+	poolsFirst := (MCClassDefinition named: 'ClassA')
+		              superclassName: 'SuperA';
+		              packageName: self packageForTestName;
+		              poolDictionaryNames: #( PoolA );
+		              classVarNames: #( ClassVarA );
+		              yourself.
+	self assert: classVariablesFirst equals: poolsFirst.
+	self assert: classVariablesFirst hash equals: poolsFirst hash
+]
+
+{ #category : 'tests' }
 MCClassDefinitionTest >> testKindOfSubclass [
 	| classes |
 	classes := {self mockClassA. String. Context. WeakArray. Float. CompiledMethod. DoubleByteArray . DoubleWordArray }.
@@ -206,13 +251,40 @@ MCClassDefinitionTest >> testLoadAndUnload [
 	self assertEmpty: c instVarNames.
 	self assertEmpty: c classVarNames.
 	self assertEmpty: c sharedPools.
-	self assert: c category equals: self packageForTestName.
+	self assert: c category equals: self packageForTestName asSymbol.
 	self assert: c comment equals: (self commentForClass: 'MCMockClassC').
 	self
 		assert: c commentStamp
 		equals: (self commentStampForClass: 'MCMockClassC').
 	d unload.
 	self deny: (testingEnvironment hasClassNamed: 'MCMockClassC')
+]
+
+{ #category : 'tests' }
+MCClassDefinitionTest >> testLoadExtensionFromTheNameOfItsExtendedClass [
+
+	| environment class definition extension |
+	"Its own announcer, for the system not to register the packages"
+	environment := SystemEnvironment new.
+	environment codeChangeAnnouncer: SystemAnnouncer new.
+	"The class builder looks for the default layout in the environment"
+	environment at: #FixedLayout put: FixedLayout.
+	"An anonymous superclass, for Object not to keep the class as a subclass"
+	class := (Object newAnonymousSubclass << #ExtendedClass)
+		         installingEnvironment: environment;
+		         package: 'Extended';
+		         install.
+	definition := (MCExtensionDefinition named: #ExtensionOfClass)
+		              extendedClassName: #ExtendedClass;
+		              packageName: 'Definer';
+		              yourself.
+	loader targetEnvironment: environment.
+
+	definition loadWithLoader: loader.
+
+	extension := environment at: #ExtensionOfClass.
+	self assert: extension extendedClass identicalTo: class.
+	self assert: extension asClassDefinition extendedClassName equals: #ExtendedClass
 ]
 
 { #category : 'tests' }
@@ -283,4 +355,14 @@ MCClassDefinitionTest >> testValidTraitComposition4 [
 	cls := testingEnvironment at: #MCMockClassC.
 	self assert: (cls selectors includesAll: { #c }).
 	self deny: (cls selectors includesAnyOf: { #c1 })
+]
+
+{ #category : 'tests' }
+MCClassDefinitionTest >> testPoolDictionaryNamesPreservesOrder [
+
+	| definition |
+	definition := MCClassDefinition new.
+	definition poolDictionaryNames: #( PoolZ PoolA PoolM ).
+
+	self assert: definition poolDictionaries asArray equals: #( 'PoolZ' 'PoolA' 'PoolM' )
 ]

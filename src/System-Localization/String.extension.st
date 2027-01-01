@@ -3,7 +3,10 @@ Extension { #name : 'String' }
 { #category : '*System-Localization' }
 String >> translated [
 "answer the receiver translated to the default language"
-	^ NaturalLanguageTranslator translate: self
+	^ self 
+		deprecated: 'Unsupported translated feature' 
+		in: #Pharo15
+		transformWith: '`@rec translated' -> '`@rec'
 ]
 
 { #category : '*System-Localization' }

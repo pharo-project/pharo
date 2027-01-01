@@ -57,7 +57,7 @@ ZnHTTPSTest >> isNativeSSLPluginPresent [
 			do: [ false ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnHTTPSTest >> testAmazonAWS [
 	| client |
 	self ensureSocketStreamFactory.
@@ -69,18 +69,18 @@ ZnHTTPSTest >> testAmazonAWS [
 	client close
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnHTTPSTest >> testGForceInria [
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnHTTPSTest >> testGetPharoVersion [
 	"Make sure to overwrite on older test"
 
 	self skip
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnHTTPSTest >> testGmailEncrypted [
 
 	| client |
@@ -95,7 +95,7 @@ ZnHTTPSTest >> testGmailEncrypted [
 	client close
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnHTTPSTest >> testGoogleEncrypted [
 	| client |
 	self ensureSocketStreamFactory.
@@ -108,7 +108,7 @@ ZnHTTPSTest >> testGoogleEncrypted [
 	client close
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnHTTPSTest >> testRequestResponse [
 	| query stream request response |
 	self ensureSocketStreamFactory.
@@ -128,7 +128,7 @@ ZnHTTPSTest >> testRequestResponse [
 	self assert: (response contents includesSubstring: query).
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnHTTPSTest >> testSNIPage [
 	"| client |
 	self ensureSocketStreamFactory.
@@ -145,7 +145,7 @@ ZnHTTPSTest >> testSNIPage [
 	client close"
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnHTTPSTest >> testTransfers [
 	self timeLimit: 300 seconds.
 	self ensureSocketStreamFactory.
@@ -168,7 +168,7 @@ ZnHTTPSTest >> testTransfers [
 			equals: (self class generateTestData: size)	]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnHTTPSTest >> testTransfersSingleClient [
 	| client |
 	self ensureSocketStreamFactory.
@@ -190,7 +190,7 @@ ZnHTTPSTest >> testTransfersSingleClient [
 	client close
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnHTTPSTest >> testWikimedia [
 	| client |
 	self ensureSocketStreamFactory.

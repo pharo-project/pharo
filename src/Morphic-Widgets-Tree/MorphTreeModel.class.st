@@ -250,13 +250,13 @@ MorphTreeModel >> headerLabel: aString [
 	headerLabel := aString
 ]
 
-{ #category : 'help-text' }
+{ #category : 'help text' }
 MorphTreeModel >> helpText [
 
 	^ nil
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MorphTreeModel >> isCheckList [
 	^ isCheckList ifNil: [isCheckList := false]
 ]

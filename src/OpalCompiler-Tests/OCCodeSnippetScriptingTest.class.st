@@ -6,7 +6,7 @@ Class {
 	#tag : 'Snippets'
 }
 
-{ #category : 'tests' }
+{ #category : 'building suites' }
 OCCodeSnippetScriptingTest class >> testParameters [
 
 	^ ParametrizedTestMatrix new

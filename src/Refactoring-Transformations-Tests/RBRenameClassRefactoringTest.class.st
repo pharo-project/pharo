@@ -6,7 +6,53 @@ Class {
 	#tag : 'Test'
 }
 
-{ #category : 'failure tests' }
+{ #category : 'running' }
+RBRenameClassRefactoringTest >> renameChangeFor: aClass to: aSymbol within: classes [
+	"Limit the model to classes, so that executing the change does not touch the rest of the image."
+
+	| refactoring |
+	refactoring := ReRenameClassRefactoring
+		               model: (RBNamespace onEnvironment: (RBClassEnvironment classes: classes))
+		               rename: aClass name
+		               to: aSymbol.
+	refactoring generateChanges.
+	^ refactoring model changes
+]
+
+{ #category : 'tests - execution' }
+RBRenameClassRefactoringTest >> testExecuteRenameClassReferencedFromAnotherClass [
+
+	| change |
+	change := self
+		          renameChangeFor: ReClassReferencedByAnother
+		          to: #ReRenamedClassForTest
+		          within: { ReClassReferencedByAnother. ReClassReferencingAnother }.
+
+	self performAndUndoChange: change do: [
+		self assert: ((ReClassReferencingAnother >> #use) sourceCode includesSubstring: 'ReRenamedClassForTest') ].
+
+	self deny: ((ReClassReferencingAnother >> #use) sourceCode includesSubstring: 'ReRenamedClassForTest')
+]
+
+{ #category : 'tests - execution' }
+RBRenameClassRefactoringTest >> testExecuteRenameClassReferencingItself [
+	"Methods of the renamed class are changed after the rename, so they must not point to the old class name."
+
+	| change |
+	change := self
+		          renameChangeFor: ReClassReferencingItself
+		          to: #ReRenamedClassForTest
+		          within: { ReClassReferencingItself }.
+
+	self performAndUndoChange: change do: [
+		self assert: ((ReClassReferencingItself >> #make) sourceCode includesSubstring: 'ReRenamedClassForTest').
+		self assert: ((ReClassReferencingItself class >> #build) sourceCode includesSubstring: 'ReRenamedClassForTest') ].
+
+	self deny: ((ReClassReferencingItself >> #make) sourceCode includesSubstring: 'ReRenamedClassForTest').
+	self deny: ((ReClassReferencingItself class >> #build) sourceCode includesSubstring: 'ReRenamedClassForTest')
+]
+
+{ #category : 'tests - failures' }
 RBRenameClassRefactoringTest >> testFailureBadName [
 
 	self shouldFail: (ReRenameClassRefactoring
@@ -16,14 +62,14 @@ RBRenameClassRefactoringTest >> testFailureBadName [
 		(ReRenameClassRefactoring rename: #RBLintRuleTestData to: #'Ob ject')
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRenameClassRefactoringTest >> testFailureExistingName [
 
 	self shouldFail:
 		(ReRenameClassRefactoring rename: self class name to: #Object)
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRenameClassRefactoringTest >> testFailureMetaClassFailure [
 
 	self shouldFail:
@@ -88,7 +134,7 @@ RBRenameClassRefactoringTest >> testRenameClass [
 	classB := ('RBNew', 'ClassName') asSymbol.
 	classC := #RBSubclassOfClassToRename.
 
-	refactoring := ReRenameClassRefactoring rename: classA to: classB.
+	refactoring := ReRenameClassRefactoring model: model rename: classA to: classB.
 	refactoring generateChanges.
 
 	aModel := refactoring model.
@@ -113,7 +159,7 @@ RBRenameClassRefactoringTest >> testRenameClassFromTrait [
 	classA := ('RBClass', 'ToRename') asSymbol.
 	classB := ('RBNew', 'ClassName') asSymbol.
 	classC := #RBTDummy.
-	refactoring := ReRenameClassRefactoring rename: classA to: classB.
+	refactoring := ReRenameClassRefactoring model: model rename: classA to: classB.
 	refactoring generateChanges.
 	aModel := refactoring model.
 	self assert: (aModel includesClassNamed: classB).
@@ -125,11 +171,11 @@ RBRenameClassRefactoringTest >> testRenameClassFromTrait [
 	self assert: ((refactoring model classNamed: #RBClassUsingSharedPoolForTestData) methodFor: #methodFromTrait) modelClass name equals: #RBTDummy
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRenameClassRefactoringTest >> testSharedVariableNameExpectWarning [
 
 	self shouldWarn:
-		(ReRenameClassRefactoring rename: #ReClassToBeRenamed to: #SharedVariableWithRef)
+		(ReRenameClassRefactoring model: model rename: #ReClassToBeRenamed to: #SharedVariableWithRef)
 ]
 
 { #category : 'tests' }

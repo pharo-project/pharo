@@ -20,7 +20,7 @@ ClyMethod class >> checkCalypsoItem: aCompiledMethod isEqualTo: anotherCompiledM
 		and: [ aCompiledMethod selector == anotherCompiledMethod selector ]
 ]
 
-{ #category : 'item convertation' }
+{ #category : 'converting' }
 ClyMethod class >> convertToCalypsoBrowserItem: aMethod [
 
 	| item |
@@ -44,14 +44,6 @@ ClyMethod class >> defaultSortFunctionForCalypso [
 { #category : 'sorting' }
 ClyMethod class >> itemsSortOrderForCalypso [
 	^1
-]
-
-{ #category : 'testing' }
-ClyMethod class >> match: aMethod forQueryBrowserFilter: aQueryBrowserFilter [
-
-	(aQueryBrowserFilter matchesString: aMethod selector) ifTrue: [ ^true ].
-	(aQueryBrowserFilter matchesString: aMethod origin name) ifTrue: [ ^true ].
-	^aQueryBrowserFilter matchesString: aMethod package name
 ]
 
 { #category : 'printing' }

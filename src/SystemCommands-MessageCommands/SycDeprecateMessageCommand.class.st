@@ -13,33 +13,35 @@ Class {
 	#package : 'SystemCommands-MessageCommands'
 }
 
-{ #category : 'accessing' }
-SycDeprecateMessageCommand class >> browserMenuOrder [
-	^ 2.5
+{ #category : 'execution' }
+SycDeprecateMessageCommand >> applyCommandResult [
 ]
 
 { #category : 'testing' }
-SycDeprecateMessageCommand class >> canBeExecutedInContext: aToolContext [
-	^ aToolContext isMethodSelected
+SycDeprecateMessageCommand >> canBeExecuted [
+
+	^ self context isMethodSelected
 ]
 
 { #category : 'execution' }
-SycDeprecateMessageCommand >> applyResultInContext: aContext [
+SycDeprecateMessageCommand >> executeRefactoring [
+
+	(RBDeprecateMethodDriver
+		 deprecateMethod: originalMessage selector
+		 in: originalMessage methodClass
+		 scopes: refactoringScopes) runRefactoring
 ]
 
 { #category : 'accessing' }
-SycDeprecateMessageCommand >> defaultMenuItemName [
+SycDeprecateMessageCommand >> name [
 	"This is not really good since this is the job of the driver to invoke the refactoring 
 	but we are transitionning"
 	
 	^ RBDeprecateMethodTransformation menuItemString
 ]
 
-{ #category : 'execution' }
-SycDeprecateMessageCommand >> execute [
+{ #category : 'accessing' }
+SycDeprecateMessageCommand >> order [
 
-	(RBDeprecateMethodDriver
-		 deprecateMethod: originalMessage selector
-		 in: originalMessage methodClass
-		 scopes: refactoringScopes) runRefactoring
+	^ 2.5
 ]

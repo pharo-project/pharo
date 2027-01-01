@@ -103,3 +103,21 @@ UndeclaredVariableTest >> testUsingUndeclaredVariableIsRecompiledWhenDefiningThe
 
 	self deny: ((class1 >> #m) literals includes: #runtimeUndeclaredReadInContext:)
 ]
+
+{ #category : 'tests' }
+UndeclaredVariableTest >> testUsingUndeclaredVariableIsRecompiledWhenRenamingAClassToIt [
+
+	| class1 class2 |
+	class1 := self newClass: #TestClass1.
+	self
+		compile: 'm 
+	  ^ TestClass2'
+		in: class1.
+
+	class2 := self newClass: #TestClass3.
+	class2 rename: #TestClass2.
+
+	self deny: ((class1 >> #m) literals includes: #runtimeUndeclaredReadInContext:).
+	self assert: class1 new m identicalTo: class2.
+	self deny: (class2 environment undeclaredRegistry includesKey: #TestClass2)
+]

@@ -107,7 +107,7 @@ CollectionValueHolder >> addLast: newObject [
 	^ result
 ]
 
-{ #category : 'override' }
+{ #category : 'accessing' }
 CollectionValueHolder >> at: anObject [
 
 	^ value at: anObject
@@ -122,7 +122,7 @@ CollectionValueHolder >> at: index ifAbsentPut: block [
 	^ result
 ]
 
-{ #category : 'override' }
+{ #category : 'accessing' }
 CollectionValueHolder >> at: key put: anObject [
 
 	value at: key put: anObject.
@@ -175,7 +175,7 @@ CollectionValueHolder >> atWrap: index put: anObject [
 	^ result
 ]
 
-{ #category : 'private' }
+{ #category : 'reflective operations' }
 CollectionValueHolder >> doesNotUnderstand: aMessage [
 
 	^ (value respondsTo: aMessage selector)
@@ -306,7 +306,7 @@ CollectionValueHolder >> resetTo: index [
 	self valueChanged
 ]
 
-{ #category : 'override' }
+{ #category : 'accessing' }
 CollectionValueHolder >> size [
 
 	^ value size

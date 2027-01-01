@@ -11,15 +11,21 @@ Class {
 	#package : 'BaselineOfFlashback'
 }
 
-{ #category : 'baseline' }
+{ #category : 'baselines' }
 BaselineOfFlashback >> baseline: spec [
 	<baseline>
 	spec
 		for: #common
 		do: [ 
+			"The tests decompile the examples of the compiler's tests"
+			spec baseline: 'CompilerTests' with: [
+				spec
+					className: 'BaselineOfCompiler';
+					loads: #( 'OpalCompiler-Tests' ) ].
+
 			"Packages"
 			spec package: 'Flashback-Decompiler'.
-			spec package: 'Flashback-Decompiler-Tests' with: [ spec requires: 'Flashback-Decompiler' ].
+			spec package: 'Flashback-Decompiler-Tests' with: [ spec requires: #( 'Flashback-Decompiler' 'CompilerTests' ) ].
 
 			"Groups"
 			spec

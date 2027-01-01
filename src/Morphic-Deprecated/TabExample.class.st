@@ -36,7 +36,7 @@ TabExample >> blueMorphTab [
 	| tab |
 	tab := TabMorph
 		label: 'Blue Morph'
-		icon: (self iconNamed: #smallBackIcon)
+		icon: (self iconNamed: #smallBack)
 		morph: Morph new.
 	tab
 		actions:
@@ -81,8 +81,6 @@ TabExample >> initialize [
 	super initialize.
 
 	manager := TabManagerMorph new.
-	manager
-		when: #tabManagerDeleted send: #delete to: self.
 	listModel := SpListPresenter new.
 	listModel items: ((1 to: 1000) asOrderedCollection)
 ]
@@ -99,7 +97,7 @@ TabExample >> open [
 TabExample >> redMorphTab [
 	^ (LockableTabMorph
 		label: 'Red Morph'
-		icon: (self iconNamed: #smallBackIcon)
+		icon: (self iconNamed: #smallBack)
 		morph:
 		(Morph new
 		color: Color red;

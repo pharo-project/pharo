@@ -9,14 +9,15 @@ Class {
 	#tag : 'Potential Bugs'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReMultiplePeriodsTerminatingStatementRule class >> checksMethod [
 	^ true
 ]
 
 { #category : 'accessing' }
-ReMultiplePeriodsTerminatingStatementRule class >> group [
-	^ self potentialBugsGroup
+ReMultiplePeriodsTerminatingStatementRule class >> groupSelector [
+
+	^ #potentialBugsGroup
 ]
 
 { #category : 'accessing' }
@@ -24,7 +25,7 @@ ReMultiplePeriodsTerminatingStatementRule class >> ruleName [
 	^ 'Multiple periods terminating the same statement'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReMultiplePeriodsTerminatingStatementRule class >> uniqueIdentifierName [
 
 	^ 'MultiplePeriodsTerminatingStatementRule'

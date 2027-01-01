@@ -14,7 +14,7 @@ Class {
 	#tag : 'Paints'
 }
 
-{ #category : 'private' }
+{ #category : 'finalization' }
 AthensCairoPatternPaint class >> finalizeResourceData: handle [
 
 	self primDestroyPattern: handle value

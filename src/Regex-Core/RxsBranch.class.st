@@ -25,6 +25,12 @@ RxsBranch >> branch [
 	^branch
 ]
 
+{ #category : 'testing' }
+RxsBranch >> canConsumeNothing [
+
+	^ piece canConsumeNothing and: [ branch isNil or: [ branch canConsumeNothing ] ]
+]
+
 { #category : 'accessing' }
 RxsBranch >> dispatchTo: aMatcher [
 	"Inform the matcher of the kind of the node, and it

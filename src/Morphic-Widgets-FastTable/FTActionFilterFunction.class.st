@@ -43,7 +43,7 @@ FTActionFilterFunction class >> table: aFTTableMorph action: aBlockClosure named
 		yourself
 ]
 
-{ #category : 'option' }
+{ #category : 'options' }
 FTActionFilterFunction >> action: aBlockClosure named: aString [
 	actionBlock := aBlockClosure.
 	self initializeActionButtonNamed: aString

@@ -52,7 +52,7 @@ MCMethodDefinitionTest >> tearDown [
 	super tearDown
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MCMethodDefinitionTest >> testCannotLoad [
 
 	| definition |
@@ -72,7 +72,7 @@ MCMethodDefinitionTest >> testCannotLoad [
 	self assertEmpty: (SystemNavigation new allImplementorsOf: #kjahs87)
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MCMethodDefinitionTest >> testCannotLoadInvalidCodeInStrictMode [
 
 	| definition mockClass |
@@ -98,7 +98,7 @@ MCMethodDefinitionTest >> testCannotLoadInvalidCodeInStrictMode [
 				equals: 'Variable or expression expected' ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MCMethodDefinitionTest >> testCannotLoadUndeclaredInStrictMode [
 
 	| definition mockClass |
@@ -121,7 +121,7 @@ MCMethodDefinitionTest >> testCannotLoadUndeclaredInStrictMode [
 			self assert: error compilationResult ast allNotices first messageText equals: 'Undeclared variable named UNDECLARED in kjahs87' ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MCMethodDefinitionTest >> testComparison [
 	|d1 d2 d3 d4 d5 |
 	d1 := self mockMethod: #one class: 'A' source: '1' meta: false.
@@ -139,7 +139,7 @@ MCMethodDefinitionTest >> testComparison [
 	self assert: (d4 isSameRevisionAs: d5).
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MCMethodDefinitionTest >> testLoadAndUnload [
 
 	| definition mockClass mockClassInstance |
@@ -162,7 +162,58 @@ MCMethodDefinitionTest >> testLoadAndUnload [
 	self deny: (mockClassInstance respondsTo: #one)
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
+MCMethodDefinitionTest >> testLoadExtensionMethodsInAnyOrder [
+
+	| class |
+	"Its own announcer, for the system not to register the packages"
+	testingEnvironment codeChangeAnnouncer: SystemAnnouncer new.
+	"An anonymous superclass, for Object not to keep the class as a subclass"
+	class := (Object newAnonymousSubclass << #ExtendedClass)
+		         installingEnvironment: testingEnvironment;
+		         package: 'Extended';
+		         install.
+	(Extension << #ExtensionOfClass)
+		extendedClass: class;
+		installingEnvironment: testingEnvironment;
+		package: 'Definer';
+		install.
+
+	#( sender 'sender ^ self extension' extension 'extension ^ 42' ) pairsDo: [ :selector :source |
+			(MCMethodDefinition
+				 className: #ExtensionOfClass
+				 selector: selector
+				 category: 'tests'
+				 timeStamp: ''
+				 source: source) loadWithLoader: loader ].
+
+	self assert: (class new perform: ((testingEnvironment organization packageNamed: 'Definer') visibleSelectorForSymbol: #sender)) equals: 42
+]
+
+{ #category : 'tests' }
+MCMethodDefinitionTest >> testLoadExtensionUsesTheScopedSelectorsOfItsPackage [
+
+	| class scopedSelector |
+	"Its own announcer, for the system not to register the packages"
+	testingEnvironment codeChangeAnnouncer: SystemAnnouncer new.
+	"An anonymous superclass, for Object not to keep the class as a subclass"
+	class := (Object newAnonymousSubclass << #ExtendedClass)
+		         installingEnvironment: testingEnvironment;
+		         package: 'Extended';
+		         install.
+	scopedSelector := (testingEnvironment organization ensurePackage: 'Definer') internScopedSelector: #extension.
+
+	(MCMethodDefinition
+		 className: class name
+		 selector: #legacy
+		 category: '*Definer'
+		 timeStamp: ''
+		 source: 'legacy ^ self extension') loadWithLoader: loader.
+
+	self assert: ((class >> #legacy) literals identityIncludes: scopedSelector)
+]
+
+{ #category : 'tests' }
 MCMethodDefinitionTest >> testLoadInvalidCodeInLegacyMode [
 
 	| definition mockClass |
@@ -192,7 +243,7 @@ MCMethodDefinitionTest >> testLoadInvalidCodeInLegacyMode [
 				equals: 'Variable or expression expected' ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MCMethodDefinitionTest >> testLoadUndeclaredInLegacyMode [
 
 	| definition mockClass |
@@ -212,7 +263,7 @@ MCMethodDefinitionTest >> testLoadUndeclaredInLegacyMode [
 		(mockClass >> #kjahs87) literals first isUndeclaredVariable
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MCMethodDefinitionTest >> testMethodDefinitionWithEmptyProtocolIsClassifiedAsAsYetUnclassified [
 
 	| methodDef |

@@ -10,8 +10,9 @@ Class {
 }
 
 { #category : 'accessing' }
-ReSuperSendsRule class >> group [
-	^ self designFlawGroup
+ReSuperSendsRule class >> groupSelector [
+
+	^ #designFlawGroup
 ]
 
 { #category : 'accessing' }
@@ -19,7 +20,7 @@ ReSuperSendsRule class >> ruleName [
 	^ 'Rewrite super messages to self messages'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReSuperSendsRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

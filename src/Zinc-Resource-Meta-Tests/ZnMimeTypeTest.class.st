@@ -17,16 +17,17 @@ ZnMimeTypeTest >> someNonBinaryMimeTypes [
 		'image/svg+xml'
 		'application/SGML'
 		'model/x3d+xml'
-		'application/csv')
+		'application/csv'
+		'application/x-ndjson')
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnMimeTypeTest >> testAsMimeType [
 	self assert: 'text/plain;charset=utf-8' asZnMimeType equals: ZnMimeType textPlain.
 	self assert: ZnMimeType applicationOctetStream asZnMimeType equals: ZnMimeType applicationOctetStream
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnMimeTypeTest >> testCharset [
 
 	| mimeType |
@@ -41,7 +42,7 @@ ZnMimeTypeTest >> testCharset [
 	self assert: mimeType charSet equals: 'utf-8'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnMimeTypeTest >> testComparingWithParameters [
 
 	| mimeType equalMimeType |
@@ -55,7 +56,7 @@ ZnMimeTypeTest >> testComparingWithParameters [
 		deny: mimeType equals: ZnMimeType applicationJson
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnMimeTypeTest >> testCopying [
 	| mimeType1 mimeType2 |
 	mimeType1 := ZnMimeType textPlain.
@@ -71,19 +72,19 @@ ZnMimeTypeTest >> testCopying [
 	self deny: mimeType1 charSet equals: mimeType2 charSet
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnMimeTypeTest >> testDefault [
 
 	self assert: ZnMimeType default equals: ZnMimeType applicationOctetStream
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnMimeTypeTest >> testIdentity [
 
 	self assert: ZnMimeType textPlain equals: ZnMimeType textPlain
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnMimeTypeTest >> testIsBinary [
 	self assert: ZnMimeType applicationOctetStream isBinary.
 	self assert: ZnMimeType imagePng isBinary.
@@ -95,7 +96,7 @@ ZnMimeTypeTest >> testIsBinary [
 		self deny: each asZnMimeType isBinary ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnMimeTypeTest >> testMatches [
 	#(
 		( 'text/plain' 'text/*' )
@@ -117,7 +118,7 @@ ZnMimeTypeTest >> testParameterCase [
 	self assert: (mimeType parameters includesKey: 'boundary')
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnMimeTypeTest >> testParameters [
 	| mimeType |
 	mimeType := ZnMimeType main: 'text' sub: 'plain'.
@@ -132,7 +133,7 @@ ZnMimeTypeTest >> testParameters [
 	self assert: (mimeType parameterAt: 'foo' ifAbsent: [ #none ]) equals: #none
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnMimeTypeTest >> testReading [
 
 	| mimeType |
@@ -145,7 +146,7 @@ ZnMimeTypeTest >> testReading [
 	self assert: mimeType isBinary not
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnMimeTypeTest >> testWriting [
 
 	| mimeType |

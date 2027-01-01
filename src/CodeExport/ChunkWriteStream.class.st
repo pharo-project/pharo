@@ -11,8 +11,9 @@ Class {
 	#instVars : [
 		'flushChanges'
 	],
-	#category : 'CodeExport',
-	#package : 'CodeExport'
+	#category : 'CodeExport-Utilities',
+	#package : 'CodeExport',
+	#tag : 'Utilities'
 }
 
 { #category : 'writing' }
@@ -81,6 +82,13 @@ ChunkWriteStream >> initialize [
 
 	super initialize.
 	flushChanges := true
+]
+
+{ #category : 'writing' }
+ChunkWriteStream >> newLine [
+	"The decorated stream can be a file stream, which does not understand #newLine"
+
+	decoratedStream nextPutAll: String newLine
 ]
 
 { #category : 'accessing' }

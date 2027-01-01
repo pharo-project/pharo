@@ -20,7 +20,7 @@ MenuCapturingMorph >> menu [
 	^ menu
 ]
 
-{ #category : 'stepping and presenter' }
+{ #category : 'stepping' }
 MenuCapturingMorph >> step [
 
 	menu := self currentWorld submorphs detect: [ :m | m isKindOf: MenuMorph ] ifNone: [ menu ].

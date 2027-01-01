@@ -228,6 +228,7 @@ MCMethodDefinition >> loadWithLoader: aLoader [
 	compiler := actualClass compiler
 		            permitFaulty: aLoader isStrict not;
 		            permitUndeclared: aLoader isStrict not;
+		            package: (actualClass packageToCompile: source protocol: category);
 		            source: source.
 
 	method := compiler compileOrFail.
@@ -235,6 +236,7 @@ MCMethodDefinition >> loadWithLoader: aLoader [
 			   logged: true;
 			   changeStamp: timeStamp;
 			   protocol: category).
+	actualClass isExtension ifTrue: [ methodInstaller shouldRecompileDependencies: true ].
 	methodInstaller install: method into: actualClass compiler: compiler.
 
 	selector := method selector

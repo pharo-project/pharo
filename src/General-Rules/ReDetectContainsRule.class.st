@@ -10,8 +10,9 @@ Class {
 }
 
 { #category : 'accessing' }
-ReDetectContainsRule class >> group [
-	^ self codingIdiomViolationGroup
+ReDetectContainsRule class >> groupSelector [
+
+	^ #codingIdiomViolationGroup
 ]
 
 { #category : 'accessing' }
@@ -19,7 +20,7 @@ ReDetectContainsRule class >> ruleName [
 	^ 'Uses do: instead of contains: or detect:''s'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReDetectContainsRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

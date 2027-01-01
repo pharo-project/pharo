@@ -1,3 +1,6 @@
+"
+Expands the fluid definition to include all possible elements and shows the default values
+"
 Class {
 	#name : 'ClyExpandClassDefinitionCommand',
 	#superclass : 'SycSingleClassCommand',
@@ -6,53 +9,33 @@ Class {
 	#tag : 'Commands-Classes'
 }
 
-{ #category : 'activation' }
-ClyExpandClassDefinitionCommand class >> contextMenuActivation [
-	<classAnnotation>
+{ #category : 'execution' }
+ClyExpandClassDefinitionCommand >> applyCommandResult [
 
-	^CmdContextMenuActivation byRootGroupItemOrder: -20 for: ClyClassDefinitionContext 
+	super applyCommandResult.
+	self context tool pendingText: self context tool editingClass expandedDefinitionString
 ]
 
-{ #category : 'activation' }
-ClyExpandClassDefinitionCommand class >> sourceCodeMenuActivation [
-   <classAnnotation>
-   ^SycSourceCodeMenuActivation byRootGroupItemOrder: -100 for: ClyClassDefinitionContext
+{ #category : 'testing' }
+ClyExpandClassDefinitionCommand >> canBeExecuted [
+
+	^ true
 ]
 
-{ #category : 'activation' }
-ClyExpandClassDefinitionCommand class >> sourceCodeShortcutActivation [
-   <classAnnotation>
-
-   ^CmdShortcutActivation by: $e meta for: ClyClassDefinitionContext
-]
-
-{ #category : 'accessing' }
-ClyExpandClassDefinitionCommand >> applyResultInContext: aToolContext [
-
-	super applyResultInContext: aToolContext.
-	aToolContext tool pendingText: aToolContext tool editingClass expandedDefinitionString
+{ #category : 'execution' }
+ClyExpandClassDefinitionCommand >> executeRefactoring [
+	"
+	empty on purpose logic is in applyResultInContext:
+	"
 ]
 
 { #category : 'accessing' }
-ClyExpandClassDefinitionCommand >> defaultMenuIconName [
+ClyExpandClassDefinitionCommand >> iconName [
 	^#browse
 ]
 
 { #category : 'accessing' }
-ClyExpandClassDefinitionCommand >> defaultMenuItemName [
+ClyExpandClassDefinitionCommand >> name [
 
 	^ 'Expand class definition'
-]
-
-{ #category : 'accessing' }
-ClyExpandClassDefinitionCommand >> description [
-
-	^ 'Expands the fluid definition to include all possible elements and shows the default values'
-]
-
-{ #category : 'accessing' }
-ClyExpandClassDefinitionCommand >> execute [
-	"
-	empty on purpose logic is in applyResultInContext:
-	"
 ]

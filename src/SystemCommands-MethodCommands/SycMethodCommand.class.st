@@ -8,7 +8,7 @@ Internal Representation and Key Implementation Points.
 "
 Class {
 	#name : 'SycMethodCommand',
-	#superclass : 'CmdCommand',
+	#superclass : 'ClyCommand',
 	#traits : 'TRefactoringCommandSupport',
 	#classTraits : 'TRefactoringCommandSupport classTrait',
 	#instVars : [
@@ -18,11 +18,6 @@ Class {
 	#package : 'SystemCommands-MethodCommands'
 }
 
-{ #category : 'testing' }
-SycMethodCommand class >> canBeExecutedInContext: aToolContext [
-	^aToolContext isMethodSelected
-]
-
 { #category : 'instance creation' }
 SycMethodCommand class >> for: methods [
 	^self new
@@ -30,13 +25,18 @@ SycMethodCommand class >> for: methods [
 ]
 
 { #category : 'testing' }
-SycMethodCommand class >> isAbstract [
-	^self = SycMethodCommand
+SycMethodCommand >> canBeExecuted [
+
+	^ self context isMethodSelected
 ]
 
 { #category : 'accessing' }
 SycMethodCommand >> methods [
-	^ methods
+
+	^ methods ifNil: [
+			  self hasContext
+				  ifTrue: [ self context selectedMethods ]
+				  ifFalse: [ #(  ) ] ]
 ]
 
 { #category : 'accessing' }
@@ -44,15 +44,8 @@ SycMethodCommand >> methods: anObject [
 	methods := anObject
 ]
 
-{ #category : 'activation - drag and drop' }
-SycMethodCommand >> prepareExecutionInDragContext: aToolContext [
-	super prepareExecutionInDragContext: aToolContext.
-
-	methods := aToolContext selectedMethods
-]
-
 { #category : 'execution' }
-SycMethodCommand >> prepareFullExecutionInContext: aToolContext [
-	super prepareFullExecutionInContext: aToolContext.
-	methods := aToolContext selectedMethods
+SycMethodCommand >> prepareFullExecution [
+
+	methods := self context selectedMethods
 ]

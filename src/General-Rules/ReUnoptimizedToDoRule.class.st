@@ -16,8 +16,9 @@ Class {
 }
 
 { #category : 'accessing' }
-ReUnoptimizedToDoRule class >> group [
-	^ self optimizationGroup
+ReUnoptimizedToDoRule class >> groupSelector [
+
+	^ #optimizationGroup
 ]
 
 { #category : 'accessing' }
@@ -25,7 +26,7 @@ ReUnoptimizedToDoRule class >> ruleName [
 	^ 'Uses (to:)do: instead of to:do:'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReUnoptimizedToDoRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

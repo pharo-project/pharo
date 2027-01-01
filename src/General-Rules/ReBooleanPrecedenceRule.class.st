@@ -10,8 +10,9 @@ Class {
 }
 
 { #category : 'accessing' }
-ReBooleanPrecedenceRule class >> group [
-	^ self potentialBugsGroup
+ReBooleanPrecedenceRule class >> groupSelector [
+
+	^ #potentialBugsGroup
 ]
 
 { #category : 'accessing' }
@@ -24,7 +25,7 @@ ReBooleanPrecedenceRule class >> severity [
 	^ 'error'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReBooleanPrecedenceRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

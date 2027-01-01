@@ -9,7 +9,7 @@ Class {
 	#tag : 'Base'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGCommentDefinitionTest >> testActiveComment [
 	| rgComment |
 	rgComment := RGCommentDefinition realClass: RGClassDefinition.
@@ -40,7 +40,7 @@ RGCommentDefinitionTest >> testActiveComment [
 	self assert: rgComment content ~= ''
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGCommentDefinitionTest >> testCommentFromSourceFile [
 	| rgComment |
 
@@ -51,7 +51,7 @@ RGCommentDefinitionTest >> testCommentFromSourceFile [
 	self assert: rgComment stamp isNotNil
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGCommentDefinitionTest >> testCommentWithoutAuthor [
 	| newComment |
 
@@ -63,7 +63,7 @@ RGCommentDefinitionTest >> testCommentWithoutAuthor [
 	self assert: (newComment hasAuthor not)
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGCommentDefinitionTest >> testNewComment [
 
 	| newComment |
@@ -84,7 +84,7 @@ RGCommentDefinitionTest >> testNewComment [
 	self assert: newComment environment equals: Smalltalk globals
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGCommentDefinitionTest >> testSorting [
 
 	| rgComm1 rgComm2 |
@@ -93,7 +93,7 @@ RGCommentDefinitionTest >> testSorting [
 	self assert: rgComm1 <= rgComm2
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGCommentDefinitionTest >> testingConversion [
 
 	| rgComm |

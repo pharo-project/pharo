@@ -1,6 +1,8 @@
 Class {
 	#name : 'MissionControlMorph',
 	#superclass : 'Morph',
+	#traits : 'TMorphicWidget',
+	#classTraits : 'TMorphicWidget classTrait',
 	#instVars : [
 		'thumbnails',
 		'spacesBar',
@@ -128,7 +130,7 @@ MissionControlMorph >> drawOn: canvas [
 		fillStyle: (SolidFillStyle color: (Color black alpha: MissionControlSettings overlayOpacity))
 ]
 
-{ #category : 'event handling' }
+{ #category : 'events - processing' }
 MissionControlMorph >> handleMouseDown: event [
 	
 	| clicked |
@@ -162,7 +164,7 @@ MissionControlMorph >> handlesMouseDown: event [
 	^ true
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MissionControlMorph >> isActive [
 
 	^ isActive

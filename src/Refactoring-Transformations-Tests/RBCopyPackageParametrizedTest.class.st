@@ -63,6 +63,25 @@ RBCopyPackageParametrizedTest >> testCopyPackageAndChangesCopyReferences [
 ]
 
 { #category : 'tests' }
+RBCopyPackageParametrizedTest >> testCopyPackageCopiesTraitsAsTraits [
+
+	| refactoring |
+	self class classInstaller make: [ :builder |
+		builder
+			beTrait;
+			name: #TRBFTTrait;
+			package: #RefactoringSmallPackageForTest ].
+	refactoring := self createRefactoringWithArguments: {
+		#RefactoringSmallPackageForTest.
+		#RefactoringCOPYSmallPackageForTest }.
+	(refactoring classMappings: {
+		#RBFTTest1 -> #BarFTTest1.
+		#RBFTTest2 -> #BarFTTest2.
+		#TRBFTTrait -> #TBarFTTrait } asDictionary) execute.
+	self assert: (self class environment at: #TBarFTTrait) isTrait
+]
+
+{ #category : 'tests' }
 RBCopyPackageParametrizedTest >> testCopyPackageWithParameters [
 
 	| refactoring aModel |
@@ -77,13 +96,13 @@ RBCopyPackageParametrizedTest >> testCopyPackageWithParameters [
 	self assert: (aModel includesClassNamed: #RBFTTest2) description: 'It test that original class where we copied from is still there'
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBCopyPackageParametrizedTest >> testFailureBadName [
 
 	self shouldFail: (self createRefactoringWithArguments: { #'Refactoring-Core-Tests'. #'Refactoring-Core-Tests' })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBCopyPackageParametrizedTest >> testFailureExistingPackage [
 
 	self shouldFail: (self createRefactoringWithArguments: { #'Refactoring-Core-Tests'. #'Refactoring-Changes-Tests' })

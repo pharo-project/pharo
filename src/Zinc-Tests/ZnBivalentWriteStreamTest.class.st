@@ -5,7 +5,7 @@ Class {
 	#package : 'Zinc-Tests'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnBivalentWriteStreamTest >> testByteWriting [
 	| string |
 	string := String
@@ -18,7 +18,7 @@ ZnBivalentWriteStreamTest >> testByteWriting [
 	self assert: string asByteArray equals: #(97 98 99) asByteArray
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnBivalentWriteStreamTest >> testCharacterWriting [
 	| bytes |
 	bytes := ByteArray

@@ -10,8 +10,9 @@ Class {
 }
 
 { #category : 'accessing' }
-ReFloatEqualityComparisonRule class >> group [
-	^ self potentialBugsGroup
+ReFloatEqualityComparisonRule class >> groupSelector [
+
+	^ #potentialBugsGroup
 ]
 
 { #category : 'accessing' }
@@ -19,7 +20,7 @@ ReFloatEqualityComparisonRule class >> ruleName [
 	^ 'Float equality comparison'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReFloatEqualityComparisonRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

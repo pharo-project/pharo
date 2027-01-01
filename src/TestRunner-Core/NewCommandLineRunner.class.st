@@ -37,7 +37,7 @@ NewCommandLineRunner >> classForTestFailure [
 	^ TestFailure
 ]
 
-{ #category : 'test' }
+{ #category : 'testing' }
 NewCommandLineRunner >> hasDefaultReporter [
 	"check if the Runner has a default reporter"
 

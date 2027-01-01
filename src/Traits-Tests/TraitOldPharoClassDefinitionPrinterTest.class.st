@@ -47,6 +47,13 @@ TraitOldPharoClassDefinitionPrinterTest >> testTComparableClassTrait [
 ]
 
 { #category : 'tests - traits' }
+TraitOldPharoClassDefinitionPrinterTest >> testTEmpty [
+
+	self assert: (self forClass: TEmpty classTrait) equals: 'TEmpty classTrait
+	instanceVariableNames: '''''
+]
+
+{ #category : 'tests - traits' }
 TraitOldPharoClassDefinitionPrinterTest >> testTEventVisitorClassTrait [
 
 	self assert: (self forClass: EpTEventVisitor classTrait) equals: 'EpTEventVisitor classTrait
@@ -64,20 +71,13 @@ TraitOldPharoClassDefinitionPrinterTest >> testTIsEmpty [
 ]
 
 { #category : 'tests - traits' }
-TraitOldPharoClassDefinitionPrinterTest >> testTSortable [
-
-	self assert: (self forClass: TSortable classTrait) equals: 'TSortable classTrait
-	instanceVariableNames: '''''
-]
-
-{ #category : 'tests - traits' }
 TraitOldPharoClassDefinitionPrinterTest >> testTrait [
 
 	self assert: (self forClass: RubScrolledTextModel) equals: 'Object subclass: #RubScrolledTextModel
 	uses: TViewModel
 	instanceVariableNames: ''hasUnacceptedEdits announcer text primarySelectionInterval interactionModel''
 	classVariableNames: ''''
-	package: ''Rubric-Editing-Widgets'''
+	package: ''Morphic-Widgets-Editing-Widgets'''
 ]
 
 { #category : 'tests - traits' }

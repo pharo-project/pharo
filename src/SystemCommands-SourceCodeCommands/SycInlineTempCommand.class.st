@@ -8,50 +8,52 @@ Class {
 	#package : 'SystemCommands-SourceCodeCommands'
 }
 
-{ #category : 'testing' }
-SycInlineTempCommand class >> canBeExecutedInContext: aSourceCodeContext [
-	^ (super canBeExecutedInContext: aSourceCodeContext) and: [ aSourceCodeContext isTempVariableSelected]
-]
-
 { #category : 'converting' }
 SycInlineTempCommand >> asRefactorings [ 
 	| assignment |
-	assignment := sourceNode methodNode assignmentNodes
-		detect: [:each | each variable = sourceNode ].
+	assignment := self sourceNode methodNode assignmentNodes
+		detect: [:each | each variable = self sourceNode ].
 
 	^ { ReInlineTemporaryRefactoring
 		inline: assignment sourceInterval
-		from: method selector
-		in: method origin }
+		from: self method selector
+		in: self method origin }
 
 ]
 
-{ #category : 'accessing' }
-SycInlineTempCommand >> defaultMenuIconName [
-	^ ##smallRightFlush
-]
+{ #category : 'testing' }
+SycInlineTempCommand >> canBeExecuted [
 
-{ #category : 'accessing' }
-SycInlineTempCommand >> defaultMenuItemName [
-	^'Inline temp'
+	^ super canBeExecuted and: [ self context isTempVariableSelected ]
 ]
 
 { #category : 'execution' }
-SycInlineTempCommand >> execute [
+SycInlineTempCommand >> executeRefactoring [
 
 	| assignment |
-	assignment := sourceNode methodNode assignmentNodes detect: [ :each | each variable = sourceNode ].
+	assignment := self sourceNode methodNode assignmentNodes detect: [ :each | each variable = self sourceNode ].
 
 	^ { ((ReInlineTemporaryDriver newApplication: self application)
 		   scopes: refactoringScopes
 		   interval: assignment sourceInterval
-		   selector: method selector
-		   class: method origin) runRefactoring }
+		   selector: self method selector
+		   class: self method origin) runRefactoring }
 ]
 
-{ #category : 'execution' }
-SycInlineTempCommand >> prepareFullExecutionInContext: aSourceCodeContext [
+{ #category : 'accessing' }
+SycInlineTempCommand >> iconName [
 
-	super prepareFullExecutionInContext: aSourceCodeContext.
-	refactoringScopes := aSourceCodeContext refactoringScopes
+	^ #smallRightFlush
+]
+
+{ #category : 'accessing' }
+SycInlineTempCommand >> name [
+
+	^ 'Inline temp'
+]
+
+{ #category : 'accessing' }
+SycInlineTempCommand >> order [
+
+	^ 1.4
 ]

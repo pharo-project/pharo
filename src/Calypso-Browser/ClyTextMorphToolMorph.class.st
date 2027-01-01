@@ -34,7 +34,7 @@ ClyTextMorphToolMorph class >> of: aTextMorph [
 ClyTextMorphToolMorph >> attachToTextMorph [
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 ClyTextMorphToolMorph >> defaultColor [
 	^Color transparent
 ]

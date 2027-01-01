@@ -273,9 +273,9 @@ CompiledMethod >> isConflict [
 CompiledMethod >> isDeprecated [
 
 	^ (self sendsAnySelectorOf:
-		   #( #deprecated: #deprecated:transformWith: #deprecated:transformWith:when: #deprecated:on:in: #deprecated:on:in:transformWith:
-		      #deprecated:on:in:transformWith:when: )) or: [
-		  self methodClass isDeprecated or: [ self package notNil and: [ self package isDeprecated ] ] ]
+		   #( #deprecated: #deprecated:transformWith: #deprecated:transformWith:when: #deprecated:in: #deprecated:in:transformWith:
+		      #deprecated:in:transformWith:when: #deprecated:on:in: #deprecated:on:in:transformWith: #deprecated:on:in:transformWith:when: ))
+		  or: [ self methodClass isDeprecated or: [ self package isNotNil and: [ self package isDeprecated ] ] ]
 ]
 
 { #category : 'testing' }
@@ -398,7 +398,7 @@ CompiledMethod >> isReturnField [
 	^ self primitive between: 264 and: 519
 ]
 
-{ #category : 'printing' }
+{ #category : 'self evaluating' }
 CompiledMethod >> isSelfEvaluating [
 
 	^self methodClass isNotNil and: [self isDoIt not]
@@ -429,11 +429,6 @@ CompiledMethod >> linesOfCode [
 CompiledMethod >> literalsToSkip [
 
 	^ 2
-]
-
-{ #category : 'queries' }
-CompiledMethod >> markerOrNil [
-	^ self encoderClass markerOrNilFor: self
 ]
 
 { #category : 'accessing' }
@@ -521,13 +516,17 @@ CompiledMethod >> postCopy [
 CompiledMethod >> pragmaAt: aKey [
 	"Answer the first pragma with selector aKey, or nil if none."
 	<reflection: 'Class structural inspection - Pragma'>
-	^ self pragmas detect: [ :pragma | pragma selector == aKey ] ifNone: nil
+	^ self pragmas detect: [ :pragma | pragma selector = aKey ] ifNone: nil
 ]
 
 { #category : 'accessing - pragmas & properties' }
 CompiledMethod >> pragmaRefersToLiteral: literal [
 
-	^ self pragmas anySatisfy: [ :pragma | pragma refersToLiteral: literal ]
+	| selectorOrProperties |
+	"most methods have no pragmas: answer without creating a block for them"
+	(selectorOrProperties := self penultimateLiteral) isMethodProperties ifFalse: [ ^ false ].
+	selectorOrProperties pragmasDo: [ :pragma | (pragma refersToLiteral: literal) ifTrue: [ ^ true ] ].
+	^ false
 ]
 
 { #category : 'accessing - pragmas & properties' }

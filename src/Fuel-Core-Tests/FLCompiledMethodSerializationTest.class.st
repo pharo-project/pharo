@@ -134,6 +134,16 @@ FLCompiledMethodSerializationTest >> testNotInstalled [
 	self assert: (materialized isEqualRegardlessTrailerTo: theCompiledMethod)
 ]
 
+{ #category : 'tests' }
+FLCompiledMethodSerializationTest >> testWideSelector [
+
+	| selector |
+	selector := ('foo' , (Character value: 265) asString) asSymbol.
+	theClass compile: selector.
+
+	self assertSerializationIdentityOf: theClass >> selector
+]
+
 { #category : 'helpers' }
 FLCompiledMethodSerializationTest >> useDoIt [
 	self classFactory 

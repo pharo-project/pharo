@@ -51,7 +51,7 @@ ClyMethodDefinitionProperty class >> package: aPackage class: aClass protocol: a
 		yourself
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ClyMethodDefinitionProperty >> isExtension [
 	^ isExtension
 ]

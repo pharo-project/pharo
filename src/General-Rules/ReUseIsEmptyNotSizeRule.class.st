@@ -10,8 +10,9 @@ Class {
 }
 
 { #category : 'accessing' }
-ReUseIsEmptyNotSizeRule class >> group [
-	^ self codingIdiomViolationGroup
+ReUseIsEmptyNotSizeRule class >> groupSelector [
+
+	^ #codingIdiomViolationGroup
 ]
 
 { #category : 'accessing' }
@@ -19,7 +20,7 @@ ReUseIsEmptyNotSizeRule class >> ruleName [
 	^ 'Checks for empty collection using #size instead of #isEmpty" or #isNotEmpty'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReUseIsEmptyNotSizeRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

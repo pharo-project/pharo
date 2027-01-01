@@ -145,6 +145,7 @@ TaAbstractComposition >> compile: selector into: aClass [
 
 	newMethod := aClass compiler
 		             source: sourceCode;
+		             package: (aClass packageToRecompile: method);
 		             permitUndeclared: true;
 		             compileOrFail.
 
@@ -160,6 +161,7 @@ TaAbstractComposition >> compile: selector into: aClass [
 		ifFalse: [ newMethod sourcePointer: method sourcePointer ].
 
 	aClass >> selector propertyAt: #traitSource put: traitDefining.
+	newMethod cachePragmas.
 	^ true
 ]
 
@@ -218,6 +220,7 @@ TaAbstractComposition >> copyMethod: aSelector into: aClass replacing: replacing
 	aClass addSelectorSilently: aSelector withMethod: newMethod.
 
 	aClass >> aSelector propertyAt: #traitSource put: traitDefining.
+	newMethod cachePragmas.
 
 	^ true
 ]
@@ -357,9 +360,11 @@ TaAbstractComposition >> name [
 
 { #category : 'testing' }
 TaAbstractComposition >> needsRecompilation: aSelector [
-	"Checks if a selector should be compiled because it uses new slots or if its code has been rewritten."
+	"Checks if a selector should be compiled because it uses new slots, its code has been rewritten or it sends to super in a block: this block pushes its class."
 
-	^ self slots isNotEmpty or: [ self changesSourceCode: aSelector ]
+	^ self slots isNotEmpty or: [
+		  (self changesSourceCode: aSelector) or: [
+			  (self compiledMethodAt: aSelector ifAbsent: [ ^ true ]) innerCompiledBlocksAnySatisfy: [ :block | block sendsToSuper ] ] ]
 ]
 
 { #category : 'querying' }

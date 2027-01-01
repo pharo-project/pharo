@@ -11,8 +11,9 @@ Class {
 }
 
 { #category : 'accessing' }
-ReDeadBlockRule class >> group [
-	^ self optimizationGroup
+ReDeadBlockRule class >> groupSelector [
+
+	^ #optimizationGroup
 ]
 
 { #category : 'accessing' }
@@ -31,7 +32,7 @@ ReDeadBlockRule class >> severity [
 	^ #information
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReDeadBlockRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

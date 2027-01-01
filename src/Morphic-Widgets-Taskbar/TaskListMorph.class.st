@@ -5,6 +5,8 @@ Hold the modifier key to keep the switcher open; press Tab to cycle forward, Shi
 Class {
 	#name : 'TaskListMorph',
 	#superclass : 'Morph',
+	#traits : 'TMorphicWidget',
+	#classTraits : 'TMorphicWidget classTrait',
 	#instVars : [
 		'tasks'
 	],
@@ -33,12 +35,13 @@ TaskListMorph class >> keepOpen: aBoolean [
 
 { #category : 'settings' }
 TaskListMorph class >> taskListSettingOn: aBuilder [
+
 	<systemsettings>
 	(aBuilder setting: #keepTaskListOpen)
 		label: 'Keep task list open';
 		description: 'Whether the tasklist is closed (and the selected window activated) when the command key is released';
-		default: false;
-		parent: #morphic;
+		defaultValue: false;
+		parentName: #morphic;
 		selector: #keepOpen;
 		target: self
 ]
@@ -118,7 +121,7 @@ TaskListMorph >> effectivePreviewExtent [
 	^ (self defaultPreviewExtent * scale) asIntegerPoint
 ]
 
-{ #category : 'event handling' }
+{ #category : 'events - processing' }
 TaskListMorph >> handleEvent: event [
 
 	"Handle Alt+Tab navigation directly to avoid wasHandled flag issues.
@@ -314,7 +317,7 @@ TaskListMorph >> stepTime [
 	^ 100
 ]
 
-{ #category : 'open/close' }
+{ #category : 'event handling' }
 TaskListMorph >> takesKeyboardFocus [
 	"Answer whether the receiver can normally take keyboard focus."
 

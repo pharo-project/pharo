@@ -6,7 +6,24 @@ Class {
 	#tag : 'Test'
 }
 
-{ #category : 'failure tests' }
+{ #category : 'tests' }
+RBMoveMethodToClassSideRefactoringTest >> testFailureCompositeMoveDetectsExistingMethodUpFront [
+	"Moving m1 and m2 together, with m2 already on the class side: the conflict is found before any change and nothing is moved, not even m1"
+
+	| composite metaclass |
+	metaclass := model classNamed: RBClassDataForRefactoringTest name , ' class'.
+	metaclass compile: 'threeElementPoint ^ self new' classified: { #example }.
+	composite := ReCompositeRefactoring new
+		model: model;
+		refactorings: ({ RBClassDataForRefactoringTest >> #caller. RBClassDataForRefactoringTest >> #threeElementPoint } collect: [ :m |
+			ReMoveMethodToClassSideRefactoring model: model method: m class: m origin ]).
+	self assert: composite failedBreakingChangePreconditions size equals: 1.
+	self should: [ composite generateChanges ] raise: RBRefactoringWarning.
+	self deny: (metaclass directlyDefinesMethod: #caller).
+	self assert: ((model classNamed: RBClassDataForRefactoringTest name) directlyDefinesMethod: #caller)
+]
+
+{ #category : 'tests - failures' }
 RBMoveMethodToClassSideRefactoringTest >> testFailureExistsMethodInClassSide [
 
 	| method aMetaClass refactoring |
@@ -27,7 +44,7 @@ RBMoveMethodToClassSideRefactoringTest >> testFailureExistsMethodInClassSide [
 		raise: RBRefactoringWarning
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBMoveMethodToClassSideRefactoringTest >> testMoveMethodToClassSideIsOk [
 
 	| method refactoring changes |

@@ -1,22 +1,27 @@
 "
-I represent the instance side of a class in a refactoring namespace. 
+I am the model of the instance side of a class in a refactoring model. On top of what `RBAbstractClass` provides, I hold what belongs to the instance side only: class variables, shared pools, comment, package and tag, and trait composition, each answered from the real class until a refactoring changes it.
 
-You can query methods and (instance) var names, poolDictionaries, class category and comment.
+## Examples
 
-I shouldn't be created directly, but always be part of a refactoring namespace.
-My  namespace usally knows me and my meta class.
+```
+RBClass instancePoint
+```
+
+## Usage
+
+`RBNamespace` creates me together with my `RBMetaclass` and answers me for `classNamed:` (see `RBEntity` and `RBAbstractClass`). My metaclass delegates to me what is shared by both sides, e.g. the class variables (`RBMetaclass>>#classVariableNames`).
 "
 Class {
 	#name : 'RBClass',
 	#superclass : 'RBAbstractClass',
 	#instVars : [
-		'classVariableNames',
 		'poolDictionaryNames',
 		'comment',
 		'classPool',
 		'packageName',
 		'tagName',
-		'traitComposition'
+		'traitComposition',
+		'classVariables'
 	],
 	#classVars : [
 		'LookupComment'
@@ -46,6 +51,14 @@ RBClass class >> initialize [
 	LookupComment := Object new
 ]
 
+{ #category : 'instances' }
+RBClass class >> instancePoint [
+	"The model of the instance side of the existing class Point. A refactoring gets it from its model (classNamed:) instead."
+
+	<sampleInstance>
+	^ self existingNamed: #Point model: self modelOnWholeSystem
+]
+
 { #category : 'instance creation' }
 RBClass class >> named: aSymbol [
 	^ self new 
@@ -56,7 +69,7 @@ RBClass class >> named: aSymbol [
 { #category : 'variable accessing' }
 RBClass >> addClassVariable: aString [
 	
-	self privateClassVariableNames add: aString asSymbol.
+	self privateClassVariables add: (ClassVariable named: aString asSymbol).
 	model addClassVariable: aString to: self.
 	self classPool at: aString put: nil
 ]
@@ -105,16 +118,34 @@ RBClass >> classPool [
 RBClass >> classVariableNames [
 	"Returns a copy of the shared variable names of the receiver"
 	
-	^ self privateClassVariableNames copy
+	^ self privateClassVariables collect: [ :each | each name ]
 ]
 
 { #category : 'accessing' }
 RBClass >> classVariableNames: aCollectionOfStrings [
-	"Initializing to nil the shared variables named in the argument."
+	"Plain class variables of these names"
 
-	classVariableNames := (aCollectionOfStrings
-				collect: [:each | self classPool at: each asSymbol put: nil.
-					each asSymbol]) asOrderedCollection
+	self classVariables: (aCollectionOfStrings collect: [ :each | ClassVariable named: each asSymbol ] as: Array)
+]
+
+{ #category : 'accessing' }
+RBClass >> classVariables [
+	"Copies of my class variables, as `Class>>#classVariables` answers them, without their values"
+
+	^ self privateClassVariables collect: [ :each | each copy ]
+]
+
+{ #category : 'accessing' }
+RBClass >> classVariables: aCollection [
+	"Copies of aCollection become my class variables. They hold no value: the model holds definitions, and a copy's value would stay with it"
+
+	classVariables := aCollection
+		                  collect: [ :each |
+			                  self classPool at: each name put: nil.
+			                  each copy
+				                  value: nil;
+				                  yourself ]
+		                  as: OrderedCollection
 ]
 
 { #category : 'accessing' }
@@ -178,7 +209,7 @@ RBClass >> isEmptyClass [
 { #category : 'testing' }
 RBClass >> isManifest [ 
 
-	^ self superclass notNil and: [ self superclass name = #PackageManifest ]
+	^ self superclass isNotNil and: [ self superclass name = #PackageManifest ]
 
 ]
 
@@ -245,10 +276,14 @@ RBClass >> poolDictionaryNames: aCollectionOfStrings [
 ]
 
 { #category : 'private' }
-RBClass >> privateClassVariableNames [
-	(self isDefined and: [classVariableNames isNil])
-		ifTrue: [self classVariableNames: self realClass classVarNames].
-	^classVariableNames
+RBClass >> privateClassVariables [
+	"For a class of the system, copies of its class variables, so that a change in the model never touches the class. They come sorted by name, as `classVarNames` sorts the names"
+
+	^ classVariables ifNil: [
+		  self classVariables: (self isDefined
+				   ifTrue: [ self realClass classVariables sorted: [ :a :b | a name <= b name ] ]
+				   ifFalse: [ #(  ) ]).
+		  classVariables ]
 ]
 
 { #category : 'private' }
@@ -267,13 +302,17 @@ RBClass >> realName: aSymbol [
 
 { #category : 'variable accessing' }
 RBClass >> removeClassVariable: aString [
-	self privateClassVariableNames remove: aString asSymbol.
-	model removeClassVariable: aString from: self
+
+	self removeClassVariable: aString ifAbsent: [ NotFound signalFor: aString ]
 ]
 
 { #category : 'variable accessing' }
 RBClass >> removeClassVariable: aString ifAbsent: aBlock [
-	self privateClassVariableNames remove: aString asSymbol ifAbsent: aBlock.
+
+	self privateClassVariables
+		detect: [ :each | each name = aString asSymbol ]
+		ifFound: [ :variable | self privateClassVariables remove: variable ]
+		ifNone: aBlock.
 	model removeClassVariable: aString from: self
 ]
 
@@ -290,14 +329,16 @@ RBClass >> removeProtocolNamed: aString [
 
 { #category : 'variable accessing' }
 RBClass >> renameClassVariable: oldName to: newName around: aBlock [
+	"The variable keeps its kind and arguments under its new name"
 
-	self privateClassVariableNames
-		at: (self privateClassVariableNames indexOf: oldName asSymbol)
-		put: newName asSymbol.
+	| index |
+	index := self privateClassVariables findFirst: [ :each | each name = oldName asSymbol ].
+	self privateClassVariables at: index put: ((self privateClassVariables at: index) copy
+			 name: newName;
+			 yourself).
 	^ self model
-		  perform: aBlock
-		  onlyWithChange:
-		  (changeFactory renameClassVariable: oldName to: newName in: self)
+		  addChange: (changeFactory renameClassVariable: oldName to: newName in: self)
+		  containing: aBlock
 ]
 
 { #category : 'accessing' }

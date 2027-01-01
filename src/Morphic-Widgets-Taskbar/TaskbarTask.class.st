@@ -14,7 +14,7 @@ Class {
 	#package : 'Morphic-Widgets-Taskbar'
 }
 
-{ #category : 'intance creation' }
+{ #category : 'instance creation' }
 TaskbarTask class >> morph: aMorph state: aSymbol icon: aForm label: aString [
 	"Answer a new instance of the receiver with the given parameters."
 
@@ -44,7 +44,7 @@ TaskbarTask >> activate [
 		ifTrue: [self morph restoreAndActivate]
 ]
 
-{ #category : 'user-interface' }
+{ #category : 'user interface' }
 TaskbarTask >> buttonClickedForTaskList: aTasklist [
 	"Notify the tasklist."
 
@@ -131,7 +131,7 @@ TaskbarTask >> state: anObject [
 	state := anObject
 ]
 
-{ #category : 'user-interface' }
+{ #category : 'user interface' }
 TaskbarTask >> taskListButtonFor: aTasklist [
 	"Answer a button for the task."
 
@@ -140,7 +140,7 @@ TaskbarTask >> taskListButtonFor: aTasklist [
 		for: self
 ]
 
-{ #category : 'user-interface' }
+{ #category : 'user interface' }
 TaskbarTask >> taskbarButtonFor: aTaskBar [
 	"Answer a button for the task."
 

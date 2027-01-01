@@ -85,12 +85,14 @@ SpIconPacksFetchPresenter class >> reset [
 
 { #category : 'settings' }
 SpIconPacksFetchPresenter class >> settingsOn: aBuilder [
-	<systemsettings>
 
+	<systemsettings>
 	(aBuilder button: #open)
-		parent: #appearance;
+		parentName: #appearance;
 		order: 2;
 		target: self;
+		"Should not be stored"
+		isTransient: true;
 		label: 'Icons Pack';
 		buttonLabel: 'Open'
 ]
@@ -159,7 +161,7 @@ SpIconPacksFetchPresenter >> fetchPacks [
 	]
 	on: Error
 	do: [ :e | 
-		e crTrace.
+		e newLineTrace.
 		^ { Smalltalk ui icons } ].
 
 	^ jsonResponse
@@ -416,6 +418,7 @@ SpIconPacksFetchPresenter >> setCurrentIconPack [
 	| selectedIconsPack |
 	(ConfirmationRequest signal: 'Are you sure to replace the current icon pack?') ifFalse: [ ^ self ].
 	selectedIconsPack := availableIconPacksPresenter selectedItem.
+	selectedIconsPack hasIcons ifFalse: [ selectedIconsPack loadIconsFromUrl ].
 	selectedIconsPack beCurrent.
 	self inform: 'Current Icons Pack updated to: ' , selectedIconsPack name
 ]

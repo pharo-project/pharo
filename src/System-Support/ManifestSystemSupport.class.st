@@ -1,5 +1,21 @@
 "
-General support for the Pharo system like access to the VM or image
+I hold the objects that represent the system: the image, its environment, the virtual machine and the queries over the code.
+
+## Entry points
+
+- `Smalltalk` is the instance of `SmalltalkImage`: it gives access to the globals, the virtual machine, the tools and the snapshot.
+- `SystemEnvironment` holds the classes and the globals of an environment. Prefer `self class environment` to `Smalltalk globals`.
+- `SystemNavigation default` finds the senders, the implementors and the references. In an object, use `self systemNavigation`.
+- `VirtualMachine` answers the parameters and the statistics of the VM.
+- `SystemBuildInfo` tells which packages belong to the Pharo release, and whether the bootstrap is finished.
+
+## Interactions with other packages
+
+*Used by*: almost all the tools, and by `OpalCompiler-Core` to find the globals.
+
+## Platform and loading
+
+I am loaded by the bootstrap.
 "
 Class {
 	#name : 'ManifestSystemSupport',

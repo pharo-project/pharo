@@ -34,6 +34,16 @@ InitializedSlotTest >> testBlockWithNonSharedDefault [
 ]
 
 { #category : 'tests' }
+InitializedSlotTest >> testClassSide [
+
+	| slot |
+	slot := #slot1 => InitializedSlot default: 5.
+	aClass := self make: [ :builder | builder classSlots: { slot } ].
+
+	self assert: (slot read: aClass) equals: 5
+]
+
+{ #category : 'tests' }
 InitializedSlotTest >> testLazyClassVariableReflectiveBlockParameter [
 	| classVar |
 	classVar := #ClassVar => LazyClassVariable default: [:class | class].

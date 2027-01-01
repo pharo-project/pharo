@@ -5,24 +5,24 @@ Class {
 	#package : 'BaselineOfMetacello'
 }
 
-{ #category : 'accessing' }
-BaselineOfMetacello class >> corePackageNames [
-
-	^ self packagesOfGroupNamed: #Core
-]
-
-{ #category : 'baseline' }
+{ #category : 'baselines' }
 BaselineOfMetacello >> baseline: spec [
 
 	<baseline>
 	spec for: #common do: [
-			spec
-				package: 'Metacello-Core';
-				package: 'Metacello-CommandLine';
-				package: 'Metacello-Tests'.
+		spec baseline: 'Monticello' with: [ spec loads: #( 'Core' 'RemoteRepositories' ) ].
 
-			spec
-				group: 'Core' with: #( 'Metacello-Core' 'Metacello-CommandLine' );
-				group: 'Tests' with: #( 'Metacello-Tests' );
-				group: 'default' with: #( 'Core' ) ]
+		spec baseline: 'Regex' with: [ spec loads: #( 'Core' ) ].
+
+		spec
+			package: 'Metacello-Core' with: [ spec requires: #( 'Monticello' 'Regex' ) ];
+			package: 'Metacello-CommandLine' with: [ spec requires: #( 'Metacello-Core' ) ];
+			package: 'Metacello-MVS' with: [ spec requires: #( 'Metacello-Core' ) ];
+			package: 'Metacello-Tests' with: [ spec requires: #( 'Monticello' ) ];
+			package: 'Metacello-MVS-Tests' with: [ spec requires: #( 'Metacello-MVS' 'Metacello-Tests' ) ].
+
+		spec
+			group: 'Core' with: #( 'Metacello-Core' 'Metacello-CommandLine' 'Metacello-MVS' );
+			group: 'Tests' with: #( 'Metacello-Tests' 'Metacello-MVS-Tests' );
+			group: 'default' with: #( 'Core' ) ]
 ]

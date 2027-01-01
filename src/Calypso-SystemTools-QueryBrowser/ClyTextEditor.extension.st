@@ -1,28 +1,6 @@
 Extension { #name : 'ClyTextEditor' }
 
 { #category : '*Calypso-SystemTools-QueryBrowser' }
-ClyTextEditor >> classCommentsContainingIt [
-	"Open a browser class comments which contain the current selection somewhere in them."
-
-	| query |
-	self lineSelectAndEmptyCheck: [^ self].
-
-	query := ClyClassCommentsQuery withString: self selection string.
-	self browser spawnQueryBrowserOn: query
-]
-
-{ #category : '*Calypso-SystemTools-QueryBrowser' }
-ClyTextEditor >> classNamesContainingIt [
-	"Open a browser on classes whose names contain the selected string"
-
-	| query |
-	self lineSelectAndEmptyCheck: [^self].
-
-	query := ClyAllClassesQuery new filteredBy: (ClyItemNameFilter substringPattern: self selection string).
-	self browser spawnQueryBrowserOn: query
-]
-
-{ #category : '*Calypso-SystemTools-QueryBrowser' }
 ClyTextEditor >> implementorsOf: selectedSelector [
 
 	self browser classSelection 
@@ -31,8 +9,7 @@ ClyTextEditor >> implementorsOf: selectedSelector [
 			browseImplementorsOf: selectedSelector ].
 	
 	(Smalltalk tools toolNamed: #messageList) 
-		browseImplementorsOf: selectedSelector 
-		from: self browser classSelection lastSelectedItem actualObject.
+		browseImplementorsOf: selectedSelector
 ]
 
 { #category : '*Calypso-SystemTools-QueryBrowser' }

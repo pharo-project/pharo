@@ -11,14 +11,15 @@ Class {
 	#tag : 'Design Flaws'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReInconsistentMethodClassificationRule class >> checksMethod [
 	^ true
 ]
 
 { #category : 'accessing' }
-ReInconsistentMethodClassificationRule class >> group [
-	^ self designFlawGroup
+ReInconsistentMethodClassificationRule class >> groupSelector [
+
+	^ #designFlawGroup
 ]
 
 { #category : 'accessing' }
@@ -32,7 +33,7 @@ ReInconsistentMethodClassificationRule class >> severity [
 	^ 'information'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReInconsistentMethodClassificationRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

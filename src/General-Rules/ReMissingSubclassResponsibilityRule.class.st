@@ -9,14 +9,15 @@ Class {
 	#tag : 'Design Flaws'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReMissingSubclassResponsibilityRule class >> checksClass [
 	^ true
 ]
 
 { #category : 'accessing' }
-ReMissingSubclassResponsibilityRule class >> group [
-	^ self designFlawGroup
+ReMissingSubclassResponsibilityRule class >> groupSelector [
+
+	^ #designFlawGroup
 ]
 
 { #category : 'accessing' }
@@ -24,7 +25,7 @@ ReMissingSubclassResponsibilityRule class >> ruleName [
 	^ 'Method defined in all subclasses, but not in superclass'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReMissingSubclassResponsibilityRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

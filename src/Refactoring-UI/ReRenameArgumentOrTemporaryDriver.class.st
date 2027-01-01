@@ -44,7 +44,7 @@ ReRenameArgumentOrTemporaryDriver >> breakingChoices [
 	^ choices
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 ReRenameArgumentOrTemporaryDriver >> convertTemporaryToExistingVariable [
 
 	| transformation |
@@ -74,6 +74,7 @@ ReRenameArgumentOrTemporaryDriver >> gatherUserInput [
 
 	| cancelled |
 	cancelled := false.
+
 	[
 		refactoring newName: ((requestDialog ifNil: [ self defaultRequestDialog ])
 				 title: 'Rename a temp variable';
@@ -102,7 +103,7 @@ ReRenameArgumentOrTemporaryDriver >> hasFailedApplicabilityPreconditions [
 	^ false
 ]
 
-{ #category : 'initialization' }
+{ #category : 'testing' }
 ReRenameArgumentOrTemporaryDriver >> hasFailedBehaviorPreservingPreconditions [
 
 	notCheckVarName := refactoring preconditionCheckVariableName.
@@ -125,7 +126,7 @@ ReRenameArgumentOrTemporaryDriver >> labelBasedOnBreakingChanges [
 			  refactoring failedBreakingChangePreconditions do: [ :cond |
 					  cond check ifFalse: [
 							  cond violationMessageOn: stream.
-							  stream cr ] ].
+							  stream newLine ] ].
 			  stream nextPutAll: 'Select the strategies to apply' ]
 ]
 

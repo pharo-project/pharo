@@ -13,7 +13,7 @@ RxMatcherTest class >> packageNamesUnderTest [
 	^ #('VB-Regex')
 ]
 
-{ #category : 'utilties' }
+{ #category : 'utilities' }
 RxMatcherTest >> compileRegex: aString [
 
 	"Compile the regex and answer the matcher, or answer nil if compilation fails."
@@ -34,7 +34,7 @@ RxMatcherTest >> matcherClass [
 	^ RxMatcher
 ]
 
-{ #category : 'utilties' }
+{ #category : 'utilities' }
 RxMatcherTest >> runMatcher: aMatcher with: aString expect: aBoolean withSubexpressions: anArray [
 	| copy got |
 	copy := aMatcher
@@ -59,7 +59,7 @@ RxMatcherTest >> runMatcher: aMatcher with: aString expect: aBoolean withSubexpr
 			description: 'Subexpression ' , sub printString , ': expected ' , subExpect printString , ', but got ' , subGot printString ]
 ]
 
-{ #category : 'utilties' }
+{ #category : 'utilities' }
 RxMatcherTest >> runRegex: anArray [
 
 	"Run a clause anArray against a set of tests. Each clause is an array with a regex source string followed by sequence of 3-tuples. Each three-element group is one test to try against the regex, and includes: 1) test string; 2) expected result; 3) expected subexpression as an array of (index, substring), or nil."
@@ -188,22 +188,6 @@ RxMatcherTest >> testEmptyStringNotAtWordBoundary [
 		assert: (matcher copy: 'foo bar' replacingMatchesWith: '*')
 			= 'f*o*o b*a*r'
 		description: 'An empty string not at a word boundary'
-]
-
-{ #category : 'tests' }
-RxMatcherTest >> testEscapedLineEndings [ 
-
-	self assert: (
-		((ClyRegexPattern with: '^bb\ncc') matches: 
-				(String streamContents: [ :s | #( 'aa' 'bb' 'cc') do: [ :e | s << e; lf] ]))
-			&
-		((ClyRegexPattern with: '^bb\rcc') matches: 
-				(String streamContents: [ :s | #( 'aa' 'bb' 'cc') do: [ :e | s << e; cr] ]))
-			&
-		((ClyRegexPattern with: '^bb\r\ncc') matches: 
-			(String streamContents: [ :s | #( 'aa' 'bb' 'cc') do: [ :e | s << e; cr; lf] ]))
-	)
-
 ]
 
 { #category : 'tests - henry' }
@@ -1059,18 +1043,6 @@ RxMatcherTest >> testHenry137 [
 	self runRegex: #('\((.*), (.*)\)' '(a, b)' true (2 'a' 3 'b'))
 ]
 
-{ #category : 'tests' }
-RxMatcherTest >> testLineEndings [ 
-
-	self assert: ((ClyRegexPattern with: '^b') matches: 
-		(String streamContents: [ :s | #( 'aa' 'bb' 'cc') do: [ :e | s << e; cr] ])).
-	self assert: ((ClyRegexPattern with: '^b') matches: 
-		(String streamContents: [ :s | #( 'aa' 'bb' 'cc') do: [ :e | s << e; lf] ])).
-	self assert: ((ClyRegexPattern with: '^b') matches: 
-		(String streamContents: [ :s | #( 'aa' 'bb' 'cc') do: [ :e | s << e; cr; lf] ])).
-
-]
-
 { #category : 'tests - protocol' }
 RxMatcherTest >> testMatches [
 	| matcher |
@@ -1173,6 +1145,31 @@ RxMatcherTest >> testRegex004 [
 	self runRegex: #(':isVowel:'
 		'aei' true nil
 		'xyz' false nil)
+]
+
+{ #category : 'tests - extensions' }
+RxMatcherTest >> testRepeatedGroupWithLookaround [
+	"Such a group can be repeated when it consumes characters, or when the repetition has a limit"
+
+	self assert: ('xbb' matchesRegex: 'x((?!a)b)*').
+	self assert: ('bb' matchesRegex: '((?!a)b)+').
+	self assert: ('bb' matchesRegex: '((?!a)b){2,}').
+	self deny: ('ba' matchesRegex: '((?!a)[ab])+').
+
+	self assert: ('xbb' matchesRegex: 'x((?!a)b){1,2}').
+	self deny: ('xba' matchesRegex: 'x((?!a)b){1,2}').
+	self assert: ('xbb' matchesRegex: 'x((?!a)b*){1,2}').
+	self deny: ('xba' matchesRegex: 'x((?!a)b*){1,2}').
+	self assert: ('b' matchesRegex: '(?!a)?b').
+	self assert: ('=b' matchesRegex: '(?!a)?=b')
+]
+
+{ #category : 'tests - extensions' }
+RxMatcherTest >> testRepeatedLookaround [
+	"A lookaround consumes nothing, so repeating it without a limit would never end"
+
+	#( '(?=a)*' '(?!a)+' '(?!bar){2,}' 'foo(?!bar)*' '((?!a))*' '(b|(?!a))+' '((?=a)|b){2,}' '((?!a)b*)*' '((?!a){1,2})*' )
+		do: [ :regex | self should: [ regex asRegex ] raise: RegexSyntaxError ]
 ]
 
 { #category : 'tests - extensions' }

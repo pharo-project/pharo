@@ -1,15 +1,25 @@
 "
-Hermes is a tool to binary serialize/deserialize behavior.
-It uses the basic elements in the bootstrapped image, so it can be used to load code in a really small image.
+I load packages in binary form: classes, traits and methods that are already compiled. The bootstrap of Pharo needs me because its first image has no compiler.
 
-Basically it contains the packages: 
+## Entry points
 
-   - Hermes: Core classes and behavior to load the code in the image. This is loaded in the default image. This package is loaded by the bootstrap process, so it should be small.
-   - Hermes-Exporter: It has all the behavior to export the classes, traits and methods. This is not loaded in the default image, as  it is only used to export the code. This decition minimizes the footprint of hermes in the bootstrapped image.
-   - Hermes-Extensions: This package extends the behavior of the core package. This allows to load extra behavior after the bootstrap image is generated. This is loaded by Hermes it self. 
+- `BasicHermesTool load: aCollectionOfFileNames` installs `.hermes` files, in the order they are given.
+- `HEInstaller` installs one package, an `HEPackage` read by `HEBinaryReader`. It fails when an element already exists.
 
-To Load code check: HEInstaller and HermesCommandLineHandler. 
-To Export code check the comments in the Hermes-Exporter package.
+## Interactions with other packages
+
+*Depends on*: `Kernel` and `Kernel-CodeModel` first. I use as little as possible, because all that I need must be in the first image.
+
+*Used by*: the bootstrap, and `Hermes-Extensions`, which adds the options and the command `loadHermes`.
+
+*Must not depend on*:
+- The compiler: I load it.
+- `Traits`, for the same reason.
+
+## Platform and loading
+
+The code that writes the `.hermes` files is not in Pharo. It is in the package `Hermes-Exporter` of the repository of Hermes, https://github.com/pharo-project/hermes, and only the image that runs the bootstrap loads it.
+A `.hermes` file holds no source code. The bootstrap loads it again later, with Monticello.
 "
 Class {
 	#name : 'ManifestHermes',

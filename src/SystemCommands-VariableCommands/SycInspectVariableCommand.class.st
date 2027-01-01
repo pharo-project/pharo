@@ -1,40 +1,33 @@
 "
-I am a command to inspect given variable.
-
+Inspect variable
 "
 Class {
 	#name : 'SycInspectVariableCommand',
-	#superclass : 'SycVariableCommand',
+	#superclass : 'ClyCommand',
 	#category : 'SystemCommands-VariableCommands',
 	#package : 'SystemCommands-VariableCommands'
 }
 
-{ #category : 'activation' }
-SycInspectVariableCommand class >> browserContextMenuActivation [
+{ #category : 'testing' }
+SycInspectVariableCommand >> canBeExecuted [
 
-	<classAnnotation>
-	^ CmdContextMenuActivation byItemOf: CmdExtraMenuGroup for: ClyVariableMethodGroup asCalypsoItemContext
+	^ context isAboutBrowserItemType: ClyVariableMethodGroup
+]
+
+{ #category : 'execution' }
+SycInspectVariableCommand >> executeRefactoring [
+
+	self context selectedVariables last openInspector
 ]
 
 { #category : 'accessing' }
-SycInspectVariableCommand >> defaultMenuIconName [
+SycInspectVariableCommand >> iconName [
 
 	^ #inspect
 ]
 
 { #category : 'accessing' }
-SycInspectVariableCommand >> defaultMenuItemName [
-	^'Inspect variable'
-]
-
-{ #category : 'accessing' }
-SycInspectVariableCommand >> description [
+SycInspectVariableCommand >> name [
 
 	^ 'Inspect variable'
-]
-
-{ #category : 'execution' }
-SycInspectVariableCommand >> execute [
-
-	variables last openInspector 
 ]

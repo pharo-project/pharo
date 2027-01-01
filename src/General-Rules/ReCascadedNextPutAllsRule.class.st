@@ -19,8 +19,9 @@ Class {
 }
 
 { #category : 'accessing' }
-ReCascadedNextPutAllsRule class >> group [
-	^ self codingIdiomViolationGroup
+ReCascadedNextPutAllsRule class >> groupSelector [
+
+	^ #codingIdiomViolationGroup
 ]
 
 { #category : 'accessing' }
@@ -33,7 +34,7 @@ ReCascadedNextPutAllsRule class >> ruleName [
 	^ 'Use cascaded nextPutAll:''s instead of #, in #nextPutAll:'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReCascadedNextPutAllsRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

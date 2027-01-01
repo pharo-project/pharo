@@ -74,13 +74,13 @@ ClyMethodEditorToolMorph >> chooseClassForNewMethodIfNone: aBlock [
 	  StBrowserSearchPresenter searchConfiguring: [ :presenter :dialog |
 		  dialog title: 'Where to install new method?'.
 		  presenter items: ((self browser
-				    itemsForQuery: (ClyAllClassesQuery as: ClyMethodVisibilityProviderAnnotation defaultHierarchy asQueryResult)
+				    itemsForQuery: (ClyAllClassesQuery as: ClyMethodVisibilityGroupsResult defaultHierarchy asQueryResult)
 				    inScope: (ClyClassScope ofAll: targetClasses)) collect: [ :item | item actualObject ]) ] ]
 		  on: CmCommandAborted
 		  do: [ :err | aBlock value ]
 ]
 
-{ #category : 'events handling' }
+{ #category : 'event handling' }
 ClyMethodEditorToolMorph >> currentEditedAST [
 
 	^ self methodClass compiler
@@ -204,7 +204,7 @@ ClyMethodEditorToolMorph >> protocolAndPackageEditingMethod: aMethod [
 
 { #category : 'accessing' }
 ClyMethodEditorToolMorph >> protocolAndPackageEditor [
-	^(statusBar findDeeplyA: ClyProtocolEditorMorph) ifNil: [ CmdCommandAborted signal ]
+	^(statusBar findDeeplyA: ClyProtocolEditorMorph) ifNil: [ CmCommandAborted signal ]
 ]
 
 { #category : 'rubric interaction model' }
@@ -224,11 +224,15 @@ ClyMethodEditorToolMorph >> setUpTargetClasses [
 	self subclassResponsibility
 ]
 
-{ #category : 'events handling' }
+{ #category : 'event handling' }
 ClyMethodEditorToolMorph >> textChanged: aTextChanged [
 
 	super textChanged: aTextChanged.
 	textMorph segments copy do: #delete.
+	self hasUnacceptedEdits ifFalse: [
+		ast := self initializeAST.
+		self applyDecorations.
+		^ ast ].
 	ast := self currentEditedAST.
 	IconStyler new
 	   stylerClasses: {ErrorNodeStyler. SemanticWarningIconStyler };

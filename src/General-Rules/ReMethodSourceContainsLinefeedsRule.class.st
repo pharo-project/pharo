@@ -9,14 +9,15 @@ Class {
 	#tag : 'Bugs'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReMethodSourceContainsLinefeedsRule class >> checksMethod [
 	^ true
 ]
 
 { #category : 'accessing' }
-ReMethodSourceContainsLinefeedsRule class >> group [
-	^ self bugsGroup
+ReMethodSourceContainsLinefeedsRule class >> groupSelector [
+
+	^ #bugsGroup
 ]
 
 { #category : 'accessing' }
@@ -29,7 +30,7 @@ ReMethodSourceContainsLinefeedsRule class >> severity [
 	^ 'error'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReMethodSourceContainsLinefeedsRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

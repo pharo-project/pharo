@@ -10,8 +10,9 @@ Class {
 }
 
 { #category : 'accessing' }
-ReEqualsTrueRule class >> group [
-	^ self optimizationGroup
+ReEqualsTrueRule class >> groupSelector [
+
+	^ #optimizationGroup
 ]
 
 { #category : 'accessing' }
@@ -24,7 +25,7 @@ ReEqualsTrueRule class >> severity [
 	^ 'information'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReEqualsTrueRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

@@ -135,6 +135,12 @@ FTBasicItem >> collapseAndRefresh [
 		self refreshTable ]
 ]
 
+{ #category : 'private' }
+FTBasicItem >> collapseWithoutChange [
+
+	isExpanded := false
+]
+
 { #category : 'button' }
 FTBasicItem >> collpasedButton [
 	^ IconicButtonMorph new
@@ -293,7 +299,9 @@ FTBasicItem >> refreshTable [
 
 { #category : 'updating' }
 FTBasicItem >> updateData [
-	children := nil
+	children ifNotNil: [
+		children do: #updateData.
+		children := nil ]
 ]
 
 { #category : 'accessing' }

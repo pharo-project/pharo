@@ -22,12 +22,12 @@ MczInstaller class >> clearVersionInfo [
 	Versions := Dictionary new
 ]
 
-{ #category : 'System-FileRegistry' }
+{ #category : 'accessing' }
 MczInstaller class >> extension [
 	^ 'mcz'
 ]
 
-{ #category : 'System-FileRegistry' }
+{ #category : 'file service' }
 MczInstaller class >> fileReaderServicesForFile: fileName suffix: suffix [
 	<fileService>
 	^({ self extension. '*' } includes: suffix)
@@ -50,7 +50,7 @@ MczInstaller class >> installStream: aStream [
 	(self on: aStream) install
 ]
 
-{ #category : 'System-FileRegistry' }
+{ #category : 'file service' }
 MczInstaller class >> loadVersionFile: fileName [
 	self installFileNamed: fileName
 ]
@@ -60,7 +60,7 @@ MczInstaller class >> on: aStream [
 	^ self new stream: aStream
 ]
 
-{ #category : 'System-FileRegistry' }
+{ #category : 'file service' }
 MczInstaller class >> serviceLoadVersion [
 	^ FileServiceEntry
 		provider: self
@@ -69,7 +69,7 @@ MczInstaller class >> serviceLoadVersion [
 		description: 'Load a package version'
 ]
 
-{ #category : 'System-FileRegistry' }
+{ #category : 'file service' }
 MczInstaller class >> services [
 	^ Array with: self serviceLoadVersion
 ]

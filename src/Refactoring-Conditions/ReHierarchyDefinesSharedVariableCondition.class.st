@@ -28,5 +28,5 @@ ReHierarchyDefinesSharedVariableCondition >> violationMessageOn: aStream [
 			nextPutAll: 
 				('The shared variable {1} is not defined in the class {2} or its subclasses' 
 					format: { violator. className });
-			nextPut: Character cr ]
+			newLine ]
 ]

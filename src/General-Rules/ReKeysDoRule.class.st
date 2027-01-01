@@ -17,8 +17,9 @@ Class {
 }
 
 { #category : 'accessing' }
-ReKeysDoRule class >> group [
-	^ self optimizationGroup
+ReKeysDoRule class >> groupSelector [
+
+	^ #optimizationGroup
 ]
 
 { #category : 'accessing' }
@@ -31,7 +32,7 @@ ReKeysDoRule class >> ruleName [
 	^ 'keys do: -> keysDo: and valuesDo:'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReKeysDoRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

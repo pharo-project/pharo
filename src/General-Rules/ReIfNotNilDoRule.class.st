@@ -10,8 +10,9 @@ Class {
 }
 
 { #category : 'accessing' }
-ReIfNotNilDoRule class >> group [
-	^ self codingIdiomViolationGroup
+ReIfNotNilDoRule class >> groupSelector [
+
+	^ #codingIdiomViolationGroup
 ]
 
 { #category : 'accessing' }
@@ -19,7 +20,7 @@ ReIfNotNilDoRule class >> ruleName [
 	^ 'Use "ifNotNil:" not "ifNotNilDo:"'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReIfNotNilDoRule class >> uniqueIdentifierName [
 
 	^ 'RuleIfNotNilDo'

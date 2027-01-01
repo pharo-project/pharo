@@ -6,7 +6,7 @@ Class {
 	#tag : 'Test'
 }
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveAllMessageSendsTransformationTest >> testClassDoesNotExist [
 
 	| trans |
@@ -17,7 +17,7 @@ RBRemoveAllMessageSendsTransformationTest >> testClassDoesNotExist [
 	self should: [ trans generateChanges ] raise: trans refactoringErrorClass.
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveAllMessageSendsTransformationTest >> testFailureNonExistantSelector [
 
 	| trans |
@@ -28,7 +28,7 @@ RBRemoveAllMessageSendsTransformationTest >> testFailureNonExistantSelector [
 	self should: [ trans generateChanges ] raise: trans refactoringErrorClass.
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveAllMessageSendsTransformationTest >> testMethodDoesNotExist [
 		
 	| trans |
@@ -128,15 +128,11 @@ RBRemoveAllMessageSendsTransformationTest >> testRemoveSenderIntoCascaded3Messag
 RBRemoveAllMessageSendsTransformationTest >> testRemoveSenderIntoCascadedMessage [
 
 	| trans |
-	trans := (RBRemoveAllMessageSendsTransformation
-				messageSend: #cr
-				inMethod: (#called:, #on:) asSymbol
-				inClass: #RBClassDataForRefactoringTest).
+	trans := RBRemoveAllMessageSendsTransformation messageSend: #cr inMethod: (#called: , #on:) asSymbol inClass: #RBClassDataForRefactoringTest.
 	trans generateChanges.
 
-	self assert: ((trans model classNamed: #RBClassDataForRefactoringTest) parseTreeForSelector: (#called:, #on:) asSymbol)
-		equals: (self parseMethod: 'called: anObject on: aBlock
-			anObject printString traceCr.
+	self assert: ((trans model classNamed: #RBClassDataForRefactoringTest) parseTreeForSelector: (#called: , #on:) asSymbol) equals: (self parseMethod: 'called: anObject on: aBlock
+			anObject printString traceNewLine.
 			aBlock value')
 ]
 

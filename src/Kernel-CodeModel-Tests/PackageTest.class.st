@@ -388,6 +388,14 @@ PackageTest >> testMcPackage [
 	self assert: rPackage mcPackage equals: (MCPackage new name: #Test1)
 ]
 
+{ #category : 'tests' }
+PackageTest >> testMcWorkingCopy [
+
+	| rPackage |
+	rPackage := self organizer ensurePackage: #Test1.
+	self assert: rPackage mcWorkingCopy identicalTo: (MCWorkingCopy forPackageNamed: #Test1)
+]
+
 { #category : 'tests - classes' }
 PackageTest >> testMoveClassToTag [
 
@@ -484,9 +492,9 @@ PackageTest >> testPackageCanNotContainSpaceEitherAtBeginingOrEnd [
 PackageTest >> testPackageCanNotContainSpaces [
 
 
-	self ensurePackage: ' toto'.
-	self ensurePackage: 'toto '.
-	self ensurePackage: ' toto '.
+	self ensurePackage: ' Toto'.
+	self ensurePackage: 'Toto '.
+	self ensurePackage: ' Toto '.
 
 	self assert: (self organizer packages reject: #isUndefined) size equals: 1.
 

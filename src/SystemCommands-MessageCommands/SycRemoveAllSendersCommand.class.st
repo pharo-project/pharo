@@ -3,14 +3,15 @@ I am a command to launch the Remove All Senders Refactoring: removes all possibl
 "
 Class {
 	#name : 'SycRemoveAllSendersCommand',
-	#superclass : 'SycChangeMessageSignatureCommand',
+	#superclass : 'SycMessageRefactoringCommand',
 	#category : 'SystemCommands-MessageCommands',
 	#package : 'SystemCommands-MessageCommands'
 }
 
 { #category : 'testing' }
-SycRemoveAllSendersCommand class >> canBeExecutedInContext: aToolContext [
-	^ aToolContext isMethodSelected
+SycRemoveAllSendersCommand >> canBeExecuted [
+
+	^ self context isMethodSelected
 ]
 
 { #category : 'execution' }
@@ -26,11 +27,19 @@ SycRemoveAllSendersCommand >> createRefactoring [
 ]
 
 { #category : 'accessing' }
-SycRemoveAllSendersCommand >> defaultMenuIconName [
-	^#remove
+SycRemoveAllSendersCommand >> iconName [
+
+	^ #remove
 ]
 
 { #category : 'accessing' }
-SycRemoveAllSendersCommand >> defaultMenuItemName [
-	^'Remove all senders'
+SycRemoveAllSendersCommand >> name [
+
+	^ 'Remove all senders'
+]
+
+{ #category : 'accessing' }
+SycRemoveAllSendersCommand >> order [
+
+	^ 35
 ]

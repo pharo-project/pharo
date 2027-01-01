@@ -1,5 +1,6 @@
 "
-I am a command to spawn full browser from current browser state.
+Spawn full browser from current browser state.
+
 I simply ask browser #spawnFullBrowser.
 
 By default I am available everywhere using cmd+b shortcut and ""Browse"" context menu item.
@@ -7,71 +8,34 @@ By default I am available everywhere using cmd+b shortcut and ""Browse"" context
 Internal Representation and Key Implementation Points.
 
     Instance Variables
-	browser:		<ClyBrowser>
-
+	browser:		<ClyBrowserMorph>
 "
 Class {
 	#name : 'ClySpawnFullBrowserCommand',
-	#superclass : 'CmdCommand',
-	#instVars : [
-		'browser'
-	],
+	#superclass : 'ClyBrowserCommand',
 	#category : 'Calypso-SystemTools-FullBrowser-Commands-Queries',
 	#package : 'Calypso-SystemTools-FullBrowser',
 	#tag : 'Commands-Queries'
 }
 
-{ #category : 'activation' }
-ClySpawnFullBrowserCommand class >> browserMenuActivation [
-	<classAnnotation>
-
-	^CmdContextMenuActivation byItemOf: ClyQueryMenuGroup for: ClySystemBrowserContext
-]
-
-{ #category : 'activation' }
-ClySpawnFullBrowserCommand class >> browserShortcutActivation [
-	<classAnnotation>
-
-	^CmdShortcutActivation by: $b meta for: ClySystemBrowserContext
-]
-
 { #category : 'testing' }
-ClySpawnFullBrowserCommand class >> canBeExecutedInContext: aToolContext [
-	^aToolContext hasSelectedItems
+ClySpawnFullBrowserCommand >> canBeExecuted [
+
+	^ self context hasSelectedItems
 ]
 
-{ #category : 'activation' }
-ClySpawnFullBrowserCommand class >> fullBrowserDoubleClickMenuActivation [
-	<classAnnotation>
+{ #category : 'execution' }
+ClySpawnFullBrowserCommand >> executeRefactoring [
 
-	^CmdDoubleClickActivation for: ClyFullBrowserContext
+	self browser spawnFullBrowser
 ]
 
 { #category : 'accessing' }
-ClySpawnFullBrowserCommand >> defaultMenuIconName [
+ClySpawnFullBrowserCommand >> iconName [
 	^#browse
 ]
 
 { #category : 'accessing' }
-ClySpawnFullBrowserCommand >> defaultMenuItemName [
+ClySpawnFullBrowserCommand >> name [
 	^'Browse'
-]
-
-{ #category : 'accessing' }
-ClySpawnFullBrowserCommand >> description [
-
-	^ 'Spawn full browser from current browser state.'
-]
-
-{ #category : 'execution' }
-ClySpawnFullBrowserCommand >> execute [
-
-	browser spawnFullBrowser
-]
-
-{ #category : 'execution' }
-ClySpawnFullBrowserCommand >> prepareFullExecutionInContext: aToolContext [
-	super prepareFullExecutionInContext: aToolContext.
-
-	browser := aToolContext browser
 ]

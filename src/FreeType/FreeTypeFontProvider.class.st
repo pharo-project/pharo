@@ -54,6 +54,7 @@ FreeTypeFontProvider class >> initialize [
 	"Ensure that other classes have also been initialized by forcefully initializing them now.
 	 It then does not matter which order they are initialized in during the package load"
 	FT2Constants initialize.
+	FT2FFILibrary initialize.
 	FreeTypeCache initialize.
 	FreeTypeCacheConstants initialize.
 	FreeTypeSettings initialize.
@@ -196,6 +197,12 @@ FreeTypeFontProvider >> fontInfoFor: aLogicalFont familyName: familyName [
 		slantValue: aLogicalFont slantValue.
 	member ifNil:[^nil].
 	^member fileInfo
+]
+
+{ #category : 'accessing' }
+FreeTypeFontProvider >> fontInstallers [
+
+	^ fontInstallers
 ]
 
 { #category : 'file paths' }

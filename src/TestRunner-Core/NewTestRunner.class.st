@@ -18,11 +18,27 @@ NewTestRunner run: GreenTest
 - runErrors
 - result
 
+## Debugging
+- debugSuite:
+- casesToDebug
+- debugCase:
+
 ## Change behaviour
 - switchToDebugMode
 - switchToRunMode
 - accumulateResult
 - doNotAccumulateResult
+
+# Debugging a suite
+Debugging a test means running it and letting its failure open a debugger. With many failing tests, this would open one debugger after the other. So `debugSuite:` looks at the number of tests:
+- **One test:** it debugs it directly.
+- **Several tests:** it runs them all without opening a debugger for the failures, updates the history, and keeps the tests that did not pass in `casesToDebug`. The tool can then ask the user which one to debug, and send `debugCase:`, which runs it again.
+
+```smalltalk
+runner := NewTestRunner new.
+runner debugSuite: (MyNumberTest suiteForSelector: #testIsOdd).
+runner casesToDebug ifNotEmpty: [ :cases | runner debugCase: cases first ]
+```
 "
 Class {
 	#name : 'NewTestRunner',
@@ -32,7 +48,8 @@ Class {
 		'result',
 		'suitePreparator',
 		'shouldAccumulate',
-		'executionMode'
+		'executionMode',
+		'casesToDebug'
 	],
 	#category : 'TestRunner-Core-Core',
 	#package : 'TestRunner-Core',
@@ -95,7 +112,7 @@ NewTestRunner class >> runSuite: aTestSuite [
 		  result
 ]
 
-{ #category : 'API' }
+{ #category : 'api' }
 NewTestRunner >> accumulateResult [
 	"activate the results accumulation behavior"
 
@@ -130,6 +147,13 @@ NewTestRunner >> addToSuite: aTestSuite [
 	self suite addTests: aTestSuite tests
 ]
 
+{ #category : 'accessing' }
+NewTestRunner >> casesToDebug [
+	"The tests of the last debugSuite: that did not pass and were not debugged, for the user to choose which ones to debug (see debugCase:)."
+
+	^ casesToDebug
+]
+
 { #category : 'private' }
 NewTestRunner >> classForTestResult [
 
@@ -137,14 +161,27 @@ NewTestRunner >> classForTestResult [
 ]
 
 { #category : 'running' }
-NewTestRunner >> debugFailure: failure [
-	"debug the giving failure"
+NewTestRunner >> debugCase: aTestCase [
+	"Run the test and let its failure open a debugger"
 
-	self flag: #TODO. "method not defined in execution mode interface"
-	self executionMode debugFailure: failure
+	^ self executionModeClass debugMode executeCase: aTestCase
 ]
 
-{ #category : 'API' }
+{ #category : 'running' }
+NewTestRunner >> debugSuite: aTestSuite [
+	"Run the suite to debug it, without opening one debugger for each failure: debug a single test directly, but run several tests first and keep the ones that did not pass in casesToDebug."
+
+	self shouldAccumulate ifFalse: [ self resetResult ].
+	casesToDebug := OrderedCollection new.
+	aTestSuite tests size = 1 ifTrue: [ ^ self updateResultWith: (self debugCase: aTestSuite tests first) ].
+
+	self runSuite: aTestSuite.
+	self result updateResultsInHistory.
+	casesToDebug := aTestSuite tests select: [ :each | self result defects includes: each ].
+	^ self result
+]
+
+{ #category : 'api' }
 NewTestRunner >> doNotAccumulateResult [
 	"disable the results accumulation behavior"
 
@@ -191,6 +228,13 @@ NewTestRunner >> hasTestsToRun [
 	^ self suite tests isNotEmpty
 ]
 
+{ #category : 'initialization' }
+NewTestRunner >> initialize [
+
+	super initialize.
+	casesToDebug := OrderedCollection new
+]
+
 { #category : 'accessing' }
 NewTestRunner >> passedCount [
 	"return the number of passed testcase"
@@ -232,7 +276,7 @@ NewTestRunner >> resultDescription [
 	^ result asString
 ]
 
-{ #category : 'API' }
+{ #category : 'api' }
 NewTestRunner >> run: aRunnable [
 
 	aRunnable runBy: self.
@@ -422,13 +466,13 @@ NewTestRunner >> suitePreparatorClass [
 	^ SuitePreparator 
 ]
 
-{ #category : 'API' }
+{ #category : 'api' }
 NewTestRunner >> switchToDebugMode [
 
 	self executionMode: self executionModeClass debugMode
 ]
 
-{ #category : 'API' }
+{ #category : 'api' }
 NewTestRunner >> switchToRunMode [
 
 	self executionMode: self executionModeClass runTestsMode

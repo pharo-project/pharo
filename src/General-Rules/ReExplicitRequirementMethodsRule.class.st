@@ -9,14 +9,15 @@ Class {
 	#tag : 'Coding Idiom Violation'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReExplicitRequirementMethodsRule class >> checksClass [
 	^ true
 ]
 
 { #category : 'accessing' }
-ReExplicitRequirementMethodsRule class >> group [
-	^ self codingIdiomViolationGroup
+ReExplicitRequirementMethodsRule class >> groupSelector [
+
+	^ #codingIdiomViolationGroup
 ]
 
 { #category : 'accessing' }
@@ -24,7 +25,7 @@ ReExplicitRequirementMethodsRule class >> ruleName [
 	^ 'Explicit requirement methods'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReExplicitRequirementMethodsRule class >> uniqueIdentifierName [
 
 	^ 'ExplicitRequirementMethodsRule'

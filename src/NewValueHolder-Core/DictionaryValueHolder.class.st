@@ -9,7 +9,7 @@ Class {
 	#tag : 'Base'
 }
 
-{ #category : 'override' }
+{ #category : 'accessing' }
 DictionaryValueHolder >> at: anObject [
 
 	^ value at: anObject
@@ -21,7 +21,7 @@ DictionaryValueHolder >> at: key ifAbsentPut: aBlock [
 	^ value at: key ifAbsent: [self at: key put: aBlock value]
 ]
 
-{ #category : 'protocol' }
+{ #category : 'accessing' }
 DictionaryValueHolder >> at: key put: anObject [
 
 	value at: key put: anObject.
@@ -36,7 +36,7 @@ DictionaryValueHolder >> atNewIndex: index put: anObject [
 	self valueChanged: anObject
 ]
 
-{ #category : 'protocol' }
+{ #category : 'reflective operations' }
 DictionaryValueHolder >> doesNotUnderstand: aMessage [
 
 	^ (value respondsTo: aMessage selector)
@@ -98,7 +98,7 @@ DictionaryValueHolder >> removeKey: key ifAbsent: aBlock [
 	^ result
 ]
 
-{ #category : 'override' }
+{ #category : 'accessing' }
 DictionaryValueHolder >> size [
 
 	^ value size

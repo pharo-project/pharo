@@ -10,8 +10,9 @@ Class {
 }
 
 { #category : 'accessing' }
-RePrecedenceRule class >> group [
-	^ self potentialBugsGroup
+RePrecedenceRule class >> groupSelector [
+
+	^ #potentialBugsGroup
 ]
 
 { #category : 'accessing' }
@@ -19,7 +20,7 @@ RePrecedenceRule class >> ruleName [
 	^ 'Inspect instances of "A + B * C" might be "A + (B * C)"'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 RePrecedenceRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

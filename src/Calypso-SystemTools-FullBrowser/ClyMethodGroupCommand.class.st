@@ -8,7 +8,7 @@ Internal Representation and Key Implementation Points.
 "
 Class {
 	#name : 'ClyMethodGroupCommand',
-	#superclass : 'CmdCommand',
+	#superclass : 'ClyCommand',
 	#instVars : [
 		'methodGroups'
 	],
@@ -18,13 +18,9 @@ Class {
 }
 
 { #category : 'testing' }
-ClyMethodGroupCommand class >> canBeExecutedInContext: aToolContext [
-	^aToolContext isMethodGroupSelected
-]
+ClyMethodGroupCommand >> canBeExecuted [
 
-{ #category : 'testing' }
-ClyMethodGroupCommand class >> isAbstract [
-	^self = ClyMethodGroupCommand
+	^ self context isMethodGroupSelected
 ]
 
 { #category : 'accessing' }
@@ -37,16 +33,8 @@ ClyMethodGroupCommand >> methodGroups: anObject [
 	methodGroups := anObject
 ]
 
-{ #category : 'activation - drag and drop' }
-ClyMethodGroupCommand >> prepareExecutionInDragContext: aToolContext [
-	super prepareExecutionInDragContext: aToolContext.
-
-	methodGroups := aToolContext selectedMethodGroups
-]
-
 { #category : 'execution' }
-ClyMethodGroupCommand >> prepareFullExecutionInContext: aToolContext [
-	super prepareFullExecutionInContext: aToolContext.
+ClyMethodGroupCommand >> prepareFullExecution [
 
-	methodGroups := aToolContext selectedMethodGroups
+	methodGroups := self context selectedMethodGroups
 ]

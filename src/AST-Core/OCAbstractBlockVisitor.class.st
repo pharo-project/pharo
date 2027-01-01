@@ -71,7 +71,7 @@ OCAbstractBlockVisitor >> visitBlock [
 	^ visitBlock
 ]
 
-{ #category : 'accessing' }
+{ #category : 'visiting' }
 OCAbstractBlockVisitor >> visitBlock: anObject [
 	visitBlock := anObject
 ]

@@ -27,12 +27,10 @@ ScriptBehavior >> context [
 { #category : 'accessing' }
 ScriptBehavior >> evaluate: expression withContext: aContext [
 
-	^ Smalltalk compiler
-		  source: expression;
+	^ OpalEvaluator new
 		  context: aContext;
-		  receiver: aContext receiver;
 		  bindings: { (#thisContext -> aContext) };
-		  evaluate
+		  evaluate: expression
 ]
 
 { #category : 'execution' }
@@ -51,7 +49,7 @@ ScriptBehavior >> remove [
 
 { #category : 'accessing' }
 ScriptBehavior >> script [
-	^script ifNil:['']
+	^ script ifNil: ['']
 ]
 
 { #category : 'accessing' }

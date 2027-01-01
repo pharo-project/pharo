@@ -10,8 +10,9 @@ Class {
 }
 
 { #category : 'accessing' }
-ReCodeCruftLeftInMethodsRule class >> group [
-	^ self bugsGroup
+ReCodeCruftLeftInMethodsRule class >> groupSelector [
+
+	^ #bugsGroup
 ]
 
 { #category : 'accessing' }
@@ -29,7 +30,7 @@ ReCodeCruftLeftInMethodsRule class >> severity [
 	^ 'error'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReCodeCruftLeftInMethodsRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

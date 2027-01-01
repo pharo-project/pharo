@@ -16,11 +16,16 @@ Class {
 	#tag : 'Compiler'
 }
 
-{ #category : 'system annoucements' }
+{ #category : 'system announcements' }
 RFReflectivityASTCacheStrategy class >> handleMethodModified: aMethodModified [
 
-	aMethodModified oldMethod saveBcToASTCacheWithAST:
-		aMethodModified oldMethod ast
+	"A method has been modified.
+	Remove it from the AST cache if there.
+	If absent do nothing
+
+	BC-AST mapping will be recomputed on demand"
+	
+	OCASTCache default removeKey: aMethodModified oldMethod ifAbsent: nil
 ]
 
 { #category : 'class initialization' }
@@ -29,7 +34,7 @@ RFReflectivityASTCacheStrategy class >> initialize [
 	self subscribeToMethodModified
 ]
 
-{ #category : 'system annoucements' }
+{ #category : 'system announcements' }
 RFReflectivityASTCacheStrategy class >> subscribeToMethodModified [
 
 	<script>

@@ -58,6 +58,17 @@ ClyOverriddenMethodsQueryTest >> testFromThreeMethodsWhenImplementorsCacheShould
 ]
 
 { #category : 'tests' }
+ClyOverriddenMethodsQueryTest >> testImplementorsCacheIsReleasedWhenTheImageIsSaved [
+
+	| plugin |
+	plugin := environment getPlugin: ClyInheritanceAnalysisEnvironmentPlugin.
+	plugin cacheAllImplementors.
+
+	ClyInheritanceAnalysisEnvironmentPlugin shutDown: false.
+	self assert: (plugin instVarNamed: #allImplementorsCache) isNil
+]
+
+{ #category : 'tests' }
 ClyOverriddenMethodsQueryTest >> testIsAffectedByChangeOfOwnMethodWhichIsNotOverridden [
 	query := ClyOverriddenMethodsQuery
 		from: ClyClassScope of: ClyClassWhichInheritsAbstractClassMock in: environment.

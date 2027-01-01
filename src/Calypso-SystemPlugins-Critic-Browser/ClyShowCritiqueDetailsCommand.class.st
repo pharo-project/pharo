@@ -1,4 +1,6 @@
 "
+View rationale behind the rule
+
 I am a command to show critique details.
 I just show the dialog with critique description and title
 "
@@ -15,30 +17,25 @@ ClyShowCritiqueDetailsCommand >> critiqueDescription [
 	^ String streamContents: [ :s |
 		  s
 			  nextPutAll: '[';
-			  nextPutAll: critique rule group;
+			  nextPutAll: self critique rule group;
 			  nextPutAll: ']';
 			  cr;
 			  cr;
-			  nextPutAll: critique description ]
-]
-
-{ #category : 'accessing' }
-ClyShowCritiqueDetailsCommand >> defaultMenuIconName [
-	^#smallQuestion
-]
-
-{ #category : 'table decoration' }
-ClyShowCritiqueDetailsCommand >> description [
-	^'View rationale behind the rule'
+			  nextPutAll: self critique description ]
 ]
 
 { #category : 'execution' }
-ClyShowCritiqueDetailsCommand >> execute [
+ClyShowCritiqueDetailsCommand >> executeRefactoring [
 
 	self specUIManager
-		title: critique title;
+		title: self critique title;
 		message: self critiqueDescription;
 		acceptLabel: 'close';
 		extent: 500 @ 500;
 		openDialog
+]
+
+{ #category : 'accessing' }
+ClyShowCritiqueDetailsCommand >> iconName [
+	^#smallQuestion
 ]

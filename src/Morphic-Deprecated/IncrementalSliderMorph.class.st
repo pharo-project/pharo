@@ -43,7 +43,7 @@ IncrementalSliderMorph >> buttons [
 	^{self firstSubmorph. self lastSubmorph}
 ]
 
-{ #category : 'API' }
+{ #category : 'api' }
 IncrementalSliderMorph >> decrement [
 	"Decrement the value."
 
@@ -187,7 +187,7 @@ IncrementalSliderMorph >> minEnabled [
 	^self enabled and: [self notAtMin]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'layout' }
 IncrementalSliderMorph >> minExtent [
 	"Must answer a fixed small size here to
 	allow auto orientation to work."

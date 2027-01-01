@@ -130,13 +130,13 @@ SystemNavigation >> browseAllUsersOfTrait: aTrait [
 
 	"Launch a class-list list browser on all classes or traits which import aTrait"
 
-	^ (self tools toolNamed: #messageList) browseClasses: aTrait traitUsers
+	^ (self tools toolNamed: #classList) browseClasses: aTrait traitUsers title: 'Users of ' , aTrait name
 ]
 
 { #category : '*Tool-Base' }
 SystemNavigation >> browseClassCommentsWithString: aString matchCase: caseSensitive [
 	"Smalltalk browseClassCommentsWithString: 'my instances' "
-	"Launch a message list browser on all class comments containing aString as a substring."
+	"Launch a class list browser on all classes whose comment contains aString as a substring."
 
 	|  suffix list |
 	suffix := caseSensitive
@@ -147,14 +147,13 @@ SystemNavigation >> browseClassCommentsWithString: aString matchCase: caseSensit
 		self environment allClassesDo: [:class |
 			(class comment
 							includesSubstring: aString caseSensitive: caseSensitive) ifTrue: [
-								list add: (RGCommentDefinition realClass: class)
+								list add: class
 							]
 		]
 	].
-	^ self
-		browseMessageList: list asSortedCollection
-		name: 'Class comments containing ' , aString printString , suffix
-		autoSelect: aString
+	^ (self tools toolNamed: #classList)
+		browseClasses: list
+		title: 'Class comments containing ' , aString printString , suffix
 ]
 
 { #category : '*Tool-Base' }
@@ -203,7 +202,7 @@ SystemNavigation >> browseClassesWithNamesContaining: aString caseSensitive: cas
 		           class name
 			           includesSubstring: aString
 			           caseSensitive: caseSensitive ].
-	^ (self tools toolNamed: #messageList) browseClasses: classes
+	^ (self tools toolNamed: #classList) browseClasses: classes title: 'Class names containing ' , aString
 ]
 
 { #category : '*Tool-Base' }
@@ -242,8 +241,13 @@ SystemNavigation >> browseMessageList: messageList name: label [
 
 { #category : '*Tool-Base' }
 SystemNavigation >> browseMessageList: messageList name: labelString autoSelect: autoSelectString [
-	"By default it never refreshes"
-	^self browseMessageList: messageList name: labelString autoSelect: autoSelectString refreshingBlock: [ :method | false ]
+
+	^ self
+		  browseMessageList: messageList
+		  name: labelString
+		  autoSelect: autoSelectString
+		  refreshingBlock: [ :method |
+			  autoSelectString ifNil: [ true ] ifNotNil: [ method sourceCode includesSubstring: autoSelectString caseSensitive: false ] ]
 ]
 
 { #category : '*Tool-Base' }
@@ -253,7 +257,7 @@ SystemNavigation >> browseMessageList: messageList name: labelString autoSelect:
 	| methods |
 	"Do not show trait methods"
 	methods := messageList reject: [ :each | each isFromTrait ].
-	methods isEmpty ifTrue: [ ^ InformativeNotification signal: 'There are no ' , String cr , labelString ].
+	methods isEmpty ifTrue: [ ^ InformativeNotification signal: 'There are no ' , String newLine , labelString ].
 
 	^ (self tools toolNamed: #messageList) new
 		  methods: methods;
@@ -376,7 +380,7 @@ at the top of the list."
 			allVars add: var].
 		vars isEmpty ifFalse: [lines add: allVars size]].
 	labelStream skip: -1 "cut last CR".
-	(lines notEmpty and: [lines last = allVars size]) ifTrue:
+	(lines isNotEmpty and: [lines last = allVars size]) ifTrue:
 		[lines removeLast].  "dispense with inelegant line beneath last item"
 	index := (UIManager default chooseFrom: (labelStream contents substrings: {Character cr}) lines: lines
 title: 'Instance variables in ', aClass name).

@@ -26,9 +26,18 @@ UIManager class >> default [
 { #category : 'initialization' }
 UIManager class >> default: aUIManager [
 
+	self default: aUIManager whenImageStarting: false
+]
+
+{ #category : 'initialization' }
+UIManager class >> default: aUIManager whenImageStarting: isImageStarting [
+	"Install aUIManager as the default one and activate it.
+	isImageStarting tells whether the image is starting from a snapshot,
+	so that the UI can renew what did not survive the previous session"
+
 	Default ifNotNil: [ :mgr | mgr deactivate ].
 	Default := aUIManager.
-	Default activate
+	Default activateWhenImageStarting: isImageStarting
 ]
 
 { #category : 'initialization' }
@@ -75,7 +84,7 @@ UIManager class >> startUp: isImageStarting [
 	"Install the right UIManager"
 
 	isImageStarting ifFalse: [ ^ false ].
-	self default: self forCurrentSystemConfiguration
+	self default: self forCurrentSystemConfiguration whenImageStarting: isImageStarting
 ]
 
 { #category : 'ui TEasilyThemed' }
@@ -92,8 +101,10 @@ UIManager >> abort: aStringOrText title: aString [
 	^self subclassResponsibility
 ]
 
-{ #category : 'private' }
-UIManager >> activate [
+{ #category : 'activation' }
+UIManager >> activateWhenImageStarting: isImageStarting [
+	"Activate me. isImageStarting tells whether the image is starting from a snapshot.
+	Managers that renew session resources when the image starts override me"
 ]
 
 { #category : 'ui TEasilyThemed' }
@@ -182,7 +193,7 @@ UIManager >> chooseFrom: aList lines: linesArray message: messageString title: a
 		lines: linesArray
 		title: (aString
 				ifEmpty: [ messageString ]
-				ifNotEmpty: [ aString, String cr, messageString ])
+				ifNotEmpty: [ aString, String newLine, messageString ])
 ]
 
 { #category : 'ui requests' }
@@ -244,7 +255,7 @@ UIManager >> chooseFrom: labelList values: valueList lines: linesArray message: 
 		lines: linesArray
 		title: (aString
 				ifEmpty: [ messageString ]
-				ifNotEmpty: [ aString, String cr, messageString ])
+				ifNotEmpty: [ aString, String newLine, messageString ])
 ]
 
 { #category : 'ui requests' }
@@ -374,27 +385,6 @@ UIManager >> deny: aStringOrText title: aString [
 ]
 
 { #category : 'ui requests' }
-UIManager >> edit: aText [
-	"Open an editor on the given string/text."
-
-	^self edit: aText label: nil
-]
-
-{ #category : 'ui requests' }
-UIManager >> edit: aText label: labelString [
-	"Open an editor on the given string/text."
-
-	^self edit: aText label: labelString accept: nil
-]
-
-{ #category : 'ui requests' }
-UIManager >> edit: aText label: labelString accept: aBlockOrNil [
-	"Open an editor on the given string/text."
-
-	^self subclassResponsibility
-]
-
-{ #category : 'ui requests' }
 UIManager >> inform: aString [
 	"Display a message for the user to read and then dismiss."
 
@@ -441,7 +431,7 @@ UIManager >> nonInteractiveManager [
 	"Answer an instance of non-interactive manager, which will be used when image runs headless.
 	 We put it here, so subclasses can override it."
 
-	^NonInteractiveUIManager beDefault
+	^NonInteractiveUIManager new beDefault
 ]
 
 { #category : 'ui TEasilyThemed' }
@@ -553,7 +543,7 @@ UIManager >> showWaitCursorWhile: aBlock [
 						stream << char.
 						0.1 second wait.
 						stream << Character backspace ] ] ] ] fork.
-	[ aBlock value ]
+	^ [ aBlock value ]
 		ensure: [ process terminate ]
 ]
 

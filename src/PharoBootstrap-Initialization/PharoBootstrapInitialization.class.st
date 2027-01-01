@@ -101,7 +101,7 @@ PharoBootstrapInitialization class >> fixMethodsIn: aFileName [
 { #category : 'initialization' }
 PharoBootstrapInitialization class >> initializeCommandLineHandlerAndErrorHandling [
 	"This method is run before the new bootstrapped image is saved!"
-	
+
 	ProcessorScheduler initialize.
 
 	Delay initialize.
@@ -111,46 +111,42 @@ PharoBootstrapInitialization class >> initializeCommandLineHandlerAndErrorHandli
 	OSPlatform startUp: true.
 
 	AbstractAnnouncementSubscription initialize.
-	
+
 	SmallInteger initialize.
 	String initialize.
-	ByteString initialize. 
+	ByteString initialize.
 	Float initialize.
-	
+
 	ZnUTF8Encoder initialize. "needed by TextConverter to install LineEnd convention (called by Smalltalk openLog)"
 
 	"Weak array class initialization 2 lines"
-	Smalltalk specialObjectsArray at: 42 put: Semaphore new."to put in EPObjectSpace>>#createSpecialObjectsArray?"
+	Smalltalk specialObjectsArray at: 42 put: Semaphore new. "to put in EPObjectSpace>>#createSpecialObjectsArray?"
 	FinalizationProcess restartFinalizationProcess.
 
-	Smalltalk globals
-		at: #Transcript
-		put: (NonInteractiveTranscript stdout install).
+	Smalltalk globals at: #Transcript put: NonInteractiveTranscript stdout install.
 
 	ErrorHandler default: NonInteractiveErrorHandler new.
 
-	InstructionStream initialize.
-
-	'Initializing Collections' traceCr.
+	'Initializing Collections' traceNewLine.
 	CollectionElement initialize.
 	ExternalSemaphoreTable initialize.
-	
-	'Initializing code model' traceCr.
+
+	'Initializing code model' traceNewLine.
 	CompiledMethod initialize.
 	Slot initialize.
 	Behavior initialize.
 	Class initialize.
 	Package initialize.
 
-	'Initializing sources' traceCr.
+	'Initializing sources' traceNewLine.
 	SourcesManager initialize.
 
-	'Initializing Session Manager' traceCr.
+	'Initializing Session Manager' traceNewLine.
 	SessionManager initialize.
 	SessionManager initializeKernelRegistrations.
 
 
-	'Initializing basic command line behaviors' traceCr.
+	'Initializing basic command line behaviors' traceNewLine.
 	"Initialize basic command line behaviour"
 	NonInteractiveTranscript initialize.
 	PerformMessageCommandLineHandler registerAsCommandLinehandler.

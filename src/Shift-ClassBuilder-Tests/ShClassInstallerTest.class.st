@@ -57,6 +57,55 @@ ShClassInstallerTest >> tearDown [
 ]
 
 { #category : 'tests' }
+ShClassInstallerTest >> testAddingASlotThatInitializesKeepsTheProtocolOfInitialize [
+	"The builder makes sure that the new class has a method initialize, in the protocol initialization, before it copies the methods of the old class"
+
+	newClass := self newClass: #ShCITestClass slots: #( anInstanceVariable ).
+	newClass compile: 'initialize
+	super initialize' classified: #setup.
+
+	newClass := self newClass: #ShCITestClass slots: {
+			            #anInstanceVariable.
+			            (#anInitializedSlot => SlotWithInitForTest) }.
+
+	self assert: (newClass >> #initialize) protocolName equals: #setup
+]
+
+{ #category : 'tests' }
+ShClassInstallerTest >> testAddingSeveralClassSideVariablesModifiesTheClassOnce [
+
+	| modifications |
+	newClass := self newClass: #ShCITestClass slots: #(  ).
+	modifications := 0.
+	SystemAnnouncer uniqueInstance weak
+		when: ClassModifiedClassDefinition
+		do: [ :announcement | announcement classAffected == newClass class ifTrue: [ modifications := modifications + 1 ] ]
+		for: self.
+
+	[ newClass class addInstVarNamed: 'a b c' ] ensure: [ SystemAnnouncer uniqueInstance unsubscribe: self ].
+
+	self assert: modifications equals: 1.
+	self assert: (#( a b c ) allSatisfy: [ :each | newClass class hasSlotNamed: each ])
+]
+
+{ #category : 'tests' }
+ShClassInstallerTest >> testAddingSeveralVariablesModifiesTheClassOnce [
+
+	| modifications |
+	newClass := self newClass: #ShCITestClass slots: #(  ).
+	modifications := 0.
+	SystemAnnouncer uniqueInstance weak
+		when: ClassModifiedClassDefinition
+		do: [ :announcement | announcement classAffected == newClass ifTrue: [ modifications := modifications + 1 ] ]
+		for: self.
+
+	[ newClass addInstVarNamed: 'a b c' ] ensure: [ SystemAnnouncer uniqueInstance unsubscribe: self ].
+
+	self assert: modifications equals: 1.
+	self assert: newClass instVarNames equals: #( a b c )
+]
+
+{ #category : 'tests' }
 ShClassInstallerTest >> testBuildingClassesWithSlotsClassifiesItsMethods [
 	"This is a regression test. 
 	What was happening before was that the slots were generating a method to initialize themselves and after that the old class organization was copied. The problem is that during the first class creation, this was reseting the protocol of the generated slot methods."
@@ -169,6 +218,54 @@ ShClassInstallerTest >> testChangingSuperclassToOther [
 ]
 
 { #category : 'tests' }
+ShClassInstallerTest >> testChangingTheLayoutOfABitsClassMigratesItsInstances [
+	"The migration asked the size of the layout, which a bits layout does not answer: the instances were not migrated and the error was lost.
+	The installer copies the indexed fields one by one, so a byte becomes a word of the same value. This test fixes that choice."
+
+	| instance |
+	newClass := ShiftClassInstaller make: [ :builder |
+		            builder
+			            name: #ShCITestClass;
+			            layout: ByteLayout;
+			            package: self generatedClassesPackageName ].
+	instance := newClass new: 2.
+	instance
+		basicAt: 1 put: 10;
+		basicAt: 2 put: 20.
+
+	newClass := ShiftClassInstaller make: [ :builder |
+		            builder
+			            name: #ShCITestClass;
+			            layout: WordLayout;
+			            package: self generatedClassesPackageName ].
+
+	self assert: instance class identicalTo: newClass.
+	self assert: newClass isWords.
+	self assert: (instance basicAt: 2) equals: 20
+]
+
+{ #category : 'tests' }
+ShClassInstallerTest >> testChangingToABitsLayoutInvalidatesBlockClosures [
+	"A bits class has no fixed field: a block that reads a slot of the old class must not run on a migrated instance.
+	The rebuild leaves the method #block with an undeclared variable, which the test removes."
+
+	| block |
+	newClass := self newClass: #ShCITestClass slots: #( slotReadByABlock ).
+	newClass compile: 'block
+		^ [ slotReadByABlock ]'.
+	block := newClass new block.
+
+	[
+		newClass := ShiftClassInstaller make: [ :builder |
+			            builder
+				            name: #ShCITestClass;
+				            layout: ByteLayout;
+				            package: self generatedClassesPackageName ].
+
+		self should: [ block value ] raise: Error ] ensure: [ self class environment undeclaredRegistry removeKey: #slotReadByABlock ifAbsent: [ nil ] ]
+]
+
+{ #category : 'tests' }
 ShClassInstallerTest >> testClassWithComment [
 
 	newClass := ShiftClassInstaller make: [ :builder |
@@ -230,7 +327,7 @@ ShClassInstallerTest >> testCreatedClassWithAllElements [
 	self assert: newClass classVarNames equals: #( AAA ).
 	self assertCollection: newClass sharedPools hasSameElements: { TestPool }.
 	self assert: newClass package name equals: self generatedClassesPackageName.
-	self assert: newClass packageTag name equals: 'boring'
+	self assert: newClass packageTag name equals: #boring
 ]
 
 { #category : 'tests' }
@@ -430,6 +527,17 @@ ShClassInstallerTest >> testModifyingClassSideInstances [
 ]
 
 { #category : 'tests' }
+ShClassInstallerTest >> testModifyingClassSideKeepsItsSlots [
+
+	newClass := self newClass: #ShCITestClass slots: #(  ) metaclassSlots: { (#aSlot => ShTestSlot) }.
+
+	newClass class addInstVarNamed: 'aVariable'.
+
+	self assert: (newClass class hasSlotNamed: #aVariable).
+	self assert: (newClass class slotNamed: #aSlot) class equals: ShTestSlot
+]
+
+{ #category : 'tests' }
 ShClassInstallerTest >> testModifyingSuperclass [
 
 	superClass := self newClass: #ShCITestClass slots: #( anInstanceVariable ).
@@ -468,6 +576,31 @@ ShClassInstallerTest >> testModifyingSuperclassInOtherOrder [
 ]
 
 { #category : 'tests' }
+ShClassInstallerTest >> testRebuildingAClassKeepsTheClassBindingOfSuperSendsInBlocks [
+	"A super send in a block keeps a copy of the class binding, so that the references to the class do not find the method. After a rebuild, it must be the copy that a compilation in the installed class gives, not the temporary binding without name of the build."
+
+	<ignoreNotImplementedSelectors: #( superSendInBlock )>
+	| bindings binding |
+	newClass := self newClass: #ShCITestClass slots: #( a ).
+	newClass compile: 'printString
+		^ ''overridden'''.
+	newClass compile: 'superSendInBlock
+		^ [ [ super printString ] value ] value'.
+
+	newClass := self newClass: #ShCITestClass slots: #( a b ).
+
+	bindings := OrderedCollection new.
+	newClass >> #superSendInBlock allBlocksDo: [ :block | bindings addAll: (block literals select: [ :literal | literal isVariableBinding ]) ].
+	self assert: bindings size equals: 1.
+	binding := bindings first.
+	self assert: binding class identicalTo: newClass binding class.
+	self assert: binding key equals: newClass name.
+	self assert: binding value identicalTo: newClass.
+	self deny: binding identicalTo: newClass binding.
+	self assert: newClass new superSendInBlock equals: 'a ShCITestClass'
+]
+
+{ #category : 'tests' }
 ShClassInstallerTest >> testRecompilingAClassKeepExtensionMethodsAsExtension [
 	"This is a regression test were recompiling a class was considering that all extension method became defined methods."
 
@@ -487,6 +620,62 @@ ShClassInstallerTest >> testRecompilingAClassKeepExtensionMethodsAsExtension [
 	self assert: extensionMethod isExtension.
 	self assert: extensionMethod package name equals: self generatedClassesPackageName , '2' ] ensure: [
 		self packageOrganizer removePackage: self generatedClassesPackageName , '2' ]
+]
+
+{ #category : 'tests' }
+ShClassInstallerTest >> testRemovingClassSlotKeepsTheValuesOfTheOthers [
+
+	newClass := self newClass: #ShCITestClass slots: #(  ) metaclassSlots: #( a b c ).
+	newClass
+		instVarNamed: #a put: 1;
+		instVarNamed: #b put: 2;
+		instVarNamed: #c put: 3.
+
+	newClass class removeSlot: (newClass class slotNamed: #a).
+
+	self assert: (newClass instVarNamed: #b) equals: 2.
+	self assert: (newClass instVarNamed: #c) equals: 3
+]
+
+{ #category : 'tests' }
+ShClassInstallerTest >> testRemovingSlotKeepsTheValuesOfTheOthers [
+
+	| instance |
+	newClass := self newClass: #ShCITestClass slots: #( a b c ).
+	instance := newClass new.
+	instance
+		instVarNamed: #a put: 1;
+		instVarNamed: #b put: 2;
+		instVarNamed: #c put: 3.
+
+	newClass removeSlot: (newClass slotNamed: #a).
+
+	self assert: (instance instVarNamed: #b) equals: 2.
+	self assert: (instance instVarNamed: #c) equals: 3
+]
+
+{ #category : 'tests' }
+ShClassInstallerTest >> testShrinkingAnInstanceInvalidatesBlockClosures [
+
+	| clas inst block |
+
+	clas := self newClass: #Foo slots:  { #a. #b. }.
+
+	clas compile: 'b: x
+		b := x'.
+
+	clas compile: 'block
+		^ [ :x | b class ]'.
+
+	inst := clas new.
+	inst b: 'hi'.
+	
+	block := inst block.
+	
+	"Shrink the class"
+	clas := self newClass: #Foo slots:  { #b. }.
+
+	self should: [ block value ] raise: Error
 ]
 
 { #category : 'tests' }

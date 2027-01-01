@@ -13,14 +13,15 @@ Class {
 	#tag : 'Coding Idiom Violation'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReDefineBasicCheckRule class >> checksClass [
 	^ true
 ]
 
 { #category : 'accessing' }
-ReDefineBasicCheckRule class >> group [
-	^ self codingIdiomViolationGroup
+ReDefineBasicCheckRule class >> groupSelector [
+
+	^ #codingIdiomViolationGroup
 ]
 
 { #category : 'accessing' }

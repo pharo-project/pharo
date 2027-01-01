@@ -17,14 +17,15 @@ Class {
 	#tag : 'Design Flaws'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReLongMethodsRule class >> checksMethod [
 	^ true
 ]
 
 { #category : 'accessing' }
-ReLongMethodsRule class >> group [
-	^ self designFlawGroup
+ReLongMethodsRule class >> groupSelector [
+
+	^ #designFlawGroup
 ]
 
 { #category : 'private' }
@@ -51,7 +52,7 @@ ReLongMethodsRule class >> ruleName [
 	^ 'Long methods'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReLongMethodsRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

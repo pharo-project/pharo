@@ -9,16 +9,16 @@ Class {
 	#tag : 'Optimization'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReNoUselessInitializeSlotsRule class >> checksClass [
 
 	^ true
 ]
 
 { #category : 'accessing' }
-ReNoUselessInitializeSlotsRule class >> group [
+ReNoUselessInitializeSlotsRule class >> groupSelector [
 
-	^ self optimizationGroup
+	^ #optimizationGroup
 ]
 
 { #category : 'accessing' }

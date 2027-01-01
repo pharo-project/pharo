@@ -26,8 +26,9 @@ Class {
 }
 
 { #category : 'accessing' }
-ReStringConcatenationRule class >> group [
-	^ self optimizationGroup
+ReStringConcatenationRule class >> groupSelector [
+
+	^ #optimizationGroup
 ]
 
 { #category : 'accessing' }
@@ -35,7 +36,7 @@ ReStringConcatenationRule class >> ruleName [
 	^ 'String concatenation instead of streams'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReStringConcatenationRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

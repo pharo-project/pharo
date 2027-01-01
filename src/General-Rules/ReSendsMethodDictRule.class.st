@@ -9,14 +9,15 @@ Class {
 	#tag : 'Bugs'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReSendsMethodDictRule class >> checksMethod [
 	^ true
 ]
 
 { #category : 'accessing' }
-ReSendsMethodDictRule class >> group [
-	^ self bugsGroup
+ReSendsMethodDictRule class >> groupSelector [
+
+	^ #bugsGroup
 ]
 
 { #category : 'accessing' }
@@ -34,7 +35,7 @@ ReSendsMethodDictRule class >> severity [
 	^ 'error'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReSendsMethodDictRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

@@ -12,16 +12,16 @@ Class {
 	#tag : 'Architectural'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 PharoBootstrapRule class >> checksPackage [
 
 	^ true
 ]
 
 { #category : 'accessing' }
-PharoBootstrapRule class >> group [
+PharoBootstrapRule class >> groupSelector [
 
-	^ self architecturalGroup
+	^ #architecturalGroup
 ]
 
 { #category : 'accessing' }

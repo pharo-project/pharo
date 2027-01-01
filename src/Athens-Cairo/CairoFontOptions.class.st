@@ -14,7 +14,7 @@ Class {
 	#tag : 'Text'
 }
 
-{ #category : 'finalizing' }
+{ #category : 'finalization' }
 CairoFontOptions class >> finalizeResourceData: aData [
 	"finalize the external resource data, returned by #resourceData on instance side"
 

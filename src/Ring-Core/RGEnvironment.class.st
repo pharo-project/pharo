@@ -237,7 +237,7 @@ RGEnvironment >> cleanUnusedUnreferencedPackages [
 
 	unreferenced := (self ask packages copyWithoutAll: referenced).
 	"Do not skip packages that only have extension methods..."
-	unreferenced := unreferenced reject: [ :e | e definedBehaviors isEmpty and: [ e extensionMethods notEmpty ] ].
+	unreferenced := unreferenced reject: [ :e | e definedBehaviors isEmpty and: [ e extensionMethods isNotEmpty ] ].
 
 	unreferenced do: [:each | self removePackage: each  ].
 
@@ -254,17 +254,6 @@ RGEnvironment >> cleanWithMetaclassNamed: aProposedName [
 	self cleanSuperclassesOfMetaclasses.
 	self cleanUnusedUnreferencedBehaviors.
 	self cleanUnusedUnreferencedPackages
-]
-
-{ #category : 'accessing - backend' }
-RGEnvironment >> compileANewClassFrom: aString notifying: aMorph startingFrom: aClass [
-	| importer |
-
-	importer := RGChunkImporter new.
-	importer environment: self environment.
-	importer fileInFrom: (aString, '!') readStream.
-
-	^ aClass
 ]
 
 { #category : 'utilities' }

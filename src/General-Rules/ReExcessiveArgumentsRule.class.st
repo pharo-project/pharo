@@ -13,14 +13,15 @@ Class {
 	#tag : 'Design Flaws'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReExcessiveArgumentsRule class >> checksMethod [
 	^ true
 ]
 
 { #category : 'accessing' }
-ReExcessiveArgumentsRule class >> group [
-	^ self designFlawGroup
+ReExcessiveArgumentsRule class >> groupSelector [
+
+	^ #designFlawGroup
 ]
 
 { #category : 'accessing' }
@@ -33,7 +34,7 @@ ReExcessiveArgumentsRule class >> ruleName [
 	^ 'Excessive number of arguments'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReExcessiveArgumentsRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

@@ -12,8 +12,9 @@ Class {
 }
 
 { #category : 'accessing' }
-ReCollectSelectNotUsedRule class >> group [
-	^ self optimizationGroup
+ReCollectSelectNotUsedRule class >> groupSelector [
+
+	^ #optimizationGroup
 ]
 
 { #category : 'accessing' }
@@ -21,7 +22,7 @@ ReCollectSelectNotUsedRule class >> ruleName [
 	^ 'Doesn''t use the result of a collect:/select:'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReCollectSelectNotUsedRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

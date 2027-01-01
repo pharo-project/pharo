@@ -12,8 +12,9 @@ Class {
 }
 
 { #category : 'accessing' }
-ReAssertEqualSignIntoAssertEqualsRule class >> group [
-	^ self sunitGroup
+ReAssertEqualSignIntoAssertEqualsRule class >> groupSelector [
+
+	^ #sunitGroup
 ]
 
 { #category : 'accessing' }
@@ -21,7 +22,7 @@ ReAssertEqualSignIntoAssertEqualsRule class >> ruleName [
 	^ 'Use assert:equals: instead of assert: and = (or deny:/identicalTo: and ==)'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReAssertEqualSignIntoAssertEqualsRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

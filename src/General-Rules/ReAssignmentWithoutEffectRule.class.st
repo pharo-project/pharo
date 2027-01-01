@@ -10,8 +10,9 @@ Class {
 }
 
 { #category : 'accessing' }
-ReAssignmentWithoutEffectRule class >> group [
-	^ self optimizationGroup
+ReAssignmentWithoutEffectRule class >> groupSelector [
+
+	^ #optimizationGroup
 ]
 
 { #category : 'accessing' }
@@ -24,7 +25,7 @@ ReAssignmentWithoutEffectRule class >> severity [
 	^ 'information'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReAssignmentWithoutEffectRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

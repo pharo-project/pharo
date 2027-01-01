@@ -15,13 +15,13 @@ Class {
 { #category : 'decoration' }
 ClyClassIconTableDecorator class >> decorateMainTableCell: anItemCellMorph of: aDataSourceItem [
 
-	| icon |
+	| iconName |
 	super decorateMainTableCell: anItemCellMorph of: aDataSourceItem.
 
-   icon := self iconFormSetNamed: (Object environment
+	iconName := Object environment
 		at: aDataSourceItem name asSymbol
 		ifPresent: [ :aClass | aClass systemIconName ]
-		ifAbsent: [ Object systemIconName ]).
+		ifAbsent: [ Object systemIconName ].
 
-    anItemCellMorph definitionMorph: icon asMorph
+	anItemCellMorph definitionIcon: iconName
 ]

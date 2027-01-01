@@ -24,8 +24,9 @@ Class {
 }
 
 { #category : 'accessing' }
-ReAllAnyNoneSatisfyRule class >> group [
-	^ self codingIdiomViolationGroup
+ReAllAnyNoneSatisfyRule class >> groupSelector [
+
+	^ #codingIdiomViolationGroup
 ]
 
 { #category : 'accessing' }
@@ -38,7 +39,7 @@ ReAllAnyNoneSatisfyRule class >> ruleName [
 	^ 'Replace with #allSatisfy:, #anySatisfy: or #noneSatisfy:'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReAllAnyNoneSatisfyRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

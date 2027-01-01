@@ -18,7 +18,7 @@ LegacyClassDefinitionPrinter >> applyCustomizersOn: stream [
 	self class customizers do: [ :customizer | customizer legacyClassDefinitionFor: forClass on: stream ]
 ]
 
-{ #category : 'public API' }
+{ #category : 'public api' }
 LegacyClassDefinitionPrinter >> classDefinitionString [
 
 	"Answer a String that defines the receiver in the old format using poolDictionaries and category.
@@ -34,34 +34,35 @@ LegacyClassDefinitionPrinter >> classDefinitionString [
 	aStream := (String new: 800) writeStream.
 	forClass superclass
 		ifNil: [aStream nextPutAll: 'ProtoObject']
-		ifNotNil: [aStream nextPutAll: forClass superclass name].
+		ifNotNil: [aStream nextPutAll: forClass superclassNameForDefinition].
 	aStream nextPutAll: forClass kindOfSubclass;
 			store: forClass name.
 	self applyCustomizersOn: aStream.
-	aStream cr; tab; nextPutAll: 'instanceVariableNames: ';
+	aStream newLine; tab; nextPutAll: 'instanceVariableNames: ';
 			store: forClass instanceVariablesString.
-	aStream cr; tab; nextPutAll: 'classVariableNames: ';
+	aStream newLine; tab; nextPutAll: 'classVariableNames: ';
 			store: forClass classVariablesString.
-	aStream cr; tab; nextPutAll: 'poolDictionaries: ';
+	aStream newLine; tab; nextPutAll: 'poolDictionaries: ';
 			store: forClass sharedPoolsString.
-	aStream cr; tab; nextPutAll: 'category: ';
+	aStream newLine; tab; nextPutAll: 'category: ';
 			store: forClass category asString.
 
 	forClass superclass ifNil: [
-		aStream nextPutAll: '.'; cr.
+		aStream nextPutAll: '.'; newLine.
 		aStream nextPutAll: forClass name.
 		aStream space; nextPutAll: 'superclass: nil'. ].
 
 	^ aStream contents
 ]
 
-{ #category : 'public API' }
+{ #category : 'public api' }
 LegacyClassDefinitionPrinter >> metaclassDefinitionString [
 
 	^ String streamContents: [:stream |
 		stream print: forClass.
 		stream
-			crtab;
+			newLine;
+			tab;
 			nextPutAll: 'instanceVariableNames: ';
 			store: forClass instanceVariablesString ]
 ]

@@ -254,7 +254,7 @@ ClyBrowserItem >> isMarkedWith: propertyClass [
 	^self hasProperty: propertyClass
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ClyBrowserItem >> isPrepared [
 	^ isPrepared
 ]

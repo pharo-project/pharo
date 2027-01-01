@@ -18,7 +18,7 @@ Class {
 	#package : 'Morphic-Widgets-Tree'
 }
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 MorphTreeColumn >> asDraggableMorph [
 	^ self thumbnailOfSize: self header fullBounds extent
 ]
@@ -225,8 +225,7 @@ MorphTreeColumn >> nodeStringGetter: aSelectorOrAValuable [
 MorphTreeColumn >> release [
 
 	container := nil.
-	header := nil.
-	self releaseActionMap "we are not sure if we need it"
+	header := nil
 ]
 
 { #category : 'column drawing' }

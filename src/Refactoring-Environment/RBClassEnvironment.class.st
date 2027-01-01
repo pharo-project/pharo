@@ -68,7 +68,7 @@ RBClassEnvironment >> addClassAndMetaClassFor: aClassOrMetaClass [
 		addClass: aClassOrMetaClass instanceSide
 ]
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 RBClassEnvironment >> asSelectorEnvironment [
 
 	^RBSelectorEnvironment new
@@ -195,6 +195,16 @@ RBClassEnvironment >> metaClasses [
 RBClassEnvironment >> orphanClasses [
 
 	^ self classes reject: [ :class | class isMeta ]
+]
+
+{ #category : 'accessing - packages' }
+RBClassEnvironment >> packages [
+	"Answer the packages defining the classes of the environment. Only the packages of my classes are asked, instead of testing every package of the image."
+
+	| packages |
+	packages := Set new.
+	self classesDo: [ :class | packages add: class instanceSide package ].
+	^ packages asArray
 ]
 
 { #category : 'copying' }

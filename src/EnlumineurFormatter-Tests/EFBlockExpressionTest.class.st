@@ -17,8 +17,8 @@ EFBlockExpressionTest >> basicConfiguration [
 		keepBlockInMessage: true;
 		retainBlankLinesBetweenStatements: false;
 		minimumNewLinesBetweenStatements:1;
-		multiLineMessages: Array new;
-		oneLineMessages: Array new;
+	 multiLineMessages: '';
+		  oneLineMessages: '';
 		numberOfArgumentsForMultiLine: 5;
 		indentsForKeywords:1;
 		newLineBeforeFirstKeyword:false;
@@ -38,8 +38,8 @@ EFBlockExpressionTest >> blockWithTemporariesConfiguration [
 		keepBlockInMessage:true;
 		retainBlankLinesBetweenStatements:false;
 		minimumNewLinesBetweenStatements:1;
-		multiLineMessages: Array new;
-		oneLineMessages:#(#to:do:);
+		 multiLineMessages: '';
+		  oneLineMessages: 'to:do:';
 		numberOfArgumentsForMultiLine:5;
 		indentsForKeywords:1;
 		newLineBeforeFirstKeyword:false;
@@ -69,8 +69,8 @@ EFBlockExpressionTest >> configurationWithThreeSpaces [
 		keepBlockInMessage:false;
 		retainBlankLinesBetweenStatements:false;
 		minimumNewLinesBetweenStatements:1;
-		multiLineMessages: Array new;
-		oneLineMessages: Array new;
+		 multiLineMessages: '';
+		  oneLineMessages: '';
 		numberOfArgumentsForMultiLine:5;
 		indentsForKeywords:1;
 		newLineBeforeFirstKeyword:false;
@@ -91,8 +91,8 @@ EFBlockExpressionTest >> doNotKeepBlockInMessageConfiguration [
 		keepBlockInMessage: false;
 		retainBlankLinesBetweenStatements: false;
 		minimumNewLinesBetweenStatements: 1;
-		multiLineMessages: Array new;
-		oneLineMessages: Array new;
+		 multiLineMessages: '';
+		  oneLineMessages: '';
 		numberOfArgumentsForMultiLine: 5;
 		indentsForKeywords: 1;
 		newLineBeforeFirstKeyword: false;
@@ -113,8 +113,8 @@ EFBlockExpressionTest >> dontFormatCommentWithStatementConfiguration [
 		keepBlockInMessage:true;
 		retainBlankLinesBetweenStatements:false;
 		minimumNewLinesBetweenStatements:1;
-		multiLineMessages: Array new;
-		oneLineMessages: Array new;
+		 multiLineMessages: '';
+		  oneLineMessages: '';
 		numberOfArgumentsForMultiLine:5;
 		indentsForKeywords:1;
 		newLineBeforeFirstKeyword:false;
@@ -137,8 +137,8 @@ EFBlockExpressionTest >> formatCommentWithStatementConfiguration [
 		keepBlockInMessage:true;
 		retainBlankLinesBetweenStatements:false;
 		minimumNewLinesBetweenStatements:1;
-		multiLineMessages: Array new;
-		oneLineMessages: Array new;
+		 multiLineMessages: '';
+		  oneLineMessages: '';
 		numberOfArgumentsForMultiLine:5;
 		indentsForKeywords:1;
 		newLineBeforeFirstKeyword:false;
@@ -160,8 +160,8 @@ EFBlockExpressionTest >> fourSpaceIndentConfiguration [
 		keepBlockInMessage:true;
 		retainBlankLinesBetweenStatements:false;
 		minimumNewLinesBetweenStatements:1;
-		multiLineMessages: Array new;
-		oneLineMessages:#(#to:do:);
+		multiLineMessages: '';
+		oneLineMessages: 'todo';
 		numberOfArgumentsForMultiLine:5;
 		indentsForKeywords:1;
 		newLineBeforeFirstKeyword:false;
@@ -187,8 +187,8 @@ EFBlockExpressionTest >> multiLineConfiguration [
 		retainBlankLinesBetweenStatements:false;
 		retainBlankLinesBeforeComments:false;
 		minimumNewLinesBetweenStatements:1;
-		multiLineMessages: Array new;
-		oneLineMessages: Array new;
+	 multiLineMessages: '';
+		  oneLineMessages: '';
 		numberOfArgumentsForMultiLine:5;
 		indentsForKeywords:1;
 		newLineBeforeFirstKeyword:false;
@@ -213,8 +213,8 @@ EFBlockExpressionTest >> multiLineWithThreeSpacesInsideBlockConfiguration [
 		retainBlankLinesBetweenStatements:false;
 		retainBlankLinesBeforeComments:false;
 		minimumNewLinesBetweenStatements:1;
-		multiLineMessages: Array new;
-		oneLineMessages: Array new;
+	 multiLineMessages: '';
+		  oneLineMessages: '';
 		numberOfArgumentsForMultiLine:5;
 		indentsForKeywords:1;
 		newLineBeforeFirstKeyword:false;
@@ -242,8 +242,8 @@ EFBlockExpressionTest >> newLineBeforeEndBracketConfiguration [
 		  keepBlockInMessage: true;
 		  retainBlankLinesBetweenStatements: false;
 		  minimumNewLinesBetweenStatements: 1;
-		  multiLineMessages: Array new;
-		  oneLineMessages: Array new;
+		   multiLineMessages: '';
+		  oneLineMessages: '';
 		  numberOfArgumentsForMultiLine: 5;
 		  indentsForKeywords: 1;
 		  newLineBeforeFirstKeyword: false;
@@ -268,8 +268,8 @@ EFBlockExpressionTest >> noNewLineBeforeEndBracketConfiguration [
 		  keepBlockInMessage: true;
 		  retainBlankLinesBetweenStatements: false;
 		  minimumNewLinesBetweenStatements: 1;
-		  multiLineMessages: Array new;
-		  oneLineMessages: Array new;
+		  multiLineMessages: '';
+		  oneLineMessages: '';
 		  numberOfArgumentsForMultiLine: 5;
 		  indentsForKeywords: 1;
 		  newLineBeforeFirstKeyword: false;
@@ -289,8 +289,8 @@ EFBlockExpressionTest >> numberOfSpaceChangedAfterIndentCharacterConfiguration [
 		keepBlockInMessage:true;
 		retainBlankLinesBetweenStatements:false;
 		minimumNewLinesBetweenStatements:1;
-		multiLineMessages: Array new;
-		oneLineMessages:#(#to:do:);
+		multiLineMessages: '';
+		oneLineMessages: 'to:do:';
 		numberOfArgumentsForMultiLine:5;
 		indentsForKeywords:1;
 		newLineBeforeFirstKeyword:false;
@@ -314,8 +314,8 @@ EFBlockExpressionTest >> oneSpaceIndentConfiguration [
 		keepBlockInMessage:true;
 		retainBlankLinesBetweenStatements:false;
 		minimumNewLinesBetweenStatements:1;
-		multiLineMessages: Array new;
-		oneLineMessages:#(#to:do:);
+		multiLineMessages: '';
+		oneLineMessages: 'to:do:';
 		numberOfArgumentsForMultiLine:5;
 		indentsForKeywords:1;
 		newLineBeforeFirstKeyword:false;
@@ -349,8 +349,8 @@ EFBlockExpressionTest >> periodAtEndConfiguration [
 		  keepBlockInMessage: false;
 		  retainBlankLinesBetweenStatements: false;
 		  minimumNewLinesBetweenStatements: 1;
-		  multiLineMessages: Array new;
-		  oneLineMessages: Array new;
+		   multiLineMessages: '';
+		  oneLineMessages: '';
 		  numberOfArgumentsForMultiLine: 5;
 		  indentsForKeywords: 1;
 		  newLineBeforeFirstKeyword: false;
@@ -370,8 +370,8 @@ EFBlockExpressionTest >> tabIndentConfiguration [
 		keepBlockInMessage:true;
 		retainBlankLinesBetweenStatements:false;
 		minimumNewLinesBetweenStatements:1;
-		multiLineMessages: Array new;
-		oneLineMessages:#(#to:do:);
+		 multiLineMessages: '';
+		  oneLineMessages: 'to:do:';
 		numberOfArgumentsForMultiLine:5;
 		indentsForKeywords:1;
 		newLineBeforeFirstKeyword:false;
@@ -394,8 +394,8 @@ EFBlockExpressionTest >> tabIndentIsnotAffectedConfiguration [
 		keepBlockInMessage:true;
 		retainBlankLinesBetweenStatements:false;
 		minimumNewLinesBetweenStatements:1;
-		multiLineMessages: Array new;
-		oneLineMessages:#(#to:do:);
+		multiLineMessages: '';
+		oneLineMessages: 'to:do:';
 		numberOfArgumentsForMultiLine:5;
 		indentsForKeywords:1;
 		newLineBeforeFirstKeyword:false;
@@ -491,9 +491,9 @@ EFBlockExpressionTest >> testFourSpaceIndent [
 		isFormattedAs:
 ' :i |
     i to: 10 do: [ :j |
-            Transcript
-                show: i;
-                show: j ] '
+        Transcript
+            show: i;
+            show: j ] '
 		with: #fourSpaceIndentConfiguration
 ]
 
@@ -621,9 +621,9 @@ EFBlockExpressionTest >> testOneSpaceIndent [
 	self validate: ':i | i to: 10 do: [:j | Transcript show:i; show: j]'
 	isFormattedAs: ' :i |
  i to: 10 do: [ :j |
-   Transcript
-    show: i;
-    show: j ] '
+  Transcript
+   show: i;
+   show: j ] '
 	with: #oneSpaceIndentConfiguration.
 ]
 
@@ -640,7 +640,8 @@ EFBlockExpressionTest >> testSpaceAtTheEndOfFirstLineWhenMultiline [
 		validate: 'self doSomethingExceptional doSomethingExceptional '
 		isFormattedAs: 
 '
-self doSomethingExceptional doSomethingExceptional '
+	self doSomethingExceptional
+		doSomethingExceptional '
 ]
 
 { #category : 'tests' }
@@ -650,7 +651,7 @@ EFBlockExpressionTest >> testSpaceAtTheEndOfFirstLineWhenMultilineWithArguments 
 		validate: ':x | x doSomethingExceptional doSomethingExceptional '
 		isFormattedAs: 
 ' :x |
-x doSomethingExceptional doSomethingExceptional '
+	x doSomethingExceptional doSomethingExceptional '
 ]
 
 { #category : 'tests' }
@@ -658,9 +659,9 @@ EFBlockExpressionTest >> testTabIndent [
 	self validate: ':i | i to: 10 do: [:j | Transcript show:i; show: j]'
 	isFormattedAs: ' :i |
 	i to: 10 do: [ :j |
-			Transcript
-				show: i;
-				show: j ] '
+		Transcript
+			show: i;
+			show: j ] '
 	 with: #tabIndentConfiguration
 ]
 
@@ -670,9 +671,9 @@ EFBlockExpressionTest >> testTabIndentIsNotAffectedByNumberOfSpace [
 	self validate: ':i | i to: 10 do: [:j | Transcript show:i; show: j]'
 	 isFormattedAs: ' :i |
 	i to: 10 do: [ :j |
-			Transcript
-				show: i;
-				show: j ] '
+		Transcript
+			show: i;
+			show: j ] '
 	 with: #tabIndentIsnotAffectedConfiguration
 ]
 
@@ -680,14 +681,14 @@ EFBlockExpressionTest >> testTabIndentIsNotAffectedByNumberOfSpace [
 EFBlockExpressionTest >> testTooLongBlockBody [
 	self validate: 'tooLongStatement' isFormattedAs:
 '
-tooLongStatement ' with: #tooLongStatementConfiguration
+	tooLongStatement ' with: #tooLongStatementConfiguration
 ]
 
 { #category : 'tests' }
 EFBlockExpressionTest >> testTooLongBlockBodyWithArgument [
 	self validate: ':i | tooLongStatement' isFormattedAs:
 ' :i |
-tooLongStatement ' with: #tooLongStatementConfiguration
+	tooLongStatement ' with: #tooLongStatementConfiguration
 ]
 
 { #category : 'tests' }
@@ -696,9 +697,9 @@ EFBlockExpressionTest >> testTwoSpaceIndent [
 	self validate: ':i | i to: 10 do: [:j | Transcript show:i; show: j]'
 	isFormattedAs: ' :i |
   i to: 10 do: [ :j |
-      Transcript
-        show: i;
-        show: j ] '
+    Transcript
+      show: i;
+      show: j ] '
 	with: #twoSpacesIndentConfiguration
 ]
 
@@ -714,8 +715,8 @@ EFBlockExpressionTest >> tooLongStatementConfiguration [
 		keepBlockInMessage:true;
 		retainBlankLinesBetweenStatements:false;
 		minimumNewLinesBetweenStatements:1;
-		multiLineMessages: Array new;
-		oneLineMessages: Array new;
+		 multiLineMessages: '';
+		  oneLineMessages: '';
 		numberOfArgumentsForMultiLine:5;
 		indentsForKeywords:1;
 		newLineBeforeFirstKeyword:false;

@@ -5,6 +5,11 @@ Class {
 	#package : 'Zinc-Tests'
 }
 
+{ #category : 'accessing' }
+ZnChunkedStreamTest class >> defaultTimeLimit [
+	^15 seconds
+]
+
 { #category : 'private' }
 ZnChunkedStreamTest >> nextPutAll: collection on: stream chunked: size [
 	| written |
@@ -18,7 +23,7 @@ ZnChunkedStreamTest >> nextPutAll: collection on: stream chunked: size [
 	stream print: 0; nextPutAll: String crlf; nextPutAll: String crlf
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnChunkedStreamTest >> testBinaryWriteRead [
 	| data written read |
 	data := ByteArray new: 1024 streamContents: [ :out |
@@ -34,13 +39,10 @@ ZnChunkedStreamTest >> testBinaryWriteRead [
 	self assert: read equals: data
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnChunkedStreamTest >> testGzipWriteRead [
 	| data written read |
-	data := String streamContents: [ :out |
-		{ Collection. Stream. Exception. Magnitude } do: [ :cls |
-			cls allSubclassesDo: [ :each | out nextPutAll: each comment ] ] ].
-	data := data asByteArray.
+	data := (String loremIpsum: 16*1024) utf8Encoded.
 	written := ByteArray streamContents: [ :out |
 		| stream chunkedStream |
 		stream := GZipWriteStream on: (chunkedStream := ZnChunkedWriteStream on: out).
@@ -51,7 +53,7 @@ ZnChunkedStreamTest >> testGzipWriteRead [
 	self assert: read equals: data
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnChunkedStreamTest >> testReading [
 	| data chunked plain |
 	data := String withAll: ($a to: $z), ($A to: $Z).
@@ -61,7 +63,7 @@ ZnChunkedStreamTest >> testReading [
 	self assert: plain equals: data
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnChunkedStreamTest >> testReadingBuffered [
 	| data chunked plain buffer readStream |
 	data := String withAll: ($a to: $z), ($A to: $Z).
@@ -76,7 +78,7 @@ ZnChunkedStreamTest >> testReadingBuffered [
 	self assert: plain equals: data
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnChunkedStreamTest >> testReadingGzip [
 	| data gzipped chunked plain |
 	data := String withAll: ($a to: $z), ($A to: $Z).
@@ -88,7 +90,7 @@ ZnChunkedStreamTest >> testReadingGzip [
 	self assert: data equals: plain
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnChunkedStreamTest >> testReadingGzipStepped [
 	| data gzipped chunked unchunked ungzipped |
 	data := String withAll: ($a to: $z), ($A to: $Z).
@@ -102,7 +104,15 @@ ZnChunkedStreamTest >> testReadingGzipStepped [
 	self assert: data equals: ungzipped
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
+ZnChunkedStreamTest >> testReadingIllegalChunkSize [
+
+	| chunked |
+	chunked := 'zz' , String crlf , 'abc' , String crlf , '0' , String crlf , String crlf.
+	self should: [ (ZnChunkedReadStream on: chunked readStream) upToEnd ] raise: ZnParseError
+]
+
+{ #category : 'tests' }
 ZnChunkedStreamTest >> testReadingNext [
 	| data chunked plain |
 	data := String withAll: ($a to: $z), ($A to: $Z).
@@ -112,7 +122,7 @@ ZnChunkedStreamTest >> testReadingNext [
 	self assert: plain equals: data
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnChunkedStreamTest >> testReadingNextInto [
 	| data chunked plain |
 	data := String withAll: ($a to: $z), ($A to: $Z).
@@ -123,7 +133,7 @@ ZnChunkedStreamTest >> testReadingNextInto [
 	self assert: plain equals: data
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnChunkedStreamTest >> testWriting [
 	| chunks result reference |
 	chunks := #( 'ABC' 'DEF' 'GHI' 'JKL' ).
@@ -137,7 +147,7 @@ ZnChunkedStreamTest >> testWriting [
 	self assert: result equals: reference
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnChunkedStreamTest >> testWritingBuffered [
 	| data written read |
 	data := String withAll: ($a to: $z), ($A to: $Z).

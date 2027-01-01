@@ -3,7 +3,7 @@ I am a command to extract setUp method and then replaces its occurrences
 "
 Class {
 	#name : 'SycExtractSetUpCommand',
-	#superclass : 'SycTestCommand',
+	#superclass : 'SycSourceCodeRefactoringCommand',
 	#instVars : [
 		'selectedTextInterval'
 	],
@@ -11,32 +11,46 @@ Class {
 	#package : 'SystemCommands-SourceCodeCommands'
 }
 
-{ #category : 'executing' }
+{ #category : 'converting' }
 SycExtractSetUpCommand >> asRefactorings [
 	| selectedInterval refactoring |
 	selectedInterval := selectedTextInterval ifEmpty: [
-		                    sourceNode sourceInterval ].
+		                    self sourceNode sourceInterval ].
 	refactoring := RBExtractSetUpMethodAndOccurrences
 		extract: selectedInterval
-		from: method selector
-		in: method origin.
+		from: self method selector
+		in: self method origin.
 	
 	^ { refactoring }
 ]
 
+{ #category : 'testing' }
+SycExtractSetUpCommand >> canBeExecuted [
+
+	^ self context isMethodSelected not and: [ self context isTestMethodSelected ]
+]
+
 { #category : 'accessing' }
-SycExtractSetUpCommand >> defaultMenuIconName [
+SycExtractSetUpCommand >> iconName [
+
 	^ #restart
 ]
 
 { #category : 'accessing' }
-SycExtractSetUpCommand >> defaultMenuItemName [
+SycExtractSetUpCommand >> name [
+
 	^ 'Extract setUp'
 ]
 
-{ #category : 'preparation' }
-SycExtractSetUpCommand >> readParametersFromContext: aSourceCodeContext [
-	super readParametersFromContext: aSourceCodeContext.
+{ #category : 'accessing' }
+SycExtractSetUpCommand >> order [
 
-	selectedTextInterval := aSourceCodeContext selectedTextInterval
+	^ 1.4
+]
+
+{ #category : 'execution' }
+SycExtractSetUpCommand >> prepareFullExecution [
+
+	super prepareFullExecution.
+	selectedTextInterval := self context selectedTextInterval
 ]

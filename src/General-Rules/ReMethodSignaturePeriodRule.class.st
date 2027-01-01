@@ -9,14 +9,15 @@ Class {
 	#tag : 'Potential Bugs'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReMethodSignaturePeriodRule class >> checksMethod [
 	^ true
 ]
 
 { #category : 'accessing' }
-ReMethodSignaturePeriodRule class >> group [
-	^ self potentialBugsGroup
+ReMethodSignaturePeriodRule class >> groupSelector [
+
+	^ #potentialBugsGroup
 ]
 
 { #category : 'accessing' }

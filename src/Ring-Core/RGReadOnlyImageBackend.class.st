@@ -278,7 +278,7 @@ RGReadOnlyImageBackend >> sourceCodeFor: anRGMethod [
 	^ (self realMethodFor: anRGMethod) sourceCode
 ]
 
-{ #category : 'trait transormation' }
+{ #category : 'trait transformation' }
 RGReadOnlyImageBackend >> subjectFor: anRGTraitTransformation [
 
 	^ (anRGTraitTransformation propertyNamed: #realObject ifAbsent: [ self error: 'You can use only trait transformations generated directly by this backend' ]) subject asRingMinimalDefinitionIn: anRGTraitTransformation environment
@@ -337,6 +337,10 @@ RGReadOnlyImageBackend >> traitCompositionFor: anRGBehavior [
 
 	realClass := self realBehaviorFor: anRGBehavior.
 	realTraitComposition := realClass traitComposition.
+	realTraitComposition isEmpty ifTrue: [
+		^ self
+			  definitionFor: ('emptyTraitComposition:' , anRGBehavior name) asSymbol
+			  ifAbsentRegister: [ RGTraitComposition parent: anRGBehavior ] ].
 	def := self 	definitionFor: realTraitComposition ifAbsentRegister: [
 			realTraitComposition asRingMinimalDefinitionIn: anRGBehavior environment ].
 	^ def

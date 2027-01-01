@@ -21,7 +21,7 @@ DynamicMessageImplementor class >> for: aMessage in: aClass [
 	^ self new initializeFor: aMessage in: aClass
 ]
 
-{ #category : 'evaluating-private' }
+{ #category : 'private - evaluating' }
 DynamicMessageImplementor >> argumentNameAt: anIndex [
 
 	| argumentName argument |
@@ -76,14 +76,14 @@ DynamicMessageImplementor >> value [
 	^ stream contents
 ]
 
-{ #category : 'evaluating-private' }
+{ #category : 'private - evaluating' }
 DynamicMessageImplementor >> write: aKeyword of: anIndex [
 
 	stream nextPutAll: aKeyword.
 	self writeArgumentNameIfNecessaryOf: aKeyword at: anIndex
 ]
 
-{ #category : 'evaluating-private' }
+{ #category : 'private - evaluating' }
 DynamicMessageImplementor >> writeArgumentNameAt: anIndex [
 
 	| argumentName |
@@ -95,69 +95,69 @@ DynamicMessageImplementor >> writeArgumentNameAt: anIndex [
 		space
 ]
 
-{ #category : 'evaluating-private' }
+{ #category : 'private - evaluating' }
 DynamicMessageImplementor >> writeArgumentNameIfNecessaryOf: aKeyword at: anIndex [
 
 	(self hasParameter: aKeyword) ifTrue: [ self writeArgumentNameAt: anIndex ]
 ]
 
-{ #category : 'evaluating-private' }
+{ #category : 'private - evaluating' }
 DynamicMessageImplementor >> writeGetterSourceCode [
 
 	stream
-		cr;
+		newLine;
 		tab;
 		nextPutAll: '^ ';
 		nextPutAll: message selector
 ]
 
-{ #category : 'evaluating-private' }
+{ #category : 'private - evaluating' }
 DynamicMessageImplementor >> writeGetterSourceCodeIfNecessary [
 
 	self isMessageAGetter ifTrue: [ self writeGetterSourceCode ]
 ]
 
-{ #category : 'evaluating-private' }
+{ #category : 'private - evaluating' }
 DynamicMessageImplementor >> writeMethodName [
 
 	message selector keywords doWithIndex: [ :aKeyword :anIndex | self write: aKeyword of: anIndex ]
 ]
 
-{ #category : 'evaluating-private' }
+{ #category : 'private - evaluating' }
 DynamicMessageImplementor >> writeSetterSourceCode [
 
 	stream
-		cr;
+		newLine;
 		tab;
 		nextPutAll: message selector allButLast;
 		nextPutAll: ' := ';
 		nextPutAll: argumentNames anyOne
 ]
 
-{ #category : 'evaluating-private' }
+{ #category : 'private - evaluating' }
 DynamicMessageImplementor >> writeSetterSourceCodeIfNecessary [
 
 	self isMessageASetter ifTrue: [ self writeSetterSourceCode ]
 ]
 
-{ #category : 'evaluating-private' }
+{ #category : 'private - evaluating' }
 DynamicMessageImplementor >> writeShouldBeImplemented [
 
 	stream
-		cr;
+		newLine;
 		tab;
 		nextPutAll: 'self ';
 		nextPutAll: #shouldBeImplemented;
 		nextPut: $.
 ]
 
-{ #category : 'evaluating-private' }
+{ #category : 'private - evaluating' }
 DynamicMessageImplementor >> writeShouldBeImplementedIfNecessary [
 
 	self messageShouldBeImplemented ifTrue: [ self writeShouldBeImplemented ]
 ]
 
-{ #category : 'evaluating-private' }
+{ #category : 'private - evaluating' }
 DynamicMessageImplementor >> writeSourceCode [
 
 	self writeMethodName.

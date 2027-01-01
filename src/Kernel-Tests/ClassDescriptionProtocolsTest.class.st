@@ -370,7 +370,7 @@ ClassDescriptionProtocolsTest >> testRemoveNonexistentSelectorsFromProtocols [
 		removeKey: #king.
 	class removeNonexistentSelectorsFromProtocols.
 
-	self assertCollection: class protocolNames hasSameElements: #( human ).
+	self assertCollection: class protocolNames hasSameElements: #( human titan ). "We do not remove empty protocols because this method is a private method used by the class builder to remove selectors from Traits. If we remove the empty protocold, we will announce wrong protocol removed announcements."
 	self assertCollection: (class protocolNamed: #human) methodSelectors hasSameElements: #( luz )
 ]
 
@@ -393,7 +393,7 @@ ClassDescriptionProtocolsTest >> testRemoveProtocol [
 	"Removing a protocol with methods inside."
 	class removeProtocol: #titan.
 	self assert: class protocolNames size equals: 1.
-	self deny: (class isLocalSelector: #king)
+	self deny: (class includesLocalSelector: #king)
 ]
 
 { #category : 'tests' }
@@ -488,7 +488,7 @@ ClassDescriptionProtocolsTest >> testRemoveProtocolWithRealProtocol [
 	"Removing a protocol with methods inside."
 	class removeProtocol: (class protocolNamed: #titan).
 	self assert: class protocolNames size equals: 1.
-	self deny: (class isLocalSelector: #king)
+	self deny: (class includesLocalSelector: #king)
 ]
 
 { #category : 'tests' }

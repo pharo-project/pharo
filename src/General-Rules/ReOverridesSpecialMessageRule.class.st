@@ -9,7 +9,7 @@ Class {
 	#tag : 'Bugs'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReOverridesSpecialMessageRule class >> checksClass [
 	^ true
 ]
@@ -20,8 +20,9 @@ ReOverridesSpecialMessageRule class >> classShouldNotOverride [
 ]
 
 { #category : 'accessing' }
-ReOverridesSpecialMessageRule class >> group [
-	^ self bugsGroup
+ReOverridesSpecialMessageRule class >> groupSelector [
+
+	^ #bugsGroup
 ]
 
 { #category : 'private' }
@@ -47,7 +48,7 @@ ReOverridesSpecialMessageRule class >> severity [
 	^ 'error'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReOverridesSpecialMessageRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

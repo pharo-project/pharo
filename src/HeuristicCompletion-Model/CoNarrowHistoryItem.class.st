@@ -37,7 +37,7 @@ CoNarrowHistoryItem >> fetcher: anObject [
 	fetcher := anObject
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 CoNarrowHistoryItem >> hasFinished [
 
 	^ hasFinished

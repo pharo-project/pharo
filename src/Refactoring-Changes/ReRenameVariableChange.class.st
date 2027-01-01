@@ -80,17 +80,23 @@ ReRenameVariableChange >> changeString [
 	^ 'Rename ' , oldName , ' to ' , newName
 ]
 
-{ #category : 'accessing' }
+{ #category : 'refactory - changes' }
 ReRenameVariableChange >> changesToDisplayIn: aChangeBrowser [
 
-	
-	^ { self } , (self changes flatCollect: [:e | e changes ])
+    ^ { self }
 ]
 
 { #category : 'private' }
 ReRenameVariableChange >> copyOldValuesToNewVariable [
 
 	self subclassResponsibility
+]
+
+{ #category : 'accessing' }
+ReRenameVariableChange >> dependentChanges [
+
+    ^ self changes flatCollect: [ :each |
+        each changesToDisplayIn: nil ]
 ]
 
 { #category : 'printing' }
@@ -172,5 +178,5 @@ ReRenameVariableChange >> removeOldVariable [
 { #category : 'accessing' }
 ReRenameVariableChange >> textToDisplay [
 
-	^ self printString
+    ^ self printString
 ]

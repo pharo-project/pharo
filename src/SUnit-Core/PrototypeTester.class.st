@@ -13,7 +13,7 @@ Class {
 	#tag : 'Utilities'
 }
 
-{ #category : 'default' }
+{ #category : 'defaults' }
 PrototypeTester class >> defaultRuns [
 	"Returns the default number of times to test"
 
@@ -40,14 +40,14 @@ PrototypeTester >> prototype: aPrototype [
 	prototype := aPrototype copy
 ]
 
-{ #category : 'operation' }
+{ #category : 'operations' }
 PrototypeTester >> result [
 	"Perform the test the default number of times"
 
 	^ self resultFor: self class defaultRuns
 ]
 
-{ #category : 'operation' }
+{ #category : 'operations' }
 PrototypeTester >> resultFor: runs [
 	"Test that equality is the same over runs and answer the result"
 

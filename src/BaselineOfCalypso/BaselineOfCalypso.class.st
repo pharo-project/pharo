@@ -9,30 +9,16 @@ Class {
 BaselineOfCalypso >> baseline: spec [
 
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
-
 	spec for: #common do: [
 		spec
-			baseline: 'ClassAnnotation' with: [
-				spec
-					repository: repository;
-					loads: 'Core' ];
-
-			project: 'ClassAnnotationTests'
-			copyFrom: 'ClassAnnotation'
-			with: [ spec loads: 'Tests' ];
-
-			baseline: 'Commander' with: [ spec repository: repository ];
-			baseline: 'SystemCommands' with: [ spec repository: repository ];
-			baseline: 'CalypsoNavigationModel' with: [ spec repository: repository ].
+			baseline: 'SystemCommands';
+			baseline: 'CalypsoNavigationModel'.
 
 		spec
-			package: #'Calypso-SystemQueries' with: [ spec requires: #( 'CalypsoNavigationModel' #ClassAnnotation ) ];
+			package: #'Calypso-SystemQueries' with: [ spec requires: #( 'CalypsoNavigationModel' ) ];
 			package: #'Calypso-SystemQueries-Tests' with: [
 				spec requires:
-						#( 'CalypsoNavigationModel'
-						   #ClassAnnotationTests #'Calypso-SystemQueries'
+						#( 'CalypsoNavigationModel' #'Calypso-SystemQueries'
 						   #'Calypso-SystemQueries-Tests-PWithSingleClass'
 						   #'Calypso-SystemQueries-Tests-PExtendedByP1'
 						   #'Calypso-SystemQueries-Tests-P1WithHierarchy'
@@ -124,12 +110,13 @@ BaselineOfCalypso >> baseline: spec [
 						#( #'Calypso-SystemQueries-Tests' #'Calypso-SystemPlugins-Reflectivity-Queries' ) ];
 			package: #'Calypso-SystemPlugins-SUnit-Browser' with: [
 				spec requires: #( #'Calypso-SystemPlugins-SUnit-Queries'
-						   #'Calypso-SystemTools-FullBrowser' ) ];
+						   #'Calypso-SystemTools-QueryBrowser' ) ];
 			package: #'Calypso-SystemPlugins-SUnit-Queries'
 			with: [ spec requires: #( #'Calypso-SystemQueries' ) ];
 			package: #'Calypso-SystemPlugins-SUnit-Queries-Tests' with: [
 				spec requires:
-						#( #'Calypso-SystemQueries-Tests' #'Calypso-SystemPlugins-SUnit-Queries' ) ];
+						#( #'Calypso-SystemQueries-Tests' #'Calypso-SystemPlugins-SUnit-Queries'
+						   #'Calypso-SystemPlugins-SUnit-Browser' ) ];
 			package: #'Calypso-SystemPlugins-Undeclared-Queries'
 			with: [ spec requires: #( #'Calypso-SystemQueries' ) ];
 			package: #'Calypso-SystemPlugins-Undeclared-Queries-Tests'
@@ -161,10 +148,10 @@ BaselineOfCalypso >> baseline: spec [
 				spec requires: #( #'Calypso-SystemPlugins-ClassScripts-Queries'
 						   #'Calypso-SystemTools-Core' ) ];
 			package: #'Calypso-SystemPlugins-DependencyAnalyser-Browser'
-			with: [ spec requires: #( #'Calypso-SystemTools-Core' ) ];
+			with: [ spec requires: #( #'Calypso-SystemTools-FullBrowser' ) ];
 			package: #'Calypso-Browser' with: [
 				spec requires: #( 'CalypsoNavigationModel'
-					   #Commander ) ];
+					   'SystemCommands' #'Calypso-SystemQueries' ) ];
 			package: #'Calypso-Browser-Tests'
 			with: [ spec requires: #( #'Calypso-Browser' ) ];
 			package: #'Calypso-SystemTools-Core' with: [
@@ -179,9 +166,7 @@ BaselineOfCalypso >> baseline: spec [
 			with: [ spec requires: #( #'Calypso-SystemTools-FullBrowser' ) ];
 			package: #'Calypso-SystemTools-QueryBrowser-Tests' with: [
 				spec requires: #( #'Calypso-SystemTools-QueryBrowser'
-						   #'Calypso-SystemTools-FullBrowser-Tests' ) ];
-			package: #'Calypso-SystemTools-OldToolCompatibillity'
-			with: [ spec requires: #( #'Calypso-SystemTools-QueryBrowser' ) ].
+						   #'Calypso-SystemTools-FullBrowser-Tests' ) ].
 
 		spec
 			group: 'CoreEnvironment' with: #( #'CalypsoNavigationModel' );
@@ -206,7 +191,6 @@ BaselineOfCalypso >> baseline: spec [
 				   #'Calypso-SystemTools-QueryBrowser'
 				   #'Calypso-SystemPlugins-Traits-Browser'
 				   #'Calypso-SystemPlugins-SUnit-Browser'
-				   #'Calypso-SystemTools-OldToolCompatibillity'
 				   #'Calypso-SystemPlugins-Critic-Browser'
 				   'Calypso-SystemPlugins-InheritanceAnalysis-Browser'
 				   #'Calypso-SystemPlugins-MethodDiffTool'

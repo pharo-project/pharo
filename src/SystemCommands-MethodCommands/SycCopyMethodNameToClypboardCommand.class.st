@@ -1,5 +1,5 @@
 "
-Copy selected methods selector into Clipboard as testOriginalSelector
+Copy selected methods into Clipboard as class>>selector
 "
 Class {
 	#name : 'SycCopyMethodNameToClypboardCommand',
@@ -8,25 +8,20 @@ Class {
 	#package : 'SystemCommands-MethodCommands'
 }
 
+{ #category : 'execution' }
+SycCopyMethodNameToClypboardCommand >> executeRefactoring [
+	| text |
+	text := (methods collect: [ :each | each displayString ]) joinUsing: String newLine.
+	Clipboard clipboardText: text.
+	self inform: 'Copied methods:', String newLine, text
+]
+
 { #category : 'accessing' }
-SycCopyMethodNameToClypboardCommand >> defaultMenuIconName [
+SycCopyMethodNameToClypboardCommand >> iconName [
 	^#smallCopy
 ]
 
 { #category : 'accessing' }
-SycCopyMethodNameToClypboardCommand >> defaultMenuItemName [
+SycCopyMethodNameToClypboardCommand >> name [
 	^'Copy method name(s) to Clipboard'
-]
-
-{ #category : 'accessing' }
-SycCopyMethodNameToClypboardCommand >> description [
-	^'Copy selected methods into Clipboard as class>>selector'
-]
-
-{ #category : 'execution' }
-SycCopyMethodNameToClypboardCommand >> execute [
-	| text |
-	text := (methods collect: [ :each | each displayString ]) joinUsing: String cr.
-	Clipboard clipboardText: text.
-	self inform: 'Copied methods:', String cr, text
 ]

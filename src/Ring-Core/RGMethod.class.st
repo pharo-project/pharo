@@ -216,7 +216,7 @@ RGMethod >> hasSelector: selector specialSelectorIndex: specialOrNil [
 	^ self ast sentMessages includes: selector
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 RGMethod >> hasSourceCode [
 
 	^ self backend forMethod hasSourceCodeFor: self
@@ -258,7 +258,7 @@ RGMethod >> isClassified [
 	^ self protocol ~= Protocol unclassified
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 RGMethod >> isExtension [
 	"The receiver is an extension when is defined in a different package to the one of its parent"
 
@@ -575,13 +575,13 @@ RGMethod >> sourceCode: anObject [
 { #category : 'accessing' }
 RGMethod >> sourceCodeForNoSelector [
 
-	^ 'unresolvedMessage', String cr, String tab, '"source code for the method model not set"'
+	^ 'unresolvedMessage', String newLine, String tab, '"source code for the method model not set"'
 ]
 
 { #category : 'accessing' }
 RGMethod >> sourceCodeForNoSource [
 
-	^ self selector asMethodSignature, String cr, String tab, '"source code for the method model not set"'
+	^ self selector asMethodSignature, String newLine, String tab, '"source code for the method model not set"'
 ]
 
 { #category : 'accessing - backend' }

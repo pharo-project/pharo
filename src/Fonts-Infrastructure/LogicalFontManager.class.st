@@ -42,7 +42,7 @@ LogicalFontManager class >> reset [
 	current := nil
 ]
 
-{ #category : 'accessing' }
+{ #category : 'initialization' }
 LogicalFontManager class >> unload [
 	current ifNotNil: [current initialize].
 	current := nil
@@ -120,6 +120,18 @@ LogicalFontManager >> bestFontFor: aLogicalFont whenFindingAlternativeIgnoreAll:
 				ifFalse:[^font emphasized:  aLogicalFont emphasis]].
 	"There are no non-logical fonts in TextSharedInformation - let it fail by answering nil"
 	^nil
+]
+
+{ #category : 'accessing' }
+LogicalFontManager >> fontProviders [
+
+	^ fontProviders
+]
+
+{ #category : 'accessing' }
+LogicalFontManager >> fontProviders: anObject [
+
+	fontProviders := anObject
 ]
 
 { #category : 'initialization' }

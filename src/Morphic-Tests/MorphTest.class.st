@@ -67,12 +67,27 @@ MorphTest >> testForTiltedStickyness [
 	self assert: m topRendererOrSelf isSticky not.
 	m beSticky.
 	self assert: m topRendererOrSelf isSticky.
-	m addFlexShell.
+	TransformationMorph flexing: m.
 	m topRendererOrSelf rotationDegrees: 45.0.
 	self assert: m topRendererOrSelf isSticky.
 	m beUnsticky.
 	self assert: m topRendererOrSelf isSticky not.
 	m topRendererOrSelf delete
+]
+
+{ #category : 'testing - geometry' }
+MorphTest >> testFullBoundsDoesNotReturnNilWhenInvalidatedDuringLayout [
+
+	| subclass instance |
+	subclass := Morph newAnonymousSubclass.
+	subclass compile: 'computeFullBounds
+		super computeFullBounds.
+		self layoutChanged'.
+	instance := subclass new.
+	instance extent: 40 @ 20.
+
+	self assert: instance fullBounds equals: instance bounds.
+	self assert: instance minExtent equals: 40 @ 20
 ]
 
 { #category : 'testing - halo' }

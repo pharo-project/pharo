@@ -115,7 +115,7 @@ Exception >> defaultAction [
 	^ self raiseUnhandledError
 ]
 
-{ #category : 'default' }
+{ #category : 'defaults' }
 Exception >> defaultDescription [
 	"Return a textual description of the exception."
 

@@ -17,8 +17,14 @@ BaselineOfFuel >> baseline: spec [
 	<baseline>
 	spec for: #common do: [
 		spec
-			package: 'Fuel-Core';
-			package: 'Fuel-Core-Tests' with: [ spec requires: 'Core' ].
+			baseline: 'Display' with: [ spec loads: #( 'Core' ) ];
+			baseline: 'Clap' with: [ spec loads: #( 'Tests' ) ];
+			"A trait materialized without its source is recompiled from decompiled code when a class uses it"
+			baseline: 'Flashback' with: [ spec loads: #( 'Core' ) ].
+
+		spec
+			package: 'Fuel-Core' with: [ spec requires: #( 'Display' ) ];
+			package: 'Fuel-Core-Tests' with: [ spec requires: #( 'Core' 'Clap' 'Flashback' ) ].
 
 		spec
 			group: 'Core' with: #( 'Fuel-Core' );

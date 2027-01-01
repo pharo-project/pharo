@@ -218,9 +218,15 @@ ExternalStructure class >> defineAliasAccessorsFor: fieldName type: type [
 	refClass := type referentClass.
 	code := String streamContents:[:s|
 		s
-			nextPutAll: fieldName; crtab;
-			nextPutAll:'"This method was automatically generated"'; crtab;
-			nextPut: $<; nextPutAll: #generated; nextPut: $>; crtab.
+			nextPutAll: fieldName;
+			newLine;
+			tab;
+			nextPutAll:'"This method was automatically generated"';
+			newLine;
+			tab;
+			nextPut: $<; nextPutAll: #generated; nextPut: $>;
+			newLine;
+			tab.
 		refClass == nil
 			ifTrue:[(type isAtomic and:[type isPointerType not])
 				ifTrue:[s nextPutAll:'^handle']
@@ -239,9 +245,15 @@ ExternalStructure class >> defineAliasAccessorsFor: fieldName type: type [
 				ifFalse:['anExternalData']]
 			ifFalse:['a',refClass name].
 		s
-			nextPutAll: fieldName,': '; nextPutAll: argName; crtab;
-			nextPutAll:'"This method was automatically generated"'; crtab;
-			nextPut: $<; nextPutAll: #generated; nextPut: $>; crtab.
+			nextPutAll: fieldName,': '; nextPutAll: argName;
+			newLine;
+			tab;
+			nextPutAll:'"This method was automatically generated"';
+			newLine;
+			tab;
+			nextPut: $<; nextPutAll: #generated; nextPut: $>;
+			newLine;
+			tab.
 		(refClass == nil and:[type isAtomic and:[type isPointerType not]])
 			ifTrue:[s nextPutAll:'handle := ', argName]
 			ifFalse:[s nextPutAll:'handle := ', argName,' getHandle'.
@@ -255,8 +267,16 @@ ExternalStructure class >> defineFieldAccessorsFor: fieldName startingAt: byteOf
 	| comment |
 	(type isVoid and: [type isPointerType not]) ifTrue:[^self].
 	comment := String streamContents: [:strm |
-		strm crtab; nextPutAll: '"This method was automatically generated. See '; nextPutAll: self class name; nextPutAll: '>>fields."'; crtab.
-		strm nextPut: $<; nextPutAll: #generated; nextPut: $>; crtab.].
+		strm
+			newLine;
+			tab;
+			nextPutAll: '"This method was automatically generated. See '; nextPutAll: self class name; nextPutAll: '>>fields."';
+			newLine;
+			tab.
+		strm
+			nextPut: $<; nextPutAll: #generated; nextPut: $>;
+			newLine;
+			tab ].
 	self maybeCompileAccessor: fieldName, comment, (type readFieldAt: byteOffset)
 		withSelector: fieldName asSymbol.
 	self maybeCompileAccessor: fieldName,': anObject', comment, (type writeFieldAt: byteOffset with: 'anObject')

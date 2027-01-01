@@ -1,5 +1,5 @@
 "
-I am a command to rename class tag of the package
+Renames class tag of the package
  
 Internal Representation and Key Implementation Points.
 
@@ -7,11 +7,10 @@ Internal Representation and Key Implementation Points.
 	classGroup:		<ClyClassGroup>
 	newName:		<String>
 	package:		<Package>
-
 "
 Class {
 	#name : 'ClyRenamePackageTagCommand',
-	#superclass : 'CmdCommand',
+	#superclass : 'SycPackageCommand',
 	#instVars : [
 		'package',
 		'newName',
@@ -22,46 +21,27 @@ Class {
 	#tag : 'Commands-Class groups'
 }
 
+{ #category : 'execution' }
+ClyRenamePackageTagCommand >> applyCommandResult [
+	super applyCommandResult.
+	self context showPackage: package tag: newName
+]
+
 { #category : 'testing' }
-ClyRenamePackageTagCommand class >> canBeExecutedInContext: aToolContext [
-	^aToolContext isPackageTagSelected
-]
+ClyRenamePackageTagCommand >> canBeExecuted [
 
-{ #category : 'activation' }
-ClyRenamePackageTagCommand class >> fullBrowserMenuActivation [
-	<classAnnotation>
-
-	^CmdContextMenuActivation byRootGroupItemOrder: 1 for: ClyFullBrowserClassGroupContext
-]
-
-{ #category : 'activation' }
-ClyRenamePackageTagCommand class >> fullBrowserShortcutActivation [
-	<classAnnotation>
-
-	^CmdShortcutActivation renamingFor: ClyFullBrowserClassGroupContext
+	^ self context isPackageTagSelected
 ]
 
 { #category : 'execution' }
-ClyRenamePackageTagCommand >> applyResultInContext: aToolContext [
-	super applyResultInContext: aToolContext.
-	aToolContext showPackage: package tag: newName
-]
-
-{ #category : 'accessing' }
-ClyRenamePackageTagCommand >> defaultMenuItemName [
-	^'Rename'
-]
-
-{ #category : 'accessing' }
-ClyRenamePackageTagCommand >> description [ 
-
-^'Renames class tag of the package'
-]
-
-{ #category : 'execution' }
-ClyRenamePackageTagCommand >> execute [
+ClyRenamePackageTagCommand >> executeRefactoring [
 
 	packageTag renameTagTo: newName
+]
+
+{ #category : 'accessing' }
+ClyRenamePackageTagCommand >> name [
+	^'Rename'
 ]
 
 { #category : 'accessing' }
@@ -75,6 +55,12 @@ ClyRenamePackageTagCommand >> newName: anObject [
 ]
 
 { #category : 'accessing' }
+ClyRenamePackageTagCommand >> order [
+
+	^ 1
+]
+
+{ #category : 'accessing' }
 ClyRenamePackageTagCommand >> package [
 	^ package
 ]
@@ -85,14 +71,11 @@ ClyRenamePackageTagCommand >> package: anObject [
 ]
 
 { #category : 'execution' }
-ClyRenamePackageTagCommand >> prepareFullExecutionInContext: aToolContext [
-	super prepareFullExecutionInContext: aToolContext.
+ClyRenamePackageTagCommand >> prepareFullExecution [
 
-	package := aToolContext lastSelectedPackage.
-	packageTag := aToolContext lastSelectedClassGroup.
-	newName := self morphicUIManager
-		request: 'New name of the class tag'
-		initialAnswer: packageTag name
-		title: 'Rename a class tag'.
-	newName isEmptyOrNil | (newName = packageTag name) ifTrue: [ CmdCommandAborted signal]
+	super prepareFullExecution.
+	package := self context lastSelectedPackage.
+	packageTag := self context lastSelectedClassGroup.
+	newName := self morphicUIManager request: 'New name of the class tag' initialAnswer: packageTag name title: 'Rename a class tag'.
+	newName isEmptyOrNil | (newName = packageTag name) ifTrue: [ CmCommandAborted signal ]
 ]

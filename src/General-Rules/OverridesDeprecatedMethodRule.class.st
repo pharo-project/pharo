@@ -11,14 +11,15 @@ Class {
 	#tag : 'Potential Bugs'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 OverridesDeprecatedMethodRule class >> checksMethod [
 	^ true
 ]
 
 { #category : 'accessing' }
-OverridesDeprecatedMethodRule class >> group [
-	^ self potentialBugsGroup
+OverridesDeprecatedMethodRule class >> groupSelector [
+
+	^ #potentialBugsGroup
 ]
 
 { #category : 'accessing' }
@@ -26,7 +27,7 @@ OverridesDeprecatedMethodRule class >> ruleName [
 	^ 'Overrides a deprecated method'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 OverridesDeprecatedMethodRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

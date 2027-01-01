@@ -11,8 +11,8 @@ EFCascadeExpressionTest >> basicConfiguration [
 	^ self contextClass basicNew
 		formatCommentCloseToStatements:true;
 		newLineBeforeFirstCascade: false;
-		multiLineMessages: Array new;
-		oneLineMessages: Array new;
+		 multiLineMessages: '';
+		  oneLineMessages: '';
 		numberOfArgumentsForMultiLine:3;
 		maxLineLength:50;
 		keepBlockInMessage:false;
@@ -33,8 +33,8 @@ EFCascadeExpressionTest >> multilineMessageConfiguration [
 		  newLineAfterCascade: true;
 		  newLineBeforeFirstCascade: true;
 		  formatCommentCloseToStatements: false;
-		  multiLineMessages: #( #multi:line: );
-		  oneLineMessages: Array new;
+		   multiLineMessages: 'multi:line:';
+		  oneLineMessages: '';
 		  numberOfArgumentsForMultiLine: 3;
 		  maxLineLength: 50;
 		  keepBlockInMessage: true;
@@ -61,8 +61,8 @@ EFCascadeExpressionTest >> newLineAfterCascadeConfiguration [
 		  newLineAfterCascade: true;
 		  newLineBeforeFirstCascade: false;
 		  formatCommentCloseToStatements: false;
-		  multiLineMessages: Array new;
-		  oneLineMessages: Array new;
+		 multiLineMessages: '';
+		  oneLineMessages: '';
 		  numberOfArgumentsForMultiLine: 3;
 		  maxLineLength: 50;
 		  keepBlockInMessage: false;
@@ -82,8 +82,8 @@ EFCascadeExpressionTest >> newLineBeforeAndAfterCascadeConfiguration [
 		  newLineAfterCascade: true;
 		  newLineBeforeFirstCascade: true;
 		  formatCommentCloseToStatements: false;
-		  multiLineMessages: Array new;
-		  oneLineMessages: Array new;
+		 multiLineMessages: '';
+		  oneLineMessages: '';
 		  numberOfArgumentsForMultiLine: 3;
 		  maxLineLength: 50;
 		  keepBlockInMessage: false;
@@ -103,8 +103,8 @@ EFCascadeExpressionTest >> newLineBeforeCascadeConfiguration [
 		  newLineAfterCascade: false;
 		  newLineBeforeFirstCascade: true;
 		  formatCommentCloseToStatements: false;
-		  multiLineMessages: Array new;
-		  oneLineMessages: Array new;
+		   multiLineMessages: '';
+		  oneLineMessages: '';
 		  numberOfArgumentsForMultiLine: 3;
 		  maxLineLength: 50;
 		  keepBlockInMessage: false;
@@ -124,8 +124,8 @@ EFCascadeExpressionTest >> noNewLineAfterCascadeConfiguration [
 		  newLineAfterCascade: false;
 		  newLineBeforeFirstCascade: false;
 		  formatCommentCloseToStatements: false;
-		  multiLineMessages: Array new;
-		  oneLineMessages: Array new;
+		   multiLineMessages: '';
+		  oneLineMessages: '';
 		  numberOfArgumentsForMultiLine: 3;
 		  maxLineLength: 50;
 		  keepBlockInMessage: false;
@@ -145,8 +145,8 @@ EFCascadeExpressionTest >> noNewLineBeforeCascadeConfiguration [
 		  newLineAfterCascade: false;
 		  newLineBeforeFirstCascade: false;
 		  formatCommentCloseToStatements: false;
-		  multiLineMessages: Array new;
-		  oneLineMessages: Array new;
+		   multiLineMessages: '';
+		  oneLineMessages: '';
 		  numberOfArgumentsForMultiLine: 3;
 		  maxLineLength: 50;
 		  keepBlockInMessage: false;
@@ -161,8 +161,8 @@ EFCascadeExpressionTest >> spaceIndentConfiguration [
 		formatCommentCloseToStatements:false;
 		newLineAfterCascade:true;
 		newLineBeforeFirstCascade: true;
-		multiLineMessages: Array new;
-		oneLineMessages: Array new;
+	 multiLineMessages: '';
+		  oneLineMessages: '';
 		numberOfArgumentsForMultiLine:3;
 		maxLineLength:50;
 		keepBlockInMessage:false;
@@ -174,7 +174,6 @@ EFCascadeExpressionTest >> spaceIndentConfiguration [
 { #category : 'tests' }
 EFCascadeExpressionTest >> testCommentAfterMessages [
 	| source |
-	self flag: #tocheck. "We do we lose the first comment."
 	configurationSelector := #basicConfiguration.
 	source := self
 		formatExpression:
@@ -184,8 +183,8 @@ EFCascadeExpressionTest >> testCommentAfterMessages [
 	self
 		assert: source
 		equals:
-'Transcript show: 1; "secondComment"cr; "thirdComment"
-		cr'
+'Transcript show: 1 "firstComment"; cr "secondComment";
+	cr "thirdComment"'
 ]
 
 { #category : 'tests' }
@@ -193,11 +192,10 @@ EFCascadeExpressionTest >> testCommentBeforeMessage [
 	| source |
 	configurationSelector := #basicConfiguration.
 	source := self formatExpression: 'Transcript show:1; "cr" cr'.
-	self flag: #tocheck. "the comment is glued and this is ugly"
 	self
 		assert: source
 		equals:
-			'Transcript show: 1; "cr"cr'
+			'Transcript show: 1; "cr" cr'
 ]
 
 { #category : 'tests' }
@@ -228,8 +226,8 @@ EFCascadeExpressionTest >> testFormatMultilineMessage [
 '1
 	between: 2 and: 5;
 	to: 4 do: [ :each |
-			each factorial.
-			each + 1 ]'
+		each factorial.
+		each + 1 ]'
 ]
 
 { #category : 'tests' }
@@ -383,7 +381,7 @@ EFCascadeExpressionTest >> testTooLongArgument [
 		assert: source
 		equals:
 'foo a; b:
-		toLongArgument'
+	toLongArgument'
 ]
 
 { #category : 'tests' }
@@ -405,8 +403,8 @@ EFCascadeExpressionTest >> tooLongArgumentConfiguration [
 	^ self contextClass basicNew
 		formatCommentCloseToStatements:true;
 		newLineBeforeFirstCascade: false;
-		multiLineMessages: Array new;
-		oneLineMessages: Array new;
+		 multiLineMessages: '';
+		  oneLineMessages: '';
 		numberOfArgumentsForMultiLine:3;
 		maxLineLength:10;
 		keepBlockInMessage:false;
@@ -420,8 +418,8 @@ EFCascadeExpressionTest >> tooLongArgumentConfigurationWithNewLineAfterCascade [
 	^ self contextClass basicNew
 		formatCommentCloseToStatements:true;
 		newLineBeforeFirstCascade: false;
-		multiLineMessages: Array new;
-		oneLineMessages: Array new;
+		 multiLineMessages: '';
+		  oneLineMessages: '';
 		numberOfArgumentsForMultiLine:3;
 		maxLineLength:10;
 		keepBlockInMessage:false;

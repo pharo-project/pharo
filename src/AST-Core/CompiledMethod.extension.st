@@ -22,6 +22,7 @@ CompiledMethod >> parseTree [
 	ast := self methodClass compiler
 		       source: (self sourceCode ifNil: [ self error: 'Cannot build AST of a method with no source code. Concerned method: ' , self displayString ]);
 		       class: self methodClass;
+		       package: (self methodClass packageToRecompile: self);
 		       parse.
 	ast compiledMethod: self.
 	^ ast

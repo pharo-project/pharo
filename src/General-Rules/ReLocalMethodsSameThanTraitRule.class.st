@@ -9,14 +9,15 @@ Class {
 	#tag : 'Optimization'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReLocalMethodsSameThanTraitRule class >> checksClass [
 	^ true
 ]
 
 { #category : 'accessing' }
-ReLocalMethodsSameThanTraitRule class >> group [
-	^ self optimizationGroup
+ReLocalMethodsSameThanTraitRule class >> groupSelector [
+
+	^ #optimizationGroup
 ]
 
 { #category : 'accessing' }
@@ -24,7 +25,7 @@ ReLocalMethodsSameThanTraitRule class >> ruleName [
 	^ 'Repeated methods in the trait composition'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReLocalMethodsSameThanTraitRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

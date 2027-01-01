@@ -9,14 +9,15 @@ Class {
 	#tag : 'Design Flaws'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReClassNotReferencedRule class >> checksClass [
 	^ true
 ]
 
 { #category : 'accessing' }
-ReClassNotReferencedRule class >> group [
-	^ self designFlawGroup
+ReClassNotReferencedRule class >> groupSelector [
+
+	^ #designFlawGroup
 ]
 
 { #category : 'accessing' }
@@ -34,14 +35,14 @@ ReClassNotReferencedRule class >> severity [
 	^ 'information'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReClassNotReferencedRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 
 	^'ClassNotReferencedRule'
 ]
 
-{ #category : 'enumerating' }
+{ #category : 'running' }
 ReClassNotReferencedRule >> basicCheck: aClass [
 	^ aClass isUsed not
 ]

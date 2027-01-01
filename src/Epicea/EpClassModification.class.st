@@ -49,7 +49,7 @@ EpClassModification >> fileOutEntryOn: aWriteStream [
 
 	(ChunkWriteStream on: aWriteStream)
 		nextPut:  defString;
-		cr
+		newLine
 ]
 
 { #category : 'testing' }

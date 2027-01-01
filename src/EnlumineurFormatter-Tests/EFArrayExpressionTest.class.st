@@ -100,8 +100,8 @@ EFArrayExpressionTest >> multiLineConfiguration [
 		periodAtEndOfBlock: false;
 		periodAtEndOfMethod: false;
 		numberOfSpacesInsideParentheses: 0;
-		multiLineMessages: #();
-		oneLineMessages: #();
+		multiLineMessages: '';
+		oneLineMessages: '';
 		numberOfArgumentsForMultiLine: 4;
 		indentsForKeywords: 1;
 		keepBlockInMessage: true;
@@ -146,8 +146,8 @@ EFArrayExpressionTest >> periodAtEndOfMethod [
 		  indentExtraSpaces: 0;
 		  periodAtEndOfBlock: false;
 		  periodAtEndOfMethod: true;
-		  multiLineMessages: #(  );
-		  oneLineMessages: #(  );
+		  multiLineMessages: '';
+		  oneLineMessages: '';
 		  numberOfSpacesInsideParentheses: 0;
 		  numberOfArgumentsForMultiLine: 2;
 		  newLineBeforeFirstKeyword: false;
@@ -198,6 +198,19 @@ EFArrayExpressionTest >> testFormatElement [
 '{
 	(a := 1).
 	(b := 2)}'
+]
+
+{ #category : 'tests' }
+EFArrayExpressionTest >> testLiteralThatDoesNotFitStartsANewLine [
+	"The short literal is written first: only the next one tells that the line would be too long."
+
+	| long |
+	configurationSelector := #basicConfiguration.
+	long := String new: 45 withAll: $a.
+	self
+		assert: (self formatExpression: ('\{#short. #{1}}' format: { long }))
+		equals: ('\{#short.
+#{1}}' format: { long })
 ]
 
 { #category : 'tests' }
@@ -277,6 +290,15 @@ EFArrayExpressionTest >> testPeriodAtEndOfMethodWithMultipleElementArrayShouldNo
  '{
 	1 factorial.
 	(3 + 2)}' "we should not have a point at the end."
+]
+
+{ #category : 'tests' }
+EFArrayExpressionTest >> testShortLiteralAfterALongOneStaysOnTheLine [
+
+	| source |
+	configurationSelector := #basicConfiguration.
+	source := '\{#{1}. #b}' format: { (String new: 30 withAll: $a) }.
+	self assert: (self formatExpression: source) equals: source
 ]
 
 { #category : 'tests' }

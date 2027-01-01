@@ -154,6 +154,14 @@ WriteStream >> lf [
 	self nextPut: Character lf
 ]
 
+{ #category : 'character writing' }
+WriteStream >> newLine [
+	"Pharo uses its own new line convention inside, defined in String.
+	When there is an exchange with an external source (files, sockets), users should explicitly use newline conversions."
+
+	self nextPutAll: String newLine
+]
+
 { #category : 'accessing' }
 WriteStream >> next [
 
@@ -165,7 +173,8 @@ WriteStream >> next: anInteger putAll: aCollection startingAt: startIndex [
 	"Store the next anInteger elements from the given collection."
 
 	| newEnd numPut |
-	collection class == aCollection class ifFalse:
+	(collection class == aCollection class or: [
+		aCollection class == ByteSymbol and: [ collection class == ByteString ] ]) ifFalse:
 		[^ super next: anInteger putAll: aCollection startingAt: startIndex ].
 
 	numPut := anInteger min: (aCollection size - startIndex + 1).
@@ -196,7 +205,8 @@ WriteStream >> nextPut: anObject [
 WriteStream >> nextPutAll: aCollection [
 
  	| newEnd |
- 	collection class == aCollection class ifFalse:
+ 	(collection class == aCollection class or: [
+ 		aCollection class == ByteSymbol and: [ collection class == ByteString ] ]) ifFalse:
  		[^ super nextPutAll: aCollection ].
 
  	newEnd := position + aCollection size.
@@ -342,4 +352,16 @@ WriteStream >> withAttribute: att do: strmBlock [
 WriteStream >> withAttributes: attributes do: strmBlock [
 	"No-op here is overriden in TextStream for font emphasis"
 	^ strmBlock value
+]
+
+{ #category : 'accessing' }
+WriteStream >> writeLimit [
+
+	^ writeLimit
+]
+
+{ #category : 'accessing' }
+WriteStream >> writeLimit: anObject [
+
+	writeLimit := anObject
 ]

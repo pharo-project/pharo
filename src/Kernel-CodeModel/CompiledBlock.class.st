@@ -33,13 +33,6 @@ CompiledBlock >> endPC [
 ]
 
 { #category : 'testing' }
-CompiledBlock >> hasMethodReturn [
-	"Answer whether the receiver has a method-return ('^') in its code."
-	^ (InstructionStream on: self) scanFor: [:byte |
-		 self encoderClass methodReturnBytecodes includes: byte]
-]
-
-{ #category : 'testing' }
 CompiledBlock >> hasPragmaNamed: aSymbol [
 	<reflection: 'Class structural inspection - Pragma'>
 	^ false

@@ -41,7 +41,10 @@ Class {
 		'lookAheadCode',
 		'mustSkip',
 		'doNotFormatMessageSelectors',
-		'doNotFormatMethodSelectors'
+		'doNotFormatMethodSelectors',
+		'lineIndent',
+		'lineCodeStart',
+		'isLineEndedByComment'
 	],
 	#classVars : [
 		'DefaultPrettyPrintContext',
@@ -205,12 +208,12 @@ EFFormatter class >> minimumNewLinesBetweenStatements: anInteger [
 
 { #category : 'accessing' }
 EFFormatter class >> multiLineMessages [
-	^ DefaultPrettyPrintContext multiLineMessages printString
+	^ DefaultPrettyPrintContext multiLineMessages
 ]
 
 { #category : 'accessing' }
 EFFormatter class >> multiLineMessages: aString [
-	DefaultPrettyPrintContext multiLineMessages: (self compiler evaluate: aString).
+	DefaultPrettyPrintContext multiLineMessages: aString.
 	self announceASettingChange
 ]
 
@@ -364,12 +367,12 @@ EFFormatter class >> numberOfSpacesInsideParentheses: anInteger [
 
 { #category : 'accessing' }
 EFFormatter class >> oneLineMessages [
-	^ DefaultPrettyPrintContext oneLineMessages printString
+	^ DefaultPrettyPrintContext oneLineMessages
 ]
 
 { #category : 'accessing' }
 EFFormatter class >> oneLineMessages: aString [
-	DefaultPrettyPrintContext oneLineMessages: (self compiler evaluate: aString).
+	DefaultPrettyPrintContext oneLineMessages: aString.
 	self announceASettingChange
 ]
 
@@ -444,7 +447,7 @@ EFFormatter class >> settingsAlignBlockBrackets: aBuilder [
 
 	(aBuilder setting: #lineUpBlockBrackets)
 		label: 'Align block brackets';
-		default: false;
+		defaultValue: false;
 		description: 'Place a new line before closing a multiline block.
 This gives a C-like syntax in Pharo .
 
@@ -464,10 +467,10 @@ When lineUpBlockBrackets is set to false
 
 { #category : 'settings' }
 EFFormatter class >> settingsCommentCloseToStatement: aBuilder [
-	
+
 	(aBuilder setting: #formatCommentCloseToStatements)
 		label: 'Place comment close to expression';
-		default: true;
+		defaultValue: true;
 		description: 'This setting places a comment close to an expression before the separator. 
 	
 When formatCommentCloseToStatements is set to true
@@ -491,10 +494,10 @@ aBoolean
 ]
 
 { #category : 'settings' }
-EFFormatter class >> settingsIndentsForKeywords: aBuilder [ 
-	
+EFFormatter class >> settingsIndentsForKeywords: aBuilder [
+
 	(aBuilder setting: #indentsForKeywords)
-		default: 1;
+		defaultValue: 1;
 		label: 'Indents for keywords';
 		description: 'Number of indentations before each keyword of a multiline message. 
 For example:
@@ -506,10 +509,10 @@ is the result for 2 indents'
 
 { #category : 'settings' }
 EFFormatter class >> settingsKeepBlockInMessage: aBuilder [
-	
+
 	(aBuilder setting: #keepBlockInMessage)
 		label: 'Keep block in message';
-		default: true;
+		defaultValue: true;
 		description: 'Keep the begining of the block on the line of the message
 
 When keepBlockInMessage is true: 
@@ -532,7 +535,7 @@ EFFormatter class >> settingsMaxLineLength: aBuilder [
 
 	(aBuilder setting: #maxLineLength)
 		label: 'Max line length';
-		default: 70;
+		defaultValue: 70;
 		description: 'Set the maximum possible length of a line.
 For example:
 1 + 2 + 3 + 4
@@ -545,7 +548,7 @@ EFFormatter class >> settingsMethodSignatureOnMultipleLines: aBuilder [
 
 	(aBuilder setting: #methodSignatureOnMultipleLines)
 		label: 'Method signature on multiple lines';
-		default: false;
+		defaultValue: false;
 		description: 'Write a multiline method signature on multiple lines only if set to true.
 Pay attention the fact that a method signature is considered multilined depends of the setting selectorAndArgumentCombinedMaxSize).
 
@@ -562,7 +565,7 @@ EFFormatter class >> settingsMinimumNewLinesBetweenStatements: aBuilder [
 
 	(aBuilder setting: #minimumNewLinesBetweenStatements)
 		label: 'Minimum new lines between statements';
-		default: 1;
+		defaultValue: 1;
 		description: 'Set the number of new lines between each statement. Its value is usually 0 or 1.
 
 The following is obtained by setting minimumNewLinesBetweenStatements to 2.
@@ -579,14 +582,15 @@ EFFormatter class >> settingsMultiLineMessages: aBuilder [
 
 	(aBuilder setting: #multiLineMessages)
 		label: 'Multi line messages';
-		default: '#(#ifTrue:ifFalse: #ifFalse:ifTrue: #ifTrue: #ifFalse: #on:do: #ensure: #ifCurtailed:)';
-		description: 'An array containing all the messages that should be written on multiple lines.
+		defaultValue: 'ifTrue:ifFalse: ifFalse:ifTrue: ifTrue: ifFalse: on:do: ensure: ifCurtailed:';
+		readBlock: [ ' ' join: self multiLineMessages ];
+		description: 'A string containing all the selector names that should be written on multiple lines.
 		
 Example:
 aBoolean
 	ifTrue: [ 1 ]
 	ifFalse: [ 0 ]
-is the result if #ifTrue:ifFalse is in the array'
+is the result if ifTrue:ifFalse is in the string'
 ]
 
 { #category : 'settings' }
@@ -594,7 +598,7 @@ EFFormatter class >> settingsNewLineAfterCascade: aBuilder [
 
 	(aBuilder setting: #newLineAfterCascade)
 		label: 'New line after cascade';
-		default: true;
+		defaultValue: true;
 		description: 'To add to a new line after each message in a cascade.
 
 When newLineAfterCascade is set to false.
@@ -616,7 +620,7 @@ EFFormatter class >> settingsNewLineBeforeFirstCascade: aBuilder [
 
 	(aBuilder setting: #newLineBeforeFirstCascade)
 		label: 'New line before cascade';
-		default: true;
+		defaultValue: true;
 		description: 'To add a new line before the messages participating in a cascade.
 
 When newLineBeforeFirstCascade set to false
@@ -639,8 +643,9 @@ EFFormatter class >> settingsNewLineBeforeFirstKeyword: aBuilder [
 
 	(aBuilder setting: #newLineBeforeFirstKeyword)
 		label: 'New line before first keyword';
-		default: true;
-		description: 'To add a new line before the first keyword parameter of a message. This can be useful combined with other settings.
+		defaultValue: true;
+		description:
+			'To add a new line before the first keyword parameter of a message. This can be useful combined with other settings.
 
 When newLineBeforeFirstKeyword is set to true
 
@@ -660,7 +665,7 @@ EFFormatter class >> settingsNewLinesAfterMethodComment: aBuilder [
 
 	(aBuilder setting: #numberOfNewLinesAfterMethodComment)
 		label: 'New lines after method comment';
-		default: 2;
+		defaultValue: 2;
 		description: 'Set the number of new lines after the comment of a method.
 		
 When numberOfNewLinesAfterMethodComment is set to 2
@@ -677,7 +682,7 @@ EFFormatter class >> settingsNewLinesAfterMethodSignature: aBuilder [
 
 	(aBuilder setting: #numberOfNewLinesAfterMethodSignature)
 		label: 'New lines after method signature for method without a method comment';
-		default: 2;
+		defaultValue: 2;
 		description: 'To set the number of new lines directly after the method signature for a method without a method comment.
 When numberOfNewLinesAfterMethodSignature is set to 2 new lines
 
@@ -692,7 +697,7 @@ EFFormatter class >> settingsNewLinesAfterMethodSignatureWithMethodComment: aBui
 
 	(aBuilder setting: #numberOfNewLinesAfterMethodSignatureWithMethodComment)
 		label: 'New lines after method signature for method with a method comment';
-		default: 1;
+		defaultValue: 1;
 		description: 'To set the number of new lines directly after the method signature for a method with a method comment.
 When numberOfNewLinesAfterMethodSignature is set to 1 new lines
 
@@ -708,7 +713,7 @@ EFFormatter class >> settingsNewLinesAfterTemporaries: aBuilder [
 
 	(aBuilder setting: #numberOfNewLinesAfterTemporaries)
 		label: 'New lines after temporaries';
-		default: 1;
+		defaultValue: 1;
 		description: 'To set the number of new lines after the temporaries declaration.
 
 For example setting numberOfNewLinesAfterTemporaries to 2 produces
@@ -720,11 +725,11 @@ myMethod
 ]
 
 { #category : 'settings' }
-EFFormatter class >> settingsNumberOfArgumentsForMultiLine: aBuilder [ 
-	
+EFFormatter class >> settingsNumberOfArgumentsForMultiLine: aBuilder [
+
 	(aBuilder setting: #numberOfArgumentsForMultiLine)
 		label: 'Number of arguments for multiLine';
-		default: 4;		
+		defaultValue: 4;
 		description: 'To set the number of argument that a message must have to be considered as a multiline message. 
 
 For example when set to 2 we obtain
@@ -736,11 +741,11 @@ For example when set to 2 we obtain
 ]
 
 { #category : 'settings' }
-EFFormatter class >> settingsNumberOfSpacesInIndent:aBuilder [
+EFFormatter class >> settingsNumberOfSpacesInIndent: aBuilder [
 
 	(aBuilder setting: #numberOfSpacesInIndent)
 		label: 'Number of spaces in indent';
-		default: 3;
+		defaultValue: 3;
 		description: 'Set the number of spaces representing an indentation if indentStyle is set to space.
 
 The following is the result for 5.
@@ -753,44 +758,44 @@ aBoolean
 
 { #category : 'settings' }
 EFFormatter class >> settingsOn: aBuilder [
+
 	<systemsettings>
-	
 	(aBuilder group: self settingGroup)
 		target: self;
-		parent: #codeFormatters;
+		parentName: #codeFormatters;
 		label: 'Enlumineur Pretty Printer';
 		description: 'Settings related to automatic code formatting';
-		with: [ 
-			self 
-				settingsMaxLineLength: aBuilder;
-				settingsCommentCloseToStatement: aBuilder;
-				settingsIndentStyle: aBuilder;
-				settingsNumberOfSpacesInIndent: aBuilder;
-				settingsIndentsForKeywords: aBuilder;
-				settingsKeepBlockInMessage: aBuilder;
-				settingsAlignBlockBrackets: aBuilder;
-				settingsMethodSignatureOnMultipleLines: aBuilder;
-				settingsOneLineMessages: aBuilder;
-				settingsMultiLineMessages: aBuilder;
-				settingsMinimumNewLinesBetweenStatements: aBuilder;
-				settingsNewLineAfterCascade: aBuilder;
-				settingsNewLineBeforeFirstCascade: aBuilder;
-				settingsNewLineBeforeFirstKeyword: aBuilder;
-				settingsNewLinesAfterMethodComment: aBuilder;
-				settingsNewLinesAfterMethodSignature: aBuilder;
-				settingsNewLinesAfterMethodSignatureWithMethodComment: aBuilder;
-				settingsNewLinesAfterTemporaries: aBuilder;
-				settingsNumberOfArgumentsForMultiLine: aBuilder;
-				settingsPeriodAtEndOfBlock: aBuilder;
-				settingsPeriodAtEndOfMethod: aBuilder;
-				settingsRetainBlankLinesBeforeComments: aBuilder;
-				settingsRetainBlankLinesBetweenStatements: aBuilder;
-				settingsSelectorAndArgumentCombinedMaxSize: aBuilder;
-				settingsSpacesAfterCaretSymbolInReturn: aBuilder;
-				settingsSpacesInsideBlocks: aBuilder;
-				settingsSpacesInsideParentheses: aBuilder;
-				settingsSpacesInsideArray: aBuilder;
-				settingsUseBasicCommentFormat: aBuilder]
+		with: [
+				self
+					settingsMaxLineLength: aBuilder;
+					settingsCommentCloseToStatement: aBuilder;
+					settingsIndentStyle: aBuilder;
+					settingsNumberOfSpacesInIndent: aBuilder;
+					settingsIndentsForKeywords: aBuilder;
+					settingsKeepBlockInMessage: aBuilder;
+					settingsAlignBlockBrackets: aBuilder;
+					settingsMethodSignatureOnMultipleLines: aBuilder;
+					settingsOneLineMessages: aBuilder;
+					settingsMultiLineMessages: aBuilder;
+					settingsMinimumNewLinesBetweenStatements: aBuilder;
+					settingsNewLineAfterCascade: aBuilder;
+					settingsNewLineBeforeFirstCascade: aBuilder;
+					settingsNewLineBeforeFirstKeyword: aBuilder;
+					settingsNewLinesAfterMethodComment: aBuilder;
+					settingsNewLinesAfterMethodSignature: aBuilder;
+					settingsNewLinesAfterMethodSignatureWithMethodComment: aBuilder;
+					settingsNewLinesAfterTemporaries: aBuilder;
+					settingsNumberOfArgumentsForMultiLine: aBuilder;
+					settingsPeriodAtEndOfBlock: aBuilder;
+					settingsPeriodAtEndOfMethod: aBuilder;
+					settingsRetainBlankLinesBeforeComments: aBuilder;
+					settingsRetainBlankLinesBetweenStatements: aBuilder;
+					settingsSelectorAndArgumentCombinedMaxSize: aBuilder;
+					settingsSpacesAfterCaretSymbolInReturn: aBuilder;
+					settingsSpacesInsideBlocks: aBuilder;
+					settingsSpacesInsideParentheses: aBuilder;
+					settingsSpacesInsideArray: aBuilder;
+					settingsUseBasicCommentFormat: aBuilder ]
 ]
 
 { #category : 'settings' }
@@ -798,10 +803,11 @@ EFFormatter class >> settingsOneLineMessages: aBuilder [
 
 	(aBuilder setting: #oneLineMessages)
 		label: 'One line messages';
-		default: '#(#to: #to:do: #to:by: #to:by:do:)';
+		defaultValue: 'to: to:do: to:by: to:by:do:';
+		readBlock: [ ' ' join: self oneLineMessages ];
 		description: 'All the messages listed in this setting will be formatted on one single line. 
 		
-If we include #todo: in the oneLineMessages we get 
+If we include todo: in the oneLineMessages we get 
 
 1 to: 4 do: [ :i | Transcript show: i ]'
 ]
@@ -811,14 +817,14 @@ EFFormatter class >> settingsPeriodAtEndOfBlock: aBuilder [
 
 	(aBuilder setting: #periodAtEndOfBlock)
 		label: 'Period at end of block body';
-		default: false;
+		defaultValue: false;
 		description: 'This settings puts a period after the last expression of a block.
 
 Example: when set to true
 
 	1 to:10 do: [:i | i+1.]
 
-'.
+'
 ]
 
 { #category : 'settings' }
@@ -826,7 +832,7 @@ EFFormatter class >> settingsPeriodAtEndOfMethod: aBuilder [
 
 	(aBuilder setting: #periodAtEndOfMethod)
 		label: 'Period at end of method';
-		default: false;
+		defaultValue: false;
 		description: 'This setting puts a period after the last expression of a method.
 		
 For example: when set to true
@@ -842,7 +848,7 @@ EFFormatter class >> settingsRetainBlankLinesBeforeComments: aBuilder [
 
 	(aBuilder setting: #retainBlankLinesBeforeComments)
 		label: 'Retain blank lines before comments';
-		default: true;
+		defaultValue: true;
 		description: 'Keep blank lines which are before comments. 
 
 For example, when set to true the formatter will not change the following
@@ -860,7 +866,7 @@ EFFormatter class >> settingsRetainBlankLinesBetweenStatements: aBuilder [
 
 	(aBuilder setting: #retainBlankLinesBetweenStatements)
 		label: 'Retain blank lines between statements';
-		default: true;
+		defaultValue: true;
 		description: 'Keep blank lines which are between statements.
 		
 For example: when set to true the formatter will not change the following: 
@@ -879,7 +885,7 @@ EFFormatter class >> settingsSelectorAndArgumentCombinedMaxSize: aBuilder [
 
 	(aBuilder setting: #selectorAndArgumentCombinedMaxSize)
 		label: 'Selector and argument combined in method signature max size';
-		default: 40;
+		defaultValue: 40;
 		description: 'the maximum length a selector and his argument can be before the message is considered multiline
 		(depends of the setting methodSignatureOnMultipleLines 
 		which will write the message on multiple lines only if is set to true)
@@ -892,13 +898,13 @@ myMethod: argument1
 ]
 
 { #category : 'settings' }
-EFFormatter class >> settingsSpacesAfterCaretSymbolInReturn: aBuilder [ 
+EFFormatter class >> settingsSpacesAfterCaretSymbolInReturn: aBuilder [
 
 	(aBuilder setting: #numberOfSpacesAfterCaretSymbolInReturn)
 		label: 'Spaces following caret symbol in return';
-		default: 1;
+		defaultValue: 1;
 		description: 'Number of spaces expressed that is put just after the caret (^) of a return expression. 
-For example: ^   self is the result for 3 spaces'.
+For example: ^   self is the result for 3 spaces'
 ]
 
 { #category : 'settings' }
@@ -917,7 +923,7 @@ EFFormatter class >> settingsSpacesInsideArray: aBuilder [
 
 	(aBuilder setting: #numberOfSpacesInsideArray)
 		label: 'Spaces inside arrays #( here ) or { there }';
-		default: 1;
+		defaultValue: 1;
 		description: 'Set the number of spaces after the opening and before the closing symbols of an array.
 		
 For example, we get the following wehn set to 3 spaces: 
@@ -931,7 +937,7 @@ EFFormatter class >> settingsSpacesInsideBlocks: aBuilder [
 
 	(aBuilder setting: #numberOfSpacesInsideBlock)
 		label: 'Spaces inside blocks [ here ]';
-		default: 1;
+		defaultValue: 1;
 		description: 'Set the number of spaces after the opening and before the closing brackets.
 
 For example, when set to 3 spaces we get
@@ -943,7 +949,7 @@ EFFormatter class >> settingsSpacesInsideParentheses: aBuilder [
 
 	(aBuilder setting: #numberOfSpacesInsideParentheses)
 		label: 'Spaces inside parentheses ( here )';
-		default: 0;
+		defaultValue: 0;
 		description: 'Sets the number of spaces after the opening and before the closing parentheses.
 For example: (   1 + 2   ) is the result for 3 spaces'
 ]
@@ -953,7 +959,7 @@ EFFormatter class >> settingsUseBasicCommentFormat: aBuilder [
 
 	(aBuilder setting: #useBasicCommentFormat)
 		label: 'Use basic comment format';
-		default: true;
+		defaultValue: true;
 		description: 'Leave the comment unchanged and do not resize comment.'
 ]
 
@@ -1036,20 +1042,18 @@ EFFormatter >> basicFormatCommentFor: aComment [
 
 { #category : 'private' }
 EFFormatter >> bracketWith: bracketString around: aBlock [
-	bracketString isEmpty
-		ifTrue: [ ^ aBlock value ].
+
+	bracketString isEmpty ifTrue: [ ^ aBlock value ].
 	codeStream nextPut: bracketString first.
-	^ aBlock
-		ensure: [ codeStream nextPut: bracketString last ]
+	^ aBlock ensure: [ self closeBracket: bracketString last ]
 ]
 
 { #category : 'private' }
 EFFormatter >> bracketWith: bracketString around: aBlock indentExtraSpaces: anInteger [
-	bracketString isEmpty
-		ifTrue: [ ^ aBlock value ].
+
+	bracketString isEmpty ifTrue: [ ^ aBlock value ].
 	codeStream nextPut: bracketString first.
-	^ [ self indentExtraSpaces: anInteger  around: aBlock ]
-		ensure: [ codeStream nextPut: bracketString last ]
+	^ [ self indentExtraSpaces: anInteger around: aBlock ] ensure: [ self closeBracket: bracketString last ]
 ]
 
 { #category : 'private' }
@@ -1066,6 +1070,14 @@ EFFormatter >> cleanSpacesAtTheEnd [
 		codeStream back ]
 ]
 
+{ #category : 'private' }
+EFFormatter >> closeBracket: aCharacter [
+	"The line does not end with a comment any more."
+
+	codeStream nextPut: aCharacter.
+	isLineEndedByComment := false
+]
+
 { #category : 'accessing' }
 EFFormatter >> codeStream [
 	^ codeStream
@@ -1076,15 +1088,151 @@ EFFormatter >> codeStream: anObject [
 	codeStream := anObject
 ]
 
+{ #category : 'private - comments' }
+EFFormatter >> commentsAfter: aNode [
+	"Answer the comments of aNode that are after it in the original source, its parentheses included."
+
+	^ aNode comments select: [ :each | each start > aNode stop ]
+]
+
+{ #category : 'private - comments' }
+EFFormatter >> commentsAfterPragmaAt: anIndex of: aMethodNode [
+	"Answer the comments between a pragma and the next one, or the body when it is the last one."
+
+	| pragmas |
+	pragmas := aMethodNode pragmas.
+	(self havePositions: pragmas) ifFalse: [ ^ #(  ) ].
+	^ aMethodNode comments select: [ :each |
+		  each start > (pragmas at: anIndex) start and: [ anIndex = pragmas size or: [ each start < (pragmas at: anIndex + 1) start ] ] ]
+]
+
+{ #category : 'private - comments' }
+EFFormatter >> commentsAfterSelectorInside: aNode [
+	"Answer the comments inside aNode that are not written before a selector."
+
+	aNode isMessage ifFalse: [ ^ self commentsInside: aNode ].
+	^ (self commentsInside: aNode) reject: [ :each | each start < (self selectorStartOf: aNode) ]
+]
+
+{ #category : 'private - comments' }
+EFFormatter >> commentsBefore: aNode [
+	"Answer the comments that are before aNode in the original source, as in ^ ""why"" aNode.
+	The comments that are before an opening parenthesis belong to the first node inside the parentheses."
+
+	| candidates |
+	candidates := (self needsParenthesisFor: aNode)
+		              ifTrue: [ (self firstNodeOf: aNode) comments ]
+		              ifFalse: [ aNode comments ].
+	^ candidates select: [ :each | each start < aNode start and: [ (self isComment: each beforeParenthesesAround: aNode) not ] ]
+]
+
+{ #category : 'private - comments' }
+EFFormatter >> commentsBeforePragmasOf: aMethodNode [
+
+	(aMethodNode pragmas isEmpty or: [ (self havePositions: aMethodNode pragmas) not ]) ifTrue: [ ^ aMethodNode comments ].
+	^ aMethodNode comments select: [ :each | each start < aMethodNode pragmas first start ]
+]
+
+{ #category : 'private - comments' }
+EFFormatter >> commentsBeforeSelectorOf: aMessageNode [
+	"Answer the comments between the receiver and the selector of aMessageNode, as in a foo ""why"" bar baz. The parser gives them to the last message of a chain of unary messages."
+
+	| comments message |
+	comments := OrderedCollection new.
+	message := aMessageNode.
+	[
+	comments addAll: (message comments select: [ :each |
+			 each start > aMessageNode receiver stop and: [ each start < (self selectorStartOf: aMessageNode) ] ]).
+	message parent isNotNil and: [ message parent isMessage and: [ message parent receiver == message ] ] ] whileTrue: [ message := message parent ].
+	^ comments
+]
+
+{ #category : 'private - comments' }
+EFFormatter >> commentsEndingStatement: aNode [
+	"Answer the comments that follow all the code of aNode, its parentheses included."
+
+	| lastPart comments |
+	comments := self commentsAfter: aNode.
+	lastPart := self lastPartOf: aNode.
+	(lastPart isNil or: [ self needsParenthesisFor: aNode ]) ifTrue: [ ^ comments ].
+	^ (self commentsEndingStatement: lastPart) , comments
+]
+
+{ #category : 'private - comments' }
+EFFormatter >> commentsInLiteralArray: aLiteralArrayNode [
+	"Answer the comments between the elements of aLiteralArrayNode. The parser gives the comments of nested literal arrays to the outermost one."
+
+	| outermost nested |
+	outermost := aLiteralArrayNode.
+	[ outermost parent isNotNil and: [ outermost parent isLiteralArray ] ] whileTrue: [ outermost := outermost parent ].
+	outermost comments ifEmpty: [ ^ #(  ) ].
+	nested := aLiteralArrayNode contents select: [ :each | each isLiteralArray ].
+	^ outermost comments select: [ :comment |
+		  (comment start between: aLiteralArrayNode start and: aLiteralArrayNode stop) and: [
+			  nested noneSatisfy: [ :each | comment start between: each start and: each stop ] ] ]
+]
+
+{ #category : 'private - comments' }
+EFFormatter >> commentsInside: aNode [
+	"Answer the comments of aNode that are between its first and its last characters in the original source, its parentheses included."
+
+	^ aNode comments select: [ :each | each start between: aNode start and: aNode stop ]
+]
+
+{ #category : 'private - comments' }
+EFFormatter >> commentsOnSemicolonLineBefore: aCascadedMessage [
+	"Answer the comments that end the line of the semicolon preceding aCascadedMessage."
+
+	| comments |
+	comments := self commentsInside: aCascadedMessage.
+	comments := comments copyFrom: 1 to: (comments
+			            detectIndex: [ :each | (self newLinesBeforeStartingAt: each start) > 0 ]
+			            ifNone: [ comments size + 1 ]) - 1.
+	^ (comments isNotEmpty and: [ self isFollowedByNewLine: comments last ])
+		  ifTrue: [ comments ]
+		  ifFalse: [ #(  ) ]
+]
+
 { #category : 'private' }
 EFFormatter >> currentLineLength [
 	^ codeStream position - lineStart
 ]
 
-{ #category : 'private - formatting' }
-EFFormatter >> decrementIdentation [
+{ #category : 'testing' }
+EFFormatter >> endsReceiver: aNode [
+	"Answer whether the code that follows aNode is the selector of a message."
 
-	 indent := indent - 1
+	| parent |
+	parent := aNode parent ifNil: [ ^ false ].
+	(parent isMessage and: [ parent receiver == aNode ]) ifTrue: [ ^ true ].
+	^ (self lastPartOf: parent) == aNode and: [ (self needsParenthesisFor: parent) not and: [ self endsReceiver: parent ] ]
+]
+
+{ #category : 'private - comments' }
+EFFormatter >> endsStatement: aNode [
+	"Answer whether no code of the statement containing aNode follows aNode. The comments after such a node are written after the period."
+
+	| parent |
+	parent := aNode parent ifNil: [ ^ false ].
+	(parent isSequence or: [ parent isDynamicArray ]) ifTrue: [ ^ true ].
+	^ (self lastPartOf: parent) == aNode and: [ (self needsParenthesisFor: parent) not and: [ self endsStatement: parent ] ]
+]
+
+{ #category : 'private - comments' }
+EFFormatter >> firstNodeOf: aNode [
+
+	^ (self firstPartOf: aNode)
+		  ifNil: [ aNode ]
+		  ifNotNil: [ :part | self firstNodeOf: part ]
+]
+
+{ #category : 'private - comments' }
+EFFormatter >> firstPartOf: aNode [
+	"Answer the node that starts the code of aNode, nil when it is not another node."
+
+	(aNode isMessage or: [ aNode isCascade ]) ifTrue: [ ^ aNode receiver ].
+	aNode isAssignment ifTrue: [ ^ aNode variable ].
+	^ nil
 ]
 
 { #category : 'private - formatting' }
@@ -1099,37 +1247,41 @@ EFFormatter >> firstSeparatorShouldNotPassLine: aMessageNode [
 { #category : 'public interface' }
 EFFormatter >> format: aParseTree [
 
-	self initializeCodeStream.
-	originalSource := aParseTree source.
+	self startFormatting: aParseTree.
 	self visitNode: aParseTree.
 	mustSkip ifTrue: [ ^ originalSource ].
+	"The comments that end a statement are written by the node containing it. Nobody writes them when the statement is formatted alone."
+	(self formatCommentCloseToStatements and: [ self endsStatement: aParseTree ]) ifTrue: [
+		self formatComments: (self commentsEndingStatement: aParseTree) ].
 	^ codeStream contents
 ]
 
 { #category : 'private - formatting' }
 EFFormatter >> formatArray: anArrayNode [
-	| current |
-	codeStream nextPutAll: self spacesInsideArray.
-	(anArrayNode statements
-		reject: [ :each | each class = OCLiteralValueNode ])
-		ifEmpty: [ anArrayNode statements
-				do: [ :each | 
-					current := each.
-					self visitNode: each ]
-				separatedBy: [ (self isLineTooLongWithNode: current)
+
+	| statements |
+	statements := anArrayNode statements.
+	"A comment before the first element can end its line."
+	isLineEndedByComment
+		ifTrue: [ self indentAround: [ self newLine ] ]
+		ifFalse: [ codeStream nextPutAll: self spacesInsideArray ].
+	(statements allSatisfy: [ :each | each class = OCLiteralValueNode and: [ each comments isEmpty ] ])
+		ifTrue: [ statements doWithIndex: [ :each :index |
+				index > 1 ifTrue: [
+					(self isLineTooLongWithNode: each)
 						ifTrue: [ codeStream nextPutAll: self spacesBeforeDotInDynamicArray; nextPut: $..
 							self newLine ]
 						ifFalse: [ codeStream nextPutAll: self spacesBeforeDotInDynamicArray ; nextPutAll: '. ' ] 
-						"here there is something wrong since we should also be able to put a space in front"] ]
-		ifNotEmpty: [ anArrayNode statements size > 1
+						"here there is something wrong since we should also be able to put a space in front" ].
+				self visitNode: each ] ]
+		ifFalse: [ statements size > 1
 				ifTrue: [ self
 						indentAround: [ 
 							"I do not get why we do not have a property to decide if we emit or not the line" 
 							"with the introduction of formatArrayBody: we may remove formatSingleArrayElement"
-							self
-								newLine;
-								formatArrayBody: anArrayNode ] ]
-				ifFalse: [ self formatSingleArrayElement: anArrayNode statements first ] ].
+							self isAtLineStart ifFalse: [ self newLine ].
+							self formatArrayBody: anArrayNode ] ]
+				ifFalse: [ self formatSingleArrayElement: statements first ] ].
 	codeStream nextPutAll: self spacesInsideArray
 ]
 
@@ -1187,26 +1339,23 @@ EFFormatter >> formatBlock2: aBlockNode [
 { #category : 'private - formatting' }
 EFFormatter >> formatBlock: aBlockNode [
 	" see formatBlock2: for a possible alternate and faster definition."
+
 	| isMultiline |
-	
-	isMultiline := self willBeMultiline: aBlockNode body.
-	isMultiline ifTrue: [ self incrementIdentation ].
+	isMultiline := self isMultilineBlock: aBlockNode.
+	self indentAround: [
+			(self isEmptyBlock: aBlockNode) ifFalse: [ codeStream nextPutAll: self spacesInsideBlocksString ].
 
-	(self isEmptyBlock: aBlockNode) ifFalse: [ codeStream nextPutAll: self spacesInsideBlocksString ].
+			self formatBlockArgumentsFor: aBlockNode.
+			self formatBlockCommentFor: aBlockNode.
 
-	self formatBlockArgumentsFor: aBlockNode.
-	self formatBlockCommentFor: aBlockNode.
+			((isMultiline or: [ self isLineTooLongWithNode: aBlockNode body ]) and: [ self shouldPassNewLineAfterHeadOfBlock: aBlockNode ])
+				ifTrue: [ self isAtLineStart ifFalse: [ self newLine ] ].
 
-	((isMultiline or: [ self isLineTooLongWithNode: aBlockNode body ])
-		 and: [ self shouldPassNewLineAfterHeadOfBlock: aBlockNode ])
-		ifTrue: [ self newLine ].
+			self visitSequenceNode: aBlockNode body.
 
-	self visitSequenceNode: aBlockNode body.
-
-	(self lineUpBlockBrackets and: [ isMultiline ])
-		ifTrue: [ self newLine ]
-		ifFalse: [ codeStream nextPutAll: self spacesInsideBlocksString ].
-	isMultiline ifTrue: [ self decrementIdentation ].
+			(self lineUpBlockBrackets and: [ isMultiline ])
+				ifTrue: [ self newLine ]
+				ifFalse: [ codeStream nextPutAll: self spacesInsideBlocksString ] ]
 ]
 
 { #category : 'private - formatting' }
@@ -1220,16 +1369,38 @@ EFFormatter >> formatBlockArgumentsFor: aBlockNode [
 		onAnotherLine ifTrue: [ self newLine ].
 		each isParseError ifFalse: [ codeStream nextPut: $: ].
 		each acceptVisitor: self.
-		self formatCommentCloseToStatements ifTrue: [
-			self spaceAndFormatComments: each ].
+		self formatCommentsFor: each.
 		self space ].
 	codeStream nextPutAll: '| '
 ]
 
 { #category : 'private - formatting' }
 EFFormatter >> formatBlockCommentFor: aBlockNode [
-  aBlockNode comments do: [:each |  self basicFormatCommentFor: each.
-        (self isNonEmptySingleLineBlock: aBlockNode) ifTrue: [ self space ] ]
+
+	| comments |
+	comments := self commentsInside: aBlockNode.
+	comments ifEmpty: [ ^ self ].
+	self formatComments: comments.
+	(self isNonEmptySingleLineBlock: aBlockNode) ifTrue: [ self space ]
+]
+
+{ #category : 'private - formatting' }
+EFFormatter >> formatCascadedMessage: aMessageNode [
+
+	self formatCommentsBeforeSelectorOf: aMessageNode.
+	self
+		formatSelectorAndArguments: aMessageNode
+		firstSeparator: [  ]
+		restSeparator: ((self isMultiLineMessage: aMessageNode)
+				 ifTrue: [ [ self newLine ] ]
+				 ifFalse: [ [ self space ] ]).
+	self formatCommentsAfter: aMessageNode
+]
+
+{ #category : 'private - formatting' }
+EFFormatter >> formatComment: aComment [
+
+	self placeComment: aComment around: [ self basicFormatCommentFor: aComment ]
 ]
 
 { #category : 'accessing' }
@@ -1243,8 +1414,66 @@ EFFormatter >> formatCommentCloseToStatements: aBoolean [
 ]
 
 { #category : 'private - formatting' }
+EFFormatter >> formatComments: aCollection [
+
+	aCollection do: [ :each | self formatComment: each ]
+]
+
+{ #category : 'private - formatting' }
+EFFormatter >> formatCommentsAfter: aNode [
+	"The comments after the last node of a statement are written with the statement, see formatStatementCommentsFor:."
+
+	(self formatCommentCloseToStatements and: [ self endsStatement: aNode ]) ifTrue: [ ^ self ].
+	self formatComments: (self commentsAfter: aNode)
+]
+
+{ #category : 'private - formatting' }
+EFFormatter >> formatCommentsBefore: aNode [
+
+	| comments |
+	comments := self commentsBefore: aNode.
+	comments ifEmpty: [ ^ self ].
+	self
+		formatComments: comments;
+		space
+]
+
+{ #category : 'private - formatting' }
+EFFormatter >> formatCommentsBeforeSelectorOf: aCascadedMessage [
+
+	| comments |
+	comments := (self commentsInside: aCascadedMessage) copyWithoutAll: (self commentsOnSemicolonLineBefore: aCascadedMessage).
+	comments ifEmpty: [ ^ self ].
+	self
+		formatComments: comments;
+		space
+]
+
+{ #category : 'private - formatting' }
 EFFormatter >> formatCommentsFor: aNode [
-  aNode comments do: [:each |  self basicFormatCommentFor: each ]
+
+	self formatComments: aNode comments
+]
+
+{ #category : 'private - formatting' }
+EFFormatter >> formatLiteralArrayBody: aLiteralArrayNode [
+
+	| comments elements |
+	comments := self commentsInLiteralArray: aLiteralArrayNode.
+	elements := aLiteralArrayNode contents.
+	elements ifEmpty: [ ^ self formatComments: comments ].
+	(comments select: [ :each | each start < elements first start ]) ifNotEmpty: [ :firstComments |
+		self
+			formatComments: firstComments;
+			space ].
+	elements doWithIndex: [ :each :index |
+		index > 1 ifTrue: [
+			(self isLineTooLongWithNode: each)
+				ifTrue: [ self newLine ]
+				ifFalse: [ self space ] ].
+		self visitNode: each.
+		self formatComments: (comments select: [ :comment |
+				 comment start > each start and: [ index = elements size or: [ comment start < (elements at: index + 1) start ] ] ]) ]
 ]
 
 { #category : 'private' }
@@ -1257,24 +1486,24 @@ EFFormatter >> formatMessageNode: aMessageNode [
 
 { #category : 'private - formatting' }
 EFFormatter >> formatMethodBodyFor: aMethodNode [
-	self
-		indentAround:
-			[ 
-			self newLines: (aMethodNode comments 
-									ifEmpty: [ self numberOfNewLinesAfterMethodSignature ] 
-			 						ifNotEmpty: [ self numberOfNewLinesAfterMethodSignatureWithMethodComment ]).
-			self formatMethodCommentFor: aMethodNode.
-			self formatPragmasFor: aMethodNode.
-			self visitNode: aMethodNode body ]
+
+	self indentAround: [
+		self newLines: ((self commentsBeforePragmasOf: aMethodNode)
+				 ifEmpty: [ self numberOfNewLinesAfterMethodSignature ]
+				 ifNotEmpty: [ self numberOfNewLinesAfterMethodSignatureWithMethodComment ]).
+		self formatMethodComments: (self commentsBeforePragmasOf: aMethodNode).
+		self formatPragmasFor: aMethodNode.
+		self visitNode: aMethodNode body ]
 ]
 
 { #category : 'private - formatting' }
-EFFormatter >> formatMethodCommentFor: aMethodNode [
-  aMethodNode comments do: [:each |  
-				self useBasicCommentFormat 
-					ifTrue: [ self basicFormatCommentFor: each ] 
-					ifFalse: [ self resizeCommentFor: each startingAt: 0 ].
-        		self newLines: self numberOfNewLinesAfterMethodComment ]
+EFFormatter >> formatMethodComments: aCollection [
+
+	aCollection do: [ :each |
+		self useBasicCommentFormat
+			ifTrue: [ self basicFormatCommentFor: each ]
+			ifFalse: [ self resizeCommentFor: each startingAt: 0 ].
+		self newLines: self numberOfNewLinesAfterMethodComment ]
 ]
 
 { #category : 'private - formatting' }
@@ -1289,17 +1518,26 @@ EFFormatter >> formatMethodPatternFor: aMethodNode [
 
 { #category : 'private - formatting' }
 EFFormatter >> formatPragmasFor: aMethodNode [
+	"The comments on the line of a pragma stay there, the others are written as the method comment."
 
-	aMethodNode pragmas do: [ :each |
+	aMethodNode pragmas doWithIndex: [ :each :index |
+		| comments sameLineComments |
 		each acceptVisitor: self.
-		self newLine ]
+		comments := self commentsAfterPragmaAt: index of: aMethodNode.
+		sameLineComments := comments copyFrom: 1 to: (comments
+				                    detectIndex: [ :comment | (self newLinesBeforeStartingAt: comment start) > 0 ]
+				                    ifNone: [ comments size + 1 ]) - 1.
+		self
+			formatComments: sameLineComments;
+			newLine;
+			formatMethodComments: (comments allButFirst: sameLineComments size) ]
 ]
 
 { #category : 'private - formatting' }
 EFFormatter >> formatSelectorAndArguments: aMessageNode [
 	"We are formatting a message and here we are about to format the message selector and its arguments."
 
-	| isMultilineMessage hasMultiLineArguments multilineArgumentBeforeAnotherArgument |
+	| isMultilineMessage multilineArgumentBeforeAnotherArgument |
 	
 	"we should not format methods performing #ffiCall:"
 	
@@ -1311,13 +1549,8 @@ EFFormatter >> formatSelectorAndArguments: aMessageNode [
 		                                          aMessageNode.
 	isMultilineMessage := (self isMultiLineMessage: aMessageNode) or: [
 		                      multilineArgumentBeforeAnotherArgument ].
-	hasMultiLineArguments := self hasAMultiLineMessageArgument:
-		                         aMessageNode arguments.
 	self
-		indent: (((isMultilineMessage or: [ hasMultiLineArguments ]) and: [
-				  aMessageNode isKeyword ])
-				 ifTrue: [ self indentsForKeywords ]
-				 ifFalse: [ 0 ])
+		indent: (self indentsForSelectorOf: aMessageNode isMultiline: isMultilineMessage)
 		around: [
 			self
 				formatSelectorAndArguments: aMessageNode
@@ -1349,6 +1582,16 @@ EFFormatter >> formatSelectorAndArguments: aMessageNode firstSeparator: firstBlo
 ]
 
 { #category : 'private - formatting' }
+EFFormatter >> formatSemicolonBefore: aCascadedMessage [
+
+	codeStream nextPut: $;.
+	self formatComments: (self commentsOnSemicolonLineBefore: aCascadedMessage).
+	self newLineAfterCascade
+		ifTrue: [ self newLine ]
+		ifFalse: [ self space ]
+]
+
+{ #category : 'private - formatting' }
 EFFormatter >> formatSequenceNodeStatementsFor: aSequenceNode [
 	| statements |
 	statements := aSequenceNode statements.
@@ -1374,24 +1617,21 @@ EFFormatter >> formatSequenceNodeStatementsFor: aSequenceNode [
 EFFormatter >> formatSingleArrayElement: aNode [ 
 	"Imagine that you have {1 factorial}, you do not want an ending period. This method is only invoked on the last array element."
 	
-	self visitNode: aNode
+	self visitNode: aNode.
+	self formatStatementCommentsFor: aNode
 ]
 
 { #category : 'private - formatting' }
 EFFormatter >> formatStatementCommentsFor: aStatementNode [
-	self formatCommentCloseToStatements
-		ifFalse: [ ^ self ].
-	aStatementNode statementComments
-		do:
-			[ :each | 
-			| count |
-			count := self newLinesBeforeStartingAt: each start.
-			self retainBlankLinesBeforeComments & (count > 0)
-				ifTrue: [ self newLines: count ]
-				ifFalse: [ self space ].
+	"The settings about statements, not the comments, decide where the next statement starts."
+
+	self formatCommentCloseToStatements ifFalse: [ ^ self ].
+	(self commentsEndingStatement: aStatementNode) do: [ :each |
+		self placeComment: each around: [
 			self useBasicCommentFormat
 				ifTrue: [ self basicFormatCommentFor: each ]
-				ifFalse: [ self resizeCommentFor: each startingAt: self currentLineLength ]]
+				ifFalse: [ self resizeCommentFor: each startingAt: self currentLineLength ] ] ].
+	isLineEndedByComment := false
 ]
 
 { #category : 'private' }
@@ -1413,15 +1653,26 @@ EFFormatter >> formatTemporariesFor: aSequenceNode [
 	self newLines: self numberOfNewLinesAfterTemporaries
 ]
 
+{ #category : 'private - formatting' }
+EFFormatter >> formatWithoutCommentsAround: aNode [
+	"Answer the code of aNode without the comments that are before or after it: they have no influence on the layout chosen for aNode."
+
+	self startFormatting: aNode.
+	self visitNodeInParentheses: aNode.
+	mustSkip ifTrue: [ ^ originalSource ].
+	^ codeStream contents
+]
+
 { #category : 'private' }
 EFFormatter >> formattedSourceFor: aNode [
 
 	^ lookAheadCode at: aNode ifAbsentPut: [ 
 		  self class new
 			indent: self indent;
+			lineIndent: self lineIndent;
 			installNewContext: context;
 			lookAheadCode: lookAheadCode;
-			format: aNode ]
+			formatWithoutCommentsAround: aNode ]
 ]
 
 { #category : 'private' }
@@ -1444,16 +1695,27 @@ EFFormatter >> hasAMultiLineMessageArgument: anArgumentsCollection [
   ^anArgumentsCollection anySatisfy: [:each |  self isInCascadeNode ifTrue: [ self indent: 0 around: [ self willBeMultiline: each ] ] ifFalse: [ self indent: self indentsForKeywords + 1 around: [ self willBeMultiline: each ] ] ]
 ]
 
+{ #category : 'testing' }
+EFFormatter >> hasCommentBetweenArguments: aMessageNode [
+
+	| arguments |
+	arguments := aMessageNode arguments.
+	arguments size > 1 ifFalse: [ ^ false ].
+	^ (arguments allButLast anySatisfy: [ :each | (self commentsEndingStatement: each) isNotEmpty ]) or: [
+		  arguments allButFirst anySatisfy: [ :each | (self commentsBefore: each) isNotEmpty ] ]
+]
+
+{ #category : 'private - comments' }
+EFFormatter >> havePositions: aCollectionOfPragmas [
+	"The pragmas added by a program have no position in the original source."
+
+	^ (aCollectionOfPragmas allSatisfy: [ :each | each start > 0 ]) and: [ aCollectionOfPragmas isSortedBy: [ :a :b | a start <= b start ] ]
+]
+
 { #category : 'private' }
 EFFormatter >> headOfBlockNotEmpty: aBlockNode [
 
 	^ aBlockNode arguments isNotEmpty or: [aBlockNode comments isNotEmpty]
-]
-
-{ #category : 'private - formatting' }
-EFFormatter >> incrementIdentation [
-
-	 indent := indent + 1
 ]
 
 { #category : 'accessing' }
@@ -1468,9 +1730,16 @@ EFFormatter >> indent: anInteger [
 ]
 
 { #category : 'private' }
-EFFormatter >> indent: anInteger around: aBlock [ 
-	self indent: self indent + anInteger.
-	^aBlock ensure: [self indent: self indent - anInteger]
+EFFormatter >> indent: anInteger around: aBlock [
+	"Indent the lines started in aBlock by anInteger levels from the line being written, not from the enclosing constructs.
+	Constructs that open on the same line, such as a keyword message and its block argument, share their levels, so a line is never indented more than anInteger levels deeper than the line its construct starts on."
+
+	| previousIndent |
+	previousIndent := indent.
+	indent := indent < lineIndent
+		ifTrue: [ indent + anInteger ]
+		ifFalse: [ indent max: lineIndent + anInteger ].
+	^ aBlock ensure: [ indent := previousIndent ]
 ]
 
 { #category : 'private' }
@@ -1530,6 +1799,21 @@ EFFormatter >> indentsForKeywords: anInteger [
 	context indentsForKeywords: anInteger
 ]
 
+{ #category : 'private' }
+EFFormatter >> indentsForSelectorOf: aMessageNode isMultiline: isMultiline [
+	"Answer how many levels the lines after the receiver of aMessageNode are indented."
+
+	"After a comment ending the line of the receiver, the selector starts a new line."
+	isLineEndedByComment ifTrue: [ ^ self indentsForKeywords ].
+	aMessageNode isKeyword ifTrue: [
+		^ (isMultiline or: [ self hasAMultiLineMessageArgument: aMessageNode arguments ])
+			  ifTrue: [ self indentsForKeywords ]
+			  ifFalse: [ 0 ] ].
+	^ (isMultiline and: [ aMessageNode isBinary and: [ self startsStatement: aMessageNode ] ])
+		  ifTrue: [ 1 ]
+		  ifFalse: [ 0 ]
+]
+
 { #category : 'initialization' }
 EFFormatter >> initialize [
 
@@ -1555,7 +1839,9 @@ EFFormatter >> initialize [
 { #category : 'initialization' }
 EFFormatter >> initializeCodeStream [
 
-  codeStream := ReadWriteStream on: (String new: 256)
+	codeStream := ReadWriteStream on: (String new: 256).
+	lineCodeStart := 0.
+	isLineEndedByComment := false
 ]
 
 { #category : 'initialization' }
@@ -1573,15 +1859,49 @@ EFFormatter >> installNewContext: aContext [
 	context := aContext
 ]
 
+{ #category : 'testing' }
+EFFormatter >> isArgument: aNode [
+
+	^ aNode parent isNotNil and: [ aNode parent isMessage and: [ aNode parent receiver ~~ aNode ] ]
+]
+
+{ #category : 'private' }
+EFFormatter >> isAtLineStart [
+	"Answer whether only the indentation is written on the current line."
+
+	^ codeStream position = lineCodeStart
+]
+
+{ #category : 'private - comments' }
+EFFormatter >> isComment: aComment beforeParenthesesAround: aNode [
+	"Answer whether aComment is before a parenthesis opened for an expression that starts with aNode.
+	The messages of a cascade share their receiver, whose parent is any of them."
+
+	| parent |
+	parent := aNode parent ifNil: [ ^ false ].
+	(parent isCascade or: [ (self firstPartOf: parent) == aNode ]) ifFalse: [ ^ false ].
+	^ ((self needsParenthesisFor: parent) and: [ aComment start < parent start ]) or: [ self isComment: aComment beforeParenthesesAround: parent ]
+]
+
 { #category : 'private - formatting' }
 EFFormatter >> isEmptyBlock: aBlockNode [
 
-	^ (aBlockNode arguments isEmpty and: [
-		   aBlockNode body statements isEmpty ]) and: [
-		  aBlockNode comments isEmpty ]
+	^ aBlockNode arguments isEmpty and: [ aBlockNode body statements isEmpty and: [ (self commentsInside: aBlockNode) isEmpty ] ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'private' }
+EFFormatter >> isFollowedByNewLine: aComment [
+	"Answer whether aComment ends its line in the original source."
+
+	| index |
+	(originalSource isNil or: [ aComment stop isNil ]) ifTrue: [ ^ false ].
+	index := aComment stop + 1.
+	[ index <= originalSource size and: [ (originalSource at: index) = Character space or: [ (originalSource at: index) = Character tab ] ] ]
+		whileTrue: [ index := index + 1 ].
+	^ index <= originalSource size and: [ (originalSource at: index) isSeparator ]
+]
+
+{ #category : 'testing' }
 EFFormatter >> isInCascadeNode [
 	^ isInCascadeNode
 ]
@@ -1607,17 +1927,20 @@ EFFormatter >> isLineTooLongWithNode: aNode [
 EFFormatter >> isLineTooLongWithString: aString [
 	"Is the length of the current line + the length of the first fragment of code until a new line is >= the max line length"
 	
-	^ self currentLineLength + (aString indexOf: Character cr ifAbsent: [ aString size ])
+	^ self currentLineLength + (aString indexOfAnyOf: CharacterSet crlf ifAbsent: [ aString size ])
 		>= self maxLineLength
 ]
 
 { #category : 'private' }
 EFFormatter >> isMultiLineMessage: aMessageNode [
-	(self multiLineMessages includes: aMessageNode selector)
+	
+	(self multiLineMessages includes: aMessageNode selector asString)
 		ifTrue: [ ^ true ].
-	(self oneLineMessages includes: aMessageNode selector)
+	(self oneLineMessages includes: aMessageNode selector asString)
 		ifTrue: [ ^ false ].
 	self numberOfArgumentsForMultiLine <= aMessageNode arguments size
+		ifTrue: [ ^ true ].
+	(self hasCommentBetweenArguments: aMessageNode)
 		ifTrue: [ ^ true ].
 	aMessageNode isUnary
 		ifTrue: [ ^ self isLineTooLongWithString: aMessageNode selector asString ].
@@ -1625,8 +1948,19 @@ EFFormatter >> isMultiLineMessage: aMessageNode [
 ]
 
 { #category : 'private' }
+EFFormatter >> isMultilineBlock: aBlockNode [
+	"A block is on several lines when its body is or when a comment of its head is alone on its line or ends its line."
+
+	(self willBeMultiline: aBlockNode body) ifTrue: [ ^ true ].
+	aBlockNode body statements ifEmpty: [ ^ false ].
+	^ (self commentsInside: aBlockNode) anySatisfy: [ :each |
+		  ((self newLinesBeforeStartingAt: each start) > 0 or: [ self isFollowedByNewLine: each ]) and: [ self retainBlankLinesBeforeComments ] ]
+]
+
+{ #category : 'private' }
 EFFormatter >> isNonEmptySingleLineBlock: aBlockNode [
-  ^((self willBeMultiline: aBlockNode body) or: [ aBlockNode body statements isEmpty ]) not
+
+	^ ((self isMultilineBlock: aBlockNode) or: [ aBlockNode body statements isEmpty ]) not
 ]
 
 { #category : 'accessing' }
@@ -1645,6 +1979,28 @@ EFFormatter >> keepBlockInMessage [
 { #category : 'accessing' }
 EFFormatter >> keepBlockInMessage: aBoolean [
 	context keepBlockInMessage: aBoolean
+]
+
+{ #category : 'private - comments' }
+EFFormatter >> lastPartOf: aNode [
+	"Answer the node that ends the code of aNode, nil when it is not another node."
+
+	aNode isMessage ifTrue: [ ^ aNode arguments ifEmpty: [ nil ] ifNotEmpty: [ :arguments | arguments last ] ].
+	aNode isCascade ifTrue: [ ^ aNode messages last ].
+	(aNode isAssignment or: [ aNode isReturn ]) ifTrue: [ ^ aNode value ].
+	^ nil
+]
+
+{ #category : 'accessing' }
+EFFormatter >> lineIndent [
+
+	^ lineIndent
+]
+
+{ #category : 'accessing' }
+EFFormatter >> lineIndent: anInteger [
+
+	lineIndent := anInteger
 ]
 
 { #category : 'accessing' }
@@ -1725,8 +2081,8 @@ EFFormatter >> multiLineMessages [
 ]
 
 { #category : 'accessing' }
-EFFormatter >> multiLineMessages: anArray [
-	context multiLineMessages: anArray
+EFFormatter >> multiLineMessages: aString [
+	context multiLineMessages: aString
 ]
 
 { #category : 'private' }
@@ -1828,10 +2184,14 @@ EFFormatter >> newLineBeforeFirstKeyword: aBoolean [
 EFFormatter >> newLines: anInteger [
 	"Add a number of new lines and in addition store the position of the latest new lines in the stream so that latter we can compute the current line length."
 
-	anInteger > 0 ifTrue: [ self cleanSpacesAtTheEnd ].
-	anInteger timesRepeat: [ codeStream cr ].
+	anInteger > 0 ifTrue: [
+		self cleanSpacesAtTheEnd.
+		isLineEndedByComment := false ].
+	anInteger timesRepeat: [ codeStream newLine ].
 	lineStart := codeStream position.
-	self indentTimesRepeat: self indent
+	lineIndent := self indent.
+	self indentTimesRepeat: self indent.
+	lineCodeStart := codeStream position
 ]
 
 { #category : 'private' }
@@ -1963,8 +2323,8 @@ EFFormatter >> oneLineMessages [
 ]
 
 { #category : 'accessing' }
-EFFormatter >> oneLineMessages: anArray [
-	context oneLineMessages: anArray
+EFFormatter >> oneLineMessages: aString [
+	context oneLineMessages: aString
 ]
 
 { #category : 'accessing' }
@@ -1985,6 +2345,27 @@ EFFormatter >> periodAtEndOfMethod [
 { #category : 'accessing' }
 EFFormatter >> periodAtEndOfMethod: aBoolean [
 	context periodAtEndOfMethod: aBoolean
+]
+
+{ #category : 'private - formatting' }
+EFFormatter >> placeComment: aComment around: aBlock [
+	"Evaluate aBlock, that writes aComment, where aComment is in the original source: on its own line or after the code that precedes it."
+
+	self isAtLineStart ifFalse: [
+		| count |
+		count := self newLinesBeforeStartingAt: aComment start.
+		(count > 0 and: [ self retainBlankLinesBeforeComments ])
+			ifTrue: [ self newLines: count ]
+			ifFalse: [ (' (' includes: codeStream peekLast) ifFalse: [ self space ] ] ].
+	aBlock value.
+	isLineEndedByComment := (self isFollowedByNewLine: aComment) and: [ self retainBlankLinesBeforeComments ]
+]
+
+{ #category : 'private - comments' }
+EFFormatter >> placesItsComments: aNode [
+	"Answer whether the method formatting aNode writes the comments that are inside it."
+
+	^ aNode isMethod or: [ aNode isSequence or: [ aNode isBlock or: [ aNode isDynamicArray or: [ aNode isLiteralArray ] ] ] ]
 ]
 
 { #category : 'private' }
@@ -2064,10 +2445,10 @@ EFFormatter >> resizeCommentFor: aComment startingAt: anIndex [
 EFFormatter >> resizeStringDependingOnWindowSizeFor: aComment [
 	| resizedComment |
 	resizedComment := (aComment contents escapeCharacter: $") withNoLineLongerThan: self maxLineLength.
-	resizedComment do: [ :each | 
-		codeStream nextPut: each.
-		each = Character cr
-			ifTrue: [ self indentTimesRepeat: self indent  ] ]
+	resizedComment lineIndicesDo: [ :start :endWithoutDelimiters :end |
+		codeStream nextPutAll: (resizedComment copyFrom: start to: end).
+		end > endWithoutDelimiters
+			ifTrue: [ self indentTimesRepeat: self indent ] ]
 ]
 
 { #category : 'accessing' }
@@ -2100,6 +2481,12 @@ EFFormatter >> selectorAndArgumentCombinedMaxSize: anInteger [
 	context selectorAndArgumentCombinedMaxSize: anInteger
 ]
 
+{ #category : 'private - comments' }
+EFFormatter >> selectorStartOf: aMessageNode [
+
+	^ aMessageNode keywordsPositions first
+]
+
 { #category : 'private - formatting' }
 EFFormatter >> shouldPassNewLineAfterHeadOfBlock: aBlockNode [
 	^  aBlockNode headIsNotEmpty or: [ self keepBlockInMessage ]
@@ -2107,13 +2494,11 @@ EFFormatter >> shouldPassNewLineAfterHeadOfBlock: aBlockNode [
 
 { #category : 'private' }
 EFFormatter >> space [
-	codeStream space
-]
+	"The code that follows a comment ending its line starts on a new line."
 
-{ #category : 'private - formatting' }
-EFFormatter >> spaceAndFormatComments: aNode [
-	aNode comments ifNotEmpty: [ self space ].
-	self formatCommentsFor: aNode
+	isLineEndedByComment
+		ifTrue: [ self newLine ]
+		ifFalse: [ codeStream space ]
 ]
 
 { #category : 'accessing' }
@@ -2142,6 +2527,26 @@ EFFormatter >> spacesInsideParenthesesString [
 	^ context spacesInsideParenthesesString
 ]
 
+{ #category : 'private - formatting' }
+EFFormatter >> startFormatting: aNode [
+
+	self initializeCodeStream.
+	lineIndent ifNil: [ lineIndent := indent ].
+	originalSource := aNode source
+]
+
+{ #category : 'testing' }
+EFFormatter >> startsStatement: aMessageNode [
+	"Answer whether the text of a statement starts with aMessageNode. Then nothing before it, such as an assignment, a return or a parenthesis, aligns its next lines."
+
+	| node |
+	node := aMessageNode.
+	[ node parent isNotNil and: [ node parent isMessage and: [ node parent receiver == node ] ] ] whileTrue: [
+		(self needsParenthesisFor: node) ifTrue: [ ^ false ].
+		node := node parent ].
+	^ node parent isNotNil and: [ node parent isSequence ]
+]
+
 { #category : 'accessing' }
 EFFormatter >> useBasicCommentFormat [ 
 	^ context useBasicCommentFormat
@@ -2160,15 +2565,19 @@ EFFormatter >> visitAnnotationMarkNode: aRBAnnotationValueNode [
 
 { #category : 'visiting' }
 EFFormatter >> visitArrayNode: anArrayNode [
-	self bracketWith: '{}' around: [ self formatArray: anArrayNode ]
+
+	self bracketWith: '{}' around: [
+		self indentAround: [ self formatComments: (self commentsInside: anArrayNode) ].
+		self formatArray: anArrayNode ]
 ]
 
 { #category : 'visiting' }
 EFFormatter >> visitAssignmentNode: anAssignmentNode [
 	| var |
 	var := anAssignmentNode variable.
-	self visitVariableNode: var.
-	codeStream nextPutAll: ' := '.
+	self visitNode: var.
+	self space.
+	codeStream nextPutAll: ':= '.
 	self
 		indentExtraSpaces: var name size + ' := ' size
 		around: [ self visitNode: anAssignmentNode value ]
@@ -2183,28 +2592,18 @@ EFFormatter >> visitBlockNode: aBlockNode [
 
 { #category : 'visiting' }
 EFFormatter >> visitCascadeNode: aCascadeNode [
+
 	self isInCascadeNode: true.
 	self visitNode: aCascadeNode receiver.
-	self
-		indentAround: [ 
-			self newLineBeforeFirstCascade
-				ifTrue: [ self newLine ]
-				ifFalse: [ self space ].
-			aCascadeNode messages
-				do: [ :each | 
-							self formatCommentsFor: each;
-								formatSelectorAndArguments: each
-								firstSeparator: [  ]
-								restSeparator:
-									((self isMultiLineMessage: each)
-										ifTrue: [ [ self newLine ] ]
-										ifFalse: [ [ self space ] ])]
-				separatedBy: [ 
-					codeStream nextPut: $;.
-					self newLineAfterCascade
-						ifTrue: [ self newLine ]
-						ifFalse: [ self space ] ]
-					].
+	self indentAround: [
+		self newLineBeforeFirstCascade
+			ifTrue: [ self newLine ]
+			ifFalse: [ self space ].
+		self formatCascadedMessage: aCascadeNode messages first.
+		aCascadeNode messages allButFirstDo: [ :each |
+			self
+				formatSemicolonBefore: each;
+				formatCascadedMessage: each ] ].
 	self isInCascadeNode: false
 ]
 
@@ -2227,24 +2626,17 @@ EFFormatter >> visitEnglobingErrorNode: aNode [
 
 { #category : 'visiting' }
 EFFormatter >> visitLiteralArrayNode: aRBArrayLiteralNode [
-	| brackets current |
+
+	| brackets |
 	codeStream nextPut: $#.
 	brackets := aRBArrayLiteralNode isForByteArray
-		ifTrue: [ '[]' ]
-		ifFalse: [ '()' ].
-	self
-		bracketWith: brackets
-		around: [ self
-				indentExtraSpaces: '#(' size + self numberOfSpacesInsideArray
-				around: [ codeStream nextPutAll: self spacesInsideArray.
-					aRBArrayLiteralNode contents
-						do: [ :each | 
-							current := each.
-							self visitNode: each ]
-						separatedBy: [ (self isLineTooLongWithNode: current)
-								ifTrue: [ self newLine ]
-								ifFalse: [ self space ] ].
-					codeStream nextPutAll: self spacesInsideArray ] ]
+		            ifTrue: [ '[]' ]
+		            ifFalse: [ '()' ].
+	self bracketWith: brackets around: [
+		self indentExtraSpaces: '#(' size + self numberOfSpacesInsideArray around: [
+			codeStream nextPutAll: self spacesInsideArray.
+			self formatLiteralArrayBody: aRBArrayLiteralNode.
+			codeStream nextPutAll: self spacesInsideArray ] ]
 ]
 
 { #category : 'visiting' }
@@ -2254,7 +2646,9 @@ EFFormatter >> visitLiteralNode: aLiteralNode [
 
 { #category : 'visiting' }
 EFFormatter >> visitMessageNode: aMessageNode [
+
 	self visitNode: aMessageNode receiver.
+	self indentAround: [ self formatComments: (self commentsBeforeSelectorOf: aMessageNode) ].
 	self formatSelectorAndArguments: aMessageNode
 ]
 
@@ -2270,22 +2664,38 @@ EFFormatter >> visitMethodNode: aMethodNode [
 
 { #category : 'visiting' }
 EFFormatter >> visitNode: aNode [
+	"The comments of aNode are written next to it, except the ones that end a statement."
+
+	| isIndented |
+	(aNode isMethod or: [ aNode isSequence ]) ifTrue: [ ^ self visitNodeInParentheses: aNode ].
+	(aNode comments isEmpty and: [ (self needsParenthesisFor: aNode) not ]) ifTrue: [ ^ self visitNodeInParentheses: aNode ].
+	isIndented := (self isArgument: aNode) and: [ (self commentsBefore: aNode) isNotEmpty ].
+	self indent: (isIndented ifTrue: [ 1 ] ifFalse: [ 0 ]) around: [
+		self
+			formatCommentsBefore: aNode;
+			visitNodeInParentheses: aNode ].
+	"The selector that follows a receiver has one more level, and so has the comment before it."
+	self indent: ((self endsReceiver: aNode) ifTrue: [ 1 ] ifFalse: [ 0 ]) around: [ self formatCommentsAfter: aNode ]
+]
+
+{ #category : 'visiting' }
+EFFormatter >> visitNodeInParentheses: aNode [
+	"Visit aNode and write its parentheses when it needs them."
+
 	| needsParenthesis |
 	needsParenthesis := self needsParenthesisFor: aNode.
 	self
-		bracketWith:
-			(needsParenthesis
-				ifTrue: [ '()' ]
-				ifFalse: [ '' ])
-		around: [ 
-			needsParenthesis
-				ifTrue: [ codeStream nextPutAll: self spacesInsideParenthesesString ].
-			super visitNode: aNode.
-			(self formatCommentCloseToStatements or: [ aNode isMethod or: [ aNode isSequence or: [ aNode isBlock ] ] ])
-				ifFalse: [  self spaceAndFormatComments: aNode. ].
-			needsParenthesis
-				ifTrue: [ codeStream nextPutAll: self spacesInsideParenthesesString ] ]
-		indentExtraSpaces: (needsParenthesis ifTrue: [ 1 + self numberOfSpacesInsideParentheses ] ifFalse:[ 0 ])
+		bracketWith: (needsParenthesis
+				 ifTrue: [ '()' ]
+				 ifFalse: [ '' ])
+		around: [
+			needsParenthesis ifTrue: [ codeStream nextPutAll: self spacesInsideParenthesesString ].
+			aNode acceptVisitor: self.
+			(self placesItsComments: aNode) ifFalse: [ self formatComments: (self commentsAfterSelectorInside: aNode) ].
+			needsParenthesis ifTrue: [ codeStream nextPutAll: self spacesInsideParenthesesString ] ]
+		indentExtraSpaces: (needsParenthesis
+				 ifTrue: [ 1 + self numberOfSpacesInsideParentheses ]
+				 ifFalse: [ 0 ])
 ]
 
 { #category : 'visiting' }
@@ -2354,7 +2764,7 @@ EFFormatter >> visitVariableNode: aVariableNode [
 
 { #category : 'private' }
 EFFormatter >> willBeMultiline: aNode [
-  ^(self formattedSourceFor: aNode) includes: Character cr
+  ^(self formattedSourceFor: aNode) includesAny: CharacterSet crlf
 ]
 
 { #category : 'utilities' }
@@ -2371,7 +2781,7 @@ EFFormatter >> with: firstCollection and: secondCollection do: aBlock separatedB
 EFFormatter >> writeString: aString [
 	"Write the argument in the code stream and in addition maintent the line start position so that we can later compute the current line length."
 	| index |
-	index := aString lastIndexOf: Character cr ifAbsent: [ 0 ].
+	index := aString lastIndexOfAnyOf: CharacterSet crlf startingAt: aString size ifAbsent: [ 0 ].
 	codeStream nextPutAll: aString.
 	index > 0
 		ifTrue: [ lineStart := codeStream position - (aString size - index) ]

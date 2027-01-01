@@ -99,7 +99,7 @@ AthensCurveFlattener >> distanceToleranceSquared [
 AthensCurveFlattener >> flattenCubicBezier: x1 y1: y1 x2: x2 y2: y2 x3: x3 y3: y3 x4: x4 y4: y4 [
 ]
 
-{ #category : 'public API' }
+{ #category : 'public api' }
 AthensCurveFlattener >> flattenPath: aPath transform: aTransformation [
 
 	"This is an entry point for flattening path.
@@ -109,7 +109,7 @@ AthensCurveFlattener >> flattenPath: aPath transform: aTransformation [
 	^ self flattenPath: aPath transform: aTransformation toleranceMultiplier: 1
 ]
 
-{ #category : 'public API' }
+{ #category : 'public api' }
 AthensCurveFlattener >> flattenPath: aPath transform: aTransform toleranceMultiplier: aToleranceMultiplier [
 
 	"This is an entry point for flattening path (converting all curves into line segments by approximating them).
@@ -285,19 +285,6 @@ AthensCurveFlattener >> overCuspLimit: angleInRadians [
 
 	^ angleInRadians > 1.01"
 	^ false
-]
-
-{ #category : 'visiting' }
-AthensCurveFlattener >> quadricBezierSegment: segment [
-	| pt1 pt2 pt3 |
-
-	pt1 := transform transform: endPoint.
-	pt2 := transform transform: segment via.
-	pt3 := transform transform: segment endPoint.
-
-	endPoint := segment endPoint.
-
-	self flattenQuadBezier: pt1 x y1: pt1 y x2: pt2 x y2: pt2 y x3: pt3 x y3: pt3 y
 ]
 
 { #category : 'subdivision callbacks' }

@@ -5,8 +5,15 @@ Many browser extensions are defined for the specific context. And I allow to ign
 "
 Class {
 	#name : 'ClyUnknownBrowserContext',
-	#superclass : 'CmdToolContext',
+	#superclass : 'ClyToolContext',
 	#category : 'Calypso-Browser-Contexts',
 	#package : 'Calypso-Browser',
 	#tag : 'Contexts'
 }
+
+{ #category : 'testing' }
+ClyUnknownBrowserContext >> isSimilarTo: anotherBrowserContext [
+	"I know no selection to compare"
+
+	^ self class = anotherBrowserContext class
+]

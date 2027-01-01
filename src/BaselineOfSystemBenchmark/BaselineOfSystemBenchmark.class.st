@@ -10,10 +10,7 @@ BaselineOfSystemBenchmark >> baseline: spec [
 
 	<baseline>
 	spec for: #common do: [
-		spec baseline: 'SUnit' with: [
-			spec
-				repository: (self packageRepositoryURLForSpec: spec);
-				loads: 'SUnit-Core' ].
+		spec baseline: 'SUnit' with: [ spec loads: 'SUnit-Core' ].
 		spec
 			package: 'System-Benchmark';
 			package: 'System-Benchmark-Tests'
@@ -21,5 +18,5 @@ BaselineOfSystemBenchmark >> baseline: spec [
 
 		spec
 			group: 'default' with: #( 'System-Benchmark' );
-			group: 'tests' with: #( 'System-Benchmark-Tests' ) ]
+			group: 'Tests' with: #( 'System-Benchmark-Tests' ) ]
 ]

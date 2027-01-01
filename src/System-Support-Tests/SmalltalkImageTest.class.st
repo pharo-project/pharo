@@ -107,6 +107,21 @@ SmalltalkImageTest >> testExtractTwoArgsWithAndWithoutMinus [
 ]
 
 { #category : 'tests' }
+SmalltalkImageTest >> testLogErrorInAContextHoldingAnUnencodableCharacter [
+	"UTF-8 cannot encode a surrogate code point. Logging the stack of a context that holds one writes the code point instead of failing, which an unhandled error would log again, endlessly"
+
+	| oldLogFileName logFile |
+	oldLogFileName := Smalltalk logFileName.
+	logFile := FileReference newTempFilePrefix: 'SmalltalkImageTest-' suffix: '.log'.
+	Smalltalk logFileName: logFile fullName.
+	[
+		[ :unencodable | Smalltalk logError: 'Unencodable' inContext: thisContext ] value: (String with: 55296 asCharacter).
+		self assert: (logFile contents includesSubstring: 'code point 55296') ] ensure: [
+			Smalltalk logFileName: oldLogFileName.
+			logFile ensureDelete ]
+]
+
+{ #category : 'tests' }
 SmalltalkImageTest >> testOpenLog [
 	"It must be possible to write to the log even when the log file can''t be created."
 

@@ -168,7 +168,7 @@ PackageTag >> promoteAsPackage [
 	| newPackage |
 	newPackage := self organizer ensurePackage: self package name , '-' , self name.
 
-	self classes do: [ :class | newPackage moveClass: class toTag: newPackage rootTag ]
+	self classes copy do: [ :class | newPackage moveClass: class toTag: newPackage rootTag ]
 ]
 
 { #category : 'accessing' }

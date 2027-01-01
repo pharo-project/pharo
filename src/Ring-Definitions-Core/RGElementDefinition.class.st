@@ -210,6 +210,12 @@ RGElementDefinition >> actualClass [
 	^ self realClass
 ]
 
+{ #category : 'generic parent api' }
+RGElementDefinition >> basicParent: aRGBehaviorDefinition [
+
+	parent := aRGBehaviorDefinition
+]
+
 { #category : 'class element specific api' }
 RGElementDefinition >> className [
 
@@ -256,7 +262,7 @@ RGElementDefinition >> isDefined [
 	^self realClass isNotNil
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 RGElementDefinition >> isMeta [
 	"Even thought several class elements do not define this property (ie. class variables, pool variables) they understand it"
 	"This is a derived property from the class definining the receiver and thus its value is kept as an annotation"
@@ -333,7 +339,7 @@ RGElementDefinition >> realParent [
 
 	realParent := parent
 		          ifNotNil: [ parent realClass ]
-		          ifNil: [ self rootEnvironment classNamed: self parentName ].
+		          ifNil: [ self parentName ifNotNil: [ :aName | self rootEnvironment classNamed: aName ] ].
 	realParent ifNil: [ ^ nil ].
 
 	self isMeta ifTrue: [ realParent := realParent classSide ].

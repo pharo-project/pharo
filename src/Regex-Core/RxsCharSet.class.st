@@ -51,7 +51,7 @@ RxsCharSet >> enumerableSetIgnoringCase: aBoolean [
 	^set
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 RxsCharSet >> hasPredicates [
 
 	^elements contains: [:some | some isEnumerable not]

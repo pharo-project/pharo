@@ -12,8 +12,9 @@ Class {
 }
 
 { #category : 'accessing' }
-ReShouldTransformedIntoAssertRule class >> group [
-	^ self sunitGroup
+ReShouldTransformedIntoAssertRule class >> groupSelector [
+
+	^ #sunitGroup
 ]
 
 { #category : 'accessing' }
@@ -21,7 +22,7 @@ ReShouldTransformedIntoAssertRule class >> ruleName [
 	^ 'Use assert: instead of should:'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReShouldTransformedIntoAssertRule class >> uniqueIdentifierName [
 
 	^'ShouldTransformedIntoAssert'

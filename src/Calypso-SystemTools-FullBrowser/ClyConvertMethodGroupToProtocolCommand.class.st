@@ -18,44 +18,36 @@ Class {
 	#tag : 'Commands-MethodGroups'
 }
 
-{ #category : 'testing' }
-ClyConvertMethodGroupToProtocolCommand class >> canBeExecutedInContext: aToolContext [
+{ #category : 'execution' }
+ClyConvertMethodGroupToProtocolCommand >> applyCommandResult [
 
-	^ aToolContext isExtensionMethodGroupSelected
+	super applyCommandResult.
+	self context showProtocol: protocol
 ]
 
-{ #category : 'activation' }
-ClyConvertMethodGroupToProtocolCommand class >> fullBrowserContextMenuActivation [
-	<classAnnotation>
+{ #category : 'testing' }
+ClyConvertMethodGroupToProtocolCommand >> canBeExecuted [
 
-	^CmdContextMenuActivation byRootGroupItemFor: ClyMethodGroup asCalypsoItemContext
+	^ self context isExtensionMethodGroupSelected
 ]
 
 { #category : 'execution' }
-ClyConvertMethodGroupToProtocolCommand >> applyResultInContext: aToolContext [
+ClyConvertMethodGroupToProtocolCommand >> executeRefactoring [
 
-	super applyResultInContext: aToolContext.
-	aToolContext showProtocol: protocol
+	methodGroups do: [ :methodGroup | methodGroup categorizeMethodsIn: protocol ]
 ]
 
 { #category : 'accessing' }
-ClyConvertMethodGroupToProtocolCommand >> defaultMenuItemName [
+ClyConvertMethodGroupToProtocolCommand >> name [
 
 	^ 'Convert to protocol'
 ]
 
 { #category : 'execution' }
-ClyConvertMethodGroupToProtocolCommand >> execute [
+ClyConvertMethodGroupToProtocolCommand >> prepareFullExecution [
 
-	methodGroups do: [ :methodGroup | methodGroup categorizeMethodsIn: protocol ]
-]
-
-{ #category : 'execution' }
-ClyConvertMethodGroupToProtocolCommand >> prepareFullExecutionInContext: aToolContext [
-
-	super prepareFullExecutionInContext: aToolContext.
-
-	protocol := StProtocolNameChooserPresenter requestProtocolNameConfiguring: [ :presenter | presenter concernedClass: aToolContext lastSelectedClass ]
+	super prepareFullExecution.
+	protocol := StProtocolNameChooserPresenter requestProtocolNameConfiguring: [ :presenter | presenter concernedClass: self context lastSelectedClass ]
 ]
 
 { #category : 'accessing' }

@@ -11,8 +11,9 @@ Class {
 }
 
 { #category : 'accessing' }
-ReReferencesObsoleteClassRule class >> group [
-	^ self bugsGroup
+ReReferencesObsoleteClassRule class >> groupSelector [
+
+	^ #bugsGroup
 ]
 
 { #category : 'accessing' }
@@ -26,7 +27,7 @@ ReReferencesObsoleteClassRule class >> severity [
 	^ 'error'
 ]
 
-{ #category : 'helpers' }
+{ #category : 'running' }
 ReReferencesObsoleteClassRule >> basicCheck: aNode [
  	^ aNode isGlobalVariable
  			and: [ aNode variable isGlobalClassNameBinding

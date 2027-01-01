@@ -11,13 +11,12 @@ Class {
 	#package : 'BaselineOfMenuRegistration'
 }
 
-{ #category : 'baseline' }
+{ #category : 'baselines' }
 BaselineOfMenuRegistration >> baseline: spec [ 
 	<baseline>
-	
 	spec for: #common do: [
-	
-		spec package: 'MenuRegistration'.
-		
+		"Menu item icons are form sets"
+		spec baseline: 'Display' with: [ spec loads: #Core ].
+		spec package: 'MenuRegistration' with: [ spec requires: #( 'Display' ) ].
 	].
 ]

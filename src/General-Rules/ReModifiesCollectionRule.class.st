@@ -18,8 +18,9 @@ Class {
 }
 
 { #category : 'accessing' }
-ReModifiesCollectionRule class >> group [
-	^ self potentialBugsGroup
+ReModifiesCollectionRule class >> groupSelector [
+
+	^ #potentialBugsGroup
 ]
 
 { #category : 'accessing' }
@@ -33,7 +34,7 @@ ReModifiesCollectionRule class >> ruleName [
 	^ 'Modifies collection while iterating over it'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReModifiesCollectionRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 
@@ -60,10 +61,27 @@ ReModifiesCollectionRule >> initialize [
 ]
 
 { #category : 'private' }
+ReModifiesCollectionRule >> modificationSelectors [
+
+	^ #( #add: #add:after: #add:afterIndex: #add:before: #add:beforeIndex:
+	     #add:withOccurrences: #addAll: #addAllFirst: #addAllFirstUnlessPresent:
+	     #addAllLast: #addFirst: #addIfNotPresent: #addIfNotPresent:ifPresentDo:
+	     #addLast: #at:ifAbsentPut: #at:put: #remove: #remove:ifAbsent:
+	     #removeAll #removeAll: #removeAllFoundIn: #removeAllSuchThat:
+	     #removeAt: #removeDuplicates #removeFirst #removeFirst: #removeIndex:
+	     #removeKey: #removeKey:ifAbsent: #removeLast #removeLast:
+	     #removeLink: #removeLink:ifAbsent: #reset )
+]
+
+{ #category : 'private' }
 ReModifiesCollectionRule >> modifiesCollection: aCollectionNode inAnyStatement: aStatementCollection [
+
 	aStatementCollection do: [ :statement |
 		statement nodesDo: [ :node |
-			node = aCollectionNode ifTrue: [ ^ true ] ] ].
+			(node isMessage and: [
+				 node receiver = aCollectionNode and: [
+					 self modificationSelectors includes: node selector ] ])
+				ifTrue: [ ^ true ] ] ].
 
 	^ false
 ]

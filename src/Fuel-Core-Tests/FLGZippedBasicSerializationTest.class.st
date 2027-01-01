@@ -45,6 +45,13 @@ FLGZippedBasicSerializationTest >> testCompleteBinaryTree [
 ]
 
 { #category : 'tests' }
+FLGZippedBasicSerializationTest >> testLargeByteArray [
+
+	self assertSerializationEqualityOf: (ByteArray new: 5000 withAll: 1).
+	self assertSerializationEqualityOf: (ByteArray new: 70000 withAll: 1)
+]
+
+{ #category : 'tests' }
 FLGZippedBasicSerializationTest >> testPairs [
 
 	| pairs |
@@ -58,7 +65,7 @@ FLGZippedBasicSerializationTest >> testPairs [
 	self assertSerializationEqualityOf: pairs
 ]
 
-{ #category : 'tests-strings' }
+{ #category : 'tests - strings' }
 FLGZippedBasicSerializationTest >> testWideString [
 	| wideString collection |
 	wideString := WideString streamContents: [ :stream |

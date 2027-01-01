@@ -163,7 +163,7 @@ MCClassTraitDefinition >> printDefinitionOn: stream [
 	stream
 		nextPutAll: self baseTrait;
 		nextPutAll: ' classTrait';
-		cr;
+		newLine;
 		tab;
 		nextPutAll: 'uses: ';
 		nextPutAll: self classTraitCompositionString
@@ -174,7 +174,7 @@ MCClassTraitDefinition >> requirements [
 	^ { baseTrait }
 ]
 
-{ #category : 'accessing' }
+{ #category : 'comparing' }
 MCClassTraitDefinition >> sortKey [
 	^ self baseTrait , '.classTrait'
 ]

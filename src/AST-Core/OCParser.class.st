@@ -108,6 +108,7 @@ OCParser class >> parseRewriteMethod: aString onError: aBlock [
 
 { #category : 'private' }
 OCParser >> addCommentsTo: aNode [
+	comments ifEmpty: [ ^ self ].
 	aNode comments: aNode comments , comments.
 	comments do: [ :each | each parent: aNode ].
 	comments := OrderedCollection new
@@ -1039,7 +1040,7 @@ OCParser >> parseStatementInto: statementList periodList: periods withAcceptedSt
 
 	"If the previous node in the statement list is a return node, mark this node as unreachable"
 
-	(statementList notEmpty and: [ statementList last isReturn ]) ifTrue: [
+	(statementList isNotEmpty and: [ statementList last isReturn ]) ifTrue: [
 		node addError: 'Unreachable statement' ].
 
 	"Commit the statement to the statements list"
@@ -1220,7 +1221,7 @@ OCParser >> patchNegativeLiteral [
 	currentToken value = 0
 		ifTrue:
 			[(source isNotNil and:
-					[source notEmpty
+					[source isNotEmpty
 						and: [(source at: (currentToken start min: source size)) = $-]])
 				ifFalse: [^self]].
 	nextToken := currentToken.
@@ -1245,6 +1246,8 @@ OCParser >> returnNodeClass [
 { #category : 'private - parsing' }
 OCParser >> saveCommentsDuring: aBlock [
 	| currentComments |
+	"Nothing to save: the comments found by the block are kept as they are"
+	comments ifEmpty: [ ^ aBlock value ].
 	currentComments := comments copy.
 	comments removeAll.
 	^ aBlock

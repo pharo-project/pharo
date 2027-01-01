@@ -96,7 +96,7 @@ FLCreateClassSerializationTest >> testCreateClassWithClassSideVariable [
 	materializedClass := self resultOfSerializeRemoveAndMaterialize: aClass.
 
 	self assert: 1 = materializedClass class instVarNames size.
-	self assert: (materializedClass class instVarNames includes: 'a').
+	self assert: (materializedClass class instVarNames includes: #a).
 	self assert: #test = (materializedClass instVarNamed: 'a').
 ]
 
@@ -169,8 +169,8 @@ FLCreateClassSerializationTest >> testCreateClassWithCreatedTraitWithInstanceVar
 
 	self assert: materializedClass slots size equals: 2.
 	self assert: materializedTrait slots size equals: 1.
-	self assert: materializedClass slots first name equals: 'ivar'.
-	self assert: materializedClass slots second name equals: 'traitIvar'.
+	self assert: materializedClass slots first name equals: #ivar.
+	self assert: materializedClass slots second name equals: #traitIvar.
 	self assert: (materializedObject perform: #ivar) equals: 1.
 	self assert: (materializedObject perform: #traitIvar) equals: 2.
 
@@ -210,12 +210,12 @@ FLCreateClassSerializationTest >> testCreateClassWithSharedPool [
 	
 	| aClass materializedClass |	
 	aClass := self classFactory silentlyNewClass.
-	aClass addSharedPool: TextConstants.
+	aClass addSharedPool: FLTestSharedPool.
 
 	materializedClass := self resultOfSerializeRemoveAndMaterialize: aClass.
 
 	self assert: 1 = (materializedClass sharedPools size).
-	self assert: TextConstants == materializedClass sharedPools first.
+	self assert: FLTestSharedPool == materializedClass sharedPools first.
 ]
 
 { #category : 'tests' }
@@ -347,7 +347,7 @@ FLCreateClassSerializationTest >> testCreateHierarchyWithExistingClasses [
 	self deny: (Date subclasses identityIncludes: materializedClasses fourth)
 ]
 
-{ #category : 'tests-bugs' }
+{ #category : 'tests - bugs' }
 FLCreateClassSerializationTest >> testCreateHierarchyWithSubclassSerializedBeforeSuperclass [
 	"Tests issue #210
 	See FLBehaviorCluster>>registerIndexesOn:"
@@ -434,7 +434,7 @@ FLCreateClassSerializationTest >> testCreateWithClassSideInitializeMethod [
 
 	self assert: (materializedClassOrTrait classSide includesSelector: #initialize).
 	self assertCollection: #(initialize) hasSameElements: materializedClassOrTrait classSide localSelectors.
-	self assert: category equals: (materializedClassOrTrait classSide protocolNameOfSelector: #initialize)
+	self assert: category asSymbol equals: (materializedClassOrTrait classSide protocolNameOfSelector: #initialize)
 ]
 
 { #category : 'tests' }
@@ -504,6 +504,16 @@ FLCreateClassSerializationTest >> testCreateWithSubclass [
 ]
 
 { #category : 'tests' }
+FLCreateClassSerializationTest >> testCreateWithWideName [
+
+	| name class |
+	name := ('Foo' , (Character value: 265) asString) asSymbol.
+	class := self classFactory silentlyMake: [ :builder | builder name: name ].
+
+	self assert: (self resultOfSerializeRemoveAndMaterialize: class) name identicalTo: name
+]
+
+{ #category : 'tests' }
 FLCreateClassSerializationTest >> testMaterializationDoesNotModifySerializedClass [
 	"Tests that materialization does not change the source class."
 
@@ -519,7 +529,7 @@ FLCreateClassSerializationTest >> testMaterializationDoesNotModifySerializedClas
 	self assert: aClass instVarNames isEmpty description: 'Materialization should not modify the serialized class'
 ]
 
-{ #category : 'tests-bugs' }
+{ #category : 'tests - bugs' }
 FLCreateClassSerializationTest >> testSerializeAnonymousSubclass [
 	| anonymous |
 	anonymous := self classFactory newAnonymousClass.

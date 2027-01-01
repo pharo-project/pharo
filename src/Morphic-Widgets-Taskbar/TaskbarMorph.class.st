@@ -5,6 +5,8 @@ Themed synchronous taskbar (not using #step to poll windows). The buttons provid
 Class {
 	#name : 'TaskbarMorph',
 	#superclass : 'Morph',
+	#traits : 'TMorphicWidget',
+	#classTraits : 'TMorphicWidget classTrait',
 	#instVars : [
 		'tasks',
 		'orderedTasks'
@@ -18,25 +20,19 @@ Class {
 	#package : 'Morphic-Widgets-Taskbar'
 }
 
-{ #category : 'class initialization' }
-TaskbarMorph class >> initialize [
-	"Initialize the receiver."
-	self showTaskbarPreferenceChanged
-]
-
-{ #category : 'setting' }
+{ #category : 'settings' }
 TaskbarMorph class >> maximumButtons [
 	^ MaximumButtons ifNil: [MaximumButtons := self maximumButtonsDefault]
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 TaskbarMorph class >> maximumButtons: anInteger [
 	(anInteger isKindOf: Integer) ifFalse: [ ^ self ].
 	anInteger > 0 ifFalse: [ ^ self ].
 	MaximumButtons := anInteger
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 TaskbarMorph class >> maximumButtonsDefault [
 	^100
 ]
@@ -51,19 +47,19 @@ TaskbarMorph class >> reset [
 	self currentWorld createTaskbarIfNecessary
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 TaskbarMorph class >> showTaskbar [
 	^ ShowTaskbar ifNil: [ShowTaskbar := true]
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 TaskbarMorph class >> showTaskbar: aBoolean [
 	ShowTaskbar ~= aBoolean
 		ifTrue: [ShowTaskbar := aBoolean.
 			self showTaskbarPreferenceChanged]
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 TaskbarMorph class >> showTaskbarPreferenceChanged [
 	"Add or remove the taskbar as appropriate.
 	Delegate to the current World."
@@ -71,36 +67,63 @@ TaskbarMorph class >> showTaskbarPreferenceChanged [
 	self currentWorld showWorldTaskbar:  self showTaskbar
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 TaskbarMorph class >> showWindowPreview [
 	^ ShowWindowPreview ifNil: [ShowWindowPreview := true]
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 TaskbarMorph class >> showWindowPreview: aBoolean [
 	ShowWindowPreview := aBoolean
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 TaskbarMorph class >> taskbarSettingOn: aBuilder [
+
 	<systemsettings>
-	(aBuilder setting: #showTaskbar)
+	(aBuilder group: #showTaskbar)
 		target: self;
-		parent: #morphic;
+		parentName: #morphic;
 		label: 'Taskbar';
-		default: true;
+		isActive: true;
 		description: 'Whether the world''s taskbar should be shown or not.';
 		with: [
-			(aBuilder setting: #showWindowPreview)
-				label: 'Window preview' ;
-				default: true;
-				description: 'Whether the world''s taskbar buttons should show previews of the associated window while the mouse is over them.'.
-			(aBuilder setting: #maximumButtons)
-				label: 'Maximum number of tasks to show';
-				default: 100;
-				description: ('By default, the value is ', self maximumButtonsDefault printString).
+				(aBuilder setting: #showWindowPreview)
+					label: 'Window preview';
+					defaultValue: true;
+					description:
+						'Whether the world''s taskbar buttons should show previews of the associated window while the mouse is over them.'.
+				(aBuilder setting: #maximumButtons)
+					label: 'Maximum number of tasks to show';
+					defaultValue: 100;
+					description: 'By default, the value is ' , self maximumButtonsDefault printString ]
+]
 
-		]
+{ #category : 'menu' }
+TaskbarMorph >> addTaskItemsFor: aMorph to: aMenu [
+	"Add to the menu of aMorph's taskbar button the items that move its task"
+
+	| moveSubmenu |
+	moveSubmenu := self theme newMenuIn: self for: self.
+	aMenu addLine.
+	aMenu
+		add: 'Move'
+		iconFormSet: (self iconFormSetNamed: #blank)
+		subMenu: moveSubmenu.
+	moveSubmenu
+		addToggle: 'Move left'
+		target: self
+		selector: #moveTaskLeftOf:
+		getStateSelector: nil
+		enablementSelector: [ self canMoveLeft: aMorph ]
+		argumentList: { aMorph }.
+	moveSubmenu
+		addToggle: 'Move right'
+		target: self
+		selector: #moveTaskRightOf:
+		getStateSelector: nil
+		enablementSelector: [ self canMoveRight: aMorph ]
+		argumentList: { aMorph }
 ]
 
 { #category : 'taskbar' }
@@ -186,7 +209,7 @@ TaskbarMorph >> initializeLayout [
 
 	self
 		changeTableLayout;
-		layoutInset: 2;
+		layoutInset: (Margin left: 0 top: 2 right: 0 bottom: 0);
 		cellInset: 2;
 		listDirection: #leftToRight;
 		wrapDirection: #topToBottom;
@@ -210,27 +233,6 @@ TaskbarMorph >> isAdheringToBottom [
 	"Must implement. Answer true."
 
 	^true
-]
-
-{ #category : 'testing' }
-TaskbarMorph >> isAdheringToLeft [
-	"Must implement. Answer false."
-
-	^false
-]
-
-{ #category : 'testing' }
-TaskbarMorph >> isAdheringToRight [
-	"Must implement. Answer false."
-
-	^false
-]
-
-{ #category : 'testing' }
-TaskbarMorph >> isAdheringToTop [
-	"Must implement. Answer false."
-
-	^false
 ]
 
 { #category : 'testing' }
@@ -277,6 +279,26 @@ TaskbarMorph >> move: task withOffset: offset [
 	^ self updateTaskButtons
 ]
 
+{ #category : 'taskbar' }
+TaskbarMorph >> moveTaskLeftOf: aMorph [
+
+	self moveTaskOf: aMorph by: -1
+]
+
+{ #category : 'taskbar' }
+TaskbarMorph >> moveTaskOf: aMorph by: offset [
+	"Move the task of aMorph by offset positions (negative: to the left)"
+
+	self updateTasks.
+	(self taskOf: aMorph) ifNotNil: [ :task | self move: task withOffset: offset ]
+]
+
+{ #category : 'taskbar' }
+TaskbarMorph >> moveTaskRightOf: aMorph [
+
+	self moveTaskOf: aMorph by: 1
+]
+
 { #category : 'accessing' }
 TaskbarMorph >> orderedTasks [
 	"Answer the value of orderedTasks"
@@ -305,7 +327,7 @@ TaskbarMorph >> ownerChanged [
 	super ownerChanged
 ]
 
-{ #category : 'recategorized' }
+{ #category : 'events - processing' }
 TaskbarMorph >> rejectsEvent: anEvent [
 	(anEvent isMouse and: [ anEvent isMouseDown ]) ifTrue: [ ^ (self submorphs anySatisfy: [ :each | each containsPoint: anEvent cursorPoint ]) not ].
 
@@ -328,7 +350,7 @@ TaskbarMorph >> removeFromWorld [
 	mins do: [ :t | t morph minimize ]
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 TaskbarMorph >> showWindowPreview [
 	^ self class showWindowPreview
 ]
@@ -424,9 +446,7 @@ TaskbarMorph >> updateTasks [
 	| wm deadTasks newTasks taskbarTasksFromWorldMorph |
 	wm := self windows.
 	taskbarTasksFromWorldMorph := (wm collect: [ :m | m taskbarTask ])
-		                              reject: [ :task |
-			                              task isNil or: [
-				                              task morph hasProperty: #isClosed] ] .
+		                              reject: [ :task | task isNil ].
 
 	self tasks: taskbarTasksFromWorldMorph.
 	deadTasks := self orderedTasks difference: self tasks.
@@ -458,7 +478,7 @@ TaskbarMorph >> wantsToBeTopmost [
 { #category : 'taskbar' }
 TaskbarMorph >> windows [
 
-	^ self worldMorphs asOrderedCollection
+	^ (self worldMorphs reject: [ :morph | morph hasProperty: #isClosed ]) asOrderedCollection
 ]
 
 { #category : 'taskbar' }

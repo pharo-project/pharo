@@ -11,7 +11,7 @@ Class {
 	#tag : 'Utilities'
 }
 
-{ #category : 'operation' }
+{ #category : 'operations' }
 HashTester >> resultFor: runs [
 	"Test that the hash is the same over runs and answer the result"
 

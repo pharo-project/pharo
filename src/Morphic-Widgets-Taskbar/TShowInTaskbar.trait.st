@@ -13,7 +13,7 @@ Trait {
 	#package : 'Morphic-Widgets-Taskbar'
 }
 
-{ #category : 'taskbar-private' }
+{ #category : 'private - taskbar' }
 TShowInTaskbar >> customizeTaskbarButton: aButton [
 
 	self taskbarCanShowThumbnail ifFalse: [ ^ self ].
@@ -43,7 +43,7 @@ TShowInTaskbar >> taskbarButtonEntered: aButton event: evt in: aMorph [
 	Show a thumbnail."
 ]
 
-{ #category : 'taskbar-private' }
+{ #category : 'private - taskbar' }
 TShowInTaskbar >> taskbarButtonFor: aTaskbar [
 	"Answer a new task bar button for the receiver.
 	Answer nil if not required."
@@ -101,7 +101,7 @@ TShowInTaskbar >> taskbarState [
 	^self explicitRequirement
 ]
 
-{ #category : 'taskbar-private' }
+{ #category : 'private - taskbar' }
 TShowInTaskbar >> taskbarTask [
 
 	^ TaskbarTask

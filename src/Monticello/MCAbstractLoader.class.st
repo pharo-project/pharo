@@ -24,7 +24,7 @@ MCAbstractLoader >> initialize [
 	isStrict := false
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MCAbstractLoader >> isStrict [
 
 	^ isStrict
@@ -33,6 +33,6 @@ MCAbstractLoader >> isStrict [
 { #category : 'accessing' }
 MCAbstractLoader >> isStrict: anObject [
 
-	self assert: anObject notNil.
+	self assert: anObject isNotNil.
 	isStrict := anObject
 ]

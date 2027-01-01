@@ -9,14 +9,15 @@ Class {
 	#tag : 'Potential Bugs'
 }
 
-{ #category : 'testing-interest' }
+{ #category : 'testing - interest' }
 ReTempVarOverridesInstVarRule class >> checksMethod [
 	^ true
 ]
 
 { #category : 'accessing' }
-ReTempVarOverridesInstVarRule class >> group [
-	^ self potentialBugsGroup
+ReTempVarOverridesInstVarRule class >> groupSelector [
+
+	^ #potentialBugsGroup
 ]
 
 { #category : 'accessing' }
@@ -24,7 +25,7 @@ ReTempVarOverridesInstVarRule class >> ruleName [
 	^ 'Outer variable shadowed by temporary variable or argument'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReTempVarOverridesInstVarRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

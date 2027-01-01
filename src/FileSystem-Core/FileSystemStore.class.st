@@ -21,7 +21,7 @@ FileSystemStore class >> delimiter [
 	^ self shouldBeImplemented
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 FileSystemStore class >> isCaseSensitive [
 	^ self shouldBeImplemented
 ]
@@ -234,9 +234,11 @@ FileSystemStore >> directoryAt: aPath nodesDo: aBlock [
 
 { #category : 'public' }
 FileSystemStore >> ensureCreateDirectory: aPath [
-	((self exists: aPath) and: [ self isDirectory: aPath]) ifTrue: [ ^ self ].
+	((self exists: aPath) and: [ self isDirectory: aPath ]) ifTrue: [ ^ self ].
 	self ensureCreateDirectory: aPath parent.
-	self createDirectory: aPath
+	[ self createDirectory: aPath ]
+		on: DirectoryExists
+		do: [ :ex | (self isDirectory: aPath) ifFalse: [ ex pass ] ]
 ]
 
 { #category : 'private' }
@@ -284,7 +286,7 @@ FileSystemStore >> isBlock: aPath [
 	^FileAttributeNotSupported signalWith: self
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 FileSystemStore >> isCaseSensitive [
 	^ self class isCaseSensitive
 ]

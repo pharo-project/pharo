@@ -26,8 +26,8 @@ ClyTextLineNumbersSwitchMorph class >> settingsOn: aBuilder [
 	<systemsettings>
 	(aBuilder setting: #showLineNumbers)
 		label: 'Show lines numbers for all browsers';
-		parent: #Calypso;
-		default: false;
+		parentName: #Calypso;
+		defaultValue: false;
 		target: self;
 		description: 'If true, line numbers will appear in new system browsers for method editor'
 ]
@@ -82,7 +82,7 @@ ClyTextLineNumbersSwitchMorph >> isRuleActive [
 
 	self class showLineNumbers ifTrue: [ textMorph withLineNumbers ].
 
-	^ self class showLineNumbers or: [ textMorph lineNumbersRuler notNil ]
+	^ self class showLineNumbers or: [ textMorph lineNumbersRuler isNotNil ]
 ]
 
 { #category : 'operations' }

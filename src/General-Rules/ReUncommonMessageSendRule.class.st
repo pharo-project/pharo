@@ -11,14 +11,15 @@ Class {
 	#tag : 'Potential Bugs'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReUncommonMessageSendRule class >> checksMethod [
 	^ true
 ]
 
 { #category : 'accessing' }
-ReUncommonMessageSendRule class >> group [
-	^ self potentialBugsGroup
+ReUncommonMessageSendRule class >> groupSelector [
+
+	^ #potentialBugsGroup
 ]
 
 { #category : 'accessing' }
@@ -26,7 +27,7 @@ ReUncommonMessageSendRule class >> ruleName [
 	^ 'Uncommon message send'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReUncommonMessageSendRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

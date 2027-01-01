@@ -23,7 +23,8 @@ ClyHighlightingSelection >> ensureVisibleLastItem [
 ClyHighlightingSelection >> setUpSelectedRows: indexes in: aTableMorph silently: silentSelection [
 	silentSelection
 		ifTrue: [ aTableMorph basicHighlightIndexes: indexes ]
-		ifFalse: [ "we should prevent ignoring new selection if indexes are still same"
+		ifFalse: [ "The table does nothing when the highlighted rows stay the same, but these rows can show other items now.
+			So we first highlight a row that does not exist: the table then always refreshes"
 			aTableMorph basicHighlightIndexes: #(-1000).
 			aTableMorph highlightIndexes: indexes ]
 ]

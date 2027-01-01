@@ -31,8 +31,9 @@ Class {
 }
 
 { #category : 'accessing' }
-ReNotEliminationRule class >> group [
-	^ self optimizationGroup
+ReNotEliminationRule class >> groupSelector [
+
+	^ #optimizationGroup
 ]
 
 { #category : 'accessing' }
@@ -45,11 +46,23 @@ ReNotEliminationRule class >> ruleName [
 	^ 'Eliminate unnecessary not''s'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReNotEliminationRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 
 	^'NotEliminationRule'
+]
+
+{ #category : 'hooks' }
+ReNotEliminationRule >> afterCheck: aNode mappings: mappingDict [
+	| methodNode |
+	methodNode := aNode methodNode.
+	(methodNode notNil and: [ methodNode selector = #isNotEmpty ]) ifTrue: [
+		(aNode isMessage and: [
+			aNode selector = #not and: [
+				aNode receiver isMessage and: [ aNode receiver selector = #isEmpty ] ] ])
+			ifTrue: [ ^ false ] ].
+	^ true
 ]
 
 { #category : 'initialization' }

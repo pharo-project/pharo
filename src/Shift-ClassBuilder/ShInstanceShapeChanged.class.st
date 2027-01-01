@@ -22,6 +22,12 @@ ShInstanceShapeChanged >> hasToMigrateInstances [
 ]
 
 { #category : 'testing' }
+ShInstanceShapeChanged >> instancesHasShrinked [
+	
+	^ builder oldClass instSize > builder newClass instSize
+]
+
+{ #category : 'testing' }
 ShInstanceShapeChanged >> propagateToSubclasses: anotherBuilder [
 	anotherBuilder changes add: self
 ]

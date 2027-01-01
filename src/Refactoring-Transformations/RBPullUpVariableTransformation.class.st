@@ -17,26 +17,27 @@ overriden from RBRemoveVariableTransformation and RBAddVariableAccessorTransform
 Class {
 	#name : 'RBPullUpVariableTransformation',
 	#superclass : 'RBCompositeVariableTransformation',
-	#category : 'Refactoring-Transformations-Model-Unused',
+	#category : 'Refactoring-Transformations-Model',
 	#package : 'Refactoring-Transformations',
-	#tag : 'Model-Unused'
+	#tag : 'Model'
 }
 
 { #category : 'preconditions' }
 RBPullUpVariableTransformation >> applicabilityPreconditions [
 
-	^ { (isClassVariable
-		   ifTrue: [
-			   (self definingClass hierarchyDefinesClassVariable: variableName)
-				   ifFalse: [
-				   self refactoringError: 'No subclass defines ' , variableName ].
-			   (RBCondition isMetaclass: self definingClass) not ]
-		   ifFalse: [
-			   RBCondition withBlock: [
-				   (self definingClass hierarchyDefinesInstanceVariable:
-					    variableName) ifFalse: [
-					   self refactoringError: 'No subclass defines ' , variableName ].
-				   true ] ]) }
+	^ isClassVariable
+		  ifTrue: [
+			  {
+				  (RBCondition isMetaclass: self definingClass) not.
+				  (ReHierarchyDefinesSharedVariableCondition new
+					   class: self definingClass;
+					   sharedVariables: { variableName };
+					   yourself) } ]
+		  ifFalse: [
+			  { (ReHierarchyDefinesInstanceVariableCondition new
+				    class: self definingClass;
+				    instanceVariables: { variableName };
+				    yourself) } ]
 ]
 
 { #category : 'executing' }
@@ -50,12 +51,26 @@ RBPullUpVariableTransformation >> buildTransformations [
 				variable: variableName
 				class: each
 				classVariable: isClassVariable ]);
-		add: (RBAddVariableTransformation
+		add: ((RBAddVariableTransformation
 				model: self model
 				variable: variableName
 				class: className
-				classVariable: isClassVariable);
+				classVariable: isClassVariable)
+					slot: self pulledUpSlot;
+					yourself);
 		yourself
+]
+
+{ #category : 'private' }
+RBPullUpVariableTransformation >> pulledUpSlot [
+	"The slot the subclasses defining my variable agree on, kind and arguments, wherever each places it. When they disagree, or one gets it from a trait, there is none: a plain instance variable is pulled up"
+
+	| slots |
+	slots := self variableDefinitionsInHierarchy collect: [ :each | self slotIn: each ].
+	(slots isEmpty or: [ slots includes: nil ]) ifTrue: [ ^ nil ].
+	^ (slots allSatisfy: [ :each | each hasSameDefinitionAs: slots first ])
+		  ifTrue: [ slots first ]
+		  ifFalse: [ nil ]
 ]
 
 { #category : 'api' }
@@ -74,5 +89,4 @@ RBPullUpVariableTransformation >> variableDefinitionsInHierarchy [
 			isClassVariable
 				ifTrue: [ each isMeta not and: [ each directlyDefinesClassVariable: variableName ] ]
 				ifFalse: [ each directlyDefinesInstanceVariable: variableName ] ]
-		thenCollect: #name
 ]

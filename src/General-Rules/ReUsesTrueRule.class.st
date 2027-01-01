@@ -11,14 +11,15 @@ Class {
 	#tag : 'Bugs'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReUsesTrueRule class >> checksMethod [
 	^ true
 ]
 
 { #category : 'accessing' }
-ReUsesTrueRule class >> group [
-	^ self bugsGroup
+ReUsesTrueRule class >> groupSelector [
+
+	^ #bugsGroup
 ]
 
 { #category : 'accessing' }
@@ -31,7 +32,7 @@ ReUsesTrueRule class >> severity [
 	^ 'error'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReUsesTrueRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

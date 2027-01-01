@@ -25,7 +25,7 @@ MockMessageSequenceTest >> setUp [
 	
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 MockMessageSequenceTest >> testThatASequenceOfTheSameMessageReturnsTheCorrespondingValue [
 	<ignoreNotImplementedSelectors: #(meaningOfLife secondMeaning)>
 	

@@ -28,7 +28,7 @@ ReMethodsReferToSelectorCondition >> violationMessageOn: aStream [
 				nextPutAll: ' in ';
 				nextPutAll: class name;
 				nextPut: $.;
-				cr ]
+				newLine ]
 ]
 
 { #category : 'accessing' }

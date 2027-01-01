@@ -1,16 +1,16 @@
 "
 I a base class for commands which manages the method editor.
 
-Subclasses can be executed in context of ClyMetodEditor.
+Subclasses can be executed in context of ClyMethodEditorToolMorph.
 
 Internal Representation and Key Implementation Points.
 
     Instance Variables
-	methodEditor:		<ClyMethodEditor>
+	methodEditor:		<ClyMethodEditorToolMorph>
 "
 Class {
 	#name : 'ClyMethodEditorCommand',
-	#superclass : 'CmdCommand',
+	#superclass : 'ClyCommand',
 	#instVars : [
 		'methodEditor'
 	],
@@ -32,27 +32,15 @@ ClyMethodEditorCommand class >> canBeExecutedInCodeMethodEditor: aTool [
 ]
 
 { #category : 'testing' }
-ClyMethodEditorCommand class >> canBeExecutedInContext: aToolContext [
-
-	^ aToolContext tool isCommandAvailable: self
-]
-
-{ #category : 'testing' }
 ClyMethodEditorCommand class >> canBeExecutedInMethodEditor: aTool [
 
 	^ false
 ]
 
 { #category : 'testing' }
-ClyMethodEditorCommand class >> isAbstract [
-	^self = ClyMethodEditorCommand
-]
+ClyMethodEditorCommand >> canBeExecuted [
 
-{ #category : 'activation' }
-ClyMethodEditorCommand class >> sourceCodeMenuActivation [
-	<classAnnotation>
-
-	^SycSourceCodeMenuActivation for: ClyTextEditorContext
+	^ self context tool isCommandAvailable: self class
 ]
 
 { #category : 'accessing' }
@@ -66,8 +54,7 @@ ClyMethodEditorCommand >> methodEditor: anObject [
 ]
 
 { #category : 'execution' }
-ClyMethodEditorCommand >> prepareFullExecutionInContext: aToolContext [
-	super prepareFullExecutionInContext: aToolContext.
+ClyMethodEditorCommand >> prepareFullExecution [
 
-	methodEditor := aToolContext tool
+	methodEditor := self context tool
 ]

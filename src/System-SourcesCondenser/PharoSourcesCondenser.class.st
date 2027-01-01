@@ -10,7 +10,7 @@ Class {
 	#package : 'System-SourcesCondenser'
 }
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 PharoSourcesCondenser class >> condenseNewSources [
 	| fileName condenser arch |
 
@@ -78,7 +78,7 @@ PharoSourcesCondenser >> shouldCondenseMethod: aCompiledMethod [
 { #category : 'writing' }
 PharoSourcesCondenser >> shouldWriteClassComment: commentRemoteString [
 
-	^ commentRemoteString notNil
+	^ commentRemoteString isNotNil
 ]
 
 { #category : 'accessing' }

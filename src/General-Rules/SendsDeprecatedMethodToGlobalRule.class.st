@@ -10,8 +10,9 @@ Class {
 }
 
 { #category : 'accessing' }
-SendsDeprecatedMethodToGlobalRule class >> group [
-	^ self designFlawGroup
+SendsDeprecatedMethodToGlobalRule class >> groupSelector [
+
+	^ #designFlawGroup
 ]
 
 { #category : 'accessing' }
@@ -24,7 +25,7 @@ SendsDeprecatedMethodToGlobalRule class >> severity [
 	^ 'error'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 SendsDeprecatedMethodToGlobalRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

@@ -33,6 +33,16 @@ CmUICommandTest >> setUp [
 ]
 
 { #category : 'tests' }
+CmUICommandTest >> testDynamicIcon [
+
+	self assert: command dynamicIcon isNil.
+
+	command iconName: #banana from: self.
+
+	self assert: command dynamicIcon equals: self banana
+]
+
+{ #category : 'tests' }
 CmUICommandTest >> testHasIcon [
 	self deny: command hasIcon.
 
@@ -52,8 +62,13 @@ CmUICommandTest >> testHasShortcutKey [
 
 { #category : 'tests' }
 CmUICommandTest >> testIcon [
+	| icons |
 	self assert: command icon isNil.
 
+	"Use an own icon pack: the image may have none loaded"
+	icons := ThemeIcons new.
+	icons icons at: #add put: (Form extent: 16 @ 16).
+	command iconProvider: icons.
 	command iconName: #add.
 
 	self assert: command icon equals: (command iconNamed: #add)

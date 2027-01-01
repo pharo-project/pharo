@@ -20,7 +20,7 @@ ClyBrowseIcebergPackageCommand class >> defaultName [
 	^ 'Browse this version in Calypso'
 ]
 
-{ #category : 'execution' }
+{ #category : 'executing' }
 ClyBrowseIcebergPackageCommand >> execute [
 
 	| env commit snapshot |

@@ -11,8 +11,9 @@ Class {
 }
 
 { #category : 'accessing' }
-ReUsesWorldGlobalRule class >> group [
-	^ self bugsGroup
+ReUsesWorldGlobalRule class >> groupSelector [
+
+	^ #bugsGroup
 ]
 
 { #category : 'accessing' }
@@ -20,7 +21,7 @@ ReUsesWorldGlobalRule class >> ruleName [
 	^ 'Uses World or ActiveWorld directly'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReUsesWorldGlobalRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

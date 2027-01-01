@@ -13,8 +13,9 @@ Class {
 }
 
 { #category : 'accessing' }
-ReToDoWithIncrementRule class >> group [
-	^ self codingIdiomViolationGroup
+ReToDoWithIncrementRule class >> groupSelector [
+
+	^ #codingIdiomViolationGroup
 ]
 
 { #category : 'accessing' }
@@ -27,7 +28,7 @@ ReToDoWithIncrementRule class >> ruleName [
 	^ 'to:do: loop also increments a counter'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReToDoWithIncrementRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

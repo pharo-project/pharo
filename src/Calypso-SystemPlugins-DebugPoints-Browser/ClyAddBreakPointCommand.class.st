@@ -8,34 +8,22 @@ Class {
 	#package : 'Calypso-SystemPlugins-DebugPoints-Browser'
 }
 
-{ #category : 'activation' }
-ClyAddBreakPointCommand class >> contextMenuOrder [
-	^1
-]
+{ #category : 'execution' }
+ClyAddBreakPointCommand >> executeRefactoring [
 
-{ #category : 'activation' }
-ClyAddBreakPointCommand class >> methodEditorLeftBarClickActivation [
+	| dp |
+	dp := DebugPointManager installNew: BreakDebugPoint on: self sourceNode.
 
-	<classAnnotation>
-	^ CmdTextLeftBarDoubleClickActivation for: ClyMethodSourceCodeContext
+	self putIconInProperties: dp 
 ]
 
 { #category : 'accessing' }
-ClyAddBreakPointCommand >> defaultMenuIconName [
+ClyAddBreakPointCommand >> iconName [
 	^#smallDebug 
 ]
 
 { #category : 'accessing' }
-ClyAddBreakPointCommand >> defaultMenuItemName [
+ClyAddBreakPointCommand >> name [
 
-	^ String streamContents: [ :stream | stream << 'Break on "' << sourceNode displaySourceCode << '"' ]
-]
-
-{ #category : 'execution' }
-ClyAddBreakPointCommand >> execute [
-
-	| dp |
-	dp := DebugPointManager installNew: BreakDebugPoint on: sourceNode.
-
-	self putIconInProperties: dp 
+	^ String streamContents: [ :stream | stream << 'Break on "' << self sourceNode displaySourceCode << '"' ]
 ]

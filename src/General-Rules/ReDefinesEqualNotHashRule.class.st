@@ -19,14 +19,15 @@ Class {
 	#tag : 'Potential Bugs'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReDefinesEqualNotHashRule class >> checksClass [
 	^ true
 ]
 
 { #category : 'accessing' }
-ReDefinesEqualNotHashRule class >> group [
-	^ self potentialBugsGroup
+ReDefinesEqualNotHashRule class >> groupSelector [
+
+	^ #potentialBugsGroup
 ]
 
 { #category : 'accessing' }
@@ -34,14 +35,14 @@ ReDefinesEqualNotHashRule class >> ruleName [
 	^ 'Defines = but not hash'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReDefinesEqualNotHashRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 
 	^'DefinesEqualNotHashRule'
 ]
 
-{ #category : 'enumerating' }
+{ #category : 'running' }
 ReDefinesEqualNotHashRule >> basicCheck: aClass [
 	^ (aClass includesSelector: #=) and: [ (aClass includesSelector: #hash) not ]
 ]

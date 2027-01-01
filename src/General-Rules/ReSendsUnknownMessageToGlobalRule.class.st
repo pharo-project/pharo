@@ -10,8 +10,9 @@ Class {
 }
 
 { #category : 'accessing' }
-ReSendsUnknownMessageToGlobalRule class >> group [
-	^ self bugsGroup
+ReSendsUnknownMessageToGlobalRule class >> groupSelector [
+
+	^ #bugsGroup
 ]
 
 { #category : 'accessing' }
@@ -24,7 +25,7 @@ ReSendsUnknownMessageToGlobalRule class >> severity [
 	^ 'error'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReSendsUnknownMessageToGlobalRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

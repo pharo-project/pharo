@@ -21,6 +21,13 @@ TaRemoveMethod class >> remove: anArrayOfSelectors to: aTrait [
 		yourself
 ]
 
+{ #category : 'comparing' }
+TaRemoveMethod >> = anotherComposition [
+	"The removed selectors are part of the composition: a trait without #< is not the trait without #>"
+
+	^ super = anotherComposition and: [ removedSelectors asSet = anotherComposition removedSelectors asSet ]
+]
+
 { #category : 'accessing' }
 TaRemoveMethod >> compiledMethodAt: aSelector [
 	(removedSelectors includes: aSelector ) ifTrue:[NotFound signalFor: aSelector].
@@ -30,6 +37,12 @@ TaRemoveMethod >> compiledMethodAt: aSelector [
 { #category : 'copying' }
 TaRemoveMethod >> copyTraitExpression [
 	^ self class remove: removedSelectors to: inner
+]
+
+{ #category : 'comparing' }
+TaRemoveMethod >> hash [
+
+	^ super hash bitXor: removedSelectors asSet hash
 ]
 
 { #category : 'testing' }

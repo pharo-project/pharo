@@ -6,7 +6,7 @@ Class {
 	#tag : 'Parametrized'
 }
 
-{ #category : 'tests' }
+{ #category : 'building suites' }
 RBInsertClassParametrizedTest class >> testParameters [
 	^ ParametrizedTestMatrix new
 		addCase: { #rbClass -> RBInsertNewClassRefactoring };
@@ -28,7 +28,7 @@ RBInsertClassParametrizedTest >> setUp [
 	model := self rbModelForVariableTest
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBInsertClassParametrizedTest >> testFailureEmptyPackage [
 
 	self shouldFail: ((rbClass className: #FooTest)
@@ -37,7 +37,7 @@ RBInsertClassParametrizedTest >> testFailureEmptyPackage [
 			 packageName: #'')
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBInsertClassParametrizedTest >> testFailureExistingClassName [
 
 	self shouldFail: ((rbClass className: #Object)
@@ -45,7 +45,7 @@ RBInsertClassParametrizedTest >> testFailureExistingClassName [
 			 packageName: #'Refactoring-Testing')
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBInsertClassParametrizedTest >> testFailureModelExistingClassName [
 
 	self shouldFail: ((rbClass model: model className: #Foo)
@@ -53,7 +53,7 @@ RBInsertClassParametrizedTest >> testFailureModelExistingClassName [
 			 packageName: #'Refactoring-Testing')
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBInsertClassParametrizedTest >> testFailureModelInvalidSubclass [
 
 	self shouldFail: ((rbClass model: model className: #Foo2)
@@ -62,7 +62,7 @@ RBInsertClassParametrizedTest >> testFailureModelInvalidSubclass [
 			 packageName: #'Refactoring-Testing')
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBInsertClassParametrizedTest >> testFailureModelIsEmtpy [
 	| environment |
 	environment := RBClassEnvironment onEnvironment: RBBrowserEnvironment new
@@ -75,7 +75,7 @@ RBInsertClassParametrizedTest >> testFailureModelIsEmtpy [
 			 packageName: #'Refactoring-Testing')
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBInsertClassParametrizedTest >> testFailureModelMissingSuperclass [
 
 	model := self modelWithoutRealClasses: #( Object ).
@@ -86,7 +86,7 @@ RBInsertClassParametrizedTest >> testFailureModelMissingSuperclass [
 			 packageName: #'Refactoring-Testing')
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBInsertClassParametrizedTest >> testFailureNonImmediateSubclassOfSuperclass [
 
 	self shouldFail: ((rbClass className: #Foo)
@@ -95,7 +95,7 @@ RBInsertClassParametrizedTest >> testFailureNonImmediateSubclassOfSuperclass [
 			 packageName: #'Refactoring-Testing')
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBInsertClassParametrizedTest >> testFailureSubclassIsMetaslass [
 
 	self shouldFail: ((rbClass className: #Foo)
@@ -104,12 +104,43 @@ RBInsertClassParametrizedTest >> testFailureSubclassIsMetaslass [
 			 packageName: #'Refactoring-Testing')
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBInsertClassParametrizedTest >> testFailureSuperclassIsMetaclass [
 
 	self shouldFail: ((rbClass className: #Foo)
 			 superclass: self class class name;
 			 packageName: #'Refactoring-Testing')
+]
+
+{ #category : 'tests' }
+RBInsertClassParametrizedTest >> testInsertClassKeepsTheLayoutOfTheSubclass [
+
+	| refactoring arrayDefinition |
+	refactoring := (rbClass className: #InsertedClass)
+		               superclass: #ArrayedCollection;
+		               subclasses: { Array };
+		               packageName: #'Refactoring-Testing'.
+	self executeRefactoring: refactoring.
+
+	arrayDefinition := refactoring changes changes detect: [ :each | each changeClassName = #Array ].
+	self assert: arrayDefinition builder layoutClass equals: VariableLayout
+]
+
+{ #category : 'tests' }
+RBInsertClassParametrizedTest >> testInsertClassKeepsTheVariablesOfTheSubclassTraits [
+	"A class definition lists only the class's own slots: the model keeps those its traits give it"
+
+	| refactoring subclass |
+	refactoring := (rbClass className: #InsertedClass)
+		               superclass: #Object;
+		               subclasses: { RBClassUsingSharedPoolForTestData };
+		               packageName: #'Refactoring-Testing'.
+	self executeRefactoring: refactoring.
+
+	subclass := refactoring model classNamed: #RBClassUsingSharedPoolForTestData.
+	self assert: subclass superclass name equals: #InsertedClass.
+	self assert: (subclass directlyDefinesInstanceVariable: #var1).
+	self assertEmpty: subclass localSlots
 ]
 
 { #category : 'tests' }
@@ -191,4 +222,52 @@ RBInsertClassParametrizedTest >> testModelInsertClassFromBehaviorSuperclass [
 	self assert: subclass superclass equals: insertedClass.
 	self assert: subclass classSide superclass equals: insertedClass classSide.
 
+]
+
+{ #category : 'tests' }
+RBInsertClassParametrizedTest >> testModelInsertClassKeepsTheKindsOfTheSubclassClassVariables [
+
+	| subclass variable |
+	model defineClass: [ :aBuilder |
+		aBuilder
+			superclassName: #Foo;
+			name: #RBReparentedClass;
+			sharedVariables: { (ReChangeMockClassVariable named: #Shared tag: 5) };
+			package: #'Refactory-Test data' ].
+	subclass := model classNamed: #RBReparentedClass.
+
+	self executeRefactoring: ((rbClass model: model className: #InsertedClass)
+			 superclass: #Foo;
+			 subclasses: { subclass };
+			 packageName: #'Refactoring-Testing').
+
+	variable := subclass classVariables first.
+	self assert: variable class equals: ReChangeMockClassVariable.
+	self assert: variable tag equals: 5
+]
+
+{ #category : 'tests' }
+RBInsertClassParametrizedTest >> testModelInsertClassKeepsTheKindsOfTheSubclassSlots [
+	"Inserting a class redefines each subclass, with the slots of both its sides"
+
+	| subclass |
+	model defineClass: [ :aBuilder |
+		aBuilder
+			superclassName: #Foo;
+			name: #RBReparentedClass;
+			slots: { (ReChangeMockSlot named: #foo tag: 5) };
+			classSlots: { (ReChangeMockSlot named: #bar tag: 6) };
+			package: #'Refactory-Test data' ].
+	subclass := model classNamed: #RBReparentedClass.
+
+	self executeRefactoring: ((rbClass model: model className: #InsertedClass)
+			 superclass: #Foo;
+			 subclasses: { subclass };
+			 packageName: #'Refactoring-Testing').
+
+	self assert: subclass superclass equals: (model classNamed: #InsertedClass).
+	self assert: subclass localSlots first class equals: ReChangeMockSlot.
+	self assert: subclass localSlots first tag equals: 5.
+	self assert: subclass classSide localSlots first class equals: ReChangeMockSlot.
+	self assert: subclass classSide localSlots first tag equals: 6
 ]

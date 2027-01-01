@@ -199,7 +199,7 @@ ase try to rewrite the signature as a whole, what unfortunately drops the commen
 		ifFalse: [
 			self addReplacement: (OCStringReplacement
 				replaceFrom: oldIntervals first first
-				to: (oldArguments notEmpty
+				to: (oldArguments isNotEmpty
 					ifTrue: [ oldArguments last stop ]
 					ifFalse: [ oldIntervals last last ])
 				with: (String streamContents: [ :stream |
@@ -367,7 +367,7 @@ OCMethodNode >> isDoIt [
 	^false
 ]
 
-{ #category : 'errors' }
+{ #category : 'notice' }
 OCMethodNode >> isFaulty [
 	self isError ifTrue: [ ^ true ].
 	(self arguments anySatisfy: [:each | each isFaulty]) ifTrue:[ ^true].
@@ -532,6 +532,13 @@ OCMethodNode >> printOn: aStream [
 	aStream nextPutAll: self formattedCode
 ]
 
+{ #category : 'testing' }
+OCMethodNode >> referencesVariableNamed: aVariableName [
+	"Return wether the variable named aVariable is accessed in read or write with the receiver."
+	
+	^ body referencesVariableNamed: aVariableName
+]
+
 { #category : 'private' }
 OCMethodNode >> reformatSource [
 	| stream newSource newTree |
@@ -631,7 +638,7 @@ OCMethodNode >> selectorParts [
 	^ self keywords collect: [:each | each asSymbol]
 ]
 
-{ #category : 'accessing compiled method' }
+{ #category : 'accessing - compiled method' }
 OCMethodNode >> semanticScope: aSemanticScope [
 	compilationContext ifNil: [
 		compilationContext := aSemanticScope targetClass compiler compilationContext].

@@ -10,8 +10,9 @@ Class {
 }
 
 { #category : 'accessing' }
-ReUsesAddRule class >> group [
-	^ self potentialBugsGroup
+ReUsesAddRule class >> groupSelector [
+
+	^ #potentialBugsGroup
 ]
 
 { #category : 'accessing' }
@@ -19,7 +20,7 @@ ReUsesAddRule class >> ruleName [
 	^ 'Uses the result of an add: message'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReUsesAddRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

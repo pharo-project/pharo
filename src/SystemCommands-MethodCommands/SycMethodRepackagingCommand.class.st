@@ -1,22 +1,17 @@
 "
-I am a base class for commands which repackage given methods.
-
-I provide suitable methods for subclasses to move methods to package: 
-
-- moveMethod: aMethod toPackage: aPackage
-
-Subclasses should just decide what package it should be. 
+I am a command that moves methods to another place in the code. I classify each moved method under a protocol: I ask the user for a protocol name, suggesting one for the method, using the protocol chooser of the new protocol dialog. My subclasses decide where the methods go.
 "
 Class {
 	#name : 'SycMethodRepackagingCommand',
-	#superclass : 'SycMethodCommand',
+	#superclass : 'SycMethodRefactoringCommand',
 	#category : 'SystemCommands-MethodCommands',
 	#package : 'SystemCommands-MethodCommands'
 }
 
 { #category : 'testing' }
 SycMethodRepackagingCommand class >> isAbstract [
-	^self = SycMethodRepackagingCommand
+
+	^ self = SycMethodRepackagingCommand
 ]
 
 { #category : 'categories' }
@@ -29,8 +24,8 @@ SycMethodRepackagingCommand >> classifyMethod: aMethod [
 SycMethodRepackagingCommand >> newProtocolFor: aMethod [
 
 	^ StProtocolNameChooserPresenter requestProtocolNameConfiguring: [ :presenter :dialog |
-		  dialog title: 'New protocol name for: ' , aMethod name.
-		  presenter
-			  protocolName: (MethodClassifier suggestProtocolFor: aMethod);
-			  concernedClass: aMethod methodClass ]
+			  dialog title: 'New protocol name for: ' , aMethod name.
+			  presenter
+				  protocolName: (MethodClassifier suggestProtocolFor: aMethod);
+				  concernedClass: aMethod methodClass ]
 ]

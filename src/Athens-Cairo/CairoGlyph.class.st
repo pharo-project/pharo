@@ -22,7 +22,7 @@ Class {
 	#tag : 'Text'
 }
 
-{ #category : 'fields description' }
+{ #category : 'field definition' }
 CairoGlyph class >> fieldsDesc [
 	"self rebuildFieldAccessors"
 	^ #(

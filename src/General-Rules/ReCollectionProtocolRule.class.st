@@ -10,8 +10,9 @@ Class {
 }
 
 { #category : 'accessing' }
-ReCollectionProtocolRule class >> group [
-	^ self codingIdiomViolationGroup
+ReCollectionProtocolRule class >> groupSelector [
+
+	^ #codingIdiomViolationGroup
 ]
 
 { #category : 'accessing' }
@@ -19,7 +20,7 @@ ReCollectionProtocolRule class >> ruleName [
 	^ 'Uses do: instead of collect: or select:''s'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReCollectionProtocolRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

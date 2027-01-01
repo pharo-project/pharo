@@ -36,7 +36,7 @@ Class {
 	#package : 'Morphic-Deprecated'
 }
 
-{ #category : 'drag and drop' }
+{ #category : 'dropping/grabbing' }
 IndentingListItemMorph >> acceptDroppingMorph: toDrop event: evt [
 	complexContents acceptDroppingObject: toDrop complexContents.
 	toDrop delete.
@@ -73,13 +73,13 @@ IndentingListItemMorph >> boundsForBalloon [
 	^self boundsInWorld intersect: container boundsInWorld ifNone: [self boundsInWorld ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 IndentingListItemMorph >> canExpand [
 
 	^complexContents hasContents
 ]
 
-{ #category : 'polymorphism' }
+{ #category : 'updating' }
 IndentingListItemMorph >> changed [
 	"Need to invalidate the selection frame."
 
@@ -96,7 +96,7 @@ IndentingListItemMorph >> children [
 	^children
 ]
 
-{ #category : 'enumeration' }
+{ #category : 'enumerating' }
 IndentingListItemMorph >> childrenDo: aBlock [
 
 	firstChild ifNotNil: [
@@ -303,7 +303,7 @@ IndentingListItemMorph >> firstChild [
 	^firstChild
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 IndentingListItemMorph >> hasIcon [
 	"Answer whether the receiver has an icon."
 	^ icon isNotNil
@@ -364,7 +364,7 @@ IndentingListItemMorph >> initialize [
 	isExpanded := false
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 IndentingListItemMorph >> isExpanded [
 
 	^isExpanded
@@ -376,14 +376,14 @@ IndentingListItemMorph >> isExpanded: aBoolean [
 	isExpanded := aBoolean
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 IndentingListItemMorph >> isFirstItem [
 	"I have no idea why the owner of the list can get nil but it happens when the packages are published with the Monticello Browser."
 
 	^ owner isNotNil and: [owner submorphs first == self]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 IndentingListItemMorph >> isSoleItem [
 	^self isFirstItem and: [ owner submorphs size = 1 ]
 ]
@@ -411,7 +411,7 @@ IndentingListItemMorph >> measureContents [
 		@ ((contents heightToDisplayInTree: self) max: f height) + (self layoutInset * 2)) ceiling
 ]
 
-{ #category : 'accessing' }
+{ #category : 'layout' }
 IndentingListItemMorph >> minHeight [
 	"Answer the minimum height of the receiver."
 
@@ -422,7 +422,7 @@ IndentingListItemMorph >> minHeight [
 	^(( self contents heightToDisplayInTree: self) max: iconHeight) max: super minHeight
 ]
 
-{ #category : 'accessing' }
+{ #category : 'layout' }
 IndentingListItemMorph >> minWidth [
 	"Fixed to work such that guessed width is unnecessary in
 	#adjustSubmorphPositions."
@@ -572,7 +572,7 @@ IndentingListItemMorph >> toggleExpandedState [
 	self refreshExpandedState
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 IndentingListItemMorph >> toggleRectangle [
 
 	| h |

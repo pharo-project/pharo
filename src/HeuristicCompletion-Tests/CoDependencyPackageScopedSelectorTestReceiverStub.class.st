@@ -23,7 +23,7 @@ CoDependencyPackageScopedSelectorTestReceiverStub >> beVariable [
     isVariable := true
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 CoDependencyPackageScopedSelectorTestReceiverStub >> isVariable [
 
     ^ isVariable = true

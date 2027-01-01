@@ -135,7 +135,7 @@ AbstractFreeTypeFileInfo >> isEmbedded [
 	^false
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 AbstractFreeTypeFileInfo >> isItalicOrOblique [
 	^self slantValue > 0
 ]

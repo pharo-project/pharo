@@ -22,6 +22,12 @@ RecursionStopperTest class >> defaultTimeLimit [
 ]
 
 { #category : 'accessing' }
+RecursionStopperTest >> fork [
+
+	^ fork
+]
+
+{ #category : 'accessing' }
 RecursionStopperTest >> mixedMethod [
 
 	RecursionStopper during: [
@@ -82,6 +88,14 @@ RecursionStopperTest >> testNoRecursion [
 ]
 
 { #category : 'tests' }
+RecursionStopperTest >> testThreadSafe [
+
+	self threadSafe.
+
+	self assert: self fork isNil
+]
+
+{ #category : 'tests' }
 RecursionStopperTest >> testWithRecursion [
 
 	self recursion
@@ -99,6 +113,7 @@ RecursionStopperTest >> threadSafe [
 		fork := [ self threadSafe. sema signal ] fork.
 
 		sema wait.
+		[ fork isTerminated ] whileFalse: [ Processor yield ].
 		self assert: fork isTerminated.
 
 		fork := nil.

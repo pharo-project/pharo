@@ -9,14 +9,15 @@ Class {
 	#tag : 'Bugs'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReMethodHasSyntaxErrorRule class >> checksMethod [
 	^ true
 ]
 
 { #category : 'accessing' }
-ReMethodHasSyntaxErrorRule class >> group [
-	^ self bugsGroup
+ReMethodHasSyntaxErrorRule class >> groupSelector [
+
+	^ #bugsGroup
 ]
 
 { #category : 'accessing' }
@@ -29,7 +30,7 @@ ReMethodHasSyntaxErrorRule class >> severity [
 	^ 'error'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReMethodHasSyntaxErrorRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

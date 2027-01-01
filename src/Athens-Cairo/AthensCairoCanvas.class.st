@@ -72,9 +72,37 @@ AthensCairoCanvas >> clipRect [
 			                     ifNil: [ 0 @ 0 extent: self surface extent ]  ]
 ]
 
+{ #category : 'drawing' }
+AthensCairoCanvas >> closePath [
+	^ self ffiCall: #(void cairo_close_path (self))
+]
+
 { #category : 'private' }
 AthensCairoCanvas >> copyPage [
 	self ffiCall: #( void cairo_copy_page (self) )
+]
+
+{ #category : 'accessing' }
+AthensCairoCanvas >> currentClipRect [
+
+	^ currentClipRect
+]
+
+{ #category : 'accessing' }
+AthensCairoCanvas >> currentClipRect: anObject [
+
+	currentClipRect := anObject
+]
+
+{ #category : 'drawing' }
+AthensCairoCanvas >> curveViaX: x1 Y: y1 viaX: x2 Y: y2 toX: x3 Y: y3 [
+	^ self
+		primCurveViaX: x1 asFloat
+		Y: y1 asFloat
+		viaX: x2 asFloat
+		Y: y2 asFloat
+		toX: x3 asFloat
+		Y: y3 asFloat
 ]
 
 { #category : 'drawing' }
@@ -147,10 +175,21 @@ AthensCairoCanvas >> handle [
 	^ handle value
 ]
 
+{ #category : 'accessing' }
+AthensCairoCanvas >> handle: anObject [
+
+	handle := anObject
+]
+
 { #category : 'initialization' }
 AthensCairoCanvas >> initializeWithSurface: anAthensSurface [
 	super initializeWithSurface: anAthensSurface.
 	self paintMode default
+]
+
+{ #category : 'drawing' }
+AthensCairoCanvas >> lineToX: x Y: y [
+	^ self primLineToX: x asFloat Y: y asFloat
 ]
 
 { #category : 'private' }
@@ -175,13 +214,33 @@ AthensCairoCanvas >> paintTransform [
 ]
 
 { #category : 'accessing' }
+AthensCairoCanvas >> paintTransform: anObject [
+
+	paintTransform := anObject
+]
+
+{ #category : 'accessing' }
 AthensCairoCanvas >> pathTransform [
 	^ pathTransform
+]
+
+{ #category : 'accessing' }
+AthensCairoCanvas >> pathTransform: anObject [
+
+	pathTransform := anObject
 ]
 
 { #category : 'private' }
 AthensCairoCanvas >> primClip [
 	^ self ffiCall: #(void cairo_clip (self))
+]
+
+{ #category : 'private' }
+AthensCairoCanvas >> primCurveViaX: x1 Y: y1 viaX: x2 Y: y2 toX: x3 Y: y3 [
+	^ self ffiCall: #(void cairo_curve_to (self,
+		double x1, double y1,
+		double x2, double y2,
+		double x3, double y3))
 ]
 
 { #category : 'private' }
@@ -199,6 +258,11 @@ AthensCairoCanvas >> primGetCurrentPointX: x Y: y [
 { #category : 'private' }
 AthensCairoCanvas >> primGetSource [
 	^ self ffiCall: #( cairo_pattern_t cairo_get_source ( self ) )
+]
+
+{ #category : 'private' }
+AthensCairoCanvas >> primLineToX: x Y: y [
+	^ self ffiCall: #(void cairo_line_to (self, double x, double y))
 ]
 
 { #category : 'private' }
@@ -456,16 +520,14 @@ AthensCairoCanvas >> visitCloseSegment: closeSegment [
 
 { #category : 'path segments visitor' }
 AthensCairoCanvas >> visitCubicSegment: anAthensCubicSegment [
-
-	<ignoreNotImplementedSelectors: #(curveToX:Y:viaX:Y:andX:Y:)>
-	|  destination controlPoint controlPoint2 |
+	| destination controlPoint controlPoint2 |
 	destination := anAthensCubicSegment to.
 	controlPoint := anAthensCubicSegment via1.
 	controlPoint2 := anAthensCubicSegment via2.
-	self
-		curveToX: destination x Y: destination y
-		viaX: controlPoint x Y: controlPoint y
-		andX: controlPoint2 x Y: controlPoint2 y
+	^ self
+		curveViaX: controlPoint x Y: controlPoint y
+		viaX: controlPoint2 x Y: controlPoint2 y
+		toX: destination x Y: destination y
 ]
 
 { #category : 'path segments visitor' }
@@ -480,13 +542,16 @@ AthensCairoCanvas >> visitMoveSegment: mov [
 ]
 
 { #category : 'path segments visitor' }
-AthensCairoCanvas >> visitQuadSegment: anAthensCubicSegment [
-
-	<ignoreNotImplementedSelectors: #(curveToX:Y:viaX:Y:)>
-	| destination controlPoint |
-	destination := anAthensCubicSegment to.
-	controlPoint := anAthensCubicSegment via.
-	self
-		curveToX: destination x Y: destination y
-		viaX: controlPoint x Y: controlPoint y
+AthensCairoCanvas >> visitQuadSegment: anAthensQuadSegment [
+	| pt0 pt1 destination twoThirds cp1 cp2 |
+	pt0 := self getCurrentPoint.
+	pt1 := anAthensQuadSegment via.
+	destination := anAthensQuadSegment to.
+	twoThirds := (2 / 3) asFloat.
+	cp1 := pt1 - pt0 * twoThirds + pt0.
+	cp2 := pt1 - destination * twoThirds + destination.
+	^ self
+		curveViaX: cp1 x Y: cp1 y
+		viaX: cp2 x Y: cp2 y
+		toX: destination x Y: destination y
 ]

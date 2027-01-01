@@ -4,3 +4,8 @@ Extension { #name : 'String' }
 String >> asEmailHeaderString [
 	^ self
 ]
+
+{ #category : '*Network-Mail' }
+String >> asMIMEType [
+	^ self asZnMimeType
+]

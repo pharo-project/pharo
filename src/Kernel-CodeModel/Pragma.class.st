@@ -39,7 +39,7 @@ Pragma class >> addToCache: aPragma [
 Pragma class >> all [
 	"all pragmas whose methods are currently installed in the system"
 	^ self pragmaCache values flattened select: [ :each |
-		  each method isInstalled ]
+		  each isInstalled ]
 ]
 
 { #category : 'finding' }
@@ -53,7 +53,7 @@ Pragma class >> allNamed: aSymbol [
 	pragmas ifEmpty: [ self pragmaCache removeKey: aSymbol ifAbsent: [  ] ].
 	"we check if the pragma is really from an installed method
 	(others will be cleaned up by the gc when the method is garbadge collected)"
-	^ (pragmas select: [ :each | each method isInstalled ]) asArray
+	^ (pragmas select: [ :each | each isInstalled ]) asArray
 ]
 
 { #category : 'finding' }
@@ -203,6 +203,13 @@ Pragma >> hash [
 	1 to: self basicSize do: [:index | hash := hash bitXor: (self basicAt: index) hash].
 
 	^hash
+]
+
+{ #category : 'testing' }
+Pragma >> isInstalled [
+	"A removed class keeps its methods, so they are still installed in it, but they are no longer part of the system."
+
+	^ method isInstalled and: [ method methodClass isObsolete not ]
 ]
 
 { #category : 'compatibility' }

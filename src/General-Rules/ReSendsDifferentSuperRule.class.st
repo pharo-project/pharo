@@ -16,14 +16,15 @@ Class {
 	#tag : 'Design Flaws'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReSendsDifferentSuperRule class >> checksMethod [
 	^ true
 ]
 
 { #category : 'accessing' }
-ReSendsDifferentSuperRule class >> group [
-	^ self designFlawGroup
+ReSendsDifferentSuperRule class >> groupSelector [
+
+	^ #designFlawGroup
 ]
 
 { #category : 'accessing' }
@@ -36,7 +37,7 @@ ReSendsDifferentSuperRule class >> ruleName [
 	^ 'Sends different super message'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReSendsDifferentSuperRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

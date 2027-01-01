@@ -40,13 +40,13 @@ WeakValueDictionary >> associationsDo: aBlock [
 	array do: [ :each | each value ifNotNil: [ :value | aBlock value: each key -> value enclosedElement ] ]
 ]
 
-{ #category : 'adding' }
+{ #category : 'accessing' }
 WeakValueDictionary >> at: key ifAbsent: aBlock [
 	"Answer the value associated with the key or, if key isn't found,
 	answer the result of evaluating aBlock."
 
 	^ (array at: (self findElementOrNil: key)) value
-			ifNil: aBlock
+			ifNil: [ aBlock value ]
 			ifNotNil: [ :value | value enclosedElement ]
 ]
 

@@ -72,7 +72,7 @@ ClapContextTest >> testCommandMatchesWhenInvokedFromClapRoot [
 	self assert: context isValid.
 	self 
 		assertCollection: context command commandSpecIdentifiers 
-		hasSameElements: #('hello').
+		hasSameElements: #(#hello).
 ]
 
 { #category : 'tests' }
@@ -101,7 +101,7 @@ ClapContextTest >> testShouldValidationBeKoWhenMismatched [
 	
 	self assert: context isMismatch.
 	self deny: context isValid.
-	self assert: context leftovers notEmpty.
+	self assert: context leftovers isNotEmpty.
 	self assert: result class equals: ClapMismatch.
 ]
 

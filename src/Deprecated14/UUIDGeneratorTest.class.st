@@ -17,7 +17,7 @@ UUIDGeneratorTest >> setUp [
 	generator := UUIDGenerator new
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 UUIDGeneratorTest >> testCounterRollover [
 
 	| previousUuid uuid |
@@ -32,13 +32,13 @@ UUIDGeneratorTest >> testCounterRollover [
 		previousUuid := uuid ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 UUIDGeneratorTest >> testDefault [
 
 	self assert: UUIDGenerator default equals: UUIDGenerator default.
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 UUIDGeneratorTest >> testTwoDifferentGenerator [
 
 	| generator1 generator2 uuid1 uuid2 time1 time2 |
@@ -57,7 +57,7 @@ UUIDGeneratorTest >> testTwoDifferentGenerator [
 	time2 := self timeFromUUID: uuid2.
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 UUIDGeneratorTest >> testTwoSameGenerator [
 
 	| uuid1 uuid2 time1 time2 |
@@ -79,7 +79,7 @@ UUIDGeneratorTest >> testTwoSameGenerator [
 	self assert: (time2 - time1) abs < (100 * 1000)
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 UUIDGeneratorTest >> testUniqueness [
 
 	| uuids count |

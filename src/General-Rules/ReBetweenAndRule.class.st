@@ -10,8 +10,9 @@ Class {
 }
 
 { #category : 'accessing' }
-ReBetweenAndRule class >> group [
-	^ self codingIdiomViolationGroup
+ReBetweenAndRule class >> groupSelector [
+
+	^ #codingIdiomViolationGroup
 ]
 
 { #category : 'accessing' }
@@ -19,7 +20,7 @@ ReBetweenAndRule class >> ruleName [
 	^ '"a >= b and: [a <= c]" -> "a between: b and: c"'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReBetweenAndRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

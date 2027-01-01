@@ -5,10 +5,7 @@ I am responsible for delegating execution to `RBPushDownMethodInSomeClassesDrive
 "
 Class {
 	#name : 'SycPushDownMethodInSomeClassesCommand',
-	#superclass : 'SycRefactoringMethodCommand',
-	#instVars : [
-		'refactoringScopes'
-	],
+	#superclass : 'SycMethodRefactoringCommand',
 	#category : 'SystemCommands-MethodCommands',
 	#package : 'SystemCommands-MethodCommands'
 }
@@ -19,28 +16,26 @@ SycPushDownMethodInSomeClassesCommand >> asRefactorings [
 	self shouldNotImplement
 ]
 
+{ #category : 'execution' }
+SycPushDownMethodInSomeClassesCommand >> executeRefactoring [
+
+	(RePushDownMethodInSomeClassesDriver model: model scopes: self refactoringScopes pushDownMethods: self methods) runRefactoring
+]
+
 { #category : 'accessing' }
-SycPushDownMethodInSomeClassesCommand >> defaultMenuIconName [
+SycPushDownMethodInSomeClassesCommand >> iconName [
+
 	^ #down
 ]
 
 { #category : 'accessing' }
-SycPushDownMethodInSomeClassesCommand >> defaultMenuItemName [
-	^'Push down in some classes'
+SycPushDownMethodInSomeClassesCommand >> name [
+
+	^ 'Push down in some classes'
 ]
 
-{ #category : 'execution' }
-SycPushDownMethodInSomeClassesCommand >> executeRefactorings [
+{ #category : 'accessing' }
+SycPushDownMethodInSomeClassesCommand >> order [
 
-	(RePushDownMethodInSomeClassesDriver
-		model: model
-		scopes: refactoringScopes
-		pushDownMethods: methods) runRefactoring
-]
-
-{ #category : 'execution' }
-SycPushDownMethodInSomeClassesCommand >> prepareFullExecutionInContext: aToolContext [
-	super prepareFullExecutionInContext: aToolContext.
-	refactoringScopes := aToolContext refactoringScopes
-
+	^ 21
 ]

@@ -2,7 +2,7 @@
 I represent query result using fast table.
 I should be created for browser:
 
-	ClyQueryView for: aBrowser
+	ClyQueryViewMorph for: aBrowser
 
 or using helper browser method:
 
@@ -36,10 +36,10 @@ When user selects any item in table I trigger navigation request which ask brows
 
 I maintain several selection objects to always show correct table selection after any tree expansion, items addition of removal.
 
-Main selection is what user selects on table. I manage it in #selection variable, instance of ClyDataSourceSeleciton.
+Main selection is what user selects on table. I manage it in #selection variable, instance of ClyDataSourceSelection.
 
 Next is desiredSelection, instance of ClyDesiredSelection. Every time user passes me new query I am trying to restore desired selection on new items. Idea is to show previously selected items on new data source. I try to find same items and if they not exists I lookup similar items by name.
-I set new desiredSelection instance only when user manually modifies table selection.
+I set new desiredSelection instance only when user manually modifies table selection. Until then it is empty.
 
 And last type of selection is highlighting, instance of ClyHighlightingSelection. User can set it by:
 
@@ -54,28 +54,19 @@ It adds simple ClyItemNameFilter.
 
 - enableFilter: anItemStringFilterClass
 
-I use Commander library to implement:
+I show the Calypso commands declared for the context of the selection (see ClyCommandRegistry and the guide doc/Calypso/Commands.md of the Pharo repository):
+- the context menu: #menuColumn:row:
+- the shortcuts: #kmDispatcher
+- clicks and double clicks: #triggerClickCommands and #triggerDoubleClickCommands
+- drag and drop: #createDragPassengerFor:
 
-- context menu using CmdContextMenuCommandActivator:
-
-	- menuColumn: column row: rowIndex
-
-- shortcuts using CmdShortcutCommandActivator 
-
-	- kmDispatcher
-
--  drag and drop using CmdDragAndDropCommandActivator 
-
-	- createDragPassengerFor: aSelection
-
-To use Commander I ask browser for command context of given selection.
+I ask the browser for the command context of a given selection.
 The context is also used to decorate table cells with appropriate decorators:
 
 	- decorateMainTableCell: anItemCellMorph of: aDataSourceItem
 	- decorateTableCell: anItemCellMorph of: aDataSourceItem
 
-There is special decorator which also based on Commander: ClyTableIconCommandActivation. It adds iconic button to table cells for all interested commands.
-It brings behaviour of Nautilus method widget where table icons are extended by AbstractMethodIconAction. Here commands should be marked with ClyTableIconCommandActivation.
+ClyCommandBasedTableDecorator adds the icons of the commands declared for the #tableIcons interaction to the table cells.
 
 I provide extra suitable events which in future should be also based on commands:
 - whenDoubleClickDo: 
@@ -92,7 +83,7 @@ Internal Representation and Key Implementation Points.
 
     Instance Variables
 	table:		<FTTableMorph>
-	browser:		<ClyBrowser>
+	browser:		<ClyBrowserMorph>
 	navigationSelector:		<aSymbol>
 	selection:		<ClyDataSourceSelection>
 	desiredSelection:		<ClyDesiredSelection>
@@ -127,13 +118,21 @@ Class {
 }
 
 { #category : 'accessing' }
+ClyQueryViewMorph class >> defaultDragAndDropDelay [
+
+	^ 1500
+]
+
+{ #category : 'accessing' }
 ClyQueryViewMorph class >> dragAndDropDelay [
 	"Modified by settings CodeBrowsing/Calypso: self classSide >> #settingsDragAndDropDelayOn:"
-	^ DragAndDropDelay
+
+	^ DragAndDropDelay ifNil: [ self defaultDragAndDropDelay ]
 ]
 
 { #category : 'accessing' }
 ClyQueryViewMorph class >> dragAndDropDelay: aNumber [
+
 	DragAndDropDelay := aNumber
 ]
 
@@ -145,10 +144,11 @@ ClyQueryViewMorph class >> for: aBrowser [
 
 { #category : 'settings' }
 ClyQueryViewMorph class >> settingsDragAndDropDelayOn: aBuilder [
+
 	<systemsettings>
 	(aBuilder setting: #dragAndDropDelay)
-		parent: #Calypso;
-		default: 1500;
+		parentName: #Calypso;
+		defaultValue: self defaultDragAndDropDelay;
 		label: 'DragAndDrop delay (ms)';
 		description: 'Delay to extend the list of item in the target of a drag and drop.
 For example drag and drop on a package which contains tag will be extended after dragAndDropDelay miliseconds.
@@ -164,15 +164,6 @@ ClyQueryViewMorph >> activateFilterWith: patternString [
 		"Following update forces new selection instance which will be based on filtered data source.
 		Selection always should be bound to actual data source of table"
 		self updateSelection ]
-]
-
-{ #category : 'accessing' }
-ClyQueryViewMorph >> addColumn: columnId [
-
-	| newColumn |
-	newColumn := ClyTableColumn id: columnId.
-	table addColumn: newColumn.
-	^newColumn
 ]
 
 { #category : 'controlling' }
@@ -235,10 +226,10 @@ ClyQueryViewMorph >> createCommandContext [
 
 { #category : 'drag and drop support' }
 ClyQueryViewMorph >> createDragPassengerFor: aSelection [
+
 	| context |
 	context := self createSelectionContextOf: aSelection.
-
-	^CmdDragAndDropActivation createDragPassengerInContext: context
+	^ ClyDragPassenger draggedFromContext: context toActivate: (ClyCommandRegistry default activatorsOf: #dragAndDrop inContext: context)
 ]
 
 { #category : 'context' }
@@ -249,7 +240,7 @@ ClyQueryViewMorph >> createSelectionContext [
 { #category : 'context' }
 ClyQueryViewMorph >> createSelectionContextOf: aSelection [
 
-	^ClyContextSelectionStrategyAnnotation selectContextOf: aSelection for: browser
+	^ ClySelectionContextDeclaration selectContextOf: aSelection for: browser
 ]
 
 { #category : 'accessing' }
@@ -279,30 +270,21 @@ ClyQueryViewMorph >> dataSourceClass: aClass [
 
 { #category : 'controlling' }
 ClyQueryViewMorph >> decorateMainTableCell: anItemCellMorph of: aDataSourceItem [
-	| context |
-	context := ClyContextSelectionStrategyAnnotation selectContextOfSingleItem: aDataSourceItem for: browser.
 
-	ClyTableDecorationStrategyAnnotation activeInstancesInContext: context do: [ :strategy |
-		strategy decorateMainTableCell: anItemCellMorph inContext: context]
+	| context |
+	context := ClySelectionContextDeclaration selectContextOfSingleItem: aDataSourceItem for: browser.
+	(ClyCommandRegistry default activeActivationsOf: #tableDecorators inContext: context) do: [ :decorator |
+			decorator decorateMainTableCell: anItemCellMorph inContext: context ]
 ]
 
-{ #category : 'controlling' }
-ClyQueryViewMorph >> decorateTableCell: anItemCellMorph of: aDataSourceItem [
-	| context |
-	context := ClyContextSelectionStrategyAnnotation selectContextOfSingleItem: aDataSourceItem for: browser.
-
-	ClyTableDecorationStrategyAnnotation activeInstancesInContext: context do: [ :strategy |
-		strategy decorateTableCell: anItemCellMorph inContext: context]
-]
-
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 ClyQueryViewMorph >> defaultColor [
 	^Color transparent
 ]
 
 { #category : 'testing' }
 ClyQueryViewMorph >> definesTree [
-	^treeStructure notEmpty
+	^treeStructure isNotEmpty
 ]
 
 { #category : 'accessing' }
@@ -364,7 +346,7 @@ ClyQueryViewMorph >> ensureSelectedItem [
 	self dataSource isEmpty ifTrue: [ ^self ].
 
 	selectionIndex := 1.
-	(desiredSelection isNotNil and: [desiredSelection isEmpty not]) ifTrue: [
+	desiredSelection isEmpty ifFalse: [
 		selectionIndex := desiredSelection lastSelectedItem globalPosition
 									min: self dataSource numberOfRows ].
 	self selection selectItems: {self dataSource elementAt: selectionIndex}.
@@ -509,6 +491,7 @@ ClyQueryViewMorph >> initialize [
 	self whenDoubleClickDo: [ self triggerDoubleClickCommands ].
 
 	shouldRestoreSelection := true.
+	desiredSelection := ClyDesiredSelection new items: #(  ).
 	changesWasInitiatedByUser := true.
 	treeStructure := #().
 	self setUpDataSource: ClyDataSource empty
@@ -602,7 +585,7 @@ ClyQueryViewMorph >> itemsChangedIn: aDataSource [
 { #category : 'keymapping' }
 ClyQueryViewMorph >> kmDispatcher [
 
-	^ CmdKMDispatcher attachedTo: self
+	^ ClyKMDispatcher attachedTo: self
 ]
 
 { #category : 'accessing' }
@@ -612,15 +595,16 @@ ClyQueryViewMorph >> mainColumn [
 	^ table columns detect: #isMainColumn
 ]
 
-{ #category : 'menu building' }
+{ #category : 'menu' }
 ClyQueryViewMorph >> menuColumn: column row: rowIndex [
+	"The context menu of a query row: the commands of the context menu interaction, as the Commander2 tree."
 
 	| menuSelection context |
 	menuSelection := self grabSelectionAt: rowIndex.
-
 	context := self createSelectionContextOf: menuSelection.
-
-	^CmdContextMenuActivation buildContextMenuFor: self inContext: context
+	^ ClyCommandGroupMenuRenderer new
+		  renderTree: (ClyCommandGroupBuilder new buildMenuOf: (ClyCommandRegistry default activationsOf: #contextMenu inContext: context) context: context pureRoots: #(  ))
+		  on: self
 ]
 
 { #category : 'accessing' }
@@ -773,8 +757,6 @@ ClyQueryViewMorph >> setUpDataSource: aDataSource [
 ClyQueryViewMorph >> showDesiredSelection [
 
 	self initiateUIChangeBy: [
-		desiredSelection ifNil: [ ^selection beEmpty ].
-
 		desiredSelection restoreCurrentSelection: selection]
 ]
 
@@ -838,7 +820,7 @@ ClyQueryViewMorph >> table [
 	^table
 ]
 
-{ #category : 'controlling' }
+{ #category : 'event handling' }
 ClyQueryViewMorph >> takeKeyboardFocus [
 	table takeKeyboardFocus
 ]
@@ -886,13 +868,13 @@ ClyQueryViewMorph >> treeStructure: anObject [
 { #category : 'event handling' }
 ClyQueryViewMorph >> triggerClickCommands [
 
-	CmdClickActivation executeCommandInContext: self createSelectionContext
+	ClyCommandRegistry default executeFirstCommandOf: #click inContext: self createSelectionContext
 ]
 
 { #category : 'event handling' }
 ClyQueryViewMorph >> triggerDoubleClickCommands [
 
-	CmdDoubleClickActivation executeCommandInContext: self createSelectionContext
+	ClyCommandRegistry default executeFirstCommandOf: #doubleClick inContext: self createSelectionContext
 ]
 
 { #category : 'controlling' }
@@ -903,15 +885,15 @@ ClyQueryViewMorph >> update [
 
 { #category : 'controlling' }
 ClyQueryViewMorph >> updateSelectedItemsOf: aDataSource [
+	"One update can remove a selected item and bring back another one. So I first update the selection silently, and the change is announced only once, at the end"
 
 	| actualSelectionChanged |
 	self initiateUIChangeBy: [
-		actualSelectionChanged := selection updateItemsWhichBelongsTo: aDataSource.
+		actualSelectionChanged := selection silentlyUpdateItemsWhichBelongsTo: aDataSource.
 		highlighting updateItemsWhichBelongsTo: aDataSource.
-		desiredSelection ifNotNil: [
-			desiredSelection updateItemsWhichBelongsTo: aDataSource.
-			actualSelectionChanged := actualSelectionChanged
-				| (desiredSelection restoreCurrentSelectionAfterUpdate: selection)].
+		desiredSelection updateItemsWhichBelongsTo: aDataSource.
+		(desiredSelection restoreCurrentSelectionAfterUpdate: selection) ifTrue: [ ^true ].
+		actualSelectionChanged ifTrue: [ selection restoreTableSelectionSilently: false ].
 		^actualSelectionChanged]
 ]
 
@@ -927,8 +909,7 @@ ClyQueryViewMorph >> updateSelection [
 	shouldRestoreSelection
 		ifTrue: [ changesWasInitiatedByUser
 				ifTrue: [ desiredSelection := selection asDesiredSelection ]
-				ifFalse: [ desiredSelection
-						ifNotNil: [ desiredSelection checkItemsOfCurrentSelection: selection ] ] ]
+				ifFalse: [ desiredSelection checkItemsOfCurrentSelection: selection ] ]
 ]
 
 { #category : 'event handling' }
@@ -942,7 +923,7 @@ ClyQueryViewMorph >> updateSelectionForNewFilter [
 
 	self initiateUIChangeBy: [
 		self updateSelection.
-		(desiredSelection isNotNil and: [ desiredSelection isEmpty not ]) ifTrue: [
+		desiredSelection isEmpty ifFalse: [
 			"We should never restore empty selection when filter was changed"
 			desiredSelection restoreCurrentSelection: selection]].
 

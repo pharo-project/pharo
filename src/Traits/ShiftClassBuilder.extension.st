@@ -11,7 +11,7 @@ ShiftClassBuilder >> beTrait [
 { #category : '*Traits' }
 ShiftClassBuilder >> classTraitComposition [
 
-	^ extensibleProperties at: #classTraitComposition ifAbsent: [ {  } asTraitComposition ]
+	^ self definition classTraitComposition
 ]
 
 { #category : '*Traits' }
@@ -19,7 +19,7 @@ ShiftClassBuilder >> classTraitComposition: aValue [
 	"The enhander needs to be put to nil in case the trait composition is updated."
 
 	builderEnhancer := nil.
-	^ extensibleProperties at: #classTraitComposition put: aValue asTraitComposition
+	^ self definition classTraitComposition: aValue
 ]
 
 { #category : '*Traits' }
@@ -39,13 +39,13 @@ ShiftClassBuilder >> privateTraitComposition: aValue [
 	"The enhander needs to be put to nil in case the trait composition is updated."
 
 	builderEnhancer := nil.
-	^ extensibleProperties at: #traitComposition put: aValue asTraitComposition
+	^ self definition traitComposition: aValue
 ]
 
 { #category : '*Traits' }
 ShiftClassBuilder >> traitComposition [
 
-	^ extensibleProperties at: #traitComposition ifAbsent: [ {  } asTraitComposition ]
+	^ self definition traitComposition
 ]
 
 { #category : '*Traits' }

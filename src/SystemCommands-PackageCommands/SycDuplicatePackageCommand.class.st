@@ -1,5 +1,5 @@
 "
-I am a command to copy given package.
+Copy a given package.
  
 Internal Representation and Key Implementation Points.
 
@@ -9,48 +9,43 @@ Internal Representation and Key Implementation Points.
 "
 Class {
 	#name : 'SycDuplicatePackageCommand',
-	#superclass : 'CmdCommand',
+	#superclass : 'SycPackageCommand',
 	#category : 'SystemCommands-PackageCommands-Scope',
 	#package : 'SystemCommands-PackageCommands',
 	#tag : 'Scope'
 }
 
-{ #category : 'testing' }
-SycDuplicatePackageCommand class >> canBeExecutedInContext: aToolContext [
+{ #category : 'execution' }
+SycDuplicatePackageCommand >> executeRefactoring [
+	"The copy is made by the dialog in #prepareFullExecution."
 
-	^ aToolContext isPackageSelected
+	
 ]
 
 { #category : 'accessing' }
-SycDuplicatePackageCommand >> defaultMenuIconName [
+SycDuplicatePackageCommand >> iconName [
 	^#smallCopy
 ]
 
 { #category : 'accessing' }
-SycDuplicatePackageCommand >> defaultMenuItemName [
+SycDuplicatePackageCommand >> name [
 	^'Duplicate package'
 ]
 
 { #category : 'accessing' }
-SycDuplicatePackageCommand >> description [
+SycDuplicatePackageCommand >> order [
 
-	^ 'Copy a given package.'
+	^ 1.1
 ]
 
 { #category : 'execution' }
-SycDuplicatePackageCommand >> prepareFullExecutionInContext: aToolContext [
+SycDuplicatePackageCommand >> prepareFullExecution [
 
 	| dialog package newName |
-
-	super prepareFullExecutionInContext: aToolContext.
-
-	package := aToolContext lastSelectedPackage.
-	newName := self morphicUIManager
-		request: 'New name of copied package'
-		initialAnswer: package name
-		title: 'Copy package'.
-	newName isEmptyOrNil | (newName = package name) ifTrue: [ ^ CmdCommandAborted signal ].
-
+	super prepareFullExecution.
+	package := self context lastSelectedPackage.
+	newName := self morphicUIManager request: 'New name of copied package' initialAnswer: package name title: 'Copy package'.
+	newName isEmptyOrNil | (newName = package name) ifTrue: [ ^ CmCommandAborted signal ].
 	dialog := SycCopyClassUsingPatternPresenter openOn: package -> newName.
-	dialog cancelled ifTrue: [ ^ CmdCommandAborted signal ]
+	dialog cancelled ifTrue: [ ^ CmCommandAborted signal ]
 ]

@@ -15,7 +15,7 @@ PackageManifest class >> classCommentBlank [
 	^'No description for this package available. Please add a description for this package here'
 ]
 
-{ #category : 'meta-data' }
+{ #category : 'meta data' }
 PackageManifest class >> description [
 	^ 'No description for this package manifest available. Please add a description for this package here.'
 ]
@@ -37,7 +37,7 @@ PackageManifest class >> isManifest [
 	^ self ~= PackageManifest
 ]
 
-{ #category : 'System-Support' }
+{ #category : 'testing' }
 PackageManifest class >> isUsed [
 	^ true
 ]

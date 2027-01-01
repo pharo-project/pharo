@@ -192,7 +192,7 @@ MetaLink >> disable [
 	self condition disable
 ]
 
-{ #category : 'private' }
+{ #category : 'reflective operations' }
 MetaLink >> doesNotUnderstand: message [
 
 	(message selector isUnary and: [
@@ -224,7 +224,7 @@ MetaLink >> hasMetaLevel [
 
 { #category : 'testing' }
 MetaLink >> hasNodes [
-	^ nodes notEmpty
+	^ nodes isNotEmpty
 ]
 
 { #category : 'options' }

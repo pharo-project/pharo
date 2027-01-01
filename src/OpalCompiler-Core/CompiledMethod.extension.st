@@ -29,6 +29,12 @@ CompiledMethod >> decompile [
 ]
 
 { #category : '*OpalCompiler-Core' }
+CompiledMethod >> flushBytecodeToASTMapping [
+	
+	self method removeProperty: self bcToASTCacheKey
+]
+
+{ #category : '*OpalCompiler-Core' }
 CompiledMethod >> lookupVar: aString [
 	^self ast scope lookupVar: aString
 ]
@@ -42,12 +48,6 @@ CompiledMethod >> methodNode [
 { #category : '*OpalCompiler-Core' }
 CompiledMethod >> recompile [
 	^ self origin recompile: self selector
-]
-
-{ #category : '*OpalCompiler-Core' }
-CompiledMethod >> reformat [
-
-	self methodClass compile: self ast formattedCode classified: self protocol
 ]
 
 { #category : '*OpalCompiler-Core' }

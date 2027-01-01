@@ -11,7 +11,7 @@ Class {
 
 { #category : 'accessing' }
 CoInstVarEntry >> hightlightSymbol [
-	^ #instVar
+	^ 'instVar'
 ]
 
 { #category : 'accessing' }

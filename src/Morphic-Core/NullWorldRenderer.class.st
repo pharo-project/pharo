@@ -10,7 +10,7 @@ Class {
 	#tag : 'Worlds'
 }
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 NullWorldRenderer class >> isApplicableFor: aWorld [
 	"This worldRenderer is always applicable"
 
@@ -47,8 +47,8 @@ NullWorldRenderer >> convertWindowMouseEventPosition: aPosition [
 NullWorldRenderer >> deactivate [
 ]
 
-{ #category : 'private' }
-NullWorldRenderer >> doActivate [
+{ #category : 'activation' }
+NullWorldRenderer >> doActivateWhenImageStarting: isImageStarting [
 ]
 
 { #category : 'operations' }

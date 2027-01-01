@@ -14,11 +14,18 @@ Class {
 	#package : 'Calypso-SystemPlugins-Critic-Browser'
 }
 
-{ #category : 'selection strategy' }
-ClyCriticContext class >> selectionStrategy [
-	<classAnnotation>
+{ #category : 'commands' }
+ClyCriticContext class >> calypsoSystemPluginsCriticBrowserCommandsIn: aCommandMap [
 
-	^ClyContextSelectionStrategyAnnotation for: ClyCriticDecorator
+	<calypsoCommands>
+	(aCommandMap contextMenu group: ClyExtraMenuGroup) add: ClyBrowseCritiqueRuleCommand
+]
+
+{ #category : 'selection strategy' }
+ClyCriticContext class >> selectionContextDeclaration [
+
+	<calypsoSelectionContext>
+	^ ClySelectionContextDeclaration browser: ClyCriticDecorator
 ]
 
 { #category : 'accessing' }
@@ -29,15 +36,6 @@ ClyCriticContext >> analyzedObject [
 { #category : 'accessing' }
 ClyCriticContext >> browser [
 	^tool browser
-]
-
-{ #category : 'command execution' }
-ClyCriticContext >> executeCommand: aCommand by: aCommandActivator [
-
-	aCommand isComplexRefactoring ifTrue: [
-		aCommand confirmRefactoringInContext: self by: aCommandActivator].
-
-	aCommand execute
 ]
 
 { #category : 'refactoring support' }

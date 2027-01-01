@@ -9,7 +9,7 @@ Class {
 	#tag : 'Coding Idiom Violation'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReDefineEntityComplianceCheckRule class >> checksClass [
 	^ true
 ]
@@ -21,8 +21,9 @@ ReDefineEntityComplianceCheckRule class >> complianceMethods [
 ]
 
 { #category : 'accessing' }
-ReDefineEntityComplianceCheckRule class >> group [
-	^ self codingIdiomViolationGroup
+ReDefineEntityComplianceCheckRule class >> groupSelector [
+
+	^ #codingIdiomViolationGroup
 ]
 
 { #category : 'accessing' }

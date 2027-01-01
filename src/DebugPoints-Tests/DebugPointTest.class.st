@@ -18,7 +18,7 @@ Class {
 	#tag : 'Model'
 }
 
-{ #category : 'utils' }
+{ #category : 'utilities' }
 DebugPointTest >> compileTestClass [
 
 	testClass := ((DummyTestClass << #DummyTestSubclass)
@@ -59,7 +59,7 @@ DebugPointTest >> setUp [
 	cls := self newDummyClass.
 	
 	"For those tests hitting on the transcript..."
-	Transcript clear.
+	Transcript clear
 ]
 
 { #category : 'initialization' }
@@ -74,7 +74,7 @@ DebugPointTest >> setUpContext [
 		                  sender: aSender
 		                  receiver: aReceiver
 		                  method: aCompiledMethod
-		                  arguments: { anArgument }.
+		                  arguments: { anArgument }
 ]
 
 { #category : 'running' }
@@ -172,15 +172,16 @@ DebugPointTest >> testBehaviorPriority [
 	
 	set := OrderedCollection new add: c; add: a; add: b; yourself.
 	
-	self assertCollection: (dp behaviors asOrderedCollection ) equals: set.
+	self assertCollection: (dp behaviors asOrderedCollection ) equals: set
 
 ]
 
 { #category : 'tests' }
 DebugPointTest >> testBreakDebugPoint [
+
 	dp := DebugPointManager installNew: BreakDebugPoint on: node.
 	self should: [dp hitWithContext: context] raise: Break.
-	self should: [DummyTestClass new id:2 ] raise: Break.
+	self should: [DummyTestClass new id:2 ] raise: Break
 ]
 
 { #category : 'tests' }
@@ -353,7 +354,7 @@ DebugPointTest >> testChainBehaviorPutChild [
 	
 	self assert: (dp child) equals: dp2.
 	self assert: (dp parent) equals: nil.
-	self assert: (dp2 parent) equals: dp.
+	self assert: (dp2 parent) equals: dp
 	
 	
 ]
@@ -389,7 +390,7 @@ DebugPointTest >> testChainBehaviorRemoveBehavior [
 	self assert: dp2 child equals: nil.
 	
 	self deny: dp enabled.
-	self assert: dp2 enabled.
+	self assert: dp2 enabled
 
 ]
 
@@ -509,7 +510,7 @@ DebugPointTest >> testCountBehavior [
 	dp hitWithContext: context.
 	self assert: ( cbh count ) equals: 1.
 	dp hitWithContext: context.
-	self assert:  ( cbh count ) equals: 2.
+	self assert:  ( cbh count ) equals: 2
 	
 	
 
@@ -678,7 +679,7 @@ DebugPointTest >> testOnceBreakBehavior [
 	self assert: (dp enabled) equals: true.
 	self should: [dp hitWithContext: context] raise: Break.
 	self assert: (dp enabled) equals: false.
-	self shouldnt: [dp hitWithContext: context] raise: Break.
+	self shouldnt: [dp hitWithContext: context] raise: Break
 
 ]
 
@@ -879,7 +880,7 @@ DebugPointTest >> testScriptDebugPoint [
 	self shouldnt: [DummyTestClass new id:2 ] raise: Break.
 	dp script: 'Break signal'.
 	self should: [dp hitWithContext: context] raise: Break.
-	self should: [DummyTestClass new id:2 ] raise: Break.
+	self should: [DummyTestClass new id:2 ] raise: Break
 ]
 
 { #category : 'tests' }
@@ -905,15 +906,15 @@ DebugPointTest >> testTestEnvironmentBehavior [
 
 { #category : 'tests' }
 DebugPointTest >> testTranscriptDebugPoint [
-
-	self skipOnPharoCITestingEnvironment.
-	dp := DebugPointManager
-		      installNew: DebugPoint
-		      on: node
-		      withBehaviors: { TranscriptBehavior }.
-	dp text: 'string'.
-	dp hitWithContext: context.
-	self assert: Transcript contents equals: 'string'
+    self skipOnPharoCITestingEnvironment.
+    Transcript clear.
+    dp := DebugPointManager
+          installNew: DebugPoint
+          on: node
+          withBehaviors: { TranscriptBehavior }.
+    dp text: 'string'.
+    dp hitWithContext: context.
+    self assert: Transcript contents equals: 'string'
 ]
 
 { #category : 'tests' }
@@ -921,9 +922,7 @@ DebugPointTest >> testTwoDebugPointsOnSameTargetBothActivate [
 
 	| his node2 |
 	"watches the values of argument variable `anId`"
-	node2 := (DummyTestClass methods select: [ :method |
-		          method name = 'DummyTestClass>>#id:' ]) first ast children
-		         second children first children first children first.
+	node2 := (DummyTestClass >> #id:) ast assignmentNodes first value.
 	dp := DebugPointManager installNew: WatchDebugPoint on: node2.
 	dp2 := DebugPointManager installNew: WatchDebugPoint on: node2.
 	his := OrderedCollection new.
@@ -938,27 +937,29 @@ DebugPointTest >> testTwoDebugPointsOnSameTargetBothActivate [
 	self assertCollection: dp2 history equals: his
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 DebugPointTest >> testUpdateNodesForVariableDebugPointAfterRecompilingMethod [
 
+	<ignoreNotImplementedSelectors: #( accessingId )>
 	| ast |
+	self compileTestClass.
 	"We get the variable node one which the variable breakpoint will be installed"
-	ast := (DummyTestClass >> #id) ast withAllChildren last.
+	ast := (testClass >> #accessingId) ast withAllChildren last.
 
 	"Removing a variable breakpoint should not uninstall the breakpoint"
 	dp := DebugPointManager
 		      installNew: BreakDebugPoint
-		      inClass: DummyTestClass
+		      inClass: testClass
 		      onVariableAccessNamed: #id.
 
-	"Let us recompile a method touching id in the super class of our test class.
+	"Let us recompile a method of our test class touching id, which is defined in its superclass.
 	This is meant so simulate, e.g., a modification in the debugger after a break in that method."
-	DummyTestClass compile: (DummyTestClass >> #id) sourceCode , ' '.
+	testClass compile: 'accessingId ^ id'.
 
 	self assert: (DebugPoint all includes: dp).
 
 	"First, the breakpoint should still be installed in that method"
-	self should: [ DummyTestClass basicNew id ] raise: Break.
+	self should: [ testClass basicNew accessingId ] raise: Break.
 
 	"Second, the old method ast's is not referenced by the breakpoint's link anymore"
 	self assert: (dp link nodes noneSatisfy: [ :n | n == ast ])
@@ -994,9 +995,7 @@ DebugPointTest >> testWatchDebugPoint [
 
 	| his node2 |
 	"watches the values of argument variable `anId`"
-	node2 := (DummyTestClass methods select: [ :method |
-		          method name = 'DummyTestClass>>#id:' ]) first ast children
-		         second children first children first children first.
+	node2 := (DummyTestClass >> #id:) ast assignmentNodes first value.
 	dp := DebugPointManager installNew: WatchDebugPoint on: node2.
 	his := OrderedCollection new.
 

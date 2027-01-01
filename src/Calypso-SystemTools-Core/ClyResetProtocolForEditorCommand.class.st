@@ -1,5 +1,5 @@
 "
-I am a command that unclasifies a method.
+Unclasifies a method.
 "
 Class {
 	#name : 'ClyResetProtocolForEditorCommand',
@@ -9,27 +9,14 @@ Class {
 	#tag : 'Editors-Methods'
 }
 
-{ #category : 'activation' }
-ClyResetProtocolForEditorCommand class >> methodEditorShorcutActivation [
-	<classAnnotation>
-
-	^CmdShortcutActivation by: $e meta, $u meta for: ClyTextEditorContext
-]
-
-{ #category : 'accessing' }
-ClyResetProtocolForEditorCommand >> defaultMenuItemName [
-
-	^ 'Unclassify method'
-]
-
-{ #category : 'accessing' }
-ClyResetProtocolForEditorCommand >> description [
-
-	^ 'Unclasifies a method.'
-]
-
 { #category : 'execution' }
-ClyResetProtocolForEditorCommand >> execute [
+ClyResetProtocolForEditorCommand >> executeRefactoring [
 
 	methodEditor protocolAndPackageEditor resetProtocolAndPackage
+]
+
+{ #category : 'accessing' }
+ClyResetProtocolForEditorCommand >> name [
+
+	^ 'Unclassify method'
 ]

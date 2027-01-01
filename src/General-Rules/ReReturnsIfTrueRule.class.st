@@ -10,8 +10,9 @@ Class {
 }
 
 { #category : 'accessing' }
-ReReturnsIfTrueRule class >> group [
-	^ self potentialBugsGroup
+ReReturnsIfTrueRule class >> groupSelector [
+
+	^ #potentialBugsGroup
 ]
 
 { #category : 'accessing' }
@@ -19,7 +20,7 @@ ReReturnsIfTrueRule class >> ruleName [
 	^ 'Returns value of ifTrue:/ifFalse: without ifFalse:/ifTrue: block'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReReturnsIfTrueRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

@@ -12,15 +12,6 @@ Class {
 	#tag : 'Commands-Queries'
 }
 
-{ #category : 'activation' }
-ClyShowPoolUsersCommand class >> fullBrowserMenuActivation [
-
-	<classAnnotation>
-	^ CmdContextMenuActivation
-		  byItemOf: ClyQueryMenuGroup
-		  for: ClyFullBrowserClassContext
-]
-
 { #category : 'accessing' }
 ClyShowPoolUsersCommand >> browser [
 
@@ -33,22 +24,33 @@ ClyShowPoolUsersCommand >> browser: anObject [
 	browser := anObject
 ]
 
+{ #category : 'testing' }
+ClyShowPoolUsersCommand >> canBeExecuted [
+
+	^ self context isClassSelected and: [ self context lastSelectedClass isPool ]
+]
+
+{ #category : 'execution' }
+ClyShowPoolUsersCommand >> executeRefactoring [
+
+	(Smalltalk tools toolNamed: #messageList) browseUsersOfSharedPool: classes first
+]
+
+{ #category : 'testing' }
+ClyShowPoolUsersCommand >> isAvailableInMenuOf: aToolContext [
+
+	^ aToolContext isFullBrowserClassContext
+]
+
 { #category : 'accessing' }
-ClyShowPoolUsersCommand >> defaultMenuItemName [
+ClyShowPoolUsersCommand >> name [
 
 	^ 'Show pool users'
 ]
 
 { #category : 'execution' }
-ClyShowPoolUsersCommand >> execute [
+ClyShowPoolUsersCommand >> prepareFullExecution [
 
-	(Smalltalk tools toolNamed: #messageList) browseUsersOfSharedPool: classes first
-]
-
-{ #category : 'execution' }
-ClyShowPoolUsersCommand >> prepareFullExecutionInContext: aToolContext [
-
-	super prepareFullExecutionInContext: aToolContext.
-
-	browser := aToolContext browser
+	super prepareFullExecution.
+	browser := self context browser
 ]

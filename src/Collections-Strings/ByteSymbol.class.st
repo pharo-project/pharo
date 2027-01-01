@@ -152,6 +152,14 @@ ByteSymbol >> privateAt: index put: aCharacter [
 ]
 
 { #category : 'private' }
+ByteSymbol >> privateReplaceFrom: start to: stop with: replacement startingAt: repStart [
+	"Primitive. Fill a newly created Symbol, before it is interned. The primitive fails when replacement is not a byte object, as a WideString that holds only octets is not: copy it a character at a time then."
+
+	<primitive: 105>
+	start to: stop do: [ :index | self privateAt: index put: (replacement at: repStart - start + index) ]
+]
+
+{ #category : 'private' }
 ByteSymbol >> species [
 	"Answer the preferred class for reconstructing the receiver."
 	^ByteString
@@ -159,7 +167,12 @@ ByteSymbol >> species [
 
 { #category : 'private' }
 ByteSymbol >> string: aString [
-	1 to: aString size do: [:j |
-		self privateAt: j put: (aString at: j)].
-	^self
+	"Copy the characters in one primitive: the receiver is new, so still writable."
+
+	self
+		privateReplaceFrom: 1
+		to: aString size
+		with: aString
+		startingAt: 1.
+	^ self
 ]

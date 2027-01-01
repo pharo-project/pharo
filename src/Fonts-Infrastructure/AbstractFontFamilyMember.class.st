@@ -30,28 +30,6 @@ AbstractFontFamilyMember >> asLogicalFontOfPointSize: pointSize [
 		slantValue: self slantValue
 ]
 
-{ #category : 'comparing' }
-AbstractFontFamilyMember >> closenessVector [
-
-	^ self
-		  closenessVectorForStretch: self stretchValue
-		  slant: self slantValue
-		  weight: self weightValue
-]
-
-{ #category : 'comparing' }
-AbstractFontFamilyMember >> closenessVectorForStretch: stretch slant: slant weight: weight [
-
-	| normalizedSlant |
-	normalizedSlant := slant.
-	normalizedSlant ~= 0 ifTrue: [ "treat italic and oblique as though they were they same"
-		normalizedSlant := LogicalFont slantItalic ].
-	^ {
-		  (stretch - LogicalFont stretchRegular * 11).
-		  (slant * 7).
-		  (weight - LogicalFont weightRegular / 100 * 5) }
-]
-
 { #category : 'accessing' }
 AbstractFontFamilyMember >> family [
 
@@ -66,34 +44,20 @@ AbstractFontFamilyMember >> family: aFontFamily [
 
 { #category : 'comparing' }
 AbstractFontFamilyMember >> isCloserMatchThan: otherMember toStretch: inputStretch weight: inputWeight slant: inputSlant [
-	| inputVector vector otherVector distance otherDistance dotProduct otherDotProduct |
+	"Answer whether I match the wanted values better than otherMember. As in CSS font matching, the stretch matters first, then the slant, then the weight: a criterion only decides between members that are equal on the previous ones."
 
-	inputVector := self closenessVectorForStretch: inputStretch slant: inputSlant weight: inputWeight.
-	vector := self closenessVector.
-	otherVector := otherMember closenessVector.
-	distance := (((inputVector first - vector first) raisedTo: 2) +
-			((inputVector second - vector second) raisedTo: 2) +
-			((inputVector third - vector third) raisedTo: 2)) sqrt.
-	otherDistance := (((inputVector first - otherVector first) raisedTo: 2) +
-			((inputVector second - otherVector second) raisedTo: 2) +
-			((inputVector third - otherVector third) raisedTo: 2)) sqrt.
-	distance < otherDistance ifTrue:[^true].
-	distance > otherDistance ifTrue:[^false].
-	dotProduct := (inputVector first * vector first) +
-				(inputVector second * vector second) +
-				(inputVector third * vector third).
-	otherDotProduct := (inputVector first * otherVector first) +
-				(inputVector second * otherVector second) +
-				(inputVector third * otherVector third).
-	dotProduct > otherDotProduct ifTrue:[^true].
-	dotProduct < otherDotProduct ifTrue:[^false].
-	vector first > otherVector first ifTrue:[^true].
-	vector first < otherVector first ifTrue:[^false].
-	vector second > otherVector second ifTrue:[^true].
-	vector second < otherVector second ifTrue:[^false].
-	vector third > otherVector third ifTrue:[^true].
-	vector third < otherVector third ifTrue:[^false].
-	^false
+	| rank otherRank |
+	rank := self matchRankForStretch: inputStretch weight: inputWeight slant: inputSlant.
+	otherRank := otherMember matchRankForStretch: inputStretch weight: inputWeight slant: inputSlant.
+	rank with: otherRank do: [ :mine :other | mine = other ifFalse: [ ^ mine < other ] ].
+	^ false
+]
+
+{ #category : 'testing' }
+AbstractFontFamilyMember >> isSimulatedSlant [
+	"Answer whether my slant is computed from an upright font instead of coming from an italic or oblique font"
+
+	^ false
 ]
 
 { #category : 'testing' }
@@ -103,9 +67,46 @@ AbstractFontFamilyMember >> isSimulatedStyle [
 	 ^false
 ]
 
+{ #category : 'comparing' }
+AbstractFontFamilyMember >> matchRankForStretch: inputStretch weight: inputWeight slant: inputSlant [
+	"Answer my ranks for the wanted values, the most important criterion first. The smaller a rank, the better the match."
+
+	^ {
+		  (self stretchRankFor: inputStretch).
+		  (self slantRankFor: inputSlant).
+		  (self weightRankFor: inputWeight) }
+]
+
+{ #category : 'comparing' }
+AbstractFontFamilyMember >> slantRankFor: inputSlant [
+	"Italic and oblique are the same here: the font files named Oblique get the italic slant value. A simulated slant is only for families without a real one."
+
+	self slantValue = LogicalFont slantRegular ifTrue: [
+		^ inputSlant = LogicalFont slantRegular
+			  ifTrue: [ 0 ]
+			  ifFalse: [ 3 ] ].
+	^ self isSimulatedSlant
+		  ifTrue: [ 2 ]
+		  ifFalse: [ 1 ]
+]
+
 { #category : 'accessing' }
 AbstractFontFamilyMember >> slantValue [
 	self subclassResponsibility
+]
+
+{ #category : 'comparing' }
+AbstractFontFamilyMember >> stretchRankFor: inputStretch [
+	"For a regular or narrower stretch, prefer the narrower members, else the wider ones. The closest member comes first on each side."
+
+	| difference isOnPreferredSide |
+	difference := self stretchValue - inputStretch.
+	isOnPreferredSide := inputStretch <= LogicalFont stretchRegular
+		                     ifTrue: [ difference <= 0 ]
+		                     ifFalse: [ difference >= 0 ].
+	^ isOnPreferredSide
+		  ifTrue: [ difference abs ]
+		  ifFalse: [ LogicalFont stretchUltraExpanded + difference abs ]
 ]
 
 { #category : 'accessing' }
@@ -125,6 +126,26 @@ AbstractFontFamilyMember >> styleName: anObject [
 	"Set the value of styleName"
 
 	styleName := anObject
+]
+
+{ #category : 'comparing' }
+AbstractFontFamilyMember >> weightRankFor: inputWeight [
+	"For a regular or medium weight, prefer the weights up to medium, then the lighter ones, then the heavier ones. For a lighter weight, prefer the lighter members, for a heavier weight the heavier ones. The closest member comes first on each side."
+
+	| difference isOnPreferredSide penalty |
+	difference := self weightValue - inputWeight.
+	penalty := LogicalFont weightUltraBlack.
+	(inputWeight between: LogicalFont weightRegular and: LogicalFont weightMedium) ifTrue: [
+		difference < 0 ifTrue: [ ^ penalty - difference ].
+		^ self weightValue <= LogicalFont weightMedium
+			  ifTrue: [ difference ]
+			  ifFalse: [ penalty * 2 + difference ] ].
+	isOnPreferredSide := inputWeight < LogicalFont weightRegular
+		                     ifTrue: [ difference <= 0 ]
+		                     ifFalse: [ difference >= 0 ].
+	^ isOnPreferredSide
+		  ifTrue: [ difference abs ]
+		  ifFalse: [ penalty + difference abs ]
 ]
 
 { #category : 'accessing' }

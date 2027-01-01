@@ -334,7 +334,7 @@ SmallDictionary >> at: key ifPresent: aPresentBlock ifAbsentPut: anAbsentBlock [
 		ifAbsent: [ self at: key put: anAbsentBlock value ]
 ]
 
-{ #category : 'putting' }
+{ #category : 'accessing' }
 SmallDictionary >> at: key put: value [
 	"Set the value at key to be anObject.  If key is not found, create a
 	new entry for key and set is value to anObject. Answer anObject."

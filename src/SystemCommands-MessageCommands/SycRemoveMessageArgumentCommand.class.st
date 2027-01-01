@@ -8,7 +8,7 @@ Internal Representation and Key Implementation Points.
 "
 Class {
 	#name : 'SycRemoveMessageArgumentCommand',
-	#superclass : 'SycChangeMessageSignatureCommand',
+	#superclass : 'SycMessageRefactoringCommand',
 	#instVars : [
 		'argumentName',
 		'methodName'
@@ -17,15 +17,16 @@ Class {
 	#package : 'SystemCommands-MessageCommands'
 }
 
-{ #category : 'testing' }
-SycRemoveMessageArgumentCommand class >> canBeExecutedInContext: aToolContext [
-	^(super canBeExecutedInContext: aToolContext)
-		and: [ aToolContext lastSelectedMessage argumentNames notEmpty]
-]
-
 { #category : 'private' }
 SycRemoveMessageArgumentCommand >> abort [
-	CmdCommandAborted signal
+	CmCommandAborted signal
+]
+
+{ #category : 'execution' }
+SycRemoveMessageArgumentCommand >> applyCommandResult [
+	"The refactoring was applied by the driver while executing the command."
+
+	
 ]
 
 { #category : 'accessing' }
@@ -38,6 +39,12 @@ SycRemoveMessageArgumentCommand >> argumentName: anObject [
 	argumentName := anObject
 ]
 
+{ #category : 'testing' }
+SycRemoveMessageArgumentCommand >> canBeExecuted [
+
+	^ super canBeExecuted and: [ self context lastSelectedMessage argumentNames isNotEmpty ]
+]
+
 { #category : 'private' }
 SycRemoveMessageArgumentCommand >> computeArgumentName [
 
@@ -47,23 +54,24 @@ SycRemoveMessageArgumentCommand >> computeArgumentName [
 
 { #category : 'execution' }
 SycRemoveMessageArgumentCommand >> createRefactoring [
+	"not used"
+]
 
-	^ (RBRemoveParameterRefactoring
-		   model: model
-		   removeParameter: argumentName 
-		   in: refactoredClass
-		   selector: originalMessage selector
-		   index: (originalMessage argumentNames indexOf: argumentName)) newSelector: self resultMessageSelector
+{ #category : 'execution' }
+SycRemoveMessageArgumentCommand >> executeRefactoring [
+
+	ReRemoveParameterDriver new
+		scopes: refactoringScopes
+		model: model
+		removeParameterFromMethodSignature: originalMessage
+		in: originalMessage methodClass;
+		runRefactoring
 ]
 
 { #category : 'accessing' }
-SycRemoveMessageArgumentCommand >> defaultMenuIconName [
-	^#remove
-]
+SycRemoveMessageArgumentCommand >> iconName [
 
-{ #category : 'accessing' }
-SycRemoveMessageArgumentCommand >> defaultMenuItemName [
-	^'Remove argument'
+	^ #remove
 ]
 
 { #category : 'private' }
@@ -82,21 +90,16 @@ SycRemoveMessageArgumentCommand >> methodName [
 			                arguments: originalMessage argumentNames ]
 ]
 
-{ #category : 'execution' }
-SycRemoveMessageArgumentCommand >> prepareFullExecutionInContext: aToolContext [
+{ #category : 'accessing' }
+SycRemoveMessageArgumentCommand >> name [
 
-	| dialog |
-	super prepareFullExecutionInContext: aToolContext.
-	dialog := SycMethodArgumentsRemoverPresenter openOn: self methodName.
-	dialog cancelled ifTrue: [ self abort ].
+	^ 'Remove argument'
+]
 
-	self argumentName: self computeArgumentName.
+{ #category : 'accessing' }
+SycRemoveMessageArgumentCommand >> order [
 
-	(originalMessage argumentNames includes: argumentName)
-		ifTrue: [ ^ self ].
-	
-	self informArgumentError.
-	self abort
+	^ 40
 ]
 
 { #category : 'execution' }

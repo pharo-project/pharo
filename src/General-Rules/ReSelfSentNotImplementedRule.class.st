@@ -9,14 +9,15 @@ Class {
 	#tag : 'Bugs'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReSelfSentNotImplementedRule class >> checksMethod [
 	^ true
 ]
 
 { #category : 'accessing' }
-ReSelfSentNotImplementedRule class >> group [
-	^ self bugsGroup
+ReSelfSentNotImplementedRule class >> groupSelector [
+
+	^ #bugsGroup
 ]
 
 { #category : 'accessing' }
@@ -34,7 +35,7 @@ ReSelfSentNotImplementedRule class >> severity [
 	^ 'error'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReSelfSentNotImplementedRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

@@ -24,7 +24,7 @@ OldPharoClassDefinitionPrinter >> basicClassDefinitionString [
 	| stream |
 	stream := (String new: 800) writeStream.
 	forClass superclass
-		ifNotNil: [ stream nextPutAll: forClass superclass name ]
+		ifNotNil: [ stream nextPutAll: forClass superclassNameForDefinition ]
 		ifNil: [ stream nextPutAll: 'ProtoObject' ].
 	stream
 		nextPutAll: forClass kindOfSubclass;
@@ -37,7 +37,7 @@ OldPharoClassDefinitionPrinter >> basicClassDefinitionString [
 	forClass superclass ifNil: [
 			stream
 				nextPutAll: '.';
-				cr.
+				newLine.
 			stream nextPutAll: forClass name.
 			stream
 				space;
@@ -55,7 +55,7 @@ OldPharoClassDefinitionPrinter >> basicMetaclassDefinitionString [
 		  self instanceVariablesOn: stream ]
 ]
 
-{ #category : 'public API' }
+{ #category : 'public api' }
 OldPharoClassDefinitionPrinter >> classDefinitionString [
 
 	^ forClass needsSlotClassDefinition
@@ -67,7 +67,8 @@ OldPharoClassDefinitionPrinter >> classDefinitionString [
 OldPharoClassDefinitionPrinter >> classVariablesOn: stream [
 
 	stream
-		crtab;
+		newLine;
+		tab;
 		nextPutAll: 'classVariableNames: '''.
 	forClass classVariablesOn: stream.
 	stream nextPut: $'
@@ -77,13 +78,14 @@ OldPharoClassDefinitionPrinter >> classVariablesOn: stream [
 OldPharoClassDefinitionPrinter >> instanceVariablesOn: stream [
 
 	stream
-		crtab;
+		newLine;
+		tab;
 		nextPutAll: 'instanceVariableNames: '''.
 	forClass instanceVariablesOn: stream.
 	stream nextPut: $'
 ]
 
-{ #category : 'public API' }
+{ #category : 'public api' }
 OldPharoClassDefinitionPrinter >> metaclassDefinitionString [
 
 	^ forClass needsSlotClassDefinition
@@ -95,7 +97,8 @@ OldPharoClassDefinitionPrinter >> metaclassDefinitionString [
 OldPharoClassDefinitionPrinter >> packageOn: stream [
 
 	stream
-		crtab;
+		newLine;
+		tab;
 		nextPutAll: 'package: ';
 		store: forClass category asString
 ]
@@ -107,7 +110,8 @@ OldPharoClassDefinitionPrinter >> poolOn: stream [
 	poolString := forClass sharedPoolsString.
 	poolString = '' ifFalse: [
 		stream
-			crtab;
+			newLine;
+			tab;
 			nextPutAll: 'poolDictionaries: ';
 			store: poolString ]
 ]

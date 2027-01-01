@@ -1,5 +1,19 @@
 "
-Please describe the package using the class comment of the included manifest class. The manifest class also includes other additional metadata for the package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I give access to the environment variables of the operating system.
+
+## Entry points
+
+`OSEnvironment current` behaves like a dictionary, on all the platforms.
+
+```smalltalk
+OSEnvironment current at: 'HOME' ifAbsent: [ nil ]
+```
+
+## Interactions with other packages
+
+*Depends on*: `UnifiedFFI`, to call libc and Windows.
+
+*Used by*: `OSWindow-Core` and `Morphic-Initialization`.
 "
 Class {
 	#name : 'ManifestSystemOSEnvironments',

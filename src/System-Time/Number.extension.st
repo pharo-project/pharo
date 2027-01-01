@@ -3,10 +3,11 @@ Extension { #name : 'Number' }
 { #category : '*System-Time' }
 Number >> asDuration [
 
-	self 
-		deprecated: 'Do not under smalltalk integers as receiver but invoke explicitly the Duration class' 
-		transformWith: '`@rec asDuration' -> 'Duration seconds: `@rec'.
- 	^ Duration seconds: self asInteger
+	self
+		deprecated: 'Rewrite `aNumber asDuration` as `Duration seconds: aNumber`'
+		on: '2026-04-03'
+		in: #Pharo14.
+	^ Duration seconds: self asInteger
 ]
 
 { #category : '*System-Time' }
