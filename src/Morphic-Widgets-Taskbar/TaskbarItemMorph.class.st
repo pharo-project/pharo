@@ -125,7 +125,7 @@ TaskbarItemMorph >> mouseDown: event [
 	event hand
 		waitForClicksOrDrag: self
 		event: event
-		selectors: #( click: doubleClick: doubleClickTimeout: startDrag: )
+		selectors: #( click: nil nil startDrag: )
 		threshold: 5
 ]
 
