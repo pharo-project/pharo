@@ -27,6 +27,13 @@ ZnCharacterWriteStream >> lf [
 ]
 
 { #category : 'accessing' }
+ZnCharacterWriteStream >> newLine [
+	"Files are read by other programs, so I write the line ending of the platform and not the internal one of Pharo."
+
+	self nextPutAll: OSPlatform current lineEnding
+]
+
+{ #category : 'accessing' }
 ZnCharacterWriteStream >> next: count putAll: collection startingAt: offset [
 	"Write count characters from collection starting at offset."
 

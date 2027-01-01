@@ -173,7 +173,7 @@ NonInteractiveUIManager >> logTitle: aString andDescription: aStringOrText to: a
 		nextPutAll: aString;
 		nextPutAll: ': ';
 		nextPutAll: aStringOrText asString;
-		nextPutAll: String newLine
+		newLine
 ]
 
 { #category : 'ui requests' }
