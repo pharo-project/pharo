@@ -340,7 +340,14 @@ MCGitBasedNetworkRepository >> asRepositorySpec [
 MCGitBasedNetworkRepository >> baselineOf: aProjectName [
 	"The baseline at the ref my description names"
 
-	^ self baselineOf: aProjectName atVersion: projectVersion
+	^ self baselineOf: aProjectName atVersion: self projectVersion
+]
+
+{ #category : 'metacello' }
+MCGitBasedNetworkRepository >> baselineOf: aProjectName atVersion: aVersionName [
+	"Read from the zip of that version, downloaded once per version (see projectDirectoryFrom:version:)"
+
+	^ (self class new projectPath: self projectPath projectVersion: aVersionName repoPath: self repoPath) localRepository baselineOf: aProjectName
 ]
 
 { #category : 'accessing' }
@@ -686,6 +693,13 @@ MCGitBasedNetworkRepository >> resolveProjectVersionPattern: aString [
 	theTag := sortedMatchingTags last.
 	projectVersionPattern := aString.
 	projectVersion := theTag value
+]
+
+{ #category : 'accessing' }
+MCGitBasedNetworkRepository >> sourceDirectories [
+	"The folder of my unpacked zip"
+
+	^ self localRepository sourceDirectories
 ]
 
 { #category : 'storing' }
