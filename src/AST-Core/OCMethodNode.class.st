@@ -367,7 +367,7 @@ OCMethodNode >> isDoIt [
 	^false
 ]
 
-{ #category : 'errors' }
+{ #category : 'notice' }
 OCMethodNode >> isFaulty [
 	self isError ifTrue: [ ^ true ].
 	(self arguments anySatisfy: [:each | each isFaulty]) ifTrue:[ ^true].

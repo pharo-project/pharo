@@ -55,7 +55,7 @@ CodeExporterV100 >> writeClassDefinitionOf: aClass [
 { #category : 'writing' }
 CodeExporterV100 >> writeClassInitializer: aClass [ 
 
-	writeStream cr.
+	writeStream newLine.
 	writeStream nextPut: aClass name, ' initialize'
 ]
 
@@ -144,7 +144,7 @@ CodeExporterV100 >> writeMethodWithClass: methodClass selector: methodSelector s
 { #category : 'writing' }
 CodeExporterV100 >> writePackageDefinitionOf: aPackage [
 
-	writeStream cr.
+	writeStream newLine.
 	writeStream nextPut: 'SystemOrganization addCategory: ', aPackage name printString
 ]
 

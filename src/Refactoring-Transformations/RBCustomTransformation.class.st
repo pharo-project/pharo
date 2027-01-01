@@ -44,7 +44,7 @@ RBCustomTransformation class >> with: aBlockWithOneArg [
 		yourself
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 RBCustomTransformation >> privateTransform [
 
 	transformationBlock value: self model

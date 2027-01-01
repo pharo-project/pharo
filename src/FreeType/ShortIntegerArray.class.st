@@ -65,7 +65,7 @@ ShortIntegerArray >> at: index put: value [
 	self errorNonIntegerIndex
 ]
 
-{ #category : 'accessing' }
+{ #category : 'private' }
 ShortIntegerArray >> defaultElement [
 	^0
 ]

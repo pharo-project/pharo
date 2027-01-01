@@ -7,11 +7,11 @@ LegacyClassDefinitionPrinter >> traitDefinitionString [
 			  s
 				  nextPutAll: 'Trait named: ';
 				  nextPutAll: self forClass name printString;
-				  cr;
+				  newLine;
 				  tab;
 				  nextPutAll: ' uses: ';
 				  nextPutAll: self forClass traitComposition traitCompositionExpression;
-				  cr;
+				  newLine;
 				  tab;
 				  nextPutAll: ' package: ';
 				  print: self forClass category asString

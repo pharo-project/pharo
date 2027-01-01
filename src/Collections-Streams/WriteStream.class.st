@@ -173,7 +173,8 @@ WriteStream >> next: anInteger putAll: aCollection startingAt: startIndex [
 	"Store the next anInteger elements from the given collection."
 
 	| newEnd numPut |
-	collection class == aCollection class ifFalse:
+	(collection class == aCollection class or: [
+		aCollection class == ByteSymbol and: [ collection class == ByteString ] ]) ifFalse:
 		[^ super next: anInteger putAll: aCollection startingAt: startIndex ].
 
 	numPut := anInteger min: (aCollection size - startIndex + 1).
@@ -204,7 +205,8 @@ WriteStream >> nextPut: anObject [
 WriteStream >> nextPutAll: aCollection [
 
  	| newEnd |
- 	collection class == aCollection class ifFalse:
+ 	(collection class == aCollection class or: [
+ 		aCollection class == ByteSymbol and: [ collection class == ByteString ] ]) ifFalse:
  		[^ super nextPutAll: aCollection ].
 
  	newEnd := position + aCollection size.

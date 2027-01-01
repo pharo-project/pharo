@@ -757,9 +757,9 @@ Package >> removeTag: aTag [
 		       ifTrue: [ self tagNamed: aTag ifAbsent: [ ^ self ] ]
 		       ifFalse: [ aTag ].
 
-	"Make a topo sort of traits and classes"
-	(self sortTopologically: tag classes)
-		do: [ :class | class removeFromSystem ].
+	"The topological sort puts superclasses and traits before the classes using them.
+	We remove in the opposite order: removing a trait first would rebuild all its users, just to remove them afterwards."
+	(self sortTopologically: tag classes) reverseDo: [ :class | class removeFromSystem ].
 
 	tags remove: tag ifAbsent: [ ^ self ].
 	self codeChangeAnnouncer announce: (PackageTagRemoved to: tag)

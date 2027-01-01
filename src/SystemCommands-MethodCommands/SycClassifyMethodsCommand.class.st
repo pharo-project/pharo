@@ -8,7 +8,7 @@ Class {
 	#package : 'SystemCommands-MethodCommands'
 }
 
-{ #category : 'execution' }
+{ #category : 'executing' }
 SycClassifyMethodsCommand >> execute [
 
 	| aProtocol |

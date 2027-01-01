@@ -55,7 +55,7 @@ RBRemoveVariableTransformation >> applicabilityPreconditionsForInstanceVariable 
 		   instanceVariables: { variableName }) }
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 RBRemoveVariableTransformation >> privateTransform [
 
 	isClassVariable

@@ -13,7 +13,7 @@ RBRemoveInstanceVariableRefactoringTest >> setUp [
 	model := self modelOnClasses: { RBLintRuleTestData }
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveInstanceVariableRefactoringTest >> testShouldWarnWhenVariableReferenced [
 
 	self shouldWarn: (ReRemoveInstanceVariableRefactoring

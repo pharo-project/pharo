@@ -508,7 +508,7 @@ TabBarMorph >> tabs: aCollection [
 	self changed
 ]
 
-{ #category : 'initialization' }
+{ #category : 'theme' }
 TabBarMorph >> themeChanged [
 	super themeChanged.
 	tabs do:#themeChanged

@@ -9,17 +9,13 @@ Class {
 BaselineOfHermes >> baseline: spec [
 
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
 	spec for: #common do: [
 		spec baseline: 'ClapCore' with: [
 			spec
-				repository: repository;
 				className: 'BaselineOfClap';
 				loads: #( 'Core' ) ].
 		spec baseline: 'ClapTests' with: [
 			spec
-				repository: repository;
 				className: 'BaselineOfClap';
 				loads: #( 'Tests' ) ].
 

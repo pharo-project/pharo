@@ -20,7 +20,7 @@ ReSizeCheckRule class >> ruleName [
 	^ 'Unnecessary size check'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReSizeCheckRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

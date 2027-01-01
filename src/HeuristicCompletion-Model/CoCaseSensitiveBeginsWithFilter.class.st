@@ -27,7 +27,8 @@ CoCaseSensitiveBeginsWithFilter >> accepts: aCandidate [
 
 { #category : 'testing' }
 CoCaseSensitiveBeginsWithFilter >> isCaseSensitive [
-	self shouldBeImplemented.
+
+	^ true
 ]
 
 { #category : 'testing' }

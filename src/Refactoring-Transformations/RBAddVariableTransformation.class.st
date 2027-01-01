@@ -55,7 +55,7 @@ RBAddVariableTransformation >> isNotGlobal [
 	^ (RBCondition isGlobal: variableName in: self model) not
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 RBAddVariableTransformation >> privateTransform [
 
 	isClassVariable

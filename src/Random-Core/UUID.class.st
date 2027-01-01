@@ -133,7 +133,7 @@ UUID >> >= aMagnitude [
 	^(self < aMagnitude) not
 ]
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 UUID >> asInteger [
 	
 	"Should be deprecated, but is still used by iceberg."

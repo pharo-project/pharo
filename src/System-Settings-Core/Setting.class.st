@@ -116,7 +116,7 @@ Setting >> setSelector: aSymbol [
 	setSelector := aSymbol
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 Setting >> setToDefault [
 
 	self realValue: self defaultValue

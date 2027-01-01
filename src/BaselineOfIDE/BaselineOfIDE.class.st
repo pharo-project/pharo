@@ -27,9 +27,6 @@ Installs:
 Class {
 	#name : 'BaselineOfIDE',
 	#superclass : 'BaselineOf',
-	#instVars : [
-		'repository'
-	],
 	#classVars : [
 		'Initialized'
 	],
@@ -42,15 +39,14 @@ Class {
 BaselineOfIDE >> baseline: spec [
 
 	<baseline>
-	repository := self packageRepositoryURLForSpec: spec.
 	spec for: #common do: [
 		spec postLoadDoIt: #postload:package:.
-		spec baseline: 'BasicTools' with: [ spec repository: repository ].
+		spec baseline: 'BasicTools'.
 		spec
 			package: 'Tool-MorphicProfiler'
 			with: [ spec requires: #( 'BasicTools' ) ].
-		spec baseline: 'Athens' with: [ spec repository: repository ].
-		spec baseline: 'Flashback' with: [ spec repository: repository ].
+		spec baseline: 'Athens'.
+		spec baseline: 'Flashback'.
 
 		self
 			load: 'Shift' group: 'shift-tests' spec: spec;
@@ -59,10 +55,7 @@ BaselineOfIDE >> baseline: spec [
 			load: 'Clap' group: 'Development' spec: spec.
 
 		spec
-			baseline: 'SUnit' with: [
-				spec
-					loads: #( 'Tests' 'UITests' );
-					repository: repository ].
+			baseline: 'SUnit' with: [ spec loads: #( 'Tests' 'UITests' ) ].
 		self
 			load: 'EnlumineurFormatter' group: 'Tests' spec: spec;
 			load: 'Reflectivity' group: 'tests' spec: spec;
@@ -81,28 +74,27 @@ BaselineOfIDE >> baseline: spec [
 		self load: 'Metacello' group: 'Tests' spec: spec.
 		self load: 'Regex' group: 'Tests' spec: spec.
 
-		spec baseline: 'ReflectionMirrors' with: [ spec repository: repository ].
-		spec baseline: 'FuzzyMatcher' with: [ spec repository: repository ].
-		spec baseline: 'QA' with: [ spec repository: repository ].
-		spec baseline: 'GeneralTests' with: [ spec repository: repository ].
+		spec baseline: 'ReflectionMirrors'.
+		spec baseline: 'QA'.
+		spec baseline: 'GeneralTests'.
 
 		"Later we will load the UI of enlumineur probably here
 		"
-		spec baseline: 'Shout' with: [ spec repository: repository ].
-		spec baseline: 'OSWindow' with: [ spec repository: repository ].
+		spec baseline: 'Shout'.
+		spec baseline: 'OSWindow'.
 		
 
 		self load: 'Epicea' group: 'Browsers' spec: spec.
 
-		spec baseline: 'Misc' with: [ spec repository: repository ].
+		spec baseline: 'Misc'.
 
 		self load: 'Fuel' group: 'Tests' spec: spec.
 
 		self load: 'Keymapping' group: 'Tests' spec: spec.
 
-		spec baseline: 'Zodiac' with: [ spec repository: repository ].
-		spec baseline: 'SortFunctions' with: [ spec repository: repository ].
-		spec baseline: 'Equals' with: [ spec repository: repository ].
+		spec baseline: 'Zodiac'.
+		spec baseline: 'SortFunctions'.
+		spec baseline: 'Equals'.
 
 		self load: 'NewValueHolder' group: 'tests' spec: spec.
 		spec package: 'STON-Extensions'.
@@ -113,16 +105,17 @@ BaselineOfIDE >> baseline: spec [
 		spec package: 'BaselineOfMonticello'.
 		spec package: 'BaselineOfMetacello'.
 		spec package: 'BaselineOfPharoBootstrap'.
-		spec baseline: 'ReferenceFinder' with: [ spec repository: repository ].
-		spec baseline: 'ClassParser' with: [ spec repository: repository ].
+		spec baseline: 'ReferenceFinder'.
+		spec baseline: 'ClassParser'.
 
 
 		self
 			load: 'Calypso'
 			group: #( 'FullEnvironment' 'SystemBrowser' 'Tests' )
 			spec: spec.
-		spec baseline: 'Ring' with: [ spec repository: repository ].
-		spec baseline: 'HeuristicCompletion' with: [ spec repository: repository ].
+		spec baseline: 'Ring'.
+		spec baseline: 'CalypsoRing'.
+		spec baseline: 'HeuristicCompletion'.
 		spec package: 'Tool-DependencyAnalyser-UI-Tab' with: [
 			"Depends also on the dependency analyser in newtools"
 			spec requires: #('Calypso') ].
@@ -159,19 +152,14 @@ BaselineOfIDE >> documentBrowserCore: spec [
 BaselineOfIDE >> drTests: spec [
 
 	spec
-		baseline: 'TestRunner'
-		with: [ spec repository: (self packageRepositoryURLForSpec: spec) ];
+		baseline: 'TestRunner';
 		baseline: 'DrTests'
-		with: [ spec repository: (self packageRepositoryURLForSpec: spec) ]
 ]
 
 { #category : 'private - loading' }
 BaselineOfIDE >> load: aProject group: aGroupName spec: spec [
 
-	spec baseline: aProject with: [
-		spec
-			repository: (self packageRepositoryURLForSpec: spec);
-			loads: aGroupName ]
+	spec baseline: aProject with: [ spec loads: aGroupName ]
 ]
 
 { #category : 'actions' }
@@ -263,7 +251,8 @@ BaselineOfIDE >> postload: loader package: packageSpec [
 		register: StSaveFilePresenter as: #fileSaveDialog;
 		register: StOpenDirectoryPresenter as: #directoryDialog;
 		register: FontChooser as: #fontChooser;
-		register: StSettingsBrowser as: #settingsBrowser.
+		register: StSettingsBrowser as: #settingsBrowser;
+		register: StPharoSettings as: #pharoAbout.
 
 	OCProgramNode formatterClass: (self class environment at: #EFFormatter ifAbsent: [ OCSimpleFormatter ]).
 

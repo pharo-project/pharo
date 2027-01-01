@@ -106,7 +106,7 @@ RubTextSegmentIconDisplayer >> fontToUse [
 	^ RubAbstractTextArea lineNumbersFont
 ]
 
-{ #category : 'event handling' }
+{ #category : 'events - processing' }
 RubTextSegmentIconDisplayer >> handleMouseOver: anEvent [
 	| lineIndex |
 	super handleMouseOver: anEvent.
@@ -122,7 +122,7 @@ RubTextSegmentIconDisplayer >> handlesMouseDown: evt [
 	^ true
 ]
 
-{ #category : 'event handling' }
+{ #category : 'events - processing' }
 RubTextSegmentIconDisplayer >> handlesMouseMove: evt [
 	^ true
 ]

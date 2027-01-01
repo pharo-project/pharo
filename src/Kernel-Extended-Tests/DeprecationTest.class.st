@@ -210,8 +210,6 @@ DeprecationTest >> testErrorReactionSignalsAnError [
 			raise: Error ]
 ]
 
-
-
 { #category : 'tests - strategies' }
 DeprecationTest >> testIgnoreReactionNotifiesNothing [
 

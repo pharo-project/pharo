@@ -5,7 +5,7 @@ Class {
 	#package : 'Zinc-Tests'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnDigestAuthenticatorTest >> testParseEmpty [
 	| keys headerValue |
 	headerValue := ' Digest username="Mufasa",
@@ -26,7 +26,7 @@ ZnDigestAuthenticatorTest >> testParseEmpty [
 	self assert: (keys at: 'response') equals: '6629fae49393a05397450978507c4ef1'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnDigestAuthenticatorTest >> testParseOK [
 	| keys headerValue |
 	headerValue := ' Digest username="Mufasa",

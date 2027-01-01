@@ -5,7 +5,7 @@ Class {
 	#package : 'Metacello-Tests'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 MetacelloReferenceTest >> testSmokeTest [
 	"We should add much more assertions on the produced version."
 

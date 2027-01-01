@@ -108,6 +108,7 @@ OCParser class >> parseRewriteMethod: aString onError: aBlock [
 
 { #category : 'private' }
 OCParser >> addCommentsTo: aNode [
+	comments ifEmpty: [ ^ self ].
 	aNode comments: aNode comments , comments.
 	comments do: [ :each | each parent: aNode ].
 	comments := OrderedCollection new
@@ -1245,6 +1246,8 @@ OCParser >> returnNodeClass [
 { #category : 'private - parsing' }
 OCParser >> saveCommentsDuring: aBlock [
 	| currentComments |
+	"Nothing to save: the comments found by the block are kept as they are"
+	comments ifEmpty: [ ^ aBlock value ].
 	currentComments := comments copy.
 	comments removeAll.
 	^ aBlock

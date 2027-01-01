@@ -42,7 +42,7 @@ DockingBarMenuItemMorph >> deselectTimeOut: evt [
 			owner selectItem: nil event: evt ]
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 DockingBarMenuItemMorph >> mouseDown: evt [
 	"Handle a mouse down event. Menu items get activated when the mouse is over them."
 
@@ -52,7 +52,7 @@ DockingBarMenuItemMorph >> mouseDown: evt [
 			owner selectItem: self event: evt ]
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 DockingBarMenuItemMorph >> mouseEnter: evt [
 	"The mouse entered the receiver"
 
@@ -62,7 +62,7 @@ DockingBarMenuItemMorph >> mouseEnter: evt [
 			ifTrue: [owner selectItem: self event: evt.]
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 DockingBarMenuItemMorph >> mouseUp: evt [
 	"Handle a mouse up event. Menu items get activated when the mouse is over them. Do nothing if we're not in a 'valid menu transition', meaning that the current hand focus must be aimed at the owning menu."
 	evt hand mouseFocus == owner ifFalse: [^self].

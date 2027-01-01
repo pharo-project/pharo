@@ -32,7 +32,7 @@ ReExtractTempDriver >> breakingChoices [
 	^ choices
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 ReExtractTempDriver >> convertTemporaryToExistingVariable [
 
 	| transformation |
@@ -93,7 +93,7 @@ ReExtractTempDriver >> getVariableName: initialAnswer errorMessage: message [
 		  openModal
 ]
 
-{ #category : 'initialization' }
+{ #category : 'testing' }
 ReExtractTempDriver >> hasFailedBehaviorPreservingPreconditions [
 
 	notCheckVarName := refactoring preconditionCheckVariableName.
@@ -116,6 +116,6 @@ ReExtractTempDriver >> labelBasedOnBreakingChanges [
 			  refactoring failedBreakingChangePreconditions do: [ :cond |
 					  cond check ifFalse: [
 							  cond violationMessageOn: stream.
-							  stream cr ] ].
+							  stream newLine ] ].
 			  stream nextPutAll: 'Select the strategies to apply' ]
 ]

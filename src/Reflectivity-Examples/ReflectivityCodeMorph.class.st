@@ -41,13 +41,13 @@ ReflectivityCodeMorph >> compiledMethod: anObject [
 	compiledMethod := anObject
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 ReflectivityCodeMorph >> defaultBounds [
 "answer the default bounds for the receiver"
 	^ 0 @ 0 corner: 200 @ 40
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 ReflectivityCodeMorph >> defaultColor [
 	^Color veryLightGray
 ]

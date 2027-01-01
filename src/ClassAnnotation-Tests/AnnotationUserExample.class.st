@@ -16,7 +16,7 @@ AnnotationUserExample >> initialize [
 	isSimulatedActiveAnnotation := true
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 AnnotationUserExample >> isSimulatedActiveAnnotation [
 	^ isSimulatedActiveAnnotation
 ]

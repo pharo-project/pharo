@@ -123,7 +123,7 @@ ZnBufferedReadStream >> int8 [
 	^ self nextIntegerOfSize: 1 signed: true bigEndian: true
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ZnBufferedReadStream >> isBinary [
 	^ stream isBinary
 ]

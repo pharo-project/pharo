@@ -9,14 +9,9 @@ Class {
 BaselineOfDebuggerCLI >> baseline: spec [
 
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
 	spec for: #common do: [
 			spec
-				baseline: 'Debugging' with: [
-						spec
-							repository: repository;
-							loads: #( 'Debugger-Model' ) ];
+				baseline: 'Debugging' with: [ spec loads: #( 'Debugger-Model' ) ];
 				package: 'Debugger-CLI' with: [ spec requires: #( 'Debugging' ) ];
 				package: 'Debugger-CLI-Tests' with: [ spec requires: #( 'Debugger-CLI' 'Debugging' ) ].
 

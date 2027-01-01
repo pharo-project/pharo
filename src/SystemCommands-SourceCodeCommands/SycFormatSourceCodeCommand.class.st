@@ -19,7 +19,7 @@ SycFormatSourceCodeCommand >> applyCommandResult [
 	"Nothing"
 ]
 
-{ #category : 'execution' }
+{ #category : 'executing' }
 SycFormatSourceCodeCommand >> execute [
 
 	self context editor formatSourceCode

@@ -6,11 +6,12 @@ Class {
 	#tag : 'Test'
 }
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBPushDownMethodRefactoringTest >> testFailurePushDownMethodOnNonAbstractClass [
 
 	| refactoring |
 	refactoring := RePushDownMethodRefactoring
+		               model: (self modelOnTestClassesAnd: { Array })
 		               pushDown: #( #isArray )
 		               from: 'Array'.
 
@@ -19,7 +20,7 @@ RBPushDownMethodRefactoringTest >> testFailurePushDownMethodOnNonAbstractClass [
 		raise: RBRefactoringWarning
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBPushDownMethodRefactoringTest >> testFailurePushDownMethodSubclassesReferToSelector [
 
 	| refactoring |

@@ -78,7 +78,7 @@ CmdMouseCommandActivation class >> enableInMorph: aMorph withCommandsFrom: someO
 		send: #handleMouseUsing:event:from: to: self withValue: someObjectWithCommandContext
 ]
 
-{ #category : 'command execition' }
+{ #category : 'command execution' }
 CmdMouseCommandActivation class >> executeCommandInContext: aToolContext [
 
 	self activateAllInContext: aToolContext by: [:activator |

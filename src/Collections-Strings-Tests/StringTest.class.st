@@ -1324,6 +1324,26 @@ StringTest >> testIncludesElementIsNotThere [
 	self deny: (self empty includes: self elementNotInForOccurrences)
 ]
 
+{ #category : 'tests - includes' }
+StringTest >> testIncludesInOrder [
+
+	self assert: ('StDebugger' includesInOrder: 'SDe').
+	self assert: ('aab' includesInOrder: 'ab').
+	self assert: ('StDebugger' includesInOrder: '').
+	self deny: ('StDebugger' includesInOrder: 'sde').
+	self deny: ('ba' includesInOrder: 'ab').
+	self deny: ('ab' includesInOrder: 'abc').
+	self deny: ('' includesInOrder: 'a')
+]
+
+{ #category : 'tests - includes' }
+StringTest >> testIncludesInOrderCaseInsensitive [
+
+	self assert: ('StDebugger' includesInOrder: 'sde' caseSensitive: false).
+	self assert: ('StDebugger' includesInOrder: 'SDE' caseSensitive: false).
+	self deny: ('StDebugger' includesInOrder: 'sdx' caseSensitive: false)
+]
+
 { #category : 'tests' }
 StringTest >> testIncludesSubstring [
 
@@ -2118,10 +2138,10 @@ StringTest >> testWithInternetLineEndings [
 { #category : 'tests - converting' }
 StringTest >> testWithNoLineLongerThan [
 
-	self assert: ('Hello World' withNoLineLongerThan: 5) equals: ('Hello' , String cr , 'World').
+	self assert: ('Hello World' withNoLineLongerThan: 5) equals: ('Hello' , String newLine , 'World').
 
 	self assert: ('Sample text to line break at some point' withNoLineLongerThan: 28)
-		  equals: ('Sample text to line break at' , String cr , 'some point').
+		  equals: ('Sample text to line break at' , String newLine , 'some point').
 
 	self assert: ('Sample text' , String cr , 'to line break' , String cr , 'at some point' withNoLineLongerThan: 28)
 		  equals: ('Sample text' , String cr , 'to line break' , String cr , 'at some point')

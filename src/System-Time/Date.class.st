@@ -212,6 +212,18 @@ Date class >> yesterday [
 	^ self today previous
 ]
 
+{ #category : 'arithmetic' }
+Date >> + operand [
+	"operand conforms to protocol Duration.
+	Answer a Date when operand is a whole number of days, otherwise answer a Timespan."
+
+	| resultClass |
+	resultClass := (operand asDuration \\ self duration) isZero
+		ifTrue: [ self class ]
+		ifFalse: [ self species ].
+	^ resultClass starting: (self start + operand) duration: self duration
+]
+
 { #category : 'adding' }
 Date >> addDays: dayCount [
 	"((Date year: 2018 month: 9 day: 28) addDays: 3) printString >>> '1 October 2018'"
@@ -231,7 +243,7 @@ Date >> addMonths: monthCount [
 	^ (Date year: year month: month day: day) translateTo: self offset
 ]
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 Date >> asDate [
 	"(Date year: 2018 month: 9 day: 28) asDate printString >>> '28 September 2018'"
 

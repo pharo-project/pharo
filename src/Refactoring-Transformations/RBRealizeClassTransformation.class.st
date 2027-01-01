@@ -30,7 +30,7 @@ RBRealizeClassTransformation >> applicabilityPreconditions [
 	^ { (RBCondition isClassNamed: className definedIn: model) }
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 RBRealizeClassTransformation >> privateTransform [
 	self transform: self theClass.
 	self transform: self theClass classSide

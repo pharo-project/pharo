@@ -20,7 +20,7 @@ Class {
 	#tag : 'Bindings'
 }
 
-{ #category : 'fields description' }
+{ #category : 'field definition' }
 SDL_TouchFingerEvent class >> fieldsDesc [
 	"
 	self initializeAccessors

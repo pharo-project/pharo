@@ -16,13 +16,11 @@ BaselineOfOSEnvironments >> baseline: spec [
 
 	<baseline>
 	spec for: #common do: [
-		spec baseline: 'FFIKernel' with: [
-			spec
-				repository: (self packageRepositoryURLForSpec: spec);
-				loads: #( 'Core' ) ].
+		"System-OSEnvironments calls libc and Windows through UnifiedFFI"
+		spec baseline: 'UnifiedFFI' with: [ spec loads: #( 'UnifiedFFI' ) ].
 
 		spec
-			package: 'System-OSEnvironments' with: [ spec requires: #( 'FFIKernel' ) ];
+			package: 'System-OSEnvironments' with: [ spec requires: #( 'UnifiedFFI' ) ];
 			package: 'System-OSEnvironments-Tests' with: [ spec requires: #( 'System-OSEnvironments' ) ].
 
 		spec

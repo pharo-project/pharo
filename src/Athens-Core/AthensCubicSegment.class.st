@@ -14,13 +14,6 @@ Class {
 	#tag : 'Paths'
 }
 
-{ #category : 'visitor' }
-AthensCubicSegment >> accept: aVisitor [
-	
-	<ignoreNotImplementedSelectors: #(cubicBezierSegment:)>
-	^ aVisitor cubicBezierSegment: self
-]
-
 { #category : 'accessing' }
 AthensCubicSegment >> endPoint [
 	^ to

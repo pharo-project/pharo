@@ -75,6 +75,17 @@ OCAssignmentNode >> assigns: aVariableName [
 	^variable name = aVariableName or: [value assigns: aVariableName]
 ]
 
+{ #category : 'querying' }
+OCAssignmentNode >> bestNodeFor: anInterval [
+	"If the selection intersects the assignment operator (:=), return the assignment node itself rather than descending into a single child."
+
+	(anInterval isNotNil and: [
+		 assignment isNotNil and: [
+			 anInterval first <= (assignment + 1) and: [
+				 anInterval last >= assignment ] ] ]) ifTrue: [ ^ self ].
+	^ super bestNodeFor: anInterval
+]
+
 { #category : 'accessing' }
 OCAssignmentNode >> children [
 	^ { value . variable }
@@ -111,7 +122,7 @@ OCAssignmentNode >> isAssignment [
 	^true
 ]
 
-{ #category : 'errors' }
+{ #category : 'notice' }
 OCAssignmentNode >> isFaulty [
 	self isError ifTrue: [ ^ true ].
 	^self variable isFaulty or: [ self value isFaulty ]
@@ -151,6 +162,7 @@ OCAssignmentNode >> precedence [
 { #category : 'adding-removing' }
 OCAssignmentNode >> removeNode: aNode [
 
+	aNode isAssignment ifTrue: [ ^ self replaceNode: aNode withNode: aNode value ].
 	self replaceNode: aNode withNode: aNode receiver
 ]
 

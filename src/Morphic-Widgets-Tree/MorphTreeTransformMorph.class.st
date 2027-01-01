@@ -168,7 +168,7 @@ MorphTreeTransformMorph >> topVisibleRowForCanvas: aCanvas startingAt: aPos [
         ^ self rowAtLocation: (aCanvas clipRect topLeft) startingAt: aPos
 ]
 
-{ #category : 'testing' }
+{ #category : 'stepping' }
 MorphTreeTransformMorph >> wantsSteps [
 	^ false
 ]

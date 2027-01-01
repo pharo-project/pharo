@@ -45,7 +45,7 @@ HSVAColorSelectorMorph >> colorSelected: aColor [
 	self triggerSelectedColor
 ]
 
-{ #category : 'accessing' }
+{ #category : 'accessing - defaults' }
 HSVAColorSelectorMorph >> defaultColor [
 	"Answer the default color/fill style for the receiver."
 

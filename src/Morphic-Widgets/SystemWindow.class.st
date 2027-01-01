@@ -481,7 +481,7 @@ SystemWindow class >> useHideForClose [
 	^ UseHideForClose ifNil: [ UseHideForClose := false ]
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 SystemWindow class >> useHideForClose: aBoolean [
 
 	UseHideForClose := aBoolean 
@@ -979,13 +979,13 @@ SystemWindow >> amendSteppingStatus [
 			[self stopStepping]
 ]
 
-{ #category : 'announcement' }
+{ #category : 'announcements' }
 SystemWindow >> announce: anAnnouncement [
 	"announcer is lazy initialized. If announcer is not set, this means that there is no listener, no need to propagate the announcement therefore"
 	self doAnnounce: anAnnouncement
 ]
 
-{ #category : 'announcement' }
+{ #category : 'announcements' }
 SystemWindow >> announceActivated [
 
 	self announce: (
@@ -995,7 +995,7 @@ SystemWindow >> announceActivated [
 	)
 ]
 
-{ #category : 'announcement' }
+{ #category : 'announcements' }
 SystemWindow >> announceDeActivated [
 
 	self announce: (
@@ -1005,7 +1005,7 @@ SystemWindow >> announceDeActivated [
 	)
 ]
 
-{ #category : 'announcement' }
+{ #category : 'announcements' }
 SystemWindow >> announceOpened [
 
 	super announceOpened.
@@ -1338,13 +1338,13 @@ SystemWindow >> createWindowGroup [
 		model: group
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 SystemWindow >> defaultBorderColor [
 	"answer the default border color/fill style for the receiver"
 	^ #raised
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 SystemWindow >> defaultColor [
 	"answer the default color/fill style for the receiver"
 	^ self theme backgroundColor
@@ -1425,7 +1425,7 @@ SystemWindow >> doFastWindowReframe: aSideOrCornerName [
 	(FastDraggingFrameMorph forResizing: self fromLocation: aSideOrCornerName) openInWorld
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 SystemWindow >> doubleClick: event [
 	"Handle a double click. Maximize/restore the window.
 	Works in title bar area."
@@ -1436,7 +1436,7 @@ SystemWindow >> doubleClick: event [
 		ifTrue: [self expandBoxHit]
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 SystemWindow >> doubleClickTimeout: event [
 	"Forget the #inactiveDoubleClick property.
 	The property is set if an inactive window was double-clicked."
@@ -1521,7 +1521,7 @@ SystemWindow >> expandBoxHit [
 	self setExpandBoxBalloonText
 ]
 
-{ #category : 'resize/collapse' }
+{ #category : 'geometry' }
 SystemWindow >> extent: aPoint [
 	"Set the receiver's extent to value provided. Respect my minimumExtent."
 
@@ -1674,7 +1674,7 @@ SystemWindow >> gradientWithColor: aColor [
 		normal: 223 @ 0
 ]
 
-{ #category : 'events' }
+{ #category : 'events - processing' }
 SystemWindow >> handleListenEvent: evt [
 	"Make sure we lock our contents after DnD has finished"
 	evt isMouse ifFalse:[^self].
@@ -1683,14 +1683,14 @@ SystemWindow >> handleListenEvent: evt [
 	evt hand removeMouseListener: self
 ]
 
-{ #category : 'events' }
+{ #category : 'dropping/grabbing' }
 SystemWindow >> handlesDropShadowInHand [
 	"Answer whether the receiver will handle drop shadow drawing when picked up in the hand."
 
 	^self theme handlesWindowDropShadowInHandFor: self
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 SystemWindow >> handlesKeyboard: evt [
 	"Return true if the receiver wishes to handle the given keyboard event"
 
@@ -1703,7 +1703,7 @@ SystemWindow >> handlesKeyboard: evt [
 		evt keyCharacter = Character tab ]]]]]
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 SystemWindow >> handlesMouseDown: evt [
 	"If I am not the topWindow, then I will only respond to dragging by the title bar.
 	Any other click will only bring me to the top"
@@ -1711,7 +1711,7 @@ SystemWindow >> handlesMouseDown: evt [
 	^ self isEmbedded not
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 SystemWindow >> handlesMouseOverDragging: evt [
 	^true
 ]
@@ -1982,7 +1982,7 @@ SystemWindow >> justDroppedInto: aMorph event: anEvent [
 	^super justDroppedInto: aMorph event: anEvent
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 SystemWindow >> keyDown: evt [
 	"Check for close window."
 	super keyDown: evt.
@@ -2277,7 +2277,7 @@ SystemWindow >> modalUnlockFrom: aSystemWindow [
 	self activate
 ]
 
-{ #category : 'accessing' }
+{ #category : 'initialization' }
 SystemWindow >> model: anObject [
 	"Set the model."
 
@@ -2294,7 +2294,7 @@ SystemWindow >> model: anObject [
 				height: self boxExtent y ]
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 SystemWindow >> mouseDown: evt [
 	"Changed to properly process the mouse down event if passing to
 	submorphs."
@@ -2314,7 +2314,7 @@ SystemWindow >> mouseDown: evt [
 	evt wasHandled: true
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 SystemWindow >> mouseEnterDragging: evt [
 	"unlock children for drop operations"
 	(self isTopWindow not and:[evt hand hasSubmorphs]) ifTrue:[
@@ -2323,7 +2323,7 @@ SystemWindow >> mouseEnterDragging: evt [
 	]
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 SystemWindow >> mouseLeaveDragging: evt [
 	"lock children after drop operations"
 	(self isTopWindow not and:[evt hand hasSubmorphs]) ifTrue:[
@@ -2332,7 +2332,7 @@ SystemWindow >> mouseLeaveDragging: evt [
 	]
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 SystemWindow >> mouseMove: evt [
 	"Handle a mouse-move event"
 
@@ -2343,7 +2343,7 @@ SystemWindow >> mouseMove: evt [
 	]
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 SystemWindow >> mouseUp: evt [
 	| cp |
 	cp := evt cursorPoint.
@@ -2381,7 +2381,7 @@ SystemWindow >> navigateFocusForward [
 		ifNotNil: [super navigateFocusForward]
 ]
 
-{ #category : 'navigation' }
+{ #category : 'event handling' }
 SystemWindow >> navigationKey: event [
 	"Check for tab key activity and change focus as appropriate"
 
@@ -3157,7 +3157,7 @@ SystemWindow >> wantsHalo [
 	^ false
 ]
 
-{ #category : 'resize/collapse' }
+{ #category : 'event handling' }
 SystemWindow >> wantsKeyboardFocus [
 
 	^ false

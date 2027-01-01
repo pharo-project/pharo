@@ -20,7 +20,7 @@ Class {
 { #category : 'error messages' }
 ReRemoveClassRefactoring class >> cannotRemoveTopLevelClassErrorMesssage [
 
-	^ 'Cannot remove top level class' , String cr
+	^ 'Cannot remove top level class' , String newLine
 	  , 'when it has subclasses'
 ]
 

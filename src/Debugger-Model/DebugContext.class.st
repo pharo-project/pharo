@@ -149,6 +149,7 @@ selector := classOrTraitOfMethod
 		logSource: true.
 	^ classOrTraitOfMethod >> selector
 ]
+
 { #category : 'accessing' }
 DebugContext >> selectedClass [
 	"Answer the class in which the current context's method was found."

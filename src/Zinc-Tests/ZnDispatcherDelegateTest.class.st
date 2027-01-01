@@ -5,7 +5,7 @@ Class {
 	#package : 'Zinc-Tests'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnDispatcherDelegateTest >> testDispatcherDelegate [
 	self withServerDo: [ :server |  | client |
 		server delegate: (ZnDispatcherDelegate new

@@ -30,7 +30,7 @@ SettingsManager class >> cleanUp [
 { #category : 'accessing' }
 SettingsManager class >> defaultPreferencesFileReference [
 
-	^ StartupPreferencesLoader preferencesVersionFolder / 'system-settings.ston'
+	^ self preferencesVersionFolder / 'system-settings.ston'
 ]
 
 { #category : 'instance creation' }
@@ -54,6 +54,20 @@ SettingsManager class >> forSystemSettings [
 	^ (self forPragmaNamed: #systemsettings)
 		  useDefaultPreferencesFile;
 		  yourself
+]
+
+{ #category : 'accessing' }
+SettingsManager class >> preferencesGeneralFolder [
+	"The folder of the Pharo preferences shared by every Pharo version"
+
+	^ FileLocator preferences asFileReference / 'pharo'
+]
+
+{ #category : 'accessing' }
+SettingsManager class >> preferencesVersionFolder [
+	"The folder of the Pharo preferences of this Pharo version"
+
+	^ self preferencesGeneralFolder / SystemVersion current dottedMajorMinor
 ]
 
 { #category : 'system startup' }

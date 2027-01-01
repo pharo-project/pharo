@@ -24,7 +24,7 @@ MCAbstractLoader >> initialize [
 	isStrict := false
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MCAbstractLoader >> isStrict [
 
 	^ isStrict

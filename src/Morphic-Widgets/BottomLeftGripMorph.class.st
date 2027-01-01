@@ -17,7 +17,7 @@ BottomLeftGripMorph >> apply: delta [
 		bounds: (oldBounds origin + (delta x @ 0) corner: oldBounds corner + (0 @ delta y))
 ]
 
-{ #category : 'testing' }
+{ #category : 'geometry - testing' }
 BottomLeftGripMorph >> containsPoint: aPoint [
 	"Answer true only if on edges."
 

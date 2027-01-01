@@ -207,13 +207,13 @@ MenuItemMorph >> contents: aString withMarkers: aBool inverse: inverse [
 	self addMorphFront: marker
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 MenuItemMorph >> defaultBounds [
 "answer the default bounds for the receiver"
 	^ 0 @ 0 extent: 10 @ 10
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 MenuItemMorph >> defaultColor [
 	"answer the default color/fill style for the receiver"
 
@@ -323,7 +323,7 @@ MenuItemMorph >> enabled: aBoolean [
 	self isEnabled: aBoolean
 ]
 
-{ #category : 'events' }
+{ #category : 'events - processing' }
 MenuItemMorph >> handleMouseUp: anEvent [
 	"The handling of control between menu item requires them to act on mouse up even if not the current focus. This is different from the default behavior which really only wants to handle mouse ups when they got mouse downs before"
 	anEvent wasHandled ifTrue:[^self]. "not interested"
@@ -334,41 +334,41 @@ MenuItemMorph >> handleMouseUp: anEvent [
 		ifFalse:[self mouseUp: anEvent]
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 MenuItemMorph >> handlesMouseDown: evt [
 
 	^ true
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 MenuItemMorph >> handlesMouseOver: anEvent [
 	^true
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 MenuItemMorph >> handlesMouseOverDragging: evt [
 	^true
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MenuItemMorph >> hasIcon [
 	"Answer whether the receiver has an icon."
 	^ iconFormSet isNotNil
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MenuItemMorph >> hasIconOrMarker [
 	"Answer whether the receiver has an icon or a marker."
 	^ self hasIcon or: [ self hasMarker ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MenuItemMorph >> hasMarker [
 	"Answer whether the receiver has a marker morph."
 	^self hasSubmorphs
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MenuItemMorph >> hasSubMenu [
 	"Return true if the receiver has a submenu"
 	^subMenu isNotNil
@@ -447,7 +447,7 @@ MenuItemMorph >> invokeWithEvent: evt [
 		self changed]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MenuItemMorph >> isEnabled [
 
 	^ isEnabled
@@ -478,7 +478,7 @@ MenuItemMorph >> isSelected: aBoolean [
 	self changed
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MenuItemMorph >> isStayUpItem [
 
 	^selector == #toggleStayUp:
@@ -541,7 +541,7 @@ MenuItemMorph >> minWidth [
 		+ subMenuWidth + iconWidth + markerWidth + 10
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 MenuItemMorph >> mouseDown: evt [
 	"Handle a mouse down event. Menu items get activated when the mouse is over them."
 
@@ -549,27 +549,27 @@ MenuItemMorph >> mouseDown: evt [
 	owner selectItem: self event: evt
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 MenuItemMorph >> mouseEnter: evt [
 	"The mouse entered the receiver"
 
 	owner ifNotNil: [owner stayUp ifFalse: [self mouseEnterDragging: evt]]
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 MenuItemMorph >> mouseEnterDragging: evt [
 	"The mouse entered the receiver. Do nothing if we're not in a 'valid menu transition', meaning that the current hand focus must be aimed at the owning menu."
 	evt hand mouseFocus == owner ifTrue:[owner selectItem: self event: evt]
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 MenuItemMorph >> mouseLeave: evt [
 	"The mouse has left the interior of the receiver..."
 
 	owner ifNotNil: [owner stayUp ifFalse: [self mouseLeaveDragging: evt]]
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 MenuItemMorph >> mouseLeaveDragging: evt [
 
 	"The mouse left the receiver. Do nothing if we're not in a 'valid menu transition', meaning that the current hand focus must be aimed at the owning menu."
@@ -582,7 +582,7 @@ MenuItemMorph >> mouseLeaveDragging: evt [
 		ifNotNil: [ self addAlarm: #deselectTimeOut: with: evt after: 500 ]
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 MenuItemMorph >> mouseUp: evt [
 	"Handle a mouse up event. Menu items get activated when the mouse is over them. Do nothing if we're not in a 'valid menu transition', meaning that the current hand focus must be aimed at the owning menu."
 	evt hand mouseFocus == owner ifFalse: [^self].
@@ -709,7 +709,7 @@ MenuItemMorph >> target: anObject [
 	target := anObject
 ]
 
-{ #category : 'events' }
+{ #category : 'theme' }
 MenuItemMorph >> themeChanged [
 	"Also pass on to the submenu if any."
 

@@ -6,7 +6,7 @@ Class {
 	#tag : 'Test'
 }
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRemoveClassVariableRefactoringTest >> testShouldWarnWhenVariableReferenced [
 
 	self shouldWarn: (ReRemoveSharedVariableRefactoring

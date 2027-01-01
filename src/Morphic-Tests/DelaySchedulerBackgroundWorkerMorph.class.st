@@ -29,7 +29,7 @@ Class {
 	#tag : 'Processes'
 }
 
-{ #category : 'action' }
+{ #category : 'submorphs - add/remove' }
 DelaySchedulerBackgroundWorkerMorph >> delete [
     morphDeleted := true.
     super delete

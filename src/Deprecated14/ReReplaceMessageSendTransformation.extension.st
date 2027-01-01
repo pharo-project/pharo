@@ -4,5 +4,5 @@ Extension { #name : 'ReReplaceMessageSendTransformation' }
 ReReplaceMessageSendTransformation class >> initialize [
 	"Renamed in Pharo 14"
 
-	self deprecatedAliases: { #RBReplaceMessageSendTransformation }
+	self deprecatedAliases: { #RBReplaceMessageSendTransformation } in: #Pharo14
 ]

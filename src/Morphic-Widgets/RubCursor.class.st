@@ -141,12 +141,12 @@ RubCursor >> beVisible [
 		ifTrue: [ self color: self actualCursorColor ]
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 RubCursor >> defaultBounds [
 	^ 0 @ 0 corner: 0 @ 0
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 RubCursor >> defaultColor [
 	^ Color transparent
 ]

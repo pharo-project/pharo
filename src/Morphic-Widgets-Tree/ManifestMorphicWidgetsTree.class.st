@@ -1,5 +1,9 @@
 "
-Please describe the package using the class comment of the included manifest class. The manifest class also includes other additional metadata for the package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold `MorphTreeMorph`, a widget for trees and lists with columns. It is older than `Morphic-Widgets-FastTable`, which shows trees too and creates only the visible rows.
+
+`MorphTreeModel` gives the root items, and `MorphTreeNodeModel` wraps each item to answer its text and its children. Both are subclassed for each tree.
+
+*Used by*: `NewTools-ProfilerUI`, `Spec2-Adapters-Morphic` and `Morphic-Deprecated`.
 "
 Class {
 	#name : 'ManifestMorphicWidgetsTree',

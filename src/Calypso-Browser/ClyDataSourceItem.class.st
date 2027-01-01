@@ -208,7 +208,7 @@ ClyDataSourceItem >> hasChildAt: ownerDataSourceIndex [
 		ownerDataSourceIndex <= (self position + self childrenCount)]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ClyDataSourceItem >> hasChildren [
 	^ownerDataSource doesItemHaveChildren: self
 ]
@@ -270,6 +270,11 @@ ClyDataSourceItem >> isSameAs: anotherItem [
 { #category : 'testing' }
 ClyDataSourceItem >> isSameKindAs: anotherItem [
 	^self type = anotherItem type
+]
+
+{ #category : 'testing' }
+ClyDataSourceItem >> isSimilarTo: anotherItem [
+	^browserItem isSimilarTo: anotherItem browserItem
 ]
 
 { #category : 'accessing' }

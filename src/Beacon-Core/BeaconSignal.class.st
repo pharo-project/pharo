@@ -33,7 +33,7 @@ Class {
 	#tag : 'Signals'
 }
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 BeaconSignal >> asBeaconSignal [
 
 	^ self

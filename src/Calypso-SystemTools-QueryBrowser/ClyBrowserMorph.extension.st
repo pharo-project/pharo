@@ -72,13 +72,7 @@ ClyBrowserMorph >> browseUppercasedReferencesTo: aSymbol inNameRespolver: anEnvi
 
 { #category : '*Calypso-SystemTools-QueryBrowser' }
 ClyBrowserMorph >> spawnQueryBrowserOn: aQuery [
-
-	self spawnQueryBrowserOn: aQuery withState: []
-]
-
-{ #category : '*Calypso-SystemTools-QueryBrowser' }
-ClyBrowserMorph >> spawnQueryBrowserOn: aQuery withState: navigationBlock [
-	| targetQuery |
+	| targetQuery methods |
 	targetQuery := aQuery.
 	aQuery isBoundToEnvironment ifFalse: [
 		targetQuery := aQuery withScope: self defaultNavigationScope].
@@ -90,10 +84,12 @@ ClyBrowserMorph >> spawnQueryBrowserOn: aQuery withState: navigationBlock [
 			"For slow queries we will not wait and open a browser to indicate execution progress"
 			^ InformativeNotification signal:  'There are no ', targetQuery description ]  ].
 
-	self 
-		spawnBrowser: (Smalltalk tools toolNamed: #messageList)
-		withState: [ :browser |
-			browser queryScopes: self allNavigationScopes.
-			browser showResultOf: targetQuery.
-			navigationBlock valueWithPossibleArgs: {browser} ]
+	methods := targetQuery execute allItems.
+	^ (Smalltalk tools toolNamed: #messageList)
+		browse: methods
+		withInitializationBlock: [ :browser |
+			browser
+				methods: methods;
+				title: targetQuery description;
+				acceptBlock: [ :method | targetQuery selectsMethod: method ] ]
 ]

@@ -1,9 +1,9 @@
 "
-ast := (RBParser parseExpression: 'Trait1 + Trait2 + Trait3 + Trait4').
-ast := (RBParser parseExpression: '(Trait2 - {#c})').
-ast := (RBParser parseExpression: 'Trait1 + (Trait2 - {#c})').
-ast := (RBParser parseExpression: 'Trait1 + (Trait2 - {#c}) + Trait3').
-ast := (RBParser parseExpression: 'Trait1 + (Trait2 - #(c ahoj bla: bla:bla:)) + Trait3').
+ast := (OCParser parseExpression: 'Trait1 + Trait2 + Trait3 + Trait4').
+ast := (OCParser parseExpression: '(Trait2 - {#c})').
+ast := (OCParser parseExpression: 'Trait1 + (Trait2 - {#c})').
+ast := (OCParser parseExpression: 'Trait1 + (Trait2 - {#c}) + Trait3').
+ast := (OCParser parseExpression: 'Trait1 + (Trait2 - #(c ahoj bla: bla:bla:)) + Trait3').
 
 composition := RGTraitComposition unnamed.
 

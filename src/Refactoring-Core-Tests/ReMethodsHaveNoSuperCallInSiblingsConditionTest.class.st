@@ -26,6 +26,27 @@ ReMethodsHaveNoSuperCallInSiblingsConditionTest >> testFailureWhenSiblingSendsSu
 ]
 
 { #category : 'tests' }
+ReMethodsHaveNoSuperCallInSiblingsConditionTest >> testFailureWhenSuperSendExistsOnlyInModel [
+
+	| model target source sibling cond |
+	model := self modelOnClasses: { MyClassAlpha . MyClassBeta. MyClassBetaSub . MyClassBetaSubSub . MyClassBetaSibling }.
+	target := model classNamed: #MyClassAlpha.
+	source := model classNamed: #MyClassBeta.
+	sibling := model classNamed: #MyClassBetaSibling.
+	sibling removeMethod: #sendSuper.
+	sibling compile: 'sendSuperFromModel ^ super methodForSupersend' classified: #( #dummy ).
+
+	cond := ReMethodsHaveNoSuperCallInSiblingsCondition new
+			class: source
+		   targetSuperclass: target
+		   selectors: { #methodForSupersend }.
+
+	self
+		assert: (cond violators collect: [ :each | each third ]) asArray
+		equals: #( #sendSuperFromModel )
+]
+
+{ #category : 'tests' }
 ReMethodsHaveNoSuperCallInSiblingsConditionTest >> testMethodSuperSendingTwoPulledUpSelectorsIsReportedOncePerSelector [
 
 	| model target source sibling cond |
@@ -77,27 +98,6 @@ ReMethodsHaveNoSuperCallInSiblingsConditionTest >> testTargetClassIsTwoLevelsAbo
 		   selectors: { #overridenInSubclassAndNoWhereElse }.
 
 	self assert: cond check
-]
-
-{ #category : 'tests' }
-ReMethodsHaveNoSuperCallInSiblingsConditionTest >> testFailureWhenSuperSendExistsOnlyInModel [
-
-	| model target source sibling cond |
-	model := self modelOnClasses: { MyClassAlpha . MyClassBeta. MyClassBetaSub . MyClassBetaSubSub . MyClassBetaSibling }.
-	target := model classNamed: #MyClassAlpha.
-	source := model classNamed: #MyClassBeta.
-	sibling := model classNamed: #MyClassBetaSibling.
-	sibling removeMethod: #sendSuper.
-	sibling compile: 'sendSuperFromModel ^ super methodForSupersend' classified: #( #dummy ).
-
-	cond := ReMethodsHaveNoSuperCallInSiblingsCondition new
-			class: source
-		   targetSuperclass: target
-		   selectors: { #methodForSupersend }.
-
-	self
-		assert: (cond violators collect: [ :each | each third ]) asArray
-		equals: #( #sendSuperFromModel )
 ]
 
 { #category : 'tests' }

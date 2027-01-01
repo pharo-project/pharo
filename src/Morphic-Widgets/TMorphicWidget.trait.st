@@ -92,7 +92,7 @@ TMorphicWidget >> maxBalloonHelpLineLength [
 	^ self theme settings maxBalloonHelpLineLength
 ]
 
-{ #category : 'menus' }
+{ #category : 'menu' }
 TMorphicWidget >> menuKeyboardControl [
 
 	^ self theme settings menuKeyboardControl

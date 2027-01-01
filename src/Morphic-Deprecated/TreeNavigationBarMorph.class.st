@@ -192,7 +192,7 @@ TreeNavigationBarMorph >> computedHeightFromContents [
 	^ h
 ]
 
-{ #category : 'private' }
+{ #category : 'event handling' }
 TreeNavigationBarMorph >> handlesMouseDown: anEvent [
 	^ true
 ]
@@ -212,7 +212,7 @@ TreeNavigationBarMorph >> initialize [
 		 borderColor: Color lightGray
 ]
 
-{ #category : 'private' }
+{ #category : 'event handling' }
 TreeNavigationBarMorph >> mouseDown: anEvent [
 ]
 

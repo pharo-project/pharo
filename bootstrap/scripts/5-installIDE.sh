@@ -103,8 +103,9 @@ env 2>&1 > env.log
 
 ${VM} "${PHARO_IMAGE_NAME}.image" eval --save "MCCacheRepository uniqueInstance disable"
 #First we load the remote repositories capabilities of Monticello to be able to load the Pharo baseline with external remote dependencies
-${VM} "${PHARO_IMAGE_NAME}.image" metacello install --signalErrorOnWarning "tonel://${BOOTSTRAP_REPOSITORY}/src" Monticello --groups RemoteRepositories
-${VM} "${PHARO_IMAGE_NAME}.image" metacello install --signalErrorOnWarning "tonel://${BOOTSTRAP_REPOSITORY}/src" Pharo
+#The projects are named only: they are registered as coming from the Pharo version, never from this checkout
+${VM} "${PHARO_IMAGE_NAME}.image" metacello install --signalErrorOnWarning --pharo-version "tonel://${BOOTSTRAP_REPOSITORY}/src" Monticello --groups RemoteRepositories
+${VM} "${PHARO_IMAGE_NAME}.image" metacello install --signalErrorOnWarning --pharo-version "tonel://${BOOTSTRAP_REPOSITORY}/src" Pharo
 
 echo $(date -u) "[Pharo] Setting up Morphic and starting its UI"
 ${VM} "${PHARO_IMAGE_NAME}.image" eval --save "MorphicInitialization initializeEnvironment"

@@ -71,7 +71,7 @@ ThumbnailMorph >> actualViewee [
 	^ actualViewee
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 ThumbnailMorph >> defaultColor [
 "answer the default color/fill style for the receiver"
 	^ Color

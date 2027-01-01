@@ -61,7 +61,7 @@ NewHandleMorph >> morphicLayerNumber [
 	^ 1
 ]
 
-{ #category : 'stepping and presenter' }
+{ #category : 'stepping' }
 NewHandleMorph >> step [
 
 	| eventSource |

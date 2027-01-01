@@ -133,13 +133,7 @@ FBIRBytecodeDecompiler >> methodReturnReceiver [
 
 { #category : 'instruction decoding' }
 FBIRBytecodeDecompiler >> methodReturnTop [
-	irBuilder isLastClosureInstruction
-		ifTrue: [
-			self popScope.
-			irBuilder fixPushNilsForTemps.
-			irBuilder returnTop.
-			irBuilder popScope. ]
-		ifFalse: [ irBuilder returnTop ]
+	irBuilder returnTop
 ]
 
 { #category : 'instruction decoding' }
@@ -221,7 +215,10 @@ FBIRBytecodeDecompiler >> pushFullClosure: compiledBlock numCopied: numCopied re
 	copiedValues := irBuilder removeLast: numCopied.
 
 	irBuilder
-		pushFullClosureCompiledBlock: compiledBlock copiedValues: copiedValues
+		pushFullClosureCompiledBlock: compiledBlock
+		copiedValues: copiedValues
+		outerContextNeeded: ignoreOuterContext not
+		receiverOnStack: receiverOnStack
 ]
 
 { #category : 'instruction decoding' }

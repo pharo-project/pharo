@@ -156,7 +156,7 @@ RubSmalltalkCodeMode >> classOrMetaClass: aBehavior [
 	self updateStyler
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 RubSmalltalkCodeMode >> formatMethodCode [
 
 	| source tree formatted |

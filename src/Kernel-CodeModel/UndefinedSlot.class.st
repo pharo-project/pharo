@@ -8,12 +8,30 @@ Class {
 	#superclass : 'Slot',
 	#instVars : [
 		'ast',
-		'classIsRebuild'
+		'classIsRebuild',
+		'failedClassNames'
 	],
 	#category : 'Kernel-CodeModel-Variables',
 	#package : 'Kernel-CodeModel',
 	#tag : 'Variables'
 }
+
+{ #category : 'private' }
+UndefinedSlot class >> classMessageIn: anExpressionNode [
+	"Answer the message #a => MySlot. The parameters are messages, or a cascade, sent to it"
+
+	| node |
+	node := anExpressionNode.
+	[ node receiver isLiteralNode ] whileFalse: [ node := node receiver ].
+	^ node
+]
+
+{ #category : 'instance creation' }
+UndefinedSlot class >> fromAST: anExpressionNode [
+	"The node defines the slot: #a => MySlot, or with parameters: #a => MySlot type: #X"
+
+	^ self named: (self classMessageIn: anExpressionNode) receiver value ast: anExpressionNode
+]
 
 { #category : 'instance creation' }
 UndefinedSlot class >> named: aName ast: aSlotClassName [
@@ -28,14 +46,49 @@ UndefinedSlot >> ast: aMessageNode [
 
 { #category : 'private' }
 UndefinedSlot >> checkClassRebuild [
+	| environment classNames definition |
 	"break the recursion while rebuilding"
 	classIsRebuild ifTrue: [ ^ self].
-	(self definingClass environment hasClassNamed: self slotClassName) ifFalse: [ ^ self ].
+	environment := self definingClass environment.
+	(environment hasClassNamed: self slotClassName) ifFalse: [ ^ self ].
+	"an installation that failed is only tried again after another class is loaded:
+	the environment keeps the same collection of names until then"
+	classNames := environment classNames.
+	classNames == failedClassNames ifTrue: [ ^ self ].
+	"the definition can refer to other classes that are not loaded: the next access tries again"
+	definition := [ self definingClass compiler evaluate: self definingClass definitionString ]
+		              on: Error
+		              do: [ ^ self ].
 	classIsRebuild := true.
 	"we rebuild the class, this triggers instance migration"
-	(self definingClass compiler evaluate: self definingClass definitionString) install.
+	(self installDefinition: definition) ifFalse: [
+		failedClassNames := classNames.
+		classIsRebuild := false.
+		^ self ].
 	"recompile all methods that access me to generat code for the loaded definition"
 	self usingMethods do: [:each | each recompile]
+]
+
+{ #category : 'comparing' }
+UndefinedSlot >> hasSameDefinitionAs: otherSlot [
+	"My definition is the one that could not be loaded, which I print"
+
+	^ (super hasSameDefinitionAs: otherSlot) and: [ self printString = otherSlot printString ]
+]
+
+{ #category : 'private' }
+UndefinedSlot >> installDefinition: aClassDefinition [
+	"Answer whether the class is installed: a slot can fail to initialize it or its instances.
+	An installation that fails, or that starts another one, leaves copies of the class in its superclass"
+
+	| class isInstalled |
+	class := self definingClass instanceSide.
+	isInstalled := true.
+	[ aClassDefinition install ] on: Error do: [ isInstalled := false ].
+	class superclass subclasses do: [ :each |
+		(each name = class name and: [ each environment == class environment ]) ifTrue: [ class superclass removeSubclass: each ] ].
+	class isObsolete ifFalse: [ class superclass addSubclass: class ].
+	^ isInstalled
 ]
 
 { #category : 'printing' }
@@ -53,7 +106,8 @@ UndefinedSlot >> read: anObject [
 
 { #category : 'accessing' }
 UndefinedSlot >> slotClassName [
-	^ast arguments first variable name
+
+	^ (self class classMessageIn: ast) arguments first name
 ]
 
 { #category : 'meta-object-protocol' }

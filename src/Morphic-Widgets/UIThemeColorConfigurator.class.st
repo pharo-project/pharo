@@ -342,19 +342,19 @@ UIThemeColorConfigurator >> listTextColor [
 	^ Color black
 ]
 
-{ #category : 'menus' }
+{ #category : 'menu' }
 UIThemeColorConfigurator >> menuBorderColor [
 
 	^ themeSettings menuBorderColor
 ]
 
-{ #category : 'menus' }
+{ #category : 'menu' }
 UIThemeColorConfigurator >> menuColor [
 
 	^ themeSettings menuColor
 ]
 
-{ #category : 'menus' }
+{ #category : 'menu' }
 UIThemeColorConfigurator >> menuItemDisabledTextColorFor: aMenuItem [
 
 	^ (aMenuItem color luminance - aMenuItem owner color luminance) abs < 0.3
@@ -362,25 +362,25 @@ UIThemeColorConfigurator >> menuItemDisabledTextColorFor: aMenuItem [
 		ifFalse: [ aMenuItem owner color muchDarker ]
 ]
 
-{ #category : 'menus' }
+{ #category : 'menu' }
 UIThemeColorConfigurator >> menuKeyboardFocusColor [
 
 	^ themeSettings menuKeyboardFocusColor
 ]
 
-{ #category : 'menus' }
+{ #category : 'menu' }
 UIThemeColorConfigurator >> menuSelectionColor [
 
 	^ themeSettings menuSelectionColor
 ]
 
-{ #category : 'menus' }
+{ #category : 'menu' }
 UIThemeColorConfigurator >> menuShadowColor [
 
 	^ themeSettings menuShadowColor
 ]
 
-{ #category : 'menus' }
+{ #category : 'menu' }
 UIThemeColorConfigurator >> menuTitleColor [
 
 	^ themeSettings menuTitleColor

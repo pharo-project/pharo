@@ -60,9 +60,7 @@ MCVersionLoader >> basicLoad [
 		checkForModificationsIfCancel: [ ^ self ]
 		ifMerge: [ ^ self mergeVersions ].
 
-	loader := versions size > 1
-		          ifTrue: [ MCMultiPackageLoader new ]
-		          ifFalse: [ MCPackageLoader new ].
+	loader := MCPackageLoader new.
 	loader isStrict: self isStrict.
 
 	versions do: [ :ea |

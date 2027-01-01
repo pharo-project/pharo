@@ -20,13 +20,13 @@ ClySelectionContextDeclarationTest >> testDeclarationAppliesToKindsOfItsBrowser 
 	| declaration |
 	declaration := self declarationOf: ClyFullBrowserMethodContext itemType: ClyMethod.
 	self assert: (declaration isForBrowser: ClyFullBrowserMorph basicNew).
-	self deny: (declaration isForBrowser: ClyQueryBrowserMorph basicNew)
+	self deny: (declaration isForBrowser: ClyBrowserMorph basicNew)
 ]
 
 { #category : 'tests' }
 ClySelectionContextDeclarationTest >> testDeclarationWithoutItemTypeAppliesToAnySelection [
 
-	self assert: ((ClySelectionContextDeclaration browser: ClyQueryBrowserMorph) shouldBeAppliedFor: nil)
+	self assert: ((ClySelectionContextDeclaration browser: ClyFullBrowserMorph) shouldBeAppliedFor: nil)
 ]
 
 { #category : 'tests' }
@@ -35,6 +35,26 @@ ClySelectionContextDeclarationTest >> testDeclarationsKnowTheirMethod [
 	self
 		assert: (self declarationOf: ClyFullBrowserMethodContext itemType: ClyMethod) declaringMethod
 		identicalTo: ClyFullBrowserMethodContext class >> #selectionContextDeclaration
+]
+
+{ #category : 'tests' }
+ClySelectionContextDeclarationTest >> testDeclarationsKnowTheirMethodAfterTheirClassIsRebuilt [
+	"Adding a slot to a superclass rebuilds its subclasses and recompiles their methods without announcing a method change."
+
+	| classFactory superclass contextClass |
+	classFactory := ClassFactoryForTestCase environment: self class environment.
+	[
+		superclass := classFactory newClass.
+		contextClass := classFactory make: [ :aBuilder | aBuilder superclass: superclass ].
+		contextClass class compile: 'selectionContextDeclaration
+	<calypsoSelectionContext>
+	^ ClySelectionContextDeclaration browser: ' , self class name.
+		ClySelectionContextDeclaration all.
+		classFactory update: superclass to: [ :aBuilder | aBuilder slots: #( #aSlot ) ].
+		self
+			assert: (self declarationOf: contextClass itemType: nil) declaringMethod
+			identicalTo: contextClass class >> #selectionContextDeclaration ]
+		ensure: [ classFactory cleanUp ]
 ]
 
 { #category : 'tests' }

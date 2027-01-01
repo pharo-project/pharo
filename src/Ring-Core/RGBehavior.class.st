@@ -28,7 +28,7 @@ RGBehavior class >> badInstantiationError [
 	RGBadInstantiationError signal: 'I cannot be instantiated this way because every RGBehavior must know its proper behavior strategy. Please use a subclass of RGBehaviorFactory or my methods like #newClass'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'instance creation' }
 RGBehavior class >> named: aString [
 
 	^ self badInstantiationError
@@ -48,7 +48,7 @@ RGBehavior class >> named: aName behaviorStrategy: anRGBehaviorStrategy [
 		yourself
 ]
 
-{ #category : 'accessing' }
+{ #category : 'instance creation' }
 RGBehavior class >> named: aString parent: anRGObject [
 
 	^ self badInstantiationError
@@ -1135,7 +1135,7 @@ RGBehavior >> slotDefinitionString [
 				special := slot needsFullDefinition]
 			separatedBy: [
 				str nextPutAll: ' . '.
-				special ifTrue: [ str cr;tab;tab;tab;tab ]].
+				special ifTrue: [ str newLine;tab;tab;tab;tab ]].
 		str nextPutAll: ' }'. ]
 ]
 
@@ -1193,6 +1193,13 @@ RGBehavior >> superclass: anRGBehavior [
 
 	self announceDefinitionChangeDuring: [
 		self backend forBehavior setSuperclassFor: self to: anRGBehavior ]
+]
+
+{ #category : 'accessing - definition' }
+RGBehavior >> superclassNameForDefinition [
+	"The name my definition gives my superclass, as Class>>superclassNameForDefinition answers it for the definition printers. A Ring model keeps no alias: it is the name of my superclass"
+
+	^ self superclass name
 ]
 
 { #category : 'accessing - backend' }

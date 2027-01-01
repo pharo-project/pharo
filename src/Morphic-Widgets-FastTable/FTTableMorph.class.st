@@ -109,7 +109,7 @@ FTTableMorph class >> newWithHorizontalScrollBar [
 	^self basicNew initializeWithHorizontalScrollBar
 ]
 
-{ #category : 'drag and drop' }
+{ #category : 'dropping/grabbing' }
 FTTableMorph >> acceptDroppingMorph: aMorph event: event [
 	self dataSource dropElements: aMorph passenger index: ((self container rowIndexContainingPoint: event position) ifNil: [ 0 ]).
 	self basicHighlightIndexes: #().
@@ -277,7 +277,7 @@ FTTableMorph >> dataSource: anObject [
 	self refresh
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 FTTableMorph >> defaultColor [
 
 	^self class defaultBackgroundColor
@@ -403,7 +403,7 @@ FTTableMorph >> function [
 	^ function
 ]
 
-{ #category : 'event handling' }
+{ #category : 'events - processing' }
 FTTableMorph >> handleMouseMove: anEvent [
 	"Reimplemented because we really want #mouseMove when a morph is dragged around"
 	anEvent wasHandled ifTrue:[^self]. "not interested"
@@ -412,23 +412,23 @@ FTTableMorph >> handleMouseMove: anEvent [
 	self mouseMove: anEvent
 ]
 
-{ #category : 'event testing' }
+{ #category : 'event handling' }
 FTTableMorph >> handlesKeyboard: event [
 	^ true
 ]
 
-{ #category : 'event testing' }
+{ #category : 'event handling' }
 FTTableMorph >> handlesMouseDown: event [
 	^ true
 ]
 
-{ #category : 'event testing' }
+{ #category : 'event handling' }
 FTTableMorph >> handlesMouseOverDragging: event [
 	"Yes, for mouse down highlight."
 	^true
 ]
 
-{ #category : 'event testing' }
+{ #category : 'events - processing' }
 FTTableMorph >> handlesMouseWheel: event [
 	^self isVerticalScrollBarVisible and: [ self hasDataSource ]
 ]
@@ -1199,7 +1199,7 @@ FTTableMorph >> showMenuForPosition: aPoint [
 	self showMenuForIndex: tuple
 ]
 
-{ #category : 'drag and drop' }
+{ #category : 'event handling' }
 FTTableMorph >> startDrag: event [
 
 	| passengers transferMorph |
@@ -1219,12 +1219,12 @@ FTTableMorph >> startDrag: event [
 	event hand grabMorph: transferMorph
 ]
 
-{ #category : 'event testing' }
+{ #category : 'event handling' }
 FTTableMorph >> takesKeyboardFocus [
 	^ self enabled
 ]
 
-{ #category : 'updating' }
+{ #category : 'theme' }
 FTTableMorph >> themeChanged [
 	self color: self defaultColor.
 	super themeChanged.

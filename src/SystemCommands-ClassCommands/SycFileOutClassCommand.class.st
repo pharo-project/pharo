@@ -18,11 +18,11 @@ SycFileOutClassCommand >> defaultFileName [
 	| codeObjects |
 	codeObjects := context selectedObjects.
 	^ codeObjects size = 1
-		  ifTrue: [ codeObjects first name ]
+		  ifTrue: [ codeObjects first name asString ]
 		  ifFalse: [ 'classfileout' ]
 ]
 
-{ #category : 'execution' }
+{ #category : 'executing' }
 SycFileOutClassCommand >> execute [
 
 	Fileouter fileoutNamed: self defaultFileName configureWith: [ :fileouter | context selectedObjects do: [ :class | fileouter addFullClass: class ] ]

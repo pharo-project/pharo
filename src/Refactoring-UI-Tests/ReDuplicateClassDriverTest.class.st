@@ -84,6 +84,21 @@ ReDuplicateClassDriverTest >> testDuplicateClass [
 ]
 
 { #category : 'tests' }
+ReDuplicateClassDriverTest >> testDuplicateClassDialogStartsOnTheSuperclassOfTheClass [
+	"Array makes ArrayedCollection the first superclass of the list"
+
+	| driver |
+	testingEnvironment := RBClassEnvironment classes: {
+		                      ReChangeMock.
+		                      ReChangeMock superclass.
+		                      Array }.
+	driver := ReDuplicateClassDriver className: ReChangeMock name.
+	driver scopes: { testingEnvironment }.
+
+	self assert: driver newRequestClassDialog selectedSuperclass equals: ReChangeMock superclass
+]
+
+{ #category : 'tests' }
 ReDuplicateClassDriverTest >> testDuplicateClassInIncompleteModelFails [
 
 	| driver |
@@ -150,4 +165,18 @@ ReDuplicateClassDriverTest >> testDuplicateClassWithoutTagDoesNotCrash [
 		shouldnt: [ dialog := driver newRequestClassDialog ]
 		raise: NotFound.
 	self assert: dialog isNotNil
+]
+
+{ #category : 'tests' }
+ReDuplicateClassDriverTest >> testDuplicateTraitDialogStartsOnASuperclass [
+	"A trait has no superclass: the list keeps its first one, which Duplicate Class ignores for a trait"
+
+	| driver |
+	testingEnvironment := RBClassEnvironment classes: {
+		                      TReTraitToBeUsedInDuplication.
+		                      Object }.
+	driver := ReDuplicateClassDriver className: TReTraitToBeUsedInDuplication name.
+	driver scopes: { testingEnvironment }.
+
+	self assert: driver newRequestClassDialog selectedSuperclass isNotNil
 ]

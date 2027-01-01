@@ -6,30 +6,6 @@ Class {
 	#tag : 'Test'
 }
 
-{ #category : 'failure tests' }
-RBRenameClassRefactoringTest >> testFailureBadName [
-
-	self shouldFail: (ReRenameClassRefactoring
-			 rename: #RBLintRuleTestData
-			 to: #RBFooDummyLintRuleTest1).
-	self shouldFail:
-		(ReRenameClassRefactoring rename: #RBLintRuleTestData to: #'Ob ject')
-]
-
-{ #category : 'failure tests' }
-RBRenameClassRefactoringTest >> testFailureExistingName [
-
-	self shouldFail:
-		(ReRenameClassRefactoring rename: self class name to: #Object)
-]
-
-{ #category : 'failure tests' }
-RBRenameClassRefactoringTest >> testFailureMetaClassFailure [
-
-	self shouldFail:
-		(ReRenameClassRefactoring rename: self class class name to: #Foo)
-]
-
 { #category : 'running' }
 RBRenameClassRefactoringTest >> renameChangeFor: aClass to: aSymbol within: classes [
 	"Limit the model to classes, so that executing the change does not touch the rest of the image."
@@ -74,6 +50,30 @@ RBRenameClassRefactoringTest >> testExecuteRenameClassReferencingItself [
 
 	self deny: ((ReClassReferencingItself >> #make) sourceCode includesSubstring: 'ReRenamedClassForTest').
 	self deny: ((ReClassReferencingItself class >> #build) sourceCode includesSubstring: 'ReRenamedClassForTest')
+]
+
+{ #category : 'tests - failures' }
+RBRenameClassRefactoringTest >> testFailureBadName [
+
+	self shouldFail: (ReRenameClassRefactoring
+			 rename: #RBLintRuleTestData
+			 to: #RBFooDummyLintRuleTest1).
+	self shouldFail:
+		(ReRenameClassRefactoring rename: #RBLintRuleTestData to: #'Ob ject')
+]
+
+{ #category : 'tests - failures' }
+RBRenameClassRefactoringTest >> testFailureExistingName [
+
+	self shouldFail:
+		(ReRenameClassRefactoring rename: self class name to: #Object)
+]
+
+{ #category : 'tests - failures' }
+RBRenameClassRefactoringTest >> testFailureMetaClassFailure [
+
+	self shouldFail:
+		(ReRenameClassRefactoring rename: self class class name to: #Foo)
 ]
 
 { #category : 'tests' }
@@ -134,7 +134,7 @@ RBRenameClassRefactoringTest >> testRenameClass [
 	classB := ('RBNew', 'ClassName') asSymbol.
 	classC := #RBSubclassOfClassToRename.
 
-	refactoring := ReRenameClassRefactoring rename: classA to: classB.
+	refactoring := ReRenameClassRefactoring model: model rename: classA to: classB.
 	refactoring generateChanges.
 
 	aModel := refactoring model.
@@ -159,7 +159,7 @@ RBRenameClassRefactoringTest >> testRenameClassFromTrait [
 	classA := ('RBClass', 'ToRename') asSymbol.
 	classB := ('RBNew', 'ClassName') asSymbol.
 	classC := #RBTDummy.
-	refactoring := ReRenameClassRefactoring rename: classA to: classB.
+	refactoring := ReRenameClassRefactoring model: model rename: classA to: classB.
 	refactoring generateChanges.
 	aModel := refactoring model.
 	self assert: (aModel includesClassNamed: classB).
@@ -171,11 +171,11 @@ RBRenameClassRefactoringTest >> testRenameClassFromTrait [
 	self assert: ((refactoring model classNamed: #RBClassUsingSharedPoolForTestData) methodFor: #methodFromTrait) modelClass name equals: #RBTDummy
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBRenameClassRefactoringTest >> testSharedVariableNameExpectWarning [
 
 	self shouldWarn:
-		(ReRenameClassRefactoring rename: #ReClassToBeRenamed to: #SharedVariableWithRef)
+		(ReRenameClassRefactoring model: model rename: #ReClassToBeRenamed to: #SharedVariableWithRef)
 ]
 
 { #category : 'tests' }

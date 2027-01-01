@@ -60,7 +60,7 @@ ZnCRLFReadStream >> close [
 	stream close
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ZnCRLFReadStream >> isBinary [
 
 	^true

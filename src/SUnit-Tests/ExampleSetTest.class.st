@@ -20,19 +20,19 @@ ExampleSetTest >> setUp [
 	full := Set with: 5 with: #abc
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ExampleSetTest >> testAdd [
 	empty add: 5.
 	self assert: (empty includes: 5)
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ExampleSetTest >> testGrow [
 	empty addAll: (1 to: 100).
 	self assert: empty size equals: 100
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ExampleSetTest >> testIllegal [
 	self
 		should: [empty at: 5]
@@ -42,13 +42,13 @@ ExampleSetTest >> testIllegal [
 		raise: self defaultTestError
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ExampleSetTest >> testIncludes [
 	self assert: (full includes: 5).
 	self assert: (full includes: #abc)
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ExampleSetTest >> testOccurrences [
 	self assert: (empty occurrencesOf: 0) equals: 0.
 	self assert: (full occurrencesOf: 5) equals: 1.
@@ -56,7 +56,7 @@ ExampleSetTest >> testOccurrences [
 	self assert: (full occurrencesOf: 5) equals: 1
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ExampleSetTest >> testRemove [
 	full remove: 5.
 	self assert: (full includes: #abc).

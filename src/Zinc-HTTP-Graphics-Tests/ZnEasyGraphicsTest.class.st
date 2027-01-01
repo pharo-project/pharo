@@ -11,26 +11,65 @@ Class {
 { #category : 'tests' }
 ZnEasyGraphicsTest >> testGetGif [
 
-	| url result |
-	url := 'http://zn.stfx.eu/zn/Hot-Air-Balloon.gif'.
-	result := ZnEasy getGif: url.
-	self assert: result isForm
+	| bytes |
+	bytes := ByteArray streamContents: [ :out |
+		         GIFReadWriter
+			         putForm: ((Form extent: 4 @ 4 depth: 8)
+				          fillColor: Color blue;
+				          yourself)
+			         onStream: out ].
+	self
+		withServerServing: bytes
+		type: ZnMimeType imageGif
+		do: [ :url |
+			| result |
+			result := ZnEasy getGif: url.
+			self assert: result isForm ]
 ]
 
 { #category : 'tests' }
 ZnEasyGraphicsTest >> testGetJpeg [
 
-	| url result |
-	url := 'http://stfx.eu/sun-fire-x2100.jpg'.
-	result := ZnEasy getJpeg: url.
-	self assert: result isForm
+	| bytes |
+	bytes := ByteArray streamContents: [ :out |
+		         JPEGReadWriter
+			         putForm: ((Form extent: 4 @ 4 depth: 32)
+				          fillColor: Color blue;
+				          yourself)
+			         onStream: out ].
+	self
+		withServerServing: bytes
+		type: ZnMimeType imageJpeg
+		do: [ :url |
+			| result |
+			result := ZnEasy getJpeg: url.
+			self assert: result isForm ]
 ]
 
 { #category : 'tests' }
 ZnEasyGraphicsTest >> testGetPng [
 
-	| url result |
-	url := 'http://pharo.org/web/files/pharo.png'.
-	result := ZnEasy getPng: url.
-	self assert: result isForm
+	| bytes |
+	bytes := ByteArray streamContents: [ :out |
+		         PNGReadWriter
+			         putForm: ((Form extent: 4 @ 4 depth: 32)
+				          fillColor: Color blue;
+				          yourself)
+			         onStream: out ].
+	self
+		withServerServing: bytes
+		type: ZnMimeType imagePng
+		do: [ :url |
+			| result |
+			result := ZnEasy getPng: url.
+			self assert: result isForm ]
+]
+
+{ #category : 'private' }
+ZnEasyGraphicsTest >> withServerServing: bytes type: mimeType do: aBlock [
+
+	ZnServer withOSAssignedPortDo: [ :server |
+		server onRequestRespond: [ :request |
+			ZnResponse ok: (ZnEntity with: bytes type: mimeType) ].
+		aBlock value: server localUrl ]
 ]

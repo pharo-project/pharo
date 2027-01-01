@@ -73,7 +73,7 @@ RBRemoveReturnStatementTransformation >> checkPreconditions [
 	self eagerlyCheckApplicabilityPreconditions 
 ]
 
-{ #category : 'preconditions' }
+{ #category : 'condition definitions' }
 RBRemoveReturnStatementTransformation >> classExist [
 
 	^ RBCondition
@@ -82,7 +82,7 @@ RBRemoveReturnStatementTransformation >> classExist [
 		  ('Class named <1s> does not exist' expandMacrosWith: className)
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 RBRemoveReturnStatementTransformation >> privateTransform [
 
 	| methodTree nodesToRemove |

@@ -190,7 +190,7 @@ LargeInteger >> asFloat [
 			But this would not be correct if above shift has truncated some extra bits.
 			Check this case, and round excess bits upper manually."
 			((mantissa byteAt: 1) = 2r01000000 and: [self anyBitOfMagnitudeFrom: 1 to: shift])
-				ifTrue: [mantissa := mantissa + 1]]
+				ifTrue: [mantissa := mantissa + mantissa sign]]
 		ifFalse:
 			[mantissa := self.
 			shift := 0].

@@ -475,8 +475,8 @@ VirtualMachine >> maxExternalSemaphores: aSize [
 	self maxExternalSemaphores ifNil: [ ^ 0 ].
 
 	[ self maxExternalSemaphoresSilently: aSize.
-	SystemNotification signal: ('WARNING: Had to increase size of semaphore signal handling table due to many external objects concurrently in use', String cr,
-		'You should increase this size at startup using #maxExternalSemaphoresSilently:', String cr,
+	SystemNotification signal: ('WARNING: Had to increase size of semaphore signal handling table due to many external objects concurrently in use', String newLine,
+		'You should increase this size at startup using #maxExternalSemaphoresSilently:', String newLine,
 		'Current table size: ' , self maxExternalSemaphores printString) ] forkAt: Processor userBackgroundPriority.
 
 	self error: 'Not enough space for external objects, set a larger size at startup!'.

@@ -23,7 +23,7 @@ CoStaticBenchmarksTest >> tearDown [
 	super tearDown
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoStaticBenchmarksTest >> testAccuracyForCompletionIndex [
 
 	"Simulate: the correct method is found at rank=1, prefix=2, exactly once."
@@ -46,7 +46,7 @@ CoStaticBenchmarksTest >> testAccuracyForCompletionIndex [
     self assert: (benchmarks accuracyForCompletionIndex: (2 to: 2) withPrefixSize: 2) equals: 0.0.
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoStaticBenchmarksTest >> testAccuracyForCompletionIndexCalculation [
 
     "Simulate the following data:
@@ -84,7 +84,7 @@ CoStaticBenchmarksTest >> testAccuracyForCompletionIndexCalculation [
 
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoStaticBenchmarksTest >> testAccuracyPerSelectorLength [
 
     "We log a correct find at rank=1, prefix=2, for the selector 'abcd' (size=4). 
@@ -98,7 +98,7 @@ CoStaticBenchmarksTest >> testAccuracyPerSelectorLength [
     self assert: (benchmarks accuracyPerSelectorLength: 5) equals: 0.0.
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoStaticBenchmarksTest >> testAverageMemoryForPrefix [
 
 
@@ -108,7 +108,7 @@ CoStaticBenchmarksTest >> testAverageMemoryForPrefix [
 	self assert: (benchmarks averageMemoryForPrefix: 2) equals: 2000.
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoStaticBenchmarksTest >> testAverageTimeForPrefix [
 
 	benchmarks logTime: 10 forPrefix: 3.
@@ -117,7 +117,7 @@ CoStaticBenchmarksTest >> testAverageTimeForPrefix [
 	self assert: (benchmarks averageTimeForPrefix: 3) equals: 15.
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoStaticBenchmarksTest >> testBuilder [
 
 	| newBuilder |
@@ -127,7 +127,7 @@ CoStaticBenchmarksTest >> testBuilder [
 	
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoStaticBenchmarksTest >> testDiff [
 
     | benchA benchB diffResult |
@@ -157,7 +157,7 @@ CoStaticBenchmarksTest >> testDiff [
 
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoStaticBenchmarksTest >> testInitialize [
 
 	| bench time memory |
@@ -179,7 +179,7 @@ CoStaticBenchmarksTest >> testInspectionResults [
 	self assert: ((benchmarks accuracyInspectionResults: SpPresenter new) isKindOf: SpTablePresenter)
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoStaticBenchmarksTest >> testLogMemory [
 
    "memoryUsages at: 2 => #( totalBytes count ) => #( 3072 2 )."
@@ -192,7 +192,7 @@ CoStaticBenchmarksTest >> testLogMemory [
 	self assert: stored second equals: 2.
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoStaticBenchmarksTest >> testLogTime [
 
     "completionTimes at: 2 => #( totalTime count ) => #( 50 2 )."
@@ -335,7 +335,7 @@ CoStaticBenchmarksTest >> testRecallAtK [
     self assert: (benchmarks recallAtK: 3 withPrefixSize: 2) equals: 1.0.
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoStaticBenchmarksTest >> testScope [ 
 
 	| fakeClass |
@@ -355,7 +355,7 @@ CoStaticBenchmarksTest >> testScore [
 	self assert: (benchmarks score between: 0 and: 100)
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoStaticBenchmarksTest >> testTotalMemoryForPrefix [
 
 	benchmarks logMemory: 1000 forPrefix: 2.
@@ -364,7 +364,7 @@ CoStaticBenchmarksTest >> testTotalMemoryForPrefix [
 	self assert: (benchmarks totalMemoryForPrefix: 2) equals: 3000.
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoStaticBenchmarksTest >> testTotalTime [
 
 	benchmarks logTime: 10 forPrefix: 2.
@@ -373,7 +373,7 @@ CoStaticBenchmarksTest >> testTotalTime [
 	self assert: benchmarks totalTime equals: 40.
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 CoStaticBenchmarksTest >> testTotalTimeForPrefix [
 
 	benchmarks logTime: 10 forPrefix: 3.

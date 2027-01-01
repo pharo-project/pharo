@@ -440,7 +440,7 @@ TestAsserter >> denyCollection: actualCollection includesAll: subcollection [
 
 	^ self
 		assert: (actualCollection includesAll: subcollection) not
-		description: [ actualCollection asString , ' does not include all in ' , subcollection asString ]
+		description: [ actualCollection asString , ' includes all elements of ' , subcollection asString ]
 ]
 
 { #category : 'asserting' }

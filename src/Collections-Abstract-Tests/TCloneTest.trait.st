@@ -8,13 +8,13 @@ Trait {
 	#tag : 'Traits'
 }
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 TCloneTest >> empty [
 
 	^ self explicitRequirement
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 TCloneTest >> nonEmpty [
 
 	^ self explicitRequirement

@@ -218,7 +218,7 @@ FTTableContainerMorph >> createResizableHeaderWith: aMorph between: leftColumn a
 		yourself
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 FTTableContainerMorph >> defaultColor [
 
 	^Color transparent

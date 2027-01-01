@@ -91,7 +91,7 @@ MCOrganizationDefinition >> packageName: anObject [
 	packageName := anObject
 ]
 
-{ #category : 'accessing' }
+{ #category : 'comparing' }
 MCOrganizationDefinition >> sortKey [
 	^ '<organization>'
 ]
@@ -99,10 +99,10 @@ MCOrganizationDefinition >> sortKey [
 { #category : 'accessing' }
 MCOrganizationDefinition >> source [
 
-	^ String streamContents: [ :s | self categories do: [ :ea | s nextPutAll: ea ] separatedBy: [ s cr ] ]
+	^ String streamContents: [ :s | self categories do: [ :ea | s nextPutAll: ea ] separatedBy: [ s newLine ] ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'printing' }
 MCOrganizationDefinition >> summary [
 
 	^ self categories asArray printString

@@ -238,30 +238,30 @@ GrowlMorph >> createDismissHandle [
 	^ handle
 ]
 
-{ #category : 'default' }
+{ #category : 'theme' }
 GrowlMorph >> defaultBackgroundColor [
 
 	^ self theme growlFillColorFor: self
 ]
 
-{ #category : 'default' }
+{ #category : 'accessing - defaults' }
 GrowlMorph >> defaultBorderColor [
 
 	^ self theme growlBorderColorFor: self
 ]
 
-{ #category : 'default' }
+{ #category : 'defaults' }
 GrowlMorph >> defaultTextStyle [
 	^ TextStyle actualTextStyles at: #Accuny
 ]
 
-{ #category : 'default' }
+{ #category : 'defaults' }
 GrowlMorph >> defaultVanishDelay [
 
 	^ Duration seconds: 1
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 GrowlMorph >> enabled [
 
 	^ false
@@ -329,7 +329,7 @@ GrowlMorph >> labelColor: aColor [
 	labelAttr color: self labelColor
 ]
 
-{ #category : 'default' }
+{ #category : 'geometry' }
 GrowlMorph >> minimumExtent [
 	^ 256@38
 ]

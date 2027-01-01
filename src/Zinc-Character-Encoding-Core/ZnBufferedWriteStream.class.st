@@ -270,7 +270,7 @@ ZnBufferedWriteStream >> printOn: aStream [
 		nextPutAll: self class name
 ]
 
-{ #category : 'initialize-release' }
+{ #category : 'accessing' }
 ZnBufferedWriteStream >> rawStream [
 	"Answer the innermost stream wrapped by the receiver, e.g. a raw binary file stream,
 	socket stream, or regular Read/WriteStream.
@@ -336,7 +336,7 @@ ZnBufferedWriteStream >> uint8: integer [
 	^ self nextIntegerOfSize: 1 signed: false bigEndian: true put: integer
 ]
 
-{ #category : 'initialize-release' }
+{ #category : 'accessing' }
 ZnBufferedWriteStream >> wrappedStream [
 
 	^ stream

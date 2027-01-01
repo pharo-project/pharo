@@ -115,6 +115,13 @@ ScaledDecimal >> coerce: aNumber [
 	^aNumber
 ]
 
+{ #category : 'comparing' }
+ScaledDecimal >> hash [
+	"#= compares the numbers as fractions, so hash the fraction: a ScaledDecimal has the same hash as an equal ScaledDecimal, Fraction, Integer or Float, whatever its scale"
+
+	^ self asFraction hash
+]
+
 { #category : 'testing' }
 ScaledDecimal >> isFraction [
 	"Though kind of Fraction, pretend we are not a Fraction to let coercion works correctly"
@@ -137,7 +144,7 @@ ScaledDecimal >> isLiteral [
 			(10 raisedTo: scale) \\ denominator = 0]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'self evaluating' }
 ScaledDecimal >> isSelfEvaluating [
     "Not all scaled decimal are self evaluating, because they print rounded digits."
     ^self isLiteral

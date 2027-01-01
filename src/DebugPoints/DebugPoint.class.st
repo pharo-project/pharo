@@ -1,5 +1,40 @@
 "
-I am the base class for all debug point classes. New Debug points should be implemented as subclasses.
+I am the root of the debug points, such as `BreakDebugPoint` and `WatchDebugPoint`. I change what happens when some code runs, without changing its source. I am installed on a `DebugPointTarget` (an AST node, or the accesses to a variable) through a `MetaLink`, and the link sends me `#hitWithContext:` each time that code runs. What I do then is given by my behaviors, the subclasses of `DebugPointBehavior`.
+
+## Examples
+
+```
+DebugPoint exampleCount
+```
+
+## Design Rationale
+
+- I use a metalink instead of editing the source: the method keeps the source its author wrote, and uninstalling the link gives back the original method.
+- Behaviors are composed instead of subclassed, so a condition, a count or a script works with any kind of debug point. My subclasses only add what is specific to their kind: `BreakDebugPoint` signals a `Break`, and `WatchDebugPoint` records the value of its node.
+- There are two kinds of behaviors. Check behaviors (`DebugPointCheckBehavior`, e.g. `ConditionBehavior`) decide whether I am hit. Side effect behaviors (`DebugPointMetaBehavior`, e.g. `CountBehavior`, `ScriptBehavior`, `TranscriptBehavior`) act when I am. Each kind runs in priority order, highest first.
+- I forward the messages that I do not understand to my behaviors (`#doesNotUnderstand:`), so `aDebugPoint condition: 'x > 10'` sets the condition of my `ConditionBehavior`.
+
+## Usage
+
+1. Tools create me with `DebugPointManager class>>#installNew:on:withBehaviors:`, or with its variants for variables, such as `#installNew:inClass:onVariableAccessNamed:`. For example, `ClyAddBreakPointCommand` installs a `BreakDebugPoint` on the selected node. `DebugPointManager class>>#installDebugPoint:withBehaviors:` installs my link, adds me to `DebugPoint class>>#all`, adds my behaviors and announces `DebugPointAdded`.
+2. The class variable `AllDebugPoints` keeps all the installed debug points. The Debug world menu enables, disables or removes all of them.
+3. Each time the code runs, the link sends me `#hitWithContext:`. If I am disabled, nothing happens. Otherwise I announce `DebugPointHit`, save the context in my arguments, run my check behaviors, and run my side effect behaviors only if all the checks answer true.
+4. While I am installed, users change me with `#enable`, `#disable`, `#addBehavior:`, `#removeBehavior:` or `#targetInstance:` (to be hit only when the receiver is a given object). Each change is announced with `DebugPointChanged`.
+5. `#remove` uninstalls my link, removes my behaviors, removes me from `DebugPoint class>>#all` and announces `DebugPointRemoved`. `DebugPointManager` also removes me when my method is modified or removed, or when my class is removed.
+
+I am mutable. My hits come from whichever process runs the instrumented code, and I do no locking.
+
+## Implementation Notes
+
+- `#link` is created lazily by `#metaLink`: it sends `#hitWithContext:` with the context as argument, and the method is recompiled when the link is installed.
+- When I am disabled, my link stays installed: every run of the code still sends me `#hitWithContext:`.
+- arguments: the values saved at each hit, such as `#context`, that my behaviors read with `#getArgument:`. They are overwritten at the next hit.
+- properties: values that my behaviors keep after they are removed, e.g. the condition of a removed `ConditionBehavior`, so that it can be added again later.
+- `DebugPoint class>>#allInstalledInMethod:` enumerates all the debug points, which is fast because there are rarely many of them.
+
+## Invariants and Assumptions
+
+- I have at most one behavior of each class: `#addBehavior:` answers the existing behavior of the same class instead of adding a second one.
 "
 Class {
 	#name : 'DebugPoint',
@@ -38,6 +73,28 @@ DebugPoint class >> allInstalledInMethod: aCompiledMethod [
 	^ self all select: [ :dp |
 		  dp link nodes anySatisfy: [ :n |
 			  n methodNode compiledMethod == aCompiledMethod method ] ]
+]
+
+{ #category : 'examples' }
+DebugPoint class >> exampleCount [
+	"Install a debug point that counts its hits on #exampleCountedMethod, run that method three times, remove the debug point and answer its count: 3."
+
+	<example>
+	| debugPoint |
+	debugPoint := DebugPointManager
+		              installNew: DebugPoint
+		              on: (self class >> #exampleCountedMethod) ast
+		              withBehaviors: { CountBehavior }.
+	[ 3 timesRepeat: [ self exampleCountedMethod ] ] ensure: [
+		debugPoint remove ].
+	^ (debugPoint getBehavior: CountBehavior) count
+]
+
+{ #category : 'examples' }
+DebugPoint class >> exampleCountedMethod [
+	"I am the method on which #exampleCount installs its debug point."
+
+	^ 3 + 4
 ]
 
 { #category : 'world menu' }

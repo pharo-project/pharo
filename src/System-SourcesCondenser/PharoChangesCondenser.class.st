@@ -19,7 +19,7 @@ Class {
 	#package : 'System-SourcesCondenser'
 }
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 PharoChangesCondenser class >> condense [
 	^ self new
 		condense
@@ -126,12 +126,12 @@ PharoChangesCondenser >> installNewChangesFile [
 	SourcesManager current reset
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 PharoChangesCondenser >> nextChunkDo: aBlock [
 	(ChunkWriteStream on: stream) nextPut: (String streamContents: aBlock)
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 PharoChangesCondenser >> nextCommentChunkDo: aBlock [
 	stream cr; nextPut: $!.
 	self nextChunkDo: aBlock.

@@ -6,7 +6,7 @@ Class {
 	#tag : 'SingleParametrized'
 }
 
-{ #category : 'tests' }
+{ #category : 'building suites' }
 RBInlineMethodFromComponentParametrizedTest class >> testParameters [
 	^ ParametrizedTestMatrix new
 		addCase: { #rbClass -> RBInlineMethodFromComponentRefactoring };
@@ -18,7 +18,7 @@ RBInlineMethodFromComponentParametrizedTest >> constructor [
 	^ #inline:inMethod:forClass:
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBInlineMethodFromComponentParametrizedTest >> testFailureInlineMethodFromComponentFailure [
 
 	self shouldFail: (self createRefactoringWithArguments: {
@@ -31,7 +31,7 @@ RBInlineMethodFromComponentParametrizedTest >> testFailureInlineMethodFromCompon
 RBInlineMethodFromComponentParametrizedTest >> testInlineComponentIntoCascadedMessage [
 	| refactoring |
 	self proceedThroughWarning:
-		[ refactoring := self createRefactoringWithArguments:
+		[ refactoring := self createRefactoringWithModel: (self modelOnTestClassesAnd: { Behavior }) andArguments:
 				{(95 to: 139) . #inlineComponent . RBClassDataForRefactoringTest}.
 		refactoring classOfTheMethodToInline: (refactoring model classNamed: #Behavior).
 		(refactoring model classNamed: #Behavior)
@@ -59,7 +59,7 @@ RBInlineMethodFromComponentParametrizedTest >> testInlineComponentMethodMax [
 	| refactoring |
 	self proceedThroughWarning: [ | class |
 			
-			refactoring := self createRefactoringWithArguments:
+			refactoring := self createRefactoringWithModel: (self modelOnTestClassesAnd: { Magnitude }) andArguments:
 				{ (47 to: 58) . #inlineMax . RBClassDataForRefactoringTest }.
 			class := refactoring model classNamed: #Magnitude.
 			refactoring classOfTheMethodToInline: class.

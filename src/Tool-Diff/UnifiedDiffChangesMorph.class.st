@@ -27,12 +27,6 @@ UnifiedDiffChangesMorph class >> from: old to: new [
 		to: new
 ]
 
-{ #category : 'class initialization' }
-UnifiedDiffChangesMorph class >> initialize [
-
-	self deprecatedAliases: { #StUnifiedDiffChangesMorph }
-]
-
 { #category : 'actions' }
 UnifiedDiffChangesMorph >> calculatedJoinMappings [
 	"Calculate the join parameters between src and dst and answer"
@@ -297,7 +291,7 @@ UnifiedDiffChangesMorph >> newStringOfDifference [
 
 	unifiedText := String streamContents: [ :s |
 		               s nextPutAll: ((self difference collect: #value) joinUsing:
-			               String cr) ].
+			               String newLine) ].
 	copyDstMorph := self newCopyMorph.
 	self destTextModel setText: unifiedText
 ]

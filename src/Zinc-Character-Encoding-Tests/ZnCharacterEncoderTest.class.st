@@ -44,7 +44,7 @@ ZnCharacterEncoderTest >> encodeString: string with: encoder [
 			encoder nextPut: each toStream: stream ] ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testAllByteEncoderDomains [
 	| encoder characterDomain byteDomain encoded |
 	ZnByteEncoder knownEncodingIdentifiers do: [ :identifier |
@@ -65,7 +65,7 @@ ZnCharacterEncoderTest >> testAllByteEncoderDomains [
 			self assert: (characterDomain includes: (encoder nextFromStream: (ByteArray with: each) readStream)) ] ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testBeLenient [
 	| encoder unmapped |
 	encoder := ZnCharacterEncoder newForEncoding: 'iso-8859-1'.
@@ -77,7 +77,7 @@ ZnCharacterEncoderTest >> testBeLenient [
 	self assert: (encoder decodeBytes: unmapped) equals: unmapped asString
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testByteDecoding [
 	| encoder bytes |
 	encoder := ZnUTF8Encoder new.
@@ -87,7 +87,7 @@ ZnCharacterEncoderTest >> testByteDecoding [
 	self assert: bytes utf8Decoded equals: (encoder decodeBytes: bytes)
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testCodePointEncodingDecoding [
 	| encoder input output |
 	input := 'Düsseldorf Königsallee' collect: #codePoint as: Array.
@@ -102,7 +102,7 @@ ZnCharacterEncoderTest >> testCodePointEncodingDecoding [
 		self assert: (encoder decodeAsCodePoints: output) equals: input ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testCodePointStreams [
 	| string codePoints bytes result |
 	string := 'Düsseldorf Königsallee'.
@@ -119,7 +119,7 @@ ZnCharacterEncoderTest >> testCodePointStreams [
 		self assert: (codePoints collect: #asCharacter as: String) equals: string ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testConvencienceMethods [
 	| encoder string |
 	encoder := ZnUTF8Encoder new.
@@ -131,14 +131,14 @@ ZnCharacterEncoderTest >> testConvencienceMethods [
 		self assert: (encoder decodeBytes: (encoder encodeString: each)) equals: each ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testDebuggingUTF8 [
 	self 
 		assert: (({ $A. 55296 asCharacter . $B } as: String) encodeWith: #utf8debug) utf8Decoded 
 		equals: 'A<Cannot utf-8 encode code point 55296>B'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testDefault [
 	| string bytes |
 	self assert: ZnCharacterEncoder default equals: ZnUTF8Encoder new.
@@ -158,7 +158,7 @@ ZnCharacterEncoderTest >> testDefault [
 				equals: string ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testDetectEncoding [
 	| bytes |
 	bytes := 'abc' asByteArray.
@@ -169,7 +169,7 @@ ZnCharacterEncoderTest >> testDetectEncoding [
 	self assert: (ZnCharacterEncoder detectEncoding: bytes) equals: ZnCharacterEncoder utf8
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testKnownEncodingIdentifiers [
 	| all minimal asciiString notSelfIdentifying|
 	all := ZnCharacterEncoder knownEncodingIdentifiers asSet.
@@ -190,7 +190,7 @@ ZnCharacterEncoderTest >> testKnownEncodingIdentifiers [
 	self assert: notSelfIdentifying isEmpty
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testLatin1Encoder [
 	| encoder string bytes |
 	encoder := ZnCharacterEncoder newForEncoding: 'latin1'.
@@ -200,7 +200,7 @@ ZnCharacterEncoderTest >> testLatin1Encoder [
 	self assert: (encoder decodeBytes: bytes) equals: string
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testLatin2Encoder [
 	"Example characters taken from http://en.wikipedia.org/wiki/Latin2"
 
@@ -218,7 +218,7 @@ ZnCharacterEncoderTest >> testLatin2Encoder [
 	self assert: outputString equals: inputString
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testLossyUTF8 [
 	| encoder replacement |
 	encoder := ZnLossyUTF8Encoder new.
@@ -241,7 +241,7 @@ ZnCharacterEncoderTest >> testLossyUTF8 [
 		equals: ({ $A . replacement . $B } as: String) utf8Encoded
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testLossyUTF8Random [
 	| bytes string |
 	bytes := ((1 to: 10000) collect: [ :_ | 256 atRandom - 1 ]) asByteArray.
@@ -249,7 +249,7 @@ ZnCharacterEncoderTest >> testLossyUTF8Random [
 	self assert: string isString
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testNextPutAllStartingAtToStream [
 	| encoder |
 	encoder := ZnUTF8Encoder new.
@@ -267,7 +267,7 @@ ZnCharacterEncoderTest >> testNextPutAllStartingAtToStream [
 				self assert: (encoder decodeBytes: bytes) equals: each ] ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testNullEncoder [
 
 	| encoder bytes string |
@@ -278,7 +278,7 @@ ZnCharacterEncoderTest >> testNullEncoder [
 	self assert: string equals: 'ABC'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testNumberOfCharactersFrom [
 	| bytes |
 	#(latin1 utf8 utf16 utf32) do: [ :encoding |
@@ -288,7 +288,7 @@ ZnCharacterEncoderTest >> testNumberOfCharactersFrom [
 	self assert: (#ascii asZnCharacterEncoder numberOfCharactersFrom: bytes) equals: 4.
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testReadIntoStartingAtCountFromStream [
 	| encoder |
 	encoder := ZnUTF8Encoder new.
@@ -308,7 +308,7 @@ ZnCharacterEncoderTest >> testReadIntoStartingAtCountFromStream [
 				self assert: read equals: string size ] ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testReadIntoStartingAtCountFromStreamAtEnd [
 	| input encoder bytes readStream string read |
 	encoder := ZnUTF8Encoder new.
@@ -321,7 +321,7 @@ ZnCharacterEncoderTest >> testReadIntoStartingAtCountFromStreamAtEnd [
 	self assert: read equals: 5
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testReadIntoStartingAtCountFromStreamWide [
 	| encoder |
 	encoder := ZnUTF8Encoder new.
@@ -342,7 +342,7 @@ ZnCharacterEncoderTest >> testReadIntoStartingAtCountFromStreamWide [
 			self assert: read equals: each size ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testReadIntoStartingAtCountFromStreamWithOffset [
 	| input encoder bytes readStream string read |
 	encoder := ZnUTF8Encoder new.
@@ -364,7 +364,7 @@ ZnCharacterEncoderTest >> testReadIntoStartingAtCountFromStreamWithOffset [
 	self assert: read equals: 8
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testStringEncoding [
 	| encoder string |
 	encoder := ZnUTF8Encoder new.
@@ -374,7 +374,7 @@ ZnCharacterEncoderTest >> testStringEncoding [
 	self assert: string utf8Encoded equals: (encoder encodeString: string)
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testUTF16Back [
 	| encoder stream |
 	encoder := ZnUTF16Encoder new.
@@ -389,7 +389,7 @@ ZnCharacterEncoderTest >> testUTF16Back [
 	self assert: (encoder nextFromStream: stream) equals: $s
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testUTF16EncoderBigEndian [
 	| string bytes encoder |
 	string := 'élève en Français'.
@@ -401,7 +401,7 @@ ZnCharacterEncoderTest >> testUTF16EncoderBigEndian [
 	self assert: (encoder decodeBytes: bytes) equals: string
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testUTF16EncoderByteOrderMark [
 	| string bytes encoder encoded |
 	string := 'foo'.
@@ -422,7 +422,7 @@ ZnCharacterEncoderTest >> testUTF16EncoderByteOrderMark [
 	self assert: encoder isLittleEndian
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testUTF16EncoderLittleEndian [
 	| string bytes encoder |
 	string := 'élève en Français'.
@@ -435,7 +435,7 @@ ZnCharacterEncoderTest >> testUTF16EncoderLittleEndian [
 	self assert: (encoder decodeBytes: bytes) equals: string
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testUTF16EncoderWide1 [
 	| string bytes encoder |
 	string := (Character codePoint: 16r1d11e) asString. "MUSICAL SYMBOL G CLEF"
@@ -446,7 +446,7 @@ ZnCharacterEncoderTest >> testUTF16EncoderWide1 [
 	self assert: (encoder decodeBytes: bytes) equals: string
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testUTF16Forward [
 	"
 	Ω -> 2 bytes (0x03A9)
@@ -466,7 +466,7 @@ ZnCharacterEncoderTest >> testUTF16Forward [
 	self should: [ encoder forwardOnStream: stream ] raise: Error "Fail if in the middle of a character."
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testUTF32EncoderExampleFromD100 [
 	| string bytes encoder |
 	string := #(16r0000004D 16r00000430 16r00004E8C 16r00010302) collect: #asCharacter as: String.
@@ -478,7 +478,7 @@ ZnCharacterEncoderTest >> testUTF32EncoderExampleFromD100 [
 	self assert: (encoder decodeBytes: bytes) equals: string
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testUTF32EncoderExampleFromD101 [
 	| string encoder bytesBigEndianWithBom bytesLittleEndianWithBom |
 	string := #(16r0000004D 16r00000430 16r00004E8C 16r00010302) collect: #asCharacter as: String.
@@ -496,7 +496,7 @@ ZnCharacterEncoderTest >> testUTF32EncoderExampleFromD101 [
 	self assert: encoder isLittleEndian
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testUTF32EncoderExampleFromD99 [
 	| string bytes encoder |
 	string := #(16r0000004D 16r00000430 16r00004E8C 16r00010302) collect: #asCharacter as: String.
@@ -508,7 +508,7 @@ ZnCharacterEncoderTest >> testUTF32EncoderExampleFromD99 [
 	self assert: (encoder decodeBytes: bytes) equals: string
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testUTF32EncoderSimple [
 	| string bytes encoder |
 	string := 'élève en Français'.
@@ -520,7 +520,7 @@ ZnCharacterEncoderTest >> testUTF32EncoderSimple [
 	self assert: (encoder decodeBytes: bytes) equals: string
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testUTF32EncoderWide [
 	| encoder |
 	encoder := ZnUTF32Encoder new.
@@ -535,7 +535,7 @@ ZnCharacterEncoderTest >> testUTF32EncoderWide [
 			self assert: (encoder decodeBytesIntoWideString: bytes) equals: each ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testUTF32Forward [
 	"All characters are on 4 bytes"
 
@@ -552,7 +552,7 @@ ZnCharacterEncoderTest >> testUTF32Forward [
 	self should: [ encoder forwardOnStream: stream ] raise: Error
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testUTF8Back [
 	| encoder stream |
 	encoder := ZnUTF8Encoder new.
@@ -567,7 +567,7 @@ ZnCharacterEncoderTest >> testUTF8Back [
 	self assert: (encoder nextFromStream: stream) equals: $s
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testUTF8Boundaries [
 	"Test encoding and decoding of the characters at the boundaries between 1, 2, 3, and 4 multi-byte sequences.
 	Values taken from http://en.wikipedia.org/wiki/Utf8#Description with the new RFC 3629 limit"
@@ -586,7 +586,7 @@ ZnCharacterEncoderTest >> testUTF8Boundaries [
 			self assert: encoded size equals: byteCount ] ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testUTF8ByteOrderMark [
 	"The Unicode Byte Order Mark (BOM) should be skipped."
 
@@ -607,7 +607,7 @@ ZnCharacterEncoderTest >> testUTF8ByteOrderMark [
 	self should: [ encoder decodeBytes: bom ] raise: ZnIncomplete
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testUTF8ByteOrderMarkSignificant [
 	| input encoder result |
 	input := #[16r41 16rEF 16rBB 16rBF 16r42].
@@ -619,7 +619,7 @@ ZnCharacterEncoderTest >> testUTF8ByteOrderMarkSignificant [
 	self assert: result third equals: $B
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testUTF8Encoder [
 
 	"The examples are taken from http://en.wikipedia.org/wiki/UTF-8#Description"
@@ -639,7 +639,7 @@ ZnCharacterEncoderTest >> testUTF8Encoder [
 	self assert: outputString equals: inputString
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testUTF8EncoderAuto [
 
 	| encoder inputString bytes outputString |
@@ -652,7 +652,7 @@ ZnCharacterEncoderTest >> testUTF8EncoderAuto [
 	self assert: inputString equals: outputString
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testUTF8EncoderByteCount [
 
 	| encoder |
@@ -663,7 +663,7 @@ ZnCharacterEncoderTest >> testUTF8EncoderByteCount [
 	self assert: (encoder encodedByteCountFor: 16r024B62 asCharacter) equals: 4
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testUTF8EncoderIncomplete [
 	"The examples are taken from http://en.wikipedia.org/wiki/UTF-8#Description"
 
@@ -676,7 +676,7 @@ ZnCharacterEncoderTest >> testUTF8EncoderIncomplete [
 				raise: ZnIncomplete ] ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testUTF8EncoderRandom [
 	#(unicodeCharacterSource latin1CharacterSource asciiCharacterSource) do: [ :source |
 		| string bytes result |
@@ -686,7 +686,7 @@ ZnCharacterEncoderTest >> testUTF8EncoderRandom [
 		self assert: result equals: string ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testUTF8EncoderWide [
 	| encoder |
 	encoder := ZnUTF8Encoder new.
@@ -696,7 +696,7 @@ ZnCharacterEncoderTest >> testUTF8EncoderWide [
 			self assert: (encoder decodeBytesIntoWideString: bytes) equals: each ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testUTF8Forward [
 	"
 	A -> 1 byte
@@ -722,7 +722,7 @@ ZnCharacterEncoderTest >> testUTF8Forward [
 	self should: [ encoder forwardOnStream: stream ] raise: Error "Fail if in the middle of a character."
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testUTF8IllegalInput [
 	"See Unicode 14 standard, chapter 3, Conformance, 3.9 Unicode Encoding Forms, tables 3.6 & 3.7"
 
@@ -736,7 +736,7 @@ ZnCharacterEncoderTest >> testUTF8IllegalInput [
 			raise: ZnInvalidUTF8 ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testUTF8Overlong [
 	"Overlong encoding, aka Non shortest form characters should be rejected.
 	See http://en.wikipedia.org/wiki/UTF-8#Overlong_encodings"
@@ -749,7 +749,7 @@ ZnCharacterEncoderTest >> testUTF8Overlong [
 		raise: ZnInvalidUTF8
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testUTF8ReadFaultyInput [
 	"Although not recommended, it is possible to read faulty UTF-8 encoded input by resuming ZnInvalidUTF8"
 
@@ -781,7 +781,7 @@ ZnCharacterEncoderTest >> testUTF8ReadFaultyInput [
 		equals: 'foo?'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnCharacterEncoderTest >> testUTF8SurrogateCodePointsShouldFail [
 	| encoder surrogateCodePoint |
 	encoder := #utf8 asZnCharacterEncoder.

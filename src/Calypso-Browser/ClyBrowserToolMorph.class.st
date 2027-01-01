@@ -322,7 +322,7 @@ ClyBrowserToolMorph >> defaultBorderWidth [
 	^0
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 ClyBrowserToolMorph >> defaultColor [
 	^Color transparent
 ]
@@ -417,7 +417,7 @@ ClyBrowserToolMorph >> isExtraSelectionRequested [
 		and: [lastEvent metaKeyPressed ]]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ClyBrowserToolMorph >> isManagedByUser [
 	^ isManagedByUser
 ]
@@ -473,7 +473,7 @@ ClyBrowserToolMorph >> rebuildStatusBar [
 { #category : 'controlling' }
 ClyBrowserToolMorph >> removeFromBrowser [
 
-	containerTab owner removePage: containerTab
+	browser tabManager removeTool: self
 ]
 
 { #category : 'initialization' }

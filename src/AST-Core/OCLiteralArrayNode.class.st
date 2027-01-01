@@ -91,7 +91,7 @@ OCLiteralArrayNode >> equalTo: anObject withMapping: aDictionary [
 	^true
 ]
 
-{ #category : 'errors' }
+{ #category : 'notice' }
 OCLiteralArrayNode >> isFaulty [
 	self isError ifTrue: [ ^ true ].
 	^self contents anySatisfy: [:each | each isFaulty]

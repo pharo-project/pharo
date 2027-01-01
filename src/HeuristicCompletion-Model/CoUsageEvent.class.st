@@ -31,7 +31,7 @@ CoUsageEvent >> contextClassName: anObject [
 	contextClassName := anObject
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 CoUsageEvent >> isDynamicContext [
 	^ isDynamicContext
 ]

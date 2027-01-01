@@ -662,6 +662,15 @@ OrderedDictionaryTest >> testAtPut [
 ]
 
 { #category : 'tests' }
+OrderedDictionaryTest >> testAtRandom [
+	| dict random |
+	dict := { #one -> 1 . #two -> 2 . #three -> 3  } asOrderedDictionary.
+	random := dict atRandom.
+	self assert: (#(1 2 3) includes: random).
+	self assert: (dict includes: random)
+]
+
+{ #category : 'tests' }
 OrderedDictionaryTest >> testAtUpdate [
 	| dict |
 	dict := OrderedDictionary newFrom: {2->10. 100->5} .
@@ -822,6 +831,20 @@ OrderedDictionaryTest >> testEquals [
 ]
 
 { #category : 'tests' }
+OrderedDictionaryTest >> testEqualsComparesOrderOfLastKeys [
+	"The same associations, with only the last two in another order"
+	| dictionaryOne dictionaryTwo associations |
+
+	associations := (1 to: 100) collect: [ :each | each -> each asString ].
+	dictionaryOne := self dictionaryClass newFrom: associations.
+	dictionaryTwo := self dictionaryClass newFrom: associations.
+	self assertDictionary: dictionaryOne equals: dictionaryTwo.
+
+	dictionaryTwo := self dictionaryClass newFrom: (associations copy swap: 99 with: 100; yourself).
+	self assertDictionary: dictionaryOne doesNotEqual: dictionaryTwo
+]
+
+{ #category : 'tests' }
 OrderedDictionaryTest >> testEqualsDictionary [
 	self
 		assertDictionary: self emptyDictionary
@@ -874,7 +897,7 @@ OrderedDictionaryTest >> testEqualsWhenKeyArentInTheSameOrder [
 		assertDictionary: dictionaryOne doesNotEqual: dictionaryTwo.
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 OrderedDictionaryTest >> testFlatCollect [
 
 	| res |

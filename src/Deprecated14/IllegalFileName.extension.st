@@ -4,5 +4,5 @@ Extension { #name : 'IllegalFileName' }
 IllegalFileName class >> initialize [
 	"Renamed in Pharo 14"
 
-	self deprecatedAliases: { #IllegalName }
+	self deprecatedAliases: { #IllegalName } in: #Pharo14
 ]

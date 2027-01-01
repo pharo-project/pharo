@@ -96,13 +96,13 @@ RBCopyPackageParametrizedTest >> testCopyPackageWithParameters [
 	self assert: (aModel includesClassNamed: #RBFTTest2) description: 'It test that original class where we copied from is still there'
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBCopyPackageParametrizedTest >> testFailureBadName [
 
 	self shouldFail: (self createRefactoringWithArguments: { #'Refactoring-Core-Tests'. #'Refactoring-Core-Tests' })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBCopyPackageParametrizedTest >> testFailureExistingPackage [
 
 	self shouldFail: (self createRefactoringWithArguments: { #'Refactoring-Core-Tests'. #'Refactoring-Changes-Tests' })

@@ -33,6 +33,18 @@ OupsDebuggerSelector class >> handleDebuggerErrors: aBoolean [
 	handleDebuggerErrors := aBoolean
 ]
 
+{ #category : 'settings' }
+OupsDebuggerSelector class >> handleDebuggerErrorsSettingsOn: aBuilder [
+
+	<systemsettings>
+	(aBuilder setting: #handleDebuggerErrors)
+		label: 'Handle debugger errors';
+		target: self;
+		defaultValue: false;
+		parentName: #debugging;
+		description: 'Try to debug debugger errors when they occur.'
+]
+
 { #category : 'accessing' }
 OupsDebuggerSelector >> debuggers: aCollection [
 	debuggers := Stack newFrom: aCollection

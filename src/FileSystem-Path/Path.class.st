@@ -107,7 +107,7 @@ Path class >> canonicalizeElements: aCollection filesystem: filesystem [
 	^ result
 ]
 
-{ #category : 'encodings' }
+{ #category : 'encoding' }
 Path class >> delimiter [
 	"Internal path delimiter"
 

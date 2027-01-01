@@ -25,7 +25,7 @@ BaselineOfSUnit >> baseline: spec [
 			spec baseline: 'DebuggingUtils' with: [ 
 				spec
 					className: 'BaselineOfDebugging';
-					loads: 'Utils' from: (self packageRepositoryURLForSpec: spec) ].
+					loads: 'Utils' ].
 
 			"Package definitions"							
 			spec

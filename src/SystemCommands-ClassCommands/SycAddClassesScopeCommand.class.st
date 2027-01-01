@@ -14,7 +14,7 @@ SycAddClassesScopeCommand >> canBeExecuted [
 	^ context isClassSelected
 ]
 
-{ #category : 'execution' }
+{ #category : 'executing' }
 SycAddClassesScopeCommand >> execute [
 	| scope |
 	scope := ScopesManager newScopeFrom: context selectedClasses.

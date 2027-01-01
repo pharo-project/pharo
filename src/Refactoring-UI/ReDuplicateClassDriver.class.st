@@ -137,6 +137,7 @@ ReDuplicateClassDriver >> newRequestClassDialog [
 				          d close ];
 		          yourself.
 
+	(self model environment at: self className) superclass ifNotNil: [ :superclass | dialog baseSuperclass: superclass ].
 	(self model environment at: self className) packageTag name ifNotNil: [ :tag | dialog basePackageTagName: tag ].
 
 	^ dialog

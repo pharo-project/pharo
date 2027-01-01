@@ -15,7 +15,8 @@ Class {
 	#superclass : 'MCWriter',
 	#instVars : [
 		'initializers',
-		'writeInitializers'
+		'writeInitializers',
+		'environment'
 	],
 	#category : 'Monticello-Storing',
 	#package : 'Monticello',
@@ -35,9 +36,29 @@ MCStWriter >> basicChunkContents: aBlock [
 { #category : 'writing' }
 MCStWriter >> chunkContents: aBlock [
 	stream
-		cr;
+		newLine;
 		nextPut: (String streamContents: aBlock);
-		cr
+		newLine
+]
+
+{ #category : 'accessing' }
+MCStWriter >> environment [
+	"Where I look the classes up, to file their initializers in superclass order"
+
+	^ environment ifNil: [ environment := self class environment ]
+]
+
+{ #category : 'accessing' }
+MCStWriter >> environment: aSystemDictionary [
+
+	environment := aSystemDictionary
+]
+
+{ #category : 'private' }
+MCStWriter >> isLoadedClassNamed: aSymbol [
+	"Whether my environment holds the class of that name. An alias, like a deprecated class name, holds a class with another name: that is not the class I write."
+
+	^ (self environment classOrTraitNamed: aSymbol) ifNil: [ false ] ifNotNil: [ :class | class name = aSymbol ]
 ]
 
 { #category : 'initialization' }
@@ -58,10 +79,10 @@ MCStWriter >> visitClassTraitDefinition: definition [
 	self chunkContents: [:s | s
 		nextPutAll: definition baseTrait;
 		nextPutAll: ' classTrait';
-		cr; tab;
+		newLine;
+		tab;
 		nextPutAll: 'uses: ';
 		nextPutAll: (definition classTraitComposition ifNil: ['{}'])]
-
 ]
 
 { #category : 'visiting' }
@@ -106,7 +127,7 @@ MCStWriter >> writeClassComment: definition [
 			store: definition commentStamp;
 			nextPutAll: ' prior: 0' ].
 	self basicChunkContents: [ :str | str nextPutAll: definition comment ].
-	stream cr.
+	stream newLine.
 ]
 
 { #category : 'writing' }
@@ -125,10 +146,10 @@ MCStWriter >> writeDefinitions: aCollection [
 
 	(MCDependencySorter sortItems: aCollection) do: [:ea | ea accept: self].
 		
-	presentInitializers := initializers select: [:each | Smalltalk hasClassNamed: each key ].
-	notPresentInitializers := initializers reject: [:each | Smalltalk hasClassNamed: each key ].
+	presentInitializers := initializers select: [:each | self isLoadedClassNamed: each key ].
+	notPresentInitializers := initializers reject: [:each | self isLoadedClassNamed: each key ].
 	
-	orderedClasses := (Class superclassOrder: (presentInitializers collect: [:each | Smalltalk classOrTraitNamed: each key]))
+	orderedClasses := (Class superclassOrder: (presentInitializers collect: [:each | self environment classOrTraitNamed: each key]))
 		collect: [:each | each name ].
 				
 	orderedClasses do: [:className |
@@ -157,11 +178,13 @@ MCStWriter >> writeMetaclassDefinition: definition [
 	self chunkContents: [:str |
 		str	 nextPutAll: definition className;
 			nextPutAll: ' class';
-			cr; tab.
+			newLine;
+			tab.
 			definition hasClassTraitComposition ifTrue: [
 				str	 nextPutAll: 'uses: ';
 					nextPutAll: definition classTraitCompositionString;
-					cr; tab].
+					newLine;
+					tab].
 			str	 nextPutAll: 'instanceVariableNames: ''';
 				nextPutAll: definition classInstanceVariablesString;
 				nextPut: $']
@@ -180,7 +203,7 @@ MCStWriter >> writeMethodInitializer: aMethodDefinition [
 { #category : 'writing' }
 MCStWriter >> writeMethodPostscript [
 	self basicChunkContents: [:str | str space ].
-	stream cr.
+	stream newLine.
 ]
 
 { #category : 'writing' }
@@ -210,7 +233,7 @@ MCStWriter >> writePackage: packageName tags: aCollection [
 		nextPut: ('self packageOrganizer ensurePackage: {1} withTags: {2}' format: {
 						 packageName storeString.
 						 aCollection storeString });
-		cr
+		newLine
 ]
 
 { #category : 'writing' }

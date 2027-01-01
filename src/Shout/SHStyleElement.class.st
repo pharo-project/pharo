@@ -99,3 +99,12 @@ SHStyleElement >> printOn: aStream [
 	self emphasis printOn: aStream.
 	aStream nextPutAll: ')'.
 ]
+
+{ #category : 'ston' }
+SHStyleElement >> stonOn: stonWriter [
+
+	stonWriter writeMap: {
+			('group' -> group).
+			('color' -> self color).
+			('emphasis' -> self emphasis) } asDictionary
+]

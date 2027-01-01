@@ -45,24 +45,25 @@ RGMetaclassTraitStrategy >> definition [
 		stream
 			nextPutAll: self baseTrait name;
 			nextPutAll: ' clasTrait';
-			crtab;
+			newLine;
+			tab;
 			nextPutAll: 'uses: ';
 			nextPutAll: self owner traitCompositionString]
 ]
 
-{ #category : 'private - backend access' }
+{ #category : 'accessing - parallel hierarchy' }
 RGMetaclassTraitStrategy >> instanceSide [
 
 	^ self baseTrait
 ]
 
-{ #category : 'private - backend access' }
+{ #category : 'testing' }
 RGMetaclassTraitStrategy >> isMeta [
 
 	^true
 ]
 
-{ #category : 'private - backend access' }
+{ #category : 'testing' }
 RGMetaclassTraitStrategy >> isMetaclassTrait [
 
 	^ true
@@ -108,7 +109,7 @@ RGMetaclassTraitStrategy >> pvtBaseTrait: anRGTrait [
 	^ baseTrait := anRGTrait
 ]
 
-{ #category : 'private - backend access' }
+{ #category : 'utilities' }
 RGMetaclassTraitStrategy >> pvtResolvableProperties [
 
 	^ super pvtResolvableProperties, {
@@ -122,13 +123,13 @@ RGMetaclassTraitStrategy >> referencedBehaviors [
 	^ super referencedBehaviors, {self baseTrait}
 ]
 
-{ #category : 'private - backend access' }
+{ #category : 'utilities' }
 RGMetaclassTraitStrategy >> sibling [
 
 	^ self baseTrait
 ]
 
-{ #category : 'testing' }
+{ #category : 'utilities' }
 RGMetaclassTraitStrategy >> storeName [
 
 	^ 'RGMetaclassTrait'

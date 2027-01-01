@@ -39,7 +39,7 @@ ReRenameInstanceVariableChange >> printOn: aStream [
 		nextPutAll: self displayClassName;
 		nextPutAll: ' removeInstVarName: ';
 		print: self oldName;
-		cr.
+		nextPutAll: String newLine.
 	aStream
 		nextPutAll: self displayClassName;
 		nextPutAll: ' addInstVarName: ';

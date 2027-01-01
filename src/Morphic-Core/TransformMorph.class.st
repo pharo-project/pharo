@@ -71,7 +71,7 @@ TransformMorph >> containsPoint: aPoint [
 		ifFalse: [ true ]
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 TransformMorph >> defaultColor [
 	"answer the default color/fill style for the receiver"
 	^ Color lightGreen
@@ -87,7 +87,7 @@ TransformMorph >> drawSubmorphsOn: aCanvas [
 		smoothing: smoothing
 ]
 
-{ #category : 'accessing' }
+{ #category : 'geometry' }
 TransformMorph >> extent: aPoint [
 	"Changed to not cause layoutChanged on the receiver."
 
@@ -132,7 +132,7 @@ TransformMorph >> invalidRect: damageRect from: aMorph [
 		ifFalse:[super invalidRect: (((transform localBoundsToGlobal: damageRect) intersect: bounds ifNone: [ ^ self ] ) expandBy: 1) from: self]
 ]
 
-{ #category : 'geometry' }
+{ #category : 'layout' }
 TransformMorph >> layoutChanged [
 
 	"A submorph could have moved, thus changing my localBounds. Invalidate the cache."

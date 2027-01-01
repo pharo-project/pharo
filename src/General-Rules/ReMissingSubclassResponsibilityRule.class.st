@@ -9,7 +9,7 @@ Class {
 	#tag : 'Design Flaws'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReMissingSubclassResponsibilityRule class >> checksClass [
 	^ true
 ]
@@ -25,7 +25,7 @@ ReMissingSubclassResponsibilityRule class >> ruleName [
 	^ 'Method defined in all subclasses, but not in superclass'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReMissingSubclassResponsibilityRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

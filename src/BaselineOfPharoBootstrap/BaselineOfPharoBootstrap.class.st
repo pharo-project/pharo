@@ -26,47 +26,31 @@ BaselineOfPharoBootstrap >> baseline: spec [
 	spec for: #common do: [
 		spec baseline: 'Kernel-Core' with: [
 			spec
-				repository: (self packageRepositoryURLForSpec: spec);
 				className: 'BaselineOfKernel';
 				loads: #( 'Core' ) ].
 		spec baseline: 'Kernel-Additional' with: [
 			spec
-				repository: (self packageRepositoryURLForSpec: spec);
 				className: 'BaselineOfKernel';
 				loads: #( 'AdditionalPackages' ) ].
 
-		spec baseline: 'Hermes' with: [
-			spec
-				repository: (self packageRepositoryURLForSpec: spec);
-				loads: #( 'Core' ) ].
+		spec baseline: 'Hermes' with: [ spec loads: #( 'Core' ) ].
 		spec baseline: 'HermesExtensions' with: [
 			spec
-				repository: (self packageRepositoryURLForSpec: spec);
 				className: 'BaselineOfHermes';
 				loads: #( 'Hermes-Extensions' ) ].
 
-		spec baseline: 'Compiler' with: [
-			spec
-				repository: (self packageRepositoryURLForSpec: spec);
-				loads: #( 'Core' ) ].
+		spec baseline: 'Compiler' with: [ spec loads: #( 'Core' ) ].
 
 		"ExternalObject class>>initialize recreates the special objects array, which gives the VM
 		the PrimitiveError prototype for OS errors. File primitives need it to signal file errors."
-		spec baseline: 'FFIKernel' with: [
-			spec
-				repository: (self packageRepositoryURLForSpec: spec);
-				loads: #( 'Core' ) ].
+		spec baseline: 'FFIKernel' with: [ spec loads: #( 'Core' ) ].
 
-		spec baseline: 'FileSystem' with: [
-			spec
-				repository: (self packageRepositoryURLForSpec: spec);
-				loads: #( 'Core' ) ].
+		spec baseline: 'FileSystem' with: [ spec loads: #( 'Core' ) ].
 
 		BaselineOfTraits corePackageNames do: [ :package | spec package: package ].
 
 		spec baseline: 'Metacello' with: [
 			spec
-				repository: (self packageRepositoryURLForSpec: spec);
 				className: 'BaselineOfMetacello';
 				loads: #( 'Core' ) ].
 

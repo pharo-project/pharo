@@ -166,7 +166,7 @@ OCArrayNode >> isEmpty [
 	^ statements isEmpty
 ]
 
-{ #category : 'errors' }
+{ #category : 'notice' }
 OCArrayNode >> isFaulty [
 	self isError ifTrue: [ ^ true ].
 	^self statements anySatisfy: [:each | each isFaulty]

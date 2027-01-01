@@ -53,10 +53,11 @@ FreeTypeFont class >> face: freeTypeFace pointSize: pointSize simulatedEmphasis:
 				font pointSize = pointSize and: [
 					font basicSimulatedEmphasis = simulatedEmphasis ] ] ]
 		ifNone: [
-			(self all add: self new)
+			"Add the font only once it is complete: another process may search the cache at any time, and the hash of a font depends on its point size."
+			self all add: (self new
 				setFace: freeTypeFace pointSize: pointSize;
 				simulatedEmphasis: simulatedEmphasis;
-				yourself ]
+				yourself) ]
 ]
 
 { #category : 'instance creation' }

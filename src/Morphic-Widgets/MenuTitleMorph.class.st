@@ -59,14 +59,14 @@ MenuTitleMorph >> closeBoxClicked [
 	owner ifNotNil: [ :o | o delete ]
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 MenuTitleMorph >> defaultBorderColor [
 	^ self theme settings flatMenu
 		ifFalse: [#inset]
 		ifTrue: [self theme settings derivedMenuColor muchDarker]
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 MenuTitleMorph >> defaultColor [
 
 	^self theme menuTitleColorFor: nil

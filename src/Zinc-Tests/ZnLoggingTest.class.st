@@ -21,11 +21,6 @@ ZnLoggingTest >> setUp [
 		for: self
 ]
 
-{ #category : 'accessing' }
-ZnLoggingTest >> smallHtmlUrl [
-	^ 'http://zn.stfx.eu/zn/small.html' asZnUrl
-]
-
 { #category : 'running' }
 ZnLoggingTest >> tearDown [
 
@@ -42,11 +37,14 @@ ZnLoggingTest >> tearDown [
 ZnLoggingTest >> testClientLogging [
 
 	| client count |
-	(client := ZnClient new)
-		clientId: #C1;
-		beOneShot.
-	client get: self smallHtmlUrl.
-	client close.
+	ZnServer withOSAssignedPortDo: [ :server |
+		server logLevel: 0.
+		logEventCollection removeAll.
+		(client := ZnClient new)
+			clientId: #C1;
+			beOneShot.
+		client get: server localUrl / #small.
+		client close ].
 	count := ZnLogEvent announcer numberOfSubscriptions.
 	ZnLogEvent announcer unsubscribe: self.
 	self

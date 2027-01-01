@@ -18,7 +18,7 @@ RBMoveVariableDefinitionParametrizedTest >> constructor [
 	^ #bindTight:in:selector:
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBMoveVariableDefinitionParametrizedTest >> testFailureInvalidSelector [
 
 	self shouldFail: (self createRefactoringWithArguments: {
@@ -27,7 +27,7 @@ RBMoveVariableDefinitionParametrizedTest >> testFailureInvalidSelector [
 				 #caller3 })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBMoveVariableDefinitionParametrizedTest >> testFailureNoMoveDefinition [
 
 	self shouldFail: (self createRefactoringWithArguments: {
@@ -36,7 +36,7 @@ RBMoveVariableDefinitionParametrizedTest >> testFailureNoMoveDefinition [
 				 #noMoveDefinition })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBMoveVariableDefinitionParametrizedTest >> testFailureNonExistantName [
 
 	self shouldFail: (self createRefactoringWithArguments: {

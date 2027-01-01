@@ -42,7 +42,7 @@ LogicalFontManager class >> reset [
 	current := nil
 ]
 
-{ #category : 'accessing' }
+{ #category : 'initialization' }
 LogicalFontManager class >> unload [
 	current ifNotNil: [current initialize].
 	current := nil

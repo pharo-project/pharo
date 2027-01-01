@@ -10,7 +10,7 @@ Class {
 	#tag : 'Extra'
 }
 
-{ #category : 'execution' }
+{ #category : 'executing' }
 SycInspectClassCommand >> execute [
 
 	| selectedItems |

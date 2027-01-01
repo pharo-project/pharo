@@ -18,7 +18,7 @@ ReRenameArgumentOrTemporaryDriver2Test >> setUpDriver [
     method := ReClassToConvertTemporaryToInstanceVariable >> #doAction1.
 
     sourceNode := method ast allChildren
-        detect: [ :each | each isVariable and: [ each name = 'temp' ] ].
+        detect: [ :each | each isVariable and: [ each name = #temp ] ].
 
     driver
         sourceNode: sourceNode;
@@ -59,5 +59,5 @@ ReRenameArgumentOrTemporaryDriver2Test >> testRenameTemporaryToInstanceVariableN
 	message := driver checkBehaviorPreservingPreconditions.
 	
 	self assert: message 
-		  equals: 'The variable "instVar" is already defined as a class/instance variable in the given context', 	         		String cr
+		  equals: 'The variable "instVar" is already defined as a class/instance variable in the given context', 	         		String newLine
 ]

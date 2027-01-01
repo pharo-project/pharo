@@ -13,7 +13,7 @@ RBAddInstanceVariableRefactoringTest >> setUp [
 	model := self rbModelForVariableTest
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAddInstanceVariableRefactoringTest >> testFailureAlreadyExistingName [
 
 	self shouldFail: (RBAddInstanceVariableRefactoring
@@ -24,7 +24,7 @@ RBAddInstanceVariableRefactoringTest >> testFailureAlreadyExistingName [
 			 class: #RBTransformationRuleTestData)
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAddInstanceVariableRefactoringTest >> testFailureModelAlreadyExistingName [
 
 	self shouldFail: (RBAddInstanceVariableRefactoring
@@ -33,7 +33,7 @@ RBAddInstanceVariableRefactoringTest >> testFailureModelAlreadyExistingName [
 			 class: #Bar)
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAddInstanceVariableRefactoringTest >> testFailureModelMetaclassAlreadyExistingName [
 
 	(model metaclassNamed: #Foo) addInstanceVariable: 'instVarName1'.
@@ -44,7 +44,7 @@ RBAddInstanceVariableRefactoringTest >> testFailureModelMetaclassAlreadyExisting
 			 class: #'Bar class')
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAddInstanceVariableRefactoringTest >> testFailureNewExistingName [
 
 	| refactoring |
@@ -61,7 +61,7 @@ RBAddInstanceVariableRefactoringTest >> testFailureNewExistingName [
 	self shouldFail: refactoring
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAddInstanceVariableRefactoringTest >> testFailureNewExistingNameSaysItIsDefined [
 
 	| refactoring |
@@ -80,7 +80,7 @@ RBAddInstanceVariableRefactoringTest >> testFailureNewExistingNameSaysItIsDefine
 		withExceptionDo: [ :error | self assert: (error messageText endsWith: 'or one of its subclasses defines variable asdf') ]
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAddInstanceVariableRefactoringTest >> testFailureNewHierarchyExistingName [
 
 	| refactoring |

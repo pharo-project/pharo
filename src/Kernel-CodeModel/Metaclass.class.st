@@ -26,7 +26,7 @@ Metaclass >> addInstVarNamed: aString [
 	<reflection: 'Class structural modification - Instance variable modification'>
 	| newSlots |
 	newSlots := aString substrings collect: [ :each | InstanceVariableSlot named: each asSymbol ].
-	self instanceSide classInstaller update: self instanceSide to: [ :builder | builder classSlots: self localSlots , newSlots ]
+	self instanceSide classInstaller update: self instanceSide to: [ :builder | builder classSlots: builder classSlots , newSlots ]
 ]
 
 { #category : 'class hierarchy' }
@@ -223,7 +223,7 @@ Metaclass >> isReferenced [
 	^false
 ]
 
-{ #category : 'testing' }
+{ #category : 'self evaluating' }
 Metaclass >> isSelfEvaluating [
 	^self isObsolete not
 ]
@@ -350,6 +350,15 @@ Metaclass >> subclassesDo: aBlock [
 	<reflection: 'Class structural inspection - Iterating and querying hierarchy'>
 	self isMetaclassOfClassOrNil ifTrue: [ ^ self ].
 	self instanceSide subclasses do: [ :each | aBlock value: each classSide ]
+]
+
+{ #category : 'accessing - class hierarchy' }
+Metaclass >> superclassNameForDefinition [
+	"The name my definition gives my superclass: the class side of the name the definition of my instance gives its superclass (see Class>>superclassNameForDefinition)"
+
+	^ self instanceSide superclass
+		  ifNil: [ self superclass name ]
+		  ifNotNil: [ self instanceSide superclassNameForDefinition , ' class' ]
 ]
 
 { #category : 'copying' }

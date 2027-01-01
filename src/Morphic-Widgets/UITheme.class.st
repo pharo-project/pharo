@@ -33,7 +33,7 @@ Class {
 	#tag : 'Theme'
 }
 
-{ #category : 'query' }
+{ #category : 'queries' }
 UITheme class >> allThemeClasses [
 	"Answer the subclasses of the receiver that are considered to be
 	concrete (useable as a theme)."
@@ -42,7 +42,7 @@ UITheme class >> allThemeClasses [
 		a themeName <= b themeName]
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 UITheme class >> beCurrent [
 	"Make a new instance of the receiver be the current theme."
 

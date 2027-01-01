@@ -51,7 +51,7 @@ RGMetaclassTraitV2Strategy >> comment [
 	^ self baseClass comment
 ]
 
-{ #category : 'private - backend access' }
+{ #category : 'default model values' }
 RGMetaclassTraitV2Strategy >> defaultMetaClass [
 
 	"will be set correctly together with baseClass"
@@ -65,12 +65,14 @@ RGMetaclassTraitV2Strategy >> definition [
 		  stream
 			  nextPutAll: self baseTrait name;
 			  nextPutAll: ' clasTrait';
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'uses: ';
 			  nextPutAll: self owner traitCompositionString.
 		  self owner slots size > 0 ifTrue: [
 			  stream
-				  crtab;
+				  newLine;
+				  tab;
 				  nextPutAll: 'slots: ';
 				  nextPutAll: self owner slotDefinitionString ] ]
 ]
@@ -83,18 +85,18 @@ RGMetaclassTraitV2Strategy >> initialize [
 	super initialize
 ]
 
-{ #category : 'private - backend access' }
+{ #category : 'accessing - parallel hierarchy' }
 RGMetaclassTraitV2Strategy >> instanceSide [
 	^ self baseClass
 ]
 
-{ #category : 'private - backend access' }
+{ #category : 'testing' }
 RGMetaclassTraitV2Strategy >> isMeta [
 
 	^true
 ]
 
-{ #category : 'private - backend access' }
+{ #category : 'testing' }
 RGMetaclassTraitV2Strategy >> isMetaclass [
 
 	^true
@@ -177,7 +179,7 @@ RGMetaclassTraitV2Strategy >> pvtBaseClass: anRGClass [
 	^ baseClass := anRGClass
 ]
 
-{ #category : 'private - backend access' }
+{ #category : 'utilities' }
 RGMetaclassTraitV2Strategy >> pvtResolvableProperties [
 
 	^ super pvtResolvableProperties, {
@@ -191,13 +193,13 @@ RGMetaclassTraitV2Strategy >> referencedBehaviors [
 	^ super referencedBehaviors, {self baseClass}
 ]
 
-{ #category : 'private - backend access' }
+{ #category : 'utilities' }
 RGMetaclassTraitV2Strategy >> sibling [
 
 	^ self baseClass
 ]
 
-{ #category : 'testing' }
+{ #category : 'utilities' }
 RGMetaclassTraitV2Strategy >> storeName [
 
 	^ 'RGMetaclass'

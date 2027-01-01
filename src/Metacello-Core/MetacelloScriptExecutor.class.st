@@ -151,6 +151,12 @@ MetacelloScriptExecutor >> options [
     ^ options
 ]
 
+{ #category : 'options api' }
+MetacelloScriptExecutor >> pharoVersion: aRepositoryDescription [
+
+	self options at: #pharoVersion put: (MetacelloPharoVersion description: aRepositoryDescription)
+]
+
 { #category : 'copying' }
 MetacelloScriptExecutor >> postCopy [
 

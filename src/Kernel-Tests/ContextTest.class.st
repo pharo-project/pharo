@@ -29,13 +29,13 @@ Class {
 	#tag : 'Methods'
 }
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 ContextTest class >> createBlock [
 	"we reference self to force a full block"
 	^ [ self . thisContext ]
 ]
 
-{ #category : 'helper' }
+{ #category : 'helpers' }
 ContextTest class >> returnNonActiveContextOfBlock [
 	Block := self createBlock.
 	^ Block value
@@ -109,6 +109,24 @@ ContextTest >> testCannotReturn [
 		 on: ContextCannotReturn do: [ :err |
 			self assert: err result equals: #result.
 			self assert: err target equals: context]
+]
+
+{ #category : 'tests' }
+ContextTest >> testExceptionOfNonSignalingContextIsNil [
+
+	| temp |
+	temp := 42.
+	self assert: thisContext exception isNil.
+	self assert: ([ :arg | thisContext ] value: temp) exception isNil
+]
+
+{ #category : 'tests' }
+ContextTest >> testExceptionOfSignalingContext [
+
+	| signalingContext |
+	[ 1 foo ] on: MessageNotUnderstood do: [ :exception |
+		signalingContext := thisContext findContextSuchThat: [ :context | context selector = #evaluateSignal: ] ].
+	self assert: signalingContext exception class equals: MessageNotUnderstood
 ]
 
 { #category : 'tests' }

@@ -1,8 +1,8 @@
 Extension { #name : 'ClyUnclassifiedMethodsQuery' }
 
 { #category : '*Calypso-SystemTools-Core' }
-ClyUnclassifiedMethodsQuery >> decorateMethodGroupTableCell: anItemCellMorph of: groupItem [
-	super decorateMethodGroupTableCell: anItemCellMorph of: groupItem.
+ClyUnclassifiedMethodsQuery >> decorateMethodGroupTableCell: aRowDecoration of: groupItem [
+	super decorateMethodGroupTableCell: aRowDecoration of: groupItem.
 
-	anItemCellMorph label color: Color red
+	aRowDecoration colorMeaning: #problem
 ]

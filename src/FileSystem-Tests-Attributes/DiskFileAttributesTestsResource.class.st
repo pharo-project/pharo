@@ -47,27 +47,28 @@ DiskFileAttributesTestsResource >> setUp [
 	file := FileLocator temp
 	        / ('FileAttributesTests-žřč-' , UUID new asString , '.txt').
 	beforeCreationTime := DateAndTime now.
-	"Remove the nanoseconds"
-	beforeCreationTime := DateAndTime
-		                      date: beforeCreationTime asDate
-		                      time: (Time
-				                       seconds:
-				                       beforeCreationTime
-					                       secondsSinceMidnightLocalTime
-				                       nanoSeconds: 0).
+	"Remove the nanoseconds and allow 1 second slack for coarse OS filesystem clocks
+	(e.g. Linux CLOCK_REALTIME_COARSE lagging behind CLOCK_REALTIME across a second boundary)"
+	beforeCreationTime := (DateAndTime
+		                       date: beforeCreationTime asDate
+		                       time: (Time
+			                        seconds:
+			                        beforeCreationTime
+				                        secondsSinceMidnightLocalTime
+			                        nanoSeconds: 0)) - 1 second.
 	ws := file writeStream.
 	[
 	ws nextPutAll: 'Created by FileAttributesTestsResources>>setUp '.
 	beforeCreationTime printOn: ws ] ensure: [ ws close ].
 	afterCreationTime := DateAndTime now rounded.
 	"Round up to the next second"
-	afterCreationTime := DateAndTime
-		                     date: beforeCreationTime asDate
-		                     time: (Time
-				                      seconds:
-				                      afterCreationTime
-					                      secondsSinceMidnightLocalTime + 1
-				                      nanoSeconds: 0)
+	afterCreationTime := (DateAndTime
+		                      date: afterCreationTime asDate
+		                      time: (Time
+			                       seconds:
+			                       afterCreationTime
+				                       secondsSinceMidnightLocalTime
+			                       nanoSeconds: 0)) + 1 second
 ]
 
 { #category : 'running' }

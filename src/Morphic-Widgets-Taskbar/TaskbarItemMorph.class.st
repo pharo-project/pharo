@@ -49,7 +49,7 @@ TaskbarItemMorph >> disabledFillStyle [
 	^ self theme taskbarItemDisabledFillStyleFor: self
 ]
 
-{ #category : 'menus' }
+{ #category : 'private' }
 TaskbarItemMorph >> getMenu: shiftPressed [
 	"The window gives its items, then the taskbar adds its own"
 

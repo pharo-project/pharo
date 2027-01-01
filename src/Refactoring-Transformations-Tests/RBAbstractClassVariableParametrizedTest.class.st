@@ -52,14 +52,14 @@ RBAbstractClassVariableParametrizedTest >> testAbstractClassVariable [
 												classified: aSmalllintContext protocols]]')"
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAbstractClassVariableParametrizedTest >> testFailureInheritedName [
 
 	self shouldFail: (self createRefactoringWithModel: model andArguments:
 			 { #DependentsFields. #RBBasicLintRuleTestData })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAbstractClassVariableParametrizedTest >> testFailureInvalidClass [
 
 	self shouldFail:
@@ -67,14 +67,14 @@ RBAbstractClassVariableParametrizedTest >> testFailureInvalidClass [
 		 #Object })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAbstractClassVariableParametrizedTest >> testFailureMetaClassFailure [
 
 	self shouldFail: (self createRefactoringWithModel: model andArguments:
 			 { #RecursiveSelfRule. #'RBTransformationRuleTestData class' })
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBAbstractClassVariableParametrizedTest >> testFailureNonExistantName [
 
 	self shouldFail: (self createRefactoringWithModel: model andArguments:

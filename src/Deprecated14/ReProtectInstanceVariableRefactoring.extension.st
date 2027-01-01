@@ -4,5 +4,5 @@ Extension { #name : 'ReProtectInstanceVariableRefactoring' }
 ReProtectInstanceVariableRefactoring class >> initialize [
 	"Renamed in Pharo 14"
 
-	self deprecatedAliases: { #RBProtectInstanceVariableRefactoring }
+	self deprecatedAliases: { #RBProtectInstanceVariableRefactoring } in: #Pharo14
 ]

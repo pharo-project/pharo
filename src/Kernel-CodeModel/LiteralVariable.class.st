@@ -128,7 +128,7 @@ LiteralVariable >> isReferenced [
 		  behavior hasMethodAccessingVariable: self ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'self evaluating' }
 LiteralVariable >> isSelfEvaluating [
 	^ self key isSelfEvaluating and: [self value isSelfEvaluating]
 ]

@@ -96,7 +96,7 @@ ClyItemDefinitionProperty >> definingPackageItem [
 	^ definingPackageItem
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ClyItemDefinitionProperty >> isInstanceSide [
 	^ isInstanceSide
 ]

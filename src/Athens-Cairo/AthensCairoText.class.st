@@ -21,7 +21,7 @@ Class {
 	#tag : 'Text'
 }
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 AthensCairoText >> asString [
 	^ text asString
 ]

@@ -45,7 +45,7 @@ ClapTestRunner class >> commandSpecification [
 	^ spec
 ]
 
-{ #category : 'private - packages  selection' }
+{ #category : 'private - packages selection' }
 ClapTestRunner >> addPackagesMatching: aString to: aSet [
 
 	"exact match, and just those who actually have classes inside (to avoid super-package duplications)"
@@ -56,7 +56,7 @@ ClapTestRunner >> addPackagesMatching: aString to: aSet [
 	self addPackagesMatchingRegex: aString to: aSet
 ]
 
-{ #category : 'private - packages  selection' }
+{ #category : 'private - packages selection' }
 ClapTestRunner >> addPackagesMatchingRegex: aString to: aSet [
 
 	| regex |
@@ -93,7 +93,7 @@ ClapTestRunner >> execute [
 	self runPackages
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ClapTestRunner >> hasProjectName [
 	"Return True if the project-name flag is set"
 

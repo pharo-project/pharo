@@ -73,7 +73,7 @@ TransferMorph >> aboutToBeGrabbedBy: aHand [
 	aHand newKeyboardFocus: self
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 TransferMorph >> defaultColor [
 	"answer the default color/fill style for the receiver"
 

@@ -26,7 +26,7 @@ DiffMapMorph >> adoptPaneColor: paneColor [
 	self borderStyle baseColor: paneColor
 ]
 
-{ #category : 'accessing' }
+{ #category : 'accessing - defaults' }
 DiffMapMorph >> defaultColor [
 	"Answer the default color for the receiver."
 	^ self theme diffMapColor
@@ -64,7 +64,7 @@ DiffMapMorph >> drawOnAthensCanvas: anAthensCanvas [
 			j drawMapOn: c in: b scale: f]]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'geometry' }
 DiffMapMorph >> extent: newExtent [
 	"Update the gradient."
 

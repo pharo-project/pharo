@@ -87,7 +87,7 @@ PasteUpMorph class >> shouldSwapMenuOpenerButtonsSetting: aBuilder [
 		defaultValue: false
 ]
 
-{ #category : 'event handling' }
+{ #category : 'dropping/grabbing' }
 PasteUpMorph >> acceptDroppingMorph: dropped event: evt [
 	"The supplied morph, known to be acceptable to the receiver, is now to be assimilated; the precipitating event is supplied"
 
@@ -189,17 +189,18 @@ PasteUpMorph >> cleanseOtherworldlySteppers [
 { #category : 'windows' }
 PasteUpMorph >> closeAllUnchangedWindows [
 
+	| windows |
+	windows := self windowsSatisfying: [ :w | w model canDiscardEdits ].
+	windows ifEmpty: [ ^ self ].
+
 	(ConfirmationRequest signal: 'Do you really want to close all unchanged windows ?') ifFalse: [ ^ self ].
-	(self windowsSatisfying: [ :w | w model canDiscardEdits ]) do: [ :w | w delete ]
+	windows do: [ :w | w delete ]
 ]
 
 { #category : 'windows' }
 PasteUpMorph >> closeUnchangedWindows [
-	"Present a menu of window titles for all windows with changes,
-	and activate the one that gets chosen."
-
-	(ConfirmationRequest signal: 'Do you really want to close all windows
-except those with unaccepted edits?') ifFalse: [ ^ self ].
+	"Close all windows without unaccepted edits.
+	Does nothing if there are no such windows."
 
 	self closeAllUnchangedWindows
 ]
@@ -217,7 +218,7 @@ PasteUpMorph >> currentWindow [
 	^ self class environment at: #SystemWindow ifPresent: [:systemWindow | systemWindow topWindow]
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 PasteUpMorph >> defaultBorderColor [
 	"answer the default border color/fill style for the receiver"
 	^ Color
@@ -226,7 +227,7 @@ PasteUpMorph >> defaultBorderColor [
 		b: 0.722
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 PasteUpMorph >> defaultColor [
 	"answer the default color/fill style for the receiver"
 	^ Color
@@ -523,7 +524,7 @@ PasteUpMorph >> morphsInFrontOf: someMorph overlapping: aRectangle do: aBlock [
 	^super morphsInFrontOf: someMorph overlapping: aRectangle do: aBlock
 ]
 
-{ #category : 'dropping/grabbing' }
+{ #category : 'event handling' }
 PasteUpMorph >> mouseDown: evt [
 	"Handle a mouse down event."
 

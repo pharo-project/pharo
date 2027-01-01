@@ -194,9 +194,15 @@ FFIExternalArray >> pointerAutoRelease [
 	^ self pointer autoRelease
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing' }
 FFIExternalArray >> size [
 	^ size
+]
+
+{ #category : 'accessing' }
+FFIExternalArray >> tfPointerAddress [
+
+	^ handle tfPointerAddress
 ]
 
 { #category : 'accessing' }

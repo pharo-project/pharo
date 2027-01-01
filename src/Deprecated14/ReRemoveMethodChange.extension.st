@@ -4,5 +4,5 @@ Extension { #name : 'ReRemoveMethodChange' }
 ReRemoveMethodChange class >> initialize [
 	"Renamed in Pharo 14"
 
-	self deprecatedAliases: { #RBRemoveMethodChange }
+	self deprecatedAliases: { #RBRemoveMethodChange } in: #Pharo14
 ]

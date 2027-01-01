@@ -81,7 +81,7 @@ RBAddReturnStatementTransformation >> checkPreconditions [
 	self eagerlyCheckApplicabilityPreconditions 
 ]
 
-{ #category : 'preconditions' }
+{ #category : 'condition definitions' }
 RBAddReturnStatementTransformation >> classExist [
 
 	^ RBCondition
@@ -90,7 +90,7 @@ RBAddReturnStatementTransformation >> classExist [
 		  ('Class named <1s> does not exist' expandMacrosWith: className)
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 RBAddReturnStatementTransformation >> privateTransform [
 	"the transformation is straighforward: just add the node at the last position of the method.
 	 #todo the case in which the context is a block"

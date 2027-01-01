@@ -25,7 +25,7 @@ ReTempVarOverridesInstVarRule class >> ruleName [
 	^ 'Outer variable shadowed by temporary variable or argument'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReTempVarOverridesInstVarRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

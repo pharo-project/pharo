@@ -22,5 +22,6 @@ SycFileOutPackageCommandTest >> testDefaultFileNameForSinglePackage [
 	cmd := SycFileOutPackageCommand new.
 	pkg := self packageOrganizer packageNamed: 'CodeExport'.
 	cmd packages: { pkg }.
-	self assert: cmd defaultFileName equals: 'CodeExport'
+	self assert: cmd defaultFileName equals: 'CodeExport'.
+	self deny: cmd defaultFileName isSymbol
 ]

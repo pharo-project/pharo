@@ -82,7 +82,7 @@ RubEditingArea >> classOrMetaClass: aBehavior [
 	self shoutStyler ifNotNil: [ :styler | styler classOrMetaClass: aBehavior]
 ]
 
-{ #category : 'error handling' }
+{ #category : 'reflective operations' }
 RubEditingArea >> doesNotUnderstand: aMessage [
 	"{aMessage . thisContext sender} inspectOnce."
 	^ aMessage sendTo: self editingMode

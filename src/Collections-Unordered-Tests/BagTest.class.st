@@ -318,7 +318,7 @@ BagTest >> speciesClass [
 	^ Bag
 ]
 
-{ #category : 'basic tests' }
+{ #category : 'tests - basic' }
 BagTest >> testAdd [
 
 	| aBag |
@@ -332,7 +332,7 @@ BagTest >> testAdd [
 	self assert: (aBag occurrencesOf: 'a') equals: 2
 ]
 
-{ #category : 'basic tests' }
+{ #category : 'tests - basic' }
 BagTest >> testAddWithOccurrences [
 	| aBag |
 	aBag := Bag new.
@@ -347,7 +347,7 @@ BagTest >> testAnySastify [
 	self deny: (self collection anySatisfy: [:each | each isString])
 ]
 
-{ #category : 'basic tests' }
+{ #category : 'tests - basic' }
 BagTest >> testAsBag [
 	| aBag |
 	aBag := Bag new.
@@ -355,7 +355,7 @@ BagTest >> testAsBag [
 	self assert: aBag asBag equals: aBag
 ]
 
-{ #category : 'basic tests' }
+{ #category : 'tests - basic' }
 BagTest >> testAsDictionary [
 	| aBag aDictonary |
 	aBag := Bag new.
@@ -369,7 +369,7 @@ BagTest >> testAsDictionary [
 	self deny: aBag asDictionary identicalTo: aBag valuesAndCounts
 ]
 
-{ #category : 'basic tests' }
+{ #category : 'tests - basic' }
 BagTest >> testAsSet [
 	| aBag aSet |
 	aBag := Bag new.
@@ -380,7 +380,7 @@ BagTest >> testAsSet [
 	self assert: (aSet occurrencesOf: 'a') equals: 1
 ]
 
-{ #category : 'basic tests' }
+{ #category : 'tests - basic' }
 BagTest >> testCopy [
 
 	| aBag newBag |
@@ -531,7 +531,7 @@ BagTest >> testKeysAtValueEmpty [
 	self assert: (bag keysAtValue: 3) equals: #(  )
 ]
 
-{ #category : 'basic tests' }
+{ #category : 'tests - basic' }
 BagTest >> testOccurrencesOf [
 
 	| aBag |

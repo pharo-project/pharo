@@ -69,7 +69,7 @@ TextSelectionColor >> colorBlock: aBlock [
 	colorBlock := aBlock
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 TextSelectionColor >> dominates: other [
 	"There can be only one..."
 	^self class == other class

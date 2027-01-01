@@ -1,8 +1,8 @@
 Extension { #name : 'ClyItemGroup' }
 
 { #category : '*Calypso-Browser' }
-ClyItemGroup >> decorateTableCell: anItemCellMorph of: groupItem [
+ClyItemGroup >> decorateTableCell: aRowDecoration of: groupItem [
 
 	self isEditableGroup ifFalse: [
-		anItemCellMorph label color: anItemCellMorph theme calypsoFrozenItemColor]
+		aRowDecoration colorMeaning: #computed]
 ]

@@ -4,5 +4,5 @@ Extension { #name : 'ReProtocolChange' }
 ReProtocolChange class >> initialize [
 	"Renamed in Pharo 14"
 
-	self deprecatedAliases: { #RBRefactoryProtocolChange }
+	self deprecatedAliases: { #RBRefactoryProtocolChange } in: #Pharo14
 ]

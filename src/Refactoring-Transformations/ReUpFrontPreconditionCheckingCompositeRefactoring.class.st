@@ -17,7 +17,7 @@ ReUpFrontPreconditionCheckingCompositeRefactoring >> applicabilityPreconditions 
 	^ refactorings flatCollect: [ :each |  each applicabilityPreconditions ] 
 ]
 
-{ #category : 'accessing' }
+{ #category : 'transforming' }
 ReUpFrontPreconditionCheckingCompositeRefactoring >> privateTransform [
 	"pay attention we are not checking preconditions of children at this level"
 	
