@@ -344,6 +344,24 @@ MetacelloInteractiveResolverTest >> testALoadWithResolutionErrorsLoadsNothing [
 ]
 
 { #category : 'tests' }
+MetacelloInteractiveResolverTest >> testAProjectAskedTwiceReadsItsBaselineOnce [
+	"TestGroups and TestGroupsLate ask for TestGroupsShared from the same repository. With ignoreImage the loader has no cache, so it loads the baseline each time the resolver reads it"
+
+	| loader |
+	loader := MetacelloTestLoader new.
+	Metacello new
+		baseline: 'TestGroups';
+		repository: 'http://repo.com';
+		loader: loader;
+		ignoreImage;
+		resolve.
+
+	self
+		assert: (loader loaded collect: [ :each | each key ]) asArray
+		equals: #( 'BaselineOfTestGroups' 'BaselineOfTestGroupsShared' 'BaselineOfTestGroupsLate' )
+]
+
+{ #category : 'tests' }
 MetacelloInteractiveResolverTest >> testAProjectAskedTwiceRunsItsPreLoadAndPostLoadOnce [
 	"TestGroupsShared, asked by TestGroups for Core and by TestGroupsLate for Tests, has a preLoad and a postLoad: they go around its first packages only, so they never wrap the packages of another project"
 	| kinds |
