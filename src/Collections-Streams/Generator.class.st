@@ -139,7 +139,7 @@ Generator >> contents [
 
 { #category : 'private' }
 Generator >> ensureNotRunning [
-	"The generator remembers a single caller to return to. A second caller, such as another process, would take the place of the first one, and each would go on with the stack of the other."
+	"The generator remembers only one caller to return to. With two callers at the same time, each would return to the stack of the other."
 
 	runningProcess ifNotNil: [ self error: 'This generator is already running its block in ' , runningProcess name ]
 ]
@@ -149,10 +149,9 @@ Generator >> fork [
 	| result |
 	home := thisContext.
 	block reentrant value: self.
-	runningProcess := nil.
 	thisContext swapSender: continue.
 	result := next.
-	continue := next := home := nil.
+	continue := next := home := runningProcess := nil.
 	^ result
 ]
 
@@ -166,9 +165,12 @@ Generator >> initializeOn: aBlock [
 Generator >> next [
 	"Generate and answer the next object in the receiver."
 
+	| activeProcess |
 	^ self atEnd ifFalse: [
+		"Get the process before the check: a message sent between the check and the assignment could let another process pass the check too."
+		activeProcess := Processor activeProcess.
 		self ensureNotRunning.
-		runningProcess := Processor activeProcess.
+		runningProcess := activeProcess.
 		home swapSender: thisContext sender.
 		continue := thisContext swapSender: continue
 	]
@@ -181,8 +183,8 @@ Generator >> nextPut: anObject [
 	| previous |
 	previous := next.
 	next := anObject.
-	runningProcess := nil.
 	continue := thisContext swapSender: continue.
+	runningProcess := nil.
 	^ previous
 ]
 
