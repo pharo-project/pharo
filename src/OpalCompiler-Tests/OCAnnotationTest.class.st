@@ -71,7 +71,7 @@ OCAnnotationTest >> testAnnotationBinding [
 
 	result := OpalEvaluator new
 		          addParsePlugin: plugin;
-		          failBlock: [ :n |
+		          onCompilationError: [ :n |
 				          self assert: n messageText equals: 'Variable expected'.
 				          #failed ];
 		          evaluate: '@binding: 42'.
