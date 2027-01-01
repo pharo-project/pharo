@@ -288,6 +288,7 @@ def bootstrapImage(){
         isoTesters['OSWindow'] = { defineIsoTestStage("OSWindow") }
         isoTesters['MorphicWidgets'] = { defineIsoTestStage("MorphicWidgets") }
         isoTesters['Settings'] = { defineIsoTestStage("Settings") }
+        isoTesters['MorphicDesktop'] = { defineIsoTestStage("MorphicDesktop") }
         isoTesters['Metacello'] = { defineIsoTestStage("Metacello") }
         isoTesters['Shout'] = { defineIsoTestStage("Shout") }
         isoTesters['Hermes'] = { defineIsoTestStage("Hermes") }

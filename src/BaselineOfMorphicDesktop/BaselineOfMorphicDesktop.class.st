@@ -19,6 +19,8 @@ BaselineOfMorphicDesktop >> baseline: spec [
 		spec baseline: 'NewValueHolder' with: [ spec loads: 'core' ].
 
 		spec baseline: 'Settings'.
+		spec baseline: 'UIManager'.
+		spec baseline: 'FreeType' with: [ spec loads: 'core' ].
 		spec package: 'StartupPreferences' with: [ spec requires: #( 'Settings' ) ]. "This should move out of Morphic"
 		spec baseline: 'UnifiedFFI' with: [ spec loads: 'minimal' ].
 		spec package: 'Native-Browser' with: [ spec requires: 'UnifiedFFI' ].
@@ -46,10 +48,10 @@ BaselineOfMorphicDesktop >> baseline: spec [
 		"Sets up Morphic and starts its UI; the bootstrap runs it after loading Pharo"
 		spec
 			package: 'Morphic-Initialization'
-			with: [ spec requires: #( 'MorphicWidgets' 'Morphic-Widgets-Taskbar' 'Settings-Graphics' 'Settings-Polymorph' 'Morphic-Halos' 'Morphic-Desktop' ) ].
+			with: [ spec requires: #( 'MorphicWidgets' 'UIManager' 'FreeType' 'Morphic-Widgets-Taskbar' 'Settings-Graphics' 'Settings-Polymorph' 'Morphic-Halos' 'Morphic-Desktop' ) ].
 
 		spec package: 'Morphic-Widgets-Taskbar-Tests' with: [ spec requires: #( 'Morphic-Widgets-Taskbar' ) ].
-		spec package: 'Morphic-Desktop-Tests' with: [ spec requires: #( 'Morphic-Desktop' ) ].
+		spec package: 'Morphic-Desktop-Tests' with: [ spec requires: #( 'Morphic-Desktop' 'Morphic-Initialization' ) ].
 		spec package: 'Morphic-Widgets-MissionControl-Tests' with: [ spec requires: #( 'Morphic-Widgets-MissionControl' ) ].
 
 		spec group: 'Tests' with: #( 'Morphic-Widgets-Taskbar-Tests' 'Morphic-Desktop-Tests' 'Morphic-Widgets-MissionControl-Tests' ) ]
