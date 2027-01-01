@@ -97,7 +97,7 @@ CommandLineTestRunner >> setUp [
 { #category : 'helpers' }
 CommandLineTestRunner >> stackTraceFor: anError [
 
-	^ anError stackTraceString copyReplaceAll: String cr with: OSPlatform current lineEnding
+	^ anError stackTraceString withPlatformLineEndings
 ]
 
 { #category : 'accessing' }

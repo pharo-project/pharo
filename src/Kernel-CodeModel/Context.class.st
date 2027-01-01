@@ -1036,7 +1036,7 @@ Context >> printStackTraceOn: aStream [
 
 	self withSendersDo: [ :context |
 			context printOn: aStream.
-			aStream cr ]
+			aStream nextPutAll: String newLine ]
 ]
 
 { #category : 'initialization' }

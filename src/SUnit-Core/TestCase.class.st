@@ -813,7 +813,7 @@ TestCase >> logFailure: aString [
 	self isLogging 
 		ifTrue: [
 			self class failureLog
-				cr;
+				nextPutAll: String newLine;
 				nextPutAll: aString;
 				flush]
 ]
