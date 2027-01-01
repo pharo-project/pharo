@@ -352,7 +352,7 @@ MCGitBasedNetworkRepository >> basicRepoPath [
 MCGitBasedNetworkRepository >> calculateRepositoryDirectory [
 
 	| directory |
-	directory := self class projectDirectoryFrom: self projectPath version: self projectVersion.
+	directory := self class projectDirectoryFrom: self projectPath version: self commitish.
 	self repoPath ifNotEmpty: [ directory := directory resolveString: self repoPath ].
 	^ directory
 ]
@@ -368,10 +368,17 @@ MCGitBasedNetworkRepository >> canUpgradeTo: anMCGitBasedRepository [
 ]
 
 { #category : 'accessing' }
+MCGitBasedNetworkRepository >> commitish [
+	"What to download. GitHub, GitLab and Bitbucket answer their default branch for HEAD"
+
+	^ projectVersion ifNil: [ 'HEAD' ]
+]
+
+{ #category : 'accessing' }
 MCGitBasedNetworkRepository >> description [
   | desc |
-  desc := self class description , self projectPath , ':'
-    , self projectVersionEscaped.
+  desc := self class description , self projectPath.
+  projectVersion ifNotNil: [ desc := desc , ':' , self projectVersionEscaped ].
   self repoPath isEmpty
     ifTrue: [ ^ desc ].
   ^ desc , '/' , self repoPath
@@ -418,7 +425,7 @@ MCGitBasedNetworkRepository >> flushForScriptGet [
 
 	self class 
 		flushProjectEntry: self projectPath 
-		version: self projectVersion.
+		version: self commitish.
     self localRepository flushForScriptGet
 ]
 
@@ -506,8 +513,8 @@ MCGitBasedNetworkRepository >> projectUrl [
 
 { #category : 'accessing' }
 MCGitBasedNetworkRepository >> projectVersion [
+	"nil when my description names no version: I am at the default branch"
 
-	(projectVersion isNil or: [ projectVersion isEmpty ]) ifTrue: [ projectVersion := 'master' ].
 	^ projectVersion
 ]
 
@@ -515,16 +522,13 @@ MCGitBasedNetworkRepository >> projectVersion [
 MCGitBasedNetworkRepository >> projectVersion: aString [
 	"The name of a tag, a branch or a commit. Not a pattern (v1.*): a resolver chooses the version of a pattern"
 
-	projectVersion := aString
+	projectVersion := aString isEmptyOrNil ifFalse: [ aString ]
 ]
 
 { #category : 'accessing' }
 MCGitBasedNetworkRepository >> projectVersionEscaped [
-  | pv |
-  pv := self projectVersion.
-  (projectVersion includes: $/)
-    ifTrue: [ ^ pv copyReplaceAll: '/' with: '\/' ].
-  ^ pv
+
+	^ projectVersion copyReplaceAll: '/' with: '\/'
 ]
 
 { #category : 'accessing' }
@@ -540,9 +544,9 @@ MCGitBasedNetworkRepository >> repoPath: anObject [
 
 { #category : 'accessing' }
 MCGitBasedNetworkRepository >> repositoryBranchName [
-  "for git-based network repos, answer the value of the projectVersion field"
+  "for git-based network repos, answer the version, or HEAD when there is none"
 
-  ^ self projectVersion
+  ^ self commitish
 ]
 
 { #category : 'accessing' }
@@ -552,9 +556,9 @@ MCGitBasedNetworkRepository >> repositoryVersionString [
 	| versionComponents versionElement pathElements gitBasedPath repositoryDirPath projectDirPath projectDir projectVersionDir |
 	repositoryDirPath := self directory fullName.
 	projectDir := self class cacheDirectoryFor: self projectPath.
-	projectVersionDir := self class fileUtils directoryFromPath: self projectVersion relativeTo: projectDir.
+	projectVersionDir := self class fileUtils directoryFromPath: self commitish relativeTo: projectDir.
 	projectDirPath := projectVersionDir fullName.
-	(repositoryDirPath beginsWith: projectDirPath) ifFalse: [ ^ self projectVersion ].
+	(repositoryDirPath beginsWith: projectDirPath) ifFalse: [ ^ self commitish ].
 	gitBasedPath := repositoryDirPath copyFrom: projectDirPath size + 2 to: repositoryDirPath size.
 	pathElements := gitBasedPath findTokens: '/'.
 	versionElement := pathElements at: 1.

@@ -223,7 +223,7 @@ Metacello >> beStrict: aBoolean [
 { #category : 'api repository shortcuts' }
 Metacello >> bitbucketUser: userName project: projectName commitish: commitish path: path [
 
-	self repository: 'bitbucket://' , userName , '/' , projectName , ':' , (commitish ifEmpty: [ 'master' ]) , '/' , path
+	self repository: 'bitbucket://' , userName , '/' , projectName , (commitish ifNotEmpty: [ ':' , commitish ]) , '/' , path
 ]
 
 { #category : 'api projectSpec' }
@@ -272,7 +272,7 @@ Metacello >> get [
 { #category : 'api repository shortcuts' }
 Metacello >> githubUser: userName project: projectName commitish: commitish path: path [
 
-	self repository: 'github://' , userName , '/' , projectName , ':' , (commitish ifEmpty: [ 'master' ]) , '/' , path
+	self repository: 'github://' , userName , '/' , projectName , (commitish ifNotEmpty: [ ':' , commitish ]) , '/' , path
 ]
 
 { #category : 'api options' }
