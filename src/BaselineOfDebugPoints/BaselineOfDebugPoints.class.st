@@ -11,11 +11,13 @@ BaselineOfDebugPoints >> baseline: spec [
 	<baseline>
 	spec for: #common do: [
 		spec
-			baseline: 'Reflectivity'.
+			baseline: 'Debugging' with: [ spec loads: #( 'Utils' ) ];
+			baseline: 'Reflectivity';
+			baseline: 'Slot' with: [ spec loads: #( 'Core' ) ].
 
 		spec
 			package: 'DebugPoints'
-			with: [ spec requires: #( 'Reflectivity' ) ].
+			with: [ spec requires: #( 'Debugging' 'Reflectivity' 'Slot' ) ].
 
 		spec
 			package: 'DebugPoints-Tests'
