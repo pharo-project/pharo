@@ -1,6 +1,8 @@
 "
 I am Metacello's default resolver: a project takes the version its dependents declare, and whenever that conflicts with what is already registered (an upgrade, a downgrade, a conflict, a lock), I ask: I signal a notification that the script's handlers (onUpgrade:, onDowngrade:, onConflict:, onLock:) or the user answer. I read the baseline of each project I choose, and register it.
 
+A version can be a pattern (v1.*, v1.2.?): I take the latest version of the repository that matches it (see chooseVersionOf:about:ifFail:).
+
 I load each baseline into the image as I read it, through the loader (see readBaselineOf:about:ifFail:): a baseline may use the other classes of its package, such as BaselineOfPharo's PharoExternalProject. Only `MetacelloMVSResolver` reads baselines in a sandbox, installed nowhere. A baseline missing or failing is an error of the resolution.
 
 engine: the MetacelloScriptEngine resolving, for its loader, options and handlers.
@@ -43,6 +45,41 @@ MetacelloInteractiveResolver >> addRootFor: aProjectSpec ifFail: aBlock [
 			 loads: aProjectSpec loads;
 			 yourself).
 	^ root
+]
+
+{ #category : 'versions' }
+MetacelloInteractiveResolver >> chooseVersionIn: aDescription about: aSubject ifFail: aBlock [
+	"aDescription at the latest version that matches the pattern it names: github://owner/name:v1.4.0/src for github://owner/name:v1.*/src. aDescription itself when it names no pattern. Prereleases do not match. When no version matches, or the versions cannot be read, the error is about aSubject, and aBlock answers"
+
+	self source patternOf: aDescription ifFound: [ :pattern |
+			| repository versions |
+			repository := self source withoutPattern: aDescription.
+			versions := (self source versionsOf: repository ifFail: [ :text |
+				             self error: #repositoryFailure text: text on: aSubject.
+				             ^ aBlock value ])
+				            collect: [ :each | each name ]
+				            thenSelect: [ :each | MetacelloSemanticVersionNumber isSemanticVersion: each ].
+			versions := (versions collect: [ :each | MetacelloSemanticVersionNumber fromVersionString: each ]) select: [ :each |
+				            each isPrerelease not and: [ each matchesPattern: pattern ] ].
+			versions ifEmpty: [
+					self error: #missingVersion text: repository , ' has no version that matches ' , pattern on: aSubject.
+					^ aBlock value ].
+			^ aDescription copyReplaceAll: ':' , pattern with: ':' , (versions detectMax: [ :each | each ]) string ].
+	^ aDescription
+]
+
+{ #category : 'versions' }
+MetacelloInteractiveResolver >> chooseVersionOf: aProjectSpec about: aSubject ifFail: aBlock [
+	"aProjectSpec asking a version instead of the pattern it names, if any (see chooseVersionIn:about:ifFail:)"
+
+	| descriptions chosen |
+	descriptions := aProjectSpec repositoryDescriptions.
+	chosen := descriptions collect: [ :each | self chooseVersionIn: each about: aSubject ifFail: [ ^ aBlock value ] ].
+	chosen = descriptions ifTrue: [ ^ aProjectSpec ].
+	^ aProjectSpec copy
+		  repositories: MetacelloRepositoriesSpec new;
+		  in: [ :spec | chosen do: [ :each | spec repository: each ] ];
+		  yourself
 ]
 
 { #category : 'visiting' }
@@ -108,7 +145,8 @@ MetacelloInteractiveResolver >> resolveRoots: someProjectSpecs engine: anEngine 
 
 	| roots |
 	self setEngine: anEngine.
-	roots := (self locateRoots: someProjectSpecs ifUnknown: [ ^ resolution ]) collect: [ :each | self addRootFor: each ifFail: [ ^ resolution ] ].
+	roots := someProjectSpecs collect: [ :each | self chooseVersionOf: each about: user ifFail: [ ^ resolution ] ].
+	roots := (self locateRoots: roots ifUnknown: [ ^ resolution ]) collect: [ :each | self addRootFor: each ifFail: [ ^ resolution ] ].
 	roots do: [ :each | self visitReferencesOf: each ].
 	^ resolution
 ]
@@ -163,6 +201,7 @@ MetacelloInteractiveResolver >> visitProjectReference: aProjectReferenceSpec [
 	reference := aProjectReferenceSpec projectReference.
 	reference isLocked ifTrue: [ ^ self ].
 	self devRootFor: reference ifFound: [ :root | ^ self visitDevReference: reference of: root ].
+	reference := self chooseVersionOf: reference about: requester ifFail: [ ^ self ].
 
 	located := self
 		           locate: reference

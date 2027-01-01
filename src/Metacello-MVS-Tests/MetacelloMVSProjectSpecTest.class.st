@@ -63,6 +63,16 @@ MetacelloMVSProjectSpecTest >> testAFloatingVersionIsTheFirstOfItsSeries [
 ]
 
 { #category : 'tests' }
+MetacelloMVSProjectSpecTest >> testAPatternIsTheFirstVersionOfItsSeries [
+	"The tags of the repository are not asked: o/n does not exist"
+
+	#( 'github://o/n:v1.*/src' 'github://o/n:v1.?/src' ) do: [ :each |
+			self
+				assert: (resolver isFloating: (self spec: each));
+				assert: (resolver minimumOf: (self spec: each)) equals: (MetacelloSemanticVersionNumber fromVersionString: 'v1.0.0') ]
+]
+
+{ #category : 'tests' }
 MetacelloMVSProjectSpecTest >> testAVersionIsItsMinimum [
 
 	self

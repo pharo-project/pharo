@@ -3,8 +3,7 @@ Class {
 	#superclass : 'MCGitBasedNetworkRepository',
 	#classVars : [
 		'CacheDirectory',
-		'DownloadCache',
-		'ETagsCache'
+		'DownloadCache'
 	],
 	#category : 'MonticelloRemoteRepositories',
 	#package : 'MonticelloRemoteRepositories'
@@ -49,14 +48,6 @@ MCGitHubRepository class >> downloadCache [
   ^ DownloadCache
 ]
 
-{ #category : 'accessing' }
-MCGitHubRepository class >> eTagsCache [
-  "To avoid GitHub rate limiting problems, we are caching the ETags for the tag request: https://developer.github.com/v3/#conditional-requests"
-
-  ETagsCache ifNil: [ ETagsCache := Dictionary new ].
-  ^ ETagsCache
-]
-
 { #category : 'initialization' }
 MCGitHubRepository class >> flushDownloadCache [
   "use class var to survive upgrade when MCGitHubRepository moved to subclass of MCGitBasedRepository"
@@ -64,15 +55,6 @@ MCGitHubRepository class >> flushDownloadCache [
   "self flushDownloadCache"
 
   DownloadCache := nil
-]
-
-{ #category : 'initialization' }
-MCGitHubRepository class >> flushETagsCache [
-  "mainly needed for tests .... but if you want to pare down object consumption..."
-
-  "self flushETagsCache"
-
-  ETagsCache := nil
 ]
 
 { #category : 'class initialization' }
@@ -114,56 +96,9 @@ MCGitHubRepository class >> urlSchemes [
 	^ #(github)
 ]
 
-{ #category : 'private' }
-MCGitHubRepository >> downloadJSON: url eTagsCache: eTagsCache eTagsKey: eTagsKey username: username pass: pass [
-	"return result of parsing JSON downloaded from url. username:pass may be nil, but calls will be subject to severe rate limits."
-
-	"To minimize GitHub rate limiting problems, we are caching the ETags for the tag request: https://developer.github.com/v3/#conditional-requests"
-
-	^ self downloadJSON: url username: username pass: pass
-]
-
-{ #category : 'private' }
-MCGitHubRepository >> downloadJSONTags [
-
-	| tagsUrl jsonObject |
-	tagsUrl := self projectTagsUrlFor: self projectPath.
-	jsonObject := self
-		              downloadJSON: tagsUrl
-		              eTagsCache: self class eTagsCache
-		              eTagsKey: self projectPath
-		              username: self class siteUsername
-		              pass: self class sitePassword.
-	^ self normalizeTagsData: jsonObject
-]
-
 { #category : 'accessing' }
 MCGitHubRepository >> httpsUrl [
 	^ 'https://github.com/', projectPath, '.git'
-]
-
-{ #category : 'private' }
-MCGitHubRepository >> normalizeTagsData: jsonObject [
-  "return a dictionay mapping the tag name to the commit SHA"
-
-  | tagDict |
-  jsonObject isDictionary
-    ifTrue: [ 
-      jsonObject
-        at: 'message'
-        ifPresent: [ :errorString | 
-          self
-            error:
-              'Error accessing tags for github project: ' , self projectPath printString
-                , ' -> ' , errorString printString ] ].
-  tagDict := Dictionary new.
-  jsonObject
-    do: [ :tagObject | 
-      | tag commit |
-      tag := tagObject at: 'name'.
-      commit := tagObject at: 'commit'.
-      tagDict at: tag put: (commit at: 'sha') ].
-  ^ tagDict
 ]
 
 { #category : 'private' }

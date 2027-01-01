@@ -42,6 +42,15 @@ MetacelloRepositorySource >> baselineOf: aProjectName in: aRepository at: aVersi
 	^ aBlock value: (MetacelloBaselineDefinitions definitions: definitions repository: (aVersion descriptionIn: aRepository))
 ]
 
+{ #category : 'repositories' }
+MetacelloRepositorySource >> patternOf: aDescription ifFound: aBlock [
+	"Give aBlock the pattern aDescription names instead of a version: v1.* in github://owner/name:v1.*/src"
+
+	| written |
+	written := (aDescription copyAfterLast: $:) copyUpTo: $/.
+	(MetacelloSemanticVersionNumber isPattern: written) ifTrue: [ aBlock value: written ]
+]
+
 { #category : 'accessing' }
 MetacelloRepositorySource >> pharoVersion [
 	"The Pharo version the pharo:// repositories are read from: the script's, given by its resolver, or the image's own"
@@ -64,9 +73,10 @@ MetacelloRepositorySource >> repositories [
 
 { #category : 'repositories' }
 MetacelloRepositorySource >> repositoryAt: aDescription [
-	"The repository aDescription names, created once (see repositoryFor:). Not added to Monticello's repository group: reading registers nothing"
+	"The repository aDescription names, created once (see repositoryFor:). Not added to Monticello's repository group: reading registers nothing. A pattern (v1.*) is left out: it names no version of the repository"
 
-	^ self repositories at: aDescription ifAbsentPut: [ self repositoryFor: (MetacelloRepositorySpec description: aDescription) ]
+	^ self repositories at: aDescription ifAbsentPut: [
+		  self repositoryFor: (MetacelloRepositorySpec description: (self withoutPattern: aDescription)) ]
 ]
 
 { #category : 'repositories' }
@@ -103,6 +113,7 @@ MetacelloRepositorySource >> repositoryUrlOf: aDescription [
 MetacelloRepositorySource >> versionStringOf: aDescription [
 	"The version aDescription names after the repository, as written, or nil"
 
+	self patternOf: aDescription ifFound: [ :pattern | ^ pattern ].
 	^ (self repositoryAt: aDescription) projectVersion ifNotNil: [ :string | string ifEmpty: [ nil ] ]
 ]
 
@@ -123,4 +134,12 @@ MetacelloRepositorySource >> versionsOf: aRepository ifFail: aBlock [
 		  put: ([ (self repositoryAt: aRepository) versions asArray ]
 				   on: Error
 				   do: [ :error | ^ aBlock value: aRepository , ': ' , error description ])
+]
+
+{ #category : 'repositories' }
+MetacelloRepositorySource >> withoutPattern: aDescription [
+	"aDescription without the pattern it names, if any: github://owner/name/src for github://owner/name:v1.*/src"
+
+	self patternOf: aDescription ifFound: [ :pattern | ^ aDescription copyReplaceAll: ':' , pattern with: '' ].
+	^ aDescription
 ]

@@ -1390,3 +1390,17 @@ MetacelloMVSResolverTest >> versions: tagArray of: aName [
 
 	source repository: (self repo: aName) versions: tagArray
 ]
+
+{ #category : 'tests' }
+MetacelloMVSResolverTest >> testAPatternSelectsTheLowestVersionOfItsMajor [
+
+	| report |
+	self versions: #( 'v1.0.0' ) of: 'root'.
+	self versions: #( 'v0.9.0' 'v1.0.0' 'v1.6.0' 'v2.0.0' ) of: 'dictionary'.
+	self version: 'v1.0.0' of: 'root' requires: #( 'dictionary:v1.*' ).
+	self version: 'v1.0.0' of: 'dictionary' requires: #(  ).
+	report := self resolve: 'root:v1.0.0'.
+	self assert: report resolves.
+	self assert: (self selected: 'dictionary' in: report buildList) equals: 'v1.0.0'.
+	self assert: (report descriptionOf: report warnings first) equals: (String lf join: #( 'dictionary v1.*, read as the minimum v1.0.0' 'Required by: root v1.0.0' ))
+]

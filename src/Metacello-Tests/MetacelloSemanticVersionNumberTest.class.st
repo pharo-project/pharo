@@ -97,7 +97,25 @@ MetacelloSemanticVersionNumberTest >> testOrdersNumerically [
 { #category : 'tests' }
 MetacelloSemanticVersionNumberTest >> testOtherShapesAreNotFloatingVersions [
 
-	#( 'vx.x.x' 'v1.x.2' 'v1.x' 'v1.2.x.x' 'v1.6.0' '1.2.x' ) do: [ :each | self deny: (MetacelloSemanticVersionNumber isSeries: each) ]
+	#( 'vx.x.x' 'v1.x.2' 'v1.x' 'v1.2.x.x' 'v1.6.0' '1.2.x' 'v*' 'v*.1' 'v1.2*' 'v1.*.2' 'v1.2.3.*' ) do: [ :each | self deny: (MetacelloSemanticVersionNumber isSeries: each) ]
+]
+
+{ #category : 'tests' }
+MetacelloSemanticVersionNumberTest >> testMatchesPatterns [
+
+	| version |
+	version := MetacelloSemanticVersionNumber fromVersionString: 'v1.2.3'.
+	#( 'v1.*' 'v1.?' 'v1.*.*' 'v1.2.*' 'v1.2.?' '1.*' ) do: [ :each | self assert: (version matchesPattern: each) ].
+	#( 'v2.*' 'v1.1.*' 'v12.*' 'v1.20.*' ) do: [ :each | self deny: (version matchesPattern: each) ]
+]
+
+{ #category : 'tests' }
+MetacelloSemanticVersionNumberTest >> testPatternsAreTheFirstVersionOfTheirSeries [
+
+	#( 'v1.*' 'v1.?' 'v1.#' 'v1.*.*' '1.*' ) do: [ :each |
+		self assert: (MetacelloSemanticVersionNumber fromSeries: each) equals: (MetacelloSemanticVersionNumber fromVersionString: 'v1.0.0') ].
+	#( 'v1.6.*' 'v1.6.?' ) do: [ :each |
+		self assert: (MetacelloSemanticVersionNumber fromSeries: each) equals: (MetacelloSemanticVersionNumber fromVersionString: 'v1.6.0') ]
 ]
 
 { #category : 'tests' }

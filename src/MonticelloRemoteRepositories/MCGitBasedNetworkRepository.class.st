@@ -5,7 +5,6 @@ Class {
 		'projectPath',
 		'projectVersion',
 		'repoPath',
-		'projectVersionPattern',
 		'localRepository'
 	],
 	#classInstVars : [
@@ -384,45 +383,9 @@ MCGitBasedNetworkRepository >> directory [
 ]
 
 { #category : 'private' }
-MCGitBasedNetworkRepository >> downloadJSON: url username: username pass: pass [
-	"return result of parsing JSON downloaded from url. username:pass may be nil, but calls will be subject to severe rate limits."
-
-	| client json |
-	client := ZnClient new
-		          url: url;
-		          yourself.
-	username ifNotNil: [ client username: username password: pass ].
-	client get.
-	json := client contents.
-	^ STON fromString: json
-]
-
-{ #category : 'private' }
-MCGitBasedNetworkRepository >> downloadJSONTags [
-
-	| tagsUrl jsonObject |
-	tagsUrl := self projectTagsUrlFor: self projectPath.
-	jsonObject := self downloadJSON: tagsUrl username: self class siteUsername pass: self class sitePassword.
-	^ self normalizeTagsData: jsonObject
-]
-
-{ #category : 'private' }
 MCGitBasedNetworkRepository >> ensureLocalRepository [
 	localRepository ifNotNil: [ ^ self ].
 	self resolveLocalRespository
-]
-
-{ #category : 'version patterns' }
-MCGitBasedNetworkRepository >> extractNumericComponent: subString [
-	"$. separated components are integers"
-
-	| number |
-	number := [ subString asNumber ]
-		          on: Error
-		          do: [ :ex | ex return: subString ].
-	^ number asString = subString
-		  ifTrue: [ number ]
-		  ifFalse: [ subString ]
 ]
 
 { #category : 'fetching' }
@@ -502,11 +465,6 @@ MCGitBasedNetworkRepository >> localRepository [
 	^ localRepository
 ]
 
-{ #category : 'private' }
-MCGitBasedNetworkRepository >> normalizeTagsData: jsonObject [
-  ^ self subclassResponsibility
-]
-
 { #category : 'accessing' }
 MCGitBasedNetworkRepository >> packageNamed: aName ifPresent: presentBlock ifAbsent: absentBlock [
 	"delegate collection to local repository, but change them to be from *this* repository."
@@ -530,7 +488,7 @@ MCGitBasedNetworkRepository >> projectPath: anObject [
 { #category : 'initialization' }
 MCGitBasedNetworkRepository >> projectPath: aProjectPath projectVersion: aProjectVersion repoPath: aRepoPath [
   self projectPath: aProjectPath.
-  self projectVersion: aProjectVersion.	"Important that projectVersion be set AFTER projectPath"
+  self projectVersion: aProjectVersion.
   self repoPath: aRepoPath
 ]
 
@@ -555,21 +513,9 @@ MCGitBasedNetworkRepository >> projectVersion [
 
 { #category : 'accessing' }
 MCGitBasedNetworkRepository >> projectVersion: aString [
-  "Important that projectVersion be set AFTER projectPath, as projectPath needed for resolving projectVersionPattern"
+	"The name of a tag, a branch or a commit. Not a pattern (v1.*): a resolver chooses the version of a pattern"
 
-  | x |
-  aString
-    ifNil: [ 
-      projectVersion := aString.
-      ^ self ].
-  (x := aString
-    findDelimiters:
-      {$#.
-      $*.
-      $?}
-    startingAt: 1) <= aString size
-    ifTrue: [ self resolveProjectVersionPattern: aString ]
-    ifFalse: [ projectVersion := aString ]
+	projectVersion := aString
 ]
 
 { #category : 'accessing' }
@@ -579,49 +525,6 @@ MCGitBasedNetworkRepository >> projectVersionEscaped [
   (projectVersion includes: $/)
     ifTrue: [ ^ pv copyReplaceAll: '/' with: '\/' ].
   ^ pv
-]
-
-{ #category : 'version patterns' }
-MCGitBasedNetworkRepository >> projectVersionFromString: aString [
-	"strip leading $v if present and return an instance of MetacelloVersionNumber"
-
-	| versionString components beforeFirst |
-	versionString := (aString beginsWith: 'v')
-		                 ifTrue: [ aString allButFirst ]
-		                 ifFalse: [ aString ].
-
-	components := OrderedCollection new.
-	(versionString findTokens: '.') do: [ :subString |
-			| strs |
-			strs := subString findTokens: '-'. "first subString token could be an integer"
-			components add: (self extractNumericComponent: strs first).
-			strs size > 1 ifTrue: [ "remaining are uncoditionally Strings, because of leading $-" components addAll: strs allButFirst ] ].
-
-	beforeFirst := true.
-	^ String streamContents: [ :aStream |
-			  components do: [ :each |
-					  beforeFirst
-						  ifTrue: [ beforeFirst := false ]
-						  ifFalse: [
-								  each isString
-									  ifTrue: [ aStream nextPut: $- ]
-									  ifFalse: [ aStream nextPut: $. ] ].
-					  aStream nextPutAll: each asString ] ]
-]
-
-{ #category : 'accessing' }
-MCGitBasedNetworkRepository >> projectVersionPattern [
-  "do not set projectVersionPattern unless it _is_ a pattern: includes $#, %*, or $?"
-
-  projectVersionPattern ifNil: [ ^ self projectVersion ].
-  ^ projectVersionPattern
-]
-
-{ #category : 'accessing' }
-MCGitBasedNetworkRepository >> projectVersionPattern: aString [
-  "do not set projectVersionPattern unless it _is_ a pattern: includes $#, %*, or $?"
-
-  projectVersionPattern := aString
 ]
 
 { #category : 'accessing' }
@@ -667,25 +570,6 @@ MCGitBasedNetworkRepository >> resolveLocalRespository [
 	directoryPath := self class fileUtils directoryPathString: directory.
 	directory ifAbsent: [ self error: 'Local directory ' , directoryPath , ' does not exist.' ].
 	localRepository := MetacelloPlatform current createRepository: (MetacelloRepositorySpec description: 'filetree://' , directoryPath)
-]
-
-{ #category : 'private' }
-MCGitBasedNetworkRepository >> resolveProjectVersionPattern: aString [
-	"aString must conform to the syntax for MetacelloVersionNumber with the exception that aString may have a leading $v which is stripped before conversion to a MetacelloVersionNumber patterm"
-
-	| patternString tagDictionary matchingTags tagAssocs sortedMatchingTags theTag |
-	self projectPath ifNil: [ self error: 'projectPath must be set to resolve project version pattern.' ].
-	patternString := (self projectVersionFromString: aString) asString.
-	tagDictionary := self downloadJSONTags.
-	tagAssocs := tagDictionary keys collect: [ :tagName | (self projectVersionFromString: tagName) -> tagName ].
-	matchingTags := tagAssocs select: [ :assoc | assoc key match: patternString ].
-	matchingTags ifEmpty: [
-			projectVersion := aString.
-			^ self error: 'No tags matching the pattern ' , aString printString , ' found for repository description ' , self description printString ].
-	sortedMatchingTags := matchingTags asArray sort: [ :a :b | a key <= b key ].
-	theTag := sortedMatchingTags last.
-	projectVersionPattern := aString.
-	projectVersion := theTag value
 ]
 
 { #category : 'storing' }
