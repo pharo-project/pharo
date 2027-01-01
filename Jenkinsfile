@@ -278,6 +278,8 @@ def bootstrapImage(){
         isoTesters['Commander2'] = { defineIsoTestStage("Commander2") }
         isoTesters['Regex'] = { defineIsoTestStage("Regex") }
         isoTesters['Flashback'] = { defineIsoTestStage("Flashback") }
+        isoTesters['Athens'] = { defineIsoTestStage("Athens") }
+        isoTesters['AthensMorphic'] = { defineIsoTestStage("AthensMorphic") }
         isoTesters['Fuel'] = { defineIsoTestStage("Fuel") }
         isoTesters['ClassParser'] = { defineIsoTestStage("ClassParser") }
         isoTesters['Display'] = { defineIsoTestStage("Display") }

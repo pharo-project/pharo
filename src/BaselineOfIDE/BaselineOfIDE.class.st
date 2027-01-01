@@ -46,6 +46,7 @@ BaselineOfIDE >> baseline: spec [
 			package: 'Tool-MorphicProfiler'
 			with: [ spec requires: #( 'BasicTools' ) ].
 		spec baseline: 'Athens'.
+		spec baseline: 'AthensMorphic'.
 		spec baseline: 'Flashback'.
 
 		self

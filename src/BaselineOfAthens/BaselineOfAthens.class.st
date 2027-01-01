@@ -1,5 +1,5 @@
 "
-Baseline managing the Athens project for the Pharo bootstrap.
+Baseline managing the Athens project for the Pharo bootstrap. BaselineOfAthensMorphic draws morphs with it.
 
 Load type: 
 - linear
@@ -17,27 +17,26 @@ BaselineOfAthens >> baseline: spec [
 	<baseline>
 	spec
 		for: #common
-		do: [ "Inter packages dependencies are now added but it is missing some dependencies on other projects such as Morphic for Athens-Morphic""Dependencies"
+		do: [ "Dependencies"
 			spec
 				baseline: 'Display';
-				baseline: 'MorphicDesktop' with: [ spec loads: 'Morphic-Desktop' ];
-				baseline: 'UnifiedFFI' with: [ spec loads: 'minimal' ].
+				baseline: 'Fonts' with: [ spec loads: 'Core' ];
+				baseline: 'FreeType' with: [ spec loads: 'core' ];
+				baseline: 'MorphicCore' with: [ spec loads: 'System-Caching' ];
+				baseline: 'UnifiedFFI' with: [ spec loads: 'minimal' ];
+				baseline: 'ZincCharacterEncoding' with: [ spec loads: 'Core' ].
 
 			"Packages"
 			spec
-				package: 'Athens-Core' with: [ spec requires: 'Display' ];
+				package: 'Athens-Core' with: [ spec requires: #( 'Display' 'MorphicCore' ) ];
 				package: 'Athens-Core-Tests' with: [ spec requires: 'Athens-Core' ];
-				package: 'Athens-Text' with: [ spec requires: 'Athens-Core' ];
-				package: 'Athens-Morphic' with: [ spec requires: #( 'Athens-Core' 'Athens-Text' 'Athens-Cairo' ) ];
-				package: 'Athens-Morphic-Tests' with: [ spec requires: #( 'Athens-Morphic' 'MorphicDesktop' ) ];
-				package: 'Athens-Cairo' with: [ spec requires: #( 'Athens-Core' 'UnifiedFFI' ) ];
-				package: 'Athens-Examples' with: [ spec requires: #( 'Athens-Morphic' 'Athens-Text' 'Athens-Cairo' ) ];
-				package: 'Athens-Cairo-Tests' with: [ spec requires: 'Athens-Cairo' ].
+				package: 'Athens-Text' with: [ spec requires: #( 'Athens-Core' 'FreeType' ) ];
+				package: 'Athens-Cairo' with: [ spec requires: #( 'Athens-Core' 'Fonts' 'UnifiedFFI' 'ZincCharacterEncoding' ) ];
+				package: 'Athens-Cairo-Tests' with: [ spec requires: #( 'Athens-Cairo' 'Athens-Core-Tests' ) ].
 
 			"Groups"
 			spec
-				group: 'Core' with: #( 'Cairo-core' 'Athens-Text' 'Athens-Morphic' );
+				group: 'Core' with: #( 'Cairo-core' 'Athens-Text' );
 				group: 'Cairo-core' with: #( 'Athens-Core' 'Athens-Cairo' );
-				group: 'Examples' with: #( 'Athens-Examples' );
-				group: 'Tests' with: #( 'Athens-Cairo-Tests' 'Athens-Morphic-Tests' ) ]
+				group: 'Tests' with: #( 'Core' 'Athens-Core-Tests' 'Athens-Cairo-Tests' ) ]
 ]
