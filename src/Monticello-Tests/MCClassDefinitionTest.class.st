@@ -288,6 +288,16 @@ MCClassDefinitionTest >> testLoadExtensionFromTheNameOfItsExtendedClass [
 ]
 
 { #category : 'tests' }
+MCClassDefinitionTest >> testPoolDictionaryNamesPreservesOrder [
+
+	| definition |
+	definition := MCClassDefinition new.
+	definition poolDictionaryNames: #( PoolZ PoolA PoolM ).
+
+	self assert: definition poolDictionaries asArray equals: #( 'PoolZ' 'PoolA' 'PoolM' )
+]
+
+{ #category : 'tests' }
 MCClassDefinitionTest >> testValidTraitComposition [
 	"Related to http://code.google.com/p/pharo/issues/detail?id=2148"
 
@@ -355,14 +365,4 @@ MCClassDefinitionTest >> testValidTraitComposition4 [
 	cls := testingEnvironment at: #MCMockClassC.
 	self assert: (cls selectors includesAll: { #c }).
 	self deny: (cls selectors includesAnyOf: { #c1 })
-]
-
-{ #category : 'tests' }
-MCClassDefinitionTest >> testPoolDictionaryNamesPreservesOrder [
-
-	| definition |
-	definition := MCClassDefinition new.
-	definition poolDictionaryNames: #( PoolZ PoolA PoolM ).
-
-	self assert: definition poolDictionaries asArray equals: #( 'PoolZ' 'PoolA' 'PoolM' )
 ]
