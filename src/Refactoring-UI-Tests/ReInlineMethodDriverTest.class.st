@@ -58,6 +58,20 @@ ReInlineMethodDriverTest >> setUpDataForTesting [
 ]
 
 { #category : 'tests' }
+ReInlineMethodDriverTest >> testInlineAndRemoveUseTheSameModel [
+
+	| driver |
+	driver := self driverInliningProblemCount.
+	self setUpDriver: driver.
+	driver configureRefactoring.
+
+	driver inlineAndRemoveMethod.
+
+	self assert: driver model identicalTo: driver refactoring model.
+	self assert: driver refactoring changes changes size equals: 2
+]
+
+{ #category : 'tests' }
 ReInlineMethodDriverTest >> testInlineMethodDriverWhenExecutionOrderChangedExpectBreakingChange [
 
 	| driver interval |
@@ -101,20 +115,6 @@ ReInlineMethodDriverTest >> testInlineMethodDriverWhenMethodOverriddenExpectBrea
 
 	self assert: driver refactoring failedBreakingChangePreconditions size equals: 1.
 	self assert: (driver refactoring failedBreakingChangePreconditions first isKindOf: ReSubclassesDirectlyDefinesCondition)
-]
-
-{ #category : 'tests' }
-ReInlineMethodDriverTest >> testInlineAndRemoveUseTheSameModel [
-
-	| driver |
-	driver := self driverInliningProblemCount.
-	self setUpDriver: driver.
-	driver configureRefactoring.
-
-	driver inlineAndRemoveMethod.
-
-	self assert: driver model identicalTo: driver refactoring model.
-	self assert: driver refactoring changes changes size equals: 2
 ]
 
 { #category : 'tests' }
