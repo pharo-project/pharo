@@ -26,6 +26,6 @@ TKTTaskTimeoutTest >> testTaskTimeoutIfTaskExecutionIsLonger [
 	| runner |
 	runner := TKTLocalProcessTaskRunner new.
 	runner exceptionHandler: TKTTestExceptionHandler new.
-	runner schedule: [ 5 seconds wait ] asTask timeout: 10 milliSeconds.
+	runner schedule: [ 500 milliSeconds wait ] asTask timeout: 10 milliSeconds.
 	self assert: (runner exceptionHandler error isKindOf: TKTCancelledTaskException)
 ]
