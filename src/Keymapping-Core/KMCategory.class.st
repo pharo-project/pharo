@@ -180,12 +180,13 @@ KMCategory >> removeKeymapEntry: aKeymapEntry [
 ]
 
 { #category : 'associating' }
-KMCategory >> removeKeymapNamed: aKeymapEntryName [
+KMCategory >> removeKeymapNamed: aKeymapEntryName at: aPlatform [
 
+	| storage |
 	platforms ifNil: [ ^ self ].
-	platforms valuesDo: [ :storage |
-		(storage hasKeymapNamed: aKeymapEntryName) ifTrue: [
-			storage remove: (storage keymapNamed: aKeymapEntryName) ] ]
+	storage := platforms at: aPlatform ifAbsent: [ ^ self ].
+	(storage hasKeymapNamed: aKeymapEntryName) ifTrue: [
+		storage remove: (storage keymapNamed: aKeymapEntryName) ]
 ]
 
 { #category : 'keymaps' }

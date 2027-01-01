@@ -26,12 +26,15 @@ KMPragmaKeymapBuilder class >> initialize [
 
 { #category : 'private' }
 KMPragmaKeymapBuilder class >> methodAnnouncementReceived: anAnnouncement [
+
 	| method |
 	method := anAnnouncement methodAffected.
-	method ifNil: [ ^self ].
-	method hasPragma ifFalse: [ ^self ].
-	(method pragmas anySatisfy: [:pragma | self pragmas includes: pragma selector] )
-		ifTrue: [ self uniqueInstance reset ]
+	method ifNil: [ ^ self ].
+	method hasPragma ifFalse: [ ^ self ].
+	(method pragmas anySatisfy: [ :pragma | self pragmas includes: pragma selector ])
+		ifTrue: [
+			method isInstalled ifTrue: [ method cachePragmas ].
+			self uniqueInstance reset ]
 ]
 
 { #category : 'instance creation' }
@@ -64,6 +67,7 @@ KMPragmaKeymapBuilder >> builder [
 
 { #category : 'registrations handling' }
 KMPragmaKeymapBuilder >> collectRegistrations [
+
 	| menu |
 	menu := PragmaMenuAndShortcutRegistration model: self.
 	self pragmas
@@ -74,13 +78,16 @@ KMPragmaKeymapBuilder >> collectRegistrations [
 					(menu
 						platform: prg arguments;
 						yourself) ].
-	self interpretRegistration: menu
+	^ self interpretRegistration: menu
 ]
 
 { #category : 'private' }
 KMPragmaKeymapBuilder >> interpretRegistration: aRegistration [
 
-	aRegistration handOutItems do: [:item || node |
+	| collected |
+	collected := Set new.
+	aRegistration handOutItems do: [ :item |
+		| node |
 		node := KMKeymapBuilder
 					for: item shortcut
 					platform: item platform.
@@ -90,13 +97,16 @@ KMPragmaKeymapBuilder >> interpretRegistration: aRegistration [
 					category: item category
 					shortcut: item default
 					do: item action ]
-			ifNotNil:[
+			ifNotNil: [
 				node
 					category: item category
 					shortcut: item default
 					do: item action
 					description: item help ].
-		self registeredKeymaps add: item category -> item shortcut ]
+		item default combinationsDo: [ :combination |
+			collected add: { item category. item shortcut. combination platform } ] ].
+	self registeredKeymaps addAll: collected.
+	^ collected
 ]
 
 { #category : 'accessing' }
@@ -143,18 +153,25 @@ KMPragmaKeymapBuilder >> release [
 ]
 
 { #category : 'private' }
-KMPragmaKeymapBuilder >> removeRegisteredKeymaps [
+KMPragmaKeymapBuilder >> removeStaleKeymaps: staleKeymaps [
 
-	self registeredKeymaps do: [ :assoc |
-		(KMRepository default includesCategoryNamed: assoc key) ifTrue: [
-			(KMRepository default categoryForName: assoc key)
-				removeKeymapNamed: assoc value ] ].
-	registeredKeymaps := Set new
+	staleKeymaps do: [ :entry |
+		| categoryName shortcutName platform |
+		categoryName := entry first.
+		shortcutName := entry second.
+		platform := entry third.
+		(KMRepository default includesCategoryNamed: categoryName) ifTrue: [
+			(KMRepository default categoryForName: categoryName)
+				removeKeymapNamed: shortcutName
+				at: platform ] ]
 ]
 
 { #category : 'initialization' }
 KMPragmaKeymapBuilder >> reset [
 
-	self removeRegisteredKeymaps.
-	self collectRegistrations
+	| previousKeymaps newKeymaps |
+	previousKeymaps := self registeredKeymaps copy.
+	newKeymaps := self collectRegistrations.
+	self removeStaleKeymaps: (previousKeymaps difference: newKeymaps).
+	registeredKeymaps := newKeymaps
 ]
