@@ -57,6 +57,12 @@ MCSmalltalkhubRepository class >> smalltalkhubUrl [
 	^ 'http://', self hostName, '/'
 ]
 
+{ #category : 'accessing' }
+MCSmalltalkhubRepository >> baseURL [
+
+	^ self class baseURL
+]
+
 { #category : 'interface' }
 MCSmalltalkhubRepository >> includesFileNamed: aString [
 	"avoid the slower default method and simply do a head request "
@@ -91,7 +97,7 @@ MCSmalltalkhubRepository >> loadAllFileNames [
 
 { #category : 'accessing' }
 MCSmalltalkhubRepository >> location [
-	^ 'http://smalltalkhub.com/mc/', self owner, '/', self project, '/main/' 
+	^ self baseURL, self owner, '/', self project, '/main/' 
 ]
 
 { #category : 'accessing' }
