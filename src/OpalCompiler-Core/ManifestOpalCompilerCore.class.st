@@ -1,3 +1,32 @@
+"
+I compile Pharo source code into compiled methods, and evaluate expressions.
+`AST-Core` parses the source, then I bind the variables of the tree, translate it into an intermediate representation (IR), and generate the bytecode from it.
+
+## Entry points
+
+- `OpalCompiler` drives the whole compilation. Get one with `Smalltalk compiler`, or with `compiler` sent to a class.
+- `OCASTSemanticAnalyzer` binds the variables, and `OCASTTranslator` generates the IR.
+- `OCIRBuilder` builds a method from IR instructions, without source code.
+
+```smalltalk
+Smalltalk compiler evaluate: '1 + 2'
+```
+
+## Interactions with other packages
+
+*Depends on*:
+- `AST-Core`, for the scanner, the parser and the syntax tree.
+- `Kernel-CodeModel`, for the compiled methods and the variables, which emit their own bytecode.
+- `System-Interpreter`, for the encoder of the bytecode set.
+
+*Used by*: `Reflectivity`, `DebugInfo`, `Flashback-Decompiler`, `CodeImport`, `Monticello-Model` and `UnifiedFFI`.
+
+*Must not depend on*: any user interface. What the compiler asks to a user, such as how to repair an undeclared variable, is in `OpalCompiler-UI`.
+
+## Extension points
+
+`OCASTCompilerPlugin` is subclassed to transform the syntax tree before the generation of the bytecode. `UnifiedFFI` subclasses it only to recognise the methods that make an external call. A plugin must not be in the same package as the classes that use it: its class comment says why.
+"
 Class {
 	#name : 'ManifestOpalCompilerCore',
 	#superclass : 'PackageManifest',
