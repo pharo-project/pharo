@@ -64,6 +64,11 @@ UndefinedPackage >> removeFromSystem [
 	"Cannot remove the undefined package."
 ]
 
+{ #category : 'removing' }
+UndefinedPackage >> removeTag: aTag [
+	"Cannot remove the undefined tag."
+]
+
 { #category : 'class tags' }
 UndefinedPackage >> tagOf: aClass [
 
