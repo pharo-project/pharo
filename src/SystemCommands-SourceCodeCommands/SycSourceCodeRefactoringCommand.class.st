@@ -1,8 +1,9 @@
+"
+I am a base class for commands which perform refactorings on method source code.
+"
 Class {
 	#name : 'SycSourceCodeRefactoringCommand',
 	#superclass : 'SycSourceCodeCommand',
-	#traits : 'TRefactoringCommandSupport',
-	#classTraits : 'TRefactoringCommandSupport classTrait',
 	#instVars : [
 		'refactoringScopes'
 	],
@@ -10,68 +11,94 @@ Class {
 	#package : 'SystemCommands-SourceCodeCommands'
 }
 
+{ #category : 'testing' }
+SycSourceCodeRefactoringCommand class >> isAbstract [
+	^self == SycSourceCodeRefactoringCommand
+]
+
 { #category : 'converting' }
 SycSourceCodeRefactoringCommand >> asRefactorings [
 	self subclassResponsibility
 ]
 
 { #category : 'execution' }
-SycSourceCodeRefactoringCommand >> executeRefactoring [
+SycSourceCodeRefactoringCommand >> execute [
 
-	^ self executeRefactoring: self asRefactorings
+	self executeRefactorings
 ]
 
-{ #category : 'private' }
+{ #category : 'execution' }
 SycSourceCodeRefactoringCommand >> executeRefactoring: refactoring [
 
-	[ refactoring first execute ]
+	[ refactoring execute ]
 		on: RBRefactoringError
 		do: [ :e | self morphicUIManager alert: e messageText ]
 ]
 
 { #category : 'private' }
-SycSourceCodeRefactoringCommand >> indexOfNonSeparatorNumber: targetCount in: aString [
-
-	| count |
-	count := 0.
-	1 to: aString size do: [ :index |
-		(aString at: index) isSeparator ifFalse: [
-			count := count + 1.
-			count = targetCount ifTrue: [ ^ index ] ] ].
-	^ nil
-]
-
-{ #category : 'private' }
 SycSourceCodeRefactoringCommand >> mapInterval: anInterval from: displayedText to: sourceText [
 	"Map a selection interval from displayedText (for example when format-as-you-read
-	is enabled) to the corresponding interval in sourceText by matching non-separator
-	characters."
+	is enabled) to the corresponding interval in sourceText by matching syntax nodes.
+	Refuse uncertain matches by answering an empty interval."
 
-	| trimmedStart trimmedEnd firstNonWs lastNonWs startIndex endIndex |
-	trimmedStart := anInterval first max: 1.
-	trimmedEnd := anInterval last min: displayedText size.
-	[ trimmedStart <= trimmedEnd and: [ (displayedText at: trimmedStart) isSeparator ] ]
-		whileTrue: [ trimmedStart := trimmedStart + 1 ].
-	[ trimmedEnd >= trimmedStart and: [ (displayedText at: trimmedEnd) isSeparator ] ]
-		whileTrue: [ trimmedEnd := trimmedEnd - 1 ].
-	trimmedStart > trimmedEnd ifTrue: [ ^ anInterval ].
+	| displayedAST sourceAST displayedNodes sourceNodes selectedNode mappedNode |
+	displayedAST := OCParser parseMethod: displayedText onError: [ ^ 1 to: 0 ].
+	sourceAST := OCParser parseMethod: sourceText onError: [ ^ 1 to: 0 ].
+	displayedAST = sourceAST ifFalse: [ ^ 1 to: 0 ].
 
-	firstNonWs := self nonSeparatorCountIn: displayedText upTo: trimmedStart.
-	lastNonWs := self nonSeparatorCountIn: displayedText upTo: trimmedEnd.
-	startIndex := self indexOfNonSeparatorNumber: firstNonWs in: sourceText.
-	endIndex := self indexOfNonSeparatorNumber: lastNonWs in: sourceText.
-	(startIndex isNil or: [ endIndex isNil ]) ifTrue: [ ^ anInterval ].
-	^ startIndex to: endIndex
+	displayedNodes := displayedAST allChildren.
+	sourceNodes := sourceAST allChildren.
+	displayedNodes size = sourceNodes size ifFalse: [ ^ 1 to: 0 ].
+
+	selectedNode := displayedAST bestNodeFor: anInterval.
+	selectedNode ifNil: [ ^ 1 to: 0 ].
+
+	selectedNode isSequence ifTrue: [
+		^ self
+			mapSequenceNode: selectedNode
+			interval: anInterval
+			displayedNodes: displayedNodes
+			sourceNodes: sourceNodes ].
+
+	(anInterval first <= selectedNode start and: [ anInterval last >= selectedNode stop ])
+		ifFalse: [ ^ 1 to: 0 ].
+	mappedNode := self mapNode: selectedNode from: displayedNodes to: sourceNodes.
+	mappedNode ifNil: [ ^ 1 to: 0 ].
+	^ mappedNode sourceInterval
 ]
 
 { #category : 'private' }
-SycSourceCodeRefactoringCommand >> nonSeparatorCountIn: aString upTo: anIndex [
+SycSourceCodeRefactoringCommand >> mapNode: aNode from: displayedNodes to: sourceNodes [
 
-	| count |
-	count := 0.
-	1 to: anIndex do: [ :index |
-		(aString at: index) isSeparator ifFalse: [ count := count + 1 ] ].
-	^ count
+	| index candidate |
+	index := displayedNodes identityIndexOf: aNode ifAbsent: [ ^ nil ].
+	candidate := sourceNodes at: index.
+	candidate = aNode ifFalse: [ ^ nil ].
+	^ candidate
+]
+
+{ #category : 'private' }
+SycSourceCodeRefactoringCommand >> mapSequenceNode: aSequenceNode interval: anInterval displayedNodes: displayedNodes sourceNodes: sourceNodes [
+
+	| selectedStatements firstMapped lastMapped includesTemporaries |
+	includesTemporaries := aSequenceNode leftBar isNotNil
+		and: [ anInterval first <= aSequenceNode leftBar ].
+	selectedStatements := aSequenceNode statements select: [ :stmt |
+		stmt stop >= anInterval first and: [ stmt start <= anInterval last ] ].
+	(includesTemporaries not and: [
+		selectedStatements isNotEmpty and: [
+			selectedStatements size < aSequenceNode statements size ] ]) ifTrue: [
+		(anInterval first <= selectedStatements first start
+			and: [ anInterval last >= selectedStatements last stop ])
+			ifFalse: [ ^ 1 to: 0 ].
+		firstMapped := self mapNode: selectedStatements first from: displayedNodes to: sourceNodes.
+		lastMapped := self mapNode: selectedStatements last from: displayedNodes to: sourceNodes.
+		(firstMapped isNil or: [ lastMapped isNil ]) ifTrue: [ ^ 1 to: 0 ].
+		^ firstMapped start to: lastMapped stop ].
+
+	^ (self mapNode: aSequenceNode from: displayedNodes to: sourceNodes)
+		ifNil: [ 1 to: 0 ]
+		ifNotNil: [ :mapped | mapped sourceInterval ]
 ]
 
 { #category : 'execution' }
@@ -83,7 +110,7 @@ SycSourceCodeRefactoringCommand >> prepareFullExecution [
 { #category : 'private' }
 SycSourceCodeRefactoringCommand >> sourceIntervalFor: anInterval [
 	"Translate a selection interval from the editor's displayed text into the compiled
-	method's sourceCode when format-as-you-read alters whitespace."
+	method's sourceCode when format-as-you-read alters formatting."
 
 	| ctx displayedText sourceText |
 	anInterval isEmpty ifTrue: [ ^ anInterval ].

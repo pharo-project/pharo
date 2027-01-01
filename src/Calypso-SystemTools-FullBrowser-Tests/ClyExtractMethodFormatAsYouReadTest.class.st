@@ -90,6 +90,24 @@ ClyExtractMethodFormatAsYouReadTest >> tearDown [
 ]
 
 { #category : 'tests' }
+ClyExtractMethodFormatAsYouReadTest >> testExtractAfterParenthesesRemovedByFormatting [
+
+	| source editor text pos7 command mapped |
+	source := 'extractMethodRefactoringNotWorking
+	self log: (1+2).
+	^ 3 + 7'.
+	editor := self editorOn: source formatAsYouRead: true.
+	text := editor pendingText asString.
+	pos7 := text indexOf: $7.
+	editor textMorph setSelection: (pos7 to: pos7).
+	command := SycExtractMethodCommand new
+		context: editor createCommandContext;
+		yourself.
+	mapped := command sourceIntervalFor: editor selectedTextInterval.
+	self assert: (editor editingMethod sourceCode copyFrom: mapped first to: mapped last) equals: '7'
+]
+
+{ #category : 'tests' }
 ClyExtractMethodFormatAsYouReadTest >> testExtractBodyOfAlreadyFormattedMethodWithFormatAsYouRead [
 	"Control: formatting is active but does not move anything"
 
@@ -121,6 +139,40 @@ ClyExtractMethodFormatAsYouReadTest >> testExtractBodyWithoutFormatAsYouRead [
 	editor := self editorOn: self unformattedSource formatAsYouRead: false.
 	self assert: editor pendingText asString equals: editor editingMethod sourceCode.
 	self assertBodyExtractedIn: editor
+]
+
+{ #category : 'tests' }
+ClyExtractMethodFormatAsYouReadTest >> testExtractEmptySelectionUsesSourceNodeDirectly [
+
+	| source editor text pos7 sources |
+	source := 'extractMethodRefactoringNotWorking
+	self log: (1+2).
+	^ 3 + 7'.
+	editor := self editorOn: source formatAsYouRead: true.
+	text := editor pendingText asString.
+	pos7 := text indexOf: $7.
+	editor textMorph setSelection: (pos7 to: pos7 - 1).
+	sources := (self extractSelectionOf: editor) collect: [ :each | (OCParser parseMethod: each) formattedCode ].
+	self assert: (sources includes: (OCParser parseMethod: 'extracted ^ 7') formattedCode)
+]
+
+{ #category : 'tests' }
+ClyExtractMethodFormatAsYouReadTest >> testExtractSendEndingInLiteralSpaceCharacter [
+
+	| source editor text startIdx selection command mapped |
+	source := 'extractMethodRefactoringNotWorking
+	self log: (1+2).
+	^ self printString , $  asString'.
+	editor := self editorOn: source formatAsYouRead: true.
+	text := editor pendingText asString.
+	startIdx := text findString: '$ '.
+	selection := startIdx to: startIdx + 1.
+	editor textMorph setSelection: selection.
+	command := SycExtractMethodCommand new
+		context: editor createCommandContext;
+		yourself.
+	mapped := command sourceIntervalFor: editor selectedTextInterval.
+	self assert: (editor editingMethod sourceCode copyFrom: mapped first to: mapped last) equals: '$ '
 ]
 
 { #category : 'tests' }

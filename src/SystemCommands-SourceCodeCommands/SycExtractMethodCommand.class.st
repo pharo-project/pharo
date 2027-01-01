@@ -15,9 +15,9 @@ Class {
 SycExtractMethodCommand >> asRefactorings [
 
 	| selectedInterval refactoring |
-	selectedInterval := (self selectedTextInterval ifNil: [(1 to: 0)]) ifEmpty: [
-		                    self sourceNode sourceInterval ].
-	selectedInterval := self sourceIntervalFor: selectedInterval.
+	selectedInterval := (self selectedTextInterval ifNil: [ 1 to: 0 ])
+		ifEmpty: [ self sourceNode sourceInterval ]
+		ifNotEmpty: [ :interval | self sourceIntervalFor: interval ].
 	refactoring := RBExtractMethodRefactoring
 		               extract: selectedInterval
 		               from: self method selector
