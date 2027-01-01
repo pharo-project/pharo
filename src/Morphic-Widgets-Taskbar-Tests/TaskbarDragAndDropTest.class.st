@@ -234,6 +234,22 @@ TaskbarDragAndDropTest >> testEscapeCancelsTheDrag [
 ]
 
 { #category : 'tests' }
+TaskbarDragAndDropTest >> testIndicatorDoesNotMoveTheButtons [
+
+	| bounds |
+	world extent: 612 @ 600.
+	self addWindows: 6.
+	bounds := taskbar submorphs collect: [ :button | button bounds ].
+	self
+		startDragging: '1';
+		moveTo: (self leftOf: '3').
+	taskbar step.
+	world fullBounds.
+	self assert: taskbar submorphs size equals: 7.
+	self assert: ((1 to: 6) collect: [ :index | (self buttonOf: index asString) bounds ]) equals: bounds
+]
+
+{ #category : 'tests' }
 TaskbarDragAndDropTest >> testIndicatorStaysInPlaceWhenTheButtonsChange [
 
 	| labels |

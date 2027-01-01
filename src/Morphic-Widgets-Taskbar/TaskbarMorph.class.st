@@ -425,18 +425,22 @@ TaskbarMorph >> removeFromWorld [
 
 { #category : 'drag and drop' }
 TaskbarMorph >> showDropIndicatorAfterIndex: anInteger [
-	"Show a thin vertical bar after the button at the given submorph index."
+	"Show a thin vertical bar after the button at the given index. It is not part of the layout because it could push a button to the next row."
 
-	| buttonHeight |
+	| buttons |
 	self removeDropIndicator.
-	self submorphs ifEmpty: [ ^ self ].
-	buttonHeight := self submorphs first height.
+	buttons := self taskButtons.
+	buttons ifEmpty: [ ^ self ].
+	dropTargetIndex := anInteger + 1.
 	dropIndicator := Morph new
 		                 color: (self theme taskbarItemLabelColorForExpanded: self);
-		                 extent: 4 @ buttonHeight;
+		                 extent: 4 @ buttons first height;
+		                 disableTableLayout: true;
 		                 yourself.
-	dropTargetIndex := anInteger + 1.
-	self addMorph: dropIndicator asElementNumber: dropTargetIndex
+	dropIndicator position: (dropTargetIndex > buttons size
+		 ifTrue: [ buttons last topRight - (1 @ 0) ]
+		 ifFalse: [ (buttons at: dropTargetIndex) topLeft - (3 @ 0) max: self topLeft ]).
+	self addMorphFront: dropIndicator
 ]
 
 { #category : 'settings' }
