@@ -132,27 +132,6 @@ TaskbarItemMorph >> mouseDown: event [
 		threshold: 5
 ]
 
-{ #category : 'event handling' }
-TaskbarItemMorph >> mouseEnterDragging: event [
-	"The hand is dragging a task over us. Show a drop indicator bar.
-	 We ignore the drags of other morphs, like windows, because we can only reorder tasks."
-
-	| taskbar taskIndex |
-	(event hand hasSubmorphs and: [ self dropEnabled ]) ifFalse: [ ^ super mouseEnterDragging: event ].
-
-	taskbar := self owner.
-
-	(taskbar taskBeingDraggedBy: event hand) ifNil: [ ^ self ].
-
-	taskIndex := (taskbar submorphIndexOf: self) ifNil: [ ^ self ]. "In case we close the task really close to the time we move it?"
-
-	"We check that the x position of the morph is before or after half my width to know which index to use."
-	taskbar showDropIndicatorAfterIndex: (event position x - self fullBounds left < (self width / 2)
-			 ifTrue: [ taskIndex - 1 ]
-			 ifFalse: [ taskIndex ]) 
-
-]
-
 { #category : 'style - border' }
 TaskbarItemMorph >> mouseOverBorderStyle [
 	"Return the mouse over borderStyle of the receiver."
@@ -270,6 +249,7 @@ TaskbarItemMorph >> startDrag: event [
 	task ifNil: [ ^ self ].
 	transferMorph := self model transferFor: task from: self.
 	transferMorph align: transferMorph center with: event position.
+	taskbar followTaskTransfer: transferMorph.
 	event hand
 		grabMorph: transferMorph;
 		releaseMouseFocus: self

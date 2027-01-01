@@ -11,7 +11,7 @@ Class {
 		'orderedTasks',
 		'dropIndicator',
 		'dropTargetIndex',
-		'lastDraggedTask'
+		'taskTransfer'
 	],
 	#classVars : [
 		'MaximumButtons',
@@ -168,6 +168,7 @@ TaskbarMorph >> dropIndicatorIndexForX: xPosition [
 	based on mouseX compared to button positions. Ignores y-position."
 
 	| buttons |
+	self fullBounds. "The buttons can be new and not laid out yet."
 	buttons := self submorphs reject: [ :morph | morph = dropIndicator ].
 
 	buttons ifEmpty: [ ^ 1 ].
@@ -182,6 +183,28 @@ TaskbarMorph >> edgeToAdhereTo [
 	"Must implement. Answer #bottom."
 
 	^#bottom
+]
+
+{ #category : 'drag and drop' }
+TaskbarMorph >> finishDrag [
+	"Move the dragged task if it was dropped, and not if the drag was cancelled. Look for the task again because it is replaced when its window changes during the drag."
+
+	| transfer |
+	transfer := taskTransfer ifNil: [ ^ self ].
+	taskTransfer := nil.
+	transfer dropPosition ifNotNil: [ :position |
+		| targetIndex |
+		targetIndex := self dropIndicatorIndexForX: position x.
+		(self taskOf: transfer passenger morph) ifNotNil: [ :task | self moveTask: task toIndex: targetIndex ] ].
+	self removeDropIndicator
+]
+
+{ #category : 'drag and drop' }
+TaskbarMorph >> followTaskTransfer: aTransferMorph [
+	"A hand starts to drag a task. Finish the previous drag first, because I may not have stepped since its end."
+
+	self finishDrag.
+	taskTransfer := aTransferMorph
 ]
 
 { #category : 'event handling' }
@@ -424,46 +447,20 @@ TaskbarMorph >> showWindowPreview [
 
 { #category : 'stepping and presenter' }
 TaskbarMorph >> step [
-	"If the hand is dragging a TaskbarTask, update the drop indicator.	When the drag ends, perform the move. We do not do it by overriding a drop event handling of the taskbar because we want to still apply the moving of the task if it's in the world above the bar."
+	"If a hand is dragging a task, update the drop indicator. When the drag ends, perform the move. We do not do it by overriding a drop event handling of the taskbar because we want to still apply the moving of the task if it's in the world above the bar."
 
-	| hand task indicatorIndex |
-	self world ifNil: [ ^ self ].
-	hand := self world activeHand ifNil: [ ^ self ].
-
-	task := self taskBeingDraggedBy: hand.
-
-	task ifNil: [
-			| targetIndex |
-			targetIndex := dropTargetIndex.
-			self removeDropIndicator.
-			(lastDraggedTask isNotNil and: [ targetIndex isNotNil ]) ifTrue: [ self moveTask: lastDraggedTask toIndex: targetIndex ].
-			lastDraggedTask := nil.
-			^ self ].
-
+	| indicatorIndex |
+	taskTransfer ifNil: [ ^ self ].
+	taskTransfer owner ifNil: [ ^ self finishDrag ].
 	self submorphs ifEmpty: [ ^ self ].
-	lastDraggedTask := task.
-	indicatorIndex := self dropIndicatorIndexForX: hand cursorPoint x.
+	indicatorIndex := self dropIndicatorIndexForX: taskTransfer owner position x.
 	indicatorIndex = dropTargetIndex ifTrue: [ ^ self ].
 	self showDropIndicatorAfterIndex: indicatorIndex - 1
-
 ]
 
 { #category : 'stepping and presenter' }
 TaskbarMorph >> stepTime [
 	^ 50
-]
-
-{ #category : 'drag and drop' }
-TaskbarMorph >> taskBeingDraggedBy: aHand [
-	"Answer the TaskbarTask dragged by the given hand, or nil if the hand is not dragging a task.
-	 We check that the morph carried by the hand is a TransferMorph because the hand can also carry morphs that do not understand #passenger, like a window being dragged."
-
-	| draggedMorph |
-	draggedMorph := aHand submorphs
-		                detect: [ :morph | morph isTransferMorph and: [ morph passenger isKindOf: TaskbarTask ] ]
-		                ifNone: [ ^ nil ].
-	^ draggedMorph passenger
-
 ]
 
 { #category : 'taskbar' }
@@ -537,7 +534,8 @@ TaskbarMorph >> updateTaskButtons [
 	"Make buttons for the ordered tasks."
 
 	| oldButtons size |
-	oldButtons := self submorphs reject: [ :morph | morph = dropIndicator ].
+	self removeDropIndicator.
+	oldButtons := self submorphs.
 	self removeAllMorphs.
 	self defer: [ oldButtons do: [ :b | b model: nil ] ]. "release dependency after event handling"
 

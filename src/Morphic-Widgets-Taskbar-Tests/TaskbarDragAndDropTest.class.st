@@ -171,6 +171,20 @@ TaskbarDragAndDropTest >> testButtonLooksPressedUntilTheDragStarts [
 ]
 
 { #category : 'tests' }
+TaskbarDragAndDropTest >> testDragBetweenTwoStepsMovesTheTask [
+
+	| target |
+	self addWindows: 5.
+	target := self rightOf: '4'.
+	self
+		startDragging: '1';
+		moveTo: target;
+		releaseAt: target.
+	taskbar step.
+	self assert: self labels equals: #( '2' '3' '4' '1' '5' )
+]
+
+{ #category : 'tests' }
 TaskbarDragAndDropTest >> testDropInTheWorldMovesTheTask [
 
 	self addWindows: 5.
@@ -187,6 +201,64 @@ TaskbarDragAndDropTest >> testDropOnAButtonMovesTheTask [
 ]
 
 { #category : 'tests' }
+TaskbarDragAndDropTest >> testEscapeCancelsTheDrag [
+
+	self addWindows: 5.
+	self
+		startDragging: '1';
+		moveTo: (self rightOf: '4').
+	taskbar step.
+	hand handleEvent: (KeyboardEvent new
+		 setType: #keyDown
+		 buttons: 0
+		 position: hand position
+		 keyValue: Character escape asInteger
+		 charCode: Character escape asInteger
+		 hand: hand
+		 stamp: timeStamp).
+	self denyEmpty: taskbar submorphs.
+	self assertEmpty: hand submorphs.
+	taskbar step.
+	self assert: self labels equals: #( '1' '2' '3' '4' '5' ).
+	self assert: taskbar submorphs size equals: 5
+]
+
+{ #category : 'tests' }
+TaskbarDragAndDropTest >> testIndicatorStaysInPlaceWhenTheButtonsChange [
+
+	| labels |
+	self addWindows: 5.
+	self
+		startDragging: '1';
+		moveTo: (self rightOf: '4').
+	taskbar step.
+	taskbar updateTaskButtons.
+	taskbar step.
+	world fullBounds.
+	labels := (taskbar submorphs asSortedCollection: [ :first :second | first left <= second left ]) collect: [ :morph |
+		          morph class = TaskbarItemMorph
+			          ifTrue: [ morph model label asString ]
+			          ifFalse: [ 'indicator' ] ].
+	self assert: labels asArray equals: #( '1' '2' '3' '4' 'indicator' '5' )
+]
+
+{ #category : 'tests' }
+TaskbarDragAndDropTest >> testQuickDropUsesThePositionOfTheDrop [
+
+	| target |
+	self addWindows: 5.
+	target := self leftOf: '5'.
+	self startDragging: '1'.
+	taskbar step.
+	self
+		moveTo: (self rightOf: '2');
+		moveTo: target;
+		releaseAt: target.
+	taskbar step.
+	self assert: self labels equals: #( '2' '3' '4' '1' '5' )
+]
+
+{ #category : 'tests' }
 TaskbarDragAndDropTest >> testQuickSecondClickIsAClick [
 
 	| clicks button |
@@ -199,4 +271,34 @@ TaskbarDragAndDropTest >> testQuickSecondClickIsAClick [
 			pressAt: button center;
 			releaseAt: button center ].
 	self assert: clicks equals: 2
+]
+
+{ #category : 'tests' }
+TaskbarDragAndDropTest >> testRenamedWindowDuringTheDragIsStillMoved [
+
+	| target |
+	self addWindows: 5.
+	target := self rightOf: '4'.
+	self startDragging: '1'.
+	taskbar step.
+	(self buttonOf: '1') model setLabel: 'Renamed'.
+	taskbar updateTasks.
+	self
+		moveTo: target;
+		releaseAt: target.
+	taskbar step.
+	self assert: self labels equals: #( '2' '3' '4' 'Renamed' '5' )
+]
+
+{ #category : 'tests' }
+TaskbarDragAndDropTest >> testTwoDragsBetweenTwoStepsMoveBothTasks [
+
+	self addWindows: 5.
+	self
+		startDragging: '1';
+		releaseAt: (self rightOf: '4');
+		startDragging: '5';
+		releaseAt: (self leftOf: '2').
+	taskbar step.
+	self assert: self labels equals: #( '5' '2' '3' '4' '1' )
 ]
