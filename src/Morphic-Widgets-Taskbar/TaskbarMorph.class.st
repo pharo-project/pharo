@@ -163,19 +163,19 @@ TaskbarMorph >> displayExtentChanged [
 ]
 
 { #category : 'drag and drop' }
-TaskbarMorph >> dropIndicatorIndexForX: xPosition [
-	"Answer the submorph index before which to place the drop indicator,
-	based on mouseX compared to button positions. Ignores y-position."
+TaskbarMorph >> dropIndicatorIndexFor: aPoint [
+	"Answer the index of the button before which a task dropped at aPoint goes. The buttons can be on several rows: take the row closest to aPoint, because a task can also be dropped above the taskbar."
 
-	| buttons |
+	| buttons closestButton row |
 	self fullBounds. "The buttons can be new and not laid out yet."
-	buttons := self submorphs reject: [ :morph | morph = dropIndicator ].
-
+	buttons := self taskButtons.
 	buttons ifEmpty: [ ^ 1 ].
-
-	buttons doWithIndex: [ :button :index | xPosition < button center x ifTrue: [ ^ index ] ].
-
-	^ buttons size + 1
+	closestButton := buttons detectMin: [ :button | (button center y - aPoint y) abs ].
+	row := buttons select: [ :button | button center y between: closestButton top and: closestButton bottom ].
+	^ row
+		  detect: [ :button | aPoint x < button center x ]
+		  ifFound: [ :button | buttons indexOf: button ]
+		  ifNone: [ (buttons indexOf: row last) + 1 ]
 ]
 
 { #category : 'private - accessing' }
@@ -194,7 +194,7 @@ TaskbarMorph >> finishDrag [
 	taskTransfer := nil.
 	transfer dropPosition ifNotNil: [ :position |
 		| targetIndex |
-		targetIndex := self dropIndicatorIndexForX: position x.
+		targetIndex := self dropIndicatorIndexFor: position.
 		(self taskOf: transfer passenger morph) ifNotNil: [ :task | self moveTask: task toIndex: targetIndex ] ].
 	self removeDropIndicator
 ]
@@ -452,7 +452,7 @@ TaskbarMorph >> step [
 	taskTransfer ifNil: [ ^ self ].
 	taskTransfer owner ifNil: [ ^ self finishDrag ].
 	self submorphs ifEmpty: [ ^ self ].
-	indicatorIndex := self dropIndicatorIndexForX: taskTransfer owner position x.
+	indicatorIndex := self dropIndicatorIndexFor: taskTransfer owner position.
 	indicatorIndex = dropTargetIndex ifTrue: [ ^ self ].
 	self showDropIndicatorAfterIndex: indicatorIndex - 1
 ]
@@ -467,6 +467,12 @@ TaskbarMorph >> taskButtonOf: aMorph [
 	"Answer the task button of the given morph or nil if none."
 
 	^self submorphs detect: [:t | t model = aMorph] ifNone: []
+]
+
+{ #category : 'private' }
+TaskbarMorph >> taskButtons [
+
+	^ self submorphs reject: [ :morph | morph = dropIndicator ]
 ]
 
 { #category : 'taskbar' }

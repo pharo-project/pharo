@@ -201,6 +201,16 @@ TaskbarDragAndDropTest >> testDropOnAButtonMovesTheTask [
 ]
 
 { #category : 'tests' }
+TaskbarDragAndDropTest >> testDropOnTheSecondRowMovesTheTaskThere [
+
+	world extent: 430 @ 600.
+	self addWindows: 6.
+	self assert: (self buttonOf: '5') top > (self buttonOf: '1') top.
+	self drag: '1' to: (self rightOf: '5').
+	self assert: self labels equals: #( '2' '3' '4' '5' '1' '6' )
+]
+
+{ #category : 'tests' }
 TaskbarDragAndDropTest >> testEscapeCancelsTheDrag [
 
 	self addWindows: 5.
