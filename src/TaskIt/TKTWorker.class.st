@@ -118,6 +118,12 @@ TKTWorker >> isRunning [
 	^ process isNotNil and: [ process isRunning ]
 ]
 
+{ #category : 'testing' }
+TKTWorker >> isWaitingForTask [
+
+	^ process isNotNil and: [ process isWaitingForTask ]
+]
+
 { #category : 'scheduling' }
 TKTWorker >> isWorker [
 	^ true

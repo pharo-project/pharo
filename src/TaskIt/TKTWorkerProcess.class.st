@@ -44,6 +44,13 @@ TKTWorkerProcess >> isRunning [
 	^ process isNotNil and: [ process isTerminated not ]
 ]
 
+{ #category : 'testing' }
+TKTWorkerProcess >> isWaitingForTask [
+	"Not the same as waiting: the process of a task may wait too, for a semaphore or a delay"
+
+	^ taskQueue isWaitedBy: process
+]
+
 { #category : 'start-stop' }
 TKTWorkerProcess >> kill [
 	self stop.
