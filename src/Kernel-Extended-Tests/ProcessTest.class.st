@@ -935,6 +935,18 @@ ProcessTest >> testTerminateByTwoProcessesDuringUnwind [
 ]
 
 { #category : 'tests - termination' }
+ProcessTest >> testTerminateByTwoProcessesWhileSuspended [
+
+	self
+		assertTerminating: [ :unwind |
+			[ Processor activeProcess suspend ] ensure: [
+				(Delay forMilliseconds: 10) wait.
+				unwind value ] ]
+		byProcessesAt: Processor activePriority
+		and: { Processor activePriority }
+]
+
+{ #category : 'tests - termination' }
 ProcessTest >> testTerminateByTwoProcessesWhileWaitingForCriticalSection [
 	"The process waits for a mutex that it does not own, so it must not release it"
 

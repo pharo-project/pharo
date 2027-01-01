@@ -163,7 +163,8 @@ Process >> doTerminationFromAnotherProcess [
 
 	So no other process may run between the test of terminationSemaphore and #primitiveResume. The VM can only
 	preempt a process when it enters a method that is not a primitive, or when it jumps backwards. All that needs
-	such a send is done before, or later by this process, in the block of the helper."
+	such a send is done before, or later by this process, in the block of the helper. Note that stepping through
+	this critical section in a debugger can still allow another process to interleave between #suspend and #primitiveResume."
 
 	[ ] ensure: [ | semaphore helper activePriority oldList context |
 		terminating := true.
@@ -176,7 +177,7 @@ Process >> doTerminationFromAnotherProcess [
 
 		terminationSemaphore
 			ifNil: [
-				oldList := self suspend.
+				oldList := myList ifNotNil: [ self suspend ].
 				context := suspendedContext.
 				context ifNil: [ ^ self ].
 				suspendedContext := helper.
