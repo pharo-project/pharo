@@ -42,6 +42,7 @@ ProcessTest >> testActiveProcessFromProcesorShouldUseInstalledEffectiveProcess [
 		priority: Processor activePriority + 1;
 		effectiveProcess: effectiveProcess;
 		resume.
+	effectiveProcess terminate.
 
 	self assert: processFromProcessor identicalTo: effectiveProcess
 ]
@@ -700,6 +701,7 @@ ProcessTest >> testRealActiveProcessFromProcesorShouldIgnoreInstalledEffectivePr
 		priority: Processor activePriority + 1;
 		effectiveProcess: effectiveProcess;
 		resume.
+	effectiveProcess terminate.
 
 	self assert: processFromProcessor identicalTo: activeProcess
 ]
@@ -732,19 +734,22 @@ ProcessTest >> testSchedulingHigherPriorityServedFirst [
 	"Even though the low priority process is waiting longer,
 	the higher priority process should run first."
 
-	| gate checkAssert whichRan |
+	| gate checkAssert whichRan lowProcess highProcess |
 	gate := Semaphore new signal.
 	checkAssert := Semaphore new.
 
-	[ gate wait. whichRan := 11. checkAssert signal ] forkAt: 11.
-	[ gate wait. whichRan := 12. checkAssert signal ] forkAt: 12.
+	lowProcess := [ gate wait. whichRan := 11. checkAssert signal ] forkAt: 11.
+	highProcess := [ gate wait. whichRan := 12. checkAssert signal ] forkAt: 12.
 
 	checkAssert wait.
 	self assert: whichRan=12 description: 'Second scheduled but higher priority should run first'.
 	gate signal.
 
 	checkAssert wait.
-	self assert: whichRan=11 description: 'First scheduled but lower priority should run after'
+	self assert: whichRan=11 description: 'First scheduled but lower priority should run after'.
+
+	lowProcess terminate.
+	highProcess terminate
 ]
 
 { #category : 'tests' }
@@ -894,14 +899,15 @@ ProcessTest >> testTerminationShouldProceedEnsureBlocks [
 { #category : 'tests' }
 ProcessTest >> testYield [
 
-	| lowerHasRun lowerPriority same1HasRun same2HasRun |
+	| lowerHasRun lowerPriority lowerProcess same1HasRun same2HasRun |
 	lowerHasRun := same1HasRun := same2HasRun := false.
 	lowerPriority := Processor activeProcess priority - 10 min: 10.
-	[ lowerHasRun := true ] forkAt: lowerPriority.
+	lowerProcess := [ lowerHasRun := true ] forkAt: lowerPriority.
 	[ same1HasRun := true ] fork.
 	[ same2HasRun := true ] fork.
 
 	Processor yield.
+	lowerProcess terminate.
 
 	"All processes of same priority have been given a chance to execute"
 	self assert: same1HasRun.
