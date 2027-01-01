@@ -128,11 +128,10 @@ ProcessorScheduler >> activeProcess [
 
 { #category : 'private' }
 ProcessorScheduler >> anyProcessesAbove: highestPriority [
-	"Do any instances of Process exist with higher priorities?"
+	"Do any live instances of Process or its subclasses exist with higher priorities?"
 
-	^(Process allInstances "allSubInstances" select: [:aProcess |
-		aProcess priority > highestPriority]) isEmpty
-		"If anyone ever makes a subclass of Process, be sure to use allSubInstances."
+	^ Process allSubInstances anySatisfy: [ :aProcess |
+		aProcess isTerminated not and: [ aProcess priority > highestPriority ] ]
 ]
 
 { #category : 'accessing' }
@@ -170,7 +169,7 @@ ProcessorScheduler >> highestPriority: newHighestPriority [
 	newProcessLists := Array new: newHighestPriority.
 	1 to: ((quiescentProcessLists size) min: (newProcessLists size)) do:
 		[:priority | newProcessLists at: priority put: (quiescentProcessLists at: priority)].
-	quiescentProcessLists size to: newProcessLists size do:
+	quiescentProcessLists size + 1 to: newProcessLists size do:
 		[:priority | newProcessLists at: priority put: ProcessList new].
 	quiescentProcessLists := newProcessLists
 ]
@@ -179,20 +178,15 @@ ProcessorScheduler >> highestPriority: newHighestPriority [
 ProcessorScheduler >> interpriorityYield: modifiedProcess [
 	"The original yield only works within processes of the same priority.
 	The primitive does not try to resume a process in a higher priority.
-	By suspending and resuming the modified process, we force it to be rescheduled.
-	When modifying the active process, we must handle the resume from a forked process.
-	We must also be careful not to resume a process that was suspended to begin with.
-	(In particular, processes all receive #priority: as part of their creation, before
-	it is safe to resume them.)
-
-	This message should not be used directly.
-	The only application so far is when changing the priority of a process.
-	"
+	When modifying the active process, preempt via a transient highest-priority process
+	so the VM places modifiedProcess directly onto its target ready list without leaving
+	it detached in #suspended state, then yield within its priority level."
 
 	modifiedProcess isActive
 		ifTrue: [
-			[ modifiedProcess resume ] fork.
-			modifiedProcess suspend ]
+			modifiedProcess priority < self highestPriority
+				ifTrue: [ [ ] forkAt: self highestPriority ].
+			self yield ]
 		ifFalse: [
 			modifiedProcess isReady ifTrue: [
 				modifiedProcess
