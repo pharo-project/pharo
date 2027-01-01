@@ -9,6 +9,43 @@ Class {
 	#tag : 'Processes'
 }
 
+{ #category : 'helpers' }
+ProcessTest >> assertTerminating: aBlock byProcessesAt: firstPriority and: otherPriorities [
+	"Terminate the process of aBlock from one process at firstPriority, and from processes at otherPriorities
+	that run while the first one is preempted in #terminate. Do so for each point where it can be preempted.
+	aBlock has to stop on its own, and to evaluate its argument when it is unwound."
+
+	| point reached |
+	point := 0.
+	[
+		| process terminate first done unwound |
+		point := point + 1.
+		unwound := 0.
+		done := Semaphore new.
+		process := [ aBlock value: [ unwound := unwound + 1 ] ] forkAt: Processor activePriority + 1.
+		terminate := [ process terminate. process isTerminated ifTrue: [ done signal ] ].
+		first := terminate newProcess.
+		first priority: firstPriority.
+
+		reached := self step: first toPreemption: point.
+		otherPriorities do: [ :each | terminate forkAt: each ].
+		self waitForProcessesDownTo: (otherPriorities min min: firstPriority).
+		first resume.
+
+		"Each #terminate has to return, after the end of the process. The time limit is only for the failures."
+		otherPriorities size + 1 timesRepeat: [
+			self deny: (done waitTimeoutSeconds: 2) description: [ '#terminate does not return after the end, preempted at point ' , point asString ] ].
+		self assert: unwound equals: 1.
+		reached ] whileTrue
+]
+
+{ #category : 'helpers' }
+ProcessTest >> handleError: anError [
+	"I am the error handler of a process in a test: keep it, as a debugger does"
+
+	Processor activeProcess suspend
+]
+
 { #category : 'tests' }
 ProcessTest >> recursive [
 
@@ -21,6 +58,24 @@ ProcessTest >> setUp [
 	super setUp.
 
 	self executionProcessMonitor disable
+]
+
+{ #category : 'helpers' }
+ProcessTest >> step: aProcess toPreemption: anInteger [
+	"Step aProcess until it has entered anInteger methods or blocks: this is where the virtual machine can preempt it,
+	and not at the send of a primitive. Answer false if it gets to its end, or to the wait in #terminate, before."
+
+	| remaining context caller |
+	remaining := anInteger.
+	[ remaining > 0 ] whileTrue: [
+		caller := aProcess suspendedContext.
+		aProcess step.
+		aProcess isTerminated ifTrue: [ ^ false ].
+		context := aProcess suspendedContext.
+		(context method selector = #doTerminationFromAnotherProcess and: [
+			 (InstructionStream on: context method pc: context pc) selectorToSendOrSelf = #wait ]) ifTrue: [ ^ false ].
+		(context sender == caller and: [ context pc = context startpc ]) ifTrue: [ remaining := remaining - 1 ] ].
+	^ true
 ]
 
 { #category : 'tests' }
@@ -831,6 +886,93 @@ ProcessTest >> testTerminateAnswersSelf [
 ]
 
 { #category : 'tests - termination' }
+ProcessTest >> testTerminateByThreeProcesses [
+
+	| active |
+	active := Processor activePriority.
+	self
+		assertTerminating: [ :unwind | [ [ Semaphore new wait ] repeat ] ensure: unwind ]
+		byProcessesAt: active
+		and: { active - 1. active + 1 }
+]
+
+{ #category : 'tests - termination' }
+ProcessTest >> testTerminateByTwoProcesses [
+	"Of the same and of different priorities"
+
+	| active |
+	active := Processor activePriority.
+	{ active - 1. active. active + 1 } do: [ :first |
+		{ active - 1. active. active + 1 } do: [ :second |
+			self
+				assertTerminating: [ :unwind | [ [ Semaphore new wait ] repeat ] ensure: unwind ]
+				byProcessesAt: first
+				and: { second } ] ]
+]
+
+{ #category : 'tests - termination' }
+ProcessTest >> testTerminateByTwoProcessesDuringItsOwnTermination [
+
+	self
+		assertTerminating: [ :unwind |
+			[ Processor activeProcess terminate ] ensure: [
+				Processor activeProcess suspend.
+				unwind value ] ]
+		byProcessesAt: Processor activePriority
+		and: { Processor activePriority }
+]
+
+{ #category : 'tests - termination' }
+ProcessTest >> testTerminateByTwoProcessesDuringUnwind [
+
+	self
+		assertTerminating: [ :unwind |
+			[ ] ensure: [
+				Processor activeProcess suspend.
+				unwind value ] ]
+		byProcessesAt: Processor activePriority
+		and: { Processor activePriority }
+]
+
+{ #category : 'tests - termination' }
+ProcessTest >> testTerminateByTwoProcessesWhileWaitingForCriticalSection [
+	"The process waits for a mutex that it does not own, so it must not release it"
+
+	| mutex |
+	mutex := Semaphore new.
+	self
+		assertTerminating: [ :unwind | [ mutex critical: [ self fail ] ] ensure: unwind ]
+		byProcessesAt: Processor activePriority
+		and: { Processor activePriority }.
+	self deny: mutex isSignaled
+]
+
+{ #category : 'tests - termination' }
+ProcessTest >> testTerminateByTwoProcessesWithErrorDuringUnwind [
+	"When an error is not handled, each #terminate returns and the process stays. The next #terminate ends it."
+
+	| gate done unwound process |
+	gate := Semaphore new.
+	done := Semaphore new.
+	unwound := 0.
+	process := [
+		[ [ Semaphore new wait ] ensure: [ gate wait. Error signal ] ] ensure: [ unwound := unwound + 1 ] ] newProcess.
+	process errorHandler: self.
+	process priority: Processor activePriority + 1; resume.
+
+	2 timesRepeat: [ [ process terminate. done signal ] forkAt: Processor activePriority - 1 ].
+	self waitForProcessesDownTo: Processor activePriority - 1.
+	gate signal.
+	2 timesRepeat: [ self deny: (done waitTimeoutSeconds: 2) ].
+	self deny: process isTerminated.
+	self assert: unwound equals: 0.
+
+	process terminate.
+	self assert: process isTerminated.
+	self assert: unwound equals: 1
+]
+
+{ #category : 'tests - termination' }
 ProcessTest >> testTerminateInTerminate [
 	"Terminating a terminator process should unwind both the terminator and its terminatee process"
 	
@@ -841,8 +983,8 @@ ProcessTest >> testTerminateInTerminate [
 	terminator := [terminatee terminate] newProcess.
 	self assert: terminatee isSuspended.
 	self assert: terminator isSuspended.
-	"run terminator and stop inside #terminate, e.g. before executing #suspend in #terminate"
-	[(InstructionStream on: terminator suspendedContext method pc: terminator suspendedContext pc) selectorToSendOrSelf = #handleProcessTerminationOfWaitingContext:]
+	"run terminator and stop inside #terminate, where terminatee is suspended and not resumed yet"
+	[(InstructionStream on: terminator suspendedContext method pc: terminator suspendedContext pc) selectorToSendOrSelf = #primitiveResume]
 		whileFalse: [terminator step].
 	self assert: terminator isSuspended.
 	terminator terminate.
@@ -913,4 +1055,14 @@ ProcessTest >> testYield [
 ProcessTest >> waitForProcessTermination: aProcess [
 	aProcess priority: Processor activePriority + 1.
 	[ aProcess isTerminated ] whileFalse: [ Processor yield ]
+]
+
+{ #category : 'helpers' }
+ProcessTest >> waitForProcessesDownTo: aPriority [
+	"Wait until the processes of aPriority and above have ended or wait for something"
+
+	| idle |
+	idle := Semaphore new.
+	[ idle signal ] forkAt: aPriority - 1.
+	idle wait
 ]

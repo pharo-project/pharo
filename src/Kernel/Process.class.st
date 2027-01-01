@@ -31,7 +31,8 @@ Class {
 		'terminating',
 		'level',
 		'shouldOverflow',
-		'errorHandler'
+		'errorHandler',
+		'terminationSemaphore'
 	],
 	#classVars : [
 		'InheritablePSKeys',
@@ -152,25 +153,43 @@ Process >> copyStack [
 ]
 
 { #category : 'private' }
-Process >> doTerminationFromAnotherProcess [ 
-	"Stop this process forever from another process.
+Process >> doTerminationFromAnotherProcess [
+	"Stop this process forever from another process, and wait until it has stopped.
 	Unwind to execute pending ensure:/ifCurtailed: blocks before terminating.
-	It assumes that self is not the active process and the termination is requested from another process.
-	It assumes the terminator process won't resume before the process represented by self is terminated."	
+	It assumes that self is not the active process and the termination is requested from another process."
 
-	[ ] ensure: [ | oldList context terminator |
+	"Several processes can do this at the same time. The first one sets terminationSemaphore, and gives this process
+	the stack it unwinds itself from. The others do not touch the stack. All wait for the same semaphore.
+
+	So no other process may run between the test of terminationSemaphore and #primitiveResume. The VM can only
+	preempt a process when it enters a method that is not a primitive, or when it jumps backwards. All that needs
+	such a send is done before, or later by this process, in the block of the helper."
+
+	[ ] ensure: [ | semaphore helper activePriority oldList context |
 		terminating := true.
-		oldList := self suspend.
-		suspendedContext ifNil: [^self].
-		context := oldList handleProcessTerminationOfWaitingContext: suspendedContext.
-		terminator := Semaphore new.
-		context bottomContext insertSender: 
-			(Context contextOn: UnhandledException do: [:ex | terminator signal. ex pass]).
-		context bottomContext insertSender: (Context contextEnsure: [terminator signal]).
-		suspendedContext := context unwindAndStop: self.
-		self priority: Processor activePriority; resume.
-		terminator wait
-	]
+		semaphore := Semaphore new.
+		helper := Context contextEnsure: [
+			(oldList handleProcessTerminationOfWaitingContext: context) unwindTo: nil ].
+		"#ensure: is waiting for the value of its receiver"
+		helper push: nil; privSender: [ self endProcess ] asContext.
+		activePriority := Processor activePriority.
+
+		terminationSemaphore
+			ifNil: [
+				oldList := self suspend.
+				context := suspendedContext.
+				context ifNil: [ ^ self ].
+				suspendedContext := helper.
+				terminationSemaphore := semaphore.
+				priority := activePriority.
+				self primitiveResume ]
+			ifNotNil: [
+				semaphore := terminationSemaphore.
+				myList ifNil: [ self primitiveResume ].
+				priority < activePriority ifTrue: [ self priority: activePriority ] ].
+
+		"Let the next process that waits go on too"
+		semaphore wait; signal ]
 ]
 
 { #category : 'private' }
@@ -205,6 +224,8 @@ Process >> endProcess [
 	"When I reach this method, I'm terminated. Suspending or terminating me is harmless."
 
 	thisContext terminateTo: nil.   "set thisContext sender to nil"
+	"From here on, I'm terminated for the processes that wait for it"
+	self takeTerminationSemaphore ifNotNil: [ :semaphore | semaphore signal ].
 	self suspend.
 
 	"Restart this method.
@@ -239,6 +260,8 @@ Process >> evaluate: aBlock onBehalfOf: aProcess [
 { #category : 'error handling' }
 Process >> handleError: anError [
 
+	"If I am being terminated, the processes that wait for my end go on: I may stay for the debugger"
+	self takeTerminationSemaphore ifNotNil: [ :semaphore | semaphore signal ].
 	^ self errorHandler handleError: anError
 ]
 
@@ -617,6 +640,17 @@ Process >> suspendingList [
 	"Answer the list on which the receiver has been suspended."
 
 	^myList
+]
+
+{ #category : 'private' }
+Process >> takeTerminationSemaphore [
+	"Answer the semaphore that the processes that terminate this one wait for, or nil. The sender has to signal it at
+	once: then no other process can run in between, see #doTerminationFromAnotherProcess."
+
+	| semaphore |
+	semaphore := terminationSemaphore.
+	terminationSemaphore := nil.
+	^ semaphore
 ]
 
 { #category : 'changing process state' }
