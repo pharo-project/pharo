@@ -168,3 +168,20 @@ t1 := self newTrait: #T1 with: #(aSlot).
 
 self deny: t1 slots isEmpty
 ]
+
+{ #category : 'tests' }
+TraitWithSlotsTest >> testRemovingASlotUsesTheOneOfTheTrait [
+	"See https://github.com/pharo-project/pharo/issues/17593"
+
+	| t1 c1 instance |
+	t1 := self newTrait: #T1 with: #( a ).
+	c1 := self newClass: #C1 with: #( a ) traits: t1.
+	instance := c1 new.
+	instance instVarNamed: #a put: 1.
+	self assert: (c1 slotNamed: #a) definingClass identicalTo: c1.
+
+	c1 removeSlot: (c1 slotNamed: #a).
+
+	self assert: (c1 slotNamed: #a) definingClass identicalTo: t1.
+	self assert: (instance instVarNamed: #a) equals: 1
+]

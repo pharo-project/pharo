@@ -218,6 +218,19 @@ ShClassInstallerTest >> testChangingSuperclassToOther [
 ]
 
 { #category : 'tests' }
+ShClassInstallerTest >> testChangingTheCommentDoesNotRebuildTheClass [
+
+	| layout |
+	newClass := self newClass: #ShCITestClass slots: #( anInstanceVariable ).
+	layout := newClass classLayout.
+
+	self class classInstaller update: newClass to: [ :builder | builder comment: 'Another comment' ].
+
+	self assert: newClass comment equals: 'Another comment'.
+	self assert: newClass classLayout identicalTo: layout
+]
+
+{ #category : 'tests' }
 ShClassInstallerTest >> testChangingTheLayoutOfABitsClassMigratesItsInstances [
 	"The migration asked the size of the layout, which a bits layout does not answer: the instances were not migrated and the error was lost.
 	The installer copies the indexed fields one by one, so a byte becomes a word of the same value. This test fixes that choice."
@@ -620,6 +633,22 @@ ShClassInstallerTest >> testRecompilingAClassKeepExtensionMethodsAsExtension [
 	self assert: extensionMethod isExtension.
 	self assert: extensionMethod package name equals: self generatedClassesPackageName , '2' ] ensure: [
 		self packageOrganizer removePackage: self generatedClassesPackageName , '2' ]
+]
+
+{ #category : 'tests' }
+ShClassInstallerTest >> testRedefiningAClassWithItsOwnSlotsKeepsTheValues [
+	"The slots of the class are not the ones of its new version: building it must not move them"
+
+	| instance |
+	newClass := self newClass: #ShCITestClass slots: #( a b ).
+	instance := newClass new.
+	instance
+		instVarNamed: #a put: 1;
+		instVarNamed: #b put: 2.
+
+	newClass := self newClass: #ShCITestClass slots: { #z } , newClass slots.
+
+	self assert: (#( z a b ) collect: [ :name | instance instVarNamed: name ]) equals: #( nil 1 2 )
 ]
 
 { #category : 'tests' }

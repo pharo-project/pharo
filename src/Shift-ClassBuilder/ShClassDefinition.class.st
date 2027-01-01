@@ -117,7 +117,7 @@ ShClassDefinition >> classSlots [
 ShClassDefinition >> classSlots: aCollection [
 	"A collection of slots or of their names"
 
-	classSlots := aCollection collect: [ :slot | slot asSlot ] as: Array
+	classSlots := aCollection collect: [ :slot | self own: slot asSlot ] as: Array
 ]
 
 { #category : 'accessing' }
@@ -130,7 +130,7 @@ ShClassDefinition >> classVariables [
 ShClassDefinition >> classVariables: aCollection [
 	"A collection of class variables or of their names"
 
-	classVariables := aCollection collect: [ :variable | variable asClassVariable ] as: Array
+	classVariables := aCollection collect: [ :variable | self own: variable asClassVariable ] as: Array
 ]
 
 { #category : 'accessing' }
@@ -189,6 +189,13 @@ ShClassDefinition >> extensionAt: aSymbol put: aValue [
 ShClassDefinition >> extensionData [
 
 	^ extensionData
+]
+
+{ #category : 'comparing' }
+ShClassDefinition >> hasSameExtensionDataAs: aDefinition [
+	"Answer whether aDefinition has the same data of the extensions of the class builder, such as the trait compositions"
+
+	^ extensionData = aDefinition extensionData
 ]
 
 { #category : 'comparing' }
@@ -297,6 +304,13 @@ ShClassDefinition >> name: aStringOrNil isSameAs: anotherStringOrNil [
 	^ anotherStringOrNil isNotNil and: [ aStringOrNil asString = anotherStringOrNil asString ]
 ]
 
+{ #category : 'private' }
+ShClassDefinition >> own: aVariable [
+	"A slot or a class variable installed in a class belongs to it: I take a copy, as building a class with the variable itself would change it in the class that has it, for example when a class is redefined with its own slots and new ones"
+
+	^ aVariable owningClass ifNil: [ aVariable ] ifNotNil: [ aVariable copy ]
+]
+
 { #category : 'accessing' }
 ShClassDefinition >> package [
 
@@ -376,6 +390,14 @@ ShClassDefinition >> removeExtensionAt: aSymbol [
 	extensionData removeKey: aSymbol ifAbsent: [ ]
 ]
 
+{ #category : 'replacing' }
+ShClassDefinition >> replaceClasses: aDictionary [
+	"Refer to the replacement of the classes that aDictionary maps, when a class modification replaces them: the superclass, and the classes in the data of the builder enhancers, such as the traits"
+
+	superclass ifNotNil: [ :aClass | aDictionary at: aClass ifPresent: [ :replacement | self superclass: replacement ] ].
+	ShDefaultBuilderEnhancer allSubclassesDo: [ :enhancerClass | enhancerClass replaceClasses: aDictionary in: self ]
+]
+
 { #category : 'accessing' }
 ShClassDefinition >> sharedPools [
 	"The names of the shared pools"
@@ -403,7 +425,7 @@ ShClassDefinition >> slots [
 ShClassDefinition >> slots: aCollection [
 	"A collection of slots or of their names"
 
-	slots := aCollection collect: [ :slot | slot asSlot ] as: Array
+	slots := aCollection collect: [ :slot | self own: slot asSlot ] as: Array
 ]
 
 { #category : 'private' }

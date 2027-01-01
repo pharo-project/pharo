@@ -7,8 +7,6 @@ See ShDefaultBuilderEnhancer for a default implementation.
 
 I can be used directly to create anonymous classes, but it is better if you use the anonymous class installer.
 
-I also can compare the old class with the configured new class to calculate the required changes.
-
 I'm responsible to build class expressed with the fluid syntax.
 
 ```st
@@ -40,10 +38,7 @@ Class {
 		'oldClass',
 		'oldMetaclass',
 		'builderEnhancer',
-		'changeComparers',
-		'changes',
 		'superclassResolver',
-		'inRemake',
 		'sourcesManager',
 		'definition'
 	],
@@ -65,16 +60,6 @@ ShiftClassBuilder class >> setDefaultBuilderEnhancer: aClass [
 	BuilderEnhancer := aClass
 ]
 
-{ #category : 'changes' }
-ShiftClassBuilder >> addChange: aChange [
-	changes add: aChange
-]
-
-{ #category : 'changes' }
-ShiftClassBuilder >> addChangeComparer: aChangeComparer [
-	changeComparers add: aChangeComparer
-]
-
 { #category : 'accessing' }
 ShiftClassBuilder >> allSlots [
 
@@ -92,35 +77,8 @@ ShiftClassBuilder >> beExtension [
 { #category : 'building' }
 ShiftClassBuilder >> build [
 
-	self tryToFillOldClass.
-	self detectBuilderEnhancer.
-	self builderEnhancer validateRedefinition: self oldClass.
-
-	self validateSuperclass.
-	self compareWithOldClass.
-
-	"If this is the first build, when building a class.
-	We need to check if there is no conflicts with existing subclasses.
-	If we are in a remake, it have been done when building the superclass modified before."
-
-	self isInRemake ifFalse: [ self validateSlotsOfSubclasses ].
-
-	self createMetaclass.
-	self createClass.
-
-	self createSharedVariables.
-
-	self installSlotsAndVariables.
-
-	self oldClass ifNotNil: [ :old |
-			"I do not like this check. We do it because #duplicateClassWithNewName: is using the builder to make a new class but defining an old class that does nto have the same name to copy all methods.
-			This seems bad to me because them we do not announce any method creation while we create methods."
-			old name = newClass name ifTrue: [ newClass basicTag: old packageTag ].
-			self builderEnhancer compileMethodsFor: self ].
-
-	self builderEnhancer afterMethodsCompiled: self.
-
-	^ newClass
+	self prepareToBuild.
+	^ self buildPrepared
 ]
 
 { #category : 'accessing' }
@@ -133,19 +91,31 @@ ShiftClassBuilder >> buildEnvironment: anObject [
 	self definition buildEnvironment: anObject
 ]
 
+{ #category : 'building' }
+ShiftClassBuilder >> buildPrepared [
+	"Build the class once I am prepared (#prepareToBuild): the installer prepares me to know whether I build a new class"
+
+	"If this is the first build, when building a class.
+	We need to check if there is no conflicts with existing subclasses."
+
+	self validateSlotsOfSubclasses.
+
+	self createClasses.
+
+	self oldClass ifNotNil: [ :old |
+		"I do not like this check. We do it because #duplicateClassWithNewName: is using the builder to make a new class but defining an old class that does nto have the same name to copy all methods.
+			This seems bad to me because them we do not announce any method creation while we create methods."
+		old name = newClass name ifTrue: [ newClass basicTag: old packageTag ].
+		self builderEnhancer compileMethodsFor: self ].
+
+	self builderEnhancer afterMethodsCompiled: self.
+
+	^ newClass
+]
+
 { #category : 'accessing' }
 ShiftClassBuilder >> builderEnhancer [
 	^ builderEnhancer ifNil: [ self detectBuilderEnhancer ]
-]
-
-{ #category : 'accessing' }
-ShiftClassBuilder >> changeComparers [
-	^ changeComparers
-]
-
-{ #category : 'accessing' }
-ShiftClassBuilder >> changes [
-	^ changes
 ]
 
 { #category : 'accessing' }
@@ -190,19 +160,17 @@ ShiftClassBuilder >> commentStamp: anObject [
 	self definition commentStamp: anObject
 ]
 
-{ #category : 'changes' }
-ShiftClassBuilder >> compareWithOldClass [
-	"Comparing changes only needs to be done when updating (rebuilding) and existing class"
-	self isRebuild ifFalse: [ ^ self ].
-	
-	changeComparers do: [ :e | e compareClass: oldClass with: self ].
-	changes isEmpty ifTrue: [ ShNoChangesInClass signal ]
-]
-
 { #category : 'compiling' }
 ShiftClassBuilder >> compileMethods [
 
-	(ShMethodRecompiler from: self oldClass to: newClass) recompile.
+	self compileMethodsWith: (ShMethodRecompiler from: self oldClass to: newClass)
+]
+
+{ #category : 'compiling' }
+ShiftClassBuilder >> compileMethodsWith: aMethodRecompiler [
+	"Give the new class the methods of the old class, copied or compiled again by aMethodRecompiler"
+
+	aMethodRecompiler recompile.
 	newClass removeNonexistentSelectorsFromProtocols
 ]
 
@@ -244,6 +212,16 @@ ShiftClassBuilder >> createClass [
 		self newClass commentSourcePointer: self oldClass commentSourcePointer ].
 
 	self builderEnhancer classCreated: self
+]
+
+{ #category : 'building' }
+ShiftClassBuilder >> createClasses [
+	"Create the new class and its metaclass, without their methods"
+
+	self createMetaclass.
+	self createClass.
+	self createSharedVariables.
+	self installSlotsAndVariables
 ]
 
 { #category : 'building' }
@@ -360,11 +338,6 @@ ShiftClassBuilder >> fluidInstall [
 	^ self install
 ]
 
-{ #category : 'testing' }
-ShiftClassBuilder >> hasToMigrateInstances [
-	^ self changes anySatisfy: [ :e | e hasToMigrateInstances ]
-]
-
 { #category : 'initialization' }
 ShiftClassBuilder >> initialize [
 
@@ -372,12 +345,7 @@ ShiftClassBuilder >> initialize [
 
 	self useStrictSuperclass.
 
-	definition := ShClassDefinition new.
-
-	changeComparers := OrderedCollection new.
-	changes := Set new.
-
-	inRemake := false
+	definition := ShClassDefinition new
 ]
 
 { #category : 'actions' }
@@ -385,6 +353,15 @@ ShiftClassBuilder >> install [
 	"Install the class in the system environment"
 
 	^ ShiftClassInstaller new makeWithBuilder: self
+]
+
+{ #category : 'compiling' }
+ShiftClassBuilder >> installMethodsWith: aMethodRecompiler [
+	"Give the new class, which replaces the old class, the methods of the old class, copied or compiled again by aMethodRecompiler, then the methods that the builder enhancer adds"
+
+	newClass basicTag: oldClass packageTag.
+	self compileMethodsWith: aMethodRecompiler.
+	self builderEnhancer afterMethodsCompiled: self
 ]
 
 { #category : 'building' }
@@ -409,22 +386,8 @@ ShiftClassBuilder >> installingEnvironment: anObject [
 ]
 
 { #category : 'testing' }
-ShiftClassBuilder >> instancesHasShrinked [
-	
-	^ self changes anySatisfy: [ :e | e instancesHasShrinked ]
-]
-
-{ #category : 'testing' }
 ShiftClassBuilder >> isExtension [
 	^ self metaSuperclass isKindOf: Extension class
-]
-
-{ #category : 'testing' }
-ShiftClassBuilder >> isInRemake [
-
-	"If the builder is in remake (when propagating changes to subclasses)"
-
-	^ inRemake
 ]
 
 { #category : 'testing' }
@@ -451,11 +414,6 @@ ShiftClassBuilder >> layoutClass [
 { #category : 'accessing' }
 ShiftClassBuilder >> layoutClass: aLayoutClass [
 	self definition layoutClass: aLayoutClass
-]
-
-{ #category : 'accessing' }
-ShiftClassBuilder >> markIsInRemake [
-	inRemake := true
 ]
 
 { #category : 'accessing' }
@@ -497,11 +455,6 @@ ShiftClassBuilder >> newMetaclass [
 	^ newMetaclass
 ]
 
-{ #category : 'changes' }
-ShiftClassBuilder >> notifyChanges [
-	changes do: #announceChanges
-]
-
 { #category : 'accessing' }
 ShiftClassBuilder >> oldClass [
 	^ oldClass
@@ -530,14 +483,19 @@ ShiftClassBuilder >> package: aString [
 	self definition package: aString
 ]
 
+{ #category : 'building' }
+ShiftClassBuilder >> prepareToBuild [
+	"Find the class I replace, the enhancer that applies to my definition, and validate it"
+
+	self tryToFillOldClass.
+	self detectBuilderEnhancer.
+	self builderEnhancer validateRedefinition: self oldClass.
+	self validateSuperclass
+]
+
 { #category : 'private' }
 ShiftClassBuilder >> privateSlots: aCollection [
 	self definition slots: aCollection
-]
-
-{ #category : 'changes' }
-ShiftClassBuilder >> propagateChangesTo: anotherBuilder [
-	changes do: [ :e | e propagateToSubclasses: anotherBuilder ]
 ]
 
 { #category : 'accessing' }

@@ -14,7 +14,14 @@ Class {
 
 { #category : 'notifications' }
 ShiftAnonymousClassInstaller >> announceModificationOf: aClass from: anAnnouncementCopy [
-	"An anonymous class is not announced, as in #notifyChanges"
+	"An anonymous class is not announced"
+]
+
+{ #category : 'building' }
+ShiftAnonymousClassInstaller >> bindMethodsOf: aClass [
+	"An anonymous class has no binding in the environment"
+
+	
 ]
 
 { #category : 'accessing' }
@@ -28,10 +35,6 @@ ShiftAnonymousClassInstaller >> installInEnvironment: newClass [
 
 { #category : 'building' }
 ShiftAnonymousClassInstaller >> installSubclassInSuperclass: newClass [
-]
-
-{ #category : 'notifications' }
-ShiftAnonymousClassInstaller >> notifyChanges [
 ]
 
 { #category : 'building' }

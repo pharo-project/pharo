@@ -649,3 +649,24 @@ ExtensionTest >> test37AliasFollowsTheRecompiledMethod [
 
 	self assert: (pointClass new perform: selector) equals: 2
 ]
+
+{ #category : 'tests - semantic' }
+ExtensionTest >> testRebuiltExtensionKeepsThePackagesThatImportIt [
+
+	| rebuilt |
+	self compile: 'extensionMethod ^ 42' on: extensionOnObject.
+	userPackage addExtensionImport: extensionOnObject.
+
+	rebuilt := ((Extension << #ExtensionOfObject)
+		            extendedClass: objectClass;
+		            classSlots: #( aSlot );
+		            installingEnvironment: environment;
+		            package: definerPackage)
+		           sourcesManager: NoSourcesManager new;
+		           install.
+	self compile: 'newExtensionMethod ^ 73' on: rebuilt.
+	self compile: 'userMethod ^ self newExtensionMethod' on: userClass.
+
+	self assertCollection: rebuilt userPackages hasSameElements: { userPackage }.
+	self assert: (userClass new perform: #userMethod) equals: 73
+]

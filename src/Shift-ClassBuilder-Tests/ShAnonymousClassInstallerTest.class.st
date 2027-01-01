@@ -7,6 +7,25 @@ Class {
 }
 
 { #category : 'tests' }
+ShAnonymousClassInstallerTest >> testModifyingAnAnonymousClassMigratesItsInstances [
+
+	| anonymous instance |
+	anonymous := ShiftAnonymousClassInstaller make: [ :builder |
+		             builder
+			             superclass: Object;
+			             slots: #( a ) ].
+	instance := anonymous new.
+	instance instVarAt: 1 put: 3.
+
+	ShiftAnonymousClassInstaller update: anonymous to: [ :builder | builder slots: #( z a ) ].
+
+	self assert: instance class identicalTo: anonymous.
+	self assert: (instance instVarNamed: #a) equals: 3.
+	self assert: anonymous isAnonymous.
+	self deny: (Object subclasses includes: anonymous)
+]
+
+{ #category : 'tests' }
 ShAnonymousClassInstallerTest >> testSubclasses [
 
 	| aSubClass |

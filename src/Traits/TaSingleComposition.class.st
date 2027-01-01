@@ -50,6 +50,14 @@ TaSingleComposition >> compiledMethodAt: aSelector [
 ]
 
 { #category : 'copying' }
+TaSingleComposition >> copyReplacingTraits: aDictionary [
+
+	^ self copy
+		  inner: (inner copyReplacingTraits: aDictionary);
+		  yourself
+]
+
+{ #category : 'copying' }
 TaSingleComposition >> copyWithoutTrait: aTrait [
 	"My inner composition can be a sum of traits, as in (T1 + T2) - { #foo }. So I remove the trait from it and keep my own operation on the traits that are left."
 

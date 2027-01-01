@@ -15,6 +15,7 @@ See that I should never be referenced directly, only through the accessor
 in Smalltalk or in any class in the system. 
 
 The block passed is used to configure the builder. Check ShiftClassBuilder to see the available messages.
+When the class replaces an existing class, a ShClassModification modifies it with the classes that refer to it.
 
 I have a subclass to anonymous generate classes, without registering in the environment. 
 "
@@ -57,18 +58,6 @@ ShiftClassInstaller class >> example [
 { #category : 'building' }
 ShiftClassInstaller class >> make: aBlock [
 	^ self new make:aBlock
-]
-
-{ #category : 'building' }
-ShiftClassInstaller class >> remake: aClass basedOn: aBuilder [
-	"This sets #markIsInRemake, used by the classBuilder when updating subclasses and Traits users"
-	self new
-		make: [ :anotherBuilder |
-			anotherBuilder fillFor: aClass.
-			anotherBuilder installingEnvironment: aBuilder installingEnvironment.
-			anotherBuilder buildEnvironment: aBuilder buildEnvironment.
-			anotherBuilder markIsInRemake.
-			aBuilder propagateChangesTo: anotherBuilder ]
 ]
 
 { #category : 'modifying in place' }
@@ -142,6 +131,13 @@ ShiftClassInstaller >> announceModificationOf: aClass from: anAnnouncementCopy [
 		classModificationAppliedTo: aClass
 ]
 
+{ #category : 'building' }
+ShiftClassInstaller >> bindMethodsOf: aClass [
+	"aClass is built to replace the class of the same name: its methods use the binding of this name in the environment, as the methods compiled in an installed class do"
+
+	self updateBindings: (aClass environment bindingOf: aClass name) of: aClass
+]
+
 { #category : 'accessing' }
 ShiftClassInstaller >> builder [
 	^ builder
@@ -169,52 +165,9 @@ ShiftClassInstaller >> comment: newClass [
 	builder comment ifNotNil: [ newClass comment: builder comment stamp: builder commentStamp ]
 ]
 
-{ #category : 'copying' }
-ShiftClassInstaller >> copyObject: oldObject to: newClass [
-
-	| newObject |
-	newObject := (newClass isVariable and: [ self oldClass isVariable ])
-		             ifTrue: [
-			             | createdObject |
-			             createdObject := newClass basicNew: oldObject basicSize.
-			             "Copying the variabls"
-			             1 to: oldObject basicSize do: [ :offset | createdObject basicAt: offset put: (oldObject basicAt: offset) ].
-			             createdObject ]
-		             ifFalse: [ newClass basicNew ].
-
-	"first initialize all hidden slots"
-	newClass classLayout allSlots
-		reject: [ :aSlot | aSlot isVisible ]
-		thenDo: [ :newHiddenSlot |
-			newHiddenSlot initialize: newObject.
-			oldObject class slotNamed: newHiddenSlot name ifFound: [ :oldSlot | newHiddenSlot write: (oldSlot read: oldObject) to: newObject ] ].
-
-	"the initialize all visible slots"
-	newClass allSlots do: [ :newSlot |
-		newSlot initialize: newObject.
-		oldObject class slotNamed: newSlot name ifFound: [ :oldSlot |
-			newSlot write: (oldSlot read: oldObject) to: newObject ] ].
-
-	"Clearing the readonly-ness in the old objects so the become is able to work"
-	oldObject setIsReadOnlyObject: false.
-
-	^ newObject
-]
-
 { #category : 'initialization' }
 ShiftClassInstaller >> fillFor: aClassOrTrait [
 	builder fillFor: aClassOrTrait
-]
-
-{ #category : 'building' }
-ShiftClassInstaller >> fixSlotScope: newClass [
-	newClass superclass ifNil: [ ^ self ].
-	newClass classLayout slotScope ifEmpty: [ ^ self ].
-
-	newClass superclass classLayout slotScope == newClass classLayout slotScope parentScope
-		ifFalse: [ newClass classLayout slotScope parentScope: newClass superclass classLayout slotScope ].
-
-	self assert: newClass superclass classLayout slotScope == newClass classLayout slotScope parentScope
 ]
 
 { #category : 'initialization' }
@@ -257,58 +210,35 @@ ShiftClassInstaller >> installingEnvironment: anEnvironment [
 	builder installingEnvironment: anEnvironment
 ]
 
-{ #category : 'migrating' }
-ShiftClassInstaller >> invalidateBlockClosuresWithReceivers: receivers [
-	| blocksToInvalidate errorCompiledBlock |
-	blocksToInvalidate := OrderedCollection streamContents: 
-					[:s |
-					| receiverSet |
-					receiverSet := receivers asIdentitySet.
-					FullBlockClosure allSubInstancesDo: 
-							[:aBlock |
-							(receiverSet includes: aBlock receiver) ifTrue: [s nextPut: aBlock]]].
-	blocksToInvalidate ifEmpty: [^self].
-	errorCompiledBlock := 
-			[self error: 'Receiver is invalid. Original Block cannot be evaluated']
-					compiledBlock.
-	blocksToInvalidate do: [:e | e compiledBlock: errorCompiledBlock]
-]
-
 { #category : 'building' }
 ShiftClassInstaller >> make [
+	"A class that replaces an existing class is a class modification: see ShClassModification"
+
 	| newClass |
 
-	[
-		newClass := builder build.
+	builder prepareToBuild.
+	builder isRebuild ifTrue: [ ^ (ShClassModification installer: self) apply ].
 
-		self installInEnvironment: newClass.
+	newClass := builder buildPrepared.
 
-		self installSubclassInSuperclass: newClass.
+	self installInEnvironment: newClass.
 
-		builder builderEnhancer beforeMigratingClass: builder installer: self.
+	self installSubclassInSuperclass: newClass.
 
-		builder builderEnhancer migrateToClass: newClass installer: self.
+	"No class is replaced, but the enhancers of before Pharo 15 got this message for a new class too"
+	builder builderEnhancer beforeMigratingClass: builder installer: self.
 
-		builder builderEnhancer afterMigratingClass: builder installer: self.
+	newClass class initializeSlots: newClass.
 
-		builder builderEnhancer propagateChangesToRelatedClasses: newClass builder: builder.
-		
-		"In the case we update the trait composition of the class, we might have to remove empty protocols. We do that after rebuilding the dictionaries so that all selectors are present."
+	self tellEnhancerAfterInstalling: (ShClassChange builder: builder oldDefinition: nil).
 
-		newClass removeEmptyProtocols.
-		newClass class removeEmptyProtocols.
-		
-	] on: ShNoChangesInClass do:[
-		"If there are no changes in the building, I am not building or replacing nothing"
-		newClass := self oldClass.
-	].
+	newClass removeEmptyProtocols.
+	newClass class removeEmptyProtocols.
 
 	self recordSuperclassBindingIn: newClass.
 	self storeSourceCodeOf: newClass.
 	self updatePackage: newClass.
 	self comment: newClass.
-
-	self notifyChanges.
 
 	^ newClass
 ]
@@ -328,82 +258,12 @@ ShiftClassInstaller >> makeWithBuilder: aBuilder [
 	^ self make
 ]
 
-{ #category : 'migrating' }
-ShiftClassInstaller >> migrateClassTo: newClass [
-	| slotsToMigrate oldClassVariables newClassVariables|
-
-	"A new class has nothing to migrate, but its class-side slots initialize it, as new initializes the slots of an instance"
-	builder isRebuild ifFalse: [ ^ newClass class initializeSlots: newClass ].
-	self assert: newClass isNotNil.
-
-	self oldClass superclass removeSubclass: self oldClass.
-
-	newClass subclasses: self oldClass subclasses.
-
-	slotsToMigrate := newClass class allSlots reject:[:e | builder builderEnhancer hasToSkipSlot: e ].
-	slotsToMigrate do: [ :newSlot | 
-		"the slot might need to initialize the new class"
-		newSlot wantsInitialization ifTrue: [ newSlot initialize: newClass ].
-		self oldClass class slotNamed: newSlot name ifFound: [ :oldSlot | newSlot write: (oldSlot read: self oldClass) to: newClass ] ].
-
-	oldClassVariables := OrderedCollection new.
-	newClassVariables := OrderedCollection new.
-
-	self oldClass classVariables do: [ :oldVar | | newVar |
-		(newClass hasClassVarNamed: oldVar key)
-			ifTrue: [
-				newVar := newClass classVariableNamed: oldVar key.
-				newVar write: oldVar read.
-				newClassVariables add: newVar.
-				oldClassVariables add: oldVar. ]].
-
-	[
-		(self builder hasToMigrateInstances)
-			ifTrue: [ builder builderEnhancer migrateInstancesTo: newClass installer: self ].
-
-		{ self oldClass. builder oldMetaclass } , oldClassVariables asArray
-			elementsForwardIdentityTo: { newClass. builder newMetaclass }, newClassVariables asArray.
-
-		self fixSlotScope: newClass.
-		self fixSlotScope: newClass class.
-
-		newClass classPool rehash.
-	] valueUninterruptably
-]
-
-{ #category : 'migrating' }
-ShiftClassInstaller >> migrateInstancesTo: newClass [
-	| oldObjects newObjects readOnlyOldObjectsFlags |
-	
-	builder isRebuild ifFalse: [^ self].
-	oldObjects := self oldClass allInstances.
-	oldObjects ifEmpty: [ ^ self ].
-
-	readOnlyOldObjectsFlags := OrderedCollection new: oldObjects size.
-
-	newObjects := oldObjects collect: [ :e |
-		(readOnlyOldObjectsFlags add: e isReadOnlyObject).
-		self copyObject: e to: newClass ].
-	
-	builder instancesHasShrinked 
-		ifTrue: [ self invalidateBlockClosuresWithReceivers: oldObjects ].
-	
-	oldObjects elementsForwardIdentityTo: newObjects copyHash: true.
-
-	newObjects with: readOnlyOldObjectsFlags do: [ :anObject :aFlag | anObject setIsReadOnlyObject: aFlag ]
-]
-
 { #category : 'private' }
 ShiftClassInstaller >> modified: aClass from: anAnnouncementCopy [
 	"aClass was modified in place: write its definition in the sources and announce it, as when it is rebuilt"
 
 	self storeSourceCodeOf: aClass.
 	self announceModificationOf: aClass from: anAnnouncementCopy
-]
-
-{ #category : 'notifications' }
-ShiftClassInstaller >> notifyChanges [
-	builder notifyChanges
 ]
 
 { #category : 'accessing' }
@@ -536,6 +396,26 @@ ShiftClassInstaller >> sourcesManager [
 ShiftClassInstaller >> storeSourceCodeOf: newClass [
 
 	self sourcesManager ifNotNil: [ :instance | instance writeClassCreation: newClass ]
+]
+
+{ #category : 'building' }
+ShiftClassInstaller >> tellEnhancerAfterInstalling: aClassChange [
+	"See #tellEnhancerBeforeReplacing: for the second message"
+
+	| enhancer |
+	enhancer := aClassChange builder builderEnhancer.
+	enhancer afterInstallingClass: aClassChange.
+	enhancer afterMigratingClass: aClassChange builder installer: self
+]
+
+{ #category : 'building' }
+ShiftClassInstaller >> tellEnhancerBeforeReplacing: aClassChange [
+	"The second message is the one that the builder enhancers got before Pharo 15: some may still define it, such as the ones of a package that is loaded after this one"
+
+	| enhancer |
+	enhancer := aClassChange builder builderEnhancer.
+	enhancer beforeReplacingClass: aClassChange.
+	enhancer beforeMigratingClass: aClassChange builder installer: self
 ]
 
 { #category : 'building' }

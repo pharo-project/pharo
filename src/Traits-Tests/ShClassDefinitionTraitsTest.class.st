@@ -39,3 +39,33 @@ ShClassDefinitionTraitsTest >> testTraitCompositionsAreCompared [
 		 traitComposition: trait - { #foo };
 		 yourself)
 ]
+
+{ #category : 'tests' }
+ShClassDefinitionTraitsTest >> testTraitsAreReplacedInTheOperationsOfAComposition [
+	"A class modification replaces the traits that it rebuilds"
+
+	| trait otherTrait newTrait |
+	trait := self newTrait: #TShDefinitionTrait with: #( a ).
+	otherTrait := self newTrait: #TShOtherDefinitionTrait with: #(  ).
+	newTrait := self newTrait: #TShNewDefinitionTrait with: #( a ).
+
+	{
+		[ :each | each asTraitComposition ].
+		[ :each | each - { #foo } ].
+		[ :each | each @ { (#bar -> #foo) } ].
+		[ :each | each -- #a ].
+		[ :each | otherTrait + each ].
+		[ :each | otherTrait + each withPrecedenceOf: each ] } do: [ :compositionWith |
+			| definition |
+			definition := ShClassDefinition new
+				              traitComposition: (compositionWith value: trait);
+				              classTraitComposition: (compositionWith value: trait) classComposition;
+				              yourself.
+
+			definition replaceClasses: {
+				(trait -> newTrait).
+				(trait class -> newTrait class) } asDictionary.
+
+			self assert: definition traitComposition equals: (compositionWith value: newTrait) asTraitComposition.
+			self assert: definition classTraitComposition equals: (compositionWith value: newTrait) classComposition ]
+]

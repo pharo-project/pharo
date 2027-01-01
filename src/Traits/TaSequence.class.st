@@ -104,6 +104,12 @@ TaSequence >> compiledMethodAt: aSelector [
 ]
 
 { #category : 'copying' }
+TaSequence >> copyReplacingTraits: aDictionary [
+
+	^ self class withAll: (members collect: [ :member | member copyReplacingTraits: aDictionary ])
+]
+
+{ #category : 'copying' }
 TaSequence >> copyTraitExpression [
 	^ self class withAll: (members collect: [:each | each copyTraitExpression])
 ]

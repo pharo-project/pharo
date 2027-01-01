@@ -24,6 +24,14 @@ TaPrecedenceComposition >> classComposition [
 ]
 
 { #category : 'copying' }
+TaPrecedenceComposition >> copyReplacingTraits: aDictionary [
+
+	^ (super copyReplacingTraits: aDictionary)
+		  preferedTrait: (preferedTrait copyReplacingTraits: aDictionary);
+		  yourself
+]
+
+{ #category : 'copying' }
 TaPrecedenceComposition >> copyTraitExpression [
 
 	^ (self class withAll: (members collect: [:each | each copyTraitExpression]))

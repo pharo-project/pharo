@@ -60,6 +60,25 @@ ObservableSlotTest >> testIsObservableSlot [
 ]
 
 { #category : 'tests' }
+ObservableSlotTest >> testMigratedInstanceKeepsItsSubscribers [
+
+	| classFactory class newValue |
+	classFactory := ClassFactoryForTestCase environment: self class environment.
+	[
+		class := classFactory make: [ :builder |
+			         builder
+				         superclass: ObservablePoint;
+				         slots: #( z ) ].
+		point := class new.
+		point property: #x whenChangedDo: [ :new | newValue := new ].
+
+		class addSlot: #w asSlot.
+		point x: 17.
+
+		self assert: newValue equals: 17 ] ensure: [ classFactory cleanUp ]
+]
+
+{ #category : 'tests' }
 ObservableSlotTest >> testObservableSlotAssignReturnsValue [
 	"When assigning to a Observable Slot, the return value should be the value"
 	self assert: (point xReturn: 299) equals: 299
