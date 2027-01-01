@@ -47,18 +47,34 @@ ReModifiesCollectionRule class >> uniqueIdentifierName [
 { #category : 'running' }
 ReModifiesCollectionRule >> basicCheck: aNode [
 
-	| blockIndices |
+	| blockIndices keyOrIndexArgPosition |
 	aNode isMessage ifFalse: [ ^ false ].
 	blockIndices := iterationBlockIndices
 		                at: aNode selector
 		                ifAbsent: [ ^ false ].
+	keyOrIndexArgPosition := self indexOrKeyArgumentPositionFor: aNode selector.
 	^ blockIndices anySatisfy: [ :index |
-		  | blockNode |
+		  | blockNode safeKeyNode |
 		  blockNode := aNode arguments at: index.
 		  blockNode isBlock and: [
+			  safeKeyNode := (keyOrIndexArgPosition notNil and: [
+				                  blockNode arguments size >= keyOrIndexArgPosition ])
+				                 ifTrue: [ blockNode arguments at: keyOrIndexArgPosition ]
+				                 ifFalse: [ nil ].
 			  self
 				  modifiesCollection: aNode receiver
-				  inAnyStatement: blockNode body statements ] ]
+				  inAnyStatement: blockNode body statements
+				  ignoringAtPutKey: safeKeyNode ] ]
+]
+
+{ #category : 'private' }
+ReModifiesCollectionRule >> indexOrKeyArgumentPositionFor: aSelector [
+
+	(#( #collectWithIndex: #doWithIndex: #withIndexCollect: #withIndexDo: ) includes: aSelector)
+		ifTrue: [ ^ 2 ].
+	(#( #keysAndValuesDo: #keysDo: ) includes: aSelector)
+		ifTrue: [ ^ 1 ].
+	^ nil
 ]
 
 { #category : 'initialization' }
@@ -133,11 +149,23 @@ ReModifiesCollectionRule >> modificationSelectors [
 { #category : 'private' }
 ReModifiesCollectionRule >> modifiesCollection: aCollectionNode inAnyStatement: aStatementCollection [
 
+	^ self
+		  modifiesCollection: aCollectionNode
+		  inAnyStatement: aStatementCollection
+		  ignoringAtPutKey: nil
+]
+
+{ #category : 'private' }
+ReModifiesCollectionRule >> modifiesCollection: aCollectionNode inAnyStatement: aStatementCollection ignoringAtPutKey: aVariableNode [
+
 	aStatementCollection do: [ :statement |
 		statement nodesDo: [ :node |
 			(node isMessage and: [
 				 node receiver = aCollectionNode and: [
-					 self modificationSelectors includes: node selector ] ])
+					 (self modificationSelectors includes: node selector) and: [
+						 (node selector == #at:put: and: [
+							  aVariableNode notNil and: [
+								  node arguments first = aVariableNode ] ]) not ] ] ])
 				ifTrue: [ ^ true ] ] ].
 
 	^ false

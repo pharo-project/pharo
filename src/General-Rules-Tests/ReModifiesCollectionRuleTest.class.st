@@ -50,6 +50,25 @@ ReModifiesCollectionRuleTest >> testRuleNotViolatedWithNestedIteration [
 ]
 
 { #category : 'tests' }
+ReModifiesCollectionRuleTest >> testRuleNotViolatedWhenReplacingAtIteratedIndexOrKey [
+
+	#(
+		'col withIndexDo: [ :each :i | col at: i put: each * 10 ]'
+		'col doWithIndex: [ :each :i | col at: i put: each + 1 ]'
+		'col collectWithIndex: [ :each :i | col at: i put: each + 1. each ]'
+		'col withIndexCollect: [ :each :i | col at: i put: each + 1. each ]'
+		'dict keysAndValuesDo: [ :k :v | dict at: k put: v * 10 ]'
+		'dict keysDo: [ :k | dict at: k put: 0 ]'
+	) withIndexDo: [ :expression :index |
+		| selector |
+		selector := ('safeMethod', index asString) asSymbol.
+		self generateMethod: selector asString, ' | col dict | col := #(1 2) copy. dict := Dictionary new. ', expression.
+		self
+			assert: (self myCritiquesOnMethod: self class >> selector) isEmpty
+			description: 'Expected no violation for: ', expression ]
+]
+
+{ #category : 'tests' }
 ReModifiesCollectionRuleTest >> testRuleNotViolatedWithReadAccess [
 
 	self generateMethod: 'method | col | col := #(1 2 3). col do: [ :each | col size ]'.
@@ -121,6 +140,7 @@ ReModifiesCollectionRuleTest >> testRuleWithDictionaryIterations [
 			'dict keysDo: [ :key | dict removeKey: key ifAbsent: [ ] ]'
 			'dict valuesDo: [ :value | dict at: #new put: value ]'
 			'dict keysAndValuesDo: [ :key :value | dict removeKey: key ifAbsent: [ ] ]'
+			'dict keysAndValuesDo: [ :key :value | dict at: #other put: value ]'
 		)
 		withSetup: '| dict | dict := Dictionary new.'
 ]
