@@ -211,3 +211,28 @@ FSSymlinkTest >> testSymbolicLinkTargetPath [
 			ensure: [ tempDir ensureDeleteAll ].
 
 ]
+
+
+{ #category : 'tests' }
+FSSymlinkTest >> testCanonicalizeCyclicSymlinkWithParent [
+
+	| tempDir status |
+	OSPlatform current isWindows ifTrue: [ ^ self ].
+
+	[
+		tempDir := FileReference newTempFilePrefix: 'testCyclicSymlinkParent' suffix: 'dir'.
+		tempDir ensureCreateDirectory.
+
+		"Self-referencing cycle through '..': loop -> loop/../x"
+		status := LibC uniqueInstance system: 'cd ', tempDir fullName, ' && ln -s loop/../x loop'.
+		self assert: status equals: 0.
+		self assert: (tempDir / 'loop/../y') canonicalize path equals: (tempDir / 'y') path.
+		self assert: (tempDir / 'loop') targetFileReference path equals: (tempDir / 'x') path.
+
+		"Mutual cycle through '..': p1 -> p2/../q, p2 -> p1/../q"
+		status := LibC uniqueInstance system: 'cd ', tempDir fullName, ' && ln -s p2/../q p1 && ln -s p1/../q p2'.
+		self assert: status equals: 0.
+		self assert: (tempDir / 'p1/../y') canonicalize path equals: (tempDir / 'y') path.
+		self assert: (tempDir / 'p1') targetFileReference path equals: (tempDir / 'q') path
+	] ensure: [ tempDir ifNotNil: [ tempDir ensureDeleteAll ] ]
+]
