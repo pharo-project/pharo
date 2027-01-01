@@ -11,7 +11,8 @@ Class {
 		'orderedTasks',
 		'dropIndicator',
 		'dropTargetIndex',
-		'taskTransfer'
+		'taskTransfer',
+		'keyboardFocusBeforeDrag'
 	],
 	#classVars : [
 		'MaximumButtons',
@@ -192,6 +193,7 @@ TaskbarMorph >> finishDrag [
 	| transfer |
 	transfer := taskTransfer ifNil: [ ^ self ].
 	taskTransfer := nil.
+	self giveKeyboardFocusBack.
 	transfer dropPosition ifNotNil: [ :position |
 		| targetIndex |
 		targetIndex := self taskIndexFor: position.
@@ -204,7 +206,19 @@ TaskbarMorph >> followTaskTransfer: aTransferMorph [
 	"A hand starts to drag a task. Finish the previous drag first, because I may not have stepped since its end."
 
 	self finishDrag.
+	keyboardFocusBeforeDrag := self activeHand keyboardFocus.
 	taskTransfer := aTransferMorph
+]
+
+{ #category : 'drag and drop' }
+TaskbarMorph >> giveKeyboardFocusBack [
+	"The task transfer takes the keyboard focus to catch Escape. Do nothing if another morph took it since."
+
+	| focus hand |
+	focus := keyboardFocusBeforeDrag ifNil: [ ^ self ].
+	keyboardFocusBeforeDrag := nil.
+	hand := self activeHand.
+	(hand keyboardFocus isNil and: [ focus isInWorld ]) ifTrue: [ hand newKeyboardFocus: focus ]
 ]
 
 { #category : 'event handling' }

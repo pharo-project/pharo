@@ -185,6 +185,18 @@ TaskbarDragAndDropTest >> testDragBetweenTwoStepsMovesTheTask [
 ]
 
 { #category : 'tests' }
+TaskbarDragAndDropTest >> testDragGivesTheKeyboardFocusBack [
+
+	| morph |
+	self addWindows: 2.
+	morph := Morph new.
+	world addMorph: morph.
+	hand newKeyboardFocus: morph.
+	self drag: '1' to: (self rightOf: '2').
+	self assert: hand keyboardFocus identicalTo: morph
+]
+
+{ #category : 'tests' }
 TaskbarDragAndDropTest >> testDropInTheWorldMovesTheTask [
 
 	self addWindows: 5.
