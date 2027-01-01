@@ -28,6 +28,13 @@ MetacelloPackageLoadDirective >> hash [
 	^ self packageName hash
 ]
 
+{ #category : 'testing' }
+MetacelloPackageLoadDirective >> isFromPharoVersion [
+	"Whether my package comes from the Pharo version (see MetacelloPharoVersion)"
+
+	^ self repositorySpecs anySatisfy: [ :each | each description = MetacelloPharoVersion repositoryDescription ]
+]
+
 { #category : 'printing' }
 MetacelloPackageLoadDirective >> label [
 	"A package read from a baseline already in the image has no repository"

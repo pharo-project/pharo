@@ -185,7 +185,7 @@ MetacelloInteractiveResolver >> visitProjectReference: aProjectReferenceSpec [
 			self prepare: toLoad registering: registration about: requester ifFail: [ ^ self ].
 			project := resolution add: (MetacelloResolvedProject projectSpec: toLoad) ]
 		ifNotNil: [
-			(project projectSpec hasLoadConflicts: toLoad) ifTrue: [
+			(project isAtVersionOf: toLoad) ifFalse: [
 				self prepare: toLoad registering: registration about: requester ifFail: [ ^ self ].
 				project changeVersionTo: toLoad.
 				changed := true ] ].
@@ -193,7 +193,8 @@ MetacelloInteractiveResolver >> visitProjectReference: aProjectReferenceSpec [
 	project requestedBy: requester spec: (reference copy
 		 loads: (registered loadListForVersion: project version);
 		 yourself).
-	(changed or: [ project loadList asSet ~= loadsBefore ]) ifTrue: [ self visitReferencesOf: project ]
+	"Visit its references only when there is something new to visit, or to report a cycle"
+	(changed or: [ project loadList asSet ~= loadsBefore or: [ self path includes: project ] ]) ifTrue: [ self visitReferencesOf: project ]
 ]
 
 { #category : 'visiting' }
