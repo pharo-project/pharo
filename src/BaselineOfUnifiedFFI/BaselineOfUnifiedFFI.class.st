@@ -26,9 +26,9 @@ BaselineOfUnifiedFFI >> baseline: spec [
 				package: 'UnifiedFFI-Tests' with: [ spec requires: #( 'UnifiedFFI' 'System-OSEnvironments' 'Flashback' ) ].
 
 			spec
-				group: 'default' with: #( 'core' );
+				group: 'default' with: #( 'Core' );
 				group: 'minimal' with: #( 'UnifiedFFI' 'System-OSEnvironments' );
-				group: 'core' with: #( 'minimal' 'Tests' );
+				group: 'Core' with: #( 'minimal' 'Tests' );
 				group: 'Tests' with: #( 'UnifiedFFI-Tests' 'System-OSEnvironments-Tests' ) ]
 ]
 
