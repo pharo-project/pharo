@@ -50,6 +50,11 @@ BaselineOfMorphicWidgets >> baseline: spec [
 		spec package: 'Morphic-Widgets-FastTable' with: [ spec requires: #( 'Morphic-Widgets' 'Regex' 'SortFunctions' ) ].
 		spec package: 'DarkBlueTheme' with: [ spec requires: #( 'Morphic-Widgets' ) ].
 
+		"Morphs to compare and join two texts"
+		spec package: 'Tool-Diff' with: [ spec requires: #( 'Morphic-Widgets' ) ].
+		"Morphs that help other projects to test their widgets"
+		spec package: 'Morphic-Testing-Support' with: [ spec requires: #( 'Morphic-Widgets' ) ].
+
 		spec package: 'Graphics-Icons-Tests' with: [ spec requires: #( 'Graphics-Icons' ) ].
 		spec package: 'Rubric-Tests' with: [ spec requires: #( 'Morphic-Widgets' ) ].
 		spec package: 'Morphic-Widgets-FastTable-Tests' with: [ spec requires: #( 'Morphic-Widgets-FastTable' ) ].

@@ -20,7 +20,9 @@ BaselineOfMorphicDesktop >> baseline: spec [
 
 		spec baseline: 'Settings'.
 		spec package: 'StartupPreferences' with: [ spec requires: #( 'Settings' ) ]. "This should move out of Morphic"
-		spec package: 'Native-Browser'.
+		spec baseline: 'UnifiedFFI' with: [ spec loads: 'minimal' ].
+		spec package: 'Native-Browser' with: [ spec requires: 'UnifiedFFI' ].
+		spec package: 'WebBrowser-Core' with: [ spec requires: 'UnifiedFFI' ].
 		"File drops on the desktop"
 		spec package: 'System-FileRegistry'.
 

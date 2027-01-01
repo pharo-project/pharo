@@ -41,9 +41,7 @@ BaselineOfUI >> baseline: spec [
 		"Spec 2 (base), using external configuration"
 		self specBase: spec.
 
-		spec package: 'Morphic-Widgets-Tree'.
-
-		spec package: 'WebBrowser-Core'  ]
+		spec package: 'Morphic-Widgets-Tree' ]
 ]
 
 { #category : 'actions' }
