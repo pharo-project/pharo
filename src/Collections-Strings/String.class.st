@@ -809,7 +809,7 @@ String >> asValidSelector [
 				ifFalse: [ 'v' , nonEmptyString ]
 		]
 	)
-) ifEmpty: [ 'v' ]), ((self isNotEmpty and: [ self last = $: ]) ifTrue: [ ':' ] ifFalse: [ #() ]) )asSymbol
+) ifEmpty: [ 'v' ]), ((self isNotEmpty and: [ self last = $: ]) ifTrue: [ ':' ] ifFalse: [ '' ]) )asSymbol
 ]
 
 { #category : 'converting' }
