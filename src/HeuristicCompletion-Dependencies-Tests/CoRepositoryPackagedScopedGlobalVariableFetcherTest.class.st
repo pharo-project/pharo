@@ -19,8 +19,8 @@ Class {
 		'aiGlobal1',
 		'aiGlobal2'
 	],
-	#category : 'HeuristicCompletion-Tests-Core',
-	#package : 'HeuristicCompletion-Tests',
+	#category : 'HeuristicCompletion-Dependencies-Tests-Core',
+	#package : 'HeuristicCompletion-Dependencies-Tests',
 	#tag : 'Core'
 }
 
