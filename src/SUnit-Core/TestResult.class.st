@@ -227,10 +227,10 @@ TestResult >> fileOutOn: aFileStream [
 	Errors:"
 	| printer |
 	printer := [:title :testCases |
-				aFileStream cr; nextPutAll: title; cr.
+				aFileStream nextPutAll: String newLine; nextPutAll: title; nextPutAll: String newLine.
 				testCases do: [:aTestCase|
 								aTestCase printOn: aFileStream.
-								aFileStream cr]].
+								aFileStream nextPutAll: String newLine]].
 
 	self printOn: aFileStream.
 	printer value: 'Failures:' value: self failures.

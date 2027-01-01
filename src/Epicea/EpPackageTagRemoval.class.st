@@ -25,5 +25,5 @@ EpPackageTagRemoval >> fileOutEntryOn: aWriteStream [
 		nextPutAll: ' fromPackage: '.
 	(ChunkWriteStream on: aWriteStream)
 		nextPut: self packageName;
-		cr
+		newLine
 ]
