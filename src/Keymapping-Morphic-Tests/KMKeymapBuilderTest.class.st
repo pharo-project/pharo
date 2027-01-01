@@ -192,3 +192,69 @@ KMKeymapBuilderTest >> testResetRemovesStalePragmaKeymaps [
 	self deny: ((KMRepository default categoryForName: #Testing) hasKeymapNamed: #pragmaShortcut).
 	self assert: ((KMRepository default categoryForName: #Testing) hasKeymapNamed: #manualShortcut)
 ]
+
+{ #category : 'tests' }
+KMKeymapBuilderTest >> testRemovingClassWithKeymapPragmaRemovesShortcutImmediately [
+
+	| tmpClass |
+	KMPragmaKeymapBuilder uniqueInstance reset.
+	tmpClass := Object << #TmpRemovedKeymapClassTest package: 'Keymapping-Morphic-Tests'; install.
+	[
+		tmpClass class compile: 'tmpRemovedClassKeymap: aBuilder
+	<keymap>
+	(aBuilder shortcut: #tmpRemovedClassShortcut)
+		category: #TestingRemovedClass
+		default: $k ctrl
+		do: [ :t | ]'.
+		self assert: ((KMRepository default categoryForName: #TestingRemovedClass) hasKeymapNamed: #tmpRemovedClassShortcut).
+
+		tmpClass removeFromSystem.
+		self deny: ((KMRepository default categoryForName: #TestingRemovedClass) hasKeymapNamed: #tmpRemovedClassShortcut) ]
+		ensure: [
+			tmpClass isObsolete ifFalse: [ tmpClass removeFromSystem ] ]
+]
+
+{ #category : 'tests' }
+KMKeymapBuilderTest >> testRemovingPragmaFromMethodRemovesShortcutImmediately [
+
+	KMPragmaKeymapBuilder uniqueInstance reset.
+	[
+		self class class compile: 'tmpRemovedPragmaKeymap: aBuilder
+	<keymap>
+	(aBuilder shortcut: #tmpRemovedPragmaShortcut)
+		category: #TestingRemovedPragma
+		default: $l ctrl
+		do: [ :t | ]'.
+		self assert: ((KMRepository default categoryForName: #TestingRemovedPragma) hasKeymapNamed: #tmpRemovedPragmaShortcut).
+
+		self class class compile: 'tmpRemovedPragmaKeymap: aBuilder
+	(aBuilder shortcut: #tmpRemovedPragmaShortcut)
+		category: #TestingRemovedPragma
+		default: $l ctrl
+		do: [ :t | ]'.
+		self deny: ((KMRepository default categoryForName: #TestingRemovedPragma) hasKeymapNamed: #tmpRemovedPragmaShortcut) ]
+		ensure: [
+			(self class class includesSelector: #tmpRemovedPragmaKeymap:) ifTrue: [
+				self class class removeSelector: #tmpRemovedPragmaKeymap: ] ]
+]
+
+{ #category : 'tests' }
+KMKeymapBuilderTest >> testResetRemovesPartialRegistrationsWhenLaterShortcutHasNoDefault [
+
+	| builder registration |
+	builder := KMPragmaKeymapBuilder new.
+	registration := PragmaMenuAndShortcutRegistration model: builder.
+	(registration shortcut: #partialValidShortcut)
+		category: #TestingPartial
+		default: $p ctrl
+		do: [ :receiver | ].
+	(registration shortcut: #partialMissingDefault)
+		category: #TestingPartial;
+		do: [ :receiver | ].
+
+	self should: [ builder interpretRegistration: registration ] raise: Error.
+	self assert: ((KMRepository default categoryForName: #TestingPartial) hasKeymapNamed: #partialValidShortcut).
+
+	builder reset.
+	self deny: ((KMRepository default categoryForName: #TestingPartial) hasKeymapNamed: #partialValidShortcut)
+]

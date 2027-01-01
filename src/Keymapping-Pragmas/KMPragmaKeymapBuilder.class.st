@@ -25,16 +25,36 @@ KMPragmaKeymapBuilder class >> initialize [
 ]
 
 { #category : 'private' }
+KMPragmaKeymapBuilder class >> classAnnouncementReceived: anAnnouncement [
+
+	| aClass |
+	aClass := anAnnouncement classRemoved.
+	aClass ifNil: [ ^ self ].
+	((aClass methods anySatisfy: [ :method | self hasKeymapPragma: method ]) or: [
+		 aClass classSide methods anySatisfy: [ :method | self hasKeymapPragma: method ] ])
+		ifTrue: [ self uniqueInstance reset ]
+]
+
+{ #category : 'private' }
+KMPragmaKeymapBuilder class >> hasKeymapPragma: aMethod [
+
+	aMethod ifNil: [ ^ false ].
+	aMethod hasPragma ifFalse: [ ^ false ].
+	^ aMethod pragmas anySatisfy: [ :pragma | self pragmas includes: pragma selector ]
+]
+
+{ #category : 'private' }
 KMPragmaKeymapBuilder class >> methodAnnouncementReceived: anAnnouncement [
 
 	| method |
 	method := anAnnouncement methodAffected.
-	method ifNil: [ ^ self ].
-	method hasPragma ifFalse: [ ^ self ].
-	(method pragmas anySatisfy: [ :pragma | self pragmas includes: pragma selector ])
+	(self hasKeymapPragma: method)
 		ifTrue: [
 			method isInstalled ifTrue: [ method cachePragmas ].
-			self uniqueInstance reset ]
+			self uniqueInstance reset.
+			^ self ].
+	((anAnnouncement isKindOf: MethodModified) and: [ self hasKeymapPragma: anAnnouncement oldMethod ])
+		ifTrue: [ self uniqueInstance reset ]
 ]
 
 { #category : 'instance creation' }
@@ -46,7 +66,9 @@ KMPragmaKeymapBuilder class >> pragmas [
 KMPragmaKeymapBuilder class >> registerInterestToSystemAnnouncement [
 
 	self release.
-	self codeChangeAnnouncer weak when: MethodAdded , MethodModified , MethodRemoved send: #methodAnnouncementReceived: to: self
+	self codeChangeAnnouncer weak
+		when: MethodAdded , MethodModified , MethodRemoved send: #methodAnnouncementReceived: to: self;
+		when: ClassRemoved send: #classAnnouncementReceived: to: self
 ]
 
 { #category : 'instance creation' }
@@ -104,8 +126,10 @@ KMPragmaKeymapBuilder >> interpretRegistration: aRegistration [
 					do: item action
 					description: item help ].
 		item default combinationsDo: [ :combination |
-			collected add: { item category. item shortcut. combination platform } ] ].
-	self registeredKeymaps addAll: collected.
+			| entry |
+			entry := { item category. item shortcut. combination platform }.
+			collected add: entry.
+			self registeredKeymaps add: entry ] ].
 	^ collected
 ]
 
@@ -136,7 +160,7 @@ KMPragmaKeymapBuilder >> pragmas [
 	"Return all pragmas which keyword is self pragmaKeyword"
 
 	^ (self pragmaKeywords flatCollect: [ :each | Pragma allNamed: each ])
-		  select: [ :prg | prg methodSelector numArgs = 1 ]
+		  select: [ :prg | prg methodSelector numArgs = 1 and: [ prg methodClass isObsolete not ] ]
 ]
 
 { #category : 'accessing' }
