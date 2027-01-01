@@ -303,6 +303,7 @@ def bootstrapImage(){
         isoTesters['Shout'] = { defineIsoTestStage("Shout") }
         isoTesters['Hermes'] = { defineIsoTestStage("Hermes") }
         isoTesters['Random'] = { defineIsoTestStage("Random") }
+        isoTesters['Traits'] = { defineIsoTestStage("Traits") }
         isoTesters['Compression'] = { defineIsoTestStage("Compression") }
         isoTesters['Network'] = { defineIsoTestStage("Network") }
         isoTesters['ZincHTTP'] = { defineIsoTestStage("ZincHTTP") }

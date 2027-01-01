@@ -3,7 +3,7 @@ I am a test case specialized in checking that the announcements linked to protoc
 "
 Class {
 	#name : 'TraitMethodAnnouncementsTest',
-	#superclass : 'AbstractClassDescriptionAnnouncementTest',
+	#superclass : 'TraitAbstractAnnouncementTest',
 	#category : 'Traits-Tests',
 	#package : 'Traits-Tests'
 }
