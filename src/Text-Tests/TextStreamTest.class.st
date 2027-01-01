@@ -77,6 +77,19 @@ TextStreamTest >> testContentsBetweenTwoWrites [
 ]
 
 { #category : 'tests' }
+TextStreamTest >> testCopyDoesNotSharePendingRuns [
+
+	| copy |
+	stream withAttribute: TextEmphasis bold do: [ stream nextPutAll: 'abc' ].
+	copy := stream copy.
+	copy withAttribute: TextColor red do: [ copy nextPutAll: 'defgh' ].
+	self assert: stream contents runs equals: (RunArray runs: #( 3 ) values: { { TextEmphasis bold } }).
+	self assert: copy contents runs equals: (RunArray runs: #( 3 5 ) values: {
+		 { TextEmphasis bold }.
+		 { TextColor red } })
+]
+
+{ #category : 'tests' }
 TextStreamTest >> testNextPutAll [
 	stream
 		nextPutAll: 'Pharo';
@@ -85,6 +98,36 @@ TextStreamTest >> testNextPutAll [
 	self assert: stream contents string equals: 'Pharo '.
 	"No attribute was set"
 	1 to: 6 do: [:index | self assertEmpty: (stream contents runs at: index) ]
+]
+
+{ #category : 'tests' }
+TextStreamTest >> testNextPutAllOnString [
+
+	| stringStream |
+	stringStream := TextStream on: String new.
+	stringStream
+		nextPutAll: 'abc';
+		space;
+		nextPutAll: 'def'.
+	self assert: stringStream contents equals: 'abc def'
+]
+
+{ #category : 'tests' }
+TextStreamTest >> testReuseForgetsPendingRuns [
+
+	{
+		[ stream on: Text new ].
+		[ stream on: Text new from: 1 to: 0 ].
+		[ stream with: Text new ].
+		[
+			stream collection: (Text new: 50).
+			stream resetToStart ] } do: [ :reuse |
+			stream nextPutAll: 'abc' asText allBold.
+			reuse value.
+			self assertEmpty: stream contents.
+			stream nextPutAll: 'de'.
+			self assert: stream contents string equals: 'de'.
+			self assert: stream contents runs equals: (RunArray runs: #( 2 ) values: #( #(  ) )) ]
 ]
 
 { #category : 'tests' }

@@ -71,6 +71,13 @@ TextStream >> collection [
 ]
 
 { #category : 'accessing' }
+TextStream >> collection: aCollection [
+
+	self forgetPendingRuns.
+	super collection: aCollection
+]
+
+{ #category : 'accessing' }
 TextStream >> contents [
 
 	self flushPendingRuns.
@@ -83,6 +90,12 @@ TextStream >> flushPendingRuns [
 
 	pendingEnd ifNil: [ ^ self ].
 	pendingLengths ifNotEmpty: [ collection runs: (collection runs copyReplaceFrom: pendingStart + 1 to: pendingEnd with: (RunArray runs: pendingLengths asArray values: pendingAttributes asArray)) ].
+	self forgetPendingRuns
+]
+
+{ #category : 'private' }
+TextStream >> forgetPendingRuns [
+
 	pendingLengths := pendingAttributes := pendingStart := pendingEnd := nil
 ]
 
@@ -97,6 +110,7 @@ TextStream >> nextPutAll: aCollection [
 	"Optimized access to get around Text at:Put: overhead"
 
 	| text newEnd |
+	collection isText ifFalse: [ ^ super nextPutAll: aCollection ].
 	text := aCollection asText.
 	newEnd := position + text size.
 	newEnd > writeLimit ifTrue: [ self growTo: newEnd + 10 ].
@@ -111,11 +125,33 @@ TextStream >> nextPutAll: aCollection [
 	^ aCollection
 ]
 
+{ #category : 'initialization' }
+TextStream >> on: aCollection [
+
+	self forgetPendingRuns.
+	super on: aCollection
+]
+
+{ #category : 'initialization' }
+TextStream >> on: aCollection from: firstIndex to: lastIndex [
+
+	self forgetPendingRuns.
+	super on: aCollection from: firstIndex to: lastIndex
+]
+
 { #category : 'accessing' }
 TextStream >> originalContents [
 
 	self flushPendingRuns.
 	^ super originalContents
+]
+
+{ #category : 'copying' }
+TextStream >> postCopy [
+
+	super postCopy.
+	pendingLengths := pendingLengths copy.
+	pendingAttributes := pendingAttributes copy
 ]
 
 { #category : 'private' }
@@ -150,6 +186,13 @@ TextStream >> removePendingRunsFrom: startPosition [
 			ifFalse: [ pendingLengths at: pendingLengths size put: pendingLengths last - length ].
 		pendingEnd := pendingEnd - length ].
 	^ RunArray runs: lengths values: attributes
+]
+
+{ #category : 'initialization' }
+TextStream >> with: aCollection [
+
+	self forgetPendingRuns.
+	super with: aCollection
 ]
 
 { #category : 'private' }
