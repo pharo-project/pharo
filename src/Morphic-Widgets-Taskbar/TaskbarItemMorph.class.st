@@ -129,7 +129,7 @@ TaskbarItemMorph >> mouseDown: event [
 		waitForClicksOrDrag: self
 		event: event
 		selectors: #( click: nil nil startDrag: )
-		threshold: 5
+		threshold: 10
 ]
 
 { #category : 'style - border' }

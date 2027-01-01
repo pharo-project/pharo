@@ -230,6 +230,13 @@ TransferMorph >> shouldCopy: aBoolean [
 	copy := aBoolean
 ]
 
+{ #category : 'dropping/grabbing' }
+TransferMorph >> shouldDropOnMouseUp [
+	"A drag always ends when the button is released, even if the hand came back close to where it started."
+
+	^ true
+]
+
 { #category : 'accessing' }
 TransferMorph >> source [
 	^source

@@ -274,6 +274,20 @@ TaskbarDragAndDropTest >> testQuickSecondClickIsAClick [
 ]
 
 { #category : 'tests' }
+TaskbarDragAndDropTest >> testReleaseCloseToTheStartDropsTheTask [
+
+	| start |
+	self addWindows: 2.
+	start := (self buttonOf: '1') center.
+	self
+		startDragging: '1';
+		releaseAt: start - (0 @ 3).
+	self assertEmpty: hand submorphs.
+	taskbar step.
+	self assert: self labels equals: #( '1' '2' )
+]
+
+{ #category : 'tests' }
 TaskbarDragAndDropTest >> testRenamedWindowDuringTheDragIsStillMoved [
 
 	| target |
@@ -288,6 +302,21 @@ TaskbarDragAndDropTest >> testRenamedWindowDuringTheDragIsStillMoved [
 		releaseAt: target.
 	taskbar step.
 	self assert: self labels equals: #( '2' '3' '4' 'Renamed' '5' )
+]
+
+{ #category : 'tests' }
+TaskbarDragAndDropTest >> testSlipDuringAClickIsStillAClick [
+
+	| clicks button |
+	self addWindows: 1.
+	clicks := 0.
+	button := self buttonOf: '1'.
+	button actionBlock: [ clicks := clicks + 1 ].
+	self
+		pressAt: button center;
+		moveTo: button center + (7 @ 0);
+		releaseAt: button center + (7 @ 0).
+	self assert: clicks equals: 1
 ]
 
 { #category : 'tests' }
