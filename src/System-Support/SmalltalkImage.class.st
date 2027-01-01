@@ -1294,9 +1294,9 @@ SmalltalkImage >> spaceLeftAfterGarbageCollection [
 		ifFalse:[^availInternal asStringWithCommas, ' bytes available'].
 	^String streamContents:[:s|
 		availInternal printWithCommasOn: s.
-		s nextPutAll: ' bytes (internal) '; cr.
+		s nextPutAll: ' bytes (internal) '; newLine.
 		 availPhysical printWithCommasOn: s.
-		s nextPutAll: ' bytes (physical) '; cr.
+		s nextPutAll: ' bytes (physical) '; newLine.
 		availTotal printWithCommasOn: s.
 		s nextPutAll: ' bytes (total)     ']
 ]
