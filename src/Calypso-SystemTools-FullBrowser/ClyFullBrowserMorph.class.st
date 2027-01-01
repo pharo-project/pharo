@@ -373,24 +373,7 @@ ClyFullBrowserMorph >> isClassSelected: aClass [
 { #category : 'testing' }
 ClyFullBrowserMorph >> isCurrentExtensionMethodGroupSelected [
 
-	self isOnlyExtendedClassesSelected ifFalse: [ ^ false ].
-	self methodGroupSelection isEmpty ifTrue: [ ^ false ].
-
-	^ self packageSelection
-		  ifEmpty: [
-			  self projectSelection
-				  ifEmpty: [ false ]
-				  ifNotEmpty: [ :projects |
-					  | packages |
-					  packages := projects actualObjects flatCollect: [ :project | project packages ].
-					  self methodGroupSelection items anySatisfy: [ :each |
-						  (self packageOrganizer packageMatchingExtensionName: each name)
-							  ifNil: [ false ]
-							  ifNotNil: [ :package | packages includes: package ] ] ] ]
-		  ifNotEmpty: [ :selection |
-			  | packageNames |
-			  packageNames := selection items collect: [ :each | each name ].
-			  self methodGroupSelection items anySatisfy: [ :each | packageNames includes: each name ] ]
+	^ self selectedCurrentExtensionMethodGroupNames isNotEmpty
 ]
 
 { #category : 'testing' }
@@ -716,6 +699,31 @@ ClyFullBrowserMorph >> selectVariableNamed: varName [
 	self selectMethodGroupNamed: varName
 ]
 
+{ #category : 'accessing - selection' }
+ClyFullBrowserMorph >> selectedCurrentExtensionMethodGroupNames [
+
+	self isOnlyExtendedClassesSelected ifFalse: [ ^ #(  ) ].
+	self methodGroupSelection isEmpty ifTrue: [ ^ #(  ) ].
+
+	^ self packageSelection
+		  ifEmpty: [
+			  self projectSelection
+				  ifEmpty: [ #(  ) ]
+				  ifNotEmpty: [ :projects |
+					  | packages |
+					  packages := projects actualObjects flatCollect: [ :project | project packages ].
+					  (self methodGroupSelection items select: [ :each |
+						   (self packageOrganizer packageMatchingExtensionName: each name)
+							   ifNil: [ false ]
+							   ifNotNil: [ :package | packages includes: package ] ])
+						  collect: [ :each | each name ] ] ]
+		  ifNotEmpty: [ :selection |
+			  | packageNames |
+			  packageNames := selection items collect: [ :each | each name ].
+			  (self methodGroupSelection items select: [ :each | packageNames includes: each name ])
+				  collect: [ :each | each name ] ]
+]
+
 { #category : 'navigation' }
 ClyFullBrowserMorph >> setUpScopedModeWith: aScope [
 
@@ -859,16 +867,17 @@ ClyFullBrowserMorph >> switchToFullClassHierarchyOf: aClass [
 
 { #category : 'navigation' }
 ClyFullBrowserMorph >> switchToMetaLevelScope: aMetaLevelScopeClass [
-	| shouldSelectExtensionGroup |
+	| selectedExtensionGroupNames |
 	metaLevelScope = aMetaLevelScopeClass ifTrue: [ ^ self ].
 
-	shouldSelectExtensionGroup := self isCurrentExtensionMethodGroupSelected.
+	selectedExtensionGroupNames := self selectedCurrentExtensionMethodGroupNames.
 	self changeStateBy: [
 		self changeMethodGroupQueryBy: [
 			metaLevelScope := aMetaLevelScopeClass.
 			methodGroupQuery withMetaLevelScope: metaLevelScope ].
-		shouldSelectExtensionGroup ifTrue: [
-			self selectCurrentExtensionMethodGroup ] ]
+		selectedExtensionGroupNames ifNotEmpty: [
+			self methodGroupSelection selectItemsWhere: [ :each |
+				selectedExtensionGroupNames includes: each name ] ] ]
 ]
 
 { #category : 'navigation' }
