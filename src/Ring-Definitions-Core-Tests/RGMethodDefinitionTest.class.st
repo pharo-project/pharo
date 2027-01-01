@@ -184,11 +184,11 @@ RGMethodDefinitionTest >> testAsMethodDefinition2 [
 	newMethod := (Object >> #printOn:) asRingDefinition.
 	self assert: newMethod protocol equals: 'printing'.
 
-	newMethod := (TCloneTest >> #testCopyEmpty) asRingDefinition.
-	self assert: newMethod protocol equals: 'tests - copy - clone'.
+	newMethod := (TIsEmpty >> #isNotEmpty) asRingDefinition.
+	self assert: newMethod protocol equals: 'testing'.
 
-	newMethod := (ArrayTest >> #testCopyEmpty) asRingDefinition.
-	self assert: newMethod protocol equals: 'tests - copy - clone'
+	newMethod := (RGMockClassWithTrait >> #isNotEmpty) asRingDefinition.
+	self assert: newMethod protocol equals: 'testing'
 ]
 
 { #category : 'tests' }
@@ -373,7 +373,7 @@ RGMethodDefinitionTest >> testIsAbstractNonExistingMethod [
 RGMethodDefinitionTest >> testIsDeprecatedExistingMethod [
 
 	| method |
-	method := (SUnitTest >> #deprecatedMessage) asRingDefinition.
+	method := (RGMockClassWithTrait >> #deprecatedMessage) asRingDefinition.
 	self assert: method isDeprecated .
 
 ]
@@ -488,7 +488,7 @@ RGMethodDefinitionTest >> testReadFrom [
 		streamContents: [ :s |
 			rg storeOn: s.
 			s contents ].
-	self assert: (Object readFrom: st) equals: rg
+	self assert: (OpalEvaluator new evaluate: st) equals: rg
 ]
 
 { #category : 'tests' }

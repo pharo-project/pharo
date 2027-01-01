@@ -1,5 +1,26 @@
 "
-Core classes of Pharo Smalltalk including basic objects, types, exceptions, process, etc.
+I hold the objects that every Pharo program needs before anything else runs: `Object`, booleans, numbers, `nil`, exceptions, processes, delays and message sends.
+The objects that describe code (classes, methods, packages, variables) are in `Kernel-CodeModel`.
+
+## Interactions with other packages
+
+*Depends on*:
+- `Kernel-CodeModel`, for the classes of my own objects and their methods. We need each other: neither of us loads alone.
+- The `Collections-*` packages of the bootstrap, such as `Collections-Strings` and `Collections-Sequenceable`.
+- `System-Finalization`, for the finalization messages of `Object`.
+- `Multilingual-Encodings`, for the character set of `Character`.
+
+*Used by*: every other package.
+
+*Must not depend on*:
+- `Traits`: I am part of the first image of the bootstrap, and traits are loaded later. Their support plugs in from outside.
+- `OpalCompiler-Core`: the compiler is loaded over me, in binary form.
+- Any user interface.
+
+## Extension points
+
+- `DynamicVariable` and `ProcessLocalVariable` are subclassed to define values that depend on the running process.
+- `ExecutionEnvironment` is subclassed to change how a process handles errors and forks, such as during a test run.
 "
 Class {
 	#name : 'ManifestKernel',

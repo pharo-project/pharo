@@ -2,39 +2,12 @@ Class {
 	#name : 'ClassUsedInInstructionStreamTest',
 	#superclass : 'SuperClassUsedInInstructionStreamTest',
 	#instVars : [
-		'expectedValue',
-		'aProcess'
+		'expectedValue'
 	],
 	#category : 'Kernel-Extended-Tests-Methods',
 	#package : 'Kernel-Extended-Tests',
 	#tag : 'Methods'
 }
-
-{ #category : 'examples' }
-ClassUsedInInstructionStreamTest >> aMethodSuspendedBeforeTheTerminateOfAnotherProcess [
-
-	Processor activeProcess suspend.
-
-	aProcess terminate.
-
-	expectedValue := 42
-]
-
-{ #category : 'examples' }
-ClassUsedInInstructionStreamTest >> aMethodWithHalt [
-
-	<haltOrBreakpointForTesting>
-
-	Processor activeProcess suspend.
-	self halt
-]
-
-{ #category : 'examples' }
-ClassUsedInInstructionStreamTest >> aMethodWithMNU [
-	<ignoreNotImplementedSelectors: #(iAmAnMNUMessage)>
-	thisProcess suspend.
-	self iAmAnMNUMessage
-]
 
 { #category : 'examples' }
 ClassUsedInInstructionStreamTest >> aMethodWithMustBeBooleanMNU [
@@ -45,46 +18,15 @@ ClassUsedInInstructionStreamTest >> aMethodWithMustBeBooleanMNU [
 ]
 
 { #category : 'examples' }
-ClassUsedInInstructionStreamTest >> aMethodWithSuspendAndReturnANumber [
-
-	Processor activeProcess suspend.
-	^ 42
-]
-
-{ #category : 'examples' }
 ClassUsedInInstructionStreamTest >> aSuperMethod: anInteger with: anotherInteger [
 
 	^ self error
 ]
 
 { #category : 'examples' }
-ClassUsedInInstructionStreamTest >> callingAMethodSuspendedBeforeTheTerminateOfAnotherProcess [
-
-	self aMethodSuspendedBeforeTheTerminateOfAnotherProcess
-]
-
-{ #category : 'examples' }
-ClassUsedInInstructionStreamTest >> callingAMethodWithHalt [
-
-	self aMethodWithHalt
-]
-
-{ #category : 'examples' }
-ClassUsedInInstructionStreamTest >> callingAMethodWithMNU [
-
-	self aMethodWithMNU
-]
-
-{ #category : 'examples' }
 ClassUsedInInstructionStreamTest >> callingAMethodWithMustBeBooleanMNU [
 
 	self aMethodWithMustBeBooleanMNU
-]
-
-{ #category : 'examples' }
-ClassUsedInInstructionStreamTest >> callingAMethodWithSuspendAndReturnANumber [
-
-	^ self aMethodWithSuspendAndReturnANumber
 ]
 
 { #category : 'examples' }
@@ -97,12 +39,6 @@ ClassUsedInInstructionStreamTest >> expectedValue [
 ClassUsedInInstructionStreamTest >> methodWithASuperBlock [
 
 	^ [ super aSuperMethod: 1 with: 2 ]
-]
-
-{ #category : 'examples' }
-ClassUsedInInstructionStreamTest >> methodWithASuperBlockWithoutArguments [
-
-	^ [ super yourself ]
 ]
 
 { #category : 'instance creation' }
@@ -127,12 +63,6 @@ ClassUsedInInstructionStreamTest >> newMethodWithALotOfLiteralsToTestExtensions 
 		with: ' lot'
 		with: ' of '
 		with: ' literals'
-]
-
-{ #category : 'accessing' }
-ClassUsedInInstructionStreamTest >> process: aValue [
-
-	aProcess := aValue
 ]
 
 { #category : 'examples' }

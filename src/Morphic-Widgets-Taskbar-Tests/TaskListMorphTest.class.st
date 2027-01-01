@@ -2,7 +2,8 @@ Class {
 	#name : 'TaskListMorphTest',
 	#superclass : 'TaskMorphTest',
 	#instVars : [
-		'taskList'
+		'taskList',
+		'world'
 	],
 	#category : 'Morphic-Widgets-Taskbar-Tests',
 	#package : 'Morphic-Widgets-Taskbar-Tests'
@@ -12,11 +13,25 @@ Class {
 TaskListMorphTest >> setUp [
 
 	super setUp.
+	"A world of my own: the tests do not need a UI, and do not change the current world"
+	world := WorldMorph new extent: 800 @ 600.
 	self registerTaskFor: SystemWindow new.
 	self registerTaskFor: SystemWindow new.
 	self registerTaskFor: SystemWindow new.
 
-	taskList := TaskListMorph new tasks: tasks
+	taskList := (TaskListMorph forWorld: world) tasks: tasks
+]
+
+{ #category : 'builders' }
+TaskListMorphTest >> taskListWithTasks: someTasks [ 
+
+	| aTaskList |
+
+	aTaskList := TaskListMorph forWorld: world.
+	aTaskList removeAllMorphs.
+	aTaskList tasks: someTasks asOrderedCollection.
+
+	^ aTaskList
 ]
 
 { #category : 'tests - max width' }
@@ -46,15 +61,12 @@ TaskListMorphTest >> testEffectivePreviewExtentRespectsFloor [
 { #category : 'tests - max width' }
 TaskListMorphTest >> testEffectivePreviewExtentReturnsDefaultForFewTasks [
 
-	| aTaskList previousWorldWidth |
-	
-	previousWorldWidth := self currentWorld width.
-	self currentWorld width: 1800.
-	
+	| aTaskList |
+
+	world width: 1800.
+
 	aTaskList := self taskListWithTasks: (self newTasks: 3).
-	self assert: aTaskList effectivePreviewExtent equals: aTaskList defaultPreviewExtent.
-	
-	self currentWorld width: previousWorldWidth.
+	self assert: aTaskList effectivePreviewExtent equals: aTaskList defaultPreviewExtent
 ]
 
 { #category : 'tests - max width' }
@@ -83,15 +95,16 @@ TaskListMorphTest >> testHasAllWindows [
 { #category : 'tests - max width' }
 TaskListMorphTest >> testLabelFontSizeIsScaled [
 
-	| aTaskList container labelFont |
+	"Check the size that the list computes, not the font of the label: that font depends on the fonts of the image"
+
+	| aTaskList fontSize |
 
 	aTaskList := self taskListWithTasks: (self newTasks: 30).
-	aTaskList updateButtonsAndPreview.
-	container := aTaskList submorphs first.
-	labelFont := (container submorphs second) font.
+	fontSize := aTaskList labelFontSizeFor: aTaskList effectivePreviewExtent.
 
-	self assert: labelFont pointSize < 11.
-	self assert: labelFont pointSize >= 8
+	self assert: fontSize < 11.
+	self assert: fontSize >= 8.
+	self assert: (aTaskList labelFontSizeFor: aTaskList defaultPreviewExtent) equals: 11
 ]
 
 { #category : 'tests - max width' }

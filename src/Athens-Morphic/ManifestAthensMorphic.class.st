@@ -4,7 +4,7 @@ I also hold a backend of Athens that draws with the Balloon engine, `AthensBallo
 
 ## Entry points
 
-- `AthensSceneView` is a morph that shows an Athens drawing, with zoom and pan. `AthensInteractiveScene` lets the drawing handle the events too.
+- `AthensSceneView` is a morph that shows an Athens drawing, with zoom and pan.
 - `AthensWrapMorph` draws its submorphs with Athens.
 - `AthensCanvasWrapper` is a Morphic canvas that draws on an Athens canvas.
 

@@ -250,6 +250,7 @@ def bootstrapImage(){
         def isoTesters = [:]
         isoTesters['Beacon'] = { defineIsoTestStage("Beacon") }
 	      isoTesters['EnlumineurFormatter'] = { defineIsoTestStage("EnlumineurFormatter") }
+        isoTesters['Monticello'] = { defineIsoTestStage("Monticello") }
         isoTesters['ReferenceFinder'] = { defineIsoTestStage("ReferenceFinder") }
         isoTesters['SUnit'] = { defineIsoTestStage("SUnit") }
         isoTesters['SystemBenchmark'] = { defineIsoTestStage("SystemBenchmark") }
@@ -264,11 +265,13 @@ def bootstrapImage(){
         isoTesters['System-Platforms'] = { defineIsoTestStage("SystemPlatforms") }
         isoTesters['Announcements-Core'] = { defineIsoTestStage("Announcements") }
         isoTesters['Shift-ClassBuilder'] = { defineIsoTestStage("Shift") }
+        isoTesters['NewValueHolder'] = { defineIsoTestStage("NewValueHolder") }
         isoTesters['System-CommandLineHandler'] = { defineIsoTestStage("SystemCommandLineHandler") }
         isoTesters['FileSystem'] = { defineIsoTestStage("FileSystem") }
         isoTesters['System-Finalization'] = { defineIsoTestStage("SystemFinalization") }
         isoTesters['TaskIt'] = { defineIsoTestStage("TaskIt") }
         isoTesters['System-Support'] = { defineIsoTestStage("SystemSupport") }
+        isoTesters['Debugging'] = { defineIsoTestStage("Debugging") }
         isoTesters['System-Version'] = { defineIsoTestStage("SystemVersion") }
         isoTesters['Collections'] = { defineIsoTestStage("Collections") }
         isoTesters['Refactoring'] = { defineIsoTestStage("Refactoring") }
@@ -277,6 +280,8 @@ def bootstrapImage(){
         isoTesters['Commander2'] = { defineIsoTestStage("Commander2") }
         isoTesters['Regex'] = { defineIsoTestStage("Regex") }
         isoTesters['Flashback'] = { defineIsoTestStage("Flashback") }
+        isoTesters['Athens'] = { defineIsoTestStage("Athens") }
+        isoTesters['AthensMorphic'] = { defineIsoTestStage("AthensMorphic") }
         isoTesters['Fuel'] = { defineIsoTestStage("Fuel") }
         isoTesters['ClassParser'] = { defineIsoTestStage("ClassParser") }
         isoTesters['Display'] = { defineIsoTestStage("Display") }
@@ -287,6 +292,7 @@ def bootstrapImage(){
         isoTesters['OSWindow'] = { defineIsoTestStage("OSWindow") }
         isoTesters['MorphicWidgets'] = { defineIsoTestStage("MorphicWidgets") }
         isoTesters['Settings'] = { defineIsoTestStage("Settings") }
+        isoTesters['MorphicDesktop'] = { defineIsoTestStage("MorphicDesktop") }
         isoTesters['Metacello'] = { defineIsoTestStage("Metacello") }
         isoTesters['Shout'] = { defineIsoTestStage("Shout") }
         isoTesters['Hermes'] = { defineIsoTestStage("Hermes") }

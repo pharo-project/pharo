@@ -46,6 +46,7 @@ BaselineOfIDE >> baseline: spec [
 			package: 'Tool-MorphicProfiler'
 			with: [ spec requires: #( 'BasicTools' ) ].
 		spec baseline: 'Athens'.
+		spec baseline: 'AthensMorphic'.
 		spec baseline: 'Flashback'.
 
 		self
@@ -67,8 +68,7 @@ BaselineOfIDE >> baseline: spec [
 		spec package: 'Network-Mail-Tests'.
 		spec package: 'Rubric-SpecFindReplaceDialog'.
 
-		spec package: 'OpalCompiler-UI'.
-		spec package: 'OpalCompiler-UI-Tests'.
+		self load: 'Compiler' group: #( 'UI' 'UITests' ) spec: spec.
 
 		self load: 'Monticello' group: 'Tests' spec: spec.
 		self load: 'Metacello' group: 'Tests' spec: spec.
@@ -96,7 +96,7 @@ BaselineOfIDE >> baseline: spec [
 		spec baseline: 'SortFunctions'.
 		spec baseline: 'Equals'.
 
-		self load: 'NewValueHolder' group: 'tests' spec: spec.
+		self load: 'NewValueHolder' group: 'Tests' spec: spec.
 		spec package: 'STON-Extensions'.
 
 		spec package: 'BaselineOfKernel'.

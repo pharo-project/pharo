@@ -41,7 +41,7 @@ BaselineOfGeneralTests >> baseline: spec [
 			"Keymapping driven by morphs: Morph's keymapping methods live in Morphic-Widgets"
 			package: 'Keymapping-Morphic-Tests' with: [ spec requires: #( 'Keymapping' ) ];
 			package: 'Text-Tests';
-			package: 'Morphic-Testing-Support';
+			baseline: 'MorphicWidgets' with: [ spec loads: 'Morphic-Testing-Support' ];
 			package: 'Morphic-Tests';
 			package: 'Morphic-Widgets-FastTable-Tests';
 				package: 'Morphic-Widgets-ColorPicker-Tests';

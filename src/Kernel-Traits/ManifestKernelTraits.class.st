@@ -1,5 +1,16 @@
 "
-I store metadata for this package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold small traits that any package can use to complete the protocol of its classes: `TComparable` from `<`, `=` and `hash`, `TIsEmpty` from `isEmpty`, `TProperties` for objects that hold properties.
+The implementation of the traits themselves is in the package `Traits`, not in me.
+
+## Interactions with other packages
+
+*Depends on*: `Traits`, which must be loaded before me.
+
+*Used by*: `Calypso-NavigationModel`, `NECompletion` and `NewTools-FileBrowser` for their own classes. The tests of the tools also use my traits as examples.
+
+## Design Rationale
+
+I am not part of the kernel despite my name, because the kernel is built without traits. The classes of `Kernel` and `Kernel-CodeModel` cannot use me.
 "
 Class {
 	#name : 'ManifestKernelTraits',

@@ -1380,6 +1380,7 @@ SystemWindow >> deleteDiscardingChanges [
 
 	| thisWorld announcement |
 	self removePaneSplitters. "in case we add some panes and reopen!"
+	"Keep my world now: after the delete, #world answers nil"
 	thisWorld := self world.
 	self isFlexed
 		ifTrue: [ owner delete ]
@@ -1392,9 +1393,10 @@ SystemWindow >> deleteDiscardingChanges [
 		                window: self;
 		                yourself.
 	self announce: announcement.
+	"Tell the world I was in. I do not ask for the current world, because it is nil without a UI.
+	If I was in no world (I never opened), there is no world to tell. Morph >> delete does the same: without an owner it announces nothing"
 	self useHideForClose ifFalse: [
-		self currentWorld announcer announce: announcement ].
-	
+		thisWorld ifNotNil: [ thisWorld announcer announce: announcement ] ]
 ]
 
 { #category : 'menu building' }

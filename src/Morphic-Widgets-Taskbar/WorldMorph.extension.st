@@ -5,7 +5,7 @@ WorldMorph >> newTaskList [
 	"Answer a new list of my windows, which I keep"
 
 	| taskList |
-	taskList := TaskListMorph new.
+	taskList := TaskListMorph forWorld: self.
 	self setProperty: #taskListMorph toValue: taskList.
 	^ taskList
 ]
