@@ -46,9 +46,9 @@ TKTWorkerProcess >> isRunning [
 
 { #category : 'testing' }
 TKTWorkerProcess >> isWaitingForTask [
-	"Not the same as waiting: the process of a task may wait too, for a semaphore or a delay"
+	"The order matters. A process that waits has no task, or has already noted it. Asked first, isFree could be out of date"
 
-	^ taskQueue isWaitedBy: process
+	^ process isWaiting and: [ self isFree ]
 ]
 
 { #category : 'start-stop' }

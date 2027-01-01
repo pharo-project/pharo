@@ -22,13 +22,6 @@ AtomicSharedQueue >> initialize [
 	availSema := Semaphore new
 ]
 
-{ #category : 'testing' }
-AtomicSharedQueue >> isWaitedBy: aProcess [
-	"Whether aProcess is blocked in next, until an item is added"
-
-	^ aProcess suspendingList == availSema
-]
-
 { #category : 'accessing' }
 AtomicSharedQueue >> next [
 	"Fetch the next item from queue. If queue is locked or empty, block the sender until operation can complete"
