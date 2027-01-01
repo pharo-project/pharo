@@ -118,7 +118,7 @@ QSystemTally >> ffiMethodsInto: dict fromSender: senderTally [
 QSystemTally >> fullPrintOn: aStream tallyExact: isExact orThreshold: perCent time: totalTime [
 	| threshold |
 	isExact ifFalse: [threshold := (perCent asFloat / 100 * tally) rounded].
-	aStream nextPutAll: '**Tree**'; cr.
+	aStream nextPutAll: '**Tree**'; newLine.
 	self treePrintOn: aStream
 		tabs: OrderedCollection new
 		thisTab: ''
@@ -127,7 +127,7 @@ QSystemTally >> fullPrintOn: aStream tallyExact: isExact orThreshold: perCent ti
 		tallyExact: isExact
 		orThreshold: threshold.
 
-	aStream cr; nextPutAll: '**Leaves**'; cr.
+	aStream newLine; nextPutAll: '**Leaves**'; newLine.
 
 	self leavesPrintOn: aStream
 		tallyExact: isExact
@@ -135,9 +135,9 @@ QSystemTally >> fullPrintOn: aStream tallyExact: isExact orThreshold: perCent ti
 		time: totalTime.
 		
 	aStream 
-		cr;
+		newLine;
 		nextPutAll: '**FFI Methods**'; 
-		cr.
+		newLine.
 
 	self ffiMethodPrintOn: aStream
 		tallyExact: isExact
@@ -265,7 +265,7 @@ QSystemTally >> printOn: aStream total: total totalTime: totalTime tallyExact: i
 				nextPutAll: ')  '.
 	].
 	self isPrimitives ifTrue:[
-		aStream nextPutAll: 'primitives'; cr
+		aStream nextPutAll: 'primitives'; newLine
 	] ifFalse:[
 		aClass := method methodClass.
 		className := aClass name contractTo: self maxClassNameSize.
@@ -276,7 +276,7 @@ QSystemTally >> printOn: aStream total: total totalTime: totalTime tallyExact: i
 							ifFalse: [' [' , aClass name , ']  ']);
 				nextPutAll: (self selectorToPrint
 							contractTo: self maxClassPlusSelectorSize - className size);
-				cr.
+				newLine.
 	]
 ]
 

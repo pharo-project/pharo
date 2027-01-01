@@ -182,7 +182,7 @@ AndreasSystemProfiler >> report: strm cutoff: threshold [
 		ifTrue: [ strm nextPutAll: ' - no tallies obtained' ]
 		ifFalse: [
 			strm nextPutAll: 'Reporting - ', totalTally asStringWithCommas,' tallies, ',
-							 totalTime asStringWithCommas, ' msec.'; cr; cr.
+							 totalTime asStringWithCommas, ' msec.'; newLine; newLine.
 			tallyRoot fullPrintOn: strm tallyExact: false orThreshold: threshold time: totalTime.
 	].
 
@@ -206,41 +206,41 @@ AndreasSystemProfiler >> reportGCStatsOn: str [
 	tenureCount			:= vmStats at: 11.
 	rootOverflows		:= vmStats at: 22.
 
-	str cr.
-	str	nextPutAll: '**Memory**'; cr.
+	str newLine.
+	str	nextPutAll: '**Memory**'; newLine.
 	str	nextPutAll:	'	old			';
-		nextPutAll: oldSpaceEnd asStringWithCommasSigned; nextPutAll: ' bytes'; cr.
+		nextPutAll: oldSpaceEnd asStringWithCommasSigned; nextPutAll: ' bytes'; newLine.
 	str	nextPutAll: '	young		';
-		nextPutAll: (youngSpaceEnd - oldSpaceEnd) asStringWithCommasSigned; nextPutAll: ' bytes'; cr.
+		nextPutAll: (youngSpaceEnd - oldSpaceEnd) asStringWithCommasSigned; nextPutAll: ' bytes'; newLine.
 	str	nextPutAll: '	used		';
-		nextPutAll: youngSpaceEnd asStringWithCommasSigned; nextPutAll: ' bytes'; cr.
+		nextPutAll: youngSpaceEnd asStringWithCommasSigned; nextPutAll: ' bytes'; newLine.
 	str	nextPutAll: '	free		';
-		nextPutAll: (memoryEnd - youngSpaceEnd) asStringWithCommasSigned; nextPutAll: ' bytes'; cr.
+		nextPutAll: (memoryEnd - youngSpaceEnd) asStringWithCommasSigned; nextPutAll: ' bytes'; newLine.
 
-	str cr.
-	str	nextPutAll: '**GCs**'; cr.
+	str newLine.
+	str	nextPutAll: '**GCs**'; newLine.
 	str	nextPutAll: '	full			';
 		print: fullGCs; nextPutAll: ' totalling '; nextPutAll: fullGCTime asStringWithCommas; nextPutAll: 'ms (';
 		print: ((fullGCTime / upTime * 100) roundTo: 1.0);
 		nextPutAll: '% uptime)'.
 	fullGCs = 0 ifFalse:
 		[str	nextPutAll: ', avg '; print: ((fullGCTime / fullGCs) roundTo: 1.0); nextPutAll: 'ms'].
-	str	cr.
+	str	newLine.
 	str	nextPutAll: '	incr		';
 		print: incrGCs; nextPutAll: ' totalling '; nextPutAll: incrGCTime asStringWithCommas; nextPutAll: 'ms (';
 		print: ((incrGCTime / upTime * 100) roundTo: 1.0);
 		nextPutAll: '% uptime)'.
 	incrGCs = 0 ifFalse:
 		[str nextPutAll:', avg '; print: ((incrGCTime / incrGCs) roundTo: 1.0); nextPutAll: 'ms'].
-	str cr.
+	str newLine.
 	str	nextPutAll: '	tenures		';
 		nextPutAll: tenureCount asStringWithCommas.
 	tenureCount = 0 ifFalse:
 		[str nextPutAll: ' (avg '; print: (incrGCs / tenureCount) asInteger; nextPutAll: ' GCs/tenure)'].
-	str	cr.
+	str	newLine.
 	str	nextPutAll: '	root table	';
 		nextPutAll: rootOverflows asStringWithCommas; nextPutAll:' overflows'.
-	str cr
+	str newLine
 ]
 
 { #category : 'reporting' }
@@ -252,12 +252,12 @@ AndreasSystemProfiler >> reportProcessStatsOn: str [
 	pageOverflows := vmStats at: 60.
 	pageDivorces := vmStats at: 61.
 
-	str cr.
-	str nextPutAll: '**Processes**'; cr.
-	str tab; nextPutAll: 'Total process switches: ', totalSwitches printString; cr.
-	str tab; nextPutAll: 'Without Profiler: ', actualSwitches printString; cr.
-	str tab; nextPutAll: 'Stack page overflows: ', pageOverflows printString; cr.
-	str tab; nextPutAll: 'Stack page divorces: ', pageDivorces printString; cr
+	str newLine.
+	str nextPutAll: '**Processes**'; newLine.
+	str tab; nextPutAll: 'Total process switches: ', totalSwitches printString; newLine.
+	str tab; nextPutAll: 'Without Profiler: ', actualSwitches printString; newLine.
+	str tab; nextPutAll: 'Stack page overflows: ', pageOverflows printString; newLine.
+	str tab; nextPutAll: 'Stack page divorces: ', pageDivorces printString; newLine
 ]
 
 { #category : 'actions' }
