@@ -146,6 +146,31 @@ TaskbarDragAndDropTest >> tearDown [
 ]
 
 { #category : 'tests' }
+TaskbarDragAndDropTest >> testButtonLooksPressedUntilTheClick [
+
+	| button |
+	self addWindows: 1.
+	button := self buttonOf: '1'.
+	button actionBlock: [ ].
+	self pressAt: button center.
+	self assert: button showSelectionFeedback.
+	self releaseAt: button center.
+	self deny: button showSelectionFeedback
+]
+
+{ #category : 'tests' }
+TaskbarDragAndDropTest >> testButtonLooksPressedUntilTheDragStarts [
+
+	| button |
+	self addWindows: 1.
+	button := self buttonOf: '1'.
+	self pressAt: button center.
+	self assert: button showSelectionFeedback.
+	self moveTo: button center - (0 @ 12).
+	self deny: button showSelectionFeedback
+]
+
+{ #category : 'tests' }
 TaskbarDragAndDropTest >> testDropInTheWorldMovesTheTask [
 
 	self addWindows: 5.
