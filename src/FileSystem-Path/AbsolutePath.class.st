@@ -16,21 +16,28 @@ AbsolutePath class >> addEmptyElementTo: result [
 
 { #category : 'private' }
 AbsolutePath class >> addParentElementTo: result on: filesystem [
-	"The parent directory may be a symbolic link, in which case it must be resolved to its target path before determining the result."
+	"The parent directory may be a symbolic link (or a chain of symbolic links), in which case it must be resolved to its target path before determining the result."
 
-	result ifNotEmpty:
-		[ | parentReference entry |
-		parentReference := filesystem referenceTo: (self withAll: result).
+	| visited |
+	visited := Set new.
+	[ result isNotEmpty ] whileTrue: [
+		| currentPath parentReference entry |
+		currentPath := self withAll: result.
+		(visited includes: currentPath)
+			ifTrue: [ ^ self removeParentElementFrom: result ].
+		visited add: currentPath.
+		parentReference := filesystem referenceTo: currentPath.
 		entry := parentReference symlinkEntry.
-		entry isSymlink ifTrue:
-			[ | resolvedTarget |
-			resolvedTarget := (parentReference path parent resolve: entry targetPath) canonicalize.
-			result removeAll.
-			result addAll: resolvedTarget segments ] ].
+		entry isSymlink
+			ifTrue: [
+				| resolvedTarget |
+				resolvedTarget := (parentReference path parent resolve: entry targetPath)
+					canonicalizeOnFilesystem: filesystem.
+				result removeAll.
+				result addAll: resolvedTarget segments ]
+			ifFalse: [ ^ self removeParentElementFrom: result ] ].
 
-	(result isEmpty or: [ result last = '..' ])
-		ifTrue: [ result add: '..' ]
-		ifFalse: [ result removeLast ]
+	self removeParentElementFrom: result
 ]
 
 { #category : 'instance creation' }
@@ -39,6 +46,14 @@ AbsolutePath class >> from: aString delimiter: aDelimiterCharater [
 		ifTrue: [ ^ self root ].
 
 	^ super from: aString delimiter: aDelimiterCharater
+]
+
+{ #category : 'private' }
+AbsolutePath class >> removeParentElementFrom: result [
+
+	(result isEmpty or: [ result last = '..' ])
+		ifTrue: [ result add: '..' ]
+		ifFalse: [ result removeLast ]
 ]
 
 { #category : 'private' }

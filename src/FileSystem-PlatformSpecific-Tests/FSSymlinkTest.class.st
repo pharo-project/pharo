@@ -6,6 +6,42 @@ Class {
 }
 
 { #category : 'tests' }
+FSSymlinkTest >> testCanonicalizeChainedRelativeSymlinksBeforeParent [
+
+	| tempDir startDir midDir realDir deepDir marker frontLink hopLink absLink resolved status |
+	OSPlatform current isWindows ifTrue: [ ^ self ].
+
+	tempDir := FileReference newTempFilePrefix: 'testChainedSymlink' suffix: 'dir'.
+	[
+		tempDir ensureCreateDirectory.
+		startDir := (tempDir / 'start') ensureCreateDirectory.
+		midDir := (tempDir / 'mid') ensureCreateDirectory.
+		realDir := (tempDir / 'real') ensureCreateDirectory.
+		deepDir := (realDir / 'deep') ensureCreateDirectory.
+		marker := (realDir / 'marker')
+			writeStreamDo: [ :s | s nextPutAll: 'real-marker' ];
+			yourself.
+		(midDir / 'marker') writeStreamDo: [ :s | s nextPutAll: 'mid-marker' ].
+
+		hopLink := midDir / 'hop'.
+		status := LibC uniqueInstance system: 'ln -s ../real/deep ' , hopLink fullName.
+		self assert: status equals: 0.
+		frontLink := startDir / 'front'.
+		status := LibC uniqueInstance system: 'ln -s ../mid/hop ' , frontLink fullName.
+		self assert: status equals: 0.
+
+		resolved := (frontLink / '..' / 'marker') canonicalize.
+		self assert: resolved path equals: marker canonicalize path.
+		self assert: resolved contents equals: 'real-marker'.
+
+		absLink := tempDir / 'absLink'.
+		status := LibC uniqueInstance system: 'ln -s ' , frontLink fullName , '/../marker ' , absLink fullName.
+		self assert: status equals: 0.
+		self assert: absLink targetFileReference path equals: marker canonicalize path ]
+		ensure: [ tempDir ensureDeleteAll ]
+]
+
+{ #category : 'tests' }
 FSSymlinkTest >> testDeleteSymbolicLink [
 	"The delete visitor should not follow symbolic links and should delete them as a file."
 	| tempDir aDir bDir symbolicLink symlinkCommand status |
