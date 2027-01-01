@@ -7,7 +7,8 @@ Class {
 	#instVars : [
 		'originalBlocks',
 		'newBlocks',
-		'homeContext'
+		'homeContext',
+		'steppedContext'
 	],
 	#category : 'Debugger-Model-Core',
 	#package : 'Debugger-Model',
@@ -26,18 +27,35 @@ FastStepThroughController >> buildBlockContext: haltingBlock args: args sender: 
 	^ newContext
 ]
 
+{ #category : 'asserting' }
+FastStepThroughController >> canCaptureBreakFrom: aContext [
+	"Verify that signaling Break from aContext will reach a handler inside the current step
+	 rather than jumping past steppedContext (for example from Context>>#evaluateSignal: of an outer on:do:)."
+
+	| handler |
+	steppedContext ifNil: [ ^ true ].
+	handler := aContext findNextHandlerContext.
+	[ handler isNotNil ] whileTrue: [
+		(handler exceptionClass handles: Break new) ifTrue: [
+			^ (steppedContext hasSender: handler) not ].
+		handler := handler nextHandlerContext ].
+	^ false
+]
+
 { #category : 'context operations' }
 FastStepThroughController >> completeStep: aContext inProcess: aProcess [
 
 	" Enable process interruptions triggered by HaltingBlocks. "
-	| newContext |
-	aProcess psValueAt: DebuggerSteppingState soleInstance index put: self. 
+	| newContext previousSteppedContext |
+	previousSteppedContext := steppedContext.
+	steppedContext := aContext.
+	aProcess psValueAt: DebuggerSteppingState soleInstance index put: self.
 
 	" Run until aContext is on top, a return is reached, or an Error is signaled. "
-	newContext := aProcess completeStep: aContext. 
-
-	" Disable process interruptions triggered by HaltingBlocks. "
-	aProcess psValueAt: DebuggerSteppingState soleInstance index put: nil.
+	newContext := [ aProcess completeStep: aContext ]
+		ensure: [
+			steppedContext := previousSteppedContext.
+			aProcess psValueAt: DebuggerSteppingState soleInstance index put: nil ].
 
 	^ newContext
 ]
@@ -144,10 +162,12 @@ FastStepThroughController >> revertBlocks [
 
 { #category : 'asserting' }
 FastStepThroughController >> shouldHaltInStepThroughForBlock: aHaltingBlock [
-	"We only halt if the block belongs to the same home method (and activation, when non-clean) as the stepped context."
+	"We only halt if the block belongs to the same home method (and activation, when non-clean) as the stepped context,
+	 and a Break signaled from here will be captured by the stepping handler."
 
 	^ aHaltingBlock compiledBlock method == homeContext home method method
-		and: [ aHaltingBlock home isNil or: [ aHaltingBlock home == homeContext home ] ]
+		and: [ (aHaltingBlock home isNil or: [ aHaltingBlock home == homeContext home ])
+		and: [ self canCaptureBreakFrom: thisContext ] ]
 ]
 
 { #category : 'preparation' }
