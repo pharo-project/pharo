@@ -115,18 +115,21 @@ RGTraitStrategy >> definition [
 		  stream
 			  nextPutAll: ' << #';
 			  nextPutAll: self owner name;
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'traits: ';
 			  nextPutAll: self owner traitCompositionString;
 			  nextPut: $;.
 		  self owner packageTag ifNotNil: [ :tag |
 			  stream
-				  crtab;
+				  newLine;
+				  tab;
 				  nextPutAll: 'tag: ';
 				  print: tag;
 				  nextPut: $; ].
 		  stream
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'package: ';
 			  print: self owner package name ]
 ]

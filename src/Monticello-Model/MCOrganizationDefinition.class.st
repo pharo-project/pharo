@@ -99,7 +99,7 @@ MCOrganizationDefinition >> sortKey [
 { #category : 'accessing' }
 MCOrganizationDefinition >> source [
 
-	^ String streamContents: [ :s | self categories do: [ :ea | s nextPutAll: ea ] separatedBy: [ s cr ] ]
+	^ String streamContents: [ :s | self categories do: [ :ea | s nextPutAll: ea ] separatedBy: [ s newLine ] ]
 ]
 
 { #category : 'printing' }

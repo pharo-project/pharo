@@ -116,6 +116,35 @@ RandomTest >> testNextIntegerBetweenAnd [
 ]
 
 { #category : 'tests' }
+RandomTest >> testNextIntegerOnLargeInteger [
+
+	| generator upper values |
+	generator := Random seed: 42.
+	upper := 2 raisedTo: 256.
+	values := (1 to: 100) collect: [ :i | generator nextInteger: upper ].
+
+	self assert: (values allSatisfy: [ :each | each isInteger and: [ each between: 1 and: upper ] ]).
+	self assert: (values collect: [ :each | each \\ 2 ]) asSet size equals: 2.
+	self assert: (values collect: [ :each | each \\ 1024 ]) asSet size > 1
+]
+
+{ #category : 'tests' }
+RandomTest >> testNextIntegerOnLargeIntegerNonPowerOfTwo [
+
+	| generator upper values intervalValue |
+	generator := Random seed: 42.
+	upper := (2 raisedTo: 31) + 12345.
+	values := (1 to: 100) collect: [ :i | generator nextInteger: upper ].
+
+	self assert: (values allSatisfy: [ :each | each isInteger and: [ each between: 1 and: upper ] ]).
+	self assert: (values collect: [ :each | each \\ 2 ]) asSet size equals: 2.
+
+	intervalValue := (0 to: (2 raisedTo: 256) - 1) atRandom: generator.
+	self assert: intervalValue isInteger.
+	self assert: (intervalValue between: 0 and: (2 raisedTo: 256) - 1)
+]
+
+{ #category : 'tests' }
 RandomTest >> testNextInto [
 	| array |
 	array := Array new: 8.

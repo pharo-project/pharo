@@ -38,17 +38,17 @@ LegacyClassDefinitionPrinter >> classDefinitionString [
 	aStream nextPutAll: forClass kindOfSubclass;
 			store: forClass name.
 	self applyCustomizersOn: aStream.
-	aStream cr; tab; nextPutAll: 'instanceVariableNames: ';
+	aStream newLine; tab; nextPutAll: 'instanceVariableNames: ';
 			store: forClass instanceVariablesString.
-	aStream cr; tab; nextPutAll: 'classVariableNames: ';
+	aStream newLine; tab; nextPutAll: 'classVariableNames: ';
 			store: forClass classVariablesString.
-	aStream cr; tab; nextPutAll: 'poolDictionaries: ';
+	aStream newLine; tab; nextPutAll: 'poolDictionaries: ';
 			store: forClass sharedPoolsString.
-	aStream cr; tab; nextPutAll: 'category: ';
+	aStream newLine; tab; nextPutAll: 'category: ';
 			store: forClass category asString.
 
 	forClass superclass ifNil: [
-		aStream nextPutAll: '.'; cr.
+		aStream nextPutAll: '.'; newLine.
 		aStream nextPutAll: forClass name.
 		aStream space; nextPutAll: 'superclass: nil'. ].
 
@@ -61,7 +61,8 @@ LegacyClassDefinitionPrinter >> metaclassDefinitionString [
 	^ String streamContents: [:stream |
 		stream print: forClass.
 		stream
-			crtab;
+			newLine;
+			tab;
 			nextPutAll: 'instanceVariableNames: ';
 			store: forClass instanceVariablesString ]
 ]

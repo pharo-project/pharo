@@ -34,7 +34,7 @@ ReAllSubclassesDirectlyDefinesCondition >> violationMessageOn: aStream [
 				nextPutAll: ' override ';
 				nextPutAll: (', ' join: (selectorsForClass collect: #asString));
 				nextPut: $.;
-				cr ]
+				newLine ]
 ]
 
 { #category : 'accessing' }

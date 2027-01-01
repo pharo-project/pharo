@@ -20,8 +20,11 @@ NewCommandLineRunnerTest >> setUp [
 
 { #category : 'tests' }
 NewCommandLineRunnerTest >> testReporterDatasShouldBeResetBeetwenTwoExecution [
+	"The XmlReporter writes GreenTest.xml in the working directory: delete it, so that the test leaves no file behind"
 
 	runner reporter: XmlReporter new.
-	runner run: GreenTest.
-	self assert: runner reporter datasAreReseted
+	[
+		runner run: GreenTest.
+		self assert: runner reporter datasAreReseted ]
+		ensure: [ (FileSystem workingDirectory / 'GreenTest.xml') ensureDelete ]
 ]

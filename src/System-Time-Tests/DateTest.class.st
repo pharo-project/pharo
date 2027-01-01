@@ -524,6 +524,22 @@ DateTest >> testNextOverYear [
 ]
 
 { #category : 'tests' }
+DateTest >> testPlusAndMinus [
+
+	self
+		assert: (january23rd2004 + 1 day) class equals: Date;
+		assert: (january23rd2004 + 1 day) equals: (Date year: 2004 month: 1 day: 24);
+		assert: (january23rd2004 - 1 day) class equals: Date;
+		assert: (january23rd2004 - 1 day) equals: (Date year: 2004 month: 1 day: 22);
+		assert: (january23rd2004 + 3 weeks) class equals: Date;
+		assert: (january23rd2004 + 3 weeks) equals: (Date year: 2004 month: 2 day: 13);
+		assert: (january23rd2004 + 24 hours) class equals: Date;
+		assert: (january23rd2004 + Duration zero) class equals: Date;
+		assert: (january23rd2004 + 1.5 days) class equals: Timespan;
+		assert: (january23rd2004 - 12 hours) class equals: Timespan
+]
+
+{ #category : 'tests' }
 DateTest >> testPrevious [
 
 	| previousDay |

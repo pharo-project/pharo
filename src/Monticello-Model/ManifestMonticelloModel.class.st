@@ -1,5 +1,18 @@
 "
-Please describe the package using the class comment of the included manifest class. The manifest class also includes other additional metadata for the package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I describe code as data: a definition for each class, trait, method and package organization, which can be compared, sorted and saved.
+I neither read files nor know the versions: this is the job of `Monticello`.
+
+## Entry points
+
+- `MCDefinition` is the superclass of the definitions, such as `MCClassDefinition`, `MCTraitDefinition`, `MCMethodDefinition` and `MCOrganizationDefinition`.
+- `asClassDefinition`, sent to a class or a trait, and `asMCMethodDefinition`, sent to a compiled method, answer their definition.
+- `MCScriptDefinition` is a script of the package, run before or after it is loaded or removed.
+
+## Interactions with other packages
+
+*Depends on*: `OpalCompiler-Core`, to compile a method when its definition is loaded.
+
+*Used by*: `Monticello`, the formats of files `MonticelloTonel-Core` and `MonticelloFileTree-Core`, `Ring-Monticello`, which converts Ring models, and Iceberg.
 "
 Class {
 	#name : 'ManifestMonticelloModel',

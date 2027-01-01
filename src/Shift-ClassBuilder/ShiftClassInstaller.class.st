@@ -30,6 +30,18 @@ Class {
 	#tag : 'Installer'
 }
 
+{ #category : 'modifying in place' }
+ShiftClassInstaller class >> addClassVariable: aClassVariable to: aClass [
+
+	^ self new addClassVariable: aClassVariable to: aClass
+]
+
+{ #category : 'modifying in place' }
+ShiftClassInstaller class >> addSharedPool: aPool to: aClass [
+
+	^ self new addSharedPool: aPool to: aClass
+]
+
 { #category : 'examples' }
 ShiftClassInstaller class >> example [
 	<sampleInstance>
@@ -59,6 +71,24 @@ ShiftClassInstaller class >> remake: aClass basedOn: aBuilder [
 			aBuilder propagateChangesTo: anotherBuilder ]
 ]
 
+{ #category : 'modifying in place' }
+ShiftClassInstaller class >> removeClassVariable: aClassVariable from: aClass [
+
+	^ self new removeClassVariable: aClassVariable from: aClass
+]
+
+{ #category : 'modifying in place' }
+ShiftClassInstaller class >> removeSharedPool: aPool from: aClass [
+
+	^ self new removeSharedPool: aPool from: aClass
+]
+
+{ #category : 'modifying in place' }
+ShiftClassInstaller class >> rename: aClass to: aString [
+
+	^ self new rename: aClass to: aString
+]
+
 { #category : 'building' }
 ShiftClassInstaller class >> update: oldClass to: aBlock [
 	^ self new
@@ -68,12 +98,70 @@ ShiftClassInstaller class >> update: oldClass to: aBlock [
 
 { #category : 'validating' }
 ShiftClassInstaller class >> validateClassName: aString [
-	ShiftClassBuilder new name: aString
+	"Answer aString as a class name. Signal InvalidGlobalName if it cannot be the name of a class"
+
+	^ (ShClassDefinition new
+		   name: aString;
+		   yourself) name
+]
+
+{ #category : 'modifying in place' }
+ShiftClassInstaller >> addClassVariable: aClassVariable to: aClass [
+	"Add aClassVariable to aClass. A class variable does not change the shape of a class: aClass is modified in place, it is not rebuilt with its subclasses. Signal an error if its name is already a variable name in aClass or in one of its subclasses"
+
+	| name oldClass |
+	name := aClassVariable name asSymbol.
+	aClass withAllSubclasses do: [ :subclass |
+		(subclass bindingOf: name) ifNotNil: [
+			^ aClass error: ('{1} is already used as a variable name in class {2}' format: {
+				   name.
+				   subclass name }) ] ].
+	oldClass := aClass copyForAnnouncement.
+	aClass basicDeclareClassVariable: aClassVariable.
+	self modified: aClass from: oldClass
+]
+
+{ #category : 'modifying in place' }
+ShiftClassInstaller >> addSharedPool: aPoolOrName to: aClass [
+	"Add a shared pool, a SharedPool subclass or its name, to the shared pools of aClass in place. Signal an error before any change if it is not a shared pool or if it is already one of them. The methods that use a variable that a variable of the pool now hides are recompiled"
+
+	| pool oldClass |
+	pool := self sharedPool: aPoolOrName for: aClass.
+	(aClass sharedPools includes: pool) ifTrue: [ ^ aClass error: 'This is already in my shared pool list' ].
+	oldClass := aClass copyForAnnouncement.
+	aClass sharedPools: (aClass sharedPools copyWith: pool) asOrderedCollection.
+	self recompileMethodsOf: aClass usingVariablesHiddenBy: pool.
+	self modified: aClass from: oldClass
+]
+
+{ #category : 'notifications' }
+ShiftClassInstaller >> announceModificationOf: aClass from: anAnnouncementCopy [
+
+	aClass codeChangeAnnouncer
+		classDefinitionChangedFrom: anAnnouncementCopy to: aClass;
+		classModificationAppliedTo: aClass
 ]
 
 { #category : 'accessing' }
 ShiftClassInstaller >> builder [
 	^ builder
+]
+
+{ #category : 'private' }
+ShiftClassInstaller >> checkNoMethodOf: aClass usesVariablesOf: aPool [
+	"Signal an error if a method of aClass or of a subclass, on the instance or the class side, uses a variable that it sees only through aPool in aClass: its class and its superclasses have no other pool that gives this variable"
+
+	| variables |
+	variables := self variablesOf: aPool.
+	aClass withAllSubclasses do: [ :class |
+		| otherPools |
+		otherPools := class withAllSuperclasses flatCollect: [ :each | each == aClass ifTrue: [ each sharedPools copyWithout: aPool ] ifFalse: [ each sharedPools ] ].
+		variables do: [ :variable |
+			((otherPools anySatisfy: [ :pool | (pool bindingOf: variable key) == variable ]) or: [ (class whichMethodsReferTo: variable) isEmpty and: [ (class class whichMethodsReferTo: variable) isEmpty ] ])
+				ifFalse: [
+					aClass error: ('{1} is still used in code of class {2}' format: {
+						 variable key.
+						 class name }) ] ] ]
 ]
 
 { #category : 'accessing' }
@@ -309,6 +397,14 @@ ShiftClassInstaller >> migrateInstancesTo: newClass [
 	newObjects with: readOnlyOldObjectsFlags do: [ :anObject :aFlag | anObject setIsReadOnlyObject: aFlag ]
 ]
 
+{ #category : 'private' }
+ShiftClassInstaller >> modified: aClass from: anAnnouncementCopy [
+	"aClass was modified in place: write its definition in the sources and announce it, as when it is rebuilt"
+
+	self storeSourceCodeOf: aClass.
+	self announceModificationOf: aClass from: anAnnouncementCopy
+]
+
 { #category : 'notifications' }
 ShiftClassInstaller >> notifyChanges [
 	builder notifyChanges
@@ -328,6 +424,67 @@ ShiftClassInstaller >> oldClass: anObject [
 ShiftClassInstaller >> packageOrganizer [
 
 	^ builder installingEnvironment organization
+]
+
+{ #category : 'private' }
+ShiftClassInstaller >> recompileMethodsOf: aClass usingVariablesHiddenBy: aPool [
+	"The variables of aPool now hide the variables of the same name that aClass and its subclasses saw before: globals, undeclared variables, class variables of a superclass. The methods that these classes define and that use a hidden variable are recompiled to use the variable of the pool. The builder enhancers update the methods that they install, such as the methods of a trait: recompiled here, they would become methods of the class"
+
+	| names |
+	names := (self variablesOf: aPool) collect: [ :variable | variable key ] as: Set.
+	names ifEmpty: [ ^ self ].
+	aClass withAllSubclasses do: [ :subclass |
+		{
+			subclass.
+			subclass class } do: [ :behavior |
+				| selectors localSelectors |
+				selectors := self selectorsOf: behavior usingHiddenVariablesNamed: names.
+				localSelectors := selectors select: [ :selector | behavior includesLocalSelector: selector ].
+				localSelectors do: [ :selector | behavior recompile: selector ].
+				selectors size = localSelectors size ifFalse: [ ShDefaultBuilderEnhancer withAllSubclassesDo: [ :enhancer | enhancer reinstallMethodsAddedTo: behavior ] ] ] ]
+]
+
+{ #category : 'modifying in place' }
+ShiftClassInstaller >> removeClassVariable: aClassVariable from: aClass [
+	"Remove aClassVariable from aClass in place. When methods still use it, a NewUndeclaredWarning is signaled and it becomes an undeclared variable"
+
+	| oldClass |
+	oldClass := aClass copyForAnnouncement.
+	aClassVariable isReferenced ifTrue: [
+		NewUndeclaredWarning signal: aClassVariable name in: aClass name.
+		"NOTE: we add ClassVariable to Undeclared, we need to update to UndeclaredVariable"
+		aClass undeclaredRegistry add: aClassVariable ].
+	aClass classPool removeKey: aClassVariable key.
+	aClass classPool ifEmpty: [ aClass classPool: nil ].
+	self modified: aClass from: oldClass
+]
+
+{ #category : 'modifying in place' }
+ShiftClassInstaller >> removeSharedPool: aPoolOrName from: aClass [
+	"Remove a shared pool, given or by its name, from the shared pools of aClass in place. Signal an error if it is not one of them, or if a method still uses one of its variables through aClass"
+
+	| pool oldClass |
+	pool := aPoolOrName isString ifTrue: [ aClass sharedPools detect: [ :each | each isBehavior and: [ each name = aPoolOrName asSymbol ] ] ifNone: [ aPoolOrName ] ] ifFalse: [ aPoolOrName ].
+	(aClass sharedPools includes: pool) ifFalse: [ ^ aClass error: 'the dictionary is not in my pool' ].
+	self checkNoMethodOf: aClass usesVariablesOf: pool.
+	oldClass := aClass copyForAnnouncement.
+	aClass sharedPools remove: pool.
+	aClass sharedPools ifEmpty: [ aClass sharedPools: nil ].
+	self modified: aClass from: oldClass
+]
+
+{ #category : 'modifying in place' }
+ShiftClassInstaller >> rename: aClass to: aString [
+	"Rename aClass in place: its identity, instances and methods stay. The environment writes the rename in the sources and announces it. Signal an error if aString is not a valid class name or names another global"
+
+	| oldName newName |
+	newName := self class validateClassName: aString.
+	oldName := aClass name.
+	newName = oldName ifTrue: [ ^ aClass ].
+	(aClass environment includesKey: newName) ifTrue: [ ^ aClass error: newName , ' already exists' ].
+	aClass setName: newName.
+	aClass environment renameClass: aClass from: oldName.
+	^ aClass
 ]
 
 { #category : 'building' }
@@ -354,6 +511,15 @@ ShiftClassInstaller >> replaceSuperSendBindingIn: aCompiledBlock of: aClass by: 
 		(literal isVariableBinding and: [ literal key isNil and: [ literal value == aClass ] ]) ifTrue: [ aCompiledBlock literalAt: index put: aBinding copy ] ]
 ]
 
+{ #category : 'private' }
+ShiftClassInstaller >> selectorsOf: aBehavior usingHiddenVariablesNamed: names [
+	"The selectors of the methods that use, in a block too, a variable with one of the names that is not the one aBehavior binds to this name anymore"
+
+	^ aBehavior methods
+		  select: [ :method | method hasLiteralSuchThat: [ :literal | literal isVariableBinding and: [ (names includes: literal key) and: [ (aBehavior bindingOf: literal key) ~~ literal ] ] ] ]
+		  thenCollect: [ :method | method selector ]
+]
+
 { #category : 'migrating' }
 ShiftClassInstaller >> selectorsToFlushFor: newClass [
 	"Workaround for https://github.com/pharo-project/pharo-vm/issues/1250: once the old class became newClass, the virtual machine can still run the methods of the old class on the instances of newClass. Flushing their selectors makes it look the methods up again. To remove once the virtual machine is fixed."
@@ -362,6 +528,16 @@ ShiftClassInstaller >> selectorsToFlushFor: newClass [
 
 	"The inherited methods change too"
 	^ self oldClass allSelectors asSet addAll: newClass allSelectors; yourself
+]
+
+{ #category : 'private' }
+ShiftClassInstaller >> sharedPool: aPoolOrName for: aClass [
+	"Answer the shared pool given or named in the environment of aClass. Signal an error if it is not a shared pool: a dictionary is not one anymore"
+
+	| pool |
+	pool := aPoolOrName isString ifTrue: [ aClass environment at: aPoolOrName asSymbol ifAbsent: [ nil ] ] ifFalse: [ aPoolOrName ].
+	(pool isBehavior and: [ pool isPool ]) ifFalse: [ ^ aClass error: ('{1} is not a shared pool' format: { aPoolOrName printString }) ].
+	^ pool
 ]
 
 { #category : 'accessing' }
@@ -387,4 +563,12 @@ ShiftClassInstaller >> updatePackage: aClass [
 	"If the package is nil we leave the class unclassified"
 
 	builder package ifNotNil: [ :package | ((self packageOrganizer ensurePackage: package) ensureTag: builder tag) addClass: aClass ]
+]
+
+{ #category : 'private' }
+ShiftClassInstaller >> variablesOf: aPool [
+	"The variables that aPool gives to the classes that use it: the ones it declares and inherits, and the ones of the pools it uses, as #bindingOf: finds them. A pool is a SharedPool subclass, or a dictionary in old code"
+
+	aPool isBehavior ifFalse: [ ^ aPool associations ].
+	^ (aPool withAllSuperclasses copyUpTo: SharedPool) flatCollect: [ :pool | pool classVariables , (pool sharedPools flatCollect: [ :usedPool | self variablesOf: usedPool ]) ]
 ]

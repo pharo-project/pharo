@@ -41,7 +41,7 @@ EpMethodRemoval >> fileOutEntryOn: aWriteStream [
 		nextPutAll: ' removeSelector: '.
 	(ChunkWriteStream on: aWriteStream)
 		nextPut:  self selector asSymbol;
-		cr
+		newLine
 ]
 
 { #category : 'initialization' }

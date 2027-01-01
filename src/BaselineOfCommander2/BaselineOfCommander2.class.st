@@ -11,15 +11,19 @@ BaselineOfCommander2 >> baseline: spec [
 	
 	spec for: #common do: [ 
 		spec 
+			baseline: 'Keymapping' with: [ spec loads: #('Core') ];
+			baseline: 'MorphicWidgets'.
+		spec
 			package: 'Commander2';
-			package: 'Commander2-UI' with: [ spec requires: #('Commander2') ];
+			"The icons come from the UI theme, defined in Morphic-Widgets"
+			package: 'Commander2-UI' with: [ spec requires: #('Commander2' 'MorphicWidgets') ];
 			package: 'Commander2-Tests' with: [ spec requires: #('Commander2') ];
-			package: 'Commander2-UI-Tests' with: [ spec requires: #('Commander2-UI') ];
+			package: 'Commander2-UI-Tests' with: [ spec requires: #('Commander2-UI' 'Keymapping') ];
 			package: 'Commander2-V2ReleaseMigrator'.
 		spec
 			group: 'core' with: #('Commander2');
 			group: 'ui' with: #('Commander2-UI');
-			group: 'tests' with: #('core' 'ui' 'Commander2-Tests' 'Commander2-UI-Tests');
+			group: 'Tests' with: #('core' 'ui' 'Commander2-Tests' 'Commander2-UI-Tests');
 			group: 'migration' with: #('Commander2-V2ReleaseMigrator');
-			group: 'default' with: #('core' 'ui' 'tests'). ]
+			group: 'default' with: #('core' 'ui' 'Tests'). ]
 ]

@@ -146,7 +146,7 @@ ReAddMethodChange >> printOn: aStream [
 		nextPutAll: self protocol;
 		nextPutAll: ''' stamp: ';
 		print: self changeStamp;
-		cr
+		nextPutAll: String newLine
 ]
 
 { #category : 'accessing' }

@@ -1,5 +1,35 @@
 "
-Basic classes for Morphic - a direct-manipulation User Interface (UI) construction kit 
+I hold the widgets of Morphic: windows, dialogs, buttons, lists, menus, scroll bars, progress bars, and the themes that give their look.
+I also hold Rubric, the text editor of Pharo, in the classes with the prefix `Rub`.
+Most tools of Pharo are written with Spec2, which builds its interfaces with my widgets.
+
+## Entry points
+
+- `SystemWindow` and `StandardWindow` are windows inside the world. `DialogWindowMorph` is a dialog.
+- `MorphicWidgetFactory` builds themed widgets and opens the usual dialogs.
+- `MenuMorph` is a menu.
+- `UITheme` gives the look of the widgets. `PharoLightTheme` and `PharoDarkTheme` are its two standard variants.
+- `RubScrolledTextModel` is the model of a text editor with scroll bars, and `RubScrolledTextMorph` its view. `RubEditingArea` is the text area itself.
+
+## Interactions with other packages
+
+*Depends on*:
+- `Morphic-Core`, for the morphs.
+- `Text-Core`, `Text-Edition`, `Text-Scanning` and `Text-Diff`, for the texts.
+- `Graphics-Fonts` and `Graphics-Icons`, for the fonts and the icons.
+- `MenuRegistration`, for the menus declared with pragmas.
+- `Tool-Base` and `Tools-CodeNavigation`, for the actions of the code editor.
+
+*Used by*: `Spec2-Adapters-Morphic`, `Calypso-Browser`, `Morphic-Widgets-FastTable`, `Morphic-Desktop` and `Tool-Diff`.
+
+*Must not depend on*: the desktop. An application that opens windows loads me without it.
+
+## Extension points
+
+- `UITheme` is subclassed to define a theme, with a `UIThemeColorConfigurator` for its colors. `DarkBlueTheme` is an example.
+- `RubEditingMode` is subclassed to edit another kind of text, with its own menu and shortcuts.
+- `RubParagraphDecorator` is subclassed to draw over or under a text. `Rubric-Styling` colors the code this way.
+- `FindReplaceService` is subclassed to give the user interface of the search in a text. `Rubric-SpecFindReplaceDialog` does it.
 "
 Class {
 	#name : 'ManifestMorphicWidgets',

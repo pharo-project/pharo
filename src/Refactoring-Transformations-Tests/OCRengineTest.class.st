@@ -528,14 +528,11 @@ OCRengineTest >> testVariableUnknown [
 OCRengineTest >> testWhichUNodesDefinesBlockArg [
 
 	| ast |
-	self skip.
 	ast := OCParser parseMethod: 'whoDefines
 
 [ :each | ^ each ]	
 	'.
 	self assert: (ast body children first body children first value whichUpNodeDefines: 'each') class equals: OCBlockNode
-
-	
 ]
 
 { #category : 'tests - whodefines' }

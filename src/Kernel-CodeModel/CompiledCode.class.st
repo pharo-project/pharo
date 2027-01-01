@@ -208,9 +208,7 @@ CompiledCode >> allBlocks [
 { #category : 'accessing - literals' }
 CompiledCode >> allBlocksDo: aBlock [
 
-	self literals
-		select: [ :aLiteral | aLiteral isEmbeddedBlock ]
-		thenDo: [ :aLiteral | aLiteral withAllBlocksDo: aBlock  ]
+	self literalsDo: [ :aLiteral | aLiteral isEmbeddedBlock ifTrue: [ aLiteral withAllBlocksDo: aBlock ] ]
 ]
 
 { #category : 'accessing - literals' }
@@ -772,7 +770,11 @@ CompiledCode >> refersToLiteral: aLiteral [
 	1 to: self numLiterals - self literalsToSkip do: [ :index |
 		"exclude selector or additional method state (penultimate slot)
 		and methodClass or outerCode (last slot)"
-		((self literalAt: index) refersToLiteral: aLiteral)
+		| literal |
+		literal := self literalAt: index.
+		literal == aLiteral ifTrue: [ ^ true ].
+		"most literals are selectors: a Symbol refers only to itself, so it needs no send"
+		(literal isSymbol not and: [ literal refersToLiteral: aLiteral ])
 			ifTrue: [ ^ true ] ].
 
 	^ false

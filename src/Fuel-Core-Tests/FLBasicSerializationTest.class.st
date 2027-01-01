@@ -810,9 +810,9 @@ FLBasicSerializationTest >> testWideStringClassName [
 { #category : 'tests - strings' }
 FLBasicSerializationTest >> testWideStringGlobal [
 	| global globalValue |
-	global := 'Foox' asWideString
+	global := ('Foox' asWideString
 		at: 4 put: (Character value: 265);
-		yourself.
+		yourself) asSymbol.
 	globalValue := global , 'value'.
 	self environmentOfTest
 		at: global
@@ -822,7 +822,22 @@ FLBasicSerializationTest >> testWideStringGlobal [
 
 	self shouldnt: [ self serialize: 'bar' -> globalValue ] raise: Error.
 	self assert: self materialized class equals: Association.
-	self assert: self materialized value identicalTo: global
+	self assert: self materialized value identicalTo: globalValue
+]
+
+{ #category : 'tests - strings' }
+FLBasicSerializationTest >> testWideSymbol [
+
+	self assertSerializationIdentityOf: (String with: $a with: (Character value: 265)) asSymbol
+]
+
+{ #category : 'tests - strings' }
+FLBasicSerializationTest >> testWideSymbolAsDictionaryKey [
+
+	| symbol materialized |
+	symbol := (String with: $a with: (Character value: 265)) asSymbol.
+	materialized := self resultOfSerializeAndMaterialize: (Dictionary with: symbol -> 1).
+	self assert: (materialized at: symbol) equals: 1
 ]
 
 { #category : 'tests - collections' }

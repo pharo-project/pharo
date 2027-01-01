@@ -1,5 +1,24 @@
 "
-Please describe the package using the class comment of the included manifest class. The manifest class also includes other additional metadata for the package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I choose the versions of the projects that Metacello loads from their semantic versions, instead of taking the ones written in the baselines. A version in a baseline becomes a minimum.
+
+## Entry points
+
+I add three messages to `Metacello`:
+- `mvs`, for the minimal version selection: each project is loaded in the lowest version that meets all the minimums. `minvs` is the same.
+- `maxvs`, for the maximal version selection: each project is loaded in its latest release of the same major version.
+- `dev:repository:`, to take a project at a branch or a commit, whatever version is asked for it.
+
+`MetacelloMVSResolver` and `MetacelloMaxVSResolver` do the work, and their class comments give the rules. Two major versions of one project are an error.
+
+## Interactions with other packages
+
+*Depends on*: `Metacello-Core`, whose `MetacelloResolver` I subclass.
+
+*Used by*: `Metacello-CommandLine`, for its options `--mvs` and `--maxvs`.
+
+## Design Rationale
+
+A resolution can be recorded and replayed without the network (`MetacelloMVSRecordingRepositorySource` and `MetacelloMVSRecordedRepositorySource`), to test one or to study a problem.
 "
 Class {
 	#name : 'ManifestMetacelloMVS',

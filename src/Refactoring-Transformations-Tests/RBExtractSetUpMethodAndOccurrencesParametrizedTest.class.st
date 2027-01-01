@@ -32,7 +32,7 @@ RBExtractSetUpMethodAndOccurrencesParametrizedTest >> testExtractSetUpWorksWellI
 	"Pay attention that method body is created this way to support potential selector rename"
 	self 
 		assert: (class parseTreeForSelector: #testExtractSetupExample6) 
-		equals: (self parseMethod: #testExtractSetupExample6 asString, Character cr asString,
+		equals: (self parseMethod: #testExtractSetupExample6 asString, String newLine,
 	'self assert: aString2 isNotEmpty.
 	self deny: (aString2 , aNumber asString) isEmpty.
 	self assert: true').
@@ -40,7 +40,7 @@ RBExtractSetUpMethodAndOccurrencesParametrizedTest >> testExtractSetUpWorksWellI
 	"This method was the same as setUp so now it is empty."
 	self 
 		assert: (class parseTreeForSelector: #testExtractSetupExample8) 
-		equals: (self parseMethod: #testExtractSetupExample8 asString, Character cr asString,
+		equals: (self parseMethod: #testExtractSetupExample8 asString, String newLine,
 '	"this is an example to see if the extracted as setup expressions are also extracted from this one too."
 ').
 			
@@ -65,20 +65,20 @@ RBExtractSetUpMethodAndOccurrencesParametrizedTest >> testExtractSimpleMethodAnd
 		
 	self 
 		assert: (class parseTreeForSelector: #testExtractSetupExample1)
-		equals: (self parseMethod: #testExtractSetupExample1 asString, Character cr asString,
+		equals: (self parseMethod: #testExtractSetupExample1 asString, String newLine,
 '		self assert: 4 > 5 equals: false').
 	
 	self 
 		assert: (class parseTreeForSelector: #testExtractSetupExample2)
-		equals: (self parseMethod: #testExtractSetupExample2 asString, Character cr asString,
+		equals: (self parseMethod: #testExtractSetupExample2 asString, String newLine,
 '		self assert: true').
 	
 	self assert: (class parseTreeForSelector: #testExtractSetupExample3)
-		equals: (self parseMethod: #testExtractSetupExample3 asString, Character cr asString,
+		equals: (self parseMethod: #testExtractSetupExample3 asString, String newLine,
 '		self deny: false').
 	
 	self assert: (class parseTreeForSelector: #testExtractSetupExample4)
-		equals: (self parseMethod: #testExtractSetupExample4 asString, Character cr asString,
+		equals: (self parseMethod: #testExtractSetupExample4 asString, String newLine,
 '		self assert: true.
 		self deny: false')
 ]

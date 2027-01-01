@@ -1,5 +1,5 @@
 "
-I store metadata for this package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold the tests of `System-Support`, and those of the queries on the classes and the methods.
 "
 Class {
 	#name : 'ManifestSystemSupportTests',

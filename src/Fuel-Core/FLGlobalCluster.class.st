@@ -36,10 +36,10 @@ FLGlobalCluster >> materializeGlobalClassFrom: aDecoder [
 { #category : 'serialize/materialize' }
 FLGlobalCluster >> serializeGlobalAssociationKeyed: aSymbol on: anEncoder [
 	
-	anEncoder encodeString: aSymbol
+	anEncoder encodeName: aSymbol
 ]
 
 { #category : 'serialize/materialize' }
 FLGlobalCluster >> serializeGlobalClass: aClass on: anEncoder [
-	anEncoder encodeString: aClass name
+	anEncoder encodeName: aClass name
 ]

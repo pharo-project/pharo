@@ -1,5 +1,7 @@
 "
-Please describe the package using the class comment of the included manifest class. The manifest class also includes other additional metadata for the package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold the tests of `Calypso-SystemQueries`.
+They query the packages whose name starts with `Calypso-SystemQueries-Tests-P`, made only for them. The name of each one says what it holds, such as `Calypso-SystemQueries-Tests-P5WithTags`.
+Do not add a class to these packages, not even a manifest for a comment: the tests check what they contain.
 "
 Class {
 	#name : 'ManifestCalypsoSystemQueriesTests',

@@ -57,5 +57,7 @@ FTStaticBasicItem >> hasComputedChildren [
 
 { #category : 'updating' }
 FTStaticBasicItem >> updateData [
-	"Static Item cannot do it."
+	"Static Item cannot discard its own children collection, but still forwards updateData to its children."
+
+	children ifNotNil: [ children do: #updateData ]
 ]

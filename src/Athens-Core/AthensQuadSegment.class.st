@@ -23,11 +23,6 @@ Class {
 	#tag : 'Paths'
 }
 
-{ #category : 'visitor' }
-AthensQuadSegment >> accept: aVisitor [
-	^ aVisitor quadricBezierSegment: self
-]
-
 { #category : 'accessing' }
 AthensQuadSegment >> endPoint [
 	^ to

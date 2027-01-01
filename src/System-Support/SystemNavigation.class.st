@@ -241,15 +241,18 @@ SystemNavigation >> allPrimitiveMethods [
 SystemNavigation >> allReferencesTo: aLiteral [
 	"Answer all the methods that refer to aLiteral even deeply embedded in literal array."
 
-	| specialIndex |
-	"for speed we check the special selectors here once per class"
-	^ self allBehaviors flatCollect: [ :class |
-			| targetLiteral |
-			targetLiteral := aLiteral.
-			(targetLiteral isKindOf: Symbol) ifTrue: [ 
-				targetLiteral := class package visibleSelectorForSymbol: aLiteral ].
-			specialIndex := Smalltalk specialSelectorIndexOrNil: aLiteral.
-			class thoroughWhichMethodsReferTo: targetLiteral specialIndex: specialIndex ]
+	| specialIndex isSymbol |
+	"for speed we compute the special selector index once, not once per class"
+	specialIndex := Smalltalk specialSelectorIndexOrNil: aLiteral.
+	isSymbol := aLiteral isSymbol.
+	^ Array streamContents: [ :stream |
+		  self allBehaviorsDo: [ :class |
+			  | targetLiteral |
+			  targetLiteral := isSymbol
+				                   ifTrue: [ class package visibleSelectorForSymbol: aLiteral ]
+				                   ifFalse: [ aLiteral ].
+			  class methodsDo: [ :method |
+				  (method hasSelector: targetLiteral specialSelectorIndex: specialIndex) ifTrue: [ stream nextPut: method ] ] ] ]
 ]
 
 { #category : 'queries' }

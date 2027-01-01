@@ -75,7 +75,6 @@ BaselineOfIDE >> baseline: spec [
 		self load: 'Regex' group: 'Tests' spec: spec.
 
 		spec baseline: 'ReflectionMirrors'.
-		spec baseline: 'FuzzyMatcher'.
 		spec baseline: 'QA'.
 		spec baseline: 'GeneralTests'.
 
@@ -115,6 +114,7 @@ BaselineOfIDE >> baseline: spec [
 			group: #( 'FullEnvironment' 'SystemBrowser' 'Tests' )
 			spec: spec.
 		spec baseline: 'Ring'.
+		spec baseline: 'CalypsoRing'.
 		spec baseline: 'HeuristicCompletion'.
 		spec package: 'Tool-DependencyAnalyser-UI-Tab' with: [
 			"Depends also on the dependency analyser in newtools"
@@ -251,7 +251,8 @@ BaselineOfIDE >> postload: loader package: packageSpec [
 		register: StSaveFilePresenter as: #fileSaveDialog;
 		register: StOpenDirectoryPresenter as: #directoryDialog;
 		register: FontChooser as: #fontChooser;
-		register: StSettingsBrowser as: #settingsBrowser.
+		register: StSettingsBrowser as: #settingsBrowser;
+		register: StPharoSettings as: #pharoAbout.
 
 	OCProgramNode formatterClass: (self class environment at: #EFFormatter ifAbsent: [ OCSimpleFormatter ]).
 

@@ -32,7 +32,7 @@ BaselineOfTaskIt >> baselineForCommon: spec [
 
 	spec
 		group: 'core' with: #('TaskIt');
-		group: 'coreTests' with: #('TaskIt' 'TaskIt-Tests');
+		group: 'Tests' with: #('TaskIt' 'TaskIt-Tests');
 		group: 'default' with: #(
 			'core' 
 			'TaskItProcesses' 

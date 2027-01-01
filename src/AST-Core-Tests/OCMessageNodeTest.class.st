@@ -56,6 +56,22 @@ OCMessageNodeTest >> testArgumentNamesForUnaryMessages [
 ]
 
 { #category : 'tests' }
+OCMessageNodeTest >> testChildrenOfCascadedMessages [
+	"The messages of a cascade share their receiver node: only the first one answers it as a child.
+	https://github.com/pharo-project/pharo/issues/20034"
+
+	| tree cascade messages |
+	tree := self parseMethod: 'test ^ Dictionary new at: 1 put: x; at: 2 put: y; yourself'.
+	cascade := tree body statements first value.
+	messages := cascade messages.
+	self assert: messages first children first identicalTo: cascade receiver.
+	self assert: messages first children size equals: 3.
+	self assert: messages second children asArray equals: messages second arguments asArray.
+	self assert: messages third children isEmpty.
+	self assert: cascade receiver children first identicalTo: cascade receiver receiver
+]
+
+{ #category : 'tests' }
 OCMessageNodeTest >> testIntersectsInterval [
 
 		| tree message |

@@ -200,8 +200,13 @@ TestSuite >> runWith: aBlock [
 
 { #category : 'running' }
 TestSuite >> setUp [
+	"A resource that cannot be set up does not stop the run: each test that needs it asks for it again, and reports the failure. When no test needs it, only the suite can report the failure, so signal it."
+
 	self resources do: [:each |
-		each isAvailable ifFalse: [ each signalInitializationError ]]
+		[ each isAvailable ifFalse: [ each signalInitializationError ]]
+			on: self resultClass failure , self resultClass error
+			do: [:exception |
+				(self defaultResources includes: each) ifFalse: [ exception pass ]]]
 ]
 
 { #category : 'accessing' }

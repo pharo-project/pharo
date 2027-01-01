@@ -90,7 +90,7 @@ ReMethodSourceCleaner >> clean [
 ReMethodSourceCleaner >> contents [
 
 	^ String streamContents: [:s |
-			sourceLines asArray do: [:each | s nextPutAll: each contents ] separatedBy: [ s nextPut: Character cr ]
+			sourceLines asArray do: [:each | s nextPutAll: each contents ] separatedBy: [ s newLine ]
 	]
 ]
 

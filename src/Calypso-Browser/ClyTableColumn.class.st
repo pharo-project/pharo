@@ -28,17 +28,6 @@ ClyTableColumn class >> id: id displayBlock: aBlock [
 		displayBlock: aBlock
 ]
 
-{ #category : 'cells creation' }
-ClyTableColumn >> createCellFor: aDataSourceItem in: aQueryView [
-
-	| cell |
-	cell := ClyItemCellMorph new.
-	displayBlock value: cell value: aDataSourceItem.
-	aQueryView decorateTableCell: cell of: aDataSourceItem.
-	cell build.
-	^cell
-]
-
 { #category : 'accessing' }
 ClyTableColumn >> displayBlock [
 	^ displayBlock

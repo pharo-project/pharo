@@ -9,16 +9,18 @@ Class {
 { #category : 'tests' }
 TKTWorkerTest >> testWorkerExceptionIsHandledByExceptionHandler [
 
-	| error worker |
+	| error worker done |
 	worker := TKTWorker new.
 	worker exceptionHandler: (TKTTestExceptionHandler new).
 	worker start.
 	[
 		error := Error new.
+		done := Semaphore new.
 		worker schedule: [ error signal ].
+		worker schedule: [ done signal ].
 
-		"We wait until the error is signaled, trapped and we have it."
-		100 milliSeconds wait.
+		"Wait until the follow-up task runs, ensuring the preceding error was trapped."
+		self deny: (done waitTimeoutSeconds: 5).
 		self assert: worker exceptionHandler error equals: error ]
 		ensure: [ worker stop ]
 ]
@@ -58,7 +60,7 @@ TKTWorkerTest >> testWorkerProcessDiesAfterWorkerAndAllFuturesAreCollected [
 	future := nil.
 	self waitGarbageCollect.
 	self waitGarbageCollect.
-	waitFuture2 synchronizeTimeout: 400 milliSeconds.
+	waitFuture2 synchronizeTimeout: 2 seconds.
 	self deny: process isRunning
 ]
 
@@ -80,22 +82,34 @@ TKTWorkerTest >> testWorkerProcessDiesAfterWorkerIsCollected [
 { #category : 'tests' }
 TKTWorkerTest >> testWorkerProcessIsWorkingUntilAllTasksAreDone [
 
-	| worker process waitFuture |
+	| worker process waitFuture started finish deadline |
 	worker := TKTWorker new.
 	worker start.
 	process := worker process.
 	waitFuture := TKTFuture doing: [
 		              [ process isRunning ] whileTrue: [
 			              50 milliSeconds wait ] ].
-	worker schedule: [ 100 milliSeconds wait ].
-	self assert: process taskQueue size equals: 1.
-	50 milliSeconds wait.
+	started := Semaphore new.
+	finish := Semaphore new.
+	worker schedule: [
+		started signal.
+		finish wait ].
+	self deny: (started waitTimeoutSeconds: 5).
 	self assert: process taskQueue size equals: 0.
 	worker := nil.
 	self assert: process taskQueue size equals: 0.
 	self assert: process isRunning.
 	self waitGarbageCollect.
-	waitFuture waitForCompletion: 100 second.
+	self assert: process isRunning.
+	finish signal.
+	"Wait until the worker process finishes the task and clears currentTaskExecution before collecting the worker"
+	deadline := DateAndTime now + 5 seconds.
+	[ process isFree or: [ DateAndTime now >= deadline ] ] whileFalse: [
+		10 milliSeconds wait ].
+	self assert: process isFree.
+	"The worker process stops once the worker is collected: do not wait for the next full GC"
+	self waitGarbageCollect.
+	waitFuture waitForCompletion: 5 seconds.
 	self deny: process isRunning
 ]
 

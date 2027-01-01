@@ -6,17 +6,21 @@ FluidClassDefinitionPrinter >> compactTraitDefinitionTemplateInPackage: aPackage
 	^ String streamContents: [ :s |
 		  s
 			  nextPutAll: 'Trait << #TMyTrait';
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'traits: {};';
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'slots: {};';
-			  crtab.
+			  newLine;
+			  tab.
 		  aTagName ifNotNil: [
 			  s
 				  nextPutAll: 'tag: ';
 				  print: aTagName;
 				  nextPutAll: ';';
-				  crtab ].
+				  newLine;
+				  tab ].
 		  s
 			  nextPutAll: 'package: ''';
 			  nextPutAll: aPackageName;
@@ -31,7 +35,7 @@ FluidClassDefinitionPrinter >> expandedTraitClassDefinitionString [
 			  s nextPutAll: self forClass name.
 
 			  self class customizers do: [ :customizer | customizer extendedFluidClassDefinitionFor: self forClass on: s ].
-			  s crtab.
+			  s newLine; tab.
 			  s nextPutAll: 'slots: '.
 			  self slotDefinitionsOn: s ]
 ]
@@ -47,7 +51,7 @@ FluidClassDefinitionPrinter >> expandedTraitDefinitionString [
 
 			  self class customizers do: [ :customizer | customizer extendedFluidClassDefinitionFor: self forClass on: s ].
 			  self slotsOn: s.
-			  s crtab.
+			  s newLine; tab.
 
 			  self forClass packageTag ifNotNil: [ :t |
 					  tag := t name.
@@ -57,7 +61,7 @@ FluidClassDefinitionPrinter >> expandedTraitDefinitionString [
 								  nextPut: $';
 								  nextPutAll: tag asString;
 								  nextPutAll: ''';'.
-							  s crtab ] ].
+							  s newLine; tab ] ].
 
 			  s
 				  nextPutAll: 'package: ''';
@@ -97,15 +101,19 @@ FluidClassDefinitionPrinter >> traitDefinitionTemplateInPackage: aPackageName ta
 		  s
 			  nextPutAll: 'Trait << ';
 			  print: aTraitName asSymbol;
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'traits: {};';
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'slots: {};';
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'tag: ''';
 			  nextPutAll: (aTagName ifNil: [ '' ]);
 			  nextPutAll: ''' ;';
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'package: ''';
 			  nextPutAll: aPackageName;
 			  nextPutAll: '''' ]

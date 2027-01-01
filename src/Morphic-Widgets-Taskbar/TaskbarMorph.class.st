@@ -209,7 +209,7 @@ TaskbarMorph >> initializeLayout [
 
 	self
 		changeTableLayout;
-		layoutInset: 2;
+		layoutInset: (Margin left: 0 top: 2 right: 0 bottom: 0);
 		cellInset: 2;
 		listDirection: #leftToRight;
 		wrapDirection: #topToBottom;

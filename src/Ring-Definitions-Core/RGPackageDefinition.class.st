@@ -366,7 +366,7 @@ RGPackageDefinition >> printOn: aStream [
 { #category : 'accessing' }
 RGPackageDefinition >> realPackage [
 
-	^ PackageOrganizer default packageNamed: self name
+	^ PackageOrganizer default packageNamed: self name ifAbsent: [ nil ]
 ]
 
 { #category : 'adding-removing' }

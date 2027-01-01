@@ -37,5 +37,6 @@ BaselineOfReflectivity >> baseline: spec [
 { #category : 'baselines' }
 BaselineOfReflectivity >> postload: loader package: packageSpec [
 
-	OCASTCache cacheMissStrategy: RFReflectivityASTCacheStrategy new
+	"The class is not there yet when this baseline is compiled"
+	OCASTCache cacheMissStrategy: (self class environment at: #RFReflectivityASTCacheStrategy) new
 ]

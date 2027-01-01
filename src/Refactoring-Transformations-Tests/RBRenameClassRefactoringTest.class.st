@@ -134,7 +134,7 @@ RBRenameClassRefactoringTest >> testRenameClass [
 	classB := ('RBNew', 'ClassName') asSymbol.
 	classC := #RBSubclassOfClassToRename.
 
-	refactoring := ReRenameClassRefactoring rename: classA to: classB.
+	refactoring := ReRenameClassRefactoring model: model rename: classA to: classB.
 	refactoring generateChanges.
 
 	aModel := refactoring model.
@@ -159,7 +159,7 @@ RBRenameClassRefactoringTest >> testRenameClassFromTrait [
 	classA := ('RBClass', 'ToRename') asSymbol.
 	classB := ('RBNew', 'ClassName') asSymbol.
 	classC := #RBTDummy.
-	refactoring := ReRenameClassRefactoring rename: classA to: classB.
+	refactoring := ReRenameClassRefactoring model: model rename: classA to: classB.
 	refactoring generateChanges.
 	aModel := refactoring model.
 	self assert: (aModel includesClassNamed: classB).
@@ -175,7 +175,7 @@ RBRenameClassRefactoringTest >> testRenameClassFromTrait [
 RBRenameClassRefactoringTest >> testSharedVariableNameExpectWarning [
 
 	self shouldWarn:
-		(ReRenameClassRefactoring rename: #ReClassToBeRenamed to: #SharedVariableWithRef)
+		(ReRenameClassRefactoring model: model rename: #ReClassToBeRenamed to: #SharedVariableWithRef)
 ]
 
 { #category : 'tests' }

@@ -27,6 +27,12 @@ RxsPiece >> atom [
 	^atom
 ]
 
+{ #category : 'testing' }
+RxsPiece >> canConsumeNothing [
+
+	^ min = 0 or: [ atom canConsumeNothing ]
+]
+
 { #category : 'accessing' }
 RxsPiece >> character [
 	"If this node is atomic, answer the character it
@@ -56,6 +62,8 @@ RxsPiece >> initializeAtom: anAtom min: minOccurrences max: maxOccurrences [
 	"This piece is from <minOccurrences> to <maxOccurrences>
 	occurrences of the specified RxsAtom."
 
+	(maxOccurrences isNil and: [ anAtom canConsumeNothing ])
+		ifTrue: [ RxParser signalSyntaxException: ' nullable closure' ].
 	atom := anAtom.
 	min := minOccurrences.
 	max := maxOccurrences
