@@ -34,6 +34,20 @@ SpaceTallyTest >> testPrintOnStream [
 ]
 
 { #category : 'tests' }
+SpaceTallyTest >> testSaveToUsesPlatformLineEndings [
+
+	| file tally |
+	file := FileSystem memory workingDirectory / 'tally.txt'.
+	tally := SpaceTally new.
+	tally spaceTally: { Point }.
+	tally saveTo: file.
+
+	self assert: (file contents beginsWith: 'Point ').
+	self assert: (file contents endsWith: OSPlatform current lineEnding).
+	self assert: file contents lines size equals: 1
+]
+
+{ #category : 'tests' }
 SpaceTallyTest >> testSystemWide [
 	self
 		assert:
