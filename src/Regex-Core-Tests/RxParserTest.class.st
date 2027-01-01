@@ -94,7 +94,16 @@ RxParserTest >> testCharacterSetEscapedBrackets [
 	self deny: ('a' matchesRegex: '[\^]').
 
 	self deny: ('[' matchesRegex: '[^\[]').
-	self assert: ('a' matchesRegex: '[^\[]')
+	self assert: ('a' matchesRegex: '[^\[]').
+
+	"Ranges ending with an escaped metacharacter"
+	self assert: ('[' matchesRegex: '[!-\[]').
+	self deny: ('\' matchesRegex: '[!-\[]').
+	self assert: (']' matchesRegex: '[Z-\]]').
+	self assert: ('\' matchesRegex: '[Z-\\]').
+	self deny: (']' matchesRegex: '[Z-\\]').
+	self assert: ('^' matchesRegex: '[Z-\^]').
+	self assert: ('-' matchesRegex: '[!-\-]')
 ]
 
 { #category : 'tests' }
