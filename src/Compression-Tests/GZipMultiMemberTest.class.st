@@ -36,6 +36,27 @@ GZipMultiMemberTest >> randomBytes: anInteger [
 	^ (ByteArray new: anInteger) collect: [ :each | (random nextInteger: 256) - 1 ]
 ]
 
+{ #category : 'helpers' }
+GZipMultiMemberTest >> singleStoredBlockGzipFor: aByteArray [
+
+	| crc len nlen |
+	len := aByteArray size.
+	nlen := len bitXor: 16rFFFF.
+	crc := (ZipWriteStream
+		updateCrc: 16rFFFFFFFF
+		from: 1
+		to: len
+		in: aByteArray) bitXor: 16rFFFFFFFF.
+	^ ByteArray streamContents: [ :out |
+		out nextPutAll: #[ 31 139 8 0 0 0 0 0 0 255 ].
+		out nextPut: 1.
+		out nextPut: (len bitAnd: 16rFF); nextPut: (len >> 8 bitAnd: 16rFF).
+		out nextPut: (nlen bitAnd: 16rFF); nextPut: (nlen >> 8 bitAnd: 16rFF).
+		out nextPutAll: aByteArray.
+		0 to: 3 do: [ :i | out nextPut: (crc >> (i * 8) bitAnd: 16rFF) ].
+		0 to: 3 do: [ :i | out nextPut: (len >> (i * 8) bitAnd: 16rFF) ] ]
+]
+
 { #category : 'tests' }
 GZipMultiMemberTest >> testIgnoresTrailingBytesThatAreNotAMember [
 	"Like gzip, ignore trailing garbage such as zero padding"
@@ -93,6 +114,30 @@ GZipMultiMemberTest >> testReadsMemberStartingAfterFirstSourceBuffer [
 ]
 
 { #category : 'tests' }
+GZipMultiMemberTest >> testReadsNextMemberStraddling64KiBBoundary [
+	"Sweep the boundary between the first member trailer and the second member header across every offset around 64 KiB."
+
+	| secondMember |
+	secondMember := ByteArray streamContents: [ :out |
+		(GZipWriteStream
+			on: out
+			header: (GZipHeader new
+				fileName: 'second.txt';
+				comment: 'boundary test';
+				yourself))
+			nextPutAll: 'tail' asByteArray;
+			close ].
+	65508 to: 65522 do: [ :firstSize |
+		| firstPayload bytes result |
+		firstPayload := ByteArray new: firstSize withAll: 66.
+		bytes := (self singleStoredBlockGzipFor: firstPayload) , secondMember.
+		result := (GZipReadStream on: bytes readStream) upToEnd.
+		self assert: result size equals: firstSize + 4.
+		self assert: (result first: firstSize) equals: firstPayload.
+		self assert: (result last: 4) asString equals: 'tail' ]
+]
+
+{ #category : 'tests' }
 GZipMultiMemberTest >> testWrongCrcInSecondMemberRaisesCRCError [
 
 	| second bytes |
@@ -101,4 +146,15 @@ GZipMultiMemberTest >> testWrongCrcInSecondMemberRaisesCRCError [
 	second at: second size - 7 put: ((second at: second size - 7) + 1 bitAnd: 255).
 	bytes := (self gzip: 'Hello ' asByteArray) , second.
 	self should: [ (GZipReadStream on: bytes) upToEnd ] raise: CRCError
+]
+
+{ #category : 'tests' }
+GZipMultiMemberTest >> testWrongIsizeInSecondMemberRaisesCRCError [
+
+	| second bytes |
+	second := self gzip: 'World' asByteArray.
+	second at: second size - 3 put: ((second at: second size - 3) + 1 bitAnd: 255).
+	bytes := (self gzip: 'Hello ' asByteArray) , second.
+	self should: [ (GZipReadStream on: bytes) upToEnd ] raise: CRCError.
+	self should: [ (GZipReadStream on: bytes readStream) upToEnd ] raise: CRCError
 ]

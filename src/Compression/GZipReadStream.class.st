@@ -5,7 +5,8 @@ Class {
 	#name : 'GZipReadStream',
 	#superclass : 'FastInflateStream',
 	#instVars : [
-		'header'
+		'header',
+		'uncompressedSize'
 	],
 	#pools : [
 		'GZipConstants'
@@ -52,6 +53,37 @@ GZipReadStream class >> unzip: fullFileName to: pathName [
 	^ newName
 ]
 
+{ #category : 'private' }
+GZipReadStream >> ensureSourceBytes: anInteger [
+	"Ensure at least anInteger unread bytes are buffered in source when reading from a stream."
+
+	| remaining targetSize buffer chunk total |
+	sourceStream ifNil: [ ^ self ].
+	[ sourceLimit - sourcePos < anInteger and: [ sourceStream atEnd not ] ] whileTrue: [
+		remaining := sourceLimit - sourcePos max: 0.
+		targetSize := (1 << 16) max: remaining + anInteger.
+		buffer := source species new: targetSize.
+		remaining > 0 ifTrue: [
+			buffer
+				replaceFrom: 1
+				to: remaining
+				with: source
+				startingAt: sourcePos + 1 ].
+		chunk := sourceStream next: targetSize - remaining.
+		chunk isEmpty ifTrue: [ ^ self ].
+		total := remaining + chunk size.
+		buffer
+			replaceFrom: remaining + 1
+			to: total
+			with: chunk
+			startingAt: 1.
+		source := total = targetSize
+			ifTrue: [ buffer ]
+			ifFalse: [ buffer copyFrom: 1 to: total ].
+		sourcePos := 0.
+		sourceLimit := total ]
+]
+
 { #category : 'accessing' }
 GZipReadStream >> header [
 	"Answer the GZipHeader of the first member: original file name, comment, modification time..."
@@ -89,6 +121,8 @@ GZipReadStream >> readHeader [
 
 	| headerStart method magic flags modificationTime newHeader |
 	crc := 16rFFFFFFFF.
+	uncompressedSize := 0.
+	self ensureSourceBytes: 1 << 16.
 	headerStart := sourcePos + 1.
 	magic := self nextBits: 16.
 	magic = GZipMagic ifFalse: [ ^ self error: 'Not a GZipped stream' ].
@@ -118,11 +152,11 @@ GZipReadStream >> reset [
 
 { #category : 'private' }
 GZipReadStream >> skipSizeAndStartNextMember [
-	"Skip the ISIZE field ending the current member.
+	"Verify the ISIZE field ending the current member.
 	A GZIP file is a series of members (RFC 1952, section 2.2): if another member follows, read its header and continue decompressing."
 
-	sourceLimit - sourcePos >= 4 ifFalse: [ ^ self ].
-	sourcePos := sourcePos + 4.
+	self verifySize.
+	self ensureSourceBytes: 2.
 	self startsWithMagic ifFalse: [ ^ self ].
 	bitBuf := bitPos := 0.
 	self readHeader.
@@ -140,19 +174,22 @@ GZipReadStream >> startsWithMagic [
 { #category : 'crc' }
 GZipReadStream >> updateCrc: oldCrc from: start to: stop in: aCollection [
 	"Answer an updated CRC for the range of bytes in aCollection"
-	^ZipWriteStream updateCrc: oldCrc from: start to: stop in: aCollection
+
+	uncompressedSize := uncompressedSize + (stop - start + 1) bitAnd: 16rFFFFFFFF.
+	^ ZipWriteStream updateCrc: oldCrc from: start to: stop in: aCollection
 ]
 
 { #category : 'crc' }
 GZipReadStream >> verifyCrc [
 
 	| stored |
+	self ensureSourceBytes: 8.
 	stored := 0.
 	0 to: 24 by: 8 do: [ :i |
 			sourcePos >= sourceLimit ifTrue: [ ^ self crcError: 'No checksum (proceed to ignore)' ].
 			stored := stored + (self nextByte bitShift: i) ].
 	stored := stored bitXor: 16rFFFFFFFF.
-	stored = crc ifFalse: [ ^ self crcError: 'Wrong checksum (proceed to ignore)' ].
+	stored = crc ifFalse: [ self crcError: 'Wrong checksum (proceed to ignore)' ].
 	self skipSizeAndStartNextMember.
 	^ stored
 ]
@@ -169,4 +206,17 @@ GZipReadStream >> verifyHeaderCrcFrom: headerStart [
 		           in: source) bitXor: 16rFFFFFFFF.
 	expected := self nextBits: 16.
 	(actual bitAnd: 16rFFFF) = expected ifFalse: [ self crcError: 'Wrong header CRC (proceed to ignore)' ]
+]
+
+{ #category : 'crc' }
+GZipReadStream >> verifySize [
+	"Verify the RFC 1952 ISIZE trailer field (uncompressed member size modulo 2^32)."
+
+	| storedSize |
+	self ensureSourceBytes: 4.
+	storedSize := 0.
+	0 to: 24 by: 8 do: [ :i |
+		sourcePos >= sourceLimit ifTrue: [ ^ self crcError: 'No length (proceed to ignore)' ].
+		storedSize := storedSize + (self nextByte bitShift: i) ].
+	storedSize = uncompressedSize ifFalse: [ self crcError: 'Wrong length (proceed to ignore)' ]
 ]
