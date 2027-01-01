@@ -20,7 +20,7 @@ Smalltalk classInstaller make: [ :builder |
 
 *Depends on*: `Kernel`, `Kernel-CodeModel` and the `Collections-*` packages of the bootstrap.
 
-*Used by*: `Kernel-CodeModel` for every change of a class, `Traits`, `CodeImport`, `Hermes` and the refactorings. They reach me through `classInstaller`.
+*Used by*: `Kernel-CodeModel` for every change of a class, `Traits`, `CodeImport`, `Hermes` and the refactorings. They reach me through `classInstaller`. `Traits`, `CodeImport` and the refactorings also use `ShiftClassBuilder` directly.
 
 *Must not depend on*: `Traits`. I am in the first image of the bootstrap, and traits are loaded after me.
 
