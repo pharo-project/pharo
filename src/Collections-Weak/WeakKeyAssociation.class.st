@@ -12,10 +12,28 @@ Class {
 	#instVars : [
 		'container'
 	],
+	#classVars : [
+		'MournLocks'
+	],
 	#category : 'Collections-Weak-Dictionaries',
 	#package : 'Collections-Weak',
 	#tag : 'Dictionaries'
 }
+
+{ #category : 'synchronization' }
+WeakKeyAssociation class >> criticalFor: aDictionary do: aBlock [
+
+	| locks |
+	locks := MournLocks ifNil: [
+		         MournLocks := (1 to: 64) collect: [ :index | Mutex new ] ].
+	^ (locks at: (aDictionary identityHash bitAnd: 63) + 1) critical: aBlock
+]
+
+{ #category : 'class initialization' }
+WeakKeyAssociation class >> initialize [
+
+	MournLocks := (1 to: 64) collect: [ :index | Mutex new ]
+]
 
 { #category : 'accessing' }
 WeakKeyAssociation >> container [
@@ -32,6 +50,8 @@ WeakKeyAssociation >> container: anObject [
 { #category : 'finalization' }
 WeakKeyAssociation >> mourn [
 
-	container removeKey: key ifAbsent: [
-		"Do Nothing. Probably somebody removed the key while I was in the mourn queue" ]
+	container ifNotNil: [ :dict |
+		self class
+			criticalFor: dict
+			do: [ dict finalizeMournedAssociation: self ] ]
 ]

@@ -25,11 +25,24 @@ WeakValueDictionary >> add: anAssociation [
 { #category : 'adding' }
 WeakValueDictionary >> associationAt: key ifAbsent: aBlock [
 	"Answer the association with the given key.
-	If the key is not found, return the result of evaluating aBlock."
+	If the key is not found or its value was garbage collected, return the result of evaluating aBlock."
 
 	^ (array at: (self findElementOrNil: key))
 		ifNil: [ aBlock value ]
-		ifNotNil: [ :assoc | assoc key -> assoc value enclosedElement ]
+		ifNotNil: [ :assoc |
+			assoc value
+				ifNil: [ aBlock value ]
+				ifNotNil: [ :val | assoc key -> val enclosedElement ] ]
+]
+
+{ #category : 'accessing' }
+WeakValueDictionary >> associationAt: key ifPresent: aBlock [
+	"Answer the value of evaluating aBlock optionally with the unwrapped association
+	for the given key. If the key is not found or its value was garbage collected, return nil."
+
+	^ (array at: (self findElementOrNil: key))
+		ifNotNil: [ :assoc |
+			assoc value ifNotNil: [ :val | aBlock cull: assoc key -> val enclosedElement ] ]
 ]
 
 { #category : 'enumerating' }
@@ -73,6 +86,43 @@ WeakValueDictionary >> at: key put: anObject [
 	^ anObject
 ]
 
+{ #category : 'accessing' }
+WeakValueDictionary >> at: key update: updateBlock initial: initBlockOrValue [
+
+	| index |
+	index := self findElementOrNil: key.
+	(array at: index)
+		ifNil: [
+			| initialValue |
+			initialValue := initBlockOrValue value.
+			self atNewIndex: index put: (WeakValueAssociation key: key value: initialValue asCollectionElement).
+			^ initialValue ]
+		ifNotNil: [ :assoc |
+			| newValue |
+			newValue := assoc value
+				ifNil: [ initBlockOrValue value ]
+				ifNotNil: [ :val | updateBlock value: val enclosedElement ].
+			assoc value: newValue asCollectionElement.
+			^ newValue ]
+]
+
+{ #category : 'private' }
+WeakValueDictionary >> compact [
+
+	self growTo: (HashTableSizes atLeast: self size * 4 // 3)
+]
+
+{ #category : 'private' }
+WeakValueDictionary >> grow [
+	"Purge garbage-collected entries first; only enlarge capacity when live entries exceed half of old tally."
+
+	| oldTally |
+	oldTally := tally.
+	self growTo: array size.
+	oldTally >> 1 < tally
+		ifTrue: [ self growTo: (HashTableSizes atLeast: 2 * array size) ]
+]
+
 { #category : 'testing' }
 WeakValueDictionary >> includesKey: key [
 	"Answer whether the receiver has a key equal to the argument and also that the value associated to this key was not garbage collected."
@@ -83,11 +133,62 @@ WeakValueDictionary >> includesKey: key [
 ]
 
 { #category : 'private' }
+WeakValueDictionary >> noCheckNoGrowFillFrom: anArray [
+	"Copy live WeakValueAssociations into array, dropping garbage-collected tombstones and updating tally."
+
+	tally := 0.
+	1 to: anArray size do: [ :index |
+		(anArray at: index) ifNotNil: [ :association |
+			association value ifNotNil: [
+				array
+					at: (self scanForEmptySlotFor: association key)
+					put: association.
+				tally := tally + 1 ] ] ]
+]
+
+{ #category : 'private' }
 WeakValueDictionary >> rehash [
-	| newSelf |
-	newSelf := self species new: self size.
-	array do: [ :each | each value ifNotNil: [ :asso | newSelf noCheckAdd: each ] ].
-	array := newSelf array
+
+	self growTo: array size
+]
+
+{ #category : 'enumerating' }
+WeakValueDictionary >> reject: rejectBlock thenCollect: collectBlock [
+
+	| newDictionary |
+	tally = 0 ifTrue: [ ^ self copyEmpty ].
+	newDictionary := self copyEmpty.
+	self associationsDo: [ :assoc |
+		(rejectBlock value: assoc value) ifFalse: [
+			newDictionary at: assoc key put: (collectBlock value: assoc value) ] ].
+	^ newDictionary
+]
+
+{ #category : 'removing' }
+WeakValueDictionary >> removeKey: key ifAbsent: aBlock [
+
+	| index assoc rawValue |
+	index := self findElementOrNil: key.
+	assoc := (array at: index) ifNil: [ ^ aBlock value ].
+	rawValue := assoc value.
+	array at: index put: nil.
+	tally := tally - 1.
+	self fixCollisionsFrom: index.
+	^ rawValue
+		ifNil: [ aBlock value ]
+		ifNotNil: [ rawValue enclosedElement ]
+]
+
+{ #category : 'enumerating' }
+WeakValueDictionary >> select: selectBlock thenCollect: collectBlock [
+
+	| newDictionary |
+	tally = 0 ifTrue: [ ^ self copyEmpty ].
+	newDictionary := self copyEmpty.
+	self associationsDo: [ :assoc |
+		(selectBlock value: assoc value) ifTrue: [
+			newDictionary at: assoc key put: (collectBlock value: assoc value) ] ].
+	^ newDictionary
 ]
 
 { #category : 'accessing' }
