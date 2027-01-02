@@ -6,6 +6,62 @@ Class {
 	#tag : 'Core'
 }
 
+{ #category : 'helpers' }
+ProcessMonitorTestServiceTest >> assertConcurrentHandleNewProcessAndCleanUpStoppingInsideFill: stopInsideFill [
+
+	| service set kept probe adder adderErrors ctx steps oldFlag cleanUp cleanUpDone cleanUpTimedOut |
+	service := ProcessMonitorTestService new.
+	set := service forkedProcesses.
+	kept := OrderedCollection new.
+
+	[ set size >= 20 and: [
+		probe := set copy.
+		probe add: Object new.
+		(probe instVarNamed: #array) size > (set instVarNamed: #array) size ] ]
+		whileFalse: [ service handleNewProcess: (kept add: [ ] newProcess) ].
+
+	adderErrors := OrderedCollection new.
+	adder := [
+		[ service handleNewProcess: (kept add: [ ] newProcess) ]
+			on: Error do: [ :e | adderErrors add: e ] ] newProcess.
+
+	steps := 0.
+	[
+		ctx := adder suspendedContext.
+		ctx receiver == set and: [
+			stopInsideFill
+				ifTrue: [ ctx method == (WeakSet >> #noCheckNoGrowFillFrom:) ]
+				ifFalse: [
+					ctx method == (WeakSet >> #growTo:) and: [
+						ctx stackPtr > ctx numTemps and: [
+							(ctx top isKindOf: WeakArray) and: [
+								ctx top ~~ (set instVarNamed: #array) ] ] ] ] ] ]
+		whileFalse: [
+			(steps := steps + 1) > 10000 ifTrue: [
+				self fail: 'WeakSet>>#growTo: not reached' ].
+			adder step ].
+
+	oldFlag := set instVarNamed: #flag.
+	cleanUpDone := Semaphore new.
+	cleanUp := [ [ service cleanUpAfterTest ] ensure: [ cleanUpDone signal ] ] newProcess.
+	cleanUp priority: Processor activePriority + 1.
+	cleanUp resume.
+
+	steps := 0.
+	[ adder isTerminated or: [ (steps := steps + 1) > 100000 ] ] whileFalse: [ adder step ].
+	adder isTerminated ifFalse: [ adder terminate ].
+	cleanUpTimedOut := cleanUpDone waitTimeoutMilliseconds: 1000.
+	cleanUp isTerminated ifFalse: [ cleanUp terminate ].
+
+	self deny: cleanUpTimedOut.
+	self assertEmpty: adderErrors.
+	self assertEmpty: (set asArray reject: [ :each | each isKindOf: Process ]).
+	self assertEmpty: service runningProcesses.
+	self shouldnt: [ service handleNewProcess: (kept add: [ ] newProcess) ] raise: Error.
+	"Keep oldFlag alive across stepping so weak slots are not cleared by GC before assertion"
+	self assert: oldFlag isNotNil
+]
+
 { #category : 'running' }
 ProcessMonitorTestServiceTest >> createTestService [
 
@@ -140,6 +196,18 @@ ProcessMonitorTestServiceTest >> testCleanUpShouldTerminateAllRunningProcesses [
 
 	self assert: process isTerminated.
 	self assert: testService forkedProcesses isEmpty
+]
+
+{ #category : 'tests' }
+ProcessMonitorTestServiceTest >> testConcurrentHandleNewProcessDuringFillAndCleanUpAfterTest [
+
+	self assertConcurrentHandleNewProcessAndCleanUpStoppingInsideFill: true
+]
+
+{ #category : 'tests' }
+ProcessMonitorTestServiceTest >> testConcurrentHandleNewProcessDuringGrowAndCleanUpAfterTest [
+
+	self assertConcurrentHandleNewProcessAndCleanUpStoppingInsideFill: false
 ]
 
 { #category : 'tests' }
@@ -280,6 +348,23 @@ ProcessMonitorTestServiceTest >> testFailTestWhenItIsCompletedWithRunningProcess
 	self fork: [ 10 seconds wait ].
 
 	self should: [testService handleCompletedTest] raise: TestLeftRunningProcess
+]
+
+{ #category : 'tests' }
+ProcessMonitorTestServiceTest >> testFuelAfterMaterializationInitializesMutex [
+
+	| materialized |
+	materialized := ProcessMonitorTestService new.
+	materialized executionEnvironment: executionEnvironment.
+	materialized instVarNamed: #mutex put: nil.
+	materialized fuelAfterMaterialization.
+
+	self assert: (ProcessMonitorTestService fuelIgnoredInstanceVariableNames includes: 'mutex').
+	self deny: (materialized isTestProcessFailed: Processor activeProcess).
+	self deny: materialized isMainTestProcessFailed.
+	self assertEmpty: materialized testBackgroundFailures.
+	self assertEmpty: materialized suspendedBackgroundFailures.
+	self shouldnt: [ materialized passBackgroundFailures ] raise: MessageNotUnderstood
 ]
 
 { #category : 'tests' }
@@ -512,25 +597,22 @@ ProcessMonitorTestServiceTest >> testSuspendBackgroundWarning [
 ]
 
 { #category : 'tests' }
-ProcessMonitorTestServiceTest >> testConcurrentHandleNewProcessAndCleanUpAfterTest [
+ProcessMonitorTestServiceTest >> testTerminateRunningProcessesTerminatesProcessForkedInEnsure [
 
-	| done worker workerError |
-	done := Semaphore new.
-	workerError := nil.
-	worker := [
-		[ 50 timesRepeat: [
-			| dummy |
-			dummy := [ ] newProcess.
-			testService handleNewProcess: dummy.
-			Processor yield ] ]
-			on: Error do: [ :ex | workerError := ex ].
-		done signal ] forkAt: Processor activePriority.
+	| started spawnedProcess spawnedStarted firstProcess |
+	started := Semaphore new.
+	spawnedStarted := Semaphore new.
+	firstProcess := self fork: [
+		[ started signal. Semaphore new wait ]
+			ensure: [
+				spawnedProcess := self fork: [
+					spawnedStarted signal.
+					Semaphore new wait ] ] ].
+	started wait.
 
-	50 timesRepeat: [
-		testService runningProcesses.
-		testService cleanUpAfterTest.
-		Processor yield ].
+	testService terminateRunningProcesses.
 
-	done wait.
-	self assert: workerError isNil
+	self assert: firstProcess isTerminated.
+	self assert: spawnedProcess isNotNil.
+	self assert: spawnedProcess isTerminated
 ]

@@ -286,6 +286,13 @@ ProcessMonitorTestService >> forkedProcesses: anObject [
 	forkedProcesses := anObject
 ]
 
+{ #category : 'fuel support' }
+ProcessMonitorTestService >> fuelAfterMaterialization [
+
+	super fuelAfterMaterialization.
+	mutex := Mutex new
+]
+
 { #category : 'controlling' }
 ProcessMonitorTestService >> handleBackgroundException: anUnhandledException [
 
@@ -444,9 +451,15 @@ ProcessMonitorTestService >> terminateProcessesAfterTest [
 
 { #category : 'controlling' }
 ProcessMonitorTestService >> terminateRunningProcesses [
-	| processesToTerminate |
-	processesToTerminate := mutex critical: [ forkedProcesses asArray ].
-	processesToTerminate do: [ :each | each terminate ]
+	| terminated processesToTerminate |
+	terminated := IdentitySet new.
+	[
+		processesToTerminate := mutex critical: [
+			forkedProcesses reject: [ :each | terminated includes: each ] ].
+		processesToTerminate isEmpty ] whileFalse: [
+			processesToTerminate do: [ :each |
+				terminated add: each.
+				each terminate ] ]
 ]
 
 { #category : 'accessing' }
