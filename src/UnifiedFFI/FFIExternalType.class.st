@@ -123,20 +123,6 @@ FFIExternalType >> basicHandle: aHandle at: index put: value [
 	self subclassResponsibility
 ]
 
-{ #category : 'callbacks' }
-FFIExternalType >> callbackReturnOn: callbackContext for: anObject [
-	"By default, I answer an integral return (not a float)"
-	^ callbackContext wordResult: anObject
-]
-
-{ #category : 'callbacks' }
-FFIExternalType >> callbackValueFor: anObject at: index [
-	"This is the value for a callback.
-	 The callback parameters came from an external adress who can be treated as a ByteArray, so it
-	 works the same as an FFIExternalArray (at least for now)"
-	^ self handle: anObject at: index
-]
-
 { #category : 'accessing' }
 FFIExternalType >> defaultReturnOnError [
 	"In case of a callback error, the image will try to show a debugger and that will most ot the

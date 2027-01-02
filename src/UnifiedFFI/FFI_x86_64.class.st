@@ -30,11 +30,6 @@ FFI_x86_64 >> externalULongType [
 	^ ExternalType unsignedLongLong
 ]
 
-{ #category : 'default abi' }
-FFI_x86_64 >> returnSingleFloatsAsDoubles [
-	^ false
-]
-
 { #category : 'accessing' }
 FFI_x86_64 >> tfexternalSizeTType [
 	^ TFBasicType uint64

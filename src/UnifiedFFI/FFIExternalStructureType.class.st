@@ -35,21 +35,6 @@ FFIExternalStructureType >> basicHandle: aHandle at: index put: value [
 	^ LibC memCopy: value getHandle to: aHandle + (index - 1) size: self externalTypeSize
 ]
 
-{ #category : 'callbacks' }
-FFIExternalStructureType >> callbackReturnOn: callbackContext for: anObject [
-
-	^ self error: 'Cannot return an external structure by copy. It is not yet implemented'
-]
-
-{ #category : 'accessing' }
-FFIExternalStructureType >> callbackValueFor: anAlien at: index [
-	"This is the value for a callback.
-	since the callbacks comunicates as Aliens, I receive the struct, but with an Alien
-	reference (which does not work for UFFI structires, they needs to be ExternalAddress)"
-	self isPointer ifTrue: [ ^ anAlien pointerAt: index ].
-	^ self objectClass fromHandle: anAlien asExternalAddress
-]
-
 { #category : 'stack parameter classification' }
 FFIExternalStructureType >> emitFlatStructureLayoutFieldInto: flatStructureLayout [
 	objectClass emitFlatStructureLayoutFieldInto: flatStructureLayout
@@ -79,12 +64,6 @@ FFIExternalStructureType >> externalTypeAlignment [
 { #category : 'accessing' }
 FFIExternalStructureType >> externalTypeSize [
 	^ self objectClass structureSize
-]
-
-{ #category : 'extracting' }
-FFIExternalStructureType >> extractFromCallbackOn: aCallbackArgumentReader [
-
-	aCallbackArgumentReader extractStructType: self
 ]
 
 { #category : 'initialization' }

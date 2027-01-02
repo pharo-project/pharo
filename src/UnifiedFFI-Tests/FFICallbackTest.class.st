@@ -12,16 +12,6 @@ Class {
 	#tag : 'Tests'
 }
 
-{ #category : 'accessing' }
-FFICallbackTest >> floatregargsp [
-	^ nil
-]
-
-{ #category : 'accessing' }
-FFICallbackTest >> intregargsp [
-	^ nil
-]
-
 { #category : 'running' }
 FFICallbackTest >> runCaseManaged [
 	^ self runCase
@@ -76,9 +66,3 @@ FFICallbackTest >> testCqsortWithByteArray [
 	self assert: results equals: expected
 ]
 
-{ #category : 'support' }
-FFICallbackTest >> wordResult: anInteger [
-	"For testEnumerationReturnValue, simulate a method invoked
-	from FFICallback>>valueInContext, so that I can be passed as a fake context."
-	^anInteger
-]

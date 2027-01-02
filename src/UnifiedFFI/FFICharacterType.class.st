@@ -68,12 +68,6 @@ FFICharacterType >> emitReturn: aBuilder resultTempVar: resultVar context: aCont
 		ifFalse: [ super emitReturn: aBuilder resultTempVar: resultVar context: aContext inCallout: aCallout ]
 ]
 
-{ #category : 'callbacks' }
-FFICharacterType >> extractFromCallbackOn: aCallbackArgumentReader [
-
-	aCallbackArgumentReader extractCharacterType
-]
-
 { #category : 'testing' }
 FFICharacterType >> needsArityPacking [
 	">1 because it can be a 'char *', then just roll when is 'char**' or bigger"
