@@ -187,26 +187,40 @@ DebugSession >> fastStepThrough: aContext [
 	"Send messages until you return to aContext.
 	 Used to step into a block in the method."
 
-	| ctrl originContext targetContext |
+	| ctrl originContext targetContext homeContext |
 	ctrl := self stepThroughController.
 
 	aContext stepIntoQuickMethod: false.
 	(self isContextPostMortem: aContext) ifTrue: [ ^ self ].
+	"Capture home before stepping because aContext becomes dead on return,
+	 which breaks Context>>#home -> #activeHome lookup for clean blocks."
+	homeContext := aContext home.
 	"Wrap blocks in aContext with HaltingBlocks"
 	ctrl prepareContextForStepThrough: aContext.
 
 	originContext := ctrl completeStep: aContext inProcess: interruptedProcess.
-	targetContext := ctrl findNextContext: originContext having: aContext home fixing: interruptedProcess suspendedContext.
+	(aContext isDead
+		and: [ originContext isNotNil
+		and: [ originContext == interruptedProcess suspendedContext
+		and: [ originContext home ~~ homeContext ] ] ]) ifTrue: [
+		(ctrl findSenderOf: originContext withHome: homeContext) ifNotNil: [ :targetHome |
+			originContext := ctrl completeStep: targetHome inProcess: interruptedProcess ] ].
 
-	targetContext == originContext
-		ifTrue: [ "Step through is equivalent to Step over"
-			interruptedProcess suspendedContext: originContext.
-			interruptedProcess isTerminated
-				ifTrue: [ aContext terminateTo: nil ]
-				ifFalse: [ self updateContextTo: (self stepToFirstInterestingBytecodeIn: interruptedProcess) ] ]
-		ifFalse: [ "Step through either enters of exits the block"
-			interruptedProcess suspendedContext: targetContext.
-			self updateContextTo: targetContext ]
+	targetContext := ctrl findNextContext: originContext.
+
+	targetContext ~~ originContext ifTrue: [
+		"Step through entered a block"
+		interruptedProcess suspendedContext: targetContext.
+		self updateContextTo: targetContext.
+		^ self ].
+
+	interruptedProcess isTerminated ifTrue: [
+		aContext terminateTo: nil.
+		^ self ].
+
+	originContext == interruptedProcess suspendedContext
+		ifTrue: [ self updateContextTo: (self stepToFirstInterestingBytecodeIn: interruptedProcess) ]
+		ifFalse: [ self updateContextTo: originContext ]
 ]
 
 { #category : 'evaluating' }

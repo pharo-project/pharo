@@ -7,7 +7,8 @@ Class {
 	#instVars : [
 		'originalBlocks',
 		'newBlocks',
-		'homeContext'
+		'homeContext',
+		'steppedContext'
 	],
 	#category : 'Debugger-Model-Core',
 	#package : 'Debugger-Model',
@@ -21,70 +22,71 @@ FastStepThroughController >> buildBlockContext: haltingBlock args: args sender: 
 	| newContext |
 	newContext := haltingBlock originalBlock asContextWithSender: sender.
 	(args isNotNil and: [ haltingBlock originalBlock numArgs > 0 ]) ifTrue: [
-			args isArray
-				ifTrue: [ 1 to: haltingBlock originalBlock numArgs 
-								do: [ :i | newContext tempAt: i put: (args at: i) ] ]
-				ifFalse: [ newContext tempAt: 1 put: args ] ].
+		1 to: haltingBlock originalBlock numArgs
+			do: [ :i | newContext tempAt: i put: (args at: i) ] ].
 	^ newContext
+]
+
+{ #category : 'asserting' }
+FastStepThroughController >> canCaptureBreakFrom: aContext [
+	"Verify that signaling Break from aContext will reach a handler inside the current step
+	 rather than jumping past steppedContext (for example from Context>>#evaluateSignal: of an outer on:do:)."
+
+	| handler |
+	steppedContext ifNil: [ ^ true ].
+	handler := aContext findNextHandlerContext.
+	[ handler isNotNil ] whileTrue: [
+		(handler exceptionClass handles: Break new) ifTrue: [
+			^ (steppedContext hasSender: handler) not ].
+		handler := handler nextHandlerContext ].
+	^ false
 ]
 
 { #category : 'context operations' }
 FastStepThroughController >> completeStep: aContext inProcess: aProcess [
 
 	" Enable process interruptions triggered by HaltingBlocks. "
-	| newContext |
-	aProcess psValueAt: DebuggerSteppingState soleInstance index put: self. 
+	| newContext previousSteppedContext |
+	previousSteppedContext := steppedContext.
+	steppedContext := aContext.
+	aProcess psValueAt: DebuggerSteppingState soleInstance index put: self.
 
 	" Run until aContext is on top, a return is reached, or an Error is signaled. "
-	newContext := aProcess completeStep: aContext. 
-
-	" Disable process interruptions triggered by HaltingBlocks. "
-	aProcess psValueAt: DebuggerSteppingState soleInstance index put: nil.
+	newContext := [ aProcess completeStep: aContext ]
+		ensure: [
+			steppedContext := previousSteppedContext.
+			aProcess psValueAt: DebuggerSteppingState soleInstance index put: nil ].
 
 	^ newContext
 ]
 
 { #category : 'context operations' }
 FastStepThroughController >> findContextForMethodHalfIfStepping: aContext [
-	" Find the context for the method #haltIfStepping in aContext sender chain. "
-	
+	" Find the context for the method #haltIfStepping in aContext sender chain, or nil if absent. "
+
 	| ctx |
 	ctx := aContext.
-	[ ctx method = (HaltingBlock >> #haltIfStepping) ] 
-		whileFalse: [ 
-			ctx := ctx sender 
-		].
+	[ ctx isNotNil and: [ ctx method ~~ (HaltingBlock >> #haltIfStepping) ] ]
+		whileTrue: [ ctx := ctx sender ].
 	^ ctx
-]
-
-{ #category : 'context operations' }
-FastStepThroughController >> findFirstContext: aContext withReceiverOfClass: aClass [
-
-	| current receiverSeen |
-	current := aContext.
-	receiverSeen := false.
-
-	[ current isNotNil and: [ receiverSeen = (current receiver class = aClass) ] ] whileTrue: [
-			current := current sender.
-			receiverSeen ifFalse: [ receiverSeen := current receiver class = aClass ] ].
-
-	^ current
 ]
 
 { #category : 'context operations' }
 FastStepThroughController >> findNextContext: aContext [
 	" Build and return a newContext whose closure is the original block. "
-	
+
 	| current haltingBlock newContext args pair |
-	
+	aContext ifNil: [ ^ nil ].
+
 	" missing originalBlocks <=> missing haltingBlocks, and missing Halt means there's nothing to do. "
-	( originalBlocks isEmpty or: [ (aContext receiver isKindOf: Halt) not ] ) 
-	ifTrue: [ ^ aContext ].
-	
+	(originalBlocks isEmpty or: [ (aContext receiver isKindOf: Halt) not ])
+		ifTrue: [ ^ aContext ].
+
 	" get the halting block, the argument values, and the context sender to build newContext. "
-	current :=  self findContextForMethodHalfIfStepping: aContext.
+	current := self findContextForMethodHalfIfStepping: aContext.
+	current ifNil: [ ^ aContext ].
 	haltingBlock := current receiver.
-	
+
 	pair := self getStackedArguments: current.
 	current := pair first.
 	args := pair second.
@@ -96,38 +98,31 @@ FastStepThroughController >> findNextContext: aContext [
 ]
 
 { #category : 'context operations' }
-FastStepThroughController >> findNextContext: originContext having: operationContext fixing: buggyContext [
+FastStepThroughController >> findSenderOf: aContext withHome: aHomeContext [
+	" Find the nearest sender of aContext whose home is aHomeContext. "
 
-	| blockContext fixedContext |
-	"Find the next context, restoring blocks, removing HaltingBlocks"
-	blockContext := self findNextContext: originContext.
-	
-	"a. Here step through exits the block is being evaluated."
-	(self stepOutOfBlock: blockContext from: originContext to: operationContext) 
-		ifNotNil: [:targetContext | ^ targetContext ].
-
-	"b. Here step through behaves like step over."
-	blockContext == originContext ifTrue: [ ^ originContext ].
-
-	"c. Here step through steps into a block."
-	fixedContext := self findFirstContext: buggyContext
-								  withReceiverOfClass: HaltingBlock.
-	blockContext sender: (fixedContext ifNotNil: [fixedContext sender ]).
-
-	^ blockContext
+	| ctx |
+	ctx := aContext sender.
+	[ ctx isNotNil and: [ ctx home ~~ aHomeContext ] ]
+		whileTrue: [ ctx := ctx sender ].
+	^ ctx
 ]
 
 { #category : 'context operations' }
 FastStepThroughController >> getStackedArguments: aContext [
-	" Extract the arguments stacked during the evaluation 
-	  of haltingBlock in aContext and its senders. "
-	
-	| args stackp ctx |
+	" Extract the arguments stacked during the evaluation
+	  of haltingBlock in aContext and its HaltingBlock wrapper senders. "
+
+	| args ctx haltingBlock |
 	ctx := aContext.
-	args := stackp := nil.
-	[ ctx receiver class = HaltingBlock ] whileTrue: [
-			(ctx method selector == #valueWithArguments: and: [ (stackp := ctx stackPtr) > 0 ]) 
-				ifTrue: [ args := ctx at: stackp ].
+	haltingBlock := aContext receiver.
+	args := nil.
+	[ ctx isNotNil and: [ ctx receiver == haltingBlock and: [ ctx method methodClass == HaltingBlock ] ] ]
+		whileTrue: [
+			ctx method selector == #valueWithArguments:
+				ifTrue: [ args := ctx tempAt: 1 ].
+			ctx method selector == #valueNoContextSwitch:
+				ifTrue: [ args := { ctx tempAt: 1 } ].
 			ctx := ctx sender ].
 	^ { ctx. args }
 ]
@@ -147,7 +142,9 @@ FastStepThroughController >> prepareContextForStepThrough: aContext [
 	
 	| maybeABlock |
 	
-	homeContext := aContext.
+	"Capture home before stepping because aContext becomes dead on return,
+	 which breaks Context>>#home -> #activeHome lookup for clean blocks."
+	homeContext := aContext home.
 	
 	1 to: aContext size do: [ :idx | self updateFullBlocksOf: aContext withIndex: idx ].
 
@@ -165,34 +162,19 @@ FastStepThroughController >> revertBlocks [
 
 { #category : 'asserting' }
 FastStepThroughController >> shouldHaltInStepThroughForBlock: aHaltingBlock [
+	"We only halt if the block belongs to the same home method (and activation, when non-clean) as the stepped context,
+	 and a Break signaled from here will be captured by the stepping handler."
 
-	"We only halt if the context where we did step through is the home of the halting block"
-
-	^ aHaltingBlock compiledBlock outerCode == homeContext method
-]
-
-{ #category : 'context operations' }
-FastStepThroughController >> stepOutOfBlock: blockContext from: originContext to: targetContext [
-	" Return the context obtained after stepping out of the blockContext, 
-	but only if this step through corresponds to the moment when the block 
-	is exited. Otherwise return nil"
-
-	| target current block origin |
-	block := blockContext.
-	origin := originContext.
-	target := targetContext.
-
-	(block == origin and: [ block isNotNil and: [ origin home ~= target and: [ origin hasSender: target ] ] ]) ifTrue: [
-			current := origin.
-			[ current = target ] whileFalse: [ current := current sender ].
-			^ current ]. "Return nil if the current step through does not exit the block"
-	^ nil
+	^ aHaltingBlock compiledBlock method == homeContext home method method
+		and: [ (aHaltingBlock home isNil or: [ aHaltingBlock home == homeContext home ])
+		and: [ self canCaptureBreakFrom: thisContext ] ]
 ]
 
 { #category : 'preparation' }
 FastStepThroughController >> transformBlock: originalBlock [
 
 	| blockIndex newBlock |
+	originalBlock class == HaltingBlock ifTrue: [ ^ originalBlock ].
 	(blockIndex := originalBlocks indexOf: originalBlock) > 0 
 		ifTrue: [ ^ newBlocks at: blockIndex ].
 
