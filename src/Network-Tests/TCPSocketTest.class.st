@@ -14,6 +14,15 @@ Class {
 	#tag : 'Kernel'
 }
 
+{ #category : 'testing' }
+TCPSocketTest >> expectedFailures [
+	"On Windows, the stock VM reads the two fields of struct linger as one integer.
+	The same integer can return even when the timeout is zero. See pharo-project/pharo-vm#1247."
+
+	OSPlatform current isWindows ifTrue: [ ^ super expectedFailures ].
+	^ super expectedFailures copyWith: #testLingerOption
+]
+
 { #category : 'setup' }
 TCPSocketTest >> listenerAddress [
 	^NetNameResolver loopBackAddress
@@ -72,6 +81,16 @@ TCPSocketTest >> testDataSending [
 ]
 
 { #category : 'tests' }
+TCPSocketTest >> testLingerOption [
+
+	clientSocket := Socket newTCP.
+	self assert: (clientSocket setOption: 'SO_LINGER' value: 5) equals: #( 0 5 ).
+	self assert: (clientSocket getOption: 'SO_LINGER') equals: #( 0 5 ).
+	self assert: (clientSocket setOption: 'SO_LINGER' value: 0) equals: #( 0 0 ).
+	self assert: (clientSocket getOption: 'SO_LINGER') equals: #( 0 0 )
+]
+
+{ #category : 'tests' }
 TCPSocketTest >> testLocalAddress [
 	"Tests the various localAddress values for sockets"
 
@@ -90,6 +109,24 @@ TCPSocketTest >> testLocalPort [
 	self assert: listenerSocket localPort equals: self listenerPort.
 	self assert: clientSocket localPort > 0.
 	self assert: serverSocket localPort > 0
+]
+
+{ #category : 'tests' }
+TCPSocketTest >> testReceiveBufferSizeWithHexadecimalValue [
+	"Check the value that the VM parsed. The OS can adjust the buffer size."
+
+	<expectedFailure>
+	clientSocket := Socket newTCP.
+	self assert: (clientSocket setOption: 'SO_RCVBUF' value: '0x800') equals: #( 0 2048 )
+]
+
+{ #category : 'tests' }
+TCPSocketTest >> testReceiveBufferSizeWithMoreThanFourDigits [
+	"The stock VM converts at most four characters. See pharo-project/pharo-vm#1247."
+
+	<expectedFailure>
+	clientSocket := Socket newTCP.
+	self assert: (clientSocket setOption: 'SO_RCVBUF' value: 65536) equals: #( 0 65536 )
 ]
 
 { #category : 'tests' }
