@@ -11,11 +11,18 @@ BaselineOfDebugPoints >> baseline: spec [
 	<baseline>
 	spec for: #common do: [
 		spec
-			baseline: 'Reflectivity'.
+			baseline: 'Reflectivity';
+			baseline: 'ReflectivityTools' with: [
+				spec
+					className: #BaselineOfReflectivity;
+					loads: #( 'Reflectivity-Tools' ) ];
+			baseline: 'MorphicWidgets'.
 
 		spec
 			package: 'DebugPoints'
-			with: [ spec requires: #( 'Reflectivity' ) ].
+			with: [ spec requires: #( 'Reflectivity' ) ];
+			package: 'DebugPoints-Tools'
+			with: [ spec requires: #( 'DebugPoints' 'ReflectivityTools' 'MorphicWidgets' ) ].
 
 		spec
 			package: 'DebugPoints-Tests'
@@ -24,6 +31,7 @@ BaselineOfDebugPoints >> baseline: spec [
 		"Groups"
 		spec
 			group: 'Core' with: #( 'DebugPoints' );
+			group: 'Tools' with: #( 'Core' 'DebugPoints-Tools' );
 			group: 'Tests' with: #( 'Core' 'DebugPoints-Tests' );
 			group: 'default' with: #( 'Tests' ) ]
 ]

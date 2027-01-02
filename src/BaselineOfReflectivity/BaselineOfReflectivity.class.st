@@ -14,9 +14,10 @@ BaselineOfReflectivity >> baseline: spec [
 
 		spec
 			baseline: 'Instrumentation';
+			baseline: 'MorphicWidgets';
 			package: 'Reflectivity' with: [ spec requires: 'Instrumentation' ];
 			package: 'Reflectivity-Tools'
-			with: [ spec requires: 'Reflectivity' ];
+			with: [ spec requires: #( 'Reflectivity' 'MorphicWidgets' ) ];
 			package: 'Reflectivity-Tools-Tests'
 			with: [ spec requires: 'Reflectivity-Tools' ];
 			package: 'Reflectivity-Examples'

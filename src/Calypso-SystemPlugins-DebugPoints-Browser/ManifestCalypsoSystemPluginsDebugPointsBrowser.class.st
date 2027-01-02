@@ -5,12 +5,12 @@ I let the user add breakpoints and watchpoints from the browsers of Calypso, on 
 
 - `ClyDebuggingPointsCommand` is the superclass of the commands on code.
 - `ClyDebugVariableCommand` is the superclass of the commands on variables.
-- `DebugPointIconStyler` shows the debug points in the code editor.
 
 ## Interactions with other packages
 
 *Depends on*:
 - `DebugPoints`, which defines the debug points and installs them.
+- `DebugPoints-Tools`, whose `DebugPointIconStyler` shows the debug points in the code editor.
 - `Calypso-SystemPlugins-Reflectivity-Browser`, which shows the methods that have one.
 "
 Class {
