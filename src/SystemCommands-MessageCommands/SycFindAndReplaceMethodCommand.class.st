@@ -4,6 +4,9 @@ I am a command to find and replace selector in a range of methods, with a call t
 Class {
 	#name : 'SycFindAndReplaceMethodCommand',
 	#superclass : 'SycMessageRefactoringCommand',
+	#instVars : [
+		'searchInWholeHierarchy'
+	],
 	#category : 'SystemCommands-MessageCommands',
 	#package : 'SystemCommands-MessageCommands'
 }
@@ -34,6 +37,12 @@ SycFindAndReplaceMethodCommand >> iconName [
 	^ #smallFind
 ]
 
+{ #category : 'testing' }
+SycFindAndReplaceMethodCommand >> isComplexRefactoring [
+
+	^ true
+]
+
 { #category : 'accessing' }
 SycFindAndReplaceMethodCommand >> name [
 
@@ -60,7 +69,8 @@ SycFindAndReplaceMethodCommand >> resultMessageSelector [
 { #category : 'testing' }
 SycFindAndReplaceMethodCommand >> searchInTheWholeHierarchy [
 
-	^ originalMessage contextUser origin subclasses
-		ifEmpty: [ false ]
-		ifNotEmpty: [ self confirm: 'Do you want to search occurrences in the whole hierarchy?' ]
+	^ searchInWholeHierarchy ifNil: [
+		  searchInWholeHierarchy := originalMessage contextUser origin subclasses
+			  ifEmpty: [ false ]
+			  ifNotEmpty: [ self confirm: 'Do you want to search occurrences in the whole hierarchy?' ] ]
 ]
