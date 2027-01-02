@@ -16,7 +16,6 @@ Class {
 FreeTypeExternalMemory class >> bytes: aByteArray [
 	^ self basicNew
 		bytes: aByteArray;
-		autoRelease;
 		yourself
 ]
 
@@ -52,9 +51,14 @@ FreeTypeExternalMemory >> primCopyToExternalMemory: aByteArray [
 	"Copy aByteArray into newly allocated, external memory, and store the
 	address of that memory in the receiver's handle"
 
+	| wasPinned |
+	aByteArray isEmpty ifTrue: [
+		handle := ExternalAddress null.
+		^ self ].
 	handle := ExternalAddress allocate: aByteArray size.
-	LibC memCopy: aByteArray to: handle size: aByteArray size.
-	aByteArray unpinInMemory
+	wasPinned := aByteArray pinInMemory.
+	[ LibC memCopy: aByteArray to: handle size: aByteArray size ]
+		ensure: [ aByteArray setPinnedInMemory: wasPinned ]
 ]
 
 { #category : 'validation' }

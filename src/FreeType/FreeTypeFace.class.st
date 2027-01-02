@@ -35,7 +35,6 @@ FreeTypeFace class >> fromBytes: aByteArray index: anInteger [
 	newFace := self basicNew
 		fileContentsExternalMemory: (FreeTypeExternalMemory bytes: aByteArray);
 		index: anInteger;
-		autoRelease;
 		yourself.
 	^ newFace
 ]
@@ -55,7 +54,6 @@ FreeTypeFace class >> fromFile: aFileName index: anInteger [
 	^ (self basicNew)
 		filename: aFileName;
 		index: anInteger;
-		autoRelease;
 		yourself
 ]
 
@@ -135,9 +133,15 @@ FreeTypeFace >> index: anInteger [
 { #category : 'copying' }
 FreeTypeFace >> postCopy [
 
-	handle beNull.
+	handle := nil.
+	hasKerning := nil.
+	glyph := nil.
+	size := nil.
+	charmaps := nil.
+	availableSizes := nil.
+	bbox := nil.
+	numCharmaps := nil.
 	self validate.
-	self autoRelease.
 	^ self
 ]
 

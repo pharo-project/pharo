@@ -40,11 +40,24 @@ void                cairo_font_face_destroy             (cairo_font_face_t *font
 ]
 
 { #category : 'finalization' }
-CairoFontFace class >> finalizeResourceData: handle [
-
-	handle isNull ifTrue: [ ^ self ].
-	self destroy: handle.
-	handle beNull.
+CairoFontFace class >> finalizeResourceData: resourceData [
+	| cairoHandle parentFace |
+	resourceData ifNil: [ ^ self ].
+	resourceData isArray
+		ifTrue: [
+			cairoHandle := resourceData first.
+			parentFace := resourceData second ]
+		ifFalse: [
+			cairoHandle := resourceData.
+			parentFace := nil ].
+	[
+		(cairoHandle isNotNil and: [ cairoHandle isNull not ]) ifTrue: [
+			self destroy: cairoHandle.
+			cairoHandle beNull ] ]
+		ensure: [
+			(parentFace isNotNil and: [
+				 parentFace class respondsTo: #releaseParentResource: ]) ifTrue: [
+				parentFace class releaseParentResource: parentFace ] ]
 ]
 
 { #category : 'instance creation' }
@@ -82,11 +95,12 @@ CairoFontFace >> initialize [
 
 { #category : 'initialization' }
 CairoFontFace >> initializeWithFreetypeFace: aFace [
-	
-	FFIExternalResourceManager addResource: self.
-	"We keep a strong reference to the FT Face used to create the CairoFontFace"
-	ftFace := aFace.
+	"Keep a strong parent-retention link to the FT2Face until this CairoFontFace is finalized."
 
+	ftFace := aFace.
+	(aFace isNotNil and: [ aFace class respondsTo: #retainParentResource: ])
+		ifTrue: [ aFace class retainParentResource: aFace ].
+	FFIExternalResourceManager addResource: self
 ]
 
 { #category : 'private' }
@@ -101,8 +115,8 @@ cairo_ft_font_face_set_synthesize (cairo_font_face_t *font_face,
 
 { #category : 'external resource management' }
 CairoFontFace >> resourceData [
-	
-	^ handle
+
+	^ { handle. ftFace }
 ]
 
 { #category : 'accessing' }
