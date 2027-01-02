@@ -102,6 +102,16 @@ STONWriter >> asciiOnly: boolean [
 	asciiOnly := boolean
 ]
 
+{ #category : 'private' }
+STONWriter >> associationHasCycle: association [
+
+	(association key == association or: [ association value == association ])
+		ifTrue: [ ^ true ].
+	(association key stonContainSubObjects or: [ association value stonContainSubObjects ])
+		ifFalse: [ ^ false ].
+	^ (STONCycleScanner forWriter: self) scanAndCheckAssociation: association
+]
+
 { #category : 'initialization' }
 STONWriter >> close [
 	writeStream ifNotNil: [
@@ -111,10 +121,11 @@ STONWriter >> close [
 
 { #category : 'private' }
 STONWriter >> encodeCharacter: char [
-	| code encoding |
+	| code encoding table |
 	"STONCharacters contains for the lower 127 characters (codes 0 to 126) either nil (unknown),
 	#pass (output as is, clean ASCII characters) or a full escape string"
-	((code := char codePoint) < 127 and: [ (encoding := self stonCharacters at: code + 1) isNotNil ])
+	table := self stonCharacters.
+	((code := char codePoint) < table size and: [ (encoding := table at: code + 1) isNotNil ])
 		ifTrue: [
 			(encoding = #pass or: [ jsonMode and: [ char = $' ] ])
 				ifTrue: [ writeStream nextPut: char ]
@@ -176,7 +187,7 @@ STONWriter >> encodeMap: pairs [
 { #category : 'private' }
 STONWriter >> encodeString: string [
 	writeStream nextPut: (jsonMode ifTrue: [ $" ] ifFalse: [ $' ]).
-	keepNewLines
+	(keepNewLines and: [ jsonMode not ])
 		ifTrue: [
 			self encodeStringKeepingNewLines: string ]
 		ifFalse: [
@@ -212,9 +223,14 @@ STONWriter >> escape: char with: anObject [
 
 	"self escape: $/ with: '\/'."
 
-	self assert: (anObject isString | (anObject == #pass)).
+	| table index |
+	self assert: (anObject isString or: [ anObject == #pass ]).
 	self assert: char isOctetCharacter.
-	self writeableStonCharacters at: char codePoint + 1 put: anObject
+	table := self writeableStonCharacters.
+	index := char codePoint + 1.
+	index > table size ifTrue: [
+		table := stonCharacters := table grownBy: 256 - table size ].
+	table at: index put: anObject
 ]
 
 { #category : 'private' }
@@ -351,7 +367,8 @@ STONWriter >> referencePolicy: policy [
 
 { #category : 'initialization' }
 STONWriter >> reset [
-	objects removeAll
+	objects removeAll.
+	STONCycleScanner resetForWriter: self
 ]
 
 { #category : 'private' }
@@ -385,6 +402,9 @@ STONWriter >> with: object do: block [
 STONWriter >> writeAssociation: association [
 	jsonMode
 		ifTrue: [ self error: 'wrong object class for JSON mode' ].
+	(referencePolicy ~= #ignore and: [
+		 (objects includesKey: association) or: [ self associationHasCycle: association ] ])
+		ifTrue: [ ^ self writeObject: association ].
 	self
 		encodeKey: association key
 		value: association value
