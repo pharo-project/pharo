@@ -139,7 +139,7 @@ DigitalSignatureAlgorithm class >> timeDirect: aBlock as: aString count: anInteg
 				 nextPutAll: ' took ';
 				 nextPutAll: aBlock millisecondsToRun asStringWithCommas;
 				 nextPutAll: ' ms';
-				 cr ])
+				 newLine ])
 ]
 
 { #category : 'public' }

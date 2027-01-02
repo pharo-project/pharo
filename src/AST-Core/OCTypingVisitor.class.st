@@ -48,25 +48,25 @@ OCTypingVisitor class >> bench: trees [
 	report
 		nextPutAll: 'Number of AST: ';
 		print: trees size;
-		cr.
+		newLine.
 
 	valueNodes := (trees flatCollect: #withAllChildren) select: #isValue.
 	report
 		nextPutAll: 'Number of value nodes: ';
 		print: valueNodes size;
-		cr.
+		newLine.
 
 	valueNodes do: [ :node | node removeProperty: #type ifAbsent: [  ] ].
 	milliseconds := [ trees do: [ :tree | self new visit: tree ] ] millisecondsToRun.
 	report
 		nextPutAll: 'Individual typing';
-		cr;
+		newLine;
 		nextPutAll: '  milliseconds ';
 		print: milliseconds;
-		cr;
+		newLine;
 		nextPutAll: '  typed nodes: ';
 		nextPutAll: (self printTypedNodeCount: valueNodes);
-		cr.
+		newLine.
 
 	valueNodes do: [ :node | node removeProperty: #type ifAbsent: [  ] ].
 	visitor := self new.
@@ -74,13 +74,13 @@ OCTypingVisitor class >> bench: trees [
 	count := valueNodes count: [ :x | x hasProperty: #type ].
 	report
 		nextPutAll: 'Agregated typing';
-		cr;
+		newLine;
 		nextPutAll: '  milliseconds:';
 		print: milliseconds;
-		cr;
+		newLine;
 		nextPutAll: '  typed nodes: ';
 		nextPutAll: (self printTypedNodeCount: valueNodes);
-		cr.
+		newLine.
 
 	valueNodes do: [ :node | node removeProperty: #type ifAbsent: [  ] ].
 	visitor := self new.
@@ -94,16 +94,16 @@ OCTypingVisitor class >> bench: trees [
 	count := valueNodes count: [ :x | x hasProperty: #type ].
 	report
 		nextPutAll: '+fixed point typing';
-		cr;
+		newLine;
 		nextPutAll: '  duration:';
 		print: milliseconds;
-		cr;
+		newLine;
 		nextPutAll: '  steps:';
 		print: steps;
-		cr;
+		newLine;
 		nextPutAll: '  typed nodes: ';
 		nextPutAll: (self printTypedNodeCount: valueNodes);
-		cr.
+		newLine.
 
 	valueNodes do: [ :node | node removeProperty: #type ifAbsent: [  ] ].
 	visitor := self new.
@@ -118,16 +118,16 @@ OCTypingVisitor class >> bench: trees [
 	count := valueNodes count: [ :x | x hasProperty: #type ].
 	report
 		nextPutAll: '+CHA';
-		cr;
+		newLine;
 		nextPutAll: '  milliseconds:';
 		print: milliseconds;
-		cr;
+		newLine;
 		nextPutAll: '  steps:';
 		print: steps;
-		cr;
+		newLine;
 		nextPutAll: '  typed nodes: ';
 		nextPutAll: (self printTypedNodeCount: valueNodes);
-		cr.
+		newLine.
 
 	moreTrees := OrderedCollection newFrom: trees.
 	knownMethods := trees collect: [ :tree | tree compiledMethod ] as: Set.
@@ -148,16 +148,16 @@ OCTypingVisitor class >> bench: trees [
 	count := valueNodes count: [ :x | x hasProperty: #type ].
 	report
 		nextPutAll: '+CHA';
-		cr;
+		newLine;
 		nextPutAll: '  milliseconds:';
 		print: milliseconds;
-		cr;
+		newLine;
 		nextPutAll: '  steps:';
 		print: steps;
-		cr;
+		newLine;
 		nextPutAll: '  typed nodes: ';
 		nextPutAll: (self printTypedNodeCount: valueNodes);
-		cr.
+		newLine.
 	valueNodes groupedBy: [ :n | n propertyAt: #type ifAbsent: [ nil ] ].
 	^ report contents
 ]

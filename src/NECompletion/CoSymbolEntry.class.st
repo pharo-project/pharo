@@ -77,7 +77,7 @@ CoSymbolEntry >> implementorsDescription: aSymbol [
 	implementors do: [ :each |
 		output
 			nextPutAll: each methodClass printString;
-			cr ].
+			newLine ].
 
 	^ CoEntryDescription
 		label: self label

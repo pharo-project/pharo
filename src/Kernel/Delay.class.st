@@ -175,7 +175,7 @@ Delay class >> systemSettingOn: aBuilder [
 		domainValues: DelayNullScheduler allSubclasses;
 		defaultValue: DelaySemaphoreScheduler;
 		description:
-			'Choose the class to use for Delay scheduling.' , String crlf
+			'Choose the class to use for Delay scheduling.' , String newLine
 			, 'You can observe which is running from Tools > Process Browser.'
 ]
 

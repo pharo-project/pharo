@@ -41,13 +41,17 @@ MCMergeOrLoadWarning >> messageText [
 	packageNames := versions collect: [ :ea|  ea package name ].
 		
 	^ String streamContents: [:s |
-		s nextPutAll: 'You are about to load new versions of the following packages'; cr;
-			nextPutAll: 'that have unsaved changes in the image:'; cr.
+		s nextPutAll: 'You are about to load new versions of the following packages';
+			newLine;
+			nextPutAll: 'that have unsaved changes in the image:';
+			newLine.
 			
 		packageNames sort do: [:name |
-			s cr; space; space; nextPutAll: name].
+			s newLine; space; space; nextPutAll: name].
 		
-		s cr cr
+		s
+			newLine;
+			newLine;
 			nextPutAll: 'If you continue, you will lose these changes:']
 ]
 

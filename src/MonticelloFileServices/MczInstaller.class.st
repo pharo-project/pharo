@@ -109,11 +109,11 @@ MczInstaller >> checkDependencies [
 			  ConfirmationRequest signal: (String streamContents: [ :s |
 						   s
 							   nextPutAll: 'The following dependencies seem to be missing:';
-							   cr.
+							   newLine.
 						   unmet do: [ :each |
 								   s
 									   nextPutAll: (each at: #name);
-									   cr ].
+									   newLine ].
 						   s nextPutAll: 'Do you still want to install this package?' ]) ]
 ]
 

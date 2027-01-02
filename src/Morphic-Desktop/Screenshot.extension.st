@@ -28,7 +28,7 @@ Screenshot >> makeAScreenshot [
 								  s
 									  nextPutAll: 'Screenshot saved under ';
 									  nextPutAll: name fullName;
-									  cr;
+									  newLine;
 									  nextPutAll: 'Click to open location' ]))
 				vanishDelay: 2 second;
 				actionBlock: [ name openInOSFileBrowser ] ]

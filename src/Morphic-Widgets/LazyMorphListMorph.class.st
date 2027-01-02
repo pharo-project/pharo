@@ -147,5 +147,5 @@ LazyMorphListMorph >> userString [
 		streamContents: [ :stream |
 			1 to: self getListSize do: [ :i |
 				(self getListItem: i) submorphs detect: [ :morph | morph userString isNotNil ] ifFound: [ :morph | stream nextPutAll: morph userString ].
-				stream cr ] ]
+				stream newLine ] ]
 ]

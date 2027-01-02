@@ -19,8 +19,8 @@ ClyShowCritiqueDetailsCommand >> critiqueDescription [
 			  nextPutAll: '[';
 			  nextPutAll: self critique rule group;
 			  nextPutAll: ']';
-			  cr;
-			  cr;
+			  newLine;
+			  newLine;
 			  nextPutAll: self critique description ]
 ]
 

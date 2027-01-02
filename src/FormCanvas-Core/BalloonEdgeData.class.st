@@ -54,7 +54,6 @@ BalloonEdgeData >> source: anObject [
 	source := anObject
 ]
 
-
 { #category : 'accessing' }
 BalloonEdgeData >> xValue [
 	^xValue
