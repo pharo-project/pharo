@@ -1,6 +1,6 @@
 Class {
 	#name : 'WindowAnnouncementTest',
-	#superclass : 'TestCase',
+	#superclass : 'MorphicTestCase',
 	#instVars : [
 		'window'
 	],
