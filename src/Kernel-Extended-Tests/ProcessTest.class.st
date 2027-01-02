@@ -345,11 +345,13 @@ ProcessTest >> testIsNotSuspendedWhenItIsRunningButNotActiveProcess [
 
 	| semaphore process |
 	semaphore := Semaphore new.
-	process := [ semaphore signal. Processor yield ] fork.
-	semaphore wait.
+	process := [ semaphore wait ] forkAt: Processor activePriority + 1.
+	process priority: Processor activePriority - 1.
+	semaphore signal.
 	self assert: process isReady.
 	self deny: process isTerminated.
-	self deny: process isSuspended
+	self deny: process isSuspended.
+	process terminate
 ]
 
 { #category : 'tests' }
@@ -580,13 +582,13 @@ ProcessTest >> testIsWaiting [
 
 	| semaphore process |
 	semaphore := Semaphore new.
-	process := [ semaphore wait. Processor yield.  ] fork.
+	process := [ semaphore wait ] forkAt: Processor activePriority - 1.
 	self assert: process isReady.
 	self deny: process isWaiting.
-	Processor yield.
+	process priority: Processor activePriority + 1.
 	self assert: process isWaiting.
 	semaphore signal.
-	self deny: process isWaiting.
+	self deny: process isWaiting
 ]
 
 { #category : 'tests - creation' }
@@ -675,8 +677,7 @@ ProcessTest >> testProcessFaithfulTermination [
 	[[process := Processor activeProcess.
 		Processor activeProcess suspend] ensure: [
 		self assert: process = Processor activeProcess]
-	] fork.
-	Processor yield.
+	] forkAt: Processor activePriority + 1.
 	process terminate.
 	self assert: process isTerminated
 ]
