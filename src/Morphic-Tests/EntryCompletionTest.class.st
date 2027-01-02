@@ -21,7 +21,7 @@ EntryCompletionTest run: #testArrowDownInTheFieldSelectsTheFirstChoice
 "
 Class {
 	#name : 'EntryCompletionTest',
-	#superclass : 'MorphicTestCase',
+	#superclass : 'TestCase',
 	#instVars : [
 		'field',
 		'completion',
