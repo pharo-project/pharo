@@ -701,6 +701,14 @@ SymbolTest >> testValueWithOneArg [
 	self assert: (symbol value: rcvr) equals: 1
 ]
 
+{ #category : 'tests' }
+SymbolTest >> testWithAllOfSet [
+
+	| set |
+	set := 'abc' asSet.
+	self assert: (Symbol withAll: set) equals: (String withAll: set) asSymbol
+]
+
 { #category : 'requirements' }
 SymbolTest >> unsortedCollection [
 " retur a collection that is not yat sorted"

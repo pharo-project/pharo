@@ -4,9 +4,8 @@ Extension { #name : 'Collection' }
 Collection >> asArray [
 
 	"Answer an Array whose elements are the elements of the receiver.
-	Implementation note: Cannot use ''Array withAll: self'' as that only
-	works for SequenceableCollections which support the replacement
-	primitive."
+	Implementation note: Cannot use ''Array withAll: self'' as that sends
+	#asArray to collections which are not sequenceable."
 
 	"'ab' asArray >>> {$a. $b}"
 	"(1 to: 5 by: 3) asArray >>> {1. 4}"

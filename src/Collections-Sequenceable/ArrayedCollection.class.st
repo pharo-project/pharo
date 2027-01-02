@@ -163,7 +163,24 @@ ArrayedCollection class >> with: anObject withAll: aCollection [
 ArrayedCollection class >> withAll: aCollection [
 	"Create a new collection containing all the elements from aCollection."
 
-	^ (self new: aCollection size) replaceFrom: 1 to: aCollection size with: aCollection
+	"(Array withAll: (Set with: 3)) >>> #(3)"
+
+	| size |
+	(aCollection isCollection and: [ aCollection isSequenceable not ]) ifTrue: [ ^ self withAllNotSequenceable: aCollection ].
+
+	size := aCollection size.
+	^ (self new: size) replaceFrom: 1 to: size with: aCollection
+]
+
+{ #category : 'private' }
+ArrayedCollection class >> withAllNotSequenceable: aCollection [
+	"The elements are in the order of #do:. Only a dictionary with the keys 1 to its size is read by index."
+
+	| elements |
+	elements := (aCollection isDictionary and: [ (1 to: aCollection size) allSatisfy: [ :index | aCollection includesKey: index ] ])
+		            ifTrue: [ (1 to: aCollection size) collect: [ :index | aCollection at: index ] ]
+		            ifFalse: [ aCollection asArray ].
+	^ (self new: elements size) fillFrom: elements with: [ :each | each ]
 ]
 
 { #category : 'adding' }
