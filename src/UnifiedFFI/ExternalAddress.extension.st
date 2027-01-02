@@ -211,7 +211,7 @@ ExternalAddress >> replaceFrom: start to: stop with: replacement startingAt: rep
 		ifFalse: [ self + (start - 1) ].
 	srcAddress := repStart = 1
 		ifTrue: [ replacement ]
-		ifFalse: [ replacement copyFrom: repStart to: repStart + repSize ].
+		ifFalse: [ replacement copyFrom: repStart to: repStart + repSize - 1 ].
 	LibC memCopy: srcAddress to: dstAddress size: repSize
 ]
 
