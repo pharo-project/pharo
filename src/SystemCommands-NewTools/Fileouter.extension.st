@@ -1,6 +1,6 @@
 Extension { #name : 'Fileouter' }
 
-{ #category : '*SystemCommands-SourceCodeCommands' }
+{ #category : '*SystemCommands-NewTools' }
 Fileouter class >> fileoutNamed: filename cofigureWith: aBlock [
 	self
 		deprecated: 'Use #fileoutNamed:configureWith: instead'
@@ -11,7 +11,7 @@ Fileouter class >> fileoutNamed: filename cofigureWith: aBlock [
 	^ self fileoutNamed: filename configureWith: aBlock
 ]
 
-{ #category : '*SystemCommands-SourceCodeCommands' }
+{ #category : '*SystemCommands-NewTools' }
 Fileouter class >> fileoutNamed: filename configureWith: aBlock [
 	| fileRef dialog ok safeName suggestedName |
 	safeName := FileNameSanitizer sanitize: filename.

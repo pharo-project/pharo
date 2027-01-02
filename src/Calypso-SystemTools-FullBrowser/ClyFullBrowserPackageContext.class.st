@@ -25,7 +25,6 @@ ClyFullBrowserPackageContext class >> calypsoSystemToolsFullBrowserCommandsIn: a
 	aCommandMap contextMenu
 		add: SycAddNewClassTagCommand;
 		add: SycAddNewPackageCommand;
-		add: SycAddPackagesScopeCommand;
 		add: SycDuplicatePackageCommand;
 		add: SycRemovePackageCommand;
 		add: SycRenamePackageCommand

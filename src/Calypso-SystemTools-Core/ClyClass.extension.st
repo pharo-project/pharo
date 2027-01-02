@@ -32,6 +32,5 @@ ClyClass class >> systemCommandsClassCommandsIn: aCommandMap [
 		add: SycFileOutClassCommand order: 20;
 		add: SycInspectClassCommand order: 30;
 		add: SycUpdateClassCommand order: 40.
-	(aCommandMap contextMenu group: SycClassScopesMenuGroup) add: SycAddClassesScopeCommand order: 10.
 	aCommandMap shortcuts add: SycDuplicateClassCommand key: $d meta
 ]
