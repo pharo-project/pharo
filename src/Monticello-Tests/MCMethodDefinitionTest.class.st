@@ -27,7 +27,7 @@ MCMethodDefinitionTest >> mockClass [
 { #category : 'accessing' }
 MCMethodDefinitionTest >> mockPackageName [
 
-	^ 'MonticelloTestsMockPackage'
+	^ #MonticelloTestsMockPackage
 ]
 
 { #category : 'running' }
