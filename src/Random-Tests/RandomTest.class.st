@@ -77,6 +77,29 @@ RandomTest >> testDistribution [
 ]
 
 { #category : 'tests' }
+RandomTest >> testNegativeAndLargeSeeds [
+
+	| seeds |
+	seeds := {
+		0.
+		-1.
+		-42.
+		16rFFFFFFFFFFFFFFFF.
+		(1 bitShift: 64) + 12345.
+		((1 bitShift: 128) + 98765) negated }.
+	seeds do: [ :seed |
+		| first second sample |
+		first := Random seed: seed.
+		second := Random seed: seed.
+		sample := first next: 10.
+		self assert: sample equals: (second next: 10).
+		self assert: (sample allSatisfy: [ :each | each >= 0.0 and: [ each < 1.0 ] ]) ].
+	self
+		assert: ((Random seed: -1) next: 10)
+		equals: ((Random seed: 16rFFFFFFFFFFFFFFFF) next: 10)
+]
+
+{ #category : 'tests' }
 RandomTest >> testNext [
 
 	10000 timesRepeat: [

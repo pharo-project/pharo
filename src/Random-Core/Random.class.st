@@ -262,7 +262,7 @@ Random >> seed: aNumber [
 { #category : 'initialization' }
 Random >> setStateFromSeed [
 
-	state at: 1 put: seed + 1442695040888963407.
+	state at: 1 put: (seed + 1442695040888963407 bitAnd: 16rFFFFFFFFFFFFFFFF).
 	self class primitiveRandomNumber: state
 ]
 
