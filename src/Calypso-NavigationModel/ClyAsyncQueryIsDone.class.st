@@ -17,8 +17,9 @@ Class {
 	#instVars : [
 		'queryResult'
 	],
-	#category : 'Calypso-SystemPlugins-Critic-Browser',
-	#package : 'Calypso-SystemPlugins-Critic-Browser'
+	#category : 'Calypso-NavigationModel-Query',
+	#package : 'Calypso-NavigationModel',
+	#tag : 'Query'
 }
 
 { #category : 'instance creation' }

@@ -6,13 +6,16 @@ Class {
 }
 
 { #category : 'tests' }
-ClySortBrowserItemFunctionTest >> testCompareTwoItemsOfClasses [
+ClySortBrowserItemFunctionTest >> testCompareTwoItems [
 
+	| itemA itemB |
 	function := ClySortBrowserItemFunction with: ClySortByNameFunction ascending.
+	itemA := (ClyExampleItem named: 'A') asCalypsoBrowserItem.
+	itemB := (ClyExampleItem named: 'B') asCalypsoBrowserItem.
 
-	self deny: (function value: Object asCalypsoBrowserItem value: Array asCalypsoBrowserItem).
-	self assert: (function value: Array asCalypsoBrowserItem value: Object asCalypsoBrowserItem).
-	self assert: (function value: Object asCalypsoBrowserItem value: Object asCalypsoBrowserItem)
+	self deny: (function value: itemB value: itemA).
+	self assert: (function value: itemA value: itemB).
+	self assert: (function value: itemB value: itemB)
 ]
 
 { #category : 'tests' }
