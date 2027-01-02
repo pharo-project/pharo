@@ -171,7 +171,13 @@ Symbol class >> rawIntern: aStringOrSymbol [
 { #category : 'selector table' }
 Symbol class >> rebuildSelectorTable [
 
-	^ SystemNavigation new allMethods
+	^ self rebuildSelectorTableFrom: SystemNavigation new
+]
+
+{ #category : 'selector table' }
+Symbol class >> rebuildSelectorTableFrom: aSystemNavigation [
+
+	^ aSystemNavigation allMethods
 		  collect: [ :method | method selector asSymbol ]
 		  as: WeakIdentitySet
 ]

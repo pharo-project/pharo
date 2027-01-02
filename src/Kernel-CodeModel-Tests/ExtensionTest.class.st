@@ -664,9 +664,16 @@ ExtensionTest >> test38RecordSelectorConvertsScopedSelectorToSymbol [
 { #category : 'tests - runtime' }
 ExtensionTest >> test39RebuildSelectorTableContainsOnlySymbols [
 
-	| table |
+	| navigation table scopedSelector |
 	self compile: 'extensionMethod ^ 42' on: extensionOnObject.
+	scopedSelector := extensionOnObject localSelectors anyOne.
+	self deny: scopedSelector isSymbol.
 
-	table := Symbol rebuildSelectorTable.
+	navigation := SystemNavigation new
+		              environment: environment;
+		              yourself.
+	table := Symbol rebuildSelectorTableFrom: navigation.
+	self deny: (table includes: scopedSelector).
+	self assert: (table includes: #extensionMethod).
 	self assert: (table allSatisfy: [ :each | each isSymbol ])
 ]
