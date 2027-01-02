@@ -204,6 +204,18 @@ ClyUnionQueryTest >> testExecutionShouldRemoveDuplication [
 ]
 
 { #category : 'tests' }
+ClyUnionQueryTest >> testExecutionWhenSubqueryResultIsResetByAnotherProcess [
+
+	query subqueries: {
+		self subqueryFromScope: ClyExampleScope of: self class.
+		ClyResetWhileBuildingExampleQuery from: (ClyExampleScope of: self class superclass in: environment)
+	}.
+	self executeQuery.
+
+	self assert: resultItems asSet equals: {self class. self class superclass} asSet
+]
+
+{ #category : 'tests' }
 ClyUnionQueryTest >> testIsEmptyWhenAllSubqueriesAreEmpty [
 	query subqueries: {
 		(self subqueryFromScope: ClyExampleScope empty).

@@ -4,8 +4,8 @@ I am a fetcher looking for globals in an environment.
 Class {
 	#name : 'CoRepositoryGlobalVariableFetcher',
 	#superclass : 'CoAbstractPackageDependencyFetcher',
-	#category : 'HeuristicCompletion-Model-Fetchers',
-	#package : 'HeuristicCompletion-Model',
+	#category : 'HeuristicCompletion-Dependencies-Fetchers',
+	#package : 'HeuristicCompletion-Dependencies',
 	#tag : 'Fetchers'
 }
 

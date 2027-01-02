@@ -4,8 +4,8 @@ Look in the package and the other packages starting with the same prefix name e.
 Class {
 	#name : 'CoRepositorySelectorFetcher',
 	#superclass : 'CoPackageSelectorFetcher',
-	#category : 'HeuristicCompletion-Model-Fetchers',
-	#package : 'HeuristicCompletion-Model',
+	#category : 'HeuristicCompletion-Dependencies-Fetchers',
+	#package : 'HeuristicCompletion-Dependencies',
 	#tag : 'Fetchers'
 }
 

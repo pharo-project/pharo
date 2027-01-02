@@ -46,8 +46,8 @@ Class {
 	#instVars : [
 		'dependencies'
 	],
-	#category : 'HeuristicCompletion-Model-Fetchers',
-	#package : 'HeuristicCompletion-Model',
+	#category : 'HeuristicCompletion-Dependencies-Fetchers',
+	#package : 'HeuristicCompletion-Dependencies',
 	#tag : 'Fetchers'
 }
 

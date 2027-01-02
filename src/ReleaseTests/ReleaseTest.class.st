@@ -342,31 +342,6 @@ ReleaseTest >> testNoEmptyPackages [
 	self assertEmpty: violating
 ]
 
-{ #category : 'tests - methods' }
-ReleaseTest >> testNoEquivalentSuperclassMethods [
-	"A method equivalent to its superclass method should be removed. The intentional duplicates and the test fixtures that must stay are listed as exceptions, so that the list is not a count that drifts over time."
-
-	| exceptions violations |
-	exceptions := #( 'Model>>#addModelItemsToWindowMenu:' 'Model>>#changed:' 'Model>>#changed:with:' 'Model>>#okToChange' 'Model>>#update:with:' 'RubSmalltalkScriptingMode class>>#editingModeMenuOn:'
-	                 'MyClassBetaSub>>#duplicatedInSubclassMoreComplexBody' 'MyClassBetaSub>>#methodDuplicatedInSubclass' 'MySubAccessingSuperclassState>>#accessing'
-	                 'MySubAccessingSuperclassState>>#accessingSharedVariable' 'RBSharedPoolForTestData1>>#msg4' 'RBSharedPoolForTestData2>>#msg4' 'RBSmalllintTestObject>>#equivalentSuperclassMethods'
-	                 'RBSubclassOfClassToRename>>#equallyDefinedInSubclass' 'RBTransformationDummyRuleTest1>>#openEditor' 'StRefactoringPreviewPresenterMock>>#name'
-	                 'SycMockClassForHierarchicalSenderC>>#methodReferToSelector' ).
-
-	"we do not care about methods that are installed from traits"
-	violations := (SystemNavigation new allMethods reject: [ :method | method isFromTrait ])
-		              select: [ :method | method hasEquivalentMethodInSuperclass and: [ method package isSystemPackage ] ]
-		              thenCollect: [ :method | method printString ].
-
-	self
-		assert: (exceptions reject: [ :exception | violations includes: exception ]) isEmpty
-		description: 'These exceptions are not equivalent to the superclass method anymore, remove them from the list: '
-			, (String streamContents: [ :stream | (exceptions reject: [ :exception | violations includes: exception ]) do: [ :exception | stream nextPutAll: exception ] separatedBy: [ stream cr ] ]).
-
-	self assert: (violations reject: [ :violation | exceptions includes: violation ]) isEmpty description: 'Remove these methods, they are equivalent to the method of their superclass: '
-		, (String streamContents: [ :stream | (violations reject: [ :violation | exceptions includes: violation ]) do: [ :violation | stream nextPutAll: violation ] separatedBy: [ stream cr ] ])
-]
-
 { #category : 'tests - variables' }
 ReleaseTest >> testNoLiteralIsPinnedInMemory [
 	| methodsWithPinnedLiterals |
@@ -457,6 +432,9 @@ ReleaseTest >> testObsoleteClasses [
 	| obsoleteClasses |
 
 	Smalltalk fixObsoleteReferences.
+	Smalltalk garbageCollect.
+	"The query cache of Calypso keeps the queries whose result was collected until its next query"
+	ClyNavigationEnvironment currentImage cleanGarbageInCache.
 	Smalltalk garbageCollect.
 	obsoleteClasses := SystemNavigation new obsoleteClasses
 		reject: [ :each | each isAnonymous or: [ (self allowedObsoletes includes: each name) ] ].

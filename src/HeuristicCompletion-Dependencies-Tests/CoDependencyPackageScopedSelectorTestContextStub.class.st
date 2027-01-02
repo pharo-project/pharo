@@ -4,8 +4,8 @@ Class {
 	#instVars : [
 		'completionClass'
 	],
-	#category : 'HeuristicCompletion-Tests-Mocks',
-	#package : 'HeuristicCompletion-Tests',
+	#category : 'HeuristicCompletion-Dependencies-Tests-Mocks',
+	#package : 'HeuristicCompletion-Dependencies-Tests',
 	#tag : 'Mocks'
 }
 
