@@ -275,6 +275,7 @@ def bootstrapImage(){
         isoTesters['Debugging'] = { defineIsoTestStage("Debugging") }
         isoTesters['System-Version'] = { defineIsoTestStage("SystemVersion") }
         isoTesters['Collections'] = { defineIsoTestStage("Collections") }
+        isoTesters['CalypsoNavigationModel'] = { defineIsoTestStage("CalypsoNavigationModel") }
         isoTesters['Refactoring'] = { defineIsoTestStage("Refactoring") }
         isoTesters['Slot'] = { defineIsoTestStage("Slot") }
         isoTesters['DebuggerCLI'] = { defineIsoTestStage("DebuggerCLI") }
