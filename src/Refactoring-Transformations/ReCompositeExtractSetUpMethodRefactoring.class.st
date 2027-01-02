@@ -15,7 +15,6 @@ ReCompositeExtractSetUpMethodRefactoring >> addReturnIfNeeded: aMethodNode [
 ReCompositeExtractSetUpMethodRefactoring >> applicabilityPreconditions [
 
 	^ { self preconditionParsableSubtree.
-	    self preconditionNotInCascadedMessage.
 	    self preconditionTemporariesAreNotReadBeforeWritten.
 	    self preconditionAssignmentsNotReadBeforeWritten.
 	    self preconditionSubtreeDoesNotContainsReturn.
