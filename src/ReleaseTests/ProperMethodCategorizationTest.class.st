@@ -20,7 +20,7 @@ ProperMethodCategorizationTest >> assureAll: selector areCategorizedIn: protocol
 	self
 		assert: violating isEmpty
 		description: ('Violations: {1}.
-		Reason: {1} subclasses should have #{2} in protocol {3}'
+		Reason: {2} subclasses should have #{3} in protocol {4}'
 			format: { self explanationFrom: violating . aClass asString. selector. protocol })
 ]
 
@@ -142,7 +142,9 @@ ProperMethodCategorizationTest >> testNoLeadingOrTrailingSpacesInCategoryNames [
 	violations := OrderedCollection new.
 
 	Object allSubclasses do: [ :subclass |
-		subclass protocolNames do: [ :protocolName | ((protocolName endsWith: ' ') or: [ protocolName endsWith: ' ' ]) ifTrue: [ violations add: subclass -> protocolName ] ] ].
+		subclass protocolNames do: [ :protocolName |
+			((protocolName beginsWith: ' ') or: [ protocolName endsWith: ' ' ])
+				ifTrue: [ violations add: subclass -> protocolName ] ] ].
 
 	self assert: violations isEmpty description: 'Found protocol names with leading or trailing spaces: ' , violations asString
 ]
