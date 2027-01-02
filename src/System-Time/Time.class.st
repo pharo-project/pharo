@@ -92,7 +92,12 @@ Time class >> fromSeconds: secondCount [
 
 { #category : 'instance creation' }
 Time class >> fromString: aString [
-	^ self readFrom: aString readStream
+	| stream time |
+	stream := aString readStream.
+	time := self readFrom: stream.
+	stream skipSeparators.
+	stream atEnd ifFalse: [ self error: 'Invalid time string: ' , aString ].
+	^ time
 ]
 
 { #category : 'instance creation' }
