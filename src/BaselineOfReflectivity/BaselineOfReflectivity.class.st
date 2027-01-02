@@ -13,25 +13,28 @@ BaselineOfReflectivity >> baseline: spec [
 		spec postLoadDoIt: #postload:package:.
 
 		spec
+			baseline: 'Debugging' with: [ spec loads: #( 'Utils' ) ];
 			baseline: 'Instrumentation';
+			baseline: 'MorphicWidgets';
 			package: 'Reflectivity' with: [ spec requires: 'Instrumentation' ];
 			package: 'Reflectivity-Tools'
-			with: [ spec requires: 'Reflectivity' ];
+			with: [ spec requires: #( 'Reflectivity' 'MorphicWidgets' ) ];
 			package: 'Reflectivity-Tools-Tests'
-			with: [ spec requires: 'Reflectivity-Tools' ];
+			with: [ spec requires: 'Reflectivity' ];
 			package: 'Reflectivity-Examples'
 			with: [ spec requires: 'Reflectivity' ];
 			package: 'Reflectivity-Tests'
-			with: [ spec requires: #( Reflectivity 'Reflectivity-Tools' ) ].
+			with: [ spec requires: #( 'Reflectivity' 'Debugging' ) ].
 		"Reflectivity requires using code instrumentation"
 
 		spec
 			group: 'default' with: #( 'Reflectivity' );
 			group: 'tools'
 			with: #( 'Reflectivity-Tools' 'Reflectivity-Tools-Tests' );
-			group: 'tests'
-			with:
-				#( 'default' 'tools' 'Reflectivity-Tests' 'Reflectivity-Examples' ) ]
+			group: 'Tests'
+			with: #( 'default' 'Reflectivity-Tests' 'Reflectivity-Tools-Tests' );
+			group: 'Examples'
+			with: #( 'Reflectivity-Examples' ) ]
 ]
 
 { #category : 'baselines' }

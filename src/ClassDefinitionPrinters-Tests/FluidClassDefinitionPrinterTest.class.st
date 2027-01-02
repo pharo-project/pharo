@@ -31,10 +31,10 @@ FluidClassDefinitionPrinterTest >> testArray [
 { #category : 'tests - classes' }
 FluidClassDefinitionPrinterTest >> testArrayedCollectionWithPoolDictionary [
 
-	self assert: (self forClass: ExampleForTestWithSharedPool) equals: 'Object << #ExampleForTestWithSharedPool
-	sharedPools: { PoolDefiner };
-	tag: ''Classes'';
-	package: ''Kernel-Tests'''
+	self assert: (self forClass: MockWithPool) equals: 'Object << #MockWithPool
+	sharedPools: { MockPool };
+	tag: ''Mocks'';
+	package: ''ClassDefinitionPrinters-Tests'''
 ]
 
 { #category : 'tests - classes' }
@@ -59,11 +59,11 @@ FluidClassDefinitionPrinterTest >> testByteStringClass [
 FluidClassDefinitionPrinterTest >> testClassPool [
 
 	self
-		assert: (self forClass: PoolDefiner)
-		equals: 'SharedPool << #PoolDefiner
+		assert: (self forClass: MockPool)
+		equals: 'SharedPool << #MockPool
 	sharedVariables: { #AnAuthor . #Gloups };
-	tag: ''Classes'';
-	package: ''Kernel-Tests'''
+	tag: ''Mocks'';
+	package: ''ClassDefinitionPrinters-Tests'''
 ]
 
 { #category : 'tests - template' }
@@ -189,15 +189,15 @@ FluidClassDefinitionPrinterTest >> testExpandedProtoObjectClass [
 FluidClassDefinitionPrinterTest >> testExpandedTime [
 
 	self
-		assert: (self expandedForClass: RootClassPoolUser)
-		equals: 'Object << #RootClassPoolUser
+		assert: (self expandedForClass: MockWithPool)
+		equals: 'Object << #MockWithPool
 	layout: FixedLayout;
 	traits: {};
 	slots: {};
 	sharedVariables: {};
-	sharedPools: { PoolDefiner };
-	tag: ''Classes'';
-	package: ''Kernel-Tests'''
+	sharedPools: { MockPool };
+	tag: ''Mocks'';
+	package: ''ClassDefinitionPrinters-Tests'''
 ]
 
 { #category : 'tests - template' }

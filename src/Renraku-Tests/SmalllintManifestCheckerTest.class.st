@@ -3,10 +3,9 @@ I test how ReSmalllintChecker uses the manifest of the package it checks.
 "
 Class {
 	#name : 'SmalllintManifestCheckerTest',
-	#superclass : 'ReCodeBasedTestCase',
+	#superclass : 'TestCase',
 	#instVars : [
-		'checker',
-		'otherMethod'
+		'checker'
 	],
 	#category : 'Renraku-Tests-Rules',
 	#package : 'Renraku-Tests',
@@ -17,21 +16,10 @@ Class {
 SmalllintManifestCheckerTest >> setUp [
 
 	super setUp.
-	otherMethod := testClass2 >> (testClass2 compile: 'otherMethod ^ self').
-
-	(TheManifestBuilder of: testClass)
-		installFalsePositiveOf: ScreamerRule uniqueIdentifierName version: 1;
-		addFalsePositive: testMethod of: ScreamerRule uniqueIdentifierName version: 1;
-		installToDoOf: ScreamerRule uniqueIdentifierName version: 1;
-		addAllToDo: {
-				testClass.
-				otherMethod }
-		of: ScreamerRule uniqueIdentifierName version: 1.
-
 	checker := ReSmalllintChecker new.
 	checker
-		rule: { ScreamerRule new };
-		environment: (RBClassEnvironment class: testClass);
+		rule: { ReAllMethodsRuleForTests new };
+		environment: (RBClassEnvironment class: ReClassWithManifestForTests);
 		run
 ]
 
@@ -39,29 +27,35 @@ SmalllintManifestCheckerTest >> setUp [
 SmalllintManifestCheckerTest >> testCriticsOf [
 
 	| critiques |
-	critiques := checker criticsOf: ScreamerRule new.
+	critiques := checker criticsOf: ReAllMethodsRuleForTests new.
 	self assert: critiques size equals: 3.
-	self assert: (critiques anySatisfy: [ :each | each sourceAnchor entity = testClass ]).
-	self assert: (critiques anySatisfy: [ :each | each sourceAnchor entity = testMethod ])
+	self assert: (critiques anySatisfy: [ :each | each sourceAnchor entity = (ReClassWithManifestForTests >> #falsePositiveMethod) ]).
+	self assert: (critiques anySatisfy: [ :each | each sourceAnchor entity = (ReClassWithManifestForTests >> #toDoMethod) ])
 ]
 
 { #category : 'tests' }
 SmalllintManifestCheckerTest >> testIsFalsePositive [
 
-	self assert: (checker isFalsePositive: testMethod forRuleId: ScreamerRule uniqueIdentifierName versionId: 1).
-	self deny: (checker isFalsePositive: otherMethod forRuleId: ScreamerRule uniqueIdentifierName versionId: 1)
+	| ruleId |
+	ruleId := ReAllMethodsRuleForTests uniqueIdentifierName.
+	self assert: (checker isFalsePositive: ReClassWithManifestForTests >> #falsePositiveMethod forRuleId: ruleId versionId: 1).
+	self deny: (checker isFalsePositive: ReClassWithManifestForTests >> #unknownMethod forRuleId: ruleId versionId: 1)
 ]
 
 { #category : 'tests' }
 SmalllintManifestCheckerTest >> testIsToDo [
 
-	self assert: (checker isToDo: otherMethod forRuleId: ScreamerRule uniqueIdentifierName versionId: 1).
-	self deny: (checker isToDo: testMethod forRuleId: ScreamerRule uniqueIdentifierName versionId: 1)
+	| ruleId |
+	ruleId := ReAllMethodsRuleForTests uniqueIdentifierName.
+	self assert: (checker isToDo: ReClassWithManifestForTests >> #toDoMethod forRuleId: ruleId versionId: 1).
+	self deny: (checker isToDo: ReClassWithManifestForTests >> #unknownMethod forRuleId: ruleId versionId: 1)
 ]
 
 { #category : 'tests' }
 SmalllintManifestCheckerTest >> testToDoOf [
 
-	self assert: ((checker toDoOf: ScreamerRule new) anySatisfy: [ :each | each sourceAnchor entity = testClass ]).
-	self deny: ((checker toDoOf: ScreamerRule new) anySatisfy: [ :each | each sourceAnchor entity = testMethod ])
+	| toDos |
+	toDos := checker toDoOf: ReAllMethodsRuleForTests new.
+	self assert: (toDos anySatisfy: [ :each | each sourceAnchor entity = (ReClassWithManifestForTests >> #toDoMethod) ]).
+	self deny: (toDos anySatisfy: [ :each | each sourceAnchor entity = (ReClassWithManifestForTests >> #unknownMethod) ])
 ]

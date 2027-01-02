@@ -1,11 +1,11 @@
 "
-I style the the code window of the calypso browser to show debug points.
+I show the debug points in the code of a method. The code browser and the debugger use me.
 "
 Class {
 	#name : 'DebugPointIconStyler',
 	#superclass : 'IconStyler',
-	#category : 'Calypso-SystemPlugins-DebugPoints-Browser',
-	#package : 'Calypso-SystemPlugins-DebugPoints-Browser'
+	#category : 'DebugPoints-Tools',
+	#package : 'DebugPoints-Tools'
 }
 
 { #category : 'testing' }

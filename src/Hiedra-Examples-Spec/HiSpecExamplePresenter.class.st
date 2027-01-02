@@ -9,9 +9,8 @@ Class {
 		'table',
 		'actionBar'
 	],
-	#category : 'Hiedra-Examples-Spec2',
-	#package : 'Hiedra-Examples',
-	#tag : 'Spec2'
+	#category : 'Hiedra-Examples-Spec',
+	#package : 'Hiedra-Examples-Spec'
 }
 
 { #category : 'examples' }

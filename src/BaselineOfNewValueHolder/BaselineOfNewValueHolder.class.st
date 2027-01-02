@@ -16,8 +16,10 @@ BaselineOfNewValueHolder >> baseline: spec [
 		spec package: 'NewValueHolder-Tests' 
 			with: [ spec requires: #('NewValueHolder-Core') ].
 		
-		spec group: 'default' with: #('core' 'Tests').
-		spec group: 'core' with: #('NewValueHolder-Core').
+		spec group: 'default' with: #('Core' 'Tests').
+		spec group: 'Core' with: #('NewValueHolder-Core').
+		"Old name of Core. Spec uses it: remove it once Spec uses Core"
+		spec group: 'core' with: #('Core').
 		spec group: 'Tests' with: #('NewValueHolder-Tests') ]
 ]
 

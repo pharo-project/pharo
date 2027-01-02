@@ -5,8 +5,6 @@ My subclasses must implement several methods for doIt method compilation and eva
 
 - transformDoItExpressionToMethodAST: anAST
 
-- evaluateDoIt: aMethod
-
 See subclasses for examples
 "
 Class {
@@ -20,12 +18,6 @@ Class {
 { #category : 'testing' }
 OCDoItSemanticScope class >> isAbstract [
 	^self = OCDoItSemanticScope
-]
-
-{ #category : 'code evaluation' }
-OCDoItSemanticScope >> evaluateDoIt: doItMethod [
-
-	^self receiver withArgs: #() executeMethod: doItMethod
 ]
 
 { #category : 'testing' }

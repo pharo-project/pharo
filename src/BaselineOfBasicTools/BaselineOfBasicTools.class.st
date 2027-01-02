@@ -10,7 +10,6 @@ Load type:
 Installs:
 - SUnit UI
 - Nautilus
-- NECompletion
 - ProcessBrowsers
 - profillers
 - different Metacello repositories
@@ -40,6 +39,7 @@ BaselineOfBasicTools >> baseline: spec [
 				baseline: 'Traits' with: [ spec loads: 'core-traits' ];
 				baseline: 'SUnit' with: [ spec loads: 'Core' ];
 				baseline: 'Debugging' with: [ spec loads: 'Core' ];
+				baseline: 'MorphicDesktop' with: [ spec loads: #( 'Settings-Polymorph' ) ];
 				baseline: 'UnifiedFFI';
 				baseline: 'UIInfrastructure';
 				baseline: 'UI';
@@ -50,16 +50,14 @@ BaselineOfBasicTools >> baseline: spec [
 			spec package: 'Tool-ExternalBrowser'.
 			spec baseline: 'EnlumineurFormatter' with: [ spec loads: 'Core' ].
 			spec package: 'System-Changes'.
-			spec package: 'Tool-Profilers'.
-			spec package: 'NECompletion'.
-			spec package: 'NECompletion-Morphic'.
-			spec package: 'NECompletion-Preferences'.
+			spec package: 'Tool-Profilers' with: [ spec requires: #( 'MorphicWidgets' 'UnifiedFFI' ) ].
+			spec package: 'Tool-Profilers-Tests' with: [ spec requires: #( 'Tool-Profilers' ) ].
 			spec package: 'CodeExport'.
 			spec package: 'System-Sources-Tests'. "<= Not sure this one should be here but it is where the classes were loaded before been extracted from Tests package."
 
 			spec package: 'ClassDefinitionPrinters-Tests'.
-			spec package: 'Network-Mail'.
-			spec package: 'Network-Mail-Tests'.
+			spec package: 'Network-Mail' with: [ spec requires: #( 'UIInfrastructure' ) ].
+			spec package: 'Network-Mail-Tests' with: [ spec requires: #( 'Network-Mail' ) ].
 			spec baseline: 'Refactoring' with: [ spec loads: #( 'Core' 'Refactoring-CompilerSupport' 'Refactoring-CompilerSupport-Tests' ) ].
 					
 			spec baseline: 'RefactoringUI' with: [ spec loads: #( 'Core' 'Tests' ) ].		
@@ -68,8 +66,12 @@ BaselineOfBasicTools >> baseline: spec [
 			spec package: 'MonticelloFileServices'.
 
 			spec baseline: 'MorphicWidgets' with: [ spec loads: 'Tool-Diff' ].
-			spec package: 'Tool-ImageCleaner'.
-			spec package: 'Tools' ]
+			spec package: 'Tool-ImageCleaner' with: [ spec requires: #( 'MorphicDesktop' 'UIInfrastructure' ) ].
+			spec package: 'Tool-ImageCleaner-Tests' with: [ spec requires: #( 'Tool-ImageCleaner' ) ].
+			spec package: 'Tools'.
+
+			spec group: 'Tests' with:
+				#( 'ClassDefinitionPrinters-Tests' 'Network-Mail-Tests' 'System-Sources-Tests' 'Tool-ImageCleaner-Tests' 'Tool-Profilers-Tests' ) ]
 ]
 
 { #category : 'actions' }
@@ -92,7 +94,6 @@ BaselineOfBasicTools >> postload: loader package: packageSpec [
 OCIRPrinterVisitor deprecatedAliases: { #IRPrinter } in: #Pharo14.
 OCIRTranslatorVisitor deprecatedAliases: { #IRTranslator } in: #Pharo14.
 OCIRVisitor deprecatedAliases: { #IRVisitor } in: #Pharo14.
-OCIRBuilderTest deprecatedAliases: { #IRBuilderTest } in: #Pharo14.
 OCIRBytecodeGenerator deprecatedAliases: { #IRBytecodeGenerator } in: #Pharo14.
 
 	"Kernel classes cannot declare their aliases in their class initialization: the bootstrap does not hold the Deprecation package"

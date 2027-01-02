@@ -540,11 +540,12 @@ Package >> moveClass: aClass toTag: aTag [
 	"I am the main method to add a class to myself. 
 	I will take care of removing the class from its old package. I'll renamed its extensions protocols refering myself into the unclassified protocol. I'll add the class to the right tag and announce the change."
 
-	| oldPackage newTag oldTag |
+	| oldPackage newTag oldTag isNew |
 	newTag := self ensureTag: aTag.
 	oldTag := aClass packageTag.
-	oldTag = newTag ifTrue: [ ^ self ].
+	(oldTag = newTag and: [ newTag includesClass: aClass instanceSide ]) ifTrue: [ ^ self ].
 
+	isNew := oldTag isUndefined and: [ (oldTag includesClass: aClass) not ].
 	oldPackage := aClass package.
 
 	"It is possible that we are just updating the tag and not the package.
@@ -564,8 +565,8 @@ Package >> moveClass: aClass toTag: aTag [
 				reject: [ :protocol | protocol isExtensionProtocol ]
 				thenDo: [ :protocol | self importProtocol: protocol forClass: class ] ] ].
 
-	"If the tag is undefined, this means we are adding the class. Else we are updating the package or tag."
-	oldTag isUndefined
+	"If the class was not registered in an undefined tag, we are adding it. Else we are updating the package or tag."
+	isNew
 		ifTrue: [ self codeChangeAnnouncer  announce: (ClassAdded class: aClass) ]
 		ifFalse: [ self codeChangeAnnouncer  announce: (ClassRepackaged classRepackaged: aClass oldTag: oldTag newTag: newTag) ]
 ]

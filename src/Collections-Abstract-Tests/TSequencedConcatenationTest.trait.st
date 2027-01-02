@@ -34,35 +34,49 @@ TSequencedConcatenationTest >> test0FixtureSequencedConcatenationTest [
 ]
 
 { #category : 'tests - concatenation' }
-TSequencedConcatenationTest >> testConcatenation [
-	| result index |
-	result:= self firstCollection,self secondCollection .
-	"first part : "
-	index := 1.
-	self firstCollection do:
-		[:each |
-		self assert: (self firstCollection at: index)=each.
-		index := index+1.].
-	"second part : "
-	1 to: self secondCollection size do:
-		[:i |
-		self assert: (self secondCollection at:i)= (result at:index).
-		index:=index+1].
-	"size : "
-	self assert: result size = (self firstCollection size + self secondCollection size)
+TSequencedConcatenationTest >> testConcatenationAnswersANewCollection [
+
+	| first second result |
+	first := self firstCollection.
+	second := self secondCollection.
+	result := first , second.
+	self deny: result identicalTo: first.
+	self deny: result identicalTo: second
+]
+
+{ #category : 'tests - concatenation' }
+TSequencedConcatenationTest >> testConcatenationContainsBothCollectionsInOrder [
+
+	| first second result |
+	first := self firstCollection.
+	second := self secondCollection.
+	result := first , second.
+	self assert: result size equals: first size + second size.
+	1 to: first size do: [ :i | self assert: (result at: i) equals: (first at: i) ].
+	1 to: second size do: [ :i | self assert: (result at: first size + i) equals: (second at: i) ]
+]
+
+{ #category : 'tests - concatenation' }
+TSequencedConcatenationTest >> testConcatenationDoesNotModifyTheCollections [
+
+	| first second firstCopy secondCopy |
+	first := self firstCollection.
+	second := self secondCollection.
+	firstCopy := first copy.
+	secondCopy := second copy.
+	first , second.
+	self assert: first equals: firstCopy.
+	self assert: second equals: secondCopy
 ]
 
 { #category : 'tests - concatenation' }
 TSequencedConcatenationTest >> testConcatenationWithEmpty [
-	| result |
-	result:= self empty,self secondCollection .
 
-	1 to: self secondCollection size do:
-		[:i |
-		self assert: (self secondCollection at:i)= (result at:i).
-		].
-	"size : "
-	self assert: result size = ( self secondCollection size)
+	| second result |
+	second := self secondCollection.
+	result := self empty , second.
+	self assert: result size equals: second size.
+	1 to: second size do: [ :i | self assert: (result at: i) equals: (second at: i) ]
 ]
 
 { #category : 'tests - streaming' }

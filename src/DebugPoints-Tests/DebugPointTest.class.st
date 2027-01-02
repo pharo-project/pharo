@@ -272,7 +272,7 @@ DebugPointTest >> testBreakDebugPointOnVariableDetectsNewVariableAccessAfterComp
 		install.
 	self
 		should: [
-		Smalltalk compiler evaluate: 'DummyTestClass basicNew id2: 42' ]
+		OpalEvaluator new evaluate: 'DummyTestClass basicNew id2: 42' ]
 		raise: Break ] ensure: [ DummyTestClass removeSelector: #id2: ]
 ]
 

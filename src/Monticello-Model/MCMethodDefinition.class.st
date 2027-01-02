@@ -234,7 +234,7 @@ MCMethodDefinition >> loadWithLoader: aLoader [
 	method := compiler compileOrFail.
 	methodInstaller := (actualClass methodInstaller
 			   logged: true;
-			   changeStamp: timeStamp;
+			   changeStamp: self timeStamp;
 			   protocol: category).
 	actualClass isExtension ifTrue: [ methodInstaller shouldRecompileDependencies: true ].
 	methodInstaller install: method into: actualClass compiler: compiler.

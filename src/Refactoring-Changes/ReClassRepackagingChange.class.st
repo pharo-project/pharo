@@ -25,7 +25,7 @@ ReClassRepackagingChange class >> repackage: aClass in: aPackage tag: aTag [
 { #category : 'converting' }
 ReClassRepackagingChange >> asUndoOperation [
 
-	^ self class repackage: self changeClass in: self changeClass packageName tag: self changeClass packageTagName 
+	^ changeFactory repackage: self changeClass in: self changeClass packageName tag: self changeClass packageTagName
 ]
 
 { #category : 'accessing' }

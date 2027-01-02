@@ -16,19 +16,33 @@ AbsolutePath class >> addEmptyElementTo: result [
 
 { #category : 'private' }
 AbsolutePath class >> addParentElementTo: result on: filesystem [
-	"The parent directory may be a symbolic link, in which case it must be resolved to its target path before determining the result."
+	^ self addParentElementTo: result on: filesystem visited: OrderedCollection new
+]
 
-	result ifNotEmpty:
-		[ | parentReference entry |
-		parentReference := filesystem referenceTo: (self withAll: result).
+{ #category : 'private' }
+AbsolutePath class >> addParentElementTo: result on: filesystem visited: visited [
+	"The parent directory may be a symbolic link (or a chain of symbolic links), in which case it must be resolved to its target path before determining the result.
+	Share visited across nested canonicalization calls so cyclic symlinks whose targets contain '..' terminate."
+
+	[ result isNotEmpty ] whileTrue: [
+		| currentPath parentReference entry |
+		currentPath := self withAll: result.
+		visited size >= 32
+			ifTrue: [ ^ self removeParentElementFrom: result ].
+		parentReference := filesystem referenceTo: currentPath.
 		entry := parentReference symlinkEntry.
-		entry isSymlink ifTrue:
-			[ result removeAll.
-			result addAll: entry targetPath segments ] ].
+		entry isSymlink
+			ifTrue: [
+				| resolvedTarget |
+				visited add: currentPath.
+				resolvedTarget := (parentReference path parent resolve: entry targetPath)
+					canonicalizeOnFilesystem: filesystem
+					visited: visited.
+				result removeAll.
+				result addAll: resolvedTarget segments ]
+			ifFalse: [ ^ self removeParentElementFrom: result ] ].
 
-	(result isEmpty or: [ result last = '..' ])
-		ifTrue: [ result add: '..' ]
-		ifFalse: [ result removeLast ]
+	self removeParentElementFrom: result
 ]
 
 { #category : 'instance creation' }
@@ -37,6 +51,14 @@ AbsolutePath class >> from: aString delimiter: aDelimiterCharater [
 		ifTrue: [ ^ self root ].
 
 	^ super from: aString delimiter: aDelimiterCharater
+]
+
+{ #category : 'private' }
+AbsolutePath class >> removeParentElementFrom: result [
+
+	(result isEmpty or: [ result last = '..' ])
+		ifTrue: [ result add: '..' ]
+		ifFalse: [ result removeLast ]
 ]
 
 { #category : 'private' }

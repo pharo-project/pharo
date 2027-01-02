@@ -21,6 +21,13 @@ OCCompilationError >> compilationResult: anObject [
 	compilationResult := anObject
 ]
 
+{ #category : 'accessing' }
+OCCompilationError >> errorNotices [
+	"The notices that made the compilation fail, the most important first. The warnings are only in `notices`"
+
+	^ compilationResult errorNotices
+]
+
 { #category : 'initialization' }
 OCCompilationError >> initialize [
 
@@ -52,4 +59,11 @@ OCCompilationError >> methodName [
 	^ ast methodClass
 		  ifNil: [ ast selector asString ]
 		  ifNotNil: [ :class | class name , '>>' , ast selector ]
+]
+
+{ #category : 'accessing' }
+OCCompilationError >> notices [
+	"All the notices of the code, errors and warnings"
+
+	^ compilationResult ast allNotices
 ]

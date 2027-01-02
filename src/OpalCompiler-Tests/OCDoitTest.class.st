@@ -136,7 +136,7 @@ OCDoitTest >> testDoItRequestorEvalError [
 
 	| value |
 	value := OpalEvaluator new
-		failBlock: [ nil ];
+		onCompilationError: [ nil ];
 		evaluate: '1('.
 
 	self assert: value isNil

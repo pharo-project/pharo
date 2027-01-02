@@ -15,6 +15,16 @@ ManifestRenrakuTests class >> ruleLiteralArrayContainsSuspiciousTrueFalseOrNilRu
 ]
 
 { #category : 'code-critics' }
+ManifestRenrakuTests class >> ruleReAllMethodsRuleForTestsV1FalsePositive [
+	^ #(#(#(#RGMethodDefinition #(#ReClassWithManifestForTests #falsePositiveMethod #false)) #'2027-01-02T00:00:00+00:00') )
+]
+
+{ #category : 'code-critics' }
+ManifestRenrakuTests class >> ruleReAllMethodsRuleForTestsV1TODO [
+	^ #(#(#(#RGMethodDefinition #(#ReClassWithManifestForTests #toDoMethod #false)) #'2027-01-02T00:00:00+00:00') )
+]
+
+{ #category : 'code-critics' }
 ManifestRenrakuTests class >> ruleReCompactSourceCodeRuleV1FalsePositive [
 	^ #(#(#(#RGMethodDefinition #(#ReMethodSourceCleanerTest #properMethodWithFinalDot #false)) #'2023-01-29T17:28:55.55396+01:00') )
 ]
