@@ -76,14 +76,26 @@ FindReplaceService >> find [
 { #category : 'services' }
 FindReplaceService >> findAndSelect [
 
-	| where |
-	findStartIndex > 0 ifTrue: [ where := self textArea findAndSelect: self findRegex startingAt: findStartIndex searchBackwards: self searchBackwards ].
+	| regex where |
+	regex := self findRegex ifNil: [ ^ nil ].
+	findStartIndex > 0 ifTrue: [
+		where := self textArea
+			findAndSelect: regex
+			startingAt: findStartIndex
+			searchBackwards: self searchBackwards ].
 	(where isNil and: [ self wrapAround ]) ifTrue: [
 			| idx |
 			idx := self searchBackwards
-				       ifTrue: [ self textArea editor string size ]
+				       ifTrue: [ self textArea editor string size + 1 ]
 				       ifFalse: [ 1 ].
-			where := self textArea findAndSelect: self findRegex startingAt: idx searchBackwards: self searchBackwards ].
+			where := self textArea
+				findAndSelect: regex
+				startingAt: idx
+				searchBackwards: self searchBackwards ].
+	(where isNotNil and: [ where isEmpty ]) ifTrue: [
+		self findStartIndex: (self searchBackwards
+			ifTrue: [ where first - 1 ]
+			ifFalse: [ where first + 1 ]) ].
 	^ where
 ]
 
@@ -121,7 +133,7 @@ FindReplaceService >> findRegex [
 			ifTrue: [s asRegex]
 			ifFalse: [s asRegexIgnoringCase]]
 		on: Error
-		do: [^ '' asRegex]
+		do: [^ nil]
 ]
 
 { #category : 'accessing' }
@@ -202,20 +214,28 @@ FindReplaceService >> regexString [
 { #category : 'services' }
 FindReplaceService >> replace [
 
+	| editor |
+	editor := self textArea editor.
 	findStartIndex := self searchBackwards
-		                  ifTrue: [ self textArea editor stopIndex ]
-		                  ifFalse: [ self textArea editor startIndex ].
-	self find ifNotNil: [ self textArea replaceSelectionWith: self replaceText ]
+		                  ifTrue: [ editor startIndex max: editor stopIndex - 1 ]
+		                  ifFalse: [ editor startIndex ].
+	self find ifNotNil: [ :where |
+		self textArea replaceSelectionWith: self replaceText.
+		where isEmpty ifTrue: [
+			self findStartIndex: (self searchBackwards
+				ifTrue: [ where first - 1 ]
+				ifFalse: [ editor stopIndex + 1 ]) ] ]
 ]
 
 { #category : 'services' }
 FindReplaceService >> replaceAll [
 
-	| startIdx |
+	| regex startIdx |
+	regex := self findRegex ifNil: [ ^ self ].
 	startIdx := self wrapAround
 		            ifTrue: [ 1 ]
 		            ifFalse: [ self textArea editor selectionInterval first ].
-	self textArea replaceAll: self findRegex with: self replaceText startingAt: startIdx
+	self textArea replaceAll: regex with: self replaceText startingAt: startIdx
 ]
 
 { #category : 'accessing' }
@@ -252,7 +272,7 @@ FindReplaceService >> setStartIndex [
 
 	findStartIndex ifNil: [
 			findStartIndex := self searchBackwards
-				                  ifTrue: [ self textArea editor stopIndex ]
+				                  ifTrue: [ self textArea editor stopIndex - 1 ]
 				                  ifFalse: [ self textArea editor startIndex ] ]
 ]
 
