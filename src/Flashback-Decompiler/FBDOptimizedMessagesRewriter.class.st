@@ -161,31 +161,84 @@ FBDOptimizedMessagesRewriter >> handleIfTrueIfFalse: msgNode [
 FBDOptimizedMessagesRewriter >> handleWhileTrue: msgNode [
 
 	| startTemp start end incrValue rcvr tempInit |
-	
-	(self isReceiverCorrectCondition: msgNode)
-		ifFalse: [ ^ self ].
+	(self isReceiverCorrectCondition: msgNode) ifFalse: [ ^ self ].
 
 	rcvr := msgNode receiver body statements first.
 	startTemp := rcvr receiver.
-	start := (self extractStartValue: msgNode startTemp: startTemp) ifNil: [ ^ self ].
+	start := (self extractStartValue: msgNode startTemp: startTemp) ifNil: [ ^ self handleWhileTrueWithLimitTemp: msgNode ].
 	end := rcvr arguments first.
 	tempInit := msgNode parent statements at: (msgNode parent statements indexOf: msgNode) - 1.
 
-	(self isTempReferencedElsewhereWithout: msgNode or: tempInit) ifTrue: [ ^ self ]. 
-		
+	(self isTempReferencedElsewhereWithout: msgNode or: tempInit) ifTrue: [ ^ self ].
+
 	(self
-		hasCorrectIncrInstruction: msgNode
-		startTemp: startTemp
-		isPositiveLoop: ((self isPositiveLoopOrNil: rcvr) ifNil: [ ^ self ]))
-		ifFalse: [ ^ self ].
+		 hasCorrectIncrInstruction: msgNode
+		 startTemp: startTemp
+		 isPositiveLoop: ((self isPositiveLoopOrNil: rcvr) ifNil: [ ^ self ])) ifFalse: [ ^ self ].
 	incrValue := msgNode arguments first body statements last value arguments first.
 	^ self
+		  convertWhileTrueToToByDo: msgNode
+		  start: start
+		  end: end
+		  by: incrValue
+		  incrVariable: startTemp
+		  assignement: tempInit
+]
+
+{ #category : 'handling' }
+FBDOptimizedMessagesRewriter >> handleWhileTrueWithLimitTemp: msgNode [
+	"The compiler evaluates the limit of a to:do: into a temp when it is not a literal or a read-only variable.
+	The receiver is evaluated first, then the limit, and the start value is pushed again as the value of the expression:
+		i := start. limit := limitExpr. [ i <= limit ] whileTrue: [ ... . i := i + step ]. ... i ...
+	We convert this into start to: limitExpr do: [ :i | ... ], which takes the place of the use of i"
+
+	| rcvr startTemp limitTemp statements index startInit limitInit valueUse iteratorReferences incrValue |
+	rcvr := msgNode receiver body statements first.
+	startTemp := rcvr receiver.
+	limitTemp := rcvr arguments first.
+	(startTemp isVariable and: [ limitTemp isVariable ]) ifFalse: [ ^ self ].
+	statements := msgNode parent statements.
+	index := statements indexOf: msgNode.
+	(index between: 3 and: statements size - 1) ifFalse: [ ^ self ].
+	startInit := statements at: index - 2.
+	limitInit := statements at: index - 1.
+	valueUse := statements at: index + 1.
+	(startInit isAssignment and: [ startInit variable = startTemp ]) ifFalse: [ ^ self ].
+	(limitInit isAssignment and: [ limitInit variable = limitTemp ]) ifFalse: [ ^ self ].
+
+	"the limit temp is only read by the condition"
+	(msgNode arguments first referencesVariableNamed: limitTemp name) ifTrue: [ ^ self ].
+	"the start value, pushed again after the limit, has one use: the statement following the loop.
+	The decompiler marks it (see FBDDecompiler>>#pushTemporaryVariable:), as a read of the temp after the loop is not it"
+	iteratorReferences := valueUse withAllChildren select: [ :node | node isVariable and: [ node name = startTemp name ] ].
+	(iteratorReferences size = 1 and: [ iteratorReferences first hasProperty: #toDoValue ]) ifFalse: [ ^ self ].
+	(statements anySatisfy: [ :statement |
+		 (statement == msgNode or: [ statement == startInit or: [ statement == limitInit or: [ statement == valueUse ] ] ]) not and: [
+			 (statement referencesVariableNamed: startTemp name) or: [ statement referencesVariableNamed: limitTemp name ] ] ]) ifTrue: [
+		^ self ].
+
+	(self
+		 hasCorrectIncrInstruction: msgNode
+		 startTemp: startTemp
+		 isPositiveLoop: ((self isPositiveLoopOrNil: rcvr) ifNil: [ ^ self ])) ifFalse: [ ^ self ].
+	incrValue := msgNode arguments first body statements last value arguments first.
+
+	self
 		convertWhileTrueToToByDo: msgNode
-		start: start
-		end: end
+		start: startInit value
+		end: limitInit value
 		by: incrValue
 		incrVariable: startTemp
-		assignement: tempInit
+		assignement: startInit.
+	self removeTempFromSequence: msgNode parent temp: limitTemp.
+	msgNode parent removeNode: limitInit.
+
+	"the to:do: takes the place of the start value"
+	valueUse == iteratorReferences first ifTrue: [ ^ msgNode parent removeNode: valueUse ].
+	msgNode parent removeNode: msgNode.
+	(valueUse withAllChildren detect: [ :node | node children anySatisfy: [ :child | child == iteratorReferences first ] ])
+		replaceNode: iteratorReferences first
+		withNode: msgNode
 ]
 
 { #category : 'testing' }

@@ -352,28 +352,36 @@ OCASTTranslator >> emitToDo: aMessageNode [
 
 { #category : 'inline messages factored' }
 OCASTTranslator >> emitToDo: aMessageNode step: step [
-	| limit block iterator limitEmit |
 
+	| limit block iterator limitEmit |
 	limit := aMessageNode arguments first.
 	block := aMessageNode arguments last.
 	iterator := block arguments first variable.
 
-	limitEmit := [self visitNode: limit].
-	"if the limit is not just a literal or a non-writable variable, make a temp store it there"
-	(limit isLiteralNode or: [limit isVariable and: [limit variable isWritable not]]) ifFalse: [
-		self visitNode: limit.
-		methodBuilder addTemp: ('0limit_', iterator name).
-		methodBuilder storeTemp: ('0limit_', iterator name).
-		methodBuilder popTop.
-		limitEmit := [methodBuilder pushTemp: ('0limit_', iterator name)]].
-
-	"push start. allocate and initialize iterator"
+	"Evaluate the receiver first: it is the start value of the iterator.
+	The start value stays on the stack as the value of the whole expression"
 	self visitNode: aMessageNode receiver.
 	iterator emitStore: methodBuilder.
+
+	limitEmit := [ self visitNode: limit ].
+	"if the limit is not just a literal or a non-writable variable, evaluate it once into a temp.
+	The start value is popped while we do that and pushed back afterwards, so that each step is
+	a statement of its own (the decompiler depends on it)"
+	(limit isLiteralNode or: [ limit isVariable and: [ limit variable isWritable not ] ]) ifFalse: [
+		methodBuilder popTop.
+		self visitNode: limit.
+		methodBuilder addTemp: '0limit_' , iterator name.
+		methodBuilder storeTemp: '0limit_' , iterator name.
+		methodBuilder popTop.
+		iterator emitValue: methodBuilder.
+		limitEmit := [ methodBuilder pushTemp: '0limit_' , iterator name ] ].
+
 	methodBuilder jumpBackTarget: #start.
 	iterator emitValue: methodBuilder.
 	limitEmit value.
-	methodBuilder send: (step > 0 ifTrue: [#<=] ifFalse: [#>=]).
+	methodBuilder send: (step > 0
+		 ifTrue: [ #'<=' ]
+		 ifFalse: [ #'>=' ]).
 	methodBuilder jumpAheadTo: #done if: false.
 
 	self visitEffectInlinedBlockNode: block.

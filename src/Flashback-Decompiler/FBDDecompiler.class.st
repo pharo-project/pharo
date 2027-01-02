@@ -550,7 +550,15 @@ FBDDecompiler >> pushRemoteTemp: remoteTempIndex inVectorAt: tempVectorIndex [
 
 { #category : 'data flow instructions' }
 FBDDecompiler >> pushTemporaryVariable: offset [
-	simulatedStack addLast: (simulatedStack at: offset + 1)
+
+	| temp |
+	temp := simulatedStack at: offset + 1.
+	"A loop starts right after: this is the start value of a to:do: that the compiler pushes back as the value of the expression,
+	once it has evaluated the limit into a temp. Mark it, as reading the temp after the loop would read its last value"
+	(loopsArray at: self pc) ifNotNil: [
+		temp := temp copy.
+		temp propertyAt: #toDoValue put: true ].
+	simulatedStack addLast: temp
 ]
 
 { #category : 'initialization' }
