@@ -1313,12 +1313,14 @@ Context >> runUntilReturnFrom: aContext [
 	and was intended to be used by #unwindTo as a helper method to unwind non-local returns inside unwind blocks."
 
 	| here unwindBottom newTop |
-	here := thisContext.
 	"Avoid a context that cannot return between self and aContext (see Note 1 below)"
 	unwindBottom := self findContextSuchThat: [:ctx | ctx == aContext or: [ctx selector = #cannotReturn:]].
 	newTop := unwindBottom sender.
 	"Insert ensure context under unwindBottom in self's stack (see Note 2 below)"
-	unwindBottom insertSender: (Context contextEnsure: [here jump]).
+	unwindBottom insertSender: (Context contextEnsure: [
+		"here is nil if an exception unwinds the active process while creating this ensure context"
+		here ifNotNil: [ here jump ] ]).
+	here := thisContext.
 	self jump.  "Control jumps to self (see Note 2 below)"
 	"Control resumes here once the above inserted ensure block is executed"
 	^newTop   "Return the new top context (see Note 3 below)"
