@@ -15,7 +15,8 @@ Class {
 		'source',
 		'accepted',
 		'copy',
-		'dragHand'
+		'dragHand',
+		'dropPosition'
 	],
 	#classVars : [
 		'CopyPlusIcon'
@@ -122,6 +123,13 @@ TransferMorph >> draggedMorph: aMorph [
 	draggedMorph := aMorph
 ]
 
+{ #category : 'accessing' }
+TransferMorph >> dropPosition [
+	"Answer where the hand dropped me, in the coordinates of the world, or nil if I was not dropped, for example because Escape cancelled the drag."
+
+	^ dropPosition
+]
+
 { #category : 'private' }
 TransferMorph >> initDraggedMorph [
 	draggedMorph ifNotNil: [^self].
@@ -168,6 +176,7 @@ TransferMorph >> justDroppedInto: targetMorph event: anEvent [
 	super justDroppedInto: targetMorph event: anEvent.
 	self formerPosition: formerPosition.
 	accepted := targetMorph ~= self world.
+	dropPosition := anEvent hand position.
 
 	self delete
 ]
@@ -219,6 +228,13 @@ TransferMorph >> shouldCopy [
 { #category : 'accessing' }
 TransferMorph >> shouldCopy: aBoolean [
 	copy := aBoolean
+]
+
+{ #category : 'dropping/grabbing' }
+TransferMorph >> shouldDropOnMouseUp [
+	"A drag always ends when the button is released, even if the hand came back close to where it started."
+
+	^ true
 ]
 
 { #category : 'accessing' }

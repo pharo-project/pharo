@@ -1,6 +1,5 @@
 "
-Themed synchronous taskbar (not using #step to poll windows). The buttons provide visual feedback as to whether a window is active or minimised (collapsed) plus a popup menu with options to restore, minimise, maximise and close the associated window. Optional (via settings) preview of the window while mouse is over a taskbar button.
-
+Themed synchronous taskbar. It does not use #step to poll the state of the windows but creates task buttons providing visual feedback as to whether a window is active or minimised (collapsed) plus a popup menu with options to restore, minimise, maximise and close the associated window. The task buttons can be reordered with a drag and drop (it steps only during a drag, to follow it). Optional (via settings) preview of the window while mouse is over a taskbar button.
 "
 Class {
 	#name : 'TaskbarMorph',
@@ -9,7 +8,11 @@ Class {
 	#classTraits : 'TMorphicWidget classTrait',
 	#instVars : [
 		'tasks',
-		'orderedTasks'
+		'orderedTasks',
+		'dropIndicator',
+		'dropTargetIndex',
+		'taskTransfer',
+		'keyboardFocusBeforeDrag'
 	],
 	#classVars : [
 		'MaximumButtons',
@@ -160,11 +163,65 @@ TaskbarMorph >> displayExtentChanged [
 	self updateBounds
 ]
 
+{ #category : 'drag and drop' }
+TaskbarMorph >> dropIndicatorIndexFor: aPoint [
+	"Answer the index of the button before which a task dropped at aPoint goes. The buttons can be on several rows: take the row closest to aPoint, because a task can also be dropped above the taskbar."
+
+	| buttons closestButton row |
+	self fullBounds. "The buttons can be new and not laid out yet."
+	buttons := self taskButtons.
+	buttons ifEmpty: [ ^ 1 ].
+	closestButton := buttons detectMin: [ :button | (button center y - aPoint y) abs ].
+	row := buttons select: [ :button | button center y between: closestButton top and: closestButton bottom ].
+	^ row
+		  detect: [ :button | aPoint x < button center x ]
+		  ifFound: [ :button | buttons indexOf: button ]
+		  ifNone: [ (buttons indexOf: row last) + 1 ]
+]
+
 { #category : 'private - accessing' }
 TaskbarMorph >> edgeToAdhereTo [
 	"Must implement. Answer #bottom."
 
 	^#bottom
+]
+
+{ #category : 'drag and drop' }
+TaskbarMorph >> finishDrag [
+	"Move the dragged task if it was dropped, and not if the drag was cancelled. Look for the task again because it is replaced when its window changes during the drag."
+
+	| transfer |
+	transfer := taskTransfer ifNil: [ ^ self ].
+	taskTransfer := nil.
+	self
+		stopStepping;
+		giveKeyboardFocusBack.
+	transfer dropPosition ifNotNil: [ :position |
+		| targetIndex |
+		targetIndex := self taskIndexFor: position.
+		(self taskOf: transfer passenger morph) ifNotNil: [ :task | self moveTask: task toIndex: targetIndex ] ].
+	self removeDropIndicator
+]
+
+{ #category : 'drag and drop' }
+TaskbarMorph >> followTaskTransfer: aTransferMorph [
+	"A hand starts to drag a task. Finish the previous drag first, because I may not have stepped since its end."
+
+	self finishDrag.
+	keyboardFocusBeforeDrag := self activeHand keyboardFocus.
+	taskTransfer := aTransferMorph.
+	self startStepping
+]
+
+{ #category : 'drag and drop' }
+TaskbarMorph >> giveKeyboardFocusBack [
+	"The task transfer takes the keyboard focus to catch Escape. Do nothing if another morph took it since."
+
+	| focus hand |
+	focus := keyboardFocusBeforeDrag ifNil: [ ^ self ].
+	keyboardFocusBeforeDrag := nil.
+	hand := self activeHand.
+	(hand keyboardFocus isNil and: [ focus isInWorld ]) ifTrue: [ hand newKeyboardFocus: focus ]
 ]
 
 { #category : 'event handling' }
@@ -280,6 +337,30 @@ TaskbarMorph >> move: task withOffset: offset [
 ]
 
 { #category : 'taskbar' }
+TaskbarMorph >> moveTask: aTask toIndex: targetIndex [
+	"Move aTask to the given index in orderedTasks. Used by drag-and-drop."
+
+	| currentIndex newOrderedTasks adjustedIndex |
+	currentIndex := self orderedTasks indexOf: aTask.
+
+	(currentIndex = 0 or: [ currentIndex = targetIndex ]) ifTrue: [ ^ self ].
+
+	newOrderedTasks := self orderedTasks copy.
+
+	newOrderedTasks removeAt: currentIndex.
+
+	adjustedIndex := targetIndex > currentIndex
+		                 ifTrue: [ targetIndex - 1 ]
+		                 ifFalse: [ targetIndex ].
+
+	newOrderedTasks add: aTask beforeIndex: (adjustedIndex clampBetween: 1 and: newOrderedTasks size + 1).
+
+	self
+		orderedTasks: newOrderedTasks;
+		updateTaskButtons
+]
+
+{ #category : 'taskbar' }
 TaskbarMorph >> moveTaskLeftOf: aMorph [
 
 	self moveTaskOf: aMorph by: -1
@@ -334,6 +415,15 @@ TaskbarMorph >> rejectsEvent: anEvent [
 	^ super rejectsEvent: anEvent
 ]
 
+{ #category : 'drag and drop' }
+TaskbarMorph >> removeDropIndicator [
+	"Remove the drop indicator bar."
+
+	dropIndicator ifNotNil: [ :ind | ind delete ].
+	dropIndicator := nil.
+	dropTargetIndex := nil
+]
+
 { #category : 'taskbar' }
 TaskbarMorph >> removeFromWorld [
 	"Delete the receiver from its world after restoring minimized tasks.
@@ -350,9 +440,47 @@ TaskbarMorph >> removeFromWorld [
 	mins do: [ :t | t morph minimize ]
 ]
 
+{ #category : 'drag and drop' }
+TaskbarMorph >> showDropIndicatorAfterIndex: anInteger [
+	"Show a thin vertical bar after the button at the given index. It is not part of the layout because it could push a button to the next row."
+
+	| buttons |
+	self removeDropIndicator.
+	buttons := self taskButtons.
+	buttons ifEmpty: [ ^ self ].
+	dropTargetIndex := anInteger + 1.
+	dropIndicator := Morph new
+		                 color: (self theme taskbarItemLabelColorForExpanded: self);
+		                 extent: 4 @ buttons first height;
+		                 disableTableLayout: true;
+		                 yourself.
+	dropIndicator position: (dropTargetIndex > buttons size
+		 ifTrue: [ buttons last topRight - (1 @ 0) ]
+		 ifFalse: [ (buttons at: dropTargetIndex) topLeft - (3 @ 0) max: self topLeft ]).
+	self addMorphFront: dropIndicator
+]
+
 { #category : 'settings' }
 TaskbarMorph >> showWindowPreview [
 	^ self class showWindowPreview
+]
+
+{ #category : 'stepping and presenter' }
+TaskbarMorph >> step [
+	"If a hand is dragging a task, update the drop indicator. When the drag ends, perform the move. We do not do it by overriding a drop event handling of the taskbar because we want to still apply the moving of the task if it's in the world above the bar."
+
+	| indicatorIndex |
+	taskTransfer ifNil: [ ^ self ].
+	taskTransfer owner ifNil: [ ^ self finishDrag ].
+	self submorphs ifEmpty: [ ^ self ].
+	indicatorIndex := self dropIndicatorIndexFor: taskTransfer owner position.
+	indicatorIndex = dropTargetIndex ifTrue: [ ^ self ].
+	self showDropIndicatorAfterIndex: indicatorIndex - 1
+]
+
+{ #category : 'stepping and presenter' }
+TaskbarMorph >> stepTime [
+	^ 50
 ]
 
 { #category : 'taskbar' }
@@ -360,6 +488,25 @@ TaskbarMorph >> taskButtonOf: aMorph [
 	"Answer the task button of the given morph or nil if none."
 
 	^self submorphs detect: [:t | t model = aMorph] ifNone: []
+]
+
+{ #category : 'private' }
+TaskbarMorph >> taskButtons [
+
+	^ self submorphs reject: [ :morph | morph = dropIndicator ]
+]
+
+{ #category : 'drag and drop' }
+TaskbarMorph >> taskIndexFor: aPoint [
+	"Answer the index in orderedTasks of a task dropped at aPoint. It can differ from the index of the button because some tasks have no button, for example when there are more tasks than the maximum number of buttons."
+
+	| buttons buttonIndex |
+	buttons := self taskButtons.
+	buttons ifEmpty: [ ^ 1 ].
+	buttonIndex := self dropIndicatorIndexFor: aPoint.
+	^ buttonIndex > buttons size
+		  ifTrue: [ (self orderedTasks indexOf: (self taskOf: buttons last model)) + 1 ]
+		  ifFalse: [ self orderedTasks indexOf: (self taskOf: (buttons at: buttonIndex) model) ]
 ]
 
 { #category : 'taskbar' }
@@ -426,7 +573,8 @@ TaskbarMorph >> updateTaskButtons [
 	"Make buttons for the ordered tasks."
 
 	| oldButtons size |
-	oldButtons := self submorphs copy.
+	self removeDropIndicator.
+	oldButtons := self submorphs.
 	self removeAllMorphs.
 	self defer: [ oldButtons do: [ :b | b model: nil ] ]. "release dependency after event handling"
 
@@ -465,6 +613,13 @@ TaskbarMorph >> updateTasks [
 	self updateTaskButtons.
 	self defer: [ "may have a different number of rows"
 		self layoutChanged ]
+]
+
+{ #category : 'stepping' }
+TaskbarMorph >> wantsSteps [
+	"I step only during a drag, see #followTaskTransfer: and #finishDrag."
+
+	^ taskTransfer isNotNil
 ]
 
 { #category : 'accessing' }

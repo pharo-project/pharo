@@ -35,6 +35,15 @@ TaskbarItemMorph >> buildLabelMorph [
 	^ self theme buttonLabelForText: self model taskbarLabel
 ]
 
+{ #category : 'event handling' }
+TaskbarItemMorph >> click: event [
+	"The user clicked (short press) on this button. Activate or minimize the window."
+
+	self
+		showPressEnded;
+		performAction: event
+]
+
 { #category : 'style - border' }
 TaskbarItemMorph >> disabledBorderStyle [
 	"Return the disabled borderStyle of the receiver."
@@ -106,6 +115,20 @@ TaskbarItemMorph >> initializeFor: aTaskbar [
 			(self model isCollapsed
 				ifTrue: [ self theme taskbarItemLabelColorForCollapsed: self ]
 				ifFalse: [ self theme taskbarItemLabelColorForExpanded: self ])
+]
+
+{ #category : 'event handling' }
+TaskbarItemMorph >> mouseDown: event [
+	"Set up click-or-drag handling. A short click activates the window;
+	a drag beyond the threshold initiates task reordering."
+
+	event yellowButtonPressed ifTrue: [ ^ super mouseDown: event ].
+	self updateFeedbackForEvt: event.
+	event hand
+		waitForClicksOrDrag: self
+		event: event
+		selectors: #( click: nil nil startDrag: )
+		threshold: 10
 ]
 
 { #category : 'style - border' }
@@ -204,6 +227,31 @@ TaskbarItemMorph >> selectedPressedFillStyle [
 	"Return the selected pressed fillStyle of the receiver."
 
 	^ self theme taskbarItemSelectedPressedFillStyleFor: self
+]
+
+{ #category : 'event handling' }
+TaskbarItemMorph >> showPressEnded [
+
+	self
+		showSelectionFeedback: false;
+		changed
+]
+
+{ #category : 'drag and drop' }
+TaskbarItemMorph >> startDrag: event [
+	"Initiate a drag operation. Create a TransferMorph carrying the TaskbarTask."
+
+	| taskbar task transferMorph |
+	self showPressEnded.
+	taskbar := self owner ifNil: [ ^ self ].
+	task := taskbar taskOf: self model.
+	task ifNil: [ ^ self ].
+	transferMorph := self model transferFor: task from: self.
+	transferMorph align: transferMorph center with: event position.
+	taskbar followTaskTransfer: transferMorph.
+	event hand
+		grabMorph: transferMorph;
+		releaseMouseFocus: self
 ]
 
 { #category : 'menu' }
