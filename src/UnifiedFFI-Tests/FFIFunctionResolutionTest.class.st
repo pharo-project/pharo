@@ -395,3 +395,18 @@ FFIFunctionResolutionTest >> testResolveInstanceVariableShouldSetInstanceVariabl
 
 	self assert: stack pop equals: #(ivar 1)
 ]
+
+{ #category : 'tests' }
+FFIFunctionResolutionTest >> testIndirectFunctionResolutionResolvesFunctionNameAndModuleName [
+
+	| externalFunction resolved expected |
+	externalFunction := TFExternalFunction
+		name: 'mainThreadWorker'
+		moduleName: nil
+		definition: (TFFunctionDefinition parameterTypes: #() returnType: TFBasicType pointer).
+	expected := (ExternalAddress loadSymbol: 'mainThreadWorker' module: nil) pointerAt: 1.
+
+	resolved := FFIIndirectFunctionResolution new resolveFunction: externalFunction.
+
+	self assert: resolved equals: expected
+]
