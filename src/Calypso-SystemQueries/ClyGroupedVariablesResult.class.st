@@ -117,15 +117,15 @@ ClyGroupedVariablesResult >> fillWithVariables: varsPerClass type: varTypeClass 
 
 { #category : 'building' }
 ClyGroupedVariablesResult >> groupVariablesByTypeAndDefinition: variables [
+	"Several classes using the same trait give the same variable several times: keep it once."
 
 	| groups varsPerClass typedVars |
 	groups := IdentityDictionary new.
 	variables do: [ :var |
 		typedVars := groups at: var class ifAbsentPut: [ IdentityDictionary new ].
-		varsPerClass := typedVars
-			at: var definingClass ifAbsentPut: [ self containerForItemsSortedByName ].
-		varsPerClass add: var].
-	^groups
+		varsPerClass := typedVars at: var definingClass ifAbsentPut: [ self containerForItemsSortedByName ].
+		(varsPerClass anySatisfy: [ :each | each name = var name ]) ifFalse: [ varsPerClass add: var ] ].
+	^ groups
 ]
 
 { #category : 'comparing' }
