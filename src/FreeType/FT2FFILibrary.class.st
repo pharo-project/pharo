@@ -140,17 +140,23 @@ FT2FFILibrary class >> translateErrorCode: aCode [
 { #category : 'accessing - platform' }
 FT2FFILibrary >> macLibraryName [
 
-	^ 'libfreetype.dylib'
+	^ FFIMacLibraryFinder findAnyLibrary: #('libfreetype.6.dylib' 'libfreetype.dylib')
 ]
 
 { #category : 'accessing - platform' }
-FT2FFILibrary >> unixLibraryName [
+FT2FFILibrary >> unix32LibraryName [
 
-	^ 'libfreetype.so.6'
+	^ FFIUnix32LibraryFinder findAnyLibrary: #( 'libfreetype.so.6' 'libfreetype.so' )
+]
+
+{ #category : 'accessing - platform' }
+FT2FFILibrary >> unix64LibraryName [
+
+	^ FFIUnix64LibraryFinder findAnyLibrary: #( 'libfreetype.so.6' 'libfreetype.so' )
 ]
 
 { #category : 'accessing - platform' }
 FT2FFILibrary >> win32LibraryName [
 
-	^ FFIWindowsLibraryFinder findAnyLibrary: #('freetype.dll' 'libfreetype.dll' 'libfreetype-6.dll')
+	^ FFIWindowsLibraryFinder findAnyLibrary: #( 'libfreetype.dll' 'libfreetype-6.dll' 'freetype.dll')
 ]

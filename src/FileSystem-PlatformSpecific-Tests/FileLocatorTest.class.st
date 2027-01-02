@@ -251,19 +251,20 @@ FileLocatorTest >> testLocalDirectory [
 
 { #category : 'tests - compatibility' }
 FileLocatorTest >> testMoveTo [
-	| old new |
+	| suffix old new |
+	suffix := UUID new asString36.
 	[
-		old := FileLocator imageDirectory / 'testMoveTo_old'.
+		old := FileLocator imageDirectory / ('testMoveTo_old-' , suffix).
 		old ensureCreateFile.
 
-		new := FileLocator home / 'testMoveTo_new'.
+		new := FileLocator home / ('testMoveTo_new-' , suffix).
 		old moveTo: new.
 
 		self deny: old exists.
 		self assert: new exists.
 	] ensure: [
-		old ensureDelete.
-		new ensureDelete.
+		old ifNotNil: [ old ensureDelete ].
+		new ifNotNil: [ new ensureDelete ].
 	]
 ]
 
@@ -297,6 +298,12 @@ FileLocatorTest >> testResolveCompoundString [
 	self assert: result class equals: locator class.
 	self assert: result origin equals: locator origin.
 	self assert: result path equals: ((Path * 'plonk') / 'griffle' / 'nurp')
+]
+
+{ #category : 'tests - resolution' }
+FileLocatorTest >> testResolveEmptyString [
+	locator := FileLocator image / 'plonk'.
+	self assert: (locator resolve: '') equals: locator
 ]
 
 { #category : 'tests - resolution' }
@@ -337,6 +344,12 @@ FileLocatorTest >> testResolveString [
 FileLocatorTest >> testSlash [
 	locator := FileLocator image / 'griffle'.
 	self assert: locator equals: (FileLocator image / 'griffle')
+]
+
+{ #category : 'tests - compatibility' }
+FileLocatorTest >> testSlashEmptyString [
+	locator := FileLocator image / 'griffle'.
+	self assert: locator / '' equals: locator
 ]
 
 { #category : 'tests - compatibility' }

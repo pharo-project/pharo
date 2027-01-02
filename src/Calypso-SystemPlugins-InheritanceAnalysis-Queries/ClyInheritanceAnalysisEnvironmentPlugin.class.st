@@ -39,9 +39,22 @@ Class {
 	#package : 'Calypso-SystemPlugins-InheritanceAnalysis-Queries'
 }
 
+{ #category : 'class initialization' }
+ClyInheritanceAnalysisEnvironmentPlugin class >> initialize [
+
+	SessionManager default registerToolClassNamed: self name
+]
+
 { #category : 'testing' }
 ClyInheritanceAnalysisEnvironmentPlugin class >> isSlow [
 	^true
+]
+
+{ #category : 'system startup' }
+ClyInheritanceAnalysisEnvironmentPlugin class >> shutDown: isImageQuitting [
+	"The cache of the implementors takes several megabytes and is fast to build again, so it is not saved with the image."
+
+	self allInstancesDo: [ :plugin | plugin resetImplementorsCache ]
 ]
 
 { #category : 'controlling' }
@@ -119,16 +132,18 @@ ClyInheritanceAnalysisEnvironmentPlugin >> detachFromSystem [
 
 { #category : 'implementors cache' }
 ClyInheritanceAnalysisEnvironmentPlugin >> implementorsOf: aMethod [
+
 	allImplementorsCache ifNil: [ self cacheAllImplementors ].
 
-	^allImplementorsCache at: aMethod selector ifAbsentPut: [ WeakOrderedCollection new ]
+	^ allImplementorsCache at: aMethod selector ifAbsentPut: [ WeakOrderedCollection new: 1 ]
 	"Classes implementing each selector are cached using weak structure.
 	It allows to avoid cleaning cache when user removes the class.
 	As consequence nobody needs anymore to test the presence of given class in these caches.
 	it allows to use WeakOrderedCollection here
 	which is much faster for building full implementors cache.
 	Notice that WeakOrderedCollection requires to be carefull with enumerating items
-	because they can become nil by garbage collector"
+	because they can become nil by garbage collector.
+	Most of the selectors have only one implementor, so the collections start with one place to save memory."
 ]
 
 { #category : 'initialization' }

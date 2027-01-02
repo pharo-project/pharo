@@ -388,7 +388,7 @@ RBNamespace >> defineClass: aBlock [
 	newClass layoutClass: change builder layoutClass.
 	newClass localSlots: change builder slots.
 	newClass classSide localSlots: change builder classSlots.
-	newClass classVariableNames: (change classVariableNames ifNil: [ '' ]).
+	newClass classVariables: change builder sharedVariables.
 	newClass poolDictionaryNames: (change sharedPoolNames ifNil: [ '' ]).
 	newClass traitComposition: change traitComposition.
 	change comment ifNotNil: [ :comment | newClass comment: comment ].
@@ -741,7 +741,7 @@ RBNamespace >> reparentClasses: aRBClassCollection to: newClass [
 						name: aClass name;
 						layout: aClass layoutClass;
 						slots: aClass localSlots;
-						sharedVariables: aClass classVariableNames;
+						sharedVariables: aClass classVariables;
 						sharedPools: aClass sharedPoolNames;
 						package: aClass packageName;
 						traits: aClass traitComposition;

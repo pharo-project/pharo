@@ -42,18 +42,18 @@ ClassHierarchyTest >> testSubclassInstVar [
 	SystemNavigation new allClassesDo: [ :cls |
 		subclasses := cls subclasses.
 		self deny: subclasses isNil.
-		subclasses do: [ :subclass |
-			self assert: (subclasses occurrencesOf: subclass) equals: 1.
-			self assert: subclass superclass identicalTo: cls ] ]
+		self assert: subclasses asIdentitySet size equals: subclasses size.
+		subclasses do: [ :subclass | self assert: subclass superclass identicalTo: cls ] ]
 ]
 
 { #category : 'tests' }
 ClassHierarchyTest >> testSubclasses [
 	" self class fixSubclasses "
 
-	SystemNavigation new
-		allClassesDo: [ :cls |
-			self
-				assert: (cls superclass isNil or: [ cls superclass subclasses includes: cls ])
-				description: cls name , ' is not in ' , (cls superclass ifNotNil: [ :superclass | superclass name ] ifNil: [ 'nil' ]) , '''s subclasses' ]
+	| subclassesOfSuperclass |
+	subclassesOfSuperclass := IdentityDictionary new.
+	SystemNavigation new allClassesDo: [ :cls |
+		self
+			assert: (cls superclass isNil or: [ (subclassesOfSuperclass at: cls superclass ifAbsentPut: [ cls superclass subclasses asIdentitySet ]) includes: cls ])
+			description: [ cls name , ' is not in ' , (cls superclass ifNotNil: [ :superclass | superclass name ] ifNil: [ 'nil' ]) , '''s subclasses' ] ]
 ]

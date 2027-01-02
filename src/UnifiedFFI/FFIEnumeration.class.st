@@ -175,7 +175,7 @@ FFIEnumeration class >> defineEnumAccesorFor: enumName [
 ]
 
 { #category : 'utilities' }
-FFIEnumeration class >> defineEnumHierarchyAccesorFor: enumName [
+FFIEnumeration class >> defineEnumHierarchyAccessorFor: enumName [
 	"Define accessors as class methods"
 	| code |
 
@@ -302,7 +302,7 @@ FFIEnumeration class >> rebuildEnumAccessors [
 { #category : 'utilities' }
 FFIEnumeration class >> rebuildEnumHierarchyAccessors [
 	self enumerationDictionary keysDo: [ :each |
-		self defineEnumHierarchyAccesorFor: each ]
+		self defineEnumHierarchyAccessorFor: each ]
 ]
 
 { #category : 'accessing' }

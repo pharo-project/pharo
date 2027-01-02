@@ -12,7 +12,9 @@ Class {
 		'font1ZGlyph',
 		'font1YGlyph',
 		'font2',
-		'font3'
+		'font3',
+		'rendered',
+		'renderGate'
 	],
 	#pools : [
 		'FreeTypeCacheConstants'
@@ -21,6 +23,24 @@ Class {
 	#package : 'FreeType-Tests',
 	#tag : 'Cache'
 }
+
+{ #category : 'helpers' }
+FreeTypeCacheTest >> forkRenderer [
+	"Answer a process that is rendering a glyph into the current cache, and waits for renderGate"
+
+	rendered := false.
+	renderGate := Semaphore new.
+	^ [
+	  FreeTypeCache current
+		  atFont: font1
+		  charCode: $X asInteger
+		  type: FreeTypeCacheGlyph
+		  scale: 1
+		  ifAbsentPut: [
+			  renderGate wait.
+			  rendered := true.
+			  font1XGlyph ] ] forkAt: Processor activePriority + 1
+]
 
 { #category : 'running' }
 FreeTypeCacheTest >> setUp [
@@ -479,11 +499,58 @@ FreeTypeCacheTest >> testSetMaximumSizeUnbounded [
 	self validateCollections: cache
 ]
 
+{ #category : 'tests - session' }
+FreeTypeCacheTest >> testShutDownGivesUpWhenTheRenderingProcessIsSuspended [
+
+	"The next session must not wait for it either"
+
+	| renderer oldCache done |
+	FreeTypeCache clearCurrent.
+	renderer := self forkRenderer.
+	renderer suspend.
+	oldCache := FreeTypeCache current.
+	done := Semaphore new.
+	[ FreeTypeCache shutDown: false. done signal ] forkAt: Processor activePriority + 2.
+	[
+	self deny: (done waitTimeoutSeconds: 5).
+	self deny: FreeTypeCache current identicalTo: oldCache ] ensure: [ renderer terminate ]
+]
+
+{ #category : 'tests - session' }
+FreeTypeCacheTest >> testShutDownWaitsForTheGlyphBeingRendered [
+
+	| renderedAtShutDown done |
+	FreeTypeCache clearCurrent.
+	self forkRenderer.
+	done := Semaphore new.
+	[
+	FreeTypeCache shutDown: false.
+	renderedAtShutDown := rendered.
+	done signal ] forkAt: Processor activePriority + 2.
+	renderGate signal.
+	self deny: (done waitTimeoutSeconds: 5).
+	self assert: renderedAtShutDown
+]
+
 { #category : 'tests' }
 FreeTypeCacheTest >> testSingleton [
 
 	self assert: FreeTypeCache current class equals: FreeTypeCache.
 	self assert: FreeTypeCache current identicalTo: FreeTypeCache current
+]
+
+{ #category : 'tests - session' }
+FreeTypeCacheTest >> testStartUpDoesNotWaitForTheGlyphBeingRendered [
+
+	| renderer oldCache started |
+	FreeTypeCache clearCurrent.
+	renderer := self forkRenderer.
+	oldCache := FreeTypeCache current.
+	started := false.
+	[ FreeTypeCache startUp: true. started := true ] forkAt: Processor activePriority + 2.
+	[
+	self assert: started.
+	self deny: FreeTypeCache current identicalTo: oldCache ] ensure: [ renderer terminate ]
 ]
 
 { #category : 'private' }

@@ -196,7 +196,7 @@ ClyMethodGroup >> methodQuery: aMethodQuery [
 
 { #category : 'accessing' }
 ClyMethodGroup >> methods [
-	^methodQuery execute items
+	^methodQuery executeForItems
 ]
 
 { #category : 'accessing' }

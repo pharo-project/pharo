@@ -11,6 +11,18 @@ Class {
 }
 
 { #category : 'tests' }
+FontTest >> testBitmapFamiliesAreNamedByStrings [
+	"The bitmap font families installed when the image is built are named by Strings, like their fonts"
+
+	| names |
+	names := TextStyle knownTextStylesWithoutDefault.
+	self denyEmpty: names.
+	names do: [ :name |
+		self deny: name isSymbol.
+		self assert: (TextStyle named: name) fontArray first familyName equals: name ]
+]
+
+{ #category : 'tests' }
 FontTest >> testDisplay [
 
 	| text font bb destPoint width |
@@ -26,6 +38,16 @@ FontTest >> testDisplay [
 	width := text inject: 0 into: [:max :char | max + (font widthOf: char)].
 	self assert: destPoint x equals: (width + 4)
 	"bb destForm asMorph openInHand."
+]
+
+{ #category : 'tests' }
+FontTest >> testFamilyLookupDoesNotInternTheName [
+	"Looking a font family up by its name does not create a Symbol for the name"
+
+	| name |
+	name := 'Bitmap Family That Does Not Exist'.
+	StrikeFont familyName: name pointSize: 10.
+	self assert: (Symbol findInterned: name) isNil
 ]
 
 { #category : 'tests' }

@@ -36,9 +36,9 @@ MCStWriter >> basicChunkContents: aBlock [
 { #category : 'writing' }
 MCStWriter >> chunkContents: aBlock [
 	stream
-		cr;
+		newLine;
 		nextPut: (String streamContents: aBlock);
-		cr
+		newLine
 ]
 
 { #category : 'accessing' }
@@ -79,10 +79,10 @@ MCStWriter >> visitClassTraitDefinition: definition [
 	self chunkContents: [:s | s
 		nextPutAll: definition baseTrait;
 		nextPutAll: ' classTrait';
-		cr; tab;
+		newLine;
+		tab;
 		nextPutAll: 'uses: ';
 		nextPutAll: (definition classTraitComposition ifNil: ['{}'])]
-
 ]
 
 { #category : 'visiting' }
@@ -127,7 +127,7 @@ MCStWriter >> writeClassComment: definition [
 			store: definition commentStamp;
 			nextPutAll: ' prior: 0' ].
 	self basicChunkContents: [ :str | str nextPutAll: definition comment ].
-	stream cr.
+	stream newLine.
 ]
 
 { #category : 'writing' }
@@ -178,11 +178,13 @@ MCStWriter >> writeMetaclassDefinition: definition [
 	self chunkContents: [:str |
 		str	 nextPutAll: definition className;
 			nextPutAll: ' class';
-			cr; tab.
+			newLine;
+			tab.
 			definition hasClassTraitComposition ifTrue: [
 				str	 nextPutAll: 'uses: ';
 					nextPutAll: definition classTraitCompositionString;
-					cr; tab].
+					newLine;
+					tab].
 			str	 nextPutAll: 'instanceVariableNames: ''';
 				nextPutAll: definition classInstanceVariablesString;
 				nextPut: $']
@@ -201,7 +203,7 @@ MCStWriter >> writeMethodInitializer: aMethodDefinition [
 { #category : 'writing' }
 MCStWriter >> writeMethodPostscript [
 	self basicChunkContents: [:str | str space ].
-	stream cr.
+	stream newLine.
 ]
 
 { #category : 'writing' }
@@ -231,7 +233,7 @@ MCStWriter >> writePackage: packageName tags: aCollection [
 		nextPut: ('self packageOrganizer ensurePackage: {1} withTags: {2}' format: {
 						 packageName storeString.
 						 aCollection storeString });
-		cr
+		newLine
 ]
 
 { #category : 'writing' }

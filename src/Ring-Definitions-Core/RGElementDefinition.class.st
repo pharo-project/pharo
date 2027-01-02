@@ -339,7 +339,7 @@ RGElementDefinition >> realParent [
 
 	realParent := parent
 		          ifNotNil: [ parent realClass ]
-		          ifNil: [ self rootEnvironment classNamed: self parentName ].
+		          ifNil: [ self parentName ifNotNil: [ :aName | self rootEnvironment classNamed: aName ] ].
 	realParent ifNil: [ ^ nil ].
 
 	self isMeta ifTrue: [ realParent := realParent classSide ].

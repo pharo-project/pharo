@@ -122,7 +122,7 @@ RBReplaceSubtreeTransformationTest >> testTransformOneOfManyStatements [
 	self assert:
 		((((class parseTreeForSelector: #testRefactoring) body statements
 			   at: 6) sourceCode withBlanksCondensed
-			  copyReplaceAll: String cr
+			  copyReplaceAll: String newLine
 			  with: ' ') includesSubstring:
 			 'assert: (class parseTreeForSelector: #selector:from:) body statements size = 2')
 ]

@@ -1,6 +1,6 @@
 "
 I am a base class for various browser implementations.
-My main subcasses are ClyFullBrowserMorph (for an advanced 4 panes browser) and ClyQueryBrowserMorph (to display results of senders/implementors/...).
+My main subclass is ClyFullBrowserMorph (for an advanced 4 panes browser).
 
 I provide UI layout structure for my subclasses:
 
@@ -475,7 +475,7 @@ ClyBrowserMorph >> itemsForQuery: aQuery [
 
 	^ (aQuery isBoundToEnvironment
 		   ifTrue: [ aQuery ]
-		   ifFalse: [ aQuery withScope: self systemScope ]) execute items
+		   ifFalse: [ aQuery withScope: self systemScope ]) executeForItems
 ]
 
 { #category : 'accessing' }

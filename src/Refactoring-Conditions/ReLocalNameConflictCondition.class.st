@@ -72,5 +72,5 @@ ReLocalNameConflictCondition >> violationMessageOn: aStream [
 		aStream
 			nextPutAll: ('The variable name "{1}" is already defined in the current scope.'
 			format: { violator });
-			nextPut: Character cr ]
+			newLine ]
 ]

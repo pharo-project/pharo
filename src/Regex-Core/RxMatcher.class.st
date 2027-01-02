@@ -225,12 +225,13 @@ RxMatcher >> copyStream: aStream to: writeStream translatingMatchesUsing: aBlock
 { #category : 'privileged' }
 RxMatcher >> currentState [
 	"Answer an opaque object that can later be used to restore the
-	matcher's state (for backtracking)"
+	matcher's state (for backtracking).
+	The marker positions need no copy: #markerPositionAt:add: replaces them and never changes them."
 
 	| origPosition origMarkerPositions |
 
 	origPosition := stream position.
-	origMarkerPositions := markerPositions collect: [ :collection | collection copy ].
+	origMarkerPositions := markerPositions.
 	^[ stream position: origPosition.
 		markerPositions := origMarkerPositions ]
 ]
@@ -317,25 +318,28 @@ RxMatcher >> makeQuantified: anRxmLink min: min max: max [
 	"Perform recursive poor-man's transformation of the {<min>,<max>} quantifiers."
 	| aMatcher |
 
+	"<atom>{0,0}          ==>  <empty>"
+	max = 0 ifTrue: [ ^ RxmLink new ].
+
 	"<atom>{,<max>}       ==>  (<atom>{1,<max>})?"
 	min = 0 ifTrue: [
 		^ self makeOptional: (self makeQuantified: anRxmLink min: 1 max: max) ].
 
 	"<atom>{<min>,}       ==>  <atom>{<min>-1, <min>-1}<atom>+"
 	max ifNil: [
-		^ (self makeQuantified: anRxmLink min: 1 max: min-1) pointTailTo: (self makePlus: anRxmLink copy) ].
+		^ (self makeQuantified: anRxmLink min: min-1 max: min-1) pointTailTo: (self makePlus: anRxmLink copyChain) ].
 
 	"<atom>{<max>,<max>}  ==>  <atom><atom> ... <atom>"
 	min = max
 		ifTrue: [
-			aMatcher := anRxmLink copy.
-			(min-1) timesRepeat: [ aMatcher pointTailTo: anRxmLink copy ].
+			aMatcher := anRxmLink copyChain.
+			(min-1) timesRepeat: [ aMatcher pointTailTo: anRxmLink copyChain ].
 			^ aMatcher ].
 
 	"<atom>{<min>,<max>}  ==>  <atom>{<min>,<min>}(<atom>{1,<max>-1})?"
-	aMatcher := self makeOptional: anRxmLink copy.
+	aMatcher := self makeOptional: anRxmLink copyChain.
 	(max - min - 1) timesRepeat: [
-		 aMatcher := self makeOptional: (anRxmLink copy pointTailTo: aMatcher) ].
+		 aMatcher := self makeOptional: (anRxmLink copyChain pointTailTo: aMatcher) ].
 	^ (self makeQuantified: anRxmLink min: min max: min) pointTailTo: aMatcher
 ]
 
@@ -358,9 +362,11 @@ RxMatcher >> makeStar: aMatcher [
 
 { #category : 'privileged' }
 RxMatcher >> markerPositionAt: anIndex add: position [
-	"Remember position of another instance of the given marker."
+	"Remember position of another instance of the given marker.
+	Change copies only: a state answered by #currentState may refer to the current marker positions."
 
-	(markerPositions at: anIndex) addFirst: position
+	markerPositions := markerPositions copy.
+	markerPositions at: anIndex put: ((markerPositions at: anIndex) copy addFirst: position; yourself)
 ]
 
 { #category : 'accessing' }
@@ -501,6 +507,12 @@ RxMatcher >> notAtWordBoundary [
 RxMatcher >> position [
 
 	^stream position
+]
+
+{ #category : 'streaming' }
+RxMatcher >> position: anInteger [
+
+	stream position: anInteger
 ]
 
 { #category : 'private' }
@@ -727,10 +739,12 @@ RxMatcher >> syntaxEpsilon [
 { #category : 'double dispatch' }
 RxMatcher >> syntaxLookaround: lookaroundNode [
 	"Double dispatch from the syntax tree.
-	Special link can handle lookarounds (look ahead, positive and negative)."
+	Special link can handle lookarounds (look ahead, positive and negative).
+	The links of a lookaround end with it: #buildFrom: does not terminate all the branches it can be in."
 	| piece |
 	piece := lookaroundNode piece dispatchTo: self.
-	^ RxmLookahaed with: piece
+	piece terminateWith: RxmTerminator new.
+	^ (RxmLookahaed with: piece) positive: lookaroundNode isPositive
 ]
 
 { #category : 'double dispatch' }

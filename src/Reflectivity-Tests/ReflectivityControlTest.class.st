@@ -54,7 +54,7 @@ ReflectivityControlTest >> testAfterArray [
 	self assert: (ReflectivityExamples >> #exampleArray) class equals: ReflectiveMethod.
 	self assert: tag isNil.
 	self assert: ReflectivityExamples new exampleArray isArray.
-	self assert: tag equals: 'yes'.
+	self assert: tag equals: #yes.
 	self assert: (ReflectivityExamples >> #exampleArray) class equals: CompiledMethod
 ]
 
@@ -75,10 +75,32 @@ ReflectivityControlTest >> testAfterAssignment [
 		equals: ReflectiveMethod.
 	self assert: tag isNil.
 	self assert: ReflectivityExamples new exampleAssignment equals: 3.
-	self assert: tag equals: 'yes'.
+	self assert: tag equals: #yes.
 	self
 		assert: (ReflectivityExamples >> #exampleAssignment) class
 		equals: CompiledMethod
+]
+
+{ #category : 'tests - after' }
+ReflectivityControlTest >> testAfterAssignmentWithAfterMethod [
+
+	| assignmentNode methodNode collection |
+	collection := OrderedCollection new.
+	methodNode := (ReflectivityExamples >> #exampleAssignment) ast.
+	assignmentNode := (ReflectivityExamples >> #exampleAssignment) assignmentNodes first.
+	link := MetaLink new
+		        metaObject: [ collection add: #assignment ];
+		        selector: #value;
+		        control: #after.
+	link2 := MetaLink new
+		         metaObject: [ collection add: #method ];
+		         selector: #value;
+		         control: #after.
+	assignmentNode link: link.
+	methodNode link: link2.
+
+	self assert: ReflectivityExamples new exampleAssignment equals: 3.
+	self assertCollection: collection equals: #( #assignment #method ) asOrderedCollection
 ]
 
 { #category : 'tests - after' }
@@ -95,7 +117,7 @@ ReflectivityControlTest >> testAfterBlock [
 	self assert: (ReflectivityExamples >> #exampleBlock) class equals: ReflectiveMethod.
 	self assert: tag isNil.
 	self assert: ReflectivityExamples new exampleBlock identicalTo: 5.
-	self assert: tag equals: 'yes'.
+	self assert: tag equals: #yes.
 	self assert: (ReflectivityExamples >> #exampleBlock) class equals: CompiledMethod
 ]
 
@@ -113,7 +135,7 @@ ReflectivityControlTest >> testAfterBlockOptimizedIfTrue [
 	self assert: (ReflectivityExamples >> #exampleIfTrueIfFalse) class equals: ReflectiveMethod.
 	self assert: tag isNil.
 	self assert: ReflectivityExamples new exampleIfTrueIfFalse identicalTo: 5.
-	self assert: tag equals: 'yes'.
+	self assert: tag equals: #yes.
 	self assert: (ReflectivityExamples >> #exampleIfTrueIfFalse) class equals: CompiledMethod
 ]
 
@@ -130,7 +152,7 @@ ReflectivityControlTest >> testAfterBlockOptimizedWhileFalseSend [
 	self assert: (ReflectivityExamples >> #exampleWhileFalse) class equals: ReflectiveMethod.
 	self assert: tag isNil.
 	self assert: ReflectivityExamples new exampleWhileFalse equals: 11.
-	self assert: tag equals: 'yes'.
+	self assert: tag equals: #yes.
 	self assert: (ReflectivityExamples >> #exampleWhileFalse) class equals: CompiledMethod
 ]
 
@@ -148,7 +170,7 @@ ReflectivityControlTest >> testAfterBlockSequence [
 	self assert: (ReflectivityExamples >> #exampleBlock) class equals: ReflectiveMethod.
 	self assert: tag isNil.
 	self assert: ReflectivityExamples new exampleBlock identicalTo: 5.
-	self assert: tag equals: 'yes'.
+	self assert: tag equals: #yes.
 	self assert: (ReflectivityExamples >> #exampleBlock) class equals: CompiledMethod
 ]
 
@@ -182,7 +204,7 @@ ReflectivityControlTest >> testAfterClassVariable [
 	self assert: (ReflectivityExamples >> #exampleClassVarRead) class equals: ReflectiveMethod.
 	self assert: tag isNil.
 	self assert: ReflectivityExamples new exampleClassVarRead equals: #AClassVar.
-	self assert: tag equals: 'yes'.
+	self assert: tag equals: #yes.
 	self assert: (ReflectivityExamples >> #exampleClassVarRead) class equals: CompiledMethod.
 	self deny: (ReflectivityExamples >> #exampleClassVarRead) isQuick
 ]
@@ -201,7 +223,7 @@ ReflectivityControlTest >> testAfterLiteral [
 	self assert: (ReflectivityExamples >> #exampleLiteral) class equals: ReflectiveMethod.
 	self assert: tag isNil.
 	self assert: ReflectivityExamples new exampleLiteral identicalTo: 2.
-	self assert: tag equals: 'yes'.
+	self assert: tag equals: #yes.
 	self assert: (ReflectivityExamples >> #exampleLiteral) class equals: CompiledMethod.
 	self deny: (ReflectivityExamples >> #exampleLiteral) isQuick
 ]
@@ -220,7 +242,7 @@ ReflectivityControlTest >> testAfterLiteralArray [
 	self assert: (ReflectivityExamples >> #exampleLiteralArray) class equals: ReflectiveMethod.
 	self assert: tag isNil.
 	self assert: ReflectivityExamples new exampleLiteralArray equals: #(1).
-	self assert: tag equals: 'yes'.
+	self assert: tag equals: #yes.
 	self assert: (ReflectivityExamples >> #exampleLiteralArray) class equals: CompiledMethod.
 	self deny: (ReflectivityExamples >> #exampleLiteralArray) isQuick
 ]
@@ -427,9 +449,30 @@ ReflectivityControlTest >> testAfterVariableNode [
 	self assert: (ReflectivityExamples >> #exampleGlobalRead) class equals: ReflectiveMethod.
 	self assert: tag isNil.
 	self assert: ReflectivityExamples new exampleGlobalRead equals: GlobalForTesting.
-	self assert: tag equals: 'yes'.
+	self assert: tag equals: #yes.
 	self assert: (ReflectivityExamples >> #exampleGlobalRead) class equals: CompiledMethod.
 	self deny: (ReflectivityExamples >> #exampleGlobalRead) isQuick
+]
+
+{ #category : 'tests' }
+ReflectivityControlTest >> testBeforeAndAfterMethod [
+
+	| methodNode collection |
+	collection := OrderedCollection new.
+	methodNode := (ReflectivityExamples >> #exampleMethod) ast.
+	link := MetaLink new
+		        metaObject: [ collection add: #before ];
+		        selector: #value;
+		        control: #before.
+	link2 := MetaLink new
+		         metaObject: [ collection add: #after ];
+		         selector: #value;
+		         control: #after.
+	methodNode link: link.
+	methodNode link: link2.
+
+	self assert: ReflectivityExamples new exampleMethod equals: 5.
+	self assertCollection: collection equals: #( #before #after ) asOrderedCollection
 ]
 
 { #category : 'tests' }
@@ -480,7 +523,7 @@ ReflectivityControlTest >> testBeforeArray [
 	self assert: (ReflectivityExamples >> #exampleArray) class equals: ReflectiveMethod.
 	self assert: tag isNil.
 	self assert: ReflectivityExamples new exampleArray isArray.
-	self assert: tag equals: 'yes'.
+	self assert: tag equals: #yes.
 	self assert: (ReflectivityExamples >> #exampleArray) class equals: CompiledMethod
 ]
 
@@ -496,8 +539,30 @@ ReflectivityControlTest >> testBeforeAssignment [
 	self assert: (ReflectivityExamples >> #exampleAssignment) class equals: ReflectiveMethod.
 	self assert: tag isNil.
 	self assert: ReflectivityExamples new exampleAssignment equals: 3.
-	self assert: tag equals: 'yes'.
+	self assert: tag equals: #yes.
 	self assert: (ReflectivityExamples >> #exampleAssignment) class equals: CompiledMethod
+]
+
+{ #category : 'tests - before' }
+ReflectivityControlTest >> testBeforeAssignmentWithAfterMethod [
+
+	| assignmentNode methodNode collection |
+	collection := OrderedCollection new.
+	methodNode := (ReflectivityExamples >> #exampleAssignment) ast.
+	assignmentNode := (ReflectivityExamples >> #exampleAssignment) assignmentNodes first.
+	link := MetaLink new
+		        metaObject: [ collection add: #assignment ];
+		        selector: #value;
+		        control: #before.
+	link2 := MetaLink new
+		         metaObject: [ collection add: #method ];
+		         selector: #value;
+		         control: #after.
+	assignmentNode link: link.
+	methodNode link: link2.
+
+	self assert: ReflectivityExamples new exampleAssignment equals: 3.
+	self assertCollection: collection equals: #( #assignment #method ) asOrderedCollection
 ]
 
 { #category : 'tests - before' }
@@ -513,7 +578,7 @@ ReflectivityControlTest >> testBeforeBlock [
 	self assert: (ReflectivityExamples >> #exampleBlock) class equals: ReflectiveMethod.
 	self assert: tag isNil.
 	self assert: ReflectivityExamples new exampleBlock identicalTo: 5.
-	self assert: tag equals: 'yes'.
+	self assert: tag equals: #yes.
 	self assert: (ReflectivityExamples >> #exampleBlock) class equals: CompiledMethod
 ]
 
@@ -530,7 +595,7 @@ ReflectivityControlTest >> testBeforeBlockSequence [
 	self assert: (ReflectivityExamples >> #exampleBlock) class equals: ReflectiveMethod.
 	self assert: tag isNil.
 	self assert: ReflectivityExamples new exampleBlock identicalTo: 5.
-	self assert: tag equals: 'yes'.
+	self assert: tag equals: #yes.
 	self assert: (ReflectivityExamples >> #exampleBlock) class equals: CompiledMethod
 ]
 
@@ -549,7 +614,7 @@ ReflectivityControlTest >> testBeforeBlockSequenceNoValue [
 	ReflectivityExamples new exampleBlockNoValue.
 	self assert: tag isNil.
 	ReflectivityExamples new exampleBlockNoValue value.
-	self assert: tag equals: 'yes'.
+	self assert: tag equals: #yes.
 	self assert: (ReflectivityExamples >> #exampleBlockNoValue) class equals: CompiledMethod
 ]
 
@@ -566,7 +631,7 @@ ReflectivityControlTest >> testBeforeBlockSequenceOptimized [
 	self assert: sequence hasMetalinkBefore.
 	self assert: tag isNil.
 	ReflectivityExamples new exampleBlockOptimized.
-	self assert: tag equals: 'yes'.
+	self assert: tag equals: #yes.
 	self assert: (ReflectivityExamples >> #exampleBlockNoValue) class equals: CompiledMethod
 ]
 
@@ -599,7 +664,7 @@ ReflectivityControlTest >> testBeforeClassVariable [
 	self assert: (ReflectivityExamples >> #exampleClassVarRead) class equals: ReflectiveMethod.
 	self assert: tag isNil.
 	self assert: ReflectivityExamples new exampleClassVarRead equals: #AClassVar.
-	self assert: tag equals: 'yes'.
+	self assert: tag equals: #yes.
 	self assert: (ReflectivityExamples >> #exampleClassVarRead) class equals: CompiledMethod.
 	self deny: (ReflectivityExamples >> #exampleClassVarRead) isQuick
 ]
@@ -617,7 +682,7 @@ ReflectivityControlTest >> testBeforeLiteral [
 	self assert: (ReflectivityExamples >> #exampleLiteral) class equals: ReflectiveMethod.
 	self assert: tag isNil.
 	self assert: ReflectivityExamples new exampleLiteral identicalTo: 2.
-	self assert: tag equals: 'yes'.
+	self assert: tag equals: #yes.
 	self assert: (ReflectivityExamples >> #exampleLiteral) class equals: CompiledMethod.
 	self deny: (ReflectivityExamples >> #exampleLiteral) isQuick
 ]
@@ -635,7 +700,7 @@ ReflectivityControlTest >> testBeforeLiteralArray [
 	self assert: (ReflectivityExamples >> #exampleLiteralArray) class equals: ReflectiveMethod.
 	self assert: tag isNil.
 	self assert: ReflectivityExamples new exampleLiteralArray equals: #(1).
-	self assert: tag equals: 'yes'.
+	self assert: tag equals: #yes.
 	self assert: (ReflectivityExamples >> #exampleLiteralArray) class equals: CompiledMethod.
 	self deny: (ReflectivityExamples >> #exampleLiteralArray) isQuick
 ]
@@ -690,7 +755,7 @@ ReflectivityControlTest >> testBeforeReturn [
 	self assert: (ReflectivityExamples >> #exampleLiteral) class equals: ReflectiveMethod.
 	self assert: tag isNil.
 	self assert: ReflectivityExamples new exampleLiteral identicalTo: 2.
-	self assert: tag equals: 'yes'.
+	self assert: tag equals: #yes.
 	self assert: (ReflectivityExamples >> #exampleLiteral) class equals: CompiledMethod.
 	self deny: (ReflectivityExamples >> #exampleLiteral) isQuick
 ]
@@ -742,7 +807,7 @@ ReflectivityControlTest >> testBeforeSequence [
 	self assert: (ReflectivityExamples >> #exampleAssignment) class equals: ReflectiveMethod.
 	self assert: tag isNil.
 	self assert: ReflectivityExamples new exampleAssignment equals: 3.
-	self assert: tag equals: 'yes'.
+	self assert: tag equals: #yes.
 	self assert: (ReflectivityExamples >> #exampleAssignment) class equals: CompiledMethod
 ]
 
@@ -797,7 +862,7 @@ ReflectivityControlTest >> testBeforeVariable [
 	self assert: (ReflectivityExamples >> #exampleGlobalRead) class equals: ReflectiveMethod.
 	self assert: tag isNil.
 	self assert: ReflectivityExamples new exampleGlobalRead equals: GlobalForTesting.
-	self assert: tag equals: 'yes'.
+	self assert: tag equals: #yes.
 	self assert: (ReflectivityExamples >> #exampleGlobalRead) class equals: CompiledMethod.
 	self deny: (ReflectivityExamples >> #exampleGlobalRead) isQuick
 ]
@@ -820,7 +885,7 @@ ReflectivityControlTest >> testBeforeVariableSelf [
 	self
 		assert: ReflectivityExamples new exampleSelf class
 		equals: ReflectivityExamples.
-	self assert: tag equals: 'yes'.
+	self assert: tag equals: #yes.
 	self
 		assert: (ReflectivityExamples >> #exampleSelf) class
 		equals: CompiledMethod.
@@ -943,10 +1008,10 @@ ReflectivityControlTest >> testFailingDoubleRWInstead [
 	|readLink readMO writeLink writeMO readSites writeSites|
 
 	readSites := (ReflectivityExamples>>#exampleLazyInit)
-		variableReadNodes select: [ :node | node name = 'singleton' ].
+		variableReadNodes select: [ :node | node name = #singleton ].
 
 	writeSites :=  (ReflectivityExamples>>#exampleLazyInit)
-		variableWriteNodes select: [ :node | node name = 'singleton' ].
+		variableWriteNodes select: [ :node | node name = #singleton ].
 
 	"default MO for rw -- bug manifests on install"
 	readMO := [ :object | object class readClassVariableNamed: 'singleton' ].
@@ -978,7 +1043,7 @@ ReflectivityControlTest >> testFailingDoubleRWInsteadSimplified [
 	|readLink readMO readNode|
 
 	readNode := ((ReflectivityExamples>>#exampleLazyInit)
-		variableReadNodes select: [ :node | node name = 'singleton' ]) first.
+		variableReadNodes select: [ :node | node name = #singleton ]) first.
 
 	"default MO for rw -- bug manifests on install"
 	readMO := [ :object | object class readClassVariableNamed: 'singleton' ].
@@ -1059,7 +1124,7 @@ ReflectivityControlTest >> testInsteadBlockSequence [
 	self assert: (ReflectivityExamples >> #exampleBlock) class equals: ReflectiveMethod.
 	self assert: tag isNil.
  	ReflectivityExamples new exampleBlock.
-	self assert: tag equals: 'yes'.
+	self assert: tag equals: #yes.
 	self assert: (ReflectivityExamples >> #exampleBlock) class equals: CompiledMethod
 ]
 
@@ -1097,7 +1162,7 @@ ReflectivityControlTest >> testInsteadClassVariable [
 		equals: ReflectiveMethod.
 	self
 		assert: ReflectivityExamples new exampleClassVarRead class equals: self class.
-	self assert: tag equals: 'yes'.
+	self assert: tag equals: #yes.
 	self
 		assert: (ReflectivityExamples >> #exampleClassVarRead) class
 		equals: CompiledMethod.
@@ -1220,7 +1285,7 @@ ReflectivityControlTest >> testInsteadSequence [
 	self assert: (ReflectivityExamples >> #exampleAssignment) class equals: ReflectiveMethod.
 	self assert: tag isNil.
 	ReflectivityExamples new exampleAssignment.
-	self assert: tag equals: 'yes'.
+	self assert: tag equals: #yes.
 	self assert: (ReflectivityExamples >> #exampleAssignment) class equals: CompiledMethod
 ]
 

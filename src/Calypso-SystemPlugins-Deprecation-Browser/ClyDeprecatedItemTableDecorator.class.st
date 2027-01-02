@@ -10,10 +10,8 @@ Class {
 
 { #category : 'decoration' }
 ClyDeprecatedItemTableDecorator class >> decorateTableCell: anItemCellMorph of: aDataSourceItem [
-	| nameMorph |
 
-	nameMorph := anItemCellMorph label.
-	nameMorph clyAddEmphasis: TextEmphasis struckOut
+	anItemCellMorph beStruckOut
 ]
 
 { #category : 'decoration' }

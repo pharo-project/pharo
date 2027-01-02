@@ -41,7 +41,7 @@ BaselineOfGeneralTests >> baseline: spec [
 			"Keymapping driven by morphs: Morph's keymapping methods live in Morphic-Widgets"
 			package: 'Keymapping-Morphic-Tests' with: [ spec requires: #( 'Keymapping' ) ];
 			package: 'Text-Tests';
-			package: 'Morphic-Testing-Support';
+			baseline: 'MorphicWidgets' with: [ spec loads: 'Morphic-Testing-Support' ];
 			package: 'Morphic-Tests';
 			package: 'Morphic-Widgets-FastTable-Tests';
 				package: 'Morphic-Widgets-ColorPicker-Tests';
@@ -51,7 +51,6 @@ BaselineOfGeneralTests >> baseline: spec [
 			package: 'Rubric-Tests';
 			package: 'ScriptingExtensions-Tests';
 			package: 'StartupPreferences-Tests';
-			package: 'STON-Tests';
 			package: 'System-Utilities-Tests';
 			package: 'System-Hashing-Tests';
 			package: 'System-History-Tests';
@@ -67,7 +66,7 @@ BaselineOfGeneralTests >> baseline: spec [
 			package: 'Zinc-Resource-Meta-Tests';
 			package: 'Zinc-HTTP-Examples';
 			package: 'Zinc-Tests';
-			"requires Zinc-Resource-Meta-Tests"package: 'System-Identification-Tests';
+			package: 'System-Identification-Tests';
 			package: 'Transcript-NonInteractive-Tests';
 			package: 'PharoDocComment-Tests' "standalone" ]
 ]

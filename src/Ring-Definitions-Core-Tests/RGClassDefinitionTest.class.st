@@ -66,29 +66,62 @@ RGClassDefinitionTest >> testAsClassDefinition [
 RGClassDefinitionTest >> testAsClassDefinition2 [
 
 	| newClass |
-	newClass := MOPTestClassC asRingDefinition.
+	newClass := RGMockClassWithTrait asRingDefinition.
 
 	self assert: newClass isRingObject.
 	self assert: newClass isClass.
-	self assert: newClass name identicalTo: #MOPTestClassC.
-	self assert: newClass package name equals: 'Traits-Tests'.
-	self assert: newClass packageTag equals: #MOP.
+	self assert: newClass name identicalTo: #RGMockClassWithTrait.
+	self assert: newClass package name equals: 'Ring-Definitions-Core-Tests'.
+	self assert: newClass packageTag equals: #Mocks.
 	self assert: newClass superclassName isNotNil.
-	self assert: newClass traitCompositionSource equals: 'Trait2'.
+	self assert: newClass traitCompositionSource equals: 'TIsEmpty'.
 
 	self assert: newClass classSide isRingObject.
 	self assert: newClass classSide isClass.
-	self assert: newClass classSide traitCompositionSource equals: 'Trait2 classTrait'
+	self assert: newClass classSide traitCompositionSource equals: 'TIsEmpty classTrait'
 ]
 
 { #category : 'tests' }
 RGClassDefinitionTest >> testAsClassDefinitionSourceDefinition [
 
 	| newClass |
-	newClass := MOPTestClassC asRingDefinition.
-	self assert: newClass definitionSource equals: (ClassDefinitionPrinter fluid for: MOPTestClassC) definitionString.
+	newClass := RGMockClassWithTrait asRingDefinition.
+	self assert: newClass definitionSource equals: (ClassDefinitionPrinter fluid for: RGMockClassWithTrait) definitionString.
 
-	self assert: newClass classSide definitionSource equals: (ClassDefinitionPrinter fluid for: MOPTestClassC class) definitionString
+	self assert: newClass classSide definitionSource equals: (ClassDefinitionPrinter fluid for: RGMockClassWithTrait class) definitionString
+]
+
+{ #category : 'tests' }
+RGClassDefinitionTest >> testAsFullClassDefinition [
+
+	| rgClass |
+	rgClass := RGClassDefinitionTest asRingDefinition.
+	self assertEmpty: rgClass methods.
+	self assert: rgClass superclass isNil.
+	self assertEmpty: rgClass subclasses.
+	self assert: rgClass package name equals: #'Ring-Definitions-Core-Tests'.
+
+	rgClass := RGClassDefinitionTest asFullRingDefinition.
+	self denyEmpty: rgClass methods.
+	self assert: (rgClass methodNamed: #testAsFullClassDefinition) package name equals: #'Ring-Definitions-Core-Tests'.
+	self assert: rgClass superclass isNotNil.
+	self assert: rgClass superclass name equals: #TestCase.
+	self assertEmpty: rgClass subclasses.
+	self assert: rgClass package isNotNil.
+	self assert: rgClass package equals: rgClass instanceSide package.
+	self assert: rgClass package name equals: #'Ring-Definitions-Core-Tests'.
+	self assert: rgClass packageTag equals: #Base.
+
+	self assert: rgClass superclass superclass isNil.
+	self assert: rgClass superclass package name equals: #'SUnit-Core'.
+
+	"Class is extended by Ring-Definitions-Core"
+	rgClass := Class asFullRingDefinition.
+	self denyEmpty: rgClass extensionMethods.
+	self assert: (rgClass methodNamed: #asRingDefinition) package name equals: #'Ring-Definitions-Core'.
+
+	rgClass := RGClassDefinition classSide asFullRingDefinition.
+	self assert: rgClass package equals: rgClass instanceSide package
 ]
 
 { #category : 'tests' }
@@ -153,14 +186,14 @@ RGClassDefinitionTest >> testReadFrom [
 		streamContents: [ :s |
 			rg storeOn: s.
 			s contents ].
-	self assert: (Object readFrom: st) equals: rg.
+	self assert: (OpalEvaluator new evaluate: st) equals: rg.
 
 	rg := Point class asRingDefinition.
 	st := String
 		streamContents: [ :s |
 			rg storeOn: s.
 			s contents ].
-	self assert: (Object readFrom: st) equals: rg
+	self assert: (OpalEvaluator new evaluate: st) equals: rg
 ]
 
 { #category : 'tests' }
@@ -338,7 +371,7 @@ RGClassDefinitionTest >> testWithPackageTag [
 { #category : 'tests' }
 RGClassDefinitionTest >> testWithPoolDictionaries [
 	| newClass poolVar |
-	newClass := (RGClassDefinition named: #Text)
+	newClass := (RGClassDefinition named: #OrderedCollection)
 		addSharedPoolNamed: #TextConstants;
 		yourself.
 
@@ -352,7 +385,7 @@ RGClassDefinitionTest >> testWithPoolDictionaries [
 	self assert: poolVar isVariable.
 	self assert: poolVar parent equals: newClass.
 	self assert: poolVar parentName identicalTo: newClass name.
-	self assert: poolVar realClass equals: Text.
+	self assert: poolVar realClass equals: OrderedCollection.
 
 	newClass removeSharedPoolNamed: #TextConstants.
 	self assertEmpty: newClass sharedPools

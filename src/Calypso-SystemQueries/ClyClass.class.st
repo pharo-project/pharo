@@ -38,13 +38,6 @@ ClyClass class >> itemsSortOrderForCalypso [
 	^2
 ]
 
-{ #category : 'testing' }
-ClyClass class >> match: aClass forQueryBrowserFilter: aQueryBrowserFilter [
-
-	(aQueryBrowserFilter matchesString: aClass name) ifTrue: [ ^true ].
-	^aQueryBrowserFilter matchesString: aClass package name
-]
-
 { #category : 'printing' }
 ClyClass class >> printSystemPathTo: aClass [
 

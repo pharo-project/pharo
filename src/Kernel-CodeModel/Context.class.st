@@ -498,8 +498,12 @@ Context >> evaluateSignal: exception [
 
 { #category : 'special context access' }
 Context >> exception [
-	"signaling context (Context>>evaluateSignal:) only. Access the exception argument."
-	^self tempAt: 1
+	"signaling context (Context>>evaluateSignal:) only. Access the exception argument.
+	Answer nil if the receiver is not a signaling context."
+
+	(self isBlockContext not and: [ self selector == #evaluateSignal: ])
+		ifFalse: [ ^ nil ].
+	^ self tempAt: 1
 ]
 
 { #category : 'special context access' }
@@ -1032,7 +1036,7 @@ Context >> printStackTraceOn: aStream [
 
 	self withSendersDo: [ :context |
 			context printOn: aStream.
-			aStream cr ]
+			aStream newLine ]
 ]
 
 { #category : 'initialization' }

@@ -46,12 +46,13 @@ BaselineOfIDE >> baseline: spec [
 			package: 'Tool-MorphicProfiler'
 			with: [ spec requires: #( 'BasicTools' ) ].
 		spec baseline: 'Athens'.
+		spec baseline: 'AthensMorphic'.
 		spec baseline: 'Flashback'.
 
 		self
 			load: 'Shift' group: 'shift-tests' spec: spec;
 			load: 'Traits' group: 'traits-tests' spec: spec;
-			load: 'Slot' group: 'slot-tests' spec: spec;
+			load: 'Slot' group: 'Tests' spec: spec;
 			load: 'Clap' group: 'Development' spec: spec.
 
 		spec
@@ -67,15 +68,13 @@ BaselineOfIDE >> baseline: spec [
 		spec package: 'Network-Mail-Tests'.
 		spec package: 'Rubric-SpecFindReplaceDialog'.
 
-		spec package: 'OpalCompiler-UI'.
-		spec package: 'OpalCompiler-UI-Tests'.
+		self load: 'Compiler' group: #( 'UI' 'UITests' ) spec: spec.
 
 		self load: 'Monticello' group: 'Tests' spec: spec.
 		self load: 'Metacello' group: 'Tests' spec: spec.
 		self load: 'Regex' group: 'Tests' spec: spec.
 
 		spec baseline: 'ReflectionMirrors'.
-		spec baseline: 'FuzzyMatcher'.
 		spec baseline: 'QA'.
 		spec baseline: 'GeneralTests'.
 
@@ -97,8 +96,9 @@ BaselineOfIDE >> baseline: spec [
 		spec baseline: 'SortFunctions'.
 		spec baseline: 'Equals'.
 
-		self load: 'NewValueHolder' group: 'tests' spec: spec.
-		spec package: 'STON-Extensions'.
+		self load: 'NewValueHolder' group: 'Tests' spec: spec.
+		spec baseline: 'Ston'.
+		spec baseline: 'StonExtensions'.
 
 		spec package: 'BaselineOfKernel'.
 		spec package: 'BaselineOfCompiler'.
@@ -115,6 +115,7 @@ BaselineOfIDE >> baseline: spec [
 			group: #( 'FullEnvironment' 'SystemBrowser' 'Tests' )
 			spec: spec.
 		spec baseline: 'Ring'.
+		spec baseline: 'CalypsoRing'.
 		spec baseline: 'HeuristicCompletion'.
 		spec package: 'Tool-DependencyAnalyser-UI-Tab' with: [
 			"Depends also on the dependency analyser in newtools"
@@ -251,7 +252,8 @@ BaselineOfIDE >> postload: loader package: packageSpec [
 		register: StSaveFilePresenter as: #fileSaveDialog;
 		register: StOpenDirectoryPresenter as: #directoryDialog;
 		register: FontChooser as: #fontChooser;
-		register: StSettingsBrowser as: #settingsBrowser.
+		register: StSettingsBrowser as: #settingsBrowser;
+		register: StPharoSettings as: #pharoAbout.
 
 	OCProgramNode formatterClass: (self class environment at: #EFFormatter ifAbsent: [ OCSimpleFormatter ]).
 

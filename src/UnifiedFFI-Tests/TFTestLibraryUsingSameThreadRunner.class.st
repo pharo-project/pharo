@@ -18,17 +18,17 @@ TFTestLibraryUsingSameThreadRunner >> calloutAPIClass [
 { #category : 'accessing - platform' }
 TFTestLibraryUsingSameThreadRunner >> macLibraryName [
 
-	^ 'libTestLibrary.dylib'
+	^ FFIMacLibraryFinder findLibrary: 'libTestLibrary.dylib'
 ]
 
 { #category : 'accessing - platform' }
 TFTestLibraryUsingSameThreadRunner >> unix64LibraryName [
 
-	^ 'libTestLibrary.so'
+	^ FFIUnix64LibraryFinder findLibrary: 'libTestLibrary.so'
 ]
 
 { #category : 'accessing - platform' }
 TFTestLibraryUsingSameThreadRunner >> win32LibraryName [
 
-	^ 'TestLibrary.dll'
+	^ FFIWindowsLibraryFinder findLibrary: 'TestLibrary.dll'
 ]

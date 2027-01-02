@@ -53,7 +53,7 @@ EpBehaviorNameChange >> fileOutEntryOn: aWriteStream [
 		nextPutAll: ') rename: '.
 	(ChunkWriteStream on: aWriteStream)
 		nextPut: self newName;
-		cr
+		newLine
 ]
 
 { #category : 'initialization' }

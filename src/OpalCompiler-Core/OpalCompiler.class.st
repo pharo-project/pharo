@@ -41,7 +41,8 @@ Class {
 		'requestor',
 		'priorMethod',
 		'failBlock',
-		'compilationResult'
+		'compilationResult',
+		'package'
 	],
 	#classInstVars : [
 		'overlayEnvironment'
@@ -214,7 +215,9 @@ OpalCompiler >> ast: anObject [
 
 	ast := anObject.
 	source := ast source.
-	ast compiledMethod ifNotNil: [ :method | self priorMethod: method ].
+	ast compiledMethod ifNotNil: [ :method |
+		self priorMethod: method.
+		method isExtension ifTrue: [ self package: method package ] ].
 
 	"If a compilation context exists in the AST, we use this one.
 	Otherwise, we assign our"
@@ -416,6 +419,7 @@ OpalCompiler >> doSemanticAnalysis [
 	self callParsePlugins.
 	self compilationContext semanticAnalyzerClass new
 		compilationContext: self compilationContext;
+		package: self package;
 		outerScope: self buildOuterScope;
 		analyze: ast.
 		
@@ -571,6 +575,20 @@ OpalCompiler >> options: anOptionsArray [
 	(anOptionsArray includesAny: #( #optionParseErrors #optionParseErrorsNonInteractiveOnly #optionSkipSemanticWarnings )) ifTrue: [ permitFaulty := true ].
 
 	self compilationContext parseOptions: anOptionsArray
+]
+
+{ #category : 'accessing' }
+OpalCompiler >> package [
+
+	^ package ifNil: [ self methodClass package ]
+]
+
+{ #category : 'accessing' }
+OpalCompiler >> package: aPackage [
+	"The package the method belongs to. The method sees the extensions that this package defines or imports.
+	By default, it is the package of the class."
+
+	package := aPackage
 ]
 
 { #category : 'public access' }

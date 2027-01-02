@@ -78,27 +78,27 @@ ClassVariableTest >> testPossiblyUsingClasses [
 	| variable |
 
 	"this is a normal class var"
-	variable := CharacterScanner classVariableNamed: #CompositionStopConditions.
+	variable := SlotExampleVariableUser classVariableNamed: #ExampleVariable.
 
 	"it can be accessed from the class and the meta class"
-	self assert: (variable possiblyUsingClasses includes: CharacterScanner).
-	self assert: (variable possiblyUsingClasses includes: CharacterScanner class).
+	self assert: (variable possiblyUsingClasses includes: SlotExampleVariableUser).
+	self assert: (variable possiblyUsingClasses includes: SlotExampleVariableUser class).
 	"and subclasses"
-	self assert: (variable possiblyUsingClasses includes: CompositionScanner).
-	self assert: (variable possiblyUsingClasses includes: CompositionScanner class).
+	self assert: (variable possiblyUsingClasses includes: SlotExampleVariableUserSubclass).
+	self assert: (variable possiblyUsingClasses includes: SlotExampleVariableUserSubclass class).
 
 	"Pools are more complex"
-	variable := TextConstants classVariableNamed: #Basal.
+	variable := TestSharedPool classVariableNamed: #One.
 	self assert: variable isPoolVariable.
 	"same for pool var: class and meta class of the defining class"
-	self assert: (variable possiblyUsingClasses includes: TextConstants).
-	self assert: (variable possiblyUsingClasses includes: TextConstants class).
+	self assert: (variable possiblyUsingClasses includes: TestSharedPool).
+	self assert: (variable possiblyUsingClasses includes: TestSharedPool class).
 	"but in addition the all the users"
-	self assert: (variable possiblyUsingClasses includes: CharacterScanner).
-	self assert: (variable possiblyUsingClasses includes: CharacterScanner class).
+	self assert: (variable possiblyUsingClasses includes: SlotExampleVariableUser).
+	self assert: (variable possiblyUsingClasses includes: SlotExampleVariableUser class).
 	"and subclasses"
-	self assert: (variable possiblyUsingClasses includes: CompositionScanner).
-	self assert: (variable possiblyUsingClasses includes: CompositionScanner class)
+	self assert: (variable possiblyUsingClasses includes: SlotExampleVariableUserSubclass).
+	self assert: (variable possiblyUsingClasses includes: SlotExampleVariableUserSubclass class)
 ]
 
 { #category : 'tests' }
@@ -176,13 +176,13 @@ ClassVariableTest >> testUsingMethods [
 	| variable |
 	"The semantics of where to search is tested as part of #testPossiblyUsingClasses"
 
-	variable := CharacterScanner classVariableNamed: #CompositionStopConditions.
-	self assert: (variable usingMethods includes: CompositionScanner>>#setStopConditions).
+	variable := SlotExampleVariableUser classVariableNamed: #ExampleVariable.
+	self assert: (variable usingMethods includes: SlotExampleVariableUserSubclass>>#exampleVariable).
 
-	variable := TextConstants classVariableNamed: #DefaultMarginTabsArray.
+	variable := TestSharedPool classVariableNamed: #One.
 	self assert: variable isPoolVariable.
-	self assert: (variable usingMethods includes: TextConstants class>>#DefaultMarginTabsArray).
-	self assert: (variable usingMethods includes: TextStyle>>#newFontArray:)
+	self assert: (variable usingMethods includes: TestSharedPool class>>#initialize).
+	self assert: (variable usingMethods includes: SlotExampleVariableUser>>#one)
 ]
 
 { #category : 'tests - properties' }
@@ -200,6 +200,6 @@ ClassVariableTest >> testisPoolVariable [
 	| variable |
 	variable := SmalltalkImage classVariableNamed: #CompilerClass.
 	self deny: variable isPoolVariable.
-	variable := TextConstants classVariableNamed: #Basal.
+	variable := TestSharedPool classVariableNamed: #One.
 	self assert: variable isPoolVariable
 ]

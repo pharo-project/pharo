@@ -53,7 +53,7 @@ EpClassAddition >> fileOutEntryOn: aWriteStream [
 		exporter := CodeExporterV100 onStream: aWriteStream.
 		exporter writeClassDefinitionOf: realClass.
 		exporter writeClassCommentOf: realClass.
-		aWriteStream cr ]
+		aWriteStream nextPutAll: String newLine ]
 ]
 
 { #category : 'initialization' }

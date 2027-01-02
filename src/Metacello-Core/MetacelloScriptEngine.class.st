@@ -60,7 +60,7 @@ MetacelloScriptEngine >> ensureRecorded [
 	directive ifNotNil: [ ^ directive ].
 	self ensureResolved hasErrors ifTrue: [ MetacelloResolutionError signalFor: resolution ].
 	directive := self recordDirective.
-	MetacelloNotification signal: 'Load plan:' , String cr , directive printString.
+	MetacelloNotification signal: 'Load plan:' , String newLine , directive printString.
 	^ directive
 ]
 
@@ -157,6 +157,15 @@ MetacelloScriptEngine >> initialize [
 
 	super initialize.
 	specBuilder := MetacelloSpecBuilder new
+]
+
+{ #category : 'testing' }
+MetacelloScriptEngine >> isInImage: aPackageLoadDirective [
+	"Whether the image already has the package of aPackageLoadDirective: it comes from the Pharo version of the image itself, and it is loaded. Loading it again is slow, and would lose the changes made to it in the image. With ignoreImage the script asks to load everything again. When the script gives a Pharo version, its code may be different. In both cases the package is always loaded"
+
+	self ignoreImage ifTrue: [ ^ false ].
+	(self options includesKey: #pharoVersion) ifTrue: [ ^ false ].
+	^ aPackageLoadDirective isFromPharoVersion and: [ self packageOrganizer hasPackage: aPackageLoadDirective packageName ]
 ]
 
 { #category : 'actions api' }

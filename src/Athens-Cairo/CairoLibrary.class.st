@@ -13,33 +13,19 @@ Class {
 { #category : 'accessing - platform' }
 CairoLibrary >> macLibraryName [
 
-	^ FFIMacLibraryFinder findLibrary: 'libcairo.2.dylib'
+	^ FFIMacLibraryFinder findAnyLibrary: #('libcairo.2.dylib' 'libcairo.dylib')
 ]
 
 { #category : 'accessing - platform' }
 CairoLibrary >> unix32LibraryName [
-	"On different flavors of linux the path to library may differ
-	depending on OS distro or whether system is 32 or 64 bit.
-	Packages such as snapcraft can also change the path.
-	Look in a number of known locations, or LD_LIBRARY_PATH."
 
-	^ FFIUnix32LibraryFinder findLibrary: 'libcairo.so.2'
+	^ FFIUnix32LibraryFinder findAnyLibrary: #('libcairo.so.2' 'libcairo.so')
 ]
 
 { #category : 'accessing - platform' }
 CairoLibrary >> unix64LibraryName [
-	"On different flavors of linux the path to library may differ
-	depending on OS distro or whether system is 32 or 64 bit.
-	Packages such as snapcraft can also change the path.
-	Look in a number of known locations, or LD_LIBRARY_PATH."
 
-	^ FFIUnix64LibraryFinder findLibrary: 'libcairo.so.2'
-]
-
-{ #category : 'accessing - platform' }
-CairoLibrary >> unixLibraryName [
-	"Backward compatibility"
-	^ self unix32LibraryName
+	^ FFIUnix64LibraryFinder findAnyLibrary: #('libcairo.so.2' 'libcairo.so')
 ]
 
 { #category : 'versions' }

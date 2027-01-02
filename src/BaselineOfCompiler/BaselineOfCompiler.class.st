@@ -16,11 +16,6 @@ BaselineOfCompiler >> baseline: spec [
 
 	<baseline>
 	spec for: #common do: [
-		spec baseline: 'CollectionsTests' with: [
-			spec
-				className: 'BaselineOfCollections';
-				loads: #( 'Collections-Abstract-Tests' 'Collections-Unordered-Tests' 'Collections-Support-Tests' ) ].
-
 		spec baseline: 'Collections' with: [
 			spec
 				className: 'BaselineOfCollections';
@@ -29,7 +24,7 @@ BaselineOfCompiler >> baseline: spec [
 		spec baseline: 'KernelTests' with: [
 			spec
 				className: 'BaselineOfKernel';
-				loads: #( 'Kernel-Tests' 'System-Time-Tests' ) ].
+				loads: #( 'Kernel-Tests' ) ].
 
 		spec baseline: 'CoreTraits' with: [
 			spec
@@ -42,6 +37,8 @@ BaselineOfCompiler >> baseline: spec [
 				loads: #( 'Tests' ) ].
 
 		spec baseline: 'SystemVersion' with: [ spec loads: #( 'Core' ) ].
+
+		spec baseline: 'UIManager'.
 
 		spec
 			package: 'ClassDefinitionPrinters';
@@ -57,9 +54,11 @@ BaselineOfCompiler >> baseline: spec [
 			package: 'Deprecation' with: [ spec requires: #( 'AST-Core' 'ParseTreeRewriter' 'SystemVersion' ) ];
 			package: 'AST-Core';
 			package: 'OpalCompiler-Core' with: [ spec requires: #( 'AST-Core' 'Collections' ) ];
+			package: 'OpalCompiler-UI' with: [ spec requires: #( 'ClassDefinitionPrinters' 'OpalCompiler-Core' 'UIManager' ) ];
+			package: 'OpalCompiler-UI-Tests' with: [ spec requires: #( 'OpalCompiler-Tests' 'OpalCompiler-UI' ) ];
 			package: 'DebugInfo' with: [ spec requires: #( 'OpalCompiler-Core' ) ];
 			package: 'Kernel-Extended-Tests' with: [ spec requires: #( 'CoreTraits' 'Deprecation' 'KernelTests' 'OpalCompiler-Core' ) ];
-			package: 'Kernel-Tests-WithCompiler' with: [ spec requires: #( 'CollectionsTests' 'KernelTests' 'OpalCompiler-Core' ) ];
+			package: 'Kernel-Tests-WithCompiler' with: [ spec requires: #( 'OpalCompiler-Core' ) ];
 			package: 'AST-Core-Tests' with: [ spec requires: #( 'AST-Core' 'OpalCompiler-Core' 'ParseTreeRewriter' ) ];
 			package: 'OpalCompiler-Tests'
 			with: [ spec requires: #( 'AST-Core' 'AST-Core-Tests' 'OpalCompiler-Core' 'ParseTreeRewriter' ) ];
@@ -72,5 +71,7 @@ BaselineOfCompiler >> baseline: spec [
 				'DebugInfo'. 'OpalCompiler-Core'. 'ParseTreeRewriter'. 'Deprecation' };
 			group: 'Tests'
 			with: { 'Kernel-Extended-Tests'. 'Kernel-Tests-WithCompiler'. 'AST-Core-Tests'. 'OpalCompiler-Tests'. 'DebugInfo-Tests'.
-				'CodeImport-Tests'. 'CodeExport-Tests' } ]
+				'CodeImport-Tests'. 'CodeExport-Tests' };
+			group: 'UI' with: #( 'OpalCompiler-UI' );
+			group: 'UITests' with: #( 'OpalCompiler-UI-Tests' ) ]
 ]

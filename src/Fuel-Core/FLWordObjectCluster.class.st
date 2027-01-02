@@ -31,9 +31,13 @@ FLWordObjectCluster >> materializeInstanceWith: aDecoder [
 
 	aDecoder nextEncodedWordsInto: inst.
 
-	^ aDecoder isBigEndian = EndianDetector isBigEndian asBit
-	  ifTrue: [ inst ]
-	  ifFalse: [ self swapBytesOf: inst ]
+	aDecoder isBigEndian = EndianDetector isBigEndian asBit
+	  ifFalse: [ self swapBytesOf: inst ].
+
+	"A symbol is unique in the image. Look it up with a string, because two different symbols are never equal."
+	^ inst isSymbol
+	  ifTrue: [ inst asString asSymbol ]
+	  ifFalse: [ inst ]
 ]
 
 { #category : 'serialize/materialize' }

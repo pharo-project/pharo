@@ -92,6 +92,7 @@ ReRenamePackageRefactoring >> renameManifestClass [
 	|refactoring manifest|
 	manifest := package realPackage packageManifestOrNil.
 	manifest ifNotNil: [
+	self renamePackageInManifest: manifest.
 	refactoring := ReRenameClassRefactoring
 		model: self model
 		rename: manifest name
@@ -102,4 +103,18 @@ ReRenamePackageRefactoring >> renameManifestClass [
 { #category : 'transforming' }
 ReRenamePackageRefactoring >> renamePackage [
 	self model renamePackage: package to: newName
+]
+
+{ #category : 'transforming' }
+ReRenamePackageRefactoring >> renamePackageInManifest: aManifest [
+	"The manifest names its package where a critique about the package itself is banned. RGPackage is the old name of RGPackageDefinition, see TheManifestBuilder>>#definitionClassFor:"
+
+	| manifestClass |
+	manifestClass := self model classFor: aManifest class.
+	#( #RGPackageDefinition #RGPackage ) do: [ :definition |
+		| replacer |
+		replacer := self parseTreeRewriterClass
+			            replaceLiteral: { definition. { packageName } }
+			            with: { definition. { newName } }.
+		manifestClass selectors do: [ :selector | self convertMethod: selector for: manifestClass using: replacer ] ]
 ]

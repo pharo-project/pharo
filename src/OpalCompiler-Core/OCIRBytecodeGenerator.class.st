@@ -506,11 +506,12 @@ OCIRBytecodeGenerator >> pushFullBlockClosure: fullBlock [
 	| numCopied |
 	numCopied := fullBlock copiedValues size.
 	numCopied timesRepeat: [ stack pop ].
+	fullBlock receiverOnStack ifTrue: [ stack pop ].
 	stack push.
 	encoder
 		genPushFullClosure: (self literalIndexOf: fullBlock compiledBlock)
 		numCopied: numCopied
-		receiverOnStack: false
+		receiverOnStack: fullBlock receiverOnStack
 		outerContextNeeded: fullBlock outerContextNeeded
 ]
 

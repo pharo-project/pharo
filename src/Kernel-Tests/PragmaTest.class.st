@@ -36,6 +36,23 @@ PragmaTest >> testAllNamed [
 	self assert: (Pragma allNamed: #nonExistingPragma) isEmpty
 ]
 
+{ #category : 'tests - cache' }
+PragmaTest >> testAllNamedIgnoresMethodsOfRemovedClasses [
+	"A removed class keeps its methods, but they are no longer part of the system."
+
+	| classFactory class pragmaName |
+	classFactory := ClassFactoryForTestCase environment: SystemEnvironment new.
+	[
+	class := classFactory newClass.
+	pragmaName := ('pragmaOf' , class name) asSymbol.
+	class compile: 'methodOfRemovedClass <' , pragmaName , '>'.
+	class classSide compile: 'classMethodOfRemovedClass <' , pragmaName , '>'.
+	self assert: (Pragma allNamed: pragmaName) size equals: 2.
+	classFactory delete: class.
+	self assertEmpty: (Pragma allNamed: pragmaName) ]
+		ensure: [ classFactory cleanUp ]
+]
+
 { #category : 'tests' }
 PragmaTest >> testArgumentAt [
 	| pragma |

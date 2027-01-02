@@ -54,6 +54,8 @@ FreeTypeFontProvider class >> initialize [
 	"Ensure that other classes have also been initialized by forcefully initializing them now.
 	 It then does not matter which order they are initialized in during the package load"
 	FT2Constants initialize.
+	"The scan of the system fonts, below, calls the FreeType library"
+	FT2FFILibrary initialize.
 	FreeTypeCache initialize.
 	FreeTypeCacheConstants initialize.
 	FreeTypeSettings initialize.

@@ -671,6 +671,18 @@ FileSystemTest >> testReadStreamIfAbsent [
 ]
 
 { #category : 'tests - streams' }
+FileSystemTest >> testReadStreamOfDirectory [
+	| directory |
+	self markForCleanup: (directory := filesystem workingDirectory / 'plonk').
+	directory createDirectory.
+	{ [ directory binaryReadStream ]. [ directory readStream ] } do: [ :block |
+		self
+			should: block
+			raise: FileException
+			withExceptionDo: [ :error | self assert: (error messageText includesSubstring: 'plonk') ] ]
+]
+
+{ #category : 'tests - streams' }
 FileSystemTest >> testReadingAfterWriting [
 	| reference stream |
 	self markForCleanup: (reference := filesystem workingDirectory / 'griffle').
@@ -687,6 +699,23 @@ FileSystemTest >> testReferenceTo [
 	"use a relative path since absolute path behavior differs on mac, linux vs win native filesystems"
 	path := Path * 'a' / 'b'.
 	self assert: (filesystem referenceTo: 'a/b') path equals: path
+]
+
+{ #category : 'tests' }
+FileSystemTest >> testResolveEmptyCollectionThatIsNotAString [
+
+	| reference |
+	reference := filesystem / 'griffle'.
+	self should: [ reference resolve: #[  ] ] raise: MessageNotUnderstood.
+	self should: [ reference resolve: '' asText ] raise: MessageNotUnderstood
+]
+
+{ #category : 'tests' }
+FileSystemTest >> testResolveEmptyString [
+	| reference |
+	reference := filesystem / 'griffle'.
+	self assert: (reference resolve: '') equals: reference.
+	self assert: (filesystem root resolve: '') equals: filesystem root
 ]
 
 { #category : 'tests' }
@@ -709,6 +738,24 @@ FileSystemTest >> testRootIsDirectory [
 { #category : 'tests' }
 FileSystemTest >> testRootIsNotAFile [
 	self deny: (filesystem isFile: Path root)
+]
+
+{ #category : 'tests' }
+FileSystemTest >> testSlashEmptyString [
+	| reference |
+	reference := filesystem / 'griffle'.
+	self assert: reference / '' equals: reference.
+	self assert: reference / '' / 'plonk' equals: reference / 'plonk'.
+	self assert: filesystem / '' equals: filesystem root
+]
+
+{ #category : 'tests' }
+FileSystemTest >> testWithoutExtensionOfFileWithOnlyAnExtension [
+
+	| reference |
+	reference := filesystem / 'plonk' / '.griffle'.
+	self assert: reference withoutExtension equals: reference.
+	self assert: (filesystem / 'plonk' / 'a.griffle') withoutExtension equals: filesystem / 'plonk' / 'a'
 ]
 
 { #category : 'tests' }

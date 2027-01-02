@@ -906,7 +906,7 @@ OCParserTest >> testIsA [
 	| nodes types |
 	nodes := Bag new.
 	types := Set new.
-	#(#(#isAssignment 1) #(#isBlock 1) #(#isCascade 1) #(#isLiteralNode 2) #(#isMessage 3) #(#isMethod 1) #(#isReturn 1) #(#isSequence 2) #(#isValue 15) #(#isVariable 7) #(#isUsedAsReturnValue 10) #(#isEssential 12) #(#hasParentheses 1) #(#isBinary 0) #(#isPrimitive 0) #(#isImmediateNode 10) #(#isWrite 1) #(#isRead 3))
+	#(#(#isAssignment 1) #(#isBlock 1) #(#isCascade 1) #(#isLiteralNode 2) #(#isMessage 3) #(#isMethod 1) #(#isReturn 1) #(#isSequence 2) #(#isValue 14) #(#isVariable 6) #(#isUsedAsReturnValue 9) #(#isEssential 11) #(#hasParentheses 1) #(#isBinary 0) #(#isPrimitive 0) #(#isImmediateNode 9) #(#isWrite 1) #(#isRead 2))
 		do: [ :each |
 			each last timesRepeat: [ nodes add: each first ].
 			types add: each first ].
@@ -1107,12 +1107,12 @@ OCParserTest >> testModifying [
 	self
 		assertEmpty:
 			(tree argumentNames asSet
-				removeAll: #('a' 'b');
+				removeAll: #(#a #b);
 				yourself).
 	self
 		assertEmpty:
 			(tree allDefinedVariables asSet
-				removeAll: #('a' 'b' 'd');
+				removeAll: #(#a #b #d);
 				yourself).
 	tree := self parserClass parseExpression: 'self foo: 0'.
 	tree selector: (OCSelectorNode value: #+).
@@ -1140,7 +1140,8 @@ OCParserTest >> testNodesDo [
 	| size |
 	size := 0.
 	self treeWithEverything nodesDo: [ :e | size := size + 1 ].
-	self assert: size equals: 19
+	"The receiver of the cascade temps foo; foo is reached once"
+	self assert: size equals: 18
 ]
 
 { #category : 'tests - Number' }
@@ -2073,11 +2074,11 @@ OCParserTest >> testVariableCollections [
 	| tree aNode |
 	tree := self parsedTestMethod.
 	aNode := tree whichNodeIsContainedBy: (112 to: 112).
-	self assert: aNode blockVariables asSortedCollection asArray equals: #('arg1').
-	self assert: aNode temporaryVariables asSortedCollection asArray equals: #('b').
-	self assert: tree allDefinedVariables asSortedCollection asArray equals: #('a' 'arg1' 'b').
-	self assert: tree allArgumentVariables asSortedCollection asArray equals: #('a' 'arg1').
-	self assert: tree allTemporaryVariables asSortedCollection asArray equals: #('b').
+	self assert: aNode blockVariables asSortedCollection asArray equals: #(#arg1).
+	self assert: aNode temporaryVariables asSortedCollection asArray equals: #(#b).
+	self assert: tree allDefinedVariables asSortedCollection asArray equals: #(#a #arg1 #b).
+	self assert: tree allArgumentVariables asSortedCollection asArray equals: #(#a #arg1).
+	self assert: tree allTemporaryVariables asSortedCollection asArray equals: #(#b).
 ]
 
 { #category : 'tests' }
@@ -2085,11 +2086,11 @@ OCParserTest >> testWhichNodeIsContainedByReturnsCorrectVariableNodes [
 	| tree aNode bNode arg1Node |
 	tree := self parsedTestMethod.
 	aNode := tree whichNodeIsContainedBy: (112 to: 112).
-	self assert: aNode name equals: 'a'.
+	self assert: aNode name equals: #a.
 	bNode := tree whichNodeIsContainedBy: (119 to: 119).
-	self assert: bNode name equals: 'b'.
+	self assert: bNode name equals: #b.
 	arg1Node := tree whichNodeIsContainedBy: (102 to: 105).
-	self assert: arg1Node name equals: 'arg1'.
+	self assert: arg1Node name equals: #arg1.
 ]
 
 { #category : 'tests' }

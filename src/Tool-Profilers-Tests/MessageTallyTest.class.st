@@ -66,6 +66,17 @@ MessageTallyTest >> testSmokeTestExampleSpyForSeconds [
 				thenDo: #delete ]
 ]
 
+{ #category : 'tests' }
+MessageTallyTest >> testSpyOnToFileNamedUsesPlatformLineEndings [
+
+	| file |
+	file := FileSystem memory workingDirectory / 'report.txt'.
+	MessageTally spyOn: [ 20 milliSeconds wait ] toFileNamed: file reportOtherProcesses: false.
+
+	self assert: (file contents includesSubstring: '**Memory**' , OSPlatform current lineEnding).
+	self assert: file contents equals: file contents withPlatformLineEndings
+]
+
 { #category : 'tallying' }
 MessageTallyTest >> testTallySends [
 	| tally thisMethod allProcesses processUsedByTally tallyForPrintString tallyForPrintStringBase blockToTest|

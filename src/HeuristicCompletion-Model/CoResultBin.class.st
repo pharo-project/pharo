@@ -14,6 +14,8 @@ CoSubsequenceBin instanceOnMistypedDegree
 ## Design Rationale
 
 - I hold no token: the filter is passed with each request, so the same bin can judge entries for the token being typed while the fetchers are being narrowed.
+- My settings are mine: a bin copies the defaults of its class when it is created. Two result sets can then match differently, for example the one of the code editor and the one of a search tool.
+- I say whether I can accept a name that does not begin with the token (`matchesBeyondPrefix`), so that a fetcher knows, through its filter, how far it can narrow its search.
 
 ## Usage
 
@@ -86,6 +88,13 @@ CoResultBin >> insert: anEntry score: aScore before: aBlock [
 	index = 0
 		ifTrue: [ results addLast: anEntry ]
 		ifFalse: [ results add: anEntry beforeIndex: index ]
+]
+
+{ #category : 'testing' }
+CoResultBin >> matchesBeyondPrefix [
+	"Answer whether I can accept a name that does not begin with the token. Only its first letter is then sure. The answer does not depend on the size of the token: the fetchers are narrowed while it grows."
+
+	^ false
 ]
 
 { #category : 'accessing' }

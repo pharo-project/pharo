@@ -112,6 +112,27 @@ RBAbstractEnvTestCase >> modelOnClasses: aCollection [
 		  (RBClassEnvironment classes: aCollection)
 ]
 
+{ #category : 'utilities' }
+RBAbstractEnvTestCase >> modelOnTestClasses [
+
+	^ self modelOnTestClassesAnd: #(  )
+]
+
+{ #category : 'utilities' }
+RBAbstractEnvTestCase >> modelOnTestClassesAnd: aCollection [
+	"The model answers nil for a class outside of its environment. So I add the superclasses, and TraitedClass, which defines the class side methods of the classes with traits."
+
+	| classes |
+	classes := (self packageNamesOfTestClasses flatCollect: [ :each | (self packageOrganizer packageNamed: each) definedClasses ]) , aCollection , { TraitedClass }.
+	^ self modelOnClasses: (classes flatCollectAsSet: [ :each | each withAllSuperclasses ])
+]
+
+{ #category : 'utilities' }
+RBAbstractEnvTestCase >> modelOnWholeImage [
+
+	^ self defaultNamespaceClass new
+]
+
 { #category : 'mocking helpers' }
 RBAbstractEnvTestCase >> modelWithoutRealClasses: aColOfClasses [
 
@@ -128,6 +149,12 @@ RBAbstractEnvTestCase >> modelWithoutRealClasses: aColOfClasses [
 	^ newModel
 
 	
+]
+
+{ #category : 'utilities' }
+RBAbstractEnvTestCase >> packageNamesOfTestClasses [
+
+	^ #( 'Refactoring-DataForTesting' 'Refactoring-Transformations-Tests' )
 ]
 
 { #category : 'actions' }

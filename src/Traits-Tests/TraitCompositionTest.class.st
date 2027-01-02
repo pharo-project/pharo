@@ -44,6 +44,16 @@ TraitCompositionTest >> testClassMethodsTakePrecedenceOverTraitsMethods [
 		equals: 'm11 ^41'
 ]
 
+{ #category : 'tests - enquiries' }
+TraitCompositionTest >> testCompositionElementSelectorsHasNoDuplicates [
+
+	| selectors |
+	"t4 uses t1 and t2 and locally overrides #m11"
+	selectors := self t4 asTraitComposition selectors.
+	self assert: selectors size equals: selectors asSet size.
+	self assert: (selectors occurrencesOf: #m11) equals: 1
+]
+
 { #category : 'tests - basic' }
 TraitCompositionTest >> testCompositionFromArray [
 	| composition |
@@ -64,6 +74,38 @@ TraitCompositionTest >> testEmptyTrait [
 
 	self assertEmpty: composition.
 	self assertEmpty: composition traits
+]
+
+{ #category : 'tests' }
+TraitCompositionTest >> testEqualsComparesAliases [
+
+	self deny: self t1 @ { (#first -> #m11) } equals: self t1 @ { (#second -> #m11) }.
+	self assert: self t1 @ { (#first -> #m11) } equals: self t1 @ { (#first -> #m11) }.
+	self assert: (self t1 @ { (#first -> #m11) }) hash equals: (self t1 @ { (#first -> #m11) }) hash
+]
+
+{ #category : 'tests' }
+TraitCompositionTest >> testEqualsComparesExclusions [
+
+	self deny: self t1 - { #m11 } equals: self t1 - { #m12 }.
+	self assert: self t1 - { #m11. #m12 } equals: self t1 - { #m12. #m11 }.
+	self assert: (self t1 - { #m11. #m12 }) hash equals: (self t1 - { #m12. #m11 }) hash
+]
+
+{ #category : 'tests' }
+TraitCompositionTest >> testEqualsComparesPrecedence [
+
+	self deny: (self t1 + self t2 withPrecedenceOf: self t1) equals: (self t1 + self t2 withPrecedenceOf: self t2).
+	self assert: (self t1 + self t2 withPrecedenceOf: self t1) equals: (self t1 + self t2 withPrecedenceOf: self t1)
+]
+
+{ #category : 'tests' }
+TraitCompositionTest >> testEqualsComparesRemovedAndRenamedSlots [
+
+	self deny: self t1 -- #( first ) equals: self t1 -- #( second ).
+	self assert: self t1 -- #( first second ) equals: self t1 -- #( second first ).
+	self deny: self t1 @@ { (#first -> #renamed) } equals: self t1 @@ { (#first -> #other) }.
+	self assert: self t1 @@ { (#first -> #renamed) } equals: self t1 @@ { (#first -> #renamed) }
 ]
 
 { #category : 'tests - basic' }

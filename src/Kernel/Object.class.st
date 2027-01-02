@@ -1165,7 +1165,7 @@ Object >> longPrintOn: aStream limitedTo: sizeLimit indent: indent [
 		 tab;
 		 nextPutAll:
 			((self instVarAt: index) printStringLimitedTo: (sizeLimit -3 -title size max: 1));
-		 cr]
+		 newLine]
 ]
 
 { #category : 'printing' }

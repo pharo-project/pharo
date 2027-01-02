@@ -31,6 +31,12 @@ RxsLookaround >> bePositive [
 	positive := true
 ]
 
+{ #category : 'testing' }
+RxsLookaround >> canConsumeNothing [
+
+	^ true
+]
+
 { #category : 'accessing' }
 RxsLookaround >> dispatchTo: aBuilder [
 	"Inform the matcher of the kind of the node, and it
@@ -42,6 +48,11 @@ RxsLookaround >> dispatchTo: aBuilder [
 RxsLookaround >> initializePiece: anRsxPiece [
 	super initialize.
 	piece := anRsxPiece
+]
+
+{ #category : 'testing' }
+RxsLookaround >> isPositive [
+	^ positive
 ]
 
 { #category : 'accessing' }

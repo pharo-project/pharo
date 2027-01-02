@@ -807,6 +807,19 @@ FloatTest >> testNaNCompare [
 		self assert: (comp2 ~= theNaN) description: warningMessage]
 ]
 
+{ #category : 'tests - converting' }
+FloatTest >> testNegativeIntegerAsFloat [
+	"a negative integer is rounded like its magnitude, to nearest even"
+
+	self deny: -16r1FFFFFFFFFFFF0801 asFloat equals: -16r1FFFFFFFFFFFF0800 asFloat.
+	self deny: -16r1FFFFFFFFFFFF0802 asFloat equals: -16r1FFFFFFFFFFFF0800 asFloat.
+	self assert: -16r1FFFFFFFFFFF1F800 asFloat equals: -16r1FFFFFFFFFFF20000 asFloat.	"nearest even has the greater magnitude"
+	self assert: -16r1FFFFFFFFFFFF0800 asFloat equals: -16r1FFFFFFFFFFFF0000 asFloat.	"nearest even has the smaller magnitude"
+	self assert: -16r1FFFFFFFFFFFF07FF asFloat equals: -16r1FFFFFFFFFFFF0000 asFloat.	"just before the tie"
+	self assert: -16r1FFFFFFFFFFFF0801 asFloat equals: -16r1FFFFFFFFFFFF1000 asFloat.	"just after the tie"
+	self assert: -6716725894592870917 asFloat equals: 6716725894592870917 asFloat negated
+]
+
 { #category : 'tests - zero behavior' }
 FloatTest >> testNegativeZeroAbs [
 

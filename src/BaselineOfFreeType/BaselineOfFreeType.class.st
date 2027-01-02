@@ -20,14 +20,15 @@ BaselineOfFreeType >> baseline: spec [
 				baseline: 'UnifiedFFI' with: [ spec loads: #minimal ];
 				baseline: 'Display' with: [ spec loads: #Core ];
 				baseline: 'Fonts' with: [ spec loads: #Core ];
-				baseline: 'ZincCharacterEncoding' with: [ spec loads: #Core ].
+				baseline: 'ZincCharacterEncoding' with: [ spec loads: #Core ];
+				baseline: 'MorphicWidgets'.
 
 			spec
 				package: 'FreeType' with: [ spec requires: #( 'UnifiedFFI' 'Display' 'Fonts' ) ];
 				package: 'FreeType-Graphics' with: [ spec requires: #( 'FreeType' 'ZincCharacterEncoding' ) ];
 				package: 'EmbeddedFreeType' with: [ spec requires: #( 'FreeType' 'ZincCharacterEncoding' ) ];
 				package: 'EmbeddedFreeType-Tests' with: [ spec requires: #( 'EmbeddedFreeType' ) ];
-				package: 'FreeType-Tests' with: [ spec requires: #( 'FreeType-Graphics' 'EmbeddedFreeType' ) ].
+				package: 'FreeType-Tests' with: [ spec requires: #( 'FreeType-Graphics' 'EmbeddedFreeType' 'MorphicWidgets' ) ].
 
 			"FreeTypeFont renders its glyphs with FreeType-Graphics, so the core needs it"
 			spec

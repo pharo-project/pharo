@@ -39,6 +39,6 @@ ReSingleAssignmentCondition >> violationMessageOn: aStream [
 	aStream
 		nextPutAll: 'There are multiple assignments to the variable: ';
 		nextPutAll: variableName;
-		cr;
+		newLine;
 		nextPutAll: 'Reduce the selection or modify the code to only assign the variable once.'
 ]

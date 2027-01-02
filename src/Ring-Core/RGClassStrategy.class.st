@@ -113,7 +113,7 @@ RGClassStrategy >> classVariableDefinitionString [
 				special := global needsFullDefinition]
 			separatedBy: [
 				str nextPutAll: ' . '.
-				special ifTrue: [ str cr;tab;tab;tab;tab ]].
+				special ifTrue: [ str newLine;tab;tab;tab;tab ]].
 		str nextPutAll: ' }'. ]
 ]
 
@@ -221,41 +221,48 @@ RGClassStrategy >> definition [
 
 		  self layout isFixedLayout ifFalse: [
 			  aStream
-				  crtab;
+				  newLine;
+				  tab;
 				  nextPutAll: 'layout: ';
 				  nextPutAll: self layout layoutName;
 				  nextPutAll: ';' ].
 
 		  self owner hasTraitComposition ifTrue: [
 			  aStream
-				  crtab;
+				  newLine;
+				  tab;
 				  nextPutAll: 'traits: ';
 				  nextPutAll: self owner traitCompositionString;
 				  nextPut: $; ].
 		  aStream
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'slots: ';
 			  nextPutAll: self owner slotDefinitionString;
 			  nextPut: $;.
 		  aStream
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'sharedVariables: ';
 			  nextPutAll: self owner classVariableDefinitionString;
 			  nextPut: $;.
 		  self owner sharedPools ifNotEmpty: [
 			  aStream
-				  crtab;
+				  newLine;
+				  tab;
 				  nextPutAll: 'sharedPools: ';
 				  nextPutAll: self owner sharedPoolsDefinitionString;
 			  nextPut: $;. ].
 		  self owner packageTag ifNotNil: [ :tag |
 			  aStream
-				  crtab;
+				  newLine;
+				  tab;
 				  nextPutAll: 'tag: ';
 				  print: tag;
 				  nextPut: $; ].
 		  aStream
-			  crtab;
+			  newLine;
+			  tab;
 			  nextPutAll: 'package: ';
 			  print: self owner package name ]
 ]
