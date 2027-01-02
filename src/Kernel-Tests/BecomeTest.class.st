@@ -120,6 +120,59 @@ BecomeTest >> testBecomeForwardIdentityHash [
 ]
 
 { #category : 'tests' }
+BecomeTest >> testBecomeForwardToCharacter [
+
+	| object holder |
+	object := Object new.
+	holder := Array with: object.
+	object becomeForward: $a.
+	self assert: holder first equals: $a
+]
+
+{ #category : 'tests' }
+BecomeTest >> testBecomeForwardToNilAndBooleans [
+
+	{ nil. true. false } do: [ :target |
+		| object holder |
+		object := Object new.
+		holder := Array with: object.
+		object becomeForward: target.
+		self assert: holder first identicalTo: target ]
+]
+
+{ #category : 'tests' }
+BecomeTest >> testBecomeForwardToReadOnlyObject [
+
+	| object target holder |
+	object := Object new.
+	target := 'readonly' copy.
+	target beReadOnlyObject.
+	holder := Array with: object.
+	object becomeForward: target.
+	self assert: holder first identicalTo: target
+]
+
+{ #category : 'tests' }
+BecomeTest >> testBecomeForwardToSmallFloat [
+
+	| object holder |
+	object := Object new.
+	holder := Array with: object.
+	object becomeForward: 1.5.
+	self assert: holder first equals: 1.5
+]
+
+{ #category : 'tests' }
+BecomeTest >> testBecomeForwardToSmallInteger [
+
+	| object holder |
+	object := Object new.
+	holder := Array with: object.
+	object becomeForward: 101.
+	self assert: holder first equals: 101
+]
+
+{ #category : 'tests' }
 BecomeTest >> testBecomeHash [
 
 	| a b c d ha hb |
