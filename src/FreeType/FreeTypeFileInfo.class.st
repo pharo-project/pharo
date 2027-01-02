@@ -112,5 +112,5 @@ FreeTypeFileInfo >> printOn: aStream [
 		nextPutAll: ' ',(fixedWidth ifTrue:['Monospaced'] ifFalse:['']);
 		nextPutAll: ' ',(stretchValue asString);
 		nextPutAll: ' ',(weightValue asString);
-		nextPutAll: String newLine
+		newLine
 ]

@@ -773,16 +773,16 @@ LogicalFont >> pointSize: aNumber [
 LogicalFont >> printOn: aStream [
 	super printOn: aStream.
 	aStream
-		nextPutAll: String newLine;
+		newLine;
 		nextPutAll: ' familyName: ';
 		print: familyName ;
-		nextPutAll: String newLine;
+		newLine;
 		nextPutAll: ' emphasis: ';
 		print: emphasis ;
-		nextPutAll: String newLine;
+		newLine;
 		nextPutAll: ' pointSize: ';
 		print: pointSize ;
-		nextPutAll: String newLine;
+		newLine;
 		nextPutAll: ' realFont: ';
 		print: realFont ;
 		nextPutAll: ' weight: ';

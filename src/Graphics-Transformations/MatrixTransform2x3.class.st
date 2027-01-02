@@ -328,11 +328,11 @@ MatrixTransform2x3 >> printOn: aStream [
 	aStream
 		nextPutAll: self class name;
 		nextPut: $(;
-		nextPutAll: String newLine;
+		newLine;
 		print: self a11; tab; print: self a12; tab; print: self a13;
-		nextPutAll: String newLine;
+		newLine;
 		print: self a21; tab; print: self a22; tab; print: self a23;
-		nextPutAll: String newLine;
+		newLine;
 		nextPut:$)
 ]
 

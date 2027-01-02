@@ -35,7 +35,7 @@ WeakActionSequence >> printOn: aStream [
 	aStream nextPutAll: '#('.
 	self
 		do: [:each | each printOn: aStream]
-		separatedBy: [aStream nextPutAll: String newLine].
+		separatedBy: [aStream newLine].
 	aStream nextPut: $)
 ]
 

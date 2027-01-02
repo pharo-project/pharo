@@ -57,6 +57,6 @@ MetacelloVersionLoadDirective >> printOn: aStream indent: indent [
 
 	super printOn: aStream indent: indent.
 	self loadDirectives do: [ :each |
-		aStream nextPutAll: String newLine.
+		aStream newLine.
 		each printOn: aStream indent: indent + 1 ]
 ]

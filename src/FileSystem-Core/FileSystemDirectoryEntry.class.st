@@ -305,14 +305,14 @@ FileSystemDirectoryEntry >> printAttributeNamed: attributeName on: aStream [
 		<< ':';
 		tab.
 	self printAttribute: attributeName on: aStream.
-	aStream nextPutAll: String newLine
+	aStream newLine
 ]
 
 { #category : 'printing' }
 FileSystemDirectoryEntry >> printLongFormOn: aStream [
 
 	reference path printOn: aStream.
-	aStream nextPutAll: String newLine.
+	aStream newLine.
 	self
 		printAttributeNamed: #accessTime on: aStream;
 		printAttributeNamed: #modificationTime on: aStream;

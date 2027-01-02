@@ -218,7 +218,7 @@ ByteArray >> hexDumpOn: aStream max: maxBytes [
 		[ch isNotNil and: [ i < maxBytes ]] whileTrue: [
 			remainder := i \\ 16.
 			remainder = 0 ifTrue: [
-				i = 0 ifFalse: [ aStream nextPutAll: String newLine ].
+				i = 0 ifFalse: [ aStream newLine ].
 				aStream
 					<< (i printPaddedWith: $0 to: 8 base: 16);
 					<< '  '.
@@ -245,9 +245,9 @@ ByteArray >> hexDumpOn: aStream max: maxBytes [
 			(16 - remainder timesRepeat: [ aStream nextPut: Character space ]).
 			aStream
 				<< '|' ].
-		aStream nextPutAll: String newLine.
+		aStream newLine.
 		self size > maxBytes ifTrue:
-			[ aStream nextPutAll: '  ... truncated ...'; nextPutAll: String newLine ] ]
+			[ aStream nextPutAll: '  ... truncated ...'; newLine ] ]
 ]
 
 { #category : 'accessing' }

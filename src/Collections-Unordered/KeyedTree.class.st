@@ -145,12 +145,12 @@ KeyedTree >> putFormattedTextOn: aStream level: indentLevel indentString: aStrin
 		aStream nextPutAll: k printString.
 		v := self at: k.
 		(v isKindOf: self class)
-			ifTrue: [aStream nextPutAll: String newLine.
+			ifTrue: [aStream newLine.
 					v putFormattedTextOn: aStream level: indentLevel + 1 indentString: aString]
 			ifFalse: [aStream
 						nextPutAll: ' : ';
 						nextPutAll: v printString.
-					aStream nextPutAll: String newLine]]
+					aStream newLine]]
 ]
 
 { #category : 'printing' }
@@ -163,7 +163,7 @@ KeyedTree >> putFormattedTextOn: aStream withDescriptions: aKeyedTree level: ind
 		aStream nextPutAll: k printString.
 		v := self at: k.
 		(v isKindOf: self class)
-			ifTrue: [aStream nextPutAll: String newLine.
+			ifTrue: [aStream newLine.
 					v
 						putFormattedTextOn: aStream
 						withDescriptions: (aKeyedTree at: k ifAbsent: [self class new])
@@ -174,7 +174,7 @@ KeyedTree >> putFormattedTextOn: aStream withDescriptions: aKeyedTree level: ind
 						nextPutAll: v printString;
 						tab; tab;
 						nextPutAll: (aKeyedTree at: k ifAbsent: ['nondescript']) printString.
-					aStream nextPutAll: String newLine]]
+					aStream newLine]]
 ]
 
 { #category : 'removing' }

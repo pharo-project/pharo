@@ -33,7 +33,7 @@ ClapValidationErrorPrinter >> printDelimiterLine [
 
 	writeStream
 		<< '--------------------';
-		nextPutAll: String newLine
+		newLine
 ]
 
 { #category : 'printing' }
@@ -46,7 +46,7 @@ ClapValidationErrorPrinter >> printOn: aStream [
 		aStream
 			nextPutAll: 'Error: ';
 			nextPutAll: problem description;
-			nextPutAll: String newLine ].
+			newLine ].
 	self printDelimiterLine.
 	self printCommandHelp
 ]

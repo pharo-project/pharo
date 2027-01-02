@@ -583,14 +583,14 @@ ExternalType >> printStructureFieldStartingAt: initialSpecIndex withName: name i
 			nextPutAll: ' {'.
 		 subStructureClassBinding value fields withIndexDo:
 			[:tuple :i|
-			aStream nextPutAll: String newLine.
+			aStream newLine.
 			next := self printStructureFieldStartingAt: next
 						withName: tuple first
 						inClass: subStructureClassBinding value
 						on: aStream
 						indent: indent + 1.
 			aStream nextPut: $;].
-		 aStream nextPutAll: String newLine; tab: indent; nextPut: $}.
+		 aStream newLine; tab: indent; nextPut: $}.
 		 name ifNotNil: [aStream space; nextPutAll: name].
 		 self assert: (next - 1 = compiledSpec size or: [(compiledSpec at: next) = FFIFlagStructure]).
 		 ^next <= compiledSpec size ifTrue: [next + 1] ifFalse: [next]].
@@ -615,14 +615,14 @@ ExternalType >> printTypedefOn: s [
 				nextPutAll: ' {'.
 			 referentClass fields withIndexDo:
 				[:tuple :i|
-				s nextPutAll: String newLine.
+				s newLine.
 				next := self printStructureFieldStartingAt: next
 							withName: tuple first
 							inClass: referentClass
 							on: s
 							indent: 1.
 				s nextPut: $;].
-			 s nextPutAll: String newLine; nextPutAll: '} '.
+			 s newLine; nextPutAll: '} '.
 			 self assert: (next - 1 = compiledSpec size or: [(compiledSpec at: next) = FFIFlagStructure])]
 		ifFalse:
 			[self printAtomicType: compiledSpec first on: s].

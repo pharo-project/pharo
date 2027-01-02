@@ -363,7 +363,7 @@ ColorForm >> storeOn: aStream [
 	aStream nextPut: $(.
 	super storeOn: aStream.
 	aStream
-		nextPutAll: String newLine;
+		newLine;
 		tab;
 		nextPutAll: 'colorsFromArray: #('.
 	self colors do: [:color |

@@ -95,5 +95,5 @@ FreeTypeEmbeddedFileInfo >> printOn: aStream [
 			print: stretchValue;
 			nextPutAll: ' ';
 			print: weightValue;
-			nextPutAll: String newLine
+			newLine
 ]

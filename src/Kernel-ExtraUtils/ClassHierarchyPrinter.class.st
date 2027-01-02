@@ -131,7 +131,7 @@ ClassHierarchyPrinter class >> forClass: aClass [
 
 { #category : 'public api' }
 ClassHierarchyPrinter >> cr [
-	stream nextPutAll: String newLine
+	stream newLine
 ]
 
 { #category : 'configuration' }
@@ -215,7 +215,7 @@ ClassHierarchyPrinter >> printClass: aClass [
 									do: [ :iv | stream nextPutAll:  iv asString ]
 									separatedBy: [ stream space ].
 								stream  nextPutAll: ' )' ] ].
-	stream nextPutAll: String newLine
+	stream newLine
 ]
 
 { #category : 'printing' }
@@ -252,7 +252,7 @@ ClassHierarchyPrinter >> printSuperclasses [
 		reverseDo: [ :aClass |
 			self printClass: aClass.
 			index := index + 1 ].
-	stream nextPutAll: String newLine.	"to spot the requested class."
+	stream newLine.	"to spot the requested class."
 ]
 
 { #category : 'initialization' }

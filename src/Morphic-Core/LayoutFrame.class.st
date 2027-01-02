@@ -329,19 +329,19 @@ LayoutFrame >> printOnForHelpingMigration: aStream [
 		nextPutAll: '(' ;
 		nextPutAll: self className;
 		nextPutAll: ' identity';
-		nextPutAll: String newLine;
+		newLine;
 		nextPutAll: 'topOffset: ';
 		print: self topOffset;
-		nextPutAll: String newLine;
+		newLine;
 		nextPutAll: 'bottomFraction: ';
 		print: self bottomFraction;
-		nextPutAll: String newLine;
+		newLine;
 		nextPutAll: 'bottomOffset: ';
 		print: self bottomOffset;
-		nextPutAll: String newLine;
+		newLine;
 		nextPutAll: 'leftOffset: ';
 		print: self leftOffset;
-		nextPutAll: String newLine;
+		newLine;
 		nextPutAll: 'rightOffset: ';
 		print: self rightOffset;
 		nextPutAll: ') '
