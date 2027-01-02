@@ -42,7 +42,7 @@ ClyFindMethodInBrowserCommand >> name [
 ClyFindMethodInBrowserCommand >> prepareFullExecution [
 
 	super prepareFullExecution.
-	method := StBrowserSearchPresenter searchConfiguring: [ :presenter :dialog |
+	method := self browser searchConfiguring: [ :presenter :dialog |
 			          dialog title: 'Choose method'.
 			          presenter items: (self browser itemsForQuery: self browser methodView query).
 			          presenter itemsList display: [ :aMethod | aMethod selector ] ]

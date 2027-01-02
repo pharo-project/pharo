@@ -43,7 +43,7 @@ ClySwitchToScopedModeCommand >> packages: anObject [
 ClySwitchToScopedModeCommand >> prepareFullExecution [
 
 	super prepareFullExecution.
-	packages := StBrowserSearchPresenter searchConfiguring: [ :presenter :dialog |
+	packages := self browser searchConfiguring: [ :presenter :dialog |
 			            dialog title: 'Select package scope'.
 			            presenter
 				            items: (self browser itemsForQuery: ClyAllPackagesQuery sorted);

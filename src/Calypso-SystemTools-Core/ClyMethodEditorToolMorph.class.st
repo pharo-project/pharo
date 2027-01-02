@@ -71,7 +71,7 @@ ClyMethodEditorToolMorph >> chooseClassForNewMethodIfNone: aBlock [
 	targetClasses size = 1 ifTrue: [ ^ targetClasses first ].
 
 	^ [
-	  StBrowserSearchPresenter searchConfiguring: [ :presenter :dialog |
+	  self browser searchConfiguring: [ :presenter :dialog |
 		  dialog title: 'Where to install new method?'.
 		  presenter items: ((self browser
 				    itemsForQuery: (ClyAllClassesQuery as: ClyMethodVisibilityGroupsResult defaultHierarchy asQueryResult)

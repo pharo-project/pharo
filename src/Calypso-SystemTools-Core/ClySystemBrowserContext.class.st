@@ -193,7 +193,7 @@ ClySystemBrowserContext >> requestSingleClass: queryTitle [
 { #category : 'user requests' }
 ClySystemBrowserContext >> requestSingleClass: queryTitle from: classCollection [
 
-	^ StBrowserSearchPresenter searchConfiguring: [ :presenter :dialog |
+	^ self browser searchConfiguring: [ :presenter :dialog |
 		  dialog title: queryTitle.
 		  presenter items:
 			  ((self browser itemsForQuery: ClyAllClassesQuery hierarchical inScope: (ClyClassScope ofAll: classCollection)) collect: [ :item | item actualObject ]) ]
@@ -202,7 +202,7 @@ ClySystemBrowserContext >> requestSingleClass: queryTitle from: classCollection 
 { #category : 'user requests' }
 ClySystemBrowserContext >> requestSingleClass: queryTitle fromQuery: aClassQuery [
 
-	^ StBrowserSearchPresenter searchConfiguring: [ :presenter :dialog |
+	^ self browser searchConfiguring: [ :presenter :dialog |
 		  dialog title: queryTitle.
 		  presenter items: (self browser itemsForQuery: aClassQuery) ]
 ]
@@ -211,7 +211,7 @@ ClySystemBrowserContext >> requestSingleClass: queryTitle fromQuery: aClassQuery
 ClySystemBrowserContext >> requestSinglePackage: queryTitle [
 
 	| selectedPackage |
-	selectedPackage := StBrowserSearchPresenter searchConfiguring: [ :presenter :dialog |
+	selectedPackage := self browser searchConfiguring: [ :presenter :dialog |
 		                   dialog title: queryTitle.
 		                   presenter items: (self browser itemsForQuery: ClyAllPackagesQuery sorted).
 		                   self class rememberedPackage ifNotNil: [ presenter searchWithItem: self class rememberedPackage ] ].
