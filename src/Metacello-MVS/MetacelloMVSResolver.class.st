@@ -246,7 +246,7 @@ MetacelloMVSResolver >> hasVersions: aProjectSpec ifFail: aBlock [
 	repository := [ self repositoryUrlOf: aProjectSpec ]
 		              on: Error
 		              do: [ :error | ^ aBlock value: (graph descriptionOf: aProjectSpec) , ': ' , error description ].
-	^ (self versionsOf: repository ifFail: aBlock) isNotEmpty
+	^ (self versionsOf: repository ifFail: [ :text | ^ aBlock value: text ]) isNotEmpty
 ]
 
 { #category : 'resolving' }
@@ -538,8 +538,9 @@ MetacelloMVSResolver >> reportUpgradesOf: aRequirement [
 				asked , '; already selected at ' , aRequirement resolved version string , ' by '
 				, aRequirement resolved requiredBy displayName
 				about: aRequirement ].
-	latestInMajor := (releases select: [ :each | each major = aRequirement minimum major ]) max.
-	latestInMajor > aRequirement resolved version ifTrue: [
+	"Nil when the major has only prereleases"
+	latestInMajor := (releases select: [ :each | each major = aRequirement minimum major ]) detectMax: [ :each | each ].
+	(latestInMajor isNotNil and: [ latestInMajor > aRequirement resolved version ]) ifTrue: [
 			self
 				upgrade: #newerInMajor
 				to: latestInMajor
