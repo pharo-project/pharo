@@ -45,6 +45,7 @@ CoASTHeuristicsResultSetBuilder class >> initializeMessagesHeuristic [
 				                      CoSelfMessageHeuristic new .
 				                      CoSuperMessageHeuristic new.
 				                      CoTypedReceiverMessageHeuristic  new .
+											CoInferredReceiverMessageHeuristic new.
 				                      CoInitializeInferencedMessageHeuristic  new .
 				                      CoLiteralMessageHeuristic  new . 
 				                      CoGlobalVariableMessageHeuristic new  .
