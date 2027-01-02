@@ -5,8 +5,7 @@ Class {
 	#name : 'MonitorDelay',
 	#superclass : 'Delay',
 	#instVars : [
-		'monitor',
-		'queue'
+		'queueEntry'
 	],
 	#category : 'Kernel-Delays',
 	#package : 'Kernel',
@@ -14,22 +13,28 @@ Class {
 }
 
 { #category : 'instance creation' }
-MonitorDelay class >> signalLock: aSemaphore afterMSecs: anInteger inMonitor: aMonitor queue: anOrderedCollection [
-	anInteger < 0 ifTrue: [self error: 'delay times cannot be negative'].
-	^ (self new setDelay: anInteger forSemaphore: aSemaphore monitor: aMonitor queue: anOrderedCollection) schedule; yourself
+MonitorDelay class >> signalLock: aSemaphore afterMSecs: anInteger entry: anAssociation [
+	anInteger < 0 ifTrue: [ self error: 'delay times cannot be negative' ].
+	^ (self new
+		setDelay: anInteger
+		forSemaphore: aSemaphore
+		entry: anAssociation)
+			schedule;
+			yourself
 ]
 
 { #category : 'private' }
-MonitorDelay >> setDelay: anInteger forSemaphore: aSemaphore monitor: aMonitor queue: anOrderedCollection [
-	monitor := aMonitor.
-	queue := anOrderedCollection.
+MonitorDelay >> setDelay: anInteger forSemaphore: aSemaphore entry: anAssociation [
+	queueEntry := anAssociation.
 	self setDelay: anInteger forSemaphore: aSemaphore
 ]
 
 { #category : 'private' }
 MonitorDelay >> timingPrioritySignalExpired [
-	"The delay time has elapsed; signal the waiting process."
+	"The delay time has elapsed; signal the waiting process without acquiring user-level locks at TimingPriority."
 
 	beingWaitedOn := false.
-	monitor signalLock: delaySemaphore inQueue: queue
+	queueEntry value == #waiting ifTrue: [
+		queueEntry value: #timedOut.
+		delaySemaphore signal ]
 ]

@@ -104,14 +104,27 @@ Monitor >> cleanup [
 Monitor >> critical: aBlock [
 	"Critical section.
 	Executes aBlock as a critical section. At any time, only one process can be executing code
-	in a critical section.
+	in a critical section. If a process is terminated while temporarily waiting outside the monitor,
+	its unwind blocks execute without re-entering the monitor to avoid deadlocking with the terminator.
 	NOTE: All the following synchronization operations are only valid inside the critical section
 	of the monitor!"
 
-	^[
-	self enter.
-	aBlock value]
-		ensure: [self exit]
+	| active |
+	active := Processor activeProcess.
+	active == ownerProcess ifTrue: [
+		nestingLevel := nestingLevel + 1.
+		^ aBlock ensure: [
+			active == ownerProcess ifTrue: [ nestingLevel := nestingLevel - 1 ] ] ].
+	^ [
+		mutex criticalAcquire: [
+			ownerProcess := active.
+			nestingLevel := 1 ].
+		aBlock value
+	] ensure: [
+		active == ownerProcess ifTrue: [
+			nestingLevel := 0.
+			ownerProcess := nil.
+			mutex signal ] ]
 ]
 
 { #category : 'private' }
@@ -121,39 +134,38 @@ Monitor >> defaultQueue [
 ]
 
 { #category : 'private' }
-Monitor >> enter [
-	self isOwnerProcess ifTrue: [
-		nestingLevel := nestingLevel + 1.
-	] ifFalse: [
-		mutex wait.
-		ownerProcess := Processor activeProcess.
-		nestingLevel := 1.
-	]
-]
-
-{ #category : 'private' }
-Monitor >> exit [
-	nestingLevel := nestingLevel - 1.
-	nestingLevel < 1 ifTrue: [
-		ownerProcess := nil.
-		mutex signal
-	]
-]
-
-{ #category : 'private' }
 Monitor >> exitAndWaitInQueue: anOrderedCollection maxMilliseconds: anIntegerOrNil [
-	| lock delay |
-	lock := queuesMutex
-		critical: [anOrderedCollection addLast: Semaphore new].
-	self exit.
-	anIntegerOrNil ifNil: [
-		lock wait
-	] ifNotNil: [
-		delay := MonitorDelay signalLock: lock afterMSecs: anIntegerOrNil inMonitor: self queue: anOrderedCollection.
-		lock wait.
-		delay unschedule.
-	].
-	self enter
+	| active savedNestingLevel lock entry delay |
+	anIntegerOrNil ifNotNil: [
+		anIntegerOrNil < 0 ifTrue: [ self error: 'delay times cannot be negative' ] ].
+	active := Processor activeProcess.
+	savedNestingLevel := nestingLevel.
+	lock := Semaphore new.
+	entry := lock -> #waiting.
+	[
+		[
+			queuesMutex critical: [ anOrderedCollection addLast: entry ].
+			nestingLevel := 0.
+			ownerProcess := nil.
+			mutex signal.
+			anIntegerOrNil
+				ifNil: [ lock wait ]
+				ifNotNil: [
+					delay := MonitorDelay
+						signalLock: lock
+						afterMSecs: anIntegerOrNil
+						entry: entry.
+					[ lock wait ] ensure: [ delay unschedule ] ]
+		] ensure: [
+			self removeQueueEntry: entry from: anOrderedCollection ].
+		mutex criticalAcquire: [
+			ownerProcess := active.
+			nestingLevel := savedNestingLevel ]
+	] ifCurtailed: [
+		entry value == #signaled ifTrue: [
+			(self signalQueue: anOrderedCollection) ifFalse: [
+				anOrderedCollection ~~ self defaultQueue
+					ifTrue: [ self signalQueue: self defaultQueue ] ] ] ]
 ]
 
 { #category : 'initialization' }
@@ -190,6 +202,14 @@ Monitor >> queueFor: aSymbol [
 	^self queueDict at: aSymbol ifAbsentPut: [OrderedCollection new]
 ]
 
+{ #category : 'private' }
+Monitor >> removeQueueEntry: anAssociation from: anOrderedCollection [
+	queuesMutex critical: [
+		anAssociation value == #waiting
+			ifTrue: [ anAssociation value: #cancelled ].
+		anOrderedCollection remove: anAssociation ifAbsent: [ ] ]
+]
+
 { #category : 'signaling-default' }
 Monitor >> signal [
 	"One process waiting for the default event is woken up."
@@ -205,8 +225,8 @@ Monitor >> signal: aSymbolOrNil [
 	| queue |
 	self checkOwnerProcess.
 	queue := self queueFor: aSymbolOrNil.
-	queue ifEmpty: [ queue := self defaultQueue ].
-	self signalQueue: queue
+	(self signalQueue: queue) ifTrue: [ ^ self ].
+	queue ~~ self defaultQueue ifTrue: [ self signalQueue: self defaultQueue ]
 ]
 
 { #category : 'signaling-default' }
@@ -229,24 +249,26 @@ Monitor >> signalAll: aSymbolOrNil [
 
 { #category : 'private' }
 Monitor >> signalAllInQueue: anOrderedCollection [
-	 queuesMutex critical: [
-		anOrderedCollection removeAllSuchThat: [ :each |
-				each signal.
-				true ] ]
-]
-
-{ #category : 'private' }
-Monitor >> signalLock: aSemaphore inQueue: anOrderedCollection [
 	queuesMutex critical: [
-		aSemaphore signal.
-		anOrderedCollection remove: aSemaphore ifAbsent: [].
-	]
+		[ anOrderedCollection isNotEmpty ] whileTrue: [
+			| entry |
+			entry := anOrderedCollection removeFirst.
+			entry value == #waiting ifTrue: [
+				entry value: #broadcast.
+				entry key signal ] ] ]
 ]
 
 { #category : 'private' }
 Monitor >> signalQueue: anOrderedCollection [
-
-	queuesMutex critical: [ anOrderedCollection ifNotEmpty: [ anOrderedCollection removeFirst signal ] ]
+	queuesMutex critical: [
+		[ anOrderedCollection isNotEmpty ] whileTrue: [
+			| entry |
+			entry := anOrderedCollection removeFirst.
+			entry value == #waiting ifTrue: [
+				entry value: #signaled.
+				entry key signal.
+				^ true ] ] ].
+	^ false
 ]
 
 { #category : 'signaling-specific' }
@@ -404,7 +426,21 @@ Monitor >> waitWhile: aBlock for: aSymbolOrNil maxSeconds: aNumber [
 
 { #category : 'private' }
 Monitor >> waitWhile: aBlock inQueue: anOrderedCollection maxMilliseconds: anIntegerOrNil [
-	[aBlock value] whileTrue: [self exitAndWaitInQueue: anOrderedCollection maxMilliseconds: anIntegerOrNil]
+	| ticker deadline remainingMicros |
+	anIntegerOrNil ifNil: [
+		[ aBlock value ] whileTrue: [
+			self exitAndWaitInQueue: anOrderedCollection maxMilliseconds: nil ].
+		^ self ].
+	[ aBlock value ] whileTrue: [
+		anIntegerOrNil < 0 ifTrue: [ self error: 'delay times cannot be negative' ].
+		ticker ifNil: [
+			ticker := DelayMicrosecondTicker new.
+			deadline := ticker nowTick + (anIntegerOrNil * 1000) ].
+		remainingMicros := deadline - ticker nowTick.
+		remainingMicros <= 0 ifTrue: [ ^ self ].
+		self
+			exitAndWaitInQueue: anOrderedCollection
+			maxMilliseconds: (remainingMicros + 999) // 1000 ]
 ]
 
 { #category : 'waiting - timeout' }
