@@ -38,6 +38,15 @@ Class {
 	#tag : 'Kernel'
 }
 
+{ #category : 'private' }
+TestResource class >> addResourcesToKeepTo: aCollection [
+	"Add me and the resources that I need, those that a later reset of me reaches. Change no state: a resource that failed must stay as it is, or that reset does not reach the resources that it needs."
+
+	(current isNil or: [aCollection includes: self]) ifTrue: [^self].
+	aCollection add: self.
+	self resources do: [:each | each addResourcesToKeepTo: aCollection]
+]
+
 { #category : 'running' }
 TestResource class >> availableFor: aTestAsserter [
 	aTestAsserter
@@ -125,31 +134,37 @@ TestResource class >> reset [
 
 { #category : 'private' }
 TestResource class >> resetOrAddResourcesTo: aCollection [
-	"Add correctly set-up resources to the collection unless already there. Reset any imperfectly-set-up resources, so current isNil will return true if they are re-encountered via an indirectly self-prerequing resource;  circular references cannot be set up so will never reply true to isAlreadyAvailable, but may have correctly-set-up prereqs to add and/or imperfectly-set-up ones to reset, so do not abort the loop first time round."
+	"Add correctly set-up resources to the collection unless already there. Reset any imperfectly-set-up resources, so current isNil will return true if they are re-encountered via an indirectly self-prerequing resource;  circular references cannot be set up so will never reply true to isAlreadyAvailable, but may have correctly-set-up prereqs to add and/or imperfectly-set-up ones to reset, so do not abort the loop first time round. Leave alone the resources that are already there, even imperfectly-set-up ones: they are to be kept."
 
-	current ifNil: [^self].
+	(current isNil or: [aCollection includes: self]) ifTrue: [^self].
 	self isAlreadyAvailable
 		ifFalse:
 			[self reset.
 			self resources do: [:each | each resetOrAddResourcesTo: aCollection]]
 		ifTrue:
-			[(aCollection includes: self)
-				ifFalse:
-					[self resources do: [:each | each resetOrAddResourcesTo: aCollection].
-					aCollection add: self]]
+			[self resources do: [:each | each resetOrAddResourcesTo: aCollection].
+			aCollection add: self]
 
 "The cloned 'self resources do: ...' line in both blocks is, I think, the best way to write this method so that its logic is clear.  The first loop resets this resource immediately, before traversing its resources;  the second traverses before adding"
 ]
 
 { #category : 'running' }
 TestResource class >> resetResources: topLevelResources [
-	"Reset all imperfectly-set-up resources while gathering the rest for ordered resetting."
 
-	| availableResources |
-	availableResources := OrderedCollection new: topLevelResources size.
+	self resetResources: topLevelResources keeping: #()
+]
+
+{ #category : 'running' }
+TestResource class >> resetResources: topLevelResources keeping: keptResources [
+	"Reset all imperfectly-set-up resources while gathering the rest for ordered resetting. Do not reset keptResources, nor the resources that they need."
+
+	| kept availableResources |
+	kept := OrderedCollection new.
+	keptResources do: [:each | each addResourcesToKeepTo: kept].
+	availableResources := kept copy.
 	topLevelResources
 		do: [:each | each resetOrAddResourcesTo: availableResources].
-	availableResources reverseDo: [:each | each reset]
+	(availableResources allButFirst: kept size) reverseDo: [:each | each reset]
 ]
 
 { #category : 'accessing' }

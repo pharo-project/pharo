@@ -712,7 +712,8 @@ TestCase >> debug [
 
 	| result |
 	result := self classForTestResult new.
-	[ self debug: result ]
+	[ [ self debug: result ]
+		ensure: [ self classForTestResource resetResources: self resources ] ]
 		on: Exception
 		do: [ :exception |
 				result updateResultsInHistory.
@@ -729,9 +730,7 @@ TestCase >> debug: aResult [
 	due to an error or an assertion failure,
 	I open the debuger so user can see the context of failure"
 
-	^ [ aResult runCaseForDebug: self ] 
-	ensure: [
-		self classForTestResource resetResources: self resources ]
+	^ aResult runCaseForDebug: self
 ]
 
 { #category : 'running' }
