@@ -2874,29 +2874,14 @@ String >> withInternetLineEndings [
 String >> withLineEndings: lineEndingString [
 	"Answer a new instance where all occurrences of CRLF, CR, and LF are substituted with the specified line ending string."
 
+	"Most strings have the right line endings already, and copying them is much faster."
+	((lineEndingString = String cr and: [ (self includes: Character lf) not ]) or: [ lineEndingString = String lf and: [ (self includes: Character cr) not ] ])
+		ifTrue: [ ^ self copyFrom: 1 to: self size ].
+
 	^ self species streamContents: [ :out |
-		| in c |
-		in := self readStream.
-		[ in atEnd ] whileFalse: [
-			c := in next.
-			"CR"
-			c == Character cr ifTrue: [
-				c := in peek.
-				"CR LF"
-				c == Character lf ifTrue: [
-					in next.
-				].
-				out nextPutAll: lineEndingString
-			] ifFalse: [
-				"LF"
-				c == Character lf ifTrue: [
-					out nextPutAll: lineEndingString
-				] ifFalse: [
-					out nextPut: c
-				]
-			]
-		]
-	]
+		self lineIndicesDo: [ :start :endWithoutDelimiters :end |
+			out next: endWithoutDelimiters - start + 1 putAll: self startingAt: start.
+			endWithoutDelimiters = end ifFalse: [ out nextPutAll: lineEndingString ] ] ]
 ]
 
 { #category : 'converting' }

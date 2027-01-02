@@ -2136,6 +2136,22 @@ StringTest >> testWithInternetLineEndings [
 ]
 
 { #category : 'tests - converting' }
+StringTest >> testWithLineEndingsAnswersANewString [
+
+	{
+		'abc'.
+		('abc' , String cr , 'abc').
+		('abc' , String lf , 'abc').
+		('abc' , String crlf , 'abc') } do: [ :original |
+			{
+				String cr.
+				String lf.
+				String crlf } do: [ :lineEnding | self deny: (original withLineEndings: lineEnding) identicalTo: original ] ].
+
+	self assert: (#abc withLineEndings: String cr) class equals: ByteString
+]
+
+{ #category : 'tests - converting' }
 StringTest >> testWithNoLineLongerThan [
 
 	self assert: ('Hello World' withNoLineLongerThan: 5) equals: ('Hello' , String newLine , 'World').
