@@ -11,6 +11,12 @@ Behavior >> includesMethodsAffectedBy: aSystemAnnouncement [
 ]
 
 { #category : '*Calypso-SystemQueries' }
+Behavior >> isUntaggedForCalypso [
+
+	^ self packageTag isRoot
+]
+
+{ #category : '*Calypso-SystemQueries' }
 Behavior >> metaLevelScope [
 	^self isInstanceSide ifTrue: [ ClyInstanceSideScope ] ifFalse: [ ClyClassSideScope ]
 ]

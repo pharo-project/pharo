@@ -11,8 +11,8 @@ Class {
 	#instVars : [
 		'environment'
 	],
-	#category : 'Tools',
-	#package : 'Tools'
+	#category : 'Tool-Projects',
+	#package : 'Tool-Projects'
 }
 
 { #category : 'accessing' }

@@ -1,8 +1,8 @@
 Class {
 	#name : 'ProjectManagerTest',
 	#superclass : 'TestCase',
-	#category : 'Tools-Tests',
-	#package : 'Tools-Tests'
+	#category : 'Tool-Projects-Tests',
+	#package : 'Tool-Projects-Tests'
 }
 
 { #category : 'tests' }

@@ -69,6 +69,7 @@ BaselineOfBasicTools >> baseline: spec [
 
 			spec baseline: 'MorphicWidgets' with: [ spec loads: 'Tool-Diff' ].
 			spec package: 'Tool-ImageCleaner'.
+			spec baseline: 'ToolProjects' with: [ spec loads: #( 'Core' ) ].
 			spec package: 'Tools' ]
 ]
 
