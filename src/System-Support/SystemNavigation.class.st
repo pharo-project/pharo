@@ -71,7 +71,7 @@ SystemNavigation class >> settingsOn: aBuilder [
 		setSelector: #navigationClass: ;
 		defaultValue: SystemNavigation;
 		domainValues: { SystemNavigation }, SystemNavigation allSubclasses;
-		parentName: #spotter
+		parentName: #codeBrowsing
 	
 ]
 
