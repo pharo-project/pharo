@@ -36,9 +36,9 @@ ChronologyConstants class >> initialize [
 	NanosInSecond := 10 raisedTo: 9.
 	NanosInMillisecond := 10 raisedTo: 6.
 	NanosInMicroSecond := 10 raisedTo: 3.
-	DayNames := #(Sunday Monday Tuesday Wednesday Thursday Friday Saturday).
+	DayNames := #('Sunday' 'Monday' 'Tuesday' 'Wednesday' 'Thursday' 'Friday' 'Saturday').
 
-	MonthNames := #(January February March April May June July
- 			August September October November December).
+	MonthNames := #('January' 'February' 'March' 'April' 'May' 'June' 'July'
+ 			'August' 'September' 'October' 'November' 'December').
 	DaysInMonth := #(31 28 31 30 31 30 31 31 30 31 30 31)
 ]
