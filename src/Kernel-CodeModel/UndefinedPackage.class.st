@@ -37,7 +37,8 @@ UndefinedPackage >> ensureTag: aTag [
 UndefinedPackage >> initialize [
 
 	super initialize.
-	undefinedTag := UndefinedPackageTag undefinedPackage: self
+	undefinedTag := UndefinedPackageTag undefinedPackage: self.
+	tags add: undefinedTag
 ]
 
 { #category : 'testing' }
@@ -61,6 +62,11 @@ UndefinedPackage >> name [
 { #category : 'removing' }
 UndefinedPackage >> removeFromSystem [
 	"Cannot remove the undefined package."
+]
+
+{ #category : 'removing' }
+UndefinedPackage >> removeTag: aTag [
+	"Cannot remove the undefined tag."
 ]
 
 { #category : 'class tags' }
