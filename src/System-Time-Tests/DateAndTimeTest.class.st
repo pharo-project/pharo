@@ -537,7 +537,39 @@ DateAndTimeTest >> testReadFromFoolProofExtension [
 	"Regular nanoseconds"
 	self assert: (DateAndTime fuzzyReadFrom: '2006-08-28T00:00:00.123456789' readStream) printString equals: '2006-08-28T00:00:00.123456789+00:00'.
 	"Extra picoseconds precision should not spoil the DateAndTime"
-	self assert: (DateAndTime fuzzyReadFrom: '2006-08-28T00:00:00.123456789000' readStream) printString equals: '2006-08-28T00:00:00.123456789+00:00'
+	self assert: (DateAndTime fuzzyReadFrom: '2006-08-28T00:00:00.123456789000' readStream) printString equals: '2006-08-28T00:00:00.123456789+00:00'.
+	self
+		assert: (DateAndTime fuzzyReadFrom: '2020-05-10T12:34:56+02:00' readStream) printString
+		equals: '2020-05-10T12:34:56+02:00'.
+	self
+		assert: (DateAndTime fuzzyReadFrom: '2020-05-10T12:34:56-05:30' readStream) printString
+		equals: '2020-05-10T12:34:56-05:30'.
+	self
+		assert: (DateAndTime fuzzyReadFrom: '2020-05-10T12:34+02:00' readStream) printString
+		equals: '2020-05-10T12:34:00+02:00'.
+	self
+		assert: (DateAndTime fuzzyReadFrom: '2020-05-10T12:34:56.123Z' readStream) printString
+		equals: '2020-05-10T12:34:56.123+00:00'.
+	self
+		assert: (DateAndTime fuzzyReadFrom: '2020-05-10T12:34:56Z' readStream) printString
+		equals: '2020-05-10T12:34:56+00:00'.
+	self
+		assert: (DateAndTime fuzzyReadFrom: '-1199-01-05T20:33:14.321-05:00' readStream) printString
+		equals: '-1199-01-05T20:33:14.321-05:00'.
+	self
+		assert: (DateAndTime fuzzyReadFrom: '2026-05-10T14:30:00+023045' readStream) offset
+		equals: (Duration days: 0 hours: 2 minutes: 30 seconds: 45).
+	self
+		assert: (DateAndTime fuzzyReadFrom: '2026-05-10T14:30:00,25Z' readStream) printString
+		equals: '2026-05-10T14:30:00.25+00:00'.
+	self
+		assert: (DateAndTime fuzzyReadFrom: ' 2026-05-10' readStream) printString
+		equals: '2026-05-10T00:00:00+00:00'.
+	self
+		assert: (DateAndTime fuzzyReadFrom: '+2026-05-10' readStream) printString
+		equals: '2026-05-10T00:00:00+00:00'.
+	#( '' '   ' 'hello' '-' '+' '2026-xx-10' '2026-05-xx' ) do: [ :invalid |
+		self should: [ DateAndTime fuzzyReadFrom: invalid readStream ] raise: DateError ]
 ]
 
 { #category : 'tests - under design' }
