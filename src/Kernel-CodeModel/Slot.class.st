@@ -131,25 +131,45 @@ Slot >> ensureInitalizeMethodExists: aClass [
 
 	(aClass includesSelector: #initialize) ifTrue: [ ^ self ].
 
-	aClass
-		compile: 'initialize
+	(aClass superclass isNotNil and: [ aClass superclass canUnderstand: #initialize ])
+		ifTrue: [
+			aClass
+				compile: 'initialize
 	super initialize.'
-		classified: 'initialization'
+				classified: 'initialization' ]
+		ifFalse: [
+			aClass
+				compile: 'initialize'
+				classified: 'initialization' ]
 ]
 
 { #category : 'private' }
 Slot >> ensureSlotInitializationFor: aClass [
 
-	| source |
+	| method originalSource ast insertPosition source |
+	aClass isMeta ifTrue: [ ^ self ].
 	(self sendsInitializeSlots: aClass) ifTrue: [ ^ self ].
 
 	self ensureInitalizeMethodExists: aClass.
 
-	source := (aClass >> #initialize) sourceCode allButFirst: 10.
-	source := 'initialize
-	"The following line is mandatory to support the implementation of ObservableSlot. Do not remove it if you continue to get your class using observable slots."
+	method := aClass >> #initialize.
+	originalSource := method sourceCode.
+	ast := OCParser parseMethod: originalSource.
+	insertPosition := ast keywordsIntervals first last.
+	ast body rightBar ifNotNil: [ :bar | insertPosition := insertPosition max: bar ].
+	ast pragmas ifNotEmpty: [ :pragmas | insertPosition := insertPosition max: pragmas last right ].
 
-	self class initializeSlots: self.' , source.
+	source := String streamContents: [ :out |
+		out
+			nextPutAll: (originalSource first: insertPosition);
+			cr;
+			tab;
+			nextPutAll: '"The following line is mandatory to support the implementation of ObservableSlot. Do not remove it if you continue to get your class using observable slots."';
+			cr;
+			cr;
+			tab;
+			nextPutAll: 'self class initializeSlots: self.';
+			nextPutAll: (originalSource allButFirst: insertPosition) ].
 
 	aClass compile: source classified: 'initialization'
 ]
@@ -291,6 +311,7 @@ Slot >> scope: aScope [
 
 { #category : 'private' }
 Slot >> sendsInitializeSlots: aClass [
+	aClass ifNil: [ ^ false ].
 	(aClass isTrait or: [ aClass includesSelector: #initialize ])
 		ifFalse: [ ^ self sendsInitializeSlots: aClass superclass ].
 

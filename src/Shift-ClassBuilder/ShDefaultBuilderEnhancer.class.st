@@ -38,6 +38,10 @@ ShDefaultBuilderEnhancer class >> reinstallMethodsAddedTo: aBehavior [
 
 { #category : 'class modifications' }
 ShDefaultBuilderEnhancer >> afterMethodsCompiled: builder [
+	builder oldClass ifNotNil: [
+		builder newClass classLayout slots do: [ :each |
+			each wantsInitialization ifTrue: [
+				each ensureSlotInitializationFor: builder newClass ] ] ]
 ]
 
 { #category : 'migrating' }
