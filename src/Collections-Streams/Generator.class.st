@@ -66,6 +66,7 @@ same simple interface as streams.
 - continue:	<MethodContext>	The continuation to return to.
 - home:		<MethodContext>	The home (root) context of the activated block
 - next:		<Object>		The next object to return from the Generator.
+- runningProcess:	<Process>	The process running the block, while it runs. Nil otherwise.
 
 "
 Class {
@@ -75,7 +76,8 @@ Class {
 		'block',
 		'next',
 		'continue',
-		'home'
+		'home',
+		'runningProcess'
 	],
 	#category : 'Collections-Streams-Base',
 	#package : 'Collections-Streams',
@@ -121,7 +123,7 @@ Generator >> close [
 	"Close the receiving generator and unwind its ensure-blocks."
 
 	continue ifNotNil:[continue unwindTo: home].
-	continue := block := next := nil
+	continue := block := next := runningProcess := nil
 ]
 
 { #category : 'accessing' }
@@ -136,13 +138,20 @@ Generator >> contents [
 ]
 
 { #category : 'private' }
+Generator >> ensureNotRunning [
+	"The generator remembers only one caller to return to. With two callers at the same time, each would return to the stack of the other."
+
+	runningProcess ifNotNil: [ self error: 'This generator is already running its block in ' , runningProcess name ]
+]
+
+{ #category : 'private' }
 Generator >> fork [
 	| result |
 	home := thisContext.
 	block reentrant value: self.
 	thisContext swapSender: continue.
 	result := next.
-	continue := next := home := nil.
+	continue := next := home := runningProcess := nil.
 	^ result
 ]
 
@@ -156,7 +165,12 @@ Generator >> initializeOn: aBlock [
 Generator >> next [
 	"Generate and answer the next object in the receiver."
 
+	| activeProcess |
 	^ self atEnd ifFalse: [
+		"Get the process before the check: a message sent between the check and the assignment could let another process pass the check too."
+		activeProcess := Processor activeProcess.
+		self ensureNotRunning.
+		runningProcess := activeProcess.
 		home swapSender: thisContext sender.
 		continue := thisContext swapSender: continue
 	]
@@ -170,6 +184,7 @@ Generator >> nextPut: anObject [
 	previous := next.
 	next := anObject.
 	continue := thisContext swapSender: continue.
+	runningProcess := nil.
 	^ previous
 ]
 
@@ -191,6 +206,7 @@ Generator >> reset [
 	continue ifNotNil:[continue unwindTo: home].
 	next := nil.
 	continue := thisContext.
+	runningProcess := Processor activeProcess.
 	self fork
 ]
 

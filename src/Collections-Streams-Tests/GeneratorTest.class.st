@@ -133,6 +133,40 @@ GeneratorTest >> testNext [
 ]
 
 { #category : 'tests' }
+GeneratorTest >> testNextInsideItsOwnBlock [
+
+	| generator |
+	generator := Generator on: [ :aGenerator |
+		             aGenerator yield: 1.
+		             aGenerator next ].
+	self should: [ generator next ] raise: Error
+]
+
+{ #category : 'tests' }
+GeneratorTest >> testNextWhileRunningInAnotherProcess [
+
+	| generator entered release finished isTimedOut |
+	entered := Semaphore new.
+	release := Semaphore new.
+	finished := Semaphore new.
+	generator := Generator on: [ :aGenerator |
+		             aGenerator yield: 1.
+		             entered signal.
+		             release wait.
+		             aGenerator yield: 2 ].
+	[
+		generator next.
+		finished signal ] fork.
+	entered wait.
+
+	[ self should: [ generator next ] raise: Error ] ensure: [
+		release signal.
+		isTimedOut := finished waitTimeoutSeconds: 1 ].
+	self deny: isTimedOut.
+	self assert: generator next equals: 2
+]
+
+{ #category : 'tests' }
 GeneratorTest >> testOnDo [
 
 	| generator |
