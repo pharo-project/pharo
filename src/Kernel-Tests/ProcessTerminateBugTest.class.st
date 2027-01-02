@@ -161,8 +161,8 @@ ProcessTerminateBugTest >> testTerminationDuringNestedUnwindS1 [
 					x2 := true]
 			] ensure: [
 				x3 := true]
-		] newProcess resume.
-	Processor yield.
+		] newProcess.
+	p priority: Processor activePriority + 1; resume.
 	"make sure p is suspended and none of the unwind blocks has finished yet"
 	self assert: p isSuspended.
 	self deny: x1 | x2 | x3.
@@ -189,8 +189,8 @@ ProcessTerminateBugTest >> testTerminationDuringNestedUnwindS2 [
 					x2 := true]
 			] ensure: [
 				x3 := true]
-		] newProcess resume.
-	Processor yield.
+		] newProcess.
+	p priority: Processor activePriority + 1; resume.
 	"make sure p is suspended and none of the unwind blocks has finished yet"
 	self assert: p isSuspended.
 	self deny: x1 | x2 | x3.
