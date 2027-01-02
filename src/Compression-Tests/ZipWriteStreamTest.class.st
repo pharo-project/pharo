@@ -67,6 +67,19 @@ ZipWriteStreamTest >> testLongestMatchesRoundTrip [
 ]
 
 { #category : 'tests' }
+ZipWriteStreamTest >> testNextBytesPutAllCompresses [
+	"The raw copy of WriteStream>>#nextBytesPutAll: would bypass the compression of full blocks"
+
+	| data compressed |
+	data := ByteArray new: 100000 withAll: 97.
+	compressed := ByteArray streamContents: [ :stream |
+			              (ZipWriteStream on: stream)
+				              nextBytesPutAll: data;
+				              close ].
+	self assert: (InflateStream on: compressed readStream) upToEnd asByteArray equals: data
+]
+
+{ #category : 'tests' }
 ZipWriteStreamTest >> testZipped [
 	| compressed |
 

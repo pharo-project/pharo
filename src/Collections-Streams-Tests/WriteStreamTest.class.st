@@ -159,6 +159,36 @@ WriteStreamTest >> testNextPut [
 ]
 
 { #category : 'tests' }
+WriteStreamTest >> testNextBytesPutAllCopiesTheBytesOfAString [
+
+	| stream |
+	stream := self newStreamOn: ByteArray new.
+	self assert: (stream nextBytesPutAll: 'ab') equals: 'ab'.
+	stream nextBytesPutAll: #[ 99 ].
+	self assert: stream contents equals: #[ 97 98 99 ]
+]
+
+{ #category : 'tests' }
+WriteStreamTest >> testNextBytesPutAllGrowsTheCollection [
+
+	| stream bytes |
+	bytes := ((1 to: 1000) collect: [ :each | each \\ 256 ]) asByteArray.
+	stream := self newStreamOn: (ByteArray new: 2).
+	stream nextBytesPutAll: bytes.
+	self assert: stream contents equals: bytes
+]
+
+{ #category : 'tests' }
+WriteStreamTest >> testNextBytesPutAllWritesOtherCollectionsElementByElement [
+	"A Set and an OrderedCollection have the same instSpec, but their bytes cannot be copied"
+
+	| stream |
+	stream := self newStreamOn: OrderedCollection new.
+	stream nextBytesPutAll: (Set with: 1).
+	self assert: stream contents asArray equals: #( 1 )
+]
+
+{ #category : 'tests' }
 WriteStreamTest >> testNextPutAll [
 	| stream |
 	stream := self newStream.
