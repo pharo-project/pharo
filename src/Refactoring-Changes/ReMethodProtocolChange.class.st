@@ -17,7 +17,7 @@ ReMethodProtocolChange class >> selector: aSelector in: aBehavior classified: aP
 { #category : 'converting' }
 ReMethodProtocolChange >> asUndoOperation [
 
-	^ self class
+	^ changeFactory
 		selector: self selector
 		in: self changeClass
 		classified: self oldProtocol

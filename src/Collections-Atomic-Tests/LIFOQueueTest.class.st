@@ -34,19 +34,20 @@ LIFOQueueTest >> testBasics [
 { #category : 'tests' }
 LIFOQueueTest >> testContention1 [
 
-	| q r1 r2 |
+	| q r1 r2 done |
 	q := self newQueue.
+	done := Semaphore new.
 	q nextPut: 10.
 	q nextPut: 5.
 
 	self assert: q nextOrNil equals: 5.
 
-	[ r1 := q next ] fork.
-	[ r2 := q next ] fork.
+	[ r1 := q next. done signal ] fork.
+	[ r2 := q next. done signal ] fork.
 	Processor  yield.   "let the above two threads block"
 
 	q nextPut: 10.
-	Processor yield.
+	done wait; wait.
 
 	self assert: r1 equals: 10.
 	self assert: r2 equals: 10.

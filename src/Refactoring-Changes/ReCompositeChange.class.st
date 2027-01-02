@@ -107,7 +107,7 @@ ReCompositeChange >> addPool: aPoolVariable to: aClass [
 ReCompositeChange >> addProtocolNamed: aString in: aClass [
 
 	^ self addChange:
-		  (ReAddProtocolChange addProtocolNamed: aString in: aClass)
+		  (changeFactory addProtocolNamed: aString in: aClass)
 ]
 
 { #category : 'refactory - changes' }
@@ -296,9 +296,8 @@ ReCompositeChange >> removePool: aPoolVariable from: aClass [
 
 { #category : 'accessing' }
 ReCompositeChange >> removeProtocolNamed: aString in: aClass [
-	self flag: #todo.
-	"This change is not made via the changefactory!!!"
-	^ self addChange: (ReRemoveProtocolChange removeProtocolNamed: aString in: aClass)
+
+	^ self addChange: (changeFactory removeProtocolNamed: aString in: aClass)
 ]
 
 { #category : 'accessing' }
@@ -334,12 +333,17 @@ ReCompositeChange >> renameInstanceVariable: oldNameLocal to: newNameLocal in: a
 			   in: aClass)
 ]
 
+{ #category : 'refactory - changes' }
+ReCompositeChange >> repackage: aClass in: aPackage tag: aTag [
+
+	^ self addChange: (changeFactory repackage: aClass in: aPackage tag: aTag)
+]
+
 { #category : 'accessing' }
 ReCompositeChange >> selector: aSelector in: aClass classified: aProtocol [
-	self flag: #todo.
-	"This change is not made via the changefactory!!!"
-	^ self addChange: (ReMethodProtocolChange
-							selector: aSelector
-							in: aClass
-							classified: aProtocol)
+
+	^ self addChange: (changeFactory
+			   selector: aSelector
+			   in: aClass
+			   classified: aProtocol)
 ]

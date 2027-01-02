@@ -52,6 +52,6 @@ RePatternCodeRule >> flattenMatchMap: aDictionary [
 		 key isPatternNode ])
 			ifTrue: [
 				aDictionary
-					at: key pattern
+					at: key pattern asString
 					put: val ] ]
 ]

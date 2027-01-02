@@ -1,6 +1,12 @@
 Extension { #name : 'Project' }
 
 { #category : '*Calypso-SystemQueries' }
+Project >> calypsoName [
+
+	^ self name
+]
+
+{ #category : '*Calypso-SystemQueries' }
 Project class >> convertToCalypsoBrowserItem: aProject [
 
 	| item |

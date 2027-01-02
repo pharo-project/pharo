@@ -21,7 +21,7 @@ BaselineOfAthens >> baseline: spec [
 			spec
 				baseline: 'Display';
 				baseline: 'Fonts' with: [ spec loads: 'Core' ];
-				baseline: 'FreeType' with: [ spec loads: 'core' ];
+				baseline: 'FreeType' with: [ spec loads: 'Core' ];
 				baseline: 'MorphicCore' with: [ spec loads: 'System-Caching' ];
 				baseline: 'UnifiedFFI' with: [ spec loads: 'minimal' ];
 				baseline: 'ZincCharacterEncoding' with: [ spec loads: 'Core' ].

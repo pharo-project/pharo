@@ -9,6 +9,18 @@ Class {
 	#tag : 'Messages'
 }
 
+{ #category : 'helpers' }
+MessageTallyTest >> newWorld [
+	"A world of the test's own, with a hand: windows ask the world's active hand for the keyboard focus when they open"
+
+	| world hand |
+	world := WorldMorph new.
+	hand := HandMorph new.
+	world addHand: hand.
+	world activeHand: hand.
+	^ world
+]
+
 { #category : 'tallying' }
 MessageTallyTest >> testClosedTally [
 
@@ -51,19 +63,19 @@ MessageTallyTest >> testSampling1 [
 { #category : 'tests' }
 MessageTallyTest >> testSmokeTestExample [
 
-	[ self shouldnt: [ MessageTally example ] raise: Error ] ensure: [
-			self currentWorld submorphs
-				select: [ :m | m isSystemWindow and: [ m label includesSubstring: 'Spy Results' ] ]
-				thenDo: #delete ]
+	| world |
+	world := self newWorld.
+	MessageTally exampleInWorld: world.
+	self assert: (world submorphs anySatisfy: [ :m | m isSystemWindow and: [ m label includesSubstring: 'Spy Results' ] ])
 ]
 
 { #category : 'tests' }
-MessageTallyTest >> testSmokeTestExampleSpyForSeconds [
+MessageTallyTest >> testSmokeTestSpyForSeconds [
 
-	[ self shouldnt: [ MessageTally exampleSpyForSeconds ] raise: Error ] ensure: [
-			self currentWorld submorphs
-				select: [ :m | m isSystemWindow and: [ m label includesSubstring: 'Spy Results' ] ]
-				thenDo: #delete ]
+	| world |
+	world := self newWorld.
+	MessageTally spyFor: 2 inWorld: world.
+	self assert: (world submorphs anySatisfy: [ :m | m isSystemWindow and: [ m label includesSubstring: 'Spy Results' ] ])
 ]
 
 { #category : 'tests' }

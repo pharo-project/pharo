@@ -28,16 +28,19 @@ TKTBasicTaskTest >> testFutureExecutesByDefaultInGlobalWorkerPool [
 
 { #category : 'tests' }
 TKTBasicTaskTest >> testFutureExecutesConcurrently [
-	| results future1 future2 |
+	| results gate future1 future2 |
 	results := OrderedCollection new.
-	future1 := [ 100 milliSeconds wait.
-	results addLast: 1 ] future.
+	gate := Semaphore new.
+	future1 := [
+		gate waitTimeoutSeconds: 5.
+		results addLast: 1 ] future.
 	TKTConfiguration runner privateSpawnWorkerIfNeeded.
-	future2 := [ 10 milliSeconds wait.
-	results addLast: 2 ] future.
+	future2 := [
+		results addLast: 2.
+		gate signal ] future.
 	TKTConfiguration runner privateSpawnWorkerIfNeeded.
-	future1 waitForCompletion: 2 seconds.
-	future2 waitForCompletion: 2 seconds.
+	future1 waitForCompletion: 5 seconds.
+	future2 waitForCompletion: 5 seconds.
 	self assert: results asArray equals: #(2 1)
 ]
 

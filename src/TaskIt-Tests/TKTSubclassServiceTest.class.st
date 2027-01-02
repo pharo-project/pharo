@@ -12,8 +12,8 @@ Class {
 { #category : 'running' }
 TKTSubclassServiceTest >> tearDown [
 
-	(service isNotNil and: [service isRunning]) ifTrue: [
-		(service stop) waitForCompletion: 1 second ].
+	(service isNotNil and: [ service isRunning ]) ifTrue: [
+		service stop waitForCompletion: 5 seconds ].
 	super tearDown
 ]
 
@@ -23,7 +23,7 @@ TKTSubclassServiceTest >> testServiceExecutesStartUpOnStart [
 	service := TKTMockService new.
 	service start.
 
-	10 milliSeconds wait.
+	self deny: (service startUpSemaphore waitTimeoutSeconds: 5).
 
 	self assert: service isStarted
 ]
@@ -33,7 +33,7 @@ TKTSubclassServiceTest >> testServiceExecutesTearDownOnStop [
 
 	service := TKTMockService new.
 	service start.
-	(service stop) waitForCompletion: 1 second.
+	service stop waitForCompletion: 5 seconds.
 
 	self assert: service isShutDown
 ]
@@ -44,7 +44,7 @@ TKTSubclassServiceTest >> testServiceRunsAfterStart [
 	service := TKTMockService new.
 	service start.
 
-	10 milliSeconds wait.
+	self deny: (service stepSemaphore waitTimeoutSeconds: 5).
 
 	self assert: service hasRun
 ]

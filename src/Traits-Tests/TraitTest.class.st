@@ -303,6 +303,21 @@ TraitTest >> testErrorClassCreation [
 ]
 
 { #category : 'tests' }
+TraitTest >> testFluidAliasCompositionMatchesTraitAlias [
+
+	| t1 aClass |
+	t1 := self createT1.
+	aClass := Object << #FluidAliasCompositionTestClass
+		traits: { t1 @ { #aliasedGetValues -> #getValues } };
+		package: self packageNameForTests;
+		install.
+	[
+		self assert: aClass class baseComposition class equals: TaAliasMethod.
+		self assert: aClass class baseComposition equals: (t1 @ { #aliasedGetValues -> #getValues }) ]
+		ensure: [ aClass removeFromSystem ]
+]
+
+{ #category : 'tests' }
 TraitTest >> testForbidInstantiation [
 
 	| trait |

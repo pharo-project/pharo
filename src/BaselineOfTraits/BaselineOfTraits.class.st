@@ -21,7 +21,7 @@ Class {
 { #category : 'baselines' }
 BaselineOfTraits class >> corePackageNames [
 
-	^ self packagesOfGroupNamed: 'core'
+	^ self packagesOfGroupNamed: 'Core'
 ]
 
 { #category : 'baselines' }
@@ -40,7 +40,7 @@ BaselineOfTraits >> baseline: spec [
 				package: 'Kernel-Traits';
 				package: 'Traits-Tests' with: [ spec requires: #( 'Traits' ) ].
 
-			spec group: 'core' with: #( 'Traits' ).
+			spec group: 'Core' with: #( 'Traits' ).
 
 			spec group: 'core-traits' with: #( 'Kernel-Traits' ).
 

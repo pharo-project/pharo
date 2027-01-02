@@ -59,7 +59,7 @@ BaselineOfIDE >> baseline: spec [
 			baseline: 'SUnit' with: [ spec loads: #( 'Tests' 'UITests' ) ].
 		self
 			load: 'EnlumineurFormatter' group: 'Tests' spec: spec;
-			load: 'Reflectivity' group: 'tests' spec: spec;
+			load: 'Reflectivity' group: #( 'tools' 'Tests' 'Examples' ) spec: spec;
 			load: 'DebugPoints' group: 'Tests' spec: spec;
 			load: 'Refactoring' group: 'Tests' spec: spec.
 
@@ -85,6 +85,8 @@ BaselineOfIDE >> baseline: spec [
 		
 
 		self load: 'Epicea' group: 'Browsers' spec: spec.
+		"It needs Spec, so it is not in the baseline of Epicea"
+		spec package: 'Hiedra-Examples-Spec' with: [ spec requires: #( 'Epicea' ) ].
 
 		spec baseline: 'Misc'.
 
