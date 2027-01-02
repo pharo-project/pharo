@@ -244,7 +244,7 @@ ClassAnnotation class >> cleanRedefinedGarbage [
 
 { #category : 'private' }
 ClassAnnotation class >> createContainerForRegistry [
-	^SortedCollection sortBlock: #priority descending
+	^SortedCollection sortBlock: [ :a :b | a priority >= b priority ]
 ]
 
 { #category : 'queries-general' }

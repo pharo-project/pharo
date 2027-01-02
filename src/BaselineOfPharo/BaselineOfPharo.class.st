@@ -196,6 +196,7 @@ BaselineOfPharo >> baseline: spec [
 
 			"Commander v1 is deprecated and should not be used anymore. Pharo now uses Commander2."
 			spec baseline: 'Commander'.
+			spec baseline: 'CommanderCalypso'.
 
 			spec
 				package: 'Morphic-Deprecated';
