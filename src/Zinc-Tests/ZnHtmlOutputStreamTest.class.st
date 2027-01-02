@@ -52,6 +52,15 @@ ZnHtmlOutputStreamTest >> testFormat [
 ]
 
 { #category : 'tests' }
+ZnHtmlOutputStreamTest >> testFormatBackslashEscaping [
+
+	| result |
+	result := ZnHtmlOutputStream streamContents: [ :html |
+		html format: '\{1\} & \\ \< {1}' with: { '<tag>' } ].
+	self assert: result equals: '{1} &amp; \ &lt; &lt;tag>'
+]
+
+{ #category : 'tests' }
 ZnHtmlOutputStreamTest >> testHtml5Tag [
 	| result |
 	result := ZnHtmlOutputStream streamContents: [ :html |

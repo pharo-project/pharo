@@ -140,7 +140,7 @@ ZnHtmlOutputStream >> format: string with: args [
 				self escape: (args at: index) asString ]
 			ifFalse: [
 				currentChar == $\
-					ifTrue: [ input atEnd ifFalse: [ self escapeCharacter: stream next ] ]
+					ifTrue: [ input atEnd ifFalse: [ self escapeCharacter: input next ] ]
 					ifFalse: [ self escapeCharacter: currentChar ] ] ]
 ]
 
