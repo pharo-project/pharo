@@ -58,9 +58,9 @@ BaselineOfPharo class >> iceberg [
 
 	^ PharoExternalProject 
 		newName: 'Iceberg' 
-		owner: 'pharo-vcs' 
+		owner: 'Ducasse' 
 		project: 'iceberg' 
-		version: 'Pharo15'
+		version: 'validateIcebergNoMorphicRule'
 		sourceDir: nil
 ]
 
