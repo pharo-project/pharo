@@ -12,6 +12,7 @@ BaselineOfCalypso >> baseline: spec [
 	spec for: #common do: [
 		spec
 			baseline: 'SystemCommands';
+			baseline: 'DebugPoints' with: [ spec loads: #( 'Tools' ) ];
 			baseline: 'CalypsoNavigationModel';
 			baseline: 'CalypsoSystemQueries' with: [ spec loads: #( 'Core' ) ];
 			baseline: 'CalypsoSystemQueriesTests' with: [
@@ -67,7 +68,8 @@ BaselineOfCalypso >> baseline: spec [
 			package: #'Calypso-SystemPlugins-DebugPoints-Browser' with: [
 				spec requires: #( #'Calypso-SystemTools-FullBrowser'
 						   #'Calypso-SystemTools-QueryBrowser'
-						   'Calypso-SystemPlugins-Reflectivity-Browser' ) ];
+						   'Calypso-SystemPlugins-Reflectivity-Browser'
+						   'DebugPoints' ) ];
 			package: #'Calypso-SystemPlugins-Reflectivity-Queries'
 			with: [ spec requires: #( 'CalypsoSystemQueries' ) ];
 			package: #'Calypso-SystemPlugins-Reflectivity-Queries-Tests'
