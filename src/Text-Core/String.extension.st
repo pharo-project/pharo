@@ -33,6 +33,8 @@ String >> encompassParagraph: anInterval [
 	| left right |
 	left := (self lastIndexOfAnyOf: CharacterSet crlf startingAt: anInterval first - 1 ifAbsent:[0]) + 1.
 	right := (self indexOfAnyOf: CharacterSet crlf startingAt: (anInterval last max: anInterval first) ifAbsent: [self size]).
+	"A CR LF is a single line ending"
+	(right < self size and: [ (self at: right) = Character cr and: [ (self at: right + 1) = Character lf ] ]) ifTrue: [ right := right + 1 ].
 	^left to: right
 ]
 

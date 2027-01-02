@@ -1374,6 +1374,13 @@ RubTextEditor >> invalidateVirtualColumn [
 ]
 
 { #category : 'testing' }
+RubTextEditor >> isCRLFAt: index in: aString [
+	"Answer whether the character at index and the next one make a single line ending."
+
+	^ (index between: 1 and: aString size - 1) and: [ (aString at: index) = Character cr and: [ (aString at: index + 1) = Character lf ] ]
+]
+
+{ #category : 'testing' }
 RubTextEditor >> isCaretBehindChar [
 	"Return true if the cursor position is after an alphanumeric character, otherwise false."
 
@@ -1691,8 +1698,8 @@ RubTextEditor >> nextWord: position stopOnUpperCase: stopOnUpperCase [
 
 	groupAtStart := self characterGroupAt: index in: string.
 
-	"Go at least once forward to guarantee progress"
-	index = initialPosition ifTrue: [ index := index + 1 ].
+	"Go at least once forward to guarantee progress, without stopping inside a CR LF"
+	index = initialPosition ifTrue: [ index := index + ((self isCRLFAt: index in: string) ifTrue: [ 2 ] ifFalse: [ 1 ]) ].
 
 	"Do not stop if we are in an uppercase->lowercase transition"
 	(groupAtStart = #upper and: [
@@ -1909,8 +1916,8 @@ RubTextEditor >> previousWord: position stopOnUpperCase: stopOnUpperCase [
 
 	groupAtStart := self characterGroupAt: index - 1 in: string.
 
-	"Go at least once backward to guarantee progress"
-	index = initialPosition ifTrue: [ index := index - 1 ].
+	"Go at least once backward to guarantee progress, without stopping inside a CR LF"
+	index = initialPosition ifTrue: [ index := index - ((self isCRLFAt: index - 2 in: string) ifTrue: [ 2 ] ifFalse: [ 1 ]) ].
 
 	"Stop if we are in a lowercase->uppercase transition"
 	groupAtStart = #upper ifTrue: [

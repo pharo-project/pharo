@@ -533,6 +533,16 @@ RubTextEditorTest >> testNextAndPreviousWordStopAtLineFeed [
 ]
 
 { #category : 'tests' }
+RubTextEditorTest >> testNextAndPreviousWordWithCRLF [
+
+	self setString: 'a<r><l><r><l>b' expandMacros.
+	self assert: (editor nextWord: 2) equals: 4.
+	self assert: (editor nextWord: 4) equals: 6.
+	self assert: (editor previousWord: 6) equals: 4.
+	self assert: (editor previousWord: 4) equals: 2
+]
+
+{ #category : 'tests' }
 RubTextEditorTest >> testNextWord [
 
 	self setString: 'Lorem ipsum '.
