@@ -22,9 +22,10 @@ RubShoutStylerDecorator class >> key [
 { #category : 'private' }
 RubShoutStylerDecorator >> aboutToBeUnplugged [
 
+	next ifNil: [ ^ self ].
 	self paragraph ifNotNil: [ :paragraph |
-		paragraph textArea announcer unsubscribe: self
-	]
+		paragraph textArea ifNotNil: [ :area |
+			area announcer unsubscribe: self ] ]
 ]
 
 { #category : 'accessing' }
@@ -47,12 +48,14 @@ RubShoutStylerDecorator >> defaultStyler [
 { #category : 'accessing' }
 RubShoutStylerDecorator >> next: aDecorator [
 	super next: aDecorator.
-	aDecorator ifNotNil: [
-		self paragraph textArea announcer
-			when: RubTextAcceptRequest
-			send: #whenTextAcceptRequest:
-			to: self
-	]
+	aDecorator ifNil: [ ^ self ].
+	self paragraph ifNotNil: [ :paragraph |
+		paragraph textArea ifNotNil: [ :area |
+			area announcer unsubscribe: self.
+			area announcer
+				when: RubTextAcceptRequest
+				send: #whenTextAcceptRequest:
+				to: self ] ]
 ]
 
 { #category : 'accessing' }
@@ -144,9 +147,9 @@ RubShoutStylerDecorator >> stylerStyled: styledCopyOfText [
 	"must take care to recompose. If not, the textArea
 	markIndex and pointIndex may be inconsistent"
 	self paragraph
-		recomposeFrom: replaceStart
-		to: replaceStart + text size - 1
-		delta: text size - (replaceStop - replaceStart + 1).
+		recomposeFrom: 1
+		to: text size
+		delta: 0.
 
 	"The selection and then the cursor bounds has to be updated
 	to take possible text attribute changes into account"
