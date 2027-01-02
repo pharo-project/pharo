@@ -26,7 +26,7 @@ ReGenerateEqualAndHashDriverTest >> classForEqualAndHashExistingImplementors [
 { #category : 'tests' }
 ReGenerateEqualAndHashDriverTest >> testGenerateEqualAndHashExistingImplementors [
 
-	| driver rbClass driverChanges |
+	| driver rbClass driverChanges dialog |
 
 	testingEnvironment := RBClassEnvironment class: self classForEqualAndHashExistingImplementors. 	
 	driver := ReGenerateEqualAndHashDriver new. 
@@ -37,11 +37,14 @@ ReGenerateEqualAndHashDriverTest >> testGenerateEqualAndHashExistingImplementors
 	self assert: (driver targetClass definesMethod: #hash).
 	self assert: (driver targetClass definesMethod: #=).
 
-	SpWindowSimulateOpenModal 
-		value: [ :aDiag | 
-				aDiag presenter selectedItems: #(#name #iVarB). 
-				aDiag triggerOkAction ]
-		during: [ driver runRefactoring ].
+	dialog := StSelectMultipleDialogMock new
+		          selectedItems: #( #name #iVarB );
+		          yourself.
+	driver application: (StApplicationForRefactorDriverMock new
+			 selectMultipleDialog: dialog;
+			 yourself).
+	driver runRefactoring.
+	self assertCollection: dialog items hasSameElements: self classForEqualAndHashExistingImplementors instVarNames.
 	driverChanges := driver refactoring changes.
 
 	self 
@@ -57,7 +60,7 @@ ReGenerateEqualAndHashDriverTest >> testGenerateEqualAndHashExistingImplementors
 { #category : 'tests' }
 ReGenerateEqualAndHashDriverTest >> testGenerateEqualAndHashFirstGen [
 
-	| driver rbClass driverChanges |
+	| driver rbClass driverChanges dialog |
 
 	testingEnvironment := RBClassEnvironment class: self classForEqualAndHash.
 	driver := ReGenerateEqualAndHashDriver new.
@@ -67,11 +70,14 @@ ReGenerateEqualAndHashDriverTest >> testGenerateEqualAndHashFirstGen [
 
 	self deny: (driver targetClass definesMethod: #hash).
 	
-	SpWindowSimulateOpenModal 
-		value: [ :aDiag | 
-				aDiag presenter selectedItems: #(#iVar2 #iVar1). 
-				aDiag triggerOkAction ]
-		during: [ driver runRefactoring ].
+	dialog := StSelectMultipleDialogMock new
+		          selectedItems: #( #iVar2 #iVar1 );
+		          yourself.
+	driver application: (StApplicationForRefactorDriverMock new
+			 selectMultipleDialog: dialog;
+			 yourself).
+	driver runRefactoring.
+	self assertCollection: dialog items hasSameElements: self classForEqualAndHash instVarNames.
 	driverChanges := driver refactoring changes.
 	self 
 		assert: driverChanges changes size 

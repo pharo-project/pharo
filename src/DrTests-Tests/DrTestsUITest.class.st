@@ -117,7 +117,7 @@ DrTestsUITest >> testSelectingPackageWillUpdateTheClassesList [
 		anyOne}.
 	drTestsUI pluginPresenter whenPackagesSelectionChanged: newPackagesSelected.
 	self
-		assertCollection: drTestsUI pluginPresenter itemsList items
+		assertCollection: (self withAllChildren: drTestsUI pluginPresenter itemsList items)
 		hasSameElements: (drTestsUI currentPlugin itemsToBeAnalysedFor: newPackagesSelected)
 ]
 
@@ -160,4 +160,12 @@ DrTestsUITest >> testStartButtonLabelIsCurrentPluginStartButtonLabel [
 	self
 		assert: drTestsUI pluginPresenter startButton label
 		equals: drTestsUI currentPlugin startButtonLabel
+]
+
+{ #category : 'helpers' }
+DrTestsUITest >> withAllChildren: items [
+	"The list of classes is a tree: its items are only the roots, and the subclasses are their children"
+
+	^ items flatCollect: [ :item |
+		  { item } , (self withAllChildren: (drTestsUI pluginPresenter itemsList children value: item)) ]
 ]
