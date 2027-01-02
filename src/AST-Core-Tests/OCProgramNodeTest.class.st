@@ -1142,6 +1142,46 @@ OCProgramNodeTest >> testReplaceBlock [
 ]
 
 { #category : 'tests - replacing' }
+OCProgramNodeTest >> testReplaceCascadeMessageWithCascade [
+
+	| tree expectedTree cascade |
+	tree := self parseMethod: 'run aStream nextPutAll: a , b; nextPutAll: c'.
+	expectedTree := self parseMethod: 'run aStream nextPutAll: a; nextPutAll: b; nextPutAll: c'.
+
+	cascade := tree body statements first.
+	cascade messages first
+		replaceWith: (self parseExpression: 'aStream nextPutAll: a; nextPutAll: b').
+	self assert: tree equals: expectedTree.
+	cascade messages do: [ :each | self assert: each receiver identicalTo: cascade receiver ]
+]
+
+{ #category : 'tests - replacing' }
+OCProgramNodeTest >> testReplaceCascadeMessageWithCascadeDifferentReceiver [
+
+	| tree |
+	tree := self parseMethod: 'run aStream foo: 1; bar'.
+	self
+		should: [
+			tree body statements first messages last
+				replaceWith: (self parseExpression: 'other baz; qux') ]
+		raise: Error
+]
+
+{ #category : 'tests - replacing' }
+OCProgramNodeTest >> testReplaceLastCascadeMessageWithCascade [
+
+	| tree expectedTree cascade |
+	tree := self parseMethod: 'run aStream nextPutAll: a; nextPutAll: b , c'.
+	expectedTree := self parseMethod: 'run aStream nextPutAll: a; nextPutAll: b; nextPutAll: c'.
+
+	cascade := tree body statements first.
+	cascade messages last
+		replaceWith: (self parseExpression: 'aStream nextPutAll: b; nextPutAll: c').
+	self assert: tree equals: expectedTree.
+	cascade messages do: [ :each | self assert: each receiver identicalTo: cascade receiver ]
+]
+
+{ #category : 'tests - replacing' }
 OCProgramNodeTest >> testReplaceLiteral [
 	| tree |
 	tree := self parseMethod: 'run "1" 123 "2"'.

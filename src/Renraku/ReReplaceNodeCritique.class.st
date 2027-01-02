@@ -43,8 +43,11 @@ ReReplaceNodeCritique >> change [
                         parent statements identityIncludes: newTreeNode ] ] ] ] ])
         ifTrue: [ parent removeNode: newTreeNode ]
         ifFalse: [
-            newTreeNode replaceMethodSource: newNode.
-            newTreeNode becomeForward: newNode ].
+            parent
+                ifNotNil: [ newTreeNode replaceWith: newNode copy ]
+                ifNil: [
+                    newTreeNode replaceMethodSource: newNode.
+                    newTreeNode becomeForward: newNode ] ].
 
     ^ ReChangeFactory instance
         addMethodSource: newTree methodNode newSource
