@@ -35,6 +35,19 @@ Context >> instructionStream [
 ]
 
 { #category : '*Debugging-Core' }
+Context >> isInHome: aHome [
+	"Answer whether I run aHome, a method context, or one of its blocks.
+	A clean block does not know its home: when its method has returned, #home answers a new dead context without receiver each time. Only the methods can be compared then."
+
+	| home |
+	home := self home.
+	home == aHome ifTrue: [ ^ true ].
+	^ home isDead and: [ aHome isDead and: [
+		  (home receiver isNil or: [ aHome receiver isNil ]) and: [
+			  home method method == aHome method method ] ] ]
+]
+
+{ #category : '*Debugging-Core' }
 Context >> pcRangeContextIsActive: contextIsActive [
 	"return the debug highlight for aPC"
 
@@ -166,7 +179,7 @@ Context >> stepIntoQuickMethod: aBoolean [
 Context >> stepToHome: aContext [
 	"Resume self until the home of top context is aContext.  Top context may be a block context."
 
-	| home ctxt here error wrapperContext |
+	| home base ctxt here error wrapperContext |
 	here := thisContext.
 	error := nil.
 	
@@ -178,11 +191,15 @@ Context >> stepToHome: aContext [
 					            ifNotNil: [ 
 										ex pass ] ]).
 	home := aContext home.
+	"A saved block outlives its home: its oldest activation on the stack then stands for the home."
+	base := home isDead
+		ifTrue: [ aContext stack reversed detect: [ :each | each isInHome: home ] ]
+		ifFalse: [ home ].
 
 	"A first Step to do at least one step"
 	ctxt := self step.
 
-	home == ctxt home ifTrue: [ 
+	(ctxt isInHome: home) ifTrue: [ 
 		"remove above inserted ensure and handler contexts"
 		aContext terminateTo: wrapperContext sender.
 		^ { 
@@ -197,11 +214,7 @@ Context >> stepToHome: aContext [
 				  ctxt.
 				  error } ].
 
-		home == ctxt home ] whileFalse: [ 
-			(home isDead or: [ ctxt willFailReturn ]) ifTrue: [ 
-				^ { 
-					  ctxt.
-					  nil } ] ].
+		(ctxt isInHome: home) or: [ base isDead or: [ ctxt willFailReturn ] ] ] whileFalse.
 	"remove above inserted ensure and handler contexts"
 	aContext terminateTo: wrapperContext sender.
 	
