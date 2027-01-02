@@ -175,7 +175,7 @@ MethodClassifier class >> settingsOn: aBuilder [
 
 	<systemsettings>
 	(aBuilder setting: #shouldAlwaysClassify)
-		parentName: #Calypso;
+		parentName: #codeBrowsing;
 		label: 'Automatically classify methods instead of using the selected protocol.';
 		defaultValue: false;
 		description:
