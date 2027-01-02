@@ -85,6 +85,8 @@ BaselineOfIDE >> baseline: spec [
 		
 
 		self load: 'Epicea' group: 'Browsers' spec: spec.
+		"It needs Spec, so it is not in the baseline of Epicea"
+		spec package: 'Hiedra-Examples-Spec' with: [ spec requires: #( 'Epicea' ) ].
 
 		spec baseline: 'Misc'.
 

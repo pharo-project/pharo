@@ -33,6 +33,7 @@ BaselineOfGeneralTests >> baseline: spec [
 			package: 'Collections-Arithmetic-Tests';
 			package: 'Metacello-CommandLine-Tests';
 			baseline: 'Epicea' with: [ spec loads: #Tests ];
+			package: 'Hiedra-Examples-Spec-Tests';
 			baseline: 'Fonts' with: [ spec loads: #Tests ];
 			baseline: 'FreeType' with: [ spec loads: #Tests ];
 			baseline: 'Keymapping' with: [ spec loads: #Tests ];
