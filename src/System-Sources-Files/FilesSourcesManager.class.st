@@ -278,8 +278,8 @@ FilesSourcesManager >> logChange: aString [
 				| position |
 				position := changesFile position.
 				changesFile
-					cr;
-					cr.
+					nextPutAll: String newLine;
+					nextPutAll: String newLine.
 				(ChunkWriteStream on: changesFile)
 					flushChanges: flushChanges;
 					nextPut: aString.
@@ -429,7 +429,7 @@ FilesSourcesManager >> reportString [
 	^ String streamContents: [ :aStream |
 		{ self sourcesFileStream. self changesFileStream }
 			do: [:each | each ifNotNil: [
-				aStream nextPutAll: each printString; cr ] ] ]
+				aStream nextPutAll: each printString; newLine ] ] ]
 ]
 
 { #category : 'initialization' }

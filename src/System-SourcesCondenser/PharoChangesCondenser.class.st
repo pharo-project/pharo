@@ -133,9 +133,9 @@ PharoChangesCondenser >> nextChunkDo: aBlock [
 
 { #category : 'helpers' }
 PharoChangesCondenser >> nextCommentChunkDo: aBlock [
-	stream cr; nextPut: $!.
+	stream nextPutAll: String newLine; nextPut: $!.
 	self nextChunkDo: aBlock.
-	stream cr
+	stream nextPutAll: String newLine
 ]
 
 { #category : 'accessing' }
@@ -269,7 +269,7 @@ PharoChangesCondenser >> writeMethodSource: aMethod [
 
 	stream
 		nextPutAll: ' !';
-		cr
+		nextPutAll: String newLine
 ]
 
 { #category : 'private - 1 writing' }
