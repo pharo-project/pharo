@@ -162,19 +162,19 @@ Halt class >> fromCount: anInteger [
 ]
 
 { #category : 'private' }
-Halt class >> haltIfBlock: aBlock withCallingObjectFrom: haltSenderContext [
+Halt class >> haltIfBlock: aBlock withCallingObjectFrom: haltContext [
 
-	(aBlock cull: haltSenderContext receiver)
-		ifTrue: [self signalIn: haltSenderContext]
+	(aBlock cull: haltContext sender receiver)
+		ifTrue: [self signalIn: haltContext]
 		ifFalse: [^ self]
 ]
 
 { #category : 'private' }
-Halt class >> haltIfCallChain: haltSenderContext contains: aSelector [
+Halt class >> haltIfCallChain: haltContext contains: aSelector [
 	| cntxt |
-	cntxt := haltSenderContext.
+	cntxt := haltContext sender.
 	[ cntxt isNil ] whileFalse: [
-		cntxt selector = aSelector ifTrue: [ self signalIn: haltSenderContext ].
+		cntxt selector = aSelector ifTrue: [ self signalIn: haltContext ].
 		cntxt := cntxt sender ]
 ]
 
@@ -188,12 +188,13 @@ Halt class >> if: condition [
 		- a block: if the Block has one arg, the calling object is bound to that.
 		- an expression
  		- a selector: Halt if found in the call chain"
+	"Signal in the context of this method, not of its sender: resuming the halt returns from the context it is signalled in."
 	LocalRecursionStopper during: [
 		condition isSymbol ifTrue: [
-			^ self haltIfCallChain: thisContext home sender contains: condition ].
+			^ self haltIfCallChain: thisContext home contains: condition ].
 		condition isBlock ifTrue: [
-			^ self haltIfBlock: condition withCallingObjectFrom: thisContext home sender].
-		condition ifTrue: [self signalIn: thisContext home sender ].
+			^ self haltIfBlock: condition withCallingObjectFrom: thisContext home].
+		condition ifTrue: [self signalIn: thisContext home ].
 	]
 ]
 
@@ -201,14 +202,14 @@ Halt class >> if: condition [
 Halt class >> ifNotTest [
 	<debuggerCompleteToSender>
 	"Halt if execution was not started by a test"
-	CurrentExecutionEnvironment value isTest ifFalse: [self signalIn: thisContext home sender ]
+	CurrentExecutionEnvironment value isTest ifFalse: [self signal ]
 ]
 
 { #category : 'halting' }
 Halt class >> ifTest [
 	<debuggerCompleteToSender>
 	"Halt if execution was started by a test"
-	CurrentExecutionEnvironment value isTest ifTrue: [self signalIn: thisContext home sender ]
+	CurrentExecutionEnvironment value isTest ifTrue: [self signal ]
 ]
 
 { #category : 'class initialization' }

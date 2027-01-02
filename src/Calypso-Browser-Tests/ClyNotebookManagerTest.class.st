@@ -61,6 +61,8 @@ ClyNotebookManagerTest >> tearDown [
 
 	(browser tabManager tools select: [ :each | each hasUnacceptedEdits ]) do: [ :each | each textMorph hasUnacceptedEdits: false ].
 	classFactory cleanUp.
+	"SUnit terminates the update process, whose queue still holds the browser and its class"
+	(ClyDataSource classVariableNamed: #UpdateScheduler) value: nil.
 	super tearDown
 ]
 

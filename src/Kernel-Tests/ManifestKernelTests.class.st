@@ -1,5 +1,7 @@
 "
-I contain tests for the Kernel package.
+I hold the tests of `Kernel`, and those of the classes and methods of `Kernel-CodeModel`.
+The tests that need the deprecations or more of the compiler are in `Kernel-Extended-Tests` and `Kernel-Tests-WithCompiler`.
+Other test packages use my example classes, such as `ExampleForTest1`, `PoolDefiner` and `RootClassPoolUser`.
 "
 Class {
 	#name : 'ManifestKernelTests',

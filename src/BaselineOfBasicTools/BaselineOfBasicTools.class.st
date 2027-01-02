@@ -67,7 +67,7 @@ BaselineOfBasicTools >> baseline: spec [
 			spec package: 'Monticello-BackwardCompatibility'.
 			spec package: 'MonticelloFileServices'.
 
-			spec package: 'Tool-Diff'.
+			spec baseline: 'MorphicWidgets' with: [ spec loads: 'Tool-Diff' ].
 			spec package: 'Tool-ImageCleaner'.
 			spec package: 'Tools' ]
 ]

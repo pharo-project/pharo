@@ -10,5 +10,7 @@ BaselineOfReflectionMirrors >> baseline: spec [
 	<baseline>
 	spec for: #'common' do: [
 		spec 
-			package: 'ReflectionMirrors-Primitives-Tests' ]
+			package: 'ReflectionMirrors-Primitives-Tests'.
+		spec
+			group: 'Tests' with: #( 'ReflectionMirrors-Primitives-Tests' ) ]
 ]

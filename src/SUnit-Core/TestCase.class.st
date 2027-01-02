@@ -408,7 +408,7 @@ TestCase class >> lastRunMethodNamed: aSelector [
 	^ String streamContents: [ :str |
 		  str
 			  nextPutAll: aSelector asString;
-			  cr.
+			  newLine.
 		  str
 			  tab;
 			  nextPutAll: '^ ';
@@ -813,7 +813,7 @@ TestCase >> logFailure: aString [
 	self isLogging 
 		ifTrue: [
 			self class failureLog
-				cr;
+				newLine;
 				nextPutAll: aString;
 				flush]
 ]

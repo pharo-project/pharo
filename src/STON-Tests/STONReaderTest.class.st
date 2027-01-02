@@ -82,30 +82,6 @@ STONReaderTest >> testClassWithUnderscore [
 ]
 
 { #category : 'tests' }
-STONReaderTest >> testColor [
-	self
-		assert: (self materialize: 'Color[#red]')
-		equals: Color red.
-	self
-		assert: (self materialize: 'Color{#red:1.0,#green:0.0,#blue:0.0,#alpha:0.4}')
-		equals: (Color red copy setAlpha: 0.4).
-	self
-		assert: (self materialize: 'Color{#red:1.0,#green:0.061,#blue:0.061,#alpha:1.0}')
-		equals: Color red lighter lighter
-]
-
-{ #category : 'tests' }
-STONReaderTest >> testColorBackwardsCompatibility [
-	"ensure the older Color representation still works"
-	self
-		assert: (self materialize: 'Color{#rgb:1072693248}')
-		equals: Color red.
-	self
-		assert: (self materialize: 'Color{#rgb:1072693248}')
-		equals: (self materialize: 'Color[#red]')
-]
-
-{ #category : 'tests' }
 STONReaderTest >> testConvertingNewLines [
 	| input result output |
 	input := '''line ending with CR', String cr,
@@ -347,16 +323,6 @@ STONReaderTest >> testMetaclass [
 ]
 
 { #category : 'tests' }
-STONReaderTest >> testMimeType [
-	self
-		assert: (self materialize: 'MimeType[''application/json'']')
-		equals: ZnMimeType applicationJson.
-	self
-		assert: (self materialize: 'MimeType[''text/plain;charset=utf-8'']')
-		equals: ZnMimeType textPlain
-]
-
-{ #category : 'tests' }
 STONReaderTest >> testMultiple [
 	| reader |
 	reader := STON reader
@@ -519,22 +485,6 @@ STONReaderTest >> testTime [
 ]
 
 { #category : 'tests' }
-STONReaderTest >> testURL [
-	self
-		assert: (self materialize: 'URL[''https://pharo.org/files/pharo.png'']')
-		equals: 'https://pharo.org/files/pharo.png' asZnUrl.
-	self
-		assert: (self materialize: 'URL[''mailto:sven@stfx.eu'']')
-		equals: 'mailto:sven@stfx.eu' asZnUrl.
-	self
-		assert: (self materialize: 'URL[''file:///var/log/system.log'']')
-		equals: 'file:///var/log/system.log' asZnUrl.
-	self
-		assert: (self materialize: 'URL[''scheme://user:password@host:123/var/log/system.log?foo=1&bar#frag'']')
-		equals: 'scheme://user:password@host:123/var/log/system.log?foo=1&bar#frag' asZnUrl
-]
-
-{ #category : 'tests' }
 STONReaderTest >> testUnknownClasses [
 	| input object |
 	input := 'FooBar { #foo : 1, #bar : true }'.
@@ -578,15 +528,4 @@ STONReaderTest >> testWhitespace [
 STONReaderTest >> testWideSymbol [
 	self assert: (self materialize: '#''яблоко''') identicalTo: #яблоко.
 	self assert: (self materialize: '#яблоко') identicalTo: #яблоко
-]
-
-{ #category : 'tests' }
-STONReaderTest >> testZnUrlBackwardsCompatibility [
-	"We now have URL, make sure we still support the old format"
-	self
-		assert: (self materialize: 'ZnUrl{#scheme:#https,#host:''pharo.org'',#segments:OrderedCollection[''files'', ''pharo.png'']}')
-		equals: 'https://pharo.org/files/pharo.png' asZnUrl.
-	self
-		assert: (self materialize: 'ZnUrl{#scheme:#file,#segments:OrderedCollection[''tmp'', ''foo.txt'']}')
-		equals: 'file:///tmp/foo.txt' asZnUrl
 ]

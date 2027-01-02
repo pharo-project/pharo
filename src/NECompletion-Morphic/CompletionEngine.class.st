@@ -3,7 +3,7 @@ I am class defining the main interface of a completion engine.
 -	I subscribe to a widget and receive events to provide completion.
 -	Then, when I decide to accept an element of the completion, I know how to modify the underlying text widget.
 
-I'm also used by the `NECPreferences` to detect the available engines in the system by checking my subclasses. It is important that I'm here, so there are no circular dependencies between the Morphic specific Completion engine and the abstract backend.
+My subclasses are the engines available in the setting that chooses the completion engine.
 
 
 I live as an instance variable in a Browser, Debugger, Workspace or other window. I'm the glue between all participants of the completion system. I create a `NECContext` and pass myself to the `NECMenuMorph`. I process the keyboard events and pass them to the `NECMenuMorph` or close the morph if needed.
@@ -33,6 +33,12 @@ Class {
 	#package : 'NECompletion-Morphic'
 }
 
+{ #category : 'private' }
+CompletionEngine class >> availableEngines [
+
+	^ CompletionEngine allSubclasses
+]
+
 { #category : 'accessing' }
 CompletionEngine class >> contextClass [
 
@@ -49,6 +55,24 @@ CompletionEngine class >> contextClass: aClass [
 CompletionEngine class >> isCompletionEnabled [
 
 	^ NECPreferences enabled
+]
+
+{ #category : 'settings' }
+CompletionEngine class >> settingsOn: aBuilder [
+
+	<systemsettings>
+	| engines |
+	engines := self availableEngines.
+	engines size > 1 ifTrue: [
+			(aBuilder pickOne: #completionEngineClass)
+				parentName: #'Code Completion';
+				order: -1;
+				label: 'CompletionEngine';
+				target: RubSmalltalkEditor;
+				getSelector: #completionEngineClass;
+				setSelector: #completionEngineClass:;
+				defaultValue: (Smalltalk at: #CoCompletionEngine);
+				domainValues: engines ]
 ]
 
 { #category : 'private' }

@@ -63,7 +63,7 @@ DummyUIManager >> lowSpaceWatcherDefaultAction [
 	Smalltalk logStdOutDuring: [ :logger |
 			logger
 				nextPutAll: '*** LOW SPACE ***';
-				cr ]
+				newLine ]
 ]
 
 { #category : 'ui requests' }

@@ -26,11 +26,6 @@ Class {
 	#package : 'NECompletion-Preferences'
 }
 
-{ #category : 'private' }
-NECPreferences class >> availableEngines [
-	^ CompletionEngine allSubclasses
-]
-
 { #category : 'accessing' }
 NECPreferences class >> availablePopupShortcuts [
 	^ {Character space shift . Character tab asKeyCombination}
@@ -186,17 +181,7 @@ NECPreferences class >> settingsOn: aBuilder [
 		iconName: #smallConfiguration;
 		description: 'Enable or disable code completion in browsers, debuggers and workspaces.';
 		with: [
-				| availableControllers |
-				availableControllers := self availableEngines.
-				availableControllers size > 1 ifTrue: [
-							(aBuilder pickOne: #completionEngineClass)
-								order: -1;
-								label: 'CompletionEngine';
-								target: RubSmalltalkEditor;
-								getSelector: #completionEngineClass;
-								setSelector: #completionEngineClass:;
-								defaultValue: (Smalltalk at: #CoCompletionEngine);
-								domainValues: availableControllers ]. "availableSorters := self availableSorters.
+				"availableSorters := self availableSorters.
 					availableSorters size > 1
 						ifTrue: [
 							(aBuilder pickOne: #completionSorter)

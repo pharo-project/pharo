@@ -1,9 +1,8 @@
 "
-This package contains a Menubar for Pharo. 
+I hold the menubar at the top of the world of Pharo. I build it from the methods with the pragma `<worldMenu>`, and build it again when one of them changes.
+`MenubarMorph` is the entry point. Its comment says how to hide it and how to use another pragma.
 
-This Menubar can be displayed at the top of the Pharo window. It uses the worldMenu pragma to build the menu.
-
-For more informations check the comment of MenubarMorph.
+*Used by*: `Morphic-Initialization` and the settings of Pharo.
 "
 Class {
 	#name : 'ManifestMorphicWidgetsMenubar',

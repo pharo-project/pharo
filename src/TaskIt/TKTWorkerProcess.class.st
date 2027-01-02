@@ -44,6 +44,13 @@ TKTWorkerProcess >> isRunning [
 	^ process isNotNil and: [ process isTerminated not ]
 ]
 
+{ #category : 'testing' }
+TKTWorkerProcess >> isWaitingForTask [
+	"The order matters. A process that waits has no task, or has already noted it. Asked first, isFree could be out of date"
+
+	^ process isWaiting and: [ self isFree ]
+]
+
 { #category : 'start-stop' }
 TKTWorkerProcess >> kill [
 	self stop.

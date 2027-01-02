@@ -14,6 +14,30 @@ ZnCharacterStreamTest >> assertUpToAll: array [
 ]
 
 { #category : 'tests' }
+ZnCharacterStreamTest >> testNewLine [
+
+	| stream |
+	stream := ZnCharacterWriteStream on: ByteArray new writeStream.
+	stream
+		nextPutAll: 'one';
+		newLine;
+		nextPutAll: 'two'.
+	self assert: stream wrappedStream contents utf8Decoded equals: 'one' , OSPlatform current lineEnding , 'two'
+]
+
+{ #category : 'tests' }
+ZnCharacterStreamTest >> testNewLineOnReadWriteStream [
+
+	| bytes |
+	bytes := ReadWriteStream on: ByteArray new.
+	(ZnCharacterReadWriteStream on: bytes encoding: 'utf8')
+		nextPutAll: 'one';
+		newLine;
+		nextPutAll: 'two'.
+	self assert: bytes contents utf8Decoded equals: 'one' , OSPlatform current lineEnding , 'two'
+]
+
+{ #category : 'tests' }
 ZnCharacterStreamTest >> testNextLine [
 	| stream |
 	stream := ZnCharacterReadStream on: 'abc' asByteArray readStream.

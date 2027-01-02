@@ -197,12 +197,12 @@ CoCompletionEngineTest >> testDetailStaysInTheWorldOfTheEditor [
 
 { #category : 'tests - interaction' }
 CoCompletionEngineTest >> testDetailUsesTheRoomOfTheWorldOfTheEditor [
-	"The world of the test is wider than the current world, so the detail has room on the right of the menu only in the world of the test."
+	"The world of the test is wider than a screen, so the detail has room on the right of the menu only in the world of the test."
 
 	| detail |
-	world extent: self currentWorld width + 2000 @ 768.
+	world extent: 8000 @ 768.
 	self setEditorTextWithCaret: 'self asOrder|ed'.
-	editor textArea position: self currentWorld width @ 10.
+	editor textArea position: 6000 @ 10.
 
 	detail := self openDetail.
 
@@ -384,18 +384,16 @@ CoCompletionEngineTest >> testTabInsertsUpToNextWord [
 
 	| firstText firstMenuOpen secondText secondMenuOpen |
 	self setEditorTextWithCaret: 'self asOrd|'.
-	editor textArea openInWorld.
-	"The menu opens in the world: keep the UI process from drawing it, and so fetching entries, while this process fetches them too"
-	[
-		interactionEngine openMenu.
-		editor keyDown: (self keyboardEventFor: Character tab).
-		firstText := self editorTextWithCaret.
-		firstMenuOpen := interactionEngine isMenuOpen.
-		interactionEngine menuMorph selectedIndex:
-			(interactionEngine context entries findFirst: [ :each | each contents = #asOrderedCollection ]).
-		editor keyDown: (self keyboardEventFor: Character tab).
-		secondText := self editorTextWithCaret.
-		secondMenuOpen := interactionEngine isMenuOpen ] valueUnpreemptively.
+	editor textArea openInWorld: world.
+	interactionEngine openMenu.
+	editor keyDown: (self keyboardEventFor: Character tab).
+	firstText := self editorTextWithCaret.
+	firstMenuOpen := interactionEngine isMenuOpen.
+	interactionEngine menuMorph selectedIndex:
+		(interactionEngine context entries findFirst: [ :each | each contents = #asOrderedCollection ]).
+	editor keyDown: (self keyboardEventFor: Character tab).
+	secondText := self editorTextWithCaret.
+	secondMenuOpen := interactionEngine isMenuOpen.
 
 	self assert: firstText equals: 'self asOrdered|'.
 	self assert: firstMenuOpen.

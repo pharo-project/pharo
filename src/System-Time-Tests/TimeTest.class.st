@@ -567,3 +567,10 @@ TimeTest >> timeClass [
 
 	^ Time
 ]
+
+{ #category : 'tests' }
+TimeTest >> testFromStringRejectsTrailingCharacters [
+
+	#( '23:01+' '23:01-' '23:01+bogus' '23:01-bogus' '23:01Zbogus' '21:01+02:00' )
+		do: [ :each | self should: [ self timeClass fromString: each ] raise: Error ]
+]

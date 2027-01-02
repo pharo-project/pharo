@@ -35,7 +35,7 @@ TKTProfile class >> defaultProfile [
 { #category : 'accessing profiles' }
 TKTProfile class >> defaultProfileClass [
 
-	^ (self allSubclasses sorted: [ :a | a priority ] descending) first
+	^ self allSubclasses detectMax: [ :each | each priority ]
 ]
 
 { #category : 'accessing profiles' }

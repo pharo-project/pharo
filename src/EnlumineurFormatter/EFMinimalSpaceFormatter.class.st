@@ -228,7 +228,7 @@ EFMinimalSpaceFormatter >> fitsCompactLine: aMessageNode [
 	| receiver message |
 	receiver := self formattedSourceFor: aMessageNode receiver.
 	message := self formatMessageNode: aMessageNode.
-	((receiver includes: Character cr) or: [ message includes: Character cr ]) ifTrue: [ ^ false ].
+	((receiver includesAny: CharacterSet crlf) or: [ message includesAny: CharacterSet crlf ]) ifTrue: [ ^ false ].
 	^ self lineIndent * self tabWidth + receiver size + 1 + message size <= self maxCompactLineLength
 ]
 

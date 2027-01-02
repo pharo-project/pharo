@@ -46,7 +46,7 @@ UndefinedSlot >> ast: aMessageNode [
 
 { #category : 'private' }
 UndefinedSlot >> checkClassRebuild [
-	| environment classNames definition |
+	| environment classNames compiler definition |
 	"break the recursion while rebuilding"
 	classIsRebuild ifTrue: [ ^ self].
 	environment := self definingClass environment.
@@ -56,7 +56,11 @@ UndefinedSlot >> checkClassRebuild [
 	classNames := environment classNames.
 	classNames == failedClassNames ifTrue: [ ^ self ].
 	"the definition can refer to other classes that are not loaded: the next access tries again"
-	definition := [ self definingClass compiler evaluate: self definingClass definitionString ]
+	compiler := self definingClass compiler
+		            isScripting: true;
+		            source: self definingClass definitionString;
+		            yourself.
+	definition := [ nil executeMethod: compiler compileOrFail ]
 		              on: Error
 		              do: [ ^ self ].
 	classIsRebuild := true.

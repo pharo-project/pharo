@@ -17,8 +17,8 @@ BaselineOfSton >> baseline: spec [
 		do: [ spec blessing: #baseline.
 			spec
 				package: 'STON-Core';
-				package: 'STON-Tests';
-				package: 'STON-Text support';
+				package: 'STON-Tests' with: [ spec requires: #('STON-Core') ];
 				group: 'Core' with: #('STON-Core');
-				group: 'default' with: #('STON-Core' 'STON-Text support' 'STON-Tests') ]
+				group: 'Tests' with: #('STON-Tests');
+				group: 'default' with: #('STON-Core' 'STON-Tests') ]
 ]

@@ -19,23 +19,21 @@ BuoyFormatter >> formatArray: anArrayNode [
 { #category : 'private - formatting' }
 BuoyFormatter >> formatArrayBody: aSequenceNode [
 
-  | statements currentStatement |
+  | statements |
   statements := aSequenceNode statements.
   statements isEmpty ifTrue: [ ^ self ].
-  statements
-    do: [ :statement |
-        self visitNode: statement.
-        self formatStatementCommentsFor: statement.
-        currentStatement := statement
-      ]
-    separatedBy: [
-        codeStream
-          nextPutAll: self spacesBeforeDotInDynamicArray;
-          nextPut: $..
-        ( self isLineTooLongWithNode: currentStatement )
-          ifTrue: [ self newLine ]
-          ifFalse: [ self space ]
-      ]
+  statements doWithIndex: [ :statement :index |
+      index > 1 ifTrue: [
+          codeStream
+            nextPutAll: self spacesBeforeDotInDynamicArray;
+            nextPut: $..
+          ( self isLineTooLongWithNode: statement )
+            ifTrue: [ self newLine ]
+            ifFalse: [ self space ]
+        ].
+      self visitNode: statement.
+      self formatStatementCommentsFor: statement
+    ]
 ]
 
 { #category : 'private - formatting' }

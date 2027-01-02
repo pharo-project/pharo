@@ -1,7 +1,12 @@
 "
-I an a package containing utils to condense source code in Pharo.
+I make the .sources and .changes files smaller, by keeping only the last version of each method.
 
-Mostly I'm allowing to condence a .sources or .chances files to keep only the latest version of the code.
+## Entry points
+
+- `PharoSourcesCondenser condenseNewSources` moves the sources of all the methods to a new .sources file and empties the .changes file. The build of Pharo does it at the end.
+- `PharoChangesCondenser condense` only rewrites the .changes file.
+
+Both lose the former versions of the methods.
 "
 Class {
 	#name : 'ManifestSystemSourcesCondenser',

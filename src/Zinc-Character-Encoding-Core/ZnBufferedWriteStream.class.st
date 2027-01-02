@@ -154,6 +154,13 @@ ZnBufferedWriteStream >> lf [
 ]
 
 { #category : 'accessing' }
+ZnBufferedWriteStream >> newLine [
+	"Files are read by other programs, so I write the line ending of the platform and not the internal one of Pharo."
+
+	self nextPutAll: OSPlatform current lineEnding
+]
+
+{ #category : 'accessing' }
 ZnBufferedWriteStream >> next: count putAll: collection [
 	"Write count elements from collection"
 

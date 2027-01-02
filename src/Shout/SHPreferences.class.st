@@ -83,8 +83,8 @@ SHPreferences class >> enabled: aBoolean [
 
 { #category : 'private' }
 SHPreferences class >> informUI [
-	"Update all editor panes using syntax highlighting"
-	self currentWorld themeChanged
+	"Update all editor panes using syntax highlighting. Without a UI there is no world"
+	self currentWorld ifNotNil: [ :world | world themeChanged ]
 ]
 
 { #category : 'settings' }

@@ -39,6 +39,5 @@ BaselineOfFonts >> installDefaultFont: loader package: packageSpec [
 BaselineOfFonts >> sourceDirectory [
 	"The folder Graphics-Fonts was loaded from, such as the repository's src folder. Asked to the package StrikeFont is in, just loaded: Metacello runs a baseline without installing it, so this class has no package to ask"
 
-	^ ((self class environment at: #StrikeFont) package mcWorkingCopy repositoryGroup repositories detect: [ :each |
-		   each ~= MCCacheRepository uniqueInstance and: [ each isKindOf: MCDirectoryRepository ] ]) directory asFileReference
+	^ ((self class environment at: #StrikeFont) package mcWorkingCopy repositoryGroup repositories flatCollect: [ :each | each sourceDirectories ]) first
 ]

@@ -130,6 +130,13 @@ MCRepository >> printOn: aStream [
 		nextPut: $).
 ]
 
+{ #category : 'accessing' }
+MCRepository >> sourceDirectories [
+	"The folders of this computer where my packages are. None by default: my packages may be on the network, or in memory"
+
+	^ #(  )
+]
+
 { #category : 'storing' }
 MCRepository >> storeVersion: aVersion [
 

@@ -98,9 +98,9 @@ ReConvertTemporaryToInstanceVariableDriver >> labelBasedOnBreakingChanges [
 
 	^ String streamContents: [ :stream |
 			  notMultipleTempOccurences violationMessageOn: stream.
-			  stream cr.
+			  stream newLine.
 			  noReadBeforeWritten violationMessageOn: stream.
-			  stream cr.
+			  stream newLine.
 			  stream nextPutAll: 'Select a strategy' ]
 ]
 

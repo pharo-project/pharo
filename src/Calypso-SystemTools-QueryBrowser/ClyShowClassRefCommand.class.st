@@ -40,13 +40,13 @@ ClyShowClassRefCommand >> browser: anObject [
 { #category : 'execution' }
 ClyShowClassRefCommand >> executeRefactoring [
 
-	(Smalltalk tools toolNamed: #messageList) browseReferencesToClass: classes first
+	(Smalltalk tools toolNamed: #messageList) browseReferencesToClasses: classes
 ]
 
 { #category : 'testing' }
 ClyShowClassRefCommand >> isAvailableInMenuOf: aToolContext [
 
-	^ aToolContext isFullBrowserClassContext or: [ aToolContext isQueryBrowserContext or: [ aToolContext isSourceCodeContext ] ]
+	^ aToolContext isFullBrowserClassContext or: [ aToolContext isSourceCodeContext ]
 ]
 
 { #category : 'accessing' }

@@ -75,6 +75,17 @@ OCAssignmentNode >> assigns: aVariableName [
 	^variable name = aVariableName or: [value assigns: aVariableName]
 ]
 
+{ #category : 'querying' }
+OCAssignmentNode >> bestNodeFor: anInterval [
+	"If the selection intersects the assignment operator (:=), return the assignment node itself rather than descending into a single child."
+
+	(anInterval isNotNil and: [
+		 assignment isNotNil and: [
+			 anInterval first <= (assignment + 1) and: [
+				 anInterval last >= assignment ] ] ]) ifTrue: [ ^ self ].
+	^ super bestNodeFor: anInterval
+]
+
 { #category : 'accessing' }
 OCAssignmentNode >> children [
 	^ { value . variable }

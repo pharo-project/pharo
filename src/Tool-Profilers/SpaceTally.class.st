@@ -63,7 +63,7 @@ SpaceTally >> compareTallyIn: beforeFileName to: afterFileName [
 		after := afterDict at: each ifAbsent: [#(0 0 0)].
 		diff := before with: after collect: [ :vBefore :vAfter | vAfter - vBefore].
 		diff = #(0 0 0) ifFalse: [
-			answer nextPutAll: each,'  ',diff printString; cr.
+			answer nextPutAll: each,'  ',diff printString; newLine.
 		].
 	].
 	StandardWindow new
@@ -135,19 +135,19 @@ SpaceTally >> printHeader: aStream [
 		nextPutAll: ('inst space' padLeftTo: 12);
 		nextPutAll: ('percent' padLeftTo: 12);
 		nextPutAll: ('inst average size' padLeftTo: 20);
-		cr
+		newLine
 ]
 
 { #category : 'fileout' }
 SpaceTally >> printSpaceAnalysis [
 	self systemWideSpaceTally.
 	'STspace.txt' asFileReference
-		writeStreamDo: [ :stream | self printSpaceAnalysis: 1 on: stream ]
+		writeStreamDo: [ :stream | self printSpaceAnalysis: 1 on: (ZnNewLineWriterStream on: stream) ]
 ]
 
 { #category : 'printing' }
 SpaceTally >> printSpaceAnalysis: threshold on: aStream [
-"SpaceTally new printSpaceAnalysis: 1 on: (FileStream forceNewFileNamed: 'STspace.text')"
+"'STspace.text' asFileReference writeStreamDo: [ :stream | SpaceTally printSpaceAnalysis: 1 on: (ZnNewLineWriterStream on: stream) ]"
 
 	"If threshold > 0, then only those classes with more than that number
 	of instances will be shown, and they will be sorted by total instance space.
@@ -166,7 +166,7 @@ SpaceTally >> printSpaceAnalysis: threshold on: aStream [
 			totalPercent := totalPercent + percent.
 			self printSpaceTallyItem: s percent: percent on: aStream ].
 	aStream
-		cr;
+		newLine;
 		nextPutAll: ('Total' padRightTo: 45);
 		nextPutAll: ( results totalCodeSpace printString padLeftTo: 12);
 		nextPutAll: ( results totalInstCount printString padLeftTo: 12);
@@ -178,9 +178,9 @@ SpaceTally >> printSpaceAnalysis: threshold on: aStream [
 SpaceTally >> printSpaceDifferenceFrom: fileName1 to: fileName2 [
 	"For differential results, run printSpaceAnalysis twice with different fileNames,
 	then run this method...
-		SpaceTally new printSpaceAnalysis: 0 on: 'STspace.text1' asFileReference writeStream.
+		'STspace.text1' asFileReference writeStreamDo: [ :stream | SpaceTally printSpaceAnalysis: 0 on: (ZnNewLineWriterStream on: stream) ].
 			--- do something that uses space here ---
-		SpaceTally new printSpaceAnalysis: 0 on: 'STspace.text2' asFileReference writeStream.
+		'STspace.text2' asFileReference writeStreamDo: [ :stream | SpaceTally printSpaceAnalysis: 0 on: (ZnNewLineWriterStream on: stream) ].
 		SpaceTally new printSpaceDifferenceFrom: 'STspace.text1' to: 'STspace.text2'
 "
 	| f coll1 coll2 item |
@@ -199,11 +199,11 @@ SpaceTally >> printSpaceDifferenceFrom: fileName1 to: fileName2 [
 	StandardWindow new
 		withText: (String streamContents:
 			[:s |
-			s nextPutAll: fileName1; cr.
-			coll1 do: [:x | s nextPutAll: x; cr].
-			s cr; cr.
-			s nextPutAll: fileName2; cr.
-			coll2 do: [:x | s nextPutAll: x; cr]])
+			s nextPutAll: fileName1; newLine.
+			coll1 do: [:x | s nextPutAll: x; newLine].
+			s newLine; newLine.
+			s nextPutAll: fileName2; newLine.
+			coll2 do: [:x | s nextPutAll: x; newLine]])
 		 label: 'Differential Space Analysis';
 		openInWorld
 ]
@@ -218,7 +218,7 @@ SpaceTally >> printSpaceTallyItem: aSpaceTallyItem percent: percent on: aStream 
 	aStream
 		nextPutAll: ((percent printShowingDecimalPlaces: 2) padLeftTo: 12);
 		nextPutAll: (((aSpaceTallyItem spaceForInstances / (aSpaceTallyItem instanceCount max: 1)) asFloat printShowingDecimalPlaces: 2) padLeftTo: 20);
-		cr
+		newLine
 ]
 
 { #category : 'fileout' }
@@ -244,10 +244,12 @@ SpaceTally >> saveTo: aFileName [
 	file exists ifTrue: [ file delete ].
 
 	file writeStreamDo: [ :s|
-		results items do: [:each | s nextPutAll: each analyzedClassName asString ;
+		| writer |
+		writer := ZnNewLineWriterStream on: s.
+		results items do: [:each | writer nextPutAll: each analyzedClassName asString ;
 						nextPutAll: ' '; nextPutAll: each codeSize printString;
 						nextPutAll: ' '; nextPutAll: each instanceCount printString;
-						nextPutAll: ' '; nextPutAll: each spaceForInstances printString; cr]]
+						nextPutAll: ' '; nextPutAll: each spaceForInstances printString; newLine]]
 ]
 
 { #category : 'utilities' }

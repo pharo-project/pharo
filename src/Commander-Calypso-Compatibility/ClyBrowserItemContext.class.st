@@ -3,12 +3,12 @@ Deprecated: commands, tabs and table decorators are declared on the item type it
 
 I represent any browser context of the selected items of particular class.
 
-I was introduced to activate browser tools and table decorators in the context of a concrete type of selected items. It avoids duplicating annotations for every browser type: a tool annotated in the context of ClyClassComment is available in all the browsers which show class comments. Commands no longer use me: they are declared on the item type directly (see ClyCommandMap).
+I was introduced to activate browser tools and table decorators in the context of a concrete type of selected items. It avoids duplicating annotations for every browser type: a tool annotated in the context of ClyClass is available in all the browsers which show classes. Commands no longer use me: they are declared on the item type directly (see ClyCommandMap).
 
 Annotations get me from the item type:
 	ClyRichTextClassCommentEditorToolMorph class >> classCommentTabActivation
 		<classAnnotation>
-		^ ClyTabActivationStrategyAnnotation for: ClyClassComment asCalypsoItemContext
+		^ ClyTabActivationStrategyAnnotation for: ClyClass asCalypsoItemContext
 
 Internal Representation and Key Implementation Points.
 
