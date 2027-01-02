@@ -20,7 +20,7 @@ FFIExternalStructureTest >> testExternalStructWithArray [
 		replaceFrom: 1 to: structureSize with: (ByteArray new: structureSize).
 
 	structWithArrays char5: (FFITypeArray fromHandle: 'ABCDE' asByteArray).
-	structWithArrays byte10: (FFITypeArray fromHandle: #[1 2 3 4 5 6 7 8 9 0]).
+	structWithArrays byte10: (FFITypeArray fromHandle: #[1 2 3 4 5 6 7 8 9 0] copy).
 	self
 		assert: structWithArrays char5 asArray
 		equals: {$A. $B. $C. $D. $E}.
@@ -153,7 +153,7 @@ FFIExternalStructureTest >> testNestedStructureWithArray [
 		equals: #(0 0 0 0 0 0 0 0 0 0).
 
 	nestedStruct nested char5: (FFITypeArray fromHandle: 'ABCDE' asByteArray).
-	nestedStruct nested byte10: (FFITypeArray fromHandle: #[1 2 3 4 5 6 7 8 9 0]).
+	nestedStruct nested byte10: (FFITypeArray fromHandle: #[1 2 3 4 5 6 7 8 9 0] copy).
 	self
 		assert: nestedStruct nested char5 asArray
 		equals: {$A. $B. $C. $D. $E}.
@@ -199,7 +199,7 @@ FFIExternalStructureTest >> testStructWithArray [
 		equals: #(0 0 0 0 0 0 0 0 0 0).
 
 	structWithArrays char5: (FFITypeArray fromHandle: 'ABCDE' asByteArray).
-	structWithArrays byte10: (FFITypeArray fromHandle: #[1 2 3 4 5 6 7 8 9 0]).
+	structWithArrays byte10: (FFITypeArray fromHandle: #[1 2 3 4 5 6 7 8 9 0] copy).
 	self
 		assert: structWithArrays char5 asArray
 		equals: {$A. $B. $C. $D. $E}.
