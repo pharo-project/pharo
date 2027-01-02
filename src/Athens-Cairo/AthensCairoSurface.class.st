@@ -45,6 +45,29 @@ AthensCairoSurface class >> checkSession [
 		ifFalse: [ self initializeForNewSession ]
 ]
 
+{ #category : 'private' }
+AthensCairoSurface class >> copyPixels: newBits fromForm: form toSurface: surface [
+	| dataPtr rowBytes stride rowBuffer |
+	rowBytes := form width * 4.
+	(rowBytes > 0 and: [ form height > 0 ]) ifFalse: [ ^ self ].
+	dataPtr := surface getDataPtr getHandle.
+	dataPtr isNull ifTrue: [
+		self error: 'Cairo surface data pointer is null' ].
+	stride := surface stride.
+	stride < rowBytes ifTrue: [
+		self error: 'Cairo surface stride is smaller than form row width' ].
+	stride = rowBytes ifTrue: [
+		LibC memCopy: newBits to: dataPtr size: rowBytes * form height.
+		^ self ].
+	rowBuffer := ByteArray new: rowBytes.
+	0 to: form height - 1 do: [ :row |
+		1 to: form width do: [ :col |
+			rowBuffer
+				unsignedLongAt: ((col - 1) * 4) + 1
+				put: (newBits at: (row * form width) + col) ].
+		LibC memCopy: rowBuffer to: dataPtr + (row * stride) size: rowBytes ]
+]
+
 { #category : 'instance creation' }
 AthensCairoSurface class >> createFromFile: aFileName ifFailed: aBlock [
 	"Right now, this protocol is Cairo backend only. "
@@ -208,15 +231,15 @@ AthensCairoSurface class >> fromForm: aForm [
 	form := aForm unhibernate; asFormOfDepth: 32.
 	surface := self extent: aForm extent.
 	"we should convert form bits with premultiplied alpha"
-	newBits := form bits collect: [:pixel |
-		| alpha r g b|
+	newBits := form bits collect: [ :pixel |
+		| alpha r g b |
 		alpha := (pixel >> 24) / 255.
-		r := ( (pixel bitAnd: 255) * alpha ) asInteger.
-		g := ( (pixel >>8 bitAnd: 255) * alpha ) asInteger.
-		b := ( (pixel >>16 bitAnd: 255) * alpha ) asInteger.
-		(pixel bitAnd: 16rFF000000) + (b<<16) + (g<<8) + r
-		].
-	LibC memCopy: newBits to: surface getDataPtr getHandle size: (form width * form height *4).
+		r := ((pixel bitAnd: 255) * alpha) asInteger.
+		g := ((pixel >> 8 bitAnd: 255) * alpha) asInteger.
+		b := ((pixel >> 16 bitAnd: 255) * alpha) asInteger.
+		(pixel bitAnd: 16rFF000000) + (b << 16) + (g << 8) + r ].
+	surface flush.
+	self copyPixels: newBits fromForm: form toSurface: surface.
 	surface markDirty.
 	^ surface
 ]
@@ -590,6 +613,10 @@ AthensCairoSurface >> height [
 AthensCairoSurface >> initialize [
 	"the handle should be set already since we using an NB callout to create an instance"
 	handle value = 0 ifTrue: [
+		self error: 'Error creating new surface' ].
+	self isSuccess ifFalse: [
+		self class destroySurfaceHandle: self getHandle.
+		self getHandle beNull.
 		self error: 'Error creating new surface' ].
 
 	session := Smalltalk session.
