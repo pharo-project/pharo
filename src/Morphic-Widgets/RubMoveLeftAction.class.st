@@ -23,8 +23,12 @@ RubMoveLeftAction >> moveFromPosition: position inEditor: editor [
 
 { #category : 'movement' }
 RubMoveLeftAction >> previousCharacterPosition: position editor: editor [
-	
-	^ position - 1 max: 1
+
+	| step |
+	step := (editor isCRLFAt: position - 2 in: editor string)
+		        ifTrue: [ 2 ]
+		        ifFalse: [ 1 ].
+	^ position - step max: 1
 ]
 
 { #category : 'movement' }

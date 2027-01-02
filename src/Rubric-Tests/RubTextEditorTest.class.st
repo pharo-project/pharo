@@ -382,10 +382,22 @@ RubTextEditorTest >> testCursorLeftInvalidatesVirtualPosition [
 ]
 
 { #category : 'tests' }
+RubTextEditorTest >> testCursorLeftWithCRLF [
+
+	self assertFrom: 'one<r><l>¶two' applying: { left } equals: 'one¶<r><l>two'
+]
+
+{ #category : 'tests' }
 RubTextEditorTest >> testCursorRightInvalidatesVirtualPosition [
 
 	self assertFrom: 'sdasd1231123123213<r>asdasdasd<r>asdasdasdas¶das' applying: { up . up . right . down . down }
 		equals: 'sdasd1231123123213<r>asdasdasd<r>asdasdasdasd¶as'.
+]
+
+{ #category : 'tests' }
+RubTextEditorTest >> testCursorRightWithCRLF [
+
+	self assertFrom: 'one¶<r><l>two' applying: { right } equals: 'one<r><l>¶two'
 ]
 
 { #category : 'tests' }
