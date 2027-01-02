@@ -4,9 +4,9 @@ A ReInstanceSideHashMethodProtocolRuleTest is a test class for testing the behav
 Class {
 	#name : 'ReInstanceSideHashMethodProtocolRuleTest',
 	#superclass : 'ReProperInstanceMethodProtocolRuleTest',
-	#category : 'Renraku-Tests-Rules',
-	#package : 'Renraku-Tests',
-	#tag : 'Rules'
+	#category : 'General-Rules-Tests-Protocols',
+	#package : 'General-Rules-Tests',
+	#tag : 'Protocols'
 }
 
 { #category : 'accessing' }

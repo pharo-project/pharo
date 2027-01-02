@@ -4,9 +4,9 @@ A ReCompactSourceCodeRuleTest is a test class for testing the behavior of ReComp
 Class {
 	#name : 'ReCompactSourceCodeRuleTest',
 	#superclass : 'TestCase',
-	#category : 'Renraku-Tests-Rules',
-	#package : 'Renraku-Tests',
-	#tag : 'Rules'
+	#category : 'General-Rules-Tests-Style',
+	#package : 'General-Rules-Tests',
+	#tag : 'Style'
 }
 
 { #category : 'tests' }
