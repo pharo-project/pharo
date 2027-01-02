@@ -231,12 +231,6 @@ RBClass >> isSharedPool [
 	^ (self allSuperclasses collect:  [:each | each name]) includes: #SharedPool
 ]
 
-{ #category : 'accessing' }
-RBClass >> methods [
-
-	^ self allMethods asOrderedCollection 
-]
-
 { #category : 'querying' }
 RBClass >> methodsUsingClassVariableNamed: aClassVariableName [
 
