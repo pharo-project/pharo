@@ -496,8 +496,8 @@ RubTextEditor >> chooseRecentClipping [
 	recentClippings ifEmpty: [ ^ nil ].
 	^ self morphicUIManager
 		  chooseFrom: (recentClippings collect: [ :txt |
-				   ((txt asString contractTo: 50)
-					    copyReplaceAll: String cr
+				   ((txt asString withInternalLineEndings contractTo: 50)
+					    copyReplaceAll: String newLine
 					    with: '\') copyReplaceAll: String tab with: '|' ])
 		  values: recentClippings
 ]
@@ -622,7 +622,7 @@ RubTextEditor >> correctFrom: start to: stop with: aString [
 
 { #category : 'typing/selecting keys' }
 RubTextEditor >> crWithIndent: aKeyboardEvent [
-	"Replace the current text selection with CR followed by as many tabs
+	"Replace the current text selection with a new line followed by as many tabs
 	as on the current line (+/- bracket count) -- initiated by Shift-Return."
 	| char s i tabCount crChars|
 	self closeTypeIn.
@@ -635,8 +635,8 @@ RubTextEditor >> crWithIndent: aKeyboardEvent [
 		[(char = Character tab and: [i < s size and: [(s at: i+1) ~= $[ ]]) ifTrue: [tabCount := tabCount + 1].
 		char = $[ ifTrue: [tabCount := tabCount + 1].
 		char = $] ifTrue: [tabCount := tabCount - 1]].
-	 "Now inject CR with tabCount tabs"
-	self addString: (String streamContents: [ :strm | strm crtab: tabCount ]).
+	 "Now inject a new line with tabCount tabs"
+	self addString: (String streamContents: [ :strm | strm newLine; tab: tabCount ]).
 	self unselect.
 	^ false
 ]
@@ -1244,16 +1244,14 @@ RubTextEditor >> inOutdent: aKeyboardEvent delta: delta [
 	"Add/remove a tab at the front of every line occupied by the selection.
 	Derived from work by Larry Tesler back in December 1985."
 
-	| cr realStart realStop lines startLine stopLine start stop adjustStart indentation size numLines inStream newString outStream |
-	cr := Character cr.
-
+	| realStart realStop lines startLine stopLine start stop adjustStart indentation size numLines inStream newString outStream |
 	"Operate on entire lines, but remember the real selection for re-highlighting later"
 	realStart := self startIndex.
 	realStop := self stopIndex - 1.
 
 	"Special case a caret on a line of its own, including weird case at end of paragraph"
 	(realStart > realStop and: [
-				realStart < 2 or: [(self string at: realStart - 1) == cr]])
+				realStart < 2 or: [CharacterSet crlf includes: (self string at: realStart - 1)]])
 		ifTrue:
 			[delta < 0
 				ifTrue: [
@@ -1323,17 +1321,17 @@ RubTextEditor >> indent: aKeyboardEvent [
 { #category : 'private' }
 RubTextEditor >> indent: delta fromStream: inStream toStream: outStream [
 	"Append the contents of inStream to outStream, adding or deleting delta or -delta
-	 tabs at the beginning, and after every CR except a final CR.  Do not add tabs
+	 tabs at the beginning, and after every line ending except a final one.  Do not add tabs
 	 to totally empty lines, and be sure nothing but tabs are removed from lines."
 
-	| ch skip cr tab prev atEnd |
-	cr := Character cr.
+	| ch skip lineEndings tab prev atEnd |
+	lineEndings := CharacterSet crlf.
 	tab := Character tab.
 	delta > 0
 		ifTrue: "shift right"
-			[prev := cr.
-			 [ch := (atEnd := inStream atEnd) ifTrue: [cr] ifFalse: [inStream next].
-			  (prev == cr and: [ch ~~ cr]) ifTrue:
+			[prev := Character cr.
+			 [ch := (atEnd := inStream atEnd) ifTrue: [Character cr] ifFalse: [inStream next].
+			  ((lineEndings includes: prev) and: [(lineEndings includes: ch) not]) ifTrue:
 				[delta timesRepeat: [outStream nextPut: tab]].
 			  atEnd]
 				whileFalse:
@@ -1344,7 +1342,7 @@ RubTextEditor >> indent: delta fromStream: inStream toStream: outStream [
 			 [inStream atEnd] whileFalse:
 				[((ch := inStream next) == tab and: [skip < 0]) ifFalse:
 					[outStream nextPut: ch].
-				skip := ch == cr ifTrue: [delta] ifFalse: [skip + 1]]]
+				skip := (lineEndings includes: ch) ifTrue: [delta] ifFalse: [skip + 1]]]
 ]
 
 { #category : 'keymapping' }
@@ -1525,7 +1523,7 @@ RubTextEditor >> lineStart: position [
 	"The offset of the start of the line of `postion`"
 
 	^ (self string
-		   lastIndexOf: Character cr
+		   lastIndexOfAnyOf: CharacterSet crlf
 		   startingAt: position - 1
 		   ifAbsent: [ 0 ]) + 1
 ]
@@ -1549,7 +1547,7 @@ RubTextEditor >> lines [
 			with: (lineIndex := lineIndex + 1)
 			with: (index := index + line size min: stringSize))].
 	"Special workaround for last line empty."
-	string last == Character cr
+	(CharacterSet crlf includes: string last)
 	"lines last last < stringSize" ifTrue:[lines addLast:{stringSize +1. lineIndex+1. stringSize}].
 	^lines
 ]
@@ -1704,7 +1702,7 @@ RubTextEditor >> nextWord: position stopOnUpperCase: stopOnUpperCase [
 
 	[ "Stop when we reach the end, a new line, or a different character group"
 	index >= size ifTrue: [ ^ size ].
-	(string at: index) = Character cr ifTrue: [ ^ index ].
+	(CharacterSet crlf includes: (string at: index)) ifTrue: [ ^ index ].
 
 	currentGroup := self characterGroupAt: index in: string.
 	(stopOnUpperCase not and: [ currentGroup = #upper ]) ifTrue: [
@@ -1925,7 +1923,7 @@ RubTextEditor >> previousWord: position stopOnUpperCase: stopOnUpperCase [
 
 	[ "Stop when we reach the end, a new line, or a different character group"
 		index <= 1 ifTrue: [ ^ 1 ].
-		(string at: index - 1) = Character cr ifTrue: [ ^ index ].
+		(CharacterSet crlf includes: (string at: index - 1)) ifTrue: [ ^ index ].
 
 		currentGroup := self characterGroupAt: index - 1 in: string.
 		(stopOnUpperCase not and: [ currentGroup = #upper ]) ifTrue: [

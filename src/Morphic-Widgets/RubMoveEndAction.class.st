@@ -18,7 +18,7 @@ RubMoveEndAction >> endOfLine: position editor: editor [
 	| string |
 
 	string := editor string.
-	^ string indexOf: Character cr startingAt: position ifAbsent: [ string size + 1 ]
+	^ string indexOfAnyOf: CharacterSet crlf startingAt: position ifAbsent: [ string size + 1 ]
 ]
 
 { #category : 'movement' }

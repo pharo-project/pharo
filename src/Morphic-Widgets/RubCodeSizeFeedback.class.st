@@ -114,7 +114,7 @@ RubCodeSizeFeedback >> extent: aPoint [
 { #category : 'private' }
 RubCodeSizeFeedback >> ignoredCharacters [
 
-	^ { Character space. Character tab. Character cr. $.. $;. $:. $'. $(. $) }
+	^ { Character space. Character tab. Character cr. Character lf. $.. $;. $:. $'. $(. $) }
 ]
 
 { #category : 'accessing' }

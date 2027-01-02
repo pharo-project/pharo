@@ -3,15 +3,15 @@ Extension { #name : 'FormCanvas' }
 { #category : '*Morphic-Widgets' }
 FormCanvas >> drawString: aString from: firstIndex to: lastIndex autoBoundAt: aPoint font: fontOrNil color: c [
 
-	| font textStyle portRect bounds character width carriageReturn lineWidth lineHeight |
-	carriageReturn := Character cr.
+	| font textStyle portRect bounds character width lineEndings lineWidth lineHeight |
+	lineEndings := CharacterSet crlf.
 	width := lineWidth := 0.
 	font := StandardFonts codeFont.
 	textStyle := font textStyle.
 	lineHeight := textStyle lineGrid.
 	1 to: aString size do: [ :i |
 			character := aString at: i.
-			width := character = carriageReturn
+			width := (lineEndings includes: character)
 				         ifTrue: [
 						         lineWidth := lineWidth max: width.
 						         lineHeight := lineHeight + textStyle lineGrid.

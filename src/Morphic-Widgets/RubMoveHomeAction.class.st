@@ -9,7 +9,7 @@ Class {
 { #category : 'movement' }
 RubMoveHomeAction >> beginningOfLine: position editor: editor [
 
-	^ (editor string lastIndexOf: Character cr startingAt: position - 1 ifAbsent: [ 0 ]) + 1
+	^ (editor string lastIndexOfAnyOf: CharacterSet crlf startingAt: position - 1 ifAbsent: [ 0 ]) + 1
 ]
 
 { #category : 'movement' }

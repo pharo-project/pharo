@@ -138,6 +138,16 @@ TextTest >> testAtPut [
 ]
 
 { #category : 'tests' }
+TextTest >> testEncompassLineAndParagraph [
+
+	CharacterSet crlf do: [ :lineEnding |
+		| threeLines |
+		threeLines := ('one' , lineEnding asString , 'two' , lineEnding asString , 'three') asText.
+		self assert: (threeLines encompassLine: (6 to: 6)) equals: (5 to: 7).
+		self assert: (threeLines encompassParagraph: (6 to: 6)) equals: (5 to: 8) ]
+]
+
+{ #category : 'tests' }
 TextTest >> testExampleText1 [
 	"Inspired by a bug report from Tim Olson.
 	Text attributes are lost when the stream collection is expanded.

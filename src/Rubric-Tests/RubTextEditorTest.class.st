@@ -343,6 +343,12 @@ RubTextEditorTest >> testCursorEndWithCmd [
 ]
 
 { #category : 'tests' }
+RubTextEditorTest >> testCursorEndWithLineFeed [
+
+	self assertFrom: 'one<l><t>t¶wo<l>three' applying: { [ :test | test moveEndCmd: false ] } equals: 'one<l><t>two¶<l>three'
+]
+
+{ #category : 'tests' }
 RubTextEditorTest >> testCursorHome [
 
 	self assertFrom: 'self aaaasaasaa<r><t>te¶st<r>anotherTest' applying: { [:t | t moveHomeCmd: false] }
@@ -354,6 +360,12 @@ RubTextEditorTest >> testCursorHomeWithCmd [
 
 	self assertFrom: 'self aaaasaasaa<r><t>te¶st<r>anotherTest' applying: { [:t | t moveHomeCmd: true] }
 		equals: '¶self aaaasaasaa<r><t>test<r>anotherTest'
+]
+
+{ #category : 'tests' }
+RubTextEditorTest >> testCursorHomeWithLineFeed [
+
+	self assertFrom: 'one<l><t>t¶wo<l>three' applying: { [ :test | test moveHomeCmd: false ] } equals: 'one<l>¶<t>two<l>three'
 ]
 
 { #category : 'tests' }
@@ -421,6 +433,17 @@ RubTextEditorTest >> testDownUpWithTab [
 ]
 
 { #category : 'tests' }
+RubTextEditorTest >> testIndentAndOutdentEveryLine [
+
+	CharacterSet crlf do: [ :lineEnding |
+		| text indented |
+		text := 'one' , lineEnding asString , lineEnding asString , 'two'.
+		indented := String streamContents: [ :stream | editor indent: 1 fromStream: text readStream toStream: stream ].
+		self assert: indented equals: String tab , 'one' , lineEnding asString , lineEnding asString , String tab , 'two'.
+		self assert: (String streamContents: [ :stream | editor indent: -1 fromStream: indented readStream toStream: stream ]) equals: text ]
+]
+
+{ #category : 'tests' }
 RubTextEditorTest >> testLineIndentationStart [
 
 	| starts |
@@ -450,6 +473,21 @@ RubTextEditorTest >> testLineStart [
 		assert: starts
 		equals:
 		#( 1 1 1 1 5 5 5 5 5 5 11 11 11 11 11 11 17 18 19 19 19 22 22 )
+]
+
+{ #category : 'tests' }
+RubTextEditorTest >> testLineStartWithLineFeed [
+
+	self setString: 'a<l><l>bc' expandMacros.
+	self assert: ((1 to: 6) collect: [ :index | editor lineStart: index ]) equals: #( 1 1 3 4 4 4 )
+]
+
+{ #category : 'tests' }
+RubTextEditorTest >> testLinesEndingWithALineEnding [
+
+	CharacterSet crlf do: [ :lineEnding |
+		self setString: 'ab' , lineEnding asString.
+		self assert: editor lines size equals: 2 ]
 ]
 
 { #category : 'tests' }
@@ -484,6 +522,14 @@ RubTextEditorTest >> testMoveCursorBetweenWordsToRightWithOpt [
 	
 	self assertFrom: 'word1 ads¶ woArdA2 word3' applying: { cmd . cmd }
 		equals: 'word1 ads woArd¶A2 word3'
+]
+
+{ #category : 'tests' }
+RubTextEditorTest >> testNextAndPreviousWordStopAtLineFeed [
+
+	self setString: 'a<l><l>b' expandMacros.
+	self assert: (editor nextWord: 2) equals: 3.
+	self assert: (editor previousWord: 4) equals: 3
 ]
 
 { #category : 'tests' }
