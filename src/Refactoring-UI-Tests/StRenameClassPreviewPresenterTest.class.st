@@ -27,7 +27,7 @@ StRenameClassPreviewPresenterTest >> finishPreview: presenter [
 StRenameClassPreviewPresenterTest >> newDriver [
 
 	^ ReRenameClassDriver2 new
-		oldName: #ReClassToBeRenamed;
+		oldName: #ReExampleRoot;
 		scopes: { self scope };
 		configureRefactoring;
 		yourself
@@ -48,9 +48,9 @@ StRenameClassPreviewPresenterTest >> scope [
 
 	^ RBClassEnvironment classes: {
 			  Object.
-			  ReClassToBeRenamed.
-			  ReClassToBeRenamedChild.
-			  ReClassWithSharedVarAndRefToRenamingClass }
+			  ReExampleRoot.
+			  ReExampleFirstSubclass.
+			  ReExampleClient }
 ]
 
 { #category : 'tests' }
@@ -107,13 +107,13 @@ StRenameClassPreviewPresenterTest >> testCorrectingShadowingNameHidesWarning [
 
 	| driver presenter |
 	driver := ReRenameClassDriver2 new
-		oldName: #ReClassToBeRenamedChild;
+		oldName: #ReExampleFirstSubclass;
 		scopes: { self scope };
 		configureRefactoring;
 		yourself.
 	presenter := self newPresenterFor: driver.
 	presenter defaultLayout.
-	presenter newNameInput text: 'SharedVar'.
+	presenter newNameInput text: 'Shared1'.
 	self finishPreview: presenter.
 	self assert: (presenter topLayout children includes: presenter behaviorPanel).
 
@@ -209,7 +209,7 @@ StRenameClassPreviewPresenterTest >> testRestoringOriginalNameDiscardsPreviousPr
 	self assert: presenter buttonOk isEnabled.
 	self deny: presenter changes isEmptyOrNil.
 
-	presenter newNameInput text: 'ReClassToBeRenamed'.
+	presenter newNameInput text: 'ReExampleRoot'.
 	self finishPreview: presenter.
 
 	self assert: presenter validationLabel label equals: ''.
@@ -219,7 +219,7 @@ StRenameClassPreviewPresenterTest >> testRestoringOriginalNameDiscardsPreviousPr
 	"A completion queued before restoring the original name must also stay hidden."
 	presenter newNameInput text: 'IrisAnotherName'.
 	presenter computeNextPreview.
-	presenter newNameInput text: 'ReClassToBeRenamed'.
+	presenter newNameInput text: 'ReExampleRoot'.
 	presenter publishNextPreview.
 	self deny: presenter isPreviewPending.
 	self assert: presenter validationLabel label equals: ''.
@@ -235,7 +235,7 @@ StRenameClassPreviewPresenterTest >> testTypingValidNameGeneratesRenamePreview [
 	presenter := StRenameClassPreviewPresenter new
 		driver: self newDriver;
 		scopes: { self scope };
-		name: 'ReClassToBeRenamed';
+		name: 'ReExampleRoot';
 		yourself.
 	presenter newNameInput text: 'IrisRenamedClass'.
 	self waitForEnabledPreview: presenter.
@@ -245,7 +245,7 @@ StRenameClassPreviewPresenterTest >> testTypingValidNameGeneratesRenamePreview [
 	self deny: presenter changes isEmptyOrNil.
 	self assert: (presenter changes anySatisfy: [ :change |
 		change class = ReRenameClassChange and: [
-			change oldName = #ReClassToBeRenamed and: [
+			change oldName = #ReExampleRoot and: [
 				change newName = #IrisRenamedClass ] ] ])
 ]
 

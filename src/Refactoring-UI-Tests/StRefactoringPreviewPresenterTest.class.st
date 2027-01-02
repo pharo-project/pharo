@@ -20,18 +20,18 @@ StRefactoringPreviewPresenterTest >> testVariableRenameDependentChangeCannotBeSe
     renameChange := changes
         renameInstanceVariable: 'instVar'
         to: 'renamedVar'
-        in: ReChangeMock.
+        in: ReExampleWithTemporaries.
 
     methodChanges := ReChangeManager changeFactory
         compositeRefactoryChangeNamed: 'Update methods'.
 
     methodChange := methodChanges
         compile: 'getValue ^ renamedVar'
-        in: ReChangeMock.
+        in: ReExampleWithTemporaries.
 
     renameChange addChange: methodChanges.
 
-    scope := RBClassEnvironment classes: { ReChangeMock }.
+    scope := RBClassEnvironment classes: { ReExampleWithTemporaries }.
 
     presenter := StRefactoringPreviewPresenter
         withChanges: changes

@@ -9,12 +9,12 @@ Class {
 ReRenameInstanceVariableDriverTest >> testInvalidNameFollowedByAValidNameExpectSuccess [
 
 	| rbclasses driver requestDialog |
-	rbclasses := RBClassEnvironment classes: { MyClassARoot }.
+	rbclasses := RBClassEnvironment classes: { ReExampleRoot }.
 	driver := ReRenameInstanceVariableDriver new
 		          scopes: { rbclasses }
 		          variable: #unusedVar1
-		          for: MyClassARoot.
-	"There is already a variable named `unusedVar2` in the class `MyClassRoot`"
+		          for: ReExampleRoot.
+	"There is already a variable named `unusedVar2` in the class `ReExampleRoot`"
 
 	self setUpDriver: driver.
 
@@ -33,13 +33,13 @@ ReRenameInstanceVariableDriverTest >> testInvalidNameFollowedByAValidNameExpectS
 ReRenameInstanceVariableDriverTest >> testValidNameAndUndefinedVariable [
 
 	| rbclasses driver |	
-	rbclasses := RBClassEnvironment classes: { MyClassARoot }.
+	rbclasses := RBClassEnvironment classes: { ReExampleRoot }.
 	driver := ReRenameInstanceVariableDriver new
 		          scopes: { rbclasses }
 		          variable: #inexistantVariable
-		          for: MyClassARoot.
+		          for: ReExampleRoot.
 		
-	"Variable `inexistantVariable` is not defined in `MyClassARoot`"
+	"Variable `inexistantVariable` is not defined in `ReExampleRoot`"
 	self setUpDriver: driver.
  	driver runRefactoring.
 	
@@ -51,11 +51,11 @@ ReRenameInstanceVariableDriverTest >> testValidNameAndUndefinedVariable [
 ReRenameInstanceVariableDriverTest >> testValidNameAndUnusedVariable [
 
 	| rbclasses driver requestDialog |
-	rbclasses := RBClassEnvironment classes: { MyClassARoot }.
+	rbclasses := RBClassEnvironment classes: { ReExampleRoot }.
 	driver := ReRenameInstanceVariableDriver new
 		          scopes: { rbclasses }
 		          variable: #unusedVar1
-		          for: MyClassARoot.
+		          for: ReExampleRoot.
 	self setUpDriver: driver.
 	
 
@@ -73,15 +73,15 @@ ReRenameInstanceVariableDriverTest >> testValidNameAndUnusedVariable [
 ReRenameInstanceVariableDriverTest >> testValidNameAndUsedVariable [
 
 	| rbclasses driver requestDialog |
-	rbclasses := RBClassEnvironment classes: { MyClassARoot }.
+	rbclasses := RBClassEnvironment classes: { ReExampleRoot }.
 	driver := ReRenameInstanceVariableDriver new
 		          scopes: { rbclasses }
-		          variable: #instVarName1
-		          for: MyClassARoot.
+		          variable: #usedVar
+		          for: ReExampleRoot.
 	self setUpDriver: driver.
 
 	requestDialog := MockObject new.
-	requestDialog on: #openModal respond: #instVarName1a.
+	requestDialog on: #openModal respond: #usedVara.
 	requestDialog on: #title: respond: 'nothing'.
 	requestDialog on: #text: respond: 'nothing'.
 	driver requestDialog: requestDialog.

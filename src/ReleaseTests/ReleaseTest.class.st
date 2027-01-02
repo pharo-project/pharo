@@ -410,6 +410,7 @@ ReleaseTest >> testNoShadowedVariablesInMethods [
 		                   (OCClosureCompilerTest >> #testInlineBlockShadowVariableInnerBlocks).
 		                   (OCClosureCompilerTest >> #testInlineBlockShadowVariableParameter).
 		                   (ReClassToConvertTemporaryToInstanceVariable >> #doAction2).
+		                   (ReExampleWithTemporaries >> #doAction2).
 		                   (MethodMapExamples >> #exampleWithNestedHoisting) }.
 
 	remaining := found asOrderedCollection

@@ -27,7 +27,7 @@ ReMoveClassToPackageDriverTest >> driverFor: aClass [
 ReMoveClassToPackageDriverTest >> testCancelMoveClass [
 	| driver dialog |
 	
-	driver := self driverFor: RBClassDataForRefactoringTest.
+	driver := self driverFor: ReExampleEmpty.
 	dialog := MockObject new.
 	dialog on: #openModal respond: nil.
 	driver packageSelectionDialog: dialog.
@@ -41,8 +41,8 @@ ReMoveClassToPackageDriverTest >> testCancelMoveClass [
 ReMoveClassToPackageDriverTest >> testCurrentPackageIsNotACandidate [
 	| driver |
 	
-	driver := self driverFor: RBClassDataForRefactoringTest.
-	self deny: (driver candidatePackages includes: RBClassDataForRefactoringTest package).
+	driver := self driverFor: ReExampleEmpty.
+	self deny: (driver candidatePackages includes: ReExampleEmpty package).
 	self assert: (driver candidatePackages includes: (PackageOrganizer default packageNamed: #'Refactoring-Transformations'))
 ]
 
@@ -50,7 +50,7 @@ ReMoveClassToPackageDriverTest >> testCurrentPackageIsNotACandidate [
 ReMoveClassToPackageDriverTest >> testMoveClassToAnotherPackage [
 	| driver dialog |
 	
-	driver := self driverFor: RBClassDataForRefactoringTest.
+	driver := self driverFor: ReExampleEmpty.
 	dialog := MockObject new.
 	dialog on: #openModal respond: (PackageOrganizer default packageNamed: #'Refactoring-Transformations').
 	driver packageSelectionDialog: dialog.
@@ -68,7 +68,7 @@ ReMoveClassToPackageDriverTest >> testMoveClassToMissingPackageIsReported [
 	application := StApplicationForRefactorDriverMock new.
 	driver := (ReMoveClassToPackageDriver newApplication: application)
 		scopes: { RBBrowserEnvironment new }
-		class: RBClassDataForRefactoringTest.
+		class: ReExampleEmpty.
 	self setUpDriver: driver.
 
 	dialog := MockObject new.
@@ -87,7 +87,7 @@ ReMoveClassToPackageDriverTest >> testMoveClassToMissingPackageIsReported [
 ReMoveClassToPackageDriverTest >> testMoveClassToPreselectedPackage [
 	| driver targetPackage |
 	
-	driver := self driverFor: RBClassDataForRefactoringTest.
+	driver := self driverFor: ReExampleEmpty.
 	targetPackage := PackageOrganizer default packageNamed: #'Refactoring-Transformations'.
 	driver targetPackage: targetPackage.
 	driver runRefactoring.

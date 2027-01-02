@@ -22,17 +22,17 @@ ReRenameClassDriverTest >> testBrowseMethodsShowsTheMethodsThatWouldBeShadowed [
 	tools register: messageList as: #messageList.
 
 	driver := ReRenameClassDriver new
-		          oldName: #ReClassToBeRenamedChild;
+		          oldName: #ReExampleFirstSubclass;
 		          scopes: { (RBClassEnvironment classes: {
-						          ReClassToBeRenamed.
-						          ReClassToBeRenamedChild }) };
+						          ReExampleRoot.
+						          ReExampleFirstSubclass }) };
 		          application: (StApplicationForRefactorDriverMock new tools: tools);
 		          yourself.
 	driver configureRefactoring.
-	driver refactoring newName: #SharedVar.
+	driver refactoring newName: #Shared1.
 	driver browseMethods.
 
-	self assertCollection: (driver refactoring violations collect: [ :method | method selector ]) hasSameElements: #( checkBehaviorPrecondition ).
+	self assertCollection: (driver refactoring violations collect: [ :method | method selector ]) hasSameElements: #( newFirstSubclass ).
 	self verify: messageList.
-	self assertCollection: shownMethods hasSameElements: { (ReClassToBeRenamed >> #checkBehaviorPrecondition) }
+	self assertCollection: shownMethods hasSameElements: { (ReExampleRoot >> #newFirstSubclass) }
 ]

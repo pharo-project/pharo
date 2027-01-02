@@ -13,14 +13,14 @@ Class {
 ReGenerateEqualAndHashDriverTest >> classForEqualAndHash [
 	"Answer the <Class> which will be used to generate equal and hash methods"
 	
-	^ ReClassForGeneratingEqualAndHash 
+	^ ReExampleWithAccessors 
 ]
 
 { #category : 'tests' }
 ReGenerateEqualAndHashDriverTest >> classForEqualAndHashExistingImplementors [
 	"Answer the <Class> which will be used to generate equal and hash methods"
 	
-	^ ReClassForGeneratingEqualAndHashExistingImplementors
+	^ ReExampleWithEqualAndHash
 ]
 
 { #category : 'tests' }
@@ -38,7 +38,7 @@ ReGenerateEqualAndHashDriverTest >> testGenerateEqualAndHashExistingImplementors
 	self assert: (driver targetClass definesMethod: #=).
 
 	dialog := StSelectMultipleDialogMock new
-		          selectedItems: #( #name #iVarB );
+		          selectedItems: #( #instVar1 #instVar2 );
 		          yourself.
 	driver application: (StApplicationForRefactorDriverMock new
 			 selectMultipleDialog: dialog;
@@ -71,7 +71,7 @@ ReGenerateEqualAndHashDriverTest >> testGenerateEqualAndHashFirstGen [
 	self deny: (driver targetClass definesMethod: #hash).
 	
 	dialog := StSelectMultipleDialogMock new
-		          selectedItems: #( #iVar2 #iVar1 );
+		          selectedItems: #( #instVar2 #instVar1 );
 		          yourself.
 	driver application: (StApplicationForRefactorDriverMock new
 			 selectMultipleDialog: dialog;

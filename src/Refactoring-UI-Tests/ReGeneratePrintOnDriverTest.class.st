@@ -12,7 +12,7 @@ Class {
 ReGeneratePrintOnDriverTest >> classForPrintOn [
 	"Answer the <Class> which will be used to generate printOn: method"
 
-	^ ReClassForGeneratingPrintOn 
+	^ ReExampleWithAccessors 
 ]
 
 { #category : 'tests' }
@@ -30,7 +30,7 @@ ReGeneratePrintOnDriverTest >> testGeneratePrintOn [
 	self deny: (driver targetClass definesMethod: #printOn:).
 
 	dialog := StSelectMultipleDialogMock new
-		          selectedItems: #( #iVarA #iVarB );
+		          selectedItems: #( #instVar1 #instVar2 );
 		          yourself.
 	driver application: (StApplicationForRefactorDriverMock new
 			 selectMultipleDialog: dialog;

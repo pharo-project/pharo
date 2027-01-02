@@ -10,10 +10,10 @@ Class {
 ReExtractTempDriverTest >> testInvalidNameAndAbandon [
 
 	| rbclasses driver request |
-	rbclasses := RBClassEnvironment classes: { MyClassA }.
+	rbclasses := RBClassEnvironment classes: { ReExampleRoot }.
 	driver := ReExtractTempDriver new
 		          scopes: { rbclasses };
-		          extract: (23 to: 24) from: #methodForPushDown in: MyClassA.
+		          extract: (23 to: 24) from: #methodForPushDown in: ReExampleRoot.
 	self setUpDriver: driver.
 
 	request := MockObject new.
@@ -36,12 +36,12 @@ ReExtractTempDriverTest >> testInvalidNameAndAbandon [
 ReExtractTempDriverTest >> testValidNameSuccessfulRename [
 
 	| rbclasses driver request |
-	rbclasses := RBClassEnvironment classes: { MyClassA }.
+	rbclasses := RBClassEnvironment classes: { ReExampleRoot }.
 	driver := ReExtractTempDriver new
 		          scopes: { rbclasses };
 		          extract: (23 to: 24)
 					from: #methodForPushDown
-		          in: MyClassA.
+		          in: ReExampleRoot.
 	self setUpDriver: driver.
 
 	request := MockObject new.

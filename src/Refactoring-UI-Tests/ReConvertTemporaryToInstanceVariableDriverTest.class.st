@@ -12,7 +12,7 @@ Class {
 { #category : 'getter' }
 ReConvertTemporaryToInstanceVariableDriverTest >> classToConvertTemporaryToInstanceVariable [
 
-	^ ReClassToConvertTemporaryToInstanceVariable
+	^ ReExampleWithTemporaries
 ]
 
 { #category : 'running' }

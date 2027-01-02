@@ -13,15 +13,15 @@ ReAddParameterDriverTest >> testAddParameterCollidingSelectorWarnsUser [
 	"Adding an argument that produces a selector already defined in the class must inform the user and not override it."
 
 	| rbclasses model sourceClass method driver dialog colliding valid |
-	rbclasses := RBClassEnvironment classes: { RBClassDataForRefactoringTest }.
+	rbclasses := RBClassEnvironment classes: { ReExampleWithMessages }.
 	model := RBNamespace onEnvironment: rbclasses.
-	sourceClass := model classObjectFor: RBClassDataForRefactoringTest.
+	sourceClass := model classObjectFor: ReExampleWithMessages.
 	method := sourceClass methodFor: #called:on:.
 	driver := ReAddParameterDriver new
 		          scopes: { rbclasses }
 		          model: model
 		          addParameterToMethodSignature: method
-		          in: RBClassDataForRefactoringTest.
+		          in: ReExampleWithMessages.
 	self setUpDriver: driver.
 	driver application: StApplicationForRefactorDriverMock new.
 
@@ -52,14 +52,14 @@ ReAddParameterDriverTest >> testAddParameterCollidingSelectorWarnsUser [
 ReAddParameterDriverTest >> testAddParameterExpectSuccess [
 	| rbclasses model method driver dialog methodName |
 	
-	rbclasses := RBClassEnvironment classes: { MyClassARoot }.
+	rbclasses := RBClassEnvironment classes: { ReExampleRoot }.
 	model := RBNamespace onEnvironment: rbclasses.
-	method := (model classObjectFor: MyClassARoot) methodFor: 'accessingSharedVariable' asSymbol.
+	method := (model classObjectFor: ReExampleRoot) methodFor: 'accessingSharedVariable' asSymbol.
 	driver := ReAddParameterDriver new
 		scopes: { rbclasses }
 		model: model
 		addParameterToMethodSignature: method
-		in: MyClassARoot.
+		in: ReExampleRoot.
 	self setUpDriver: driver.
 	
 	methodName := RBMethodName selector: #accessingSharedVariable: arguments: #( 'anObject' ).
@@ -80,15 +80,15 @@ ReAddParameterDriverTest >> testAddParameterWrongArgsNumberInformsUser [
 	"Adding an argument that produces a selector already defined in the class must inform the user and not override it."
 
 	| rbclasses model sourceClass method driver dialog valid invalid |
-	rbclasses := RBClassEnvironment classes: { RBClassDataForRefactoringTest }.
+	rbclasses := RBClassEnvironment classes: { ReExampleWithMessages }.
 	model := RBNamespace onEnvironment: rbclasses.
-	sourceClass := model classObjectFor: RBClassDataForRefactoringTest.
+	sourceClass := model classObjectFor: ReExampleWithMessages.
 	method := sourceClass methodFor: #called:on:.
 	driver := ReAddParameterDriver new
 		          scopes: { rbclasses }
 		          model: model
 		          addParameterToMethodSignature: method
-		          in: RBClassDataForRefactoringTest.
+		          in: ReExampleWithMessages.
 	self setUpDriver: driver.
 	driver application: StApplicationForRefactorDriverMock new.
 
@@ -119,15 +119,15 @@ ReAddParameterDriverTest >> testAddParameterWrongArgsNumberInformsUser [
 ReAddParameterDriverTest >> testInvalidInitializationValueFollowedByValidExpectSuccess [
 	| rbclasses model method driver dialog invalidMethodName validMethodName |
 	
-	rbclasses := RBClassEnvironment classes: { MyClassARoot }.
+	rbclasses := RBClassEnvironment classes: { ReExampleRoot }.
 	model := RBNamespace onEnvironment: rbclasses.
-	method := (model classObjectFor: MyClassARoot) methodFor: 'accessingSharedVariable' asSymbol.
+	method := (model classObjectFor: ReExampleRoot) methodFor: 'accessingSharedVariable' asSymbol.
 	
 	driver := ReAddParameterDriver new
 		scopes: { rbclasses }
 		model: model
 		addParameterToMethodSignature: method
-		in: MyClassARoot.
+		in: ReExampleRoot.
 	self setUpDriver: driver.
 	invalidMethodName := RBMethodName selector: #accessingSharedVariable: arguments: #( 'anObject' ).
 	invalidMethodName newArgs: { (RBArgumentName name: 'anObject' value: '1 +') }.
@@ -152,14 +152,14 @@ ReAddParameterDriverTest >> testReorderArgumentsRenamesMethod [
 	keyword parts follow the arguments (same arity, no added argument)."
 
 	| rbclasses model method driver dialog reorderedMessage class |
-	rbclasses := RBClassEnvironment classes: { RBClassDataForRefactoringTest }.
+	rbclasses := RBClassEnvironment classes: { ReExampleWithMessages }.
 	model := RBNamespace onEnvironment: rbclasses.
-	method := (model classObjectFor: RBClassDataForRefactoringTest) methodFor: #textInput:name:symbol:.
+	method := (model classObjectFor: ReExampleWithMessages) methodFor: #textInput:name:symbol:.
 	driver := ReAddParameterDriver new
 		          scopes: { rbclasses }
 		          model: model
 		          addParameterToMethodSignature: method
-		          in: RBClassDataForRefactoringTest.
+		          in: ReExampleWithMessages.
 	self setUpDriver: driver.
 	reorderedMessage := RBMethodName selector: #textInput:symbol:name: arguments: #( 'html' 'aSymbol' 'aString' ).
 	reorderedMessage permutation: (OrderedCollection with: 1 with: 3 with: 2).
@@ -168,7 +168,7 @@ ReAddParameterDriverTest >> testReorderArgumentsRenamesMethod [
 	dialog on: #methodName respond: reorderedMessage.
 	driver requestDialog: dialog.
 	driver runRefactoring.
-	class := driver refactoring model classObjectFor: RBClassDataForRefactoringTest.
+	class := driver refactoring model classObjectFor: ReExampleWithMessages.
 	self assert: (class definesMethod: #textInput:symbol:name:).
 	self deny: (class definesMethod: #textInput:name:symbol:).
 	self assert: (class parseTreeForSelector: #textInput:symbol:name:) argumentNames asArray equals: #( html aSymbol aString )

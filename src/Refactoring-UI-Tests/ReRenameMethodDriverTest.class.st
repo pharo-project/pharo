@@ -26,14 +26,14 @@ ReRenameMethodDriverTest >> setUpMocksOn: driver [
 ReRenameMethodDriverTest >> testInvalidNameFollowedByAValidNameExpectSuccess [
 
 	| rbclasses driver model method |
-	rbclasses := RBClassEnvironment classes: { MyClassARoot }.
+	rbclasses := RBClassEnvironment classes: { ReExampleRoot }.
 	model := RBNamespace onEnvironment: rbclasses.
-	method := (model classObjectFor: MyClassARoot) methodFor: 'accessingSharedVariable' asSymbol.
+	method := (model classObjectFor: ReExampleRoot) methodFor: 'accessingSharedVariable' asSymbol.
 	driver := ReRenameMethodDriver new
 		          scopes: { rbclasses }
 		          model: model
 		          renameMethodSignature: method
-		          in: MyClassARoot.
+		          in: ReExampleRoot.
 		
 	self setUpDriver: driver.
 	
@@ -41,21 +41,21 @@ ReRenameMethodDriverTest >> testInvalidNameFollowedByAValidNameExpectSuccess [
 	
 	driver runRefactoring.
 	self assert: driver refactoring model changes changes size equals: 2.
-	self assert: (driver refactoring model changes changes allSatisfy: [ :change | change changeClassName = #MyClassARoot ])
+	self assert: (driver refactoring model changes changes allSatisfy: [ :change | change changeClassName = #ReExampleRoot ])
 ]
 
 { #category : 'tests' }
 ReRenameMethodDriverTest >> testValidNameExpectSuccess [
 
 	| rbclasses driver model method dialog requestClass |
-	rbclasses := RBClassEnvironment classes: { MyClassARoot }.
+	rbclasses := RBClassEnvironment classes: { ReExampleRoot }.
 	model := RBNamespace onEnvironment: rbclasses.
-	method := (model classObjectFor: MyClassARoot) methodFor: 'accessingSharedVariable' asSymbol.
+	method := (model classObjectFor: ReExampleRoot) methodFor: 'accessingSharedVariable' asSymbol.
 	driver := ReRenameMethodDriver new
 		          scopes: { rbclasses }
 		          model: model
 		          renameMethodSignature: method
-		          in: MyClassARoot.
+		          in: ReExampleRoot.
 
 	self setUpDriver: driver.
 
@@ -70,5 +70,5 @@ ReRenameMethodDriverTest >> testValidNameExpectSuccess [
 	driver runRefactoring.
 
 	self assert: driver refactoring model changes changes size equals: 2.
-	self assert: (driver refactoring model changes changes allSatisfy: [ :change | change changeClassName = #MyClassARoot ])
+	self assert: (driver refactoring model changes changes allSatisfy: [ :change | change changeClassName = #ReExampleRoot ])
 ]

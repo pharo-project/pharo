@@ -9,12 +9,12 @@ Class {
 ReRenameSharedVariableDriverTest >> testInvalidNameFollowedByAValideOne [
 
 	| rbclasses driver requestDialog |
-	rbclasses := RBClassEnvironment classes: { MyClassARoot . MySubAccessingSuperclassState }.
+	rbclasses := RBClassEnvironment classes: { ReExampleRoot . ReExampleFirstSubclass }.
 	driver := ReRenameSharedVariableDriver new
 		          scopes: { rbclasses }
 		          variable: #Shared1
-		          for: MyClassARoot.
-	"There is already a variable named `#Shared2` in the class `MyClassRoot`"
+		          for: ReExampleRoot.
+	"There is already a variable named `#Shared2` in the class `ReExampleRoot`"
 	self setUpDriver: driver.
 	requestDialog := MockObject new.
 	requestDialog on: #openModal respond: #Shared2.
@@ -29,12 +29,12 @@ ReRenameSharedVariableDriverTest >> testInvalidNameFollowedByAValideOne [
 ReRenameSharedVariableDriverTest >> testValidNameAndUndefinedVariable [
 
 	| rbclasses driver |
-	rbclasses := RBClassEnvironment classes: { MyClassARoot . MySubAccessingSuperclassState }.
+	rbclasses := RBClassEnvironment classes: { ReExampleRoot . ReExampleFirstSubclass }.
 	driver := ReRenameSharedVariableDriver new
 		          scopes: { rbclasses }
 		          variable: #Shared3
-		          for: MyClassARoot.
-	"Variable `Shared3` is not defined in `MyClassARoot`"
+		          for: ReExampleRoot.
+	"Variable `Shared3` is not defined in `ReExampleRoot`"
 	self setUpDriver: driver.
 	
 	driver runRefactoring.
@@ -47,11 +47,11 @@ ReRenameSharedVariableDriverTest >> testValidNameAndUndefinedVariable [
 ReRenameSharedVariableDriverTest >> testValidNameAndUnusedVariable [
 
 	| rbclasses driver requestDialog |
-	rbclasses := RBClassEnvironment classes: { MyClassARoot . MySubAccessingSuperclassState }.
+	rbclasses := RBClassEnvironment classes: { ReExampleRoot . ReExampleFirstSubclass }.
 	driver := ReRenameSharedVariableDriver new
 		          scopes: { rbclasses }
 		          variable: #Shared2
-		          for: MyClassARoot.
+		          for: ReExampleRoot.
 	self setUpDriver: driver.
 	requestDialog := MockObject new.
 	requestDialog on: #openModal respond: #Shared277676.
@@ -68,11 +68,11 @@ ReRenameSharedVariableDriverTest >> testValidNameAndUnusedVariable [
 ReRenameSharedVariableDriverTest >> testValidNameAndUsedVariable [
 
 	| rbclasses driver requestDialog |
-	rbclasses := RBClassEnvironment classes: { MyClassARoot . MySubAccessingSuperclassState }.
+	rbclasses := RBClassEnvironment classes: { ReExampleRoot . ReExampleFirstSubclass }.
 	driver := ReRenameSharedVariableDriver new
 		          scopes: { rbclasses }
 		          variable: #Shared2
-		          for: MyClassARoot.
+		          for: ReExampleRoot.
 	self setUpDriver: driver.
 
 	"Renaming the references to the variable is not encapsulated in change objects, 

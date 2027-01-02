@@ -20,7 +20,7 @@ ReDuplicateClassDriverTest >> setUpMocksOn: driver [
 
 	| dialog requestClass selectedSuperclass |
 	selectedSuperclass := MockObject new.
-	selectedSuperclass on: #name respond: ReClassToBeDuplicated superclass name.
+	selectedSuperclass on: #name respond: ReExampleWithEqualAndHash superclass name.
 
 	dialog := MockObject new.
 	dialog
@@ -55,10 +55,10 @@ ReDuplicateClassDriverTest >> testDuplicateClass [
 	| driver rbClass driverChanges methodChanges classAddition |
 	
 	testingEnvironment := RBClassEnvironment classes: {
-			                      ReClassToBeDuplicated.
-			                      ReClassToBeDuplicated superclass }.
+			                      ReExampleWithEqualAndHash.
+			                      ReExampleWithEqualAndHash superclass }.
 	
-	driver := ReDuplicateClassDriver className: ReClassToBeDuplicated name.
+	driver := ReDuplicateClassDriver className: ReExampleWithEqualAndHash name.
 
 	self setUpMocksOn: driver.
 
@@ -67,7 +67,7 @@ ReDuplicateClassDriverTest >> testDuplicateClass [
 
 	driver runRefactoring.
 	driverChanges := driver refactoring changes.
-	self assert: driverChanges changes size equals: 4.
+	self assert: driverChanges changes size equals: 6.
 
 	methodChanges := driverChanges changes select: [ :amc |
 		                 amc isKindOf: ReAddMethodChange ].
@@ -80,7 +80,7 @@ ReDuplicateClassDriverTest >> testDuplicateClass [
 		                 c isKindOf: ReAddClassChange ].
 	self
 		assert: (classAddition builder slots collect: [ :each | each name ] as: Array)
-		equals: #( #instVar1 )
+		equals: #( #instVar1 #instVar2 )
 ]
 
 { #category : 'tests' }
@@ -89,21 +89,21 @@ ReDuplicateClassDriverTest >> testDuplicateClassDialogStartsOnTheSuperclassOfThe
 
 	| driver |
 	testingEnvironment := RBClassEnvironment classes: {
-		                      ReChangeMock.
-		                      ReChangeMock superclass.
+		                      ReExampleFirstSubclass.
+		                      ReExampleFirstSubclass superclass.
 		                      Array }.
-	driver := ReDuplicateClassDriver className: ReChangeMock name.
+	driver := ReDuplicateClassDriver className: ReExampleFirstSubclass name.
 	driver scopes: { testingEnvironment }.
 
-	self assert: driver newRequestClassDialog selectedSuperclass equals: ReChangeMock superclass
+	self assert: driver newRequestClassDialog selectedSuperclass equals: ReExampleFirstSubclass superclass
 ]
 
 { #category : 'tests' }
 ReDuplicateClassDriverTest >> testDuplicateClassInIncompleteModelFails [
 
 	| driver |
-	testingEnvironment := RBClassEnvironment classes: { ReClassToBeDuplicated }.
-	driver := ReDuplicateClassDriver className: ReClassToBeDuplicated name.
+	testingEnvironment := RBClassEnvironment classes: { ReExampleWithEqualAndHash }.
+	driver := ReDuplicateClassDriver className: ReExampleWithEqualAndHash name.
 
 	self setUpMocksOn: driver.
 
@@ -119,10 +119,10 @@ ReDuplicateClassDriverTest >> testDuplicateClassWithTrait [
 
 	| driver rbClass driverChanges methodChanges classAddition |
 	testingEnvironment := RBClassEnvironment classes: {
-			                      ReClassToBeDuplicatedWithTraits.
-			                      ReClassToBeDuplicatedWithTraits superclass }.
+			                      ReExampleWithTrait.
+			                      ReExampleWithTrait superclass }.
 	driver := ReDuplicateClassDriver className:
-		          ReClassToBeDuplicatedWithTraits name.
+		          ReExampleWithTrait name.
 
 	self setUpMocksOn: driver.
 
@@ -144,7 +144,7 @@ ReDuplicateClassDriverTest >> testDuplicateClassWithTrait [
 		                 c isKindOf: ReAddClassChange ].
 	self
 		assert: classAddition traitComposition asString
-		equals: ReClassToBeDuplicatedWithTraits traitCompositionString.
+		equals: ReExampleWithTrait traitCompositionString.
 	self
 		assert: (classAddition builder slots collect: [ :each | each name ] as: Array)
 		equals: #( #instVar1 )
@@ -155,10 +155,10 @@ ReDuplicateClassDriverTest >> testDuplicateClassWithoutTagDoesNotCrash [
 
 	| driver dialog |
 	testingEnvironment := RBClassEnvironment classes: {
-		                      ReChangeMock.
-		                      ReChangeMock superclass }.
+		                      ReExampleFirstSubclass.
+		                      ReExampleFirstSubclass superclass }.
 
-	driver := ReDuplicateClassDriver className: ReChangeMock name.
+	driver := ReDuplicateClassDriver className: ReExampleFirstSubclass name.
 	driver scopes: { testingEnvironment }.
 
 	self
@@ -173,9 +173,9 @@ ReDuplicateClassDriverTest >> testDuplicateTraitDialogStartsOnASuperclass [
 
 	| driver |
 	testingEnvironment := RBClassEnvironment classes: {
-		                      TReTraitToBeUsedInDuplication.
+		                      TReExample.
 		                      Object }.
-	driver := ReDuplicateClassDriver className: TReTraitToBeUsedInDuplication name.
+	driver := ReDuplicateClassDriver className: TReExample name.
 	driver scopes: { testingEnvironment }.
 
 	self assert: driver newRequestClassDialog selectedSuperclass isNotNil
