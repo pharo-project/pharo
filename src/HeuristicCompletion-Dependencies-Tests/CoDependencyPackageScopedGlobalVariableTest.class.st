@@ -1,8 +1,8 @@
 Class {
 	#name : 'CoDependencyPackageScopedGlobalVariableTest',
 	#superclass : 'CoMiniTestCase',
-	#category : 'HeuristicCompletion-Tests-Core',
-	#package : 'HeuristicCompletion-Tests',
+	#category : 'HeuristicCompletion-Dependencies-Tests-Core',
+	#package : 'HeuristicCompletion-Dependencies-Tests',
 	#tag : 'Core'
 }
 

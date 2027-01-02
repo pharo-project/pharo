@@ -4,8 +4,8 @@ Suggests selectors visible from the local package and its direct dependencies.
 Class {
 	#name : 'CoDependencySelectorFetcher',
 	#superclass : 'CoPackageSelectorFetcher',
-	#category : 'HeuristicCompletion-Model-Fetchers',
-	#package : 'HeuristicCompletion-Model',
+	#category : 'HeuristicCompletion-Dependencies-Fetchers',
+	#package : 'HeuristicCompletion-Dependencies',
 	#tag : 'Fetchers'
 }
 
