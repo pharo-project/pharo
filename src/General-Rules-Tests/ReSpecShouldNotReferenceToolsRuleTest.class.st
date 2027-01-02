@@ -26,11 +26,13 @@ ReSpecShouldNotReferenceToolsRuleTest >> tearDown [
 { #category : 'tests' }
 ReSpecShouldNotReferenceToolsRuleTest >> testRule [
 
-	| class |
+	| presenterClass class |
+	"StPresenter is defined in NewTools, which is loaded after this test"
+	presenterClass := self class environment at: #StPresenter ifAbsent: [ ^ self skip: 'NewTools is not loaded' ].
 	"Install the global so the following code compiles"
 	classFactory environment at: #Smalltalk put: nil.
 	class := classFactory make: [ :builder |
-		         builder superclass: StPresenter ].
+		         builder superclass: presenterClass ].
 
 	class
 		compile: 'method ^ Smalltalk tools inspector'

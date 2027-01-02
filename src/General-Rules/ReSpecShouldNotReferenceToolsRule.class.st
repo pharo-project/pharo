@@ -18,11 +18,13 @@ ReSpecShouldNotReferenceToolsRule class >> ruleName [
 { #category : 'running' }
 ReSpecShouldNotReferenceToolsRule >> basicCheck: aNode [
 
-	| class |
+	| class presenterClass |
 	aNode isMessage ifFalse: [ ^ false ].
 	class := aNode methodNode methodClass.
 	class ifNil: [ ^ false ].
-	(class inheritsFrom: StPresenter) ifFalse: [ ^ false ].
+	"StPresenter is defined in NewTools, which is loaded after this rule"
+	presenterClass := self class environment at: #StPresenter ifAbsent: [ ^ false ].
+	(class inheritsFrom: presenterClass) ifFalse: [ ^ false ].
 	^ self isToolReference: aNode
 ]
 
