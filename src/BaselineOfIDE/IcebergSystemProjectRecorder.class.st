@@ -5,7 +5,7 @@ The github projects are taken directly from the registry: each metacello registr
 
 Pharo itself is a particular case since it is loaded from the local sources of the pharo repository during the bootstrap: it is registered separately from these registrations, with the commit of the running image and all the baselines loaded from the local sources (found in the metacello registry instead of a hardcoded list, removing the dependency to IcePharoPlugin).
 
-It is used by BaselineOfIDE at the end of the bootstrap to have Iceberg showing a viewable state of the loaded projects. Be careful: the code references Iceberg classes the loader only knows at load time, this is why all the accesses to Iceberg go through the #classNamed: method.
+It is used by BaselineOfPharo at the end of the bootstrap to have Iceberg showing a viewable state of the loaded projects. Be careful: the code references Iceberg classes the loader only knows at load time, this is why all the accesses to Iceberg go through the #classNamed: method.
 "
 Class {
 	#name : 'IcebergSystemProjectRecorder',
@@ -41,6 +41,18 @@ IcebergSystemProjectRecorder >> buildProjectsToRegister [
 IcebergSystemProjectRecorder >> classNamed: aSymbol [
 	
 	^ self class environment classNamed: aSymbol
+]
+
+{ #category : 'private' }
+IcebergSystemProjectRecorder >> pharoBaselineNames [
+	"Answer the names of the baselines loaded from the sources of Pharo: the ones of the metacello registry that do not come from github.
+	The baseline of Pharo is added because metacello registers a project only once it is loaded, and I run while Pharo is loading."
+
+	^ (MetacelloProjectRegistry registry registrations
+		   select: [ :registration | (self projectToRegisterFromRegistration: registration) isNil ]
+		   thenCollect: [ :registration | registration className asSymbol ]) asSet
+		  add: #BaselineOfPharo;
+		  yourself
 ]
 
 { #category : 'private' }
@@ -82,36 +94,29 @@ IcebergSystemProjectRecorder >> projectToRegisterFromRegistration: aRegistration
 
 { #category : 'api' }
 IcebergSystemProjectRecorder >> register [
-	"Register the projects used by the image in Iceberg: the github projects found in the metacello registry, and Pharo itself (see #registerPharoRepository). The github projects are not cloned: for each project a synthetic repository is created and declared with the commit of the loaded version and the packages of its baselines."
+	"Register the projects used by the image in Iceberg: the github projects found in the metacello registry, and Pharo itself (see #registerPharoRepository). The github projects are not cloned: for each project a synthetic repository is created and declared with the commit of the loaded version and the packages of its baselines.
+	The projects that Iceberg already knows are skipped: metacello registers the ones it loads once Iceberg is in the image."
 
+	| knownNames |
 	self registerPharoRepository.
 
-	self buildProjectsToRegister do: [ :projectToRegister |
-			self
-				registerRepositoryNamed: projectToRegister projectName
-				commit: projectToRegister commitSha
-				baselines: projectToRegister baselines
-				sourceDirectory: projectToRegister sourceDirectory ]
+	knownNames := (self classNamed: #IceRepository) registry collect: [ :repository | repository name ].
+	(self buildProjectsToRegister reject: [ :projectToRegister | knownNames includes: projectToRegister projectName ]) do: [ :projectToRegister |
+		self
+			registerRepositoryNamed: projectToRegister projectName
+			commit: projectToRegister commitSha
+			baselines: projectToRegister baselines
+			sourceDirectory: projectToRegister sourceDirectory ]
 ]
 
 { #category : 'private' }
 IcebergSystemProjectRecorder >> registerPharoRepository [
-	"Register the repository of the running image in Iceberg. During the bootstrap Pharo is loaded from the local sources of the pharo repository: all its baselines are the metacello registrations pointing to the local sources url and its commit is the commit of the running image"
-
-	| pharoSourceRepositoryUrl pharoBaselineNames |
-	pharoSourceRepositoryUrl := MetacelloProjectRegistry registry
-		                            registrationNamed: 'Pharo'
-		                            ifPresent: [ :pharoRegistration |  pharoRegistration repositoryDescriptions detect: [ :repositoryURI | repositoryURI endsWith: '/src' ] ]
-		                            ifAbsent: [ nil ].
-
-	pharoBaselineNames := MetacelloProjectRegistry registry registrations
-		                      select: [ :registration | registration repositoryDescriptions anyOne = pharoSourceRepositoryUrl ]
-		                      thenCollect: [ :registration | registration className asSymbol ].
+	"Register the repository of the running image in Iceberg. During the bootstrap Pharo is loaded from the local sources of the pharo repository: its commit is the commit of the running image"
 
 	self
 		registerRepositoryNamed: 'pharo'
 		commit: SystemVersion current commitHash
-		baselines: pharoBaselineNames
+		baselines: self pharoBaselineNames
 		sourceDirectory: 'src'
 ]
 

@@ -221,6 +221,17 @@ ReleaseTest >> testExplicitRequirementMethodsShouldBeImplementedInTheirUsers [
 	self assertValidLintRule: ReExplicitRequirementMethodsRule new
 ]
 
+{ #category : 'tests - package' }
+ReleaseTest >> testIcebergKnowsThePackagesOfPharo [
+	"The build registers Pharo in Iceberg with the packages of its baselines. Without them, Iceberg cannot show nor commit a change to Pharo."
+
+	| repositories |
+	repositories := IceRepository registry select: [ :repository | repository name = 'pharo' ].
+
+	#( 'Kernel' 'BaselineOfPharo' 'Commander-Core' ) do: [ :packageName |
+		self assert: (repositories anySatisfy: [ :repository | repository workingCopy includesPackageNamed: packageName ]) description: packageName , ' is not in the Pharo repository of Iceberg' ]
+]
+
 { #category : 'tests - variables' }
 ReleaseTest >> testInitializeSlotsAreUseful [
 	"When a class has a slot that needs initialization, an #initializeSlots: method call is added to the initialize method. But sometimes we remove the slots without removing the initialization. This test checkes it"
