@@ -156,7 +156,10 @@ PackageOrganizerTest >> testHasPackage [
 	self assert: (organizer hasPackage: name).
 	self assert: (organizer hasPackage: package).
 
-	self deny: (organizer hasPackage: packageFromOtherOrganizer)
+	self deny: (organizer hasPackage: packageFromOtherOrganizer).
+
+	organizer unregisterPackage: package.
+	packageFromOtherOrganizer organizer unregisterPackage: packageFromOtherOrganizer
 ]
 
 { #category : 'tests' }
@@ -300,7 +303,7 @@ PackageOrganizerTest >> testRegisteredNumberOfPackageIsOk [
 	self organizer basicRegisterPackage: p2.
 	self organizer basicRegisterPackage: p3.
 	self assert: self organizer packageNames size equals: 4.
-	self organizer basicUnregisterPackage: p3.
+	self organizer unregisterPackage: p3.
 	self assert: self organizer packageNames size equals: 3
 ]
 
@@ -456,7 +459,7 @@ PackageOrganizerTest >> testUnregister [
 	self assert: self organizer packageNames size equals: 4.
 
 	{p1 . p2 . p3} do: [:package |
-		(self organizer basicUnregisterPackage: package).
+		(self organizer unregisterPackage: package).
 		self deny: (self organizer packageNames includes: package name) ].
 
 	self assert: self organizer packageNames size equals: 1

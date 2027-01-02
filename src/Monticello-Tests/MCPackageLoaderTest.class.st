@@ -114,6 +114,9 @@ MCPackageLoaderTest >> testCanLoadSnapshotInAnotherEnvironment [
 	self assert: (env classNames includesAll: package definedClassNames).
 	self assert: ((env allMethods collect: #name) includesAll: (package methods collect: #name)).
 
+	"Take the real class out first, to remove only the classes that were loaded"
+	env removeKey: #MCSnapshotTest.
+	env allClasses do: [ :class | class removeFromSystem ]
 ]
 
 { #category : 'tests' }

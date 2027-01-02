@@ -17,5 +17,7 @@ SlotEnvironmentTest >> testBasicEnvironment [
 	self assert: (environment includesKey: aClass name).
 	self assert: (environment at: aClass name) identicalTo: aClass.
 
-	self deny: (testingEnvironment includesKey: aClass name)
+	self deny: (testingEnvironment includesKey: aClass name).
+
+	aClass removeFromSystem
 ]

@@ -462,6 +462,7 @@ ReleaseTest >> testOnlyWeakSubscriptions [
 ReleaseTest >> testPackageOrganizer [
 	"Ensure other tests temporary created organizers are collected"
 
+	Smalltalk fixObsoleteReferences.
 	3 timesRepeat: [ Smalltalk garbageCollect ].
 
 	"Now check :)"

@@ -200,7 +200,9 @@ PackageTest >> testDemoteToPackageNamedKeepOrganizer [
 
 	renamedPackage := package demoteToTagInPackage.
 
-	self assert: renamedPackage organizer identicalTo: newOrganizer
+	self assert: renamedPackage organizer identicalTo: newOrganizer.
+
+	renamedPackage removeFromSystem
 ]
 
 { #category : 'tests - demotion' }
