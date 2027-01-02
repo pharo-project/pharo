@@ -61,6 +61,7 @@ BaselineOfGeneralTests >> baseline: spec [
 			package: 'Tool-Diff-Tests';
 			package: 'Tool-ExternalBrowser-Tests';
 			baseline: 'BasicTools' with: [ spec loads: #( 'Tests' ) ];
+			baseline: 'ToolProjects' with: [ spec loads: #( 'Tests' ) ];
 			package: 'Tools-CodeNavigation-Tests';
 			package: 'Tools-Tests';
 			package: 'Zinc-Resource-Meta-Tests';

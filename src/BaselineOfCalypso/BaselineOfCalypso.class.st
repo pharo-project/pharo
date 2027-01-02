@@ -13,53 +13,19 @@ BaselineOfCalypso >> baseline: spec [
 		spec
 			baseline: 'SystemCommands';
 			baseline: 'DebugPoints' with: [ spec loads: #( 'Tools' ) ];
-			baseline: 'CalypsoNavigationModel'.
+			baseline: 'CalypsoNavigationModel';
+			baseline: 'CalypsoSystemQueries' with: [ spec loads: #( 'Core' ) ];
+			baseline: 'CalypsoSystemQueriesTests' with: [
+				spec
+					className: 'BaselineOfCalypsoSystemQueries';
+					loads: #( 'Tests' ) ].
 
 		spec
-			package: #'Calypso-SystemQueries' with: [ spec requires: #( 'CalypsoNavigationModel' ) ];
-			package: #'Calypso-SystemQueries-Tests' with: [
-				spec requires:
-						#( 'CalypsoNavigationModel' #'Calypso-SystemQueries'
-						   #'Calypso-SystemQueries-Tests-PWithSingleClass'
-						   #'Calypso-SystemQueries-Tests-PExtendedByP1'
-						   #'Calypso-SystemQueries-Tests-P1WithHierarchy'
-						   #'Calypso-SystemQueries-Tests-P2WithSubclassFromP1'
-						   #'Calypso-SystemQueries-Tests-P3WithSubclassFromP2'
-						   #'Calypso-SystemQueries-Tests-PExtendedByP5'
-						   #'Calypso-SystemQueries-Tests-P5WithTags'
-						   #'Calypso-SystemPlugins-Traits-Queries-Tests-PWithTraits'
-						   #'Calypso-SystemPlugins-Traits-Queries-Tests-PExtendingTrait' ) ];
-			package: #'Calypso-SystemQueries-Tests-P1WithHierarchy'
-			with: [
-				spec requires: #( #'Calypso-SystemQueries-Tests-PExtendedByP1' ) ];
-			package: #'Calypso-SystemQueries-Tests-P2WithSubclassFromP1'
-			with: [
-				spec requires: #( #'Calypso-SystemQueries-Tests-P1WithHierarchy' ) ];
-			package: #'Calypso-SystemQueries-Tests-P3WithSubclassFromP2'
-			with: [
-				spec requires:
-						#( #'Calypso-SystemQueries-Tests-P2WithSubclassFromP1' ) ];
-			package: #'Calypso-SystemQueries-Tests-P5WithTags'
-			with: [
-				spec requires: #( #'Calypso-SystemQueries-Tests-PExtendedByP5' ) ];
-			package: #'Calypso-SystemQueries-Tests-PExtendedByP1'
-			with: [
-				spec requires:
-						#( #'Calypso-SystemQueries-Tests-PWithSingleClass' ) ];
-			package: #'Calypso-SystemQueries-Tests-PExtendedByP5';
-			package: #'Calypso-SystemQueries-Tests-PWithSingleClass';
 			package: #'Calypso-SystemPlugins-Traits-Queries'
-			with: [ spec requires: #( #'Calypso-SystemQueries' ) ];
-			package: #'Calypso-SystemPlugins-Traits-Queries-Tests-PWithTraits';
-			package:
-				#'Calypso-SystemPlugins-Traits-Queries-Tests-PExtendingTrait'
-			with: [
-				spec requires:
-						#( #'Calypso-SystemPlugins-Traits-Queries-Tests-PWithTraits' ) ];
+			with: [ spec requires: #( 'CalypsoSystemQueries' ) ];
 			package: 'Calypso-SystemPlugins-Traits-Queries-Tests' with: [
 				spec requires: #( #'Calypso-SystemPlugins-Traits-Queries'
-						   #'Calypso-SystemQueries-Tests' 'Calypso-SystemPlugins-Traits-Queries-Tests-PWithTraits'
-						   'Calypso-SystemPlugins-Traits-Queries-Tests-PExtendingTrait' ) ];
+						   'CalypsoSystemQueriesTests' ) ];
 			package: #'Calypso-SystemPlugins-Traits-Browser' with: [
 				spec requires: #( #'Calypso-SystemTools-FullBrowser'
 						   #'Calypso-SystemPlugins-Traits-Queries' ) ];
@@ -67,15 +33,15 @@ BaselineOfCalypso >> baseline: spec [
 				spec requires: #( #'Calypso-SystemTools-FullBrowser'
 						   #'Calypso-SystemPlugins-Critic-Queries' ) ];
 			package: #'Calypso-SystemPlugins-Critic-Queries'
-			with: [ spec requires: #( #'Calypso-SystemQueries' ) ];
+			with: [ spec requires: #( 'CalypsoSystemQueries' ) ];
 			package: 'Calypso-SystemPlugins-Critic-Queries-Tests' with: [
 				spec requires: #( #'Calypso-SystemPlugins-Critic-Queries'
-						   #'Calypso-SystemQueries-Tests' ) ];
+						   'CalypsoSystemQueriesTests' ) ];
 			package: #'Calypso-SystemPlugins-Deprecation-Browser' with: [
 				spec requires: #( #'Calypso-SystemPlugins-Deprecation-Queries'
 						   #'Calypso-SystemTools-FullBrowser' ) ];
 			package: #'Calypso-SystemPlugins-Deprecation-Queries'
-			with: [ spec requires: #( #'Calypso-SystemQueries' ) ];
+			with: [ spec requires: #( 'CalypsoSystemQueries' ) ];
 			package: #'Calypso-SystemPlugins-Deprecation-Queries-Tests'
 			with: [
 				spec requires: #( #'Calypso-SystemPlugins-Deprecation-Queries' ) ];
@@ -86,7 +52,7 @@ BaselineOfCalypso >> baseline: spec [
 						#( 'Calypso-SystemPlugins-InheritanceAnalysis-Queries'
 						   #'Calypso-SystemTools-FullBrowser' ) ];
 			package: 'Calypso-SystemPlugins-InheritanceAnalysis-Queries'
-			with: [ spec requires: #( #'Calypso-SystemQueries' ) ];
+			with: [ spec requires: #( 'CalypsoSystemQueries' ) ];
 			package: 'Calypso-SystemPlugins-InheritanceAnalysis-Queries-Tests'
 			with: [
 				spec requires:
@@ -105,47 +71,47 @@ BaselineOfCalypso >> baseline: spec [
 						   'Calypso-SystemPlugins-Reflectivity-Browser'
 						   'DebugPoints' ) ];
 			package: #'Calypso-SystemPlugins-Reflectivity-Queries'
-			with: [ spec requires: #( #'Calypso-SystemQueries' ) ];
+			with: [ spec requires: #( 'CalypsoSystemQueries' ) ];
 			package: #'Calypso-SystemPlugins-Reflectivity-Queries-Tests'
 			with: [
 				spec requires:
-						#( #'Calypso-SystemQueries-Tests' #'Calypso-SystemPlugins-Reflectivity-Queries' ) ];
+						#( 'CalypsoSystemQueriesTests' #'Calypso-SystemPlugins-Reflectivity-Queries' ) ];
 			package: #'Calypso-SystemPlugins-SUnit-Browser' with: [
 				spec requires: #( #'Calypso-SystemPlugins-SUnit-Queries'
 						   #'Calypso-SystemTools-QueryBrowser' ) ];
 			package: #'Calypso-SystemPlugins-SUnit-Queries'
-			with: [ spec requires: #( #'Calypso-SystemQueries' ) ];
+			with: [ spec requires: #( 'CalypsoSystemQueries' ) ];
 			package: #'Calypso-SystemPlugins-SUnit-Queries-Tests' with: [
 				spec requires:
-						#( #'Calypso-SystemQueries-Tests' #'Calypso-SystemPlugins-SUnit-Queries'
+						#( 'CalypsoSystemQueriesTests' #'Calypso-SystemPlugins-SUnit-Queries'
 						   #'Calypso-SystemPlugins-SUnit-Browser' ) ];
 			package: #'Calypso-SystemPlugins-Undeclared-Queries'
-			with: [ spec requires: #( #'Calypso-SystemQueries' ) ];
+			with: [ spec requires: #( 'CalypsoSystemQueries' ) ];
 			package: #'Calypso-SystemPlugins-Undeclared-Queries-Tests'
 			with: [
 				spec requires:
-						#( #'Calypso-SystemQueries-Tests' #'Calypso-SystemPlugins-Undeclared-Queries' ) ];
+						#( 'CalypsoSystemQueriesTests' #'Calypso-SystemPlugins-Undeclared-Queries' ) ];
 			package: #'Calypso-SystemPlugins-Undeclared-Browser' with: [
 				spec requires: #( #'Calypso-SystemPlugins-Undeclared-Queries'
 						   #'Calypso-SystemTools-Core' ) ];
 			package: #'Calypso-SystemPlugins-FFI-Queries'
-			with: [ spec requires: #( #'Calypso-SystemQueries' ) ];
+			with: [ spec requires: #( 'CalypsoSystemQueries' ) ];
 			package: #'Calypso-SystemPlugins-FFI-Queries-Tests' with: [
 				spec requires:
-						#( #'Calypso-SystemQueries-Tests' #'Calypso-SystemPlugins-FFI-Queries' ) ];
+						#( 'CalypsoSystemQueriesTests' #'Calypso-SystemPlugins-FFI-Queries' ) ];
 			package: #'Calypso-SystemPlugins-FFI-Browser' with: [
 				spec requires: #( #'Calypso-SystemPlugins-FFI-Queries'
 						   #'Calypso-SystemTools-Core' ) ];
 			package: #'Calypso-SystemPlugins-Flags-Queries'
-			with: [ spec requires: #( #'Calypso-SystemQueries' ) ];
+			with: [ spec requires: #( 'CalypsoSystemQueries' ) ];
 			package: #'Calypso-SystemPlugins-Flags-Queries-Tests' with: [
 				spec requires:
-						#( #'Calypso-SystemQueries-Tests' #'Calypso-SystemPlugins-Flags-Queries' ) ];
+						#( 'CalypsoSystemQueriesTests' #'Calypso-SystemPlugins-Flags-Queries' ) ];
 			package: #'Calypso-SystemPlugins-Flags-Browser' with: [
 				spec requires: #( #'Calypso-SystemPlugins-Flags-Queries'
 						   #'Calypso-SystemTools-Core' ) ];
 			package: #'Calypso-SystemPlugins-ClassScripts-Queries'
-			with: [ spec requires: #( #'Calypso-SystemQueries' ) ];
+			with: [ spec requires: #( 'CalypsoSystemQueries' ) ];
 			package: #'Calypso-SystemPlugins-ClassScripts-Browser' with: [
 				spec requires: #( #'Calypso-SystemPlugins-ClassScripts-Queries'
 						   #'Calypso-SystemTools-Core' ) ];
@@ -153,12 +119,12 @@ BaselineOfCalypso >> baseline: spec [
 			with: [ spec requires: #( #'Calypso-SystemTools-FullBrowser' ) ];
 			package: #'Calypso-Browser' with: [
 				spec requires: #( 'CalypsoNavigationModel'
-					   'SystemCommands' #'Calypso-SystemQueries' ) ];
+					   'SystemCommands' 'CalypsoSystemQueries' ) ];
 			package: #'Calypso-Browser-Tests'
 			with: [ spec requires: #( #'Calypso-Browser' ) ];
 			package: #'Calypso-SystemTools-Core' with: [
 				spec requires:
-						#( #'Calypso-SystemQueries' #'Calypso-Browser'
+						#( 'CalypsoSystemQueries' #'Calypso-Browser'
 						   'SystemCommands' ) ];
 			package: #'Calypso-SystemTools-FullBrowser'
 			with: [ spec requires: #( #'Calypso-SystemTools-Core' ) ];
@@ -175,7 +141,7 @@ BaselineOfCalypso >> baseline: spec [
 			group: 'CoreBrowser' with: #( #'Calypso-Browser' );
 			group: 'MinimalEnvironment'
 			with:
-				#( #'Calypso-SystemQueries' #'Calypso-SystemPlugins-Traits-Queries'
+				#( 'CalypsoSystemQueries' #'Calypso-SystemPlugins-Traits-Queries'
 				   #'Calypso-SystemPlugins-SUnit-Queries'
 				   'Calypso-SystemPlugins-InheritanceAnalysis-Queries'
 				   #'Calypso-SystemPlugins-FileOut-Queries'
@@ -209,7 +175,7 @@ BaselineOfCalypso >> baseline: spec [
 			group: 'MinimalEnvironmentTests'
 			with:
 				#( 'CalypsoNavigationModel'
-				   #'Calypso-SystemQueries-Tests' #'Calypso-SystemPlugins-Traits-Queries-Tests'
+				   'CalypsoSystemQueriesTests' #'Calypso-SystemPlugins-Traits-Queries-Tests'
 				   'Calypso-SystemPlugins-InheritanceAnalysis-Queries-Tests'
 				   #'Calypso-SystemPlugins-Deprecation-Queries-Tests'
 				   #'Calypso-SystemPlugins-SUnit-Queries-Tests'

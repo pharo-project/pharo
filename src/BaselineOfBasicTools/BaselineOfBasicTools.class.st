@@ -68,6 +68,7 @@ BaselineOfBasicTools >> baseline: spec [
 			spec baseline: 'MorphicWidgets' with: [ spec loads: 'Tool-Diff' ].
 			spec package: 'Tool-ImageCleaner' with: [ spec requires: #( 'MorphicDesktop' 'UIInfrastructure' ) ].
 			spec package: 'Tool-ImageCleaner-Tests' with: [ spec requires: #( 'Tool-ImageCleaner' ) ].
+			spec baseline: 'ToolProjects' with: [ spec loads: #( 'Core' ) ].
 			spec package: 'Tools'.
 
 			spec group: 'Tests' with:

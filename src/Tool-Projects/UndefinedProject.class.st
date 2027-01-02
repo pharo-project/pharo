@@ -7,8 +7,8 @@ Class {
 	#instVars : [
 		'packages'
 	],
-	#category : 'Tools',
-	#package : 'Tools'
+	#category : 'Tool-Projects',
+	#package : 'Tool-Projects'
 }
 
 { #category : 'instance creation' }
