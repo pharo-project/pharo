@@ -19,6 +19,31 @@ Class {
 	#package : 'Zodiac-Core'
 }
 
+{ #category : 'system startup' }
+ZdcPluginSSLSession class >> ensureSystemCertificateBundleConfigured [
+	"Bundled VM libcrypto builds on Unix may embed a build-host OPENSSLDIR that does not exist at runtime.
+	If neither SSL_CERT_FILE nor SSL_CERT_DIR is configured, point SSL_CERT_FILE at the first readable system CA bundle.
+	Look up OSEnvironment dynamically so early bootstrap stages before System-OSEnvironments remain safe."
+
+	| osEnvironmentClass env |
+	OSPlatform current isUnix ifFalse: [ ^ self ].
+	OSPlatform current isMacOS ifTrue: [ ^ self ].
+	osEnvironmentClass := self environment at: #OSEnvironment ifAbsent: [ ^ self ].
+	env := osEnvironmentClass current.
+	((env includesKey: 'SSL_CERT_FILE') or: [ env includesKey: 'SSL_CERT_DIR' ])
+		ifTrue: [ ^ self ].
+	#(
+		'/etc/ssl/certs/ca-certificates.crt'
+		'/etc/pki/tls/certs/ca-bundle.crt'
+		'/etc/ssl/ca-bundle.pem'
+		'/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem'
+		'/etc/ssl/cert.pem'
+		'/usr/local/share/certs/ca-root-nss.crt'
+	)
+		detect: [ :path | path asFileReference isReadable ]
+		ifFound: [ :path | env at: 'SSL_CERT_FILE' put: path ]
+]
+
 { #category : 'operations' }
 ZdcPluginSSLSession >> accept: srcBuf from: start to: stop into: dstBuf [
 	"Start or continue the server handshake using the given input token"
@@ -115,6 +140,7 @@ ZdcPluginSSLSession >> initialize [
 	"Initialize the receiver"
 
 	super initialize.
+	self class ensureSystemCertificateBundleConfigured.
 
 	[ handle := self primitiveSSLCreate ]
 		on: PrimitiveFailed

@@ -858,6 +858,199 @@ ZnClientTest >> testRelativeRedirectUp [
 ]
 
 { #category : 'tests' }
+ZnClientTest >> testSetupTLSClosesConnectionOnFailedProxyConnect [
+
+	self withServerDo: [ :proxyServer |
+		| oldUtils proxyUtilsClass client |
+		proxyServer onRequestRespond: [ :req |
+			ZnResponse statusLine: (ZnStatusLine code: 407) ].
+		oldUtils := ZnNetworkingUtils default.
+		proxyUtilsClass := oldUtils class newAnonymousSubclass.
+		proxyUtilsClass
+			compile: 'isProxySet ^ true';
+			compile: 'httpProxyServer ^ ''127.0.0.1''';
+			compile: ('httpProxyPort ^ {1}' format: { proxyServer port }).
+		[
+			ZnNetworkingUtils default: proxyUtilsClass new.
+			client := ZnClient new.
+			client url: 'https://target.example.com/secret'.
+			client setBearerAuthentication: 'secret-token'.
+			self
+				should: [ client get ]
+				raise: Error.
+			self deny: client isConnected.
+			self assert: client request method equals: #GET ]
+			ensure: [
+				client ifNotNil: [ client close ].
+				ZnNetworkingUtils default: oldUtils ] ]
+]
+
+{ #category : 'tests' }
+ZnClientTest >> testSetupTLSRejectsPeerHostnameMismatch [
+
+	| sessionClass connectionClass conn client caught |
+	sessionClass := Object newAnonymousSubclass.
+	sessionClass
+		compile: 'certificateName: aName ^ self';
+		compile: 'serverName: aHost ^ self';
+		compile: 'certificateVerificationState ^ 0';
+		compile: 'peerCertificateName ^ ''other.example.com'''.
+	connectionClass := Object newAnonymousSubclass.
+	connectionClass addInstVarNamed: 'sslSession'.
+	connectionClass addInstVarNamed: 'closed'.
+	connectionClass
+		compile: 'initialize sslSession := nil. closed := false';
+		compile: 'sslSession: s sslSession := s';
+		compile: 'sslSession ^ sslSession';
+		compile: 'connect ^ self';
+		compile: 'close closed := true';
+		compile: 'isClosed ^ closed == true'.
+	conn := connectionClass new
+		instVarNamed: 'sslSession' put: sessionClass new;
+		yourself.
+	client := ZnClient new.
+	client instVarNamed: 'connection' put: conn.
+	caught := nil.
+	[ client setupTLSTo: 'https://expected.example.com/resource' asZnUrl ]
+		on: ZnCertificateVerificationFailed
+		do: [ :ex | caught := ex ].
+	self assert: caught isNotNil.
+	self assert: caught verificationState equals: 16.
+	self assert: (caught messageText includesSubstring: 'expected.example.com').
+	self assert: conn isClosed.
+	self deny: client isConnected
+]
+
+{ #category : 'tests' }
+ZnClientTest >> testSetupTLSRetriesOriginalRequestWhenProxyDropsDuringConnect [
+
+	| oldUtils sessionClass proxyConnClass secureConnClass proxyUtilsClass firstProxyConn secondProxyConn secureConn clientClass client sentMethods |
+	sentMethods := OrderedCollection new.
+	sessionClass := Object newAnonymousSubclass
+		compile: 'certificateName: n ^ self';
+		compile: 'serverName: h ^ self';
+		compile: 'certificateVerificationState ^ 0';
+		compile: 'peerCertificateName ^ ''proxied.example.com''';
+		yourself.
+	proxyConnClass := Object newAnonymousSubclass
+		addInstVarNamed: 'closed';
+		compile: 'initialize closed := false';
+		compile: 'socket ^ #mockSocket';
+		compile: 'isConnected ^ closed not';
+		compile: 'close closed := true';
+		compile: 'isClosed ^ closed';
+		yourself.
+	secureConnClass := proxyConnClass newAnonymousSubclass
+		addInstVarNamed: 'sslSession';
+		compile: 'sslSession: s sslSession := s';
+		compile: 'sslSession ^ sslSession';
+		compile: 'connect ^ self';
+		yourself.
+	firstProxyConn := proxyConnClass new.
+	secondProxyConn := proxyConnClass new.
+	secureConn := secureConnClass new
+		instVarNamed: 'sslSession' put: sessionClass new;
+		yourself.
+	oldUtils := ZnNetworkingUtils default.
+	proxyUtilsClass := oldUtils class newAnonymousSubclass
+		addInstVarNamed: 'secureStream';
+		compile: 'secureStream: s secureStream := s';
+		compile: 'isProxySet ^ true';
+		compile: 'httpProxyServer ^ ''127.0.0.1''';
+		compile: 'httpProxyPort ^ 8080';
+		compile: 'secureSocketStreamOn: aSocket ^ secureStream';
+		yourself.
+	clientClass := ZnClient newAnonymousSubclass
+		addInstVarNamed: 'conns';
+		addInstVarNamed: 'methods';
+		addInstVarNamed: 'connectAttempt';
+		compile: 'conns: c methods: m conns := c. methods := m. connectAttempt := 0';
+		compile: 'newConnectionTo: aUrl
+			connection := conns removeFirst.
+			self setupTLSTo: aUrl';
+		compile: 'writeRequest methods add: request method';
+		compile: 'readResponse
+			request method == #CONNECT
+				ifTrue: [
+					connectAttempt := connectAttempt + 1.
+					connectAttempt = 1 ifTrue: [ ConnectionClosed signal ].
+					response := ZnResponse ok: (ZnEntity text: '''') ]
+				ifFalse: [
+					response := ZnResponse ok: (ZnEntity text: ''tunneled-ok'') ]';
+		yourself.
+	[
+		ZnNetworkingUtils default: (proxyUtilsClass new
+			instVarNamed: 'secureStream' put: secureConn;
+			yourself).
+		client := clientClass new.
+		client
+			instVarNamed: 'conns' put: (OrderedCollection with: firstProxyConn with: secondProxyConn);
+			instVarNamed: 'methods' put: sentMethods;
+			instVarNamed: 'connectAttempt' put: 0.
+		client
+			numberOfRetries: 1;
+			retryDelay: 0;
+			get: 'https://proxied.example.com/resource'.
+		self assert: client contents equals: 'tunneled-ok'.
+		self assert: firstProxyConn isClosed.
+		self assert: sentMethods asArray equals: #( #CONNECT #CONNECT #GET ) ]
+		ensure: [
+			client ifNotNil: [ client close ].
+			ZnNetworkingUtils default: oldUtils ]
+]
+
+{ #category : 'tests' }
+ZnClientTest >> testSetupTLSRetryPreservesNewStreamingConnection [
+
+	| sessionClass connClass clientClass client firstConn secondConn |
+	sessionClass := Object newAnonymousSubclass.
+	sessionClass
+		compile: 'certificateName: n ^ self';
+		compile: 'serverName: h ^ self';
+		compile: 'certificateVerificationState ^ 0';
+		compile: 'peerCertificateName ^ ''retry.example.com'''.
+	connClass := Object newAnonymousSubclass.
+	connClass addInstVarNamed: 'shouldFail'.
+	connClass addInstVarNamed: 'closed'.
+	connClass addInstVarNamed: 'sslSession'.
+	connClass
+		compile: 'initialize shouldFail := false. closed := false';
+		compile: 'shouldFail: b shouldFail := b';
+		compile: 'sslSession: s sslSession := s';
+		compile: 'sslSession ^ sslSession';
+		compile: 'connect shouldFail ifTrue: [ ConnectionClosed signal ]';
+		compile: 'isConnected ^ closed not';
+		compile: 'close closed := true';
+		compile: 'isClosed ^ closed'.
+	firstConn := connClass new
+		shouldFail: true;
+		instVarNamed: 'sslSession' put: sessionClass new;
+		yourself.
+	secondConn := connClass new
+		shouldFail: false;
+		instVarNamed: 'sslSession' put: sessionClass new;
+		yourself.
+	clientClass := ZnClient newAnonymousSubclass.
+	clientClass addInstVarNamed: 'conns'.
+	clientClass
+		compile: 'newConnectionTo: aUrl
+			connection := conns removeFirst.
+			self setupTLSTo: aUrl';
+		compile: 'writeRequest ^ self';
+		compile: 'readResponse response := ZnResponse ok: (ZnStreamingEntity readFrom: #[ 111 107 ] readStream usingType: ZnMimeType textPlain andLength: 2)'.
+	client := clientClass new.
+	client instVarNamed: 'conns' put: (OrderedCollection with: firstConn with: secondConn).
+	client
+		numberOfRetries: 1;
+		retryDelay: 0;
+		streaming: true;
+		get: 'https://retry.example.com/data'.
+	self assert: firstConn isClosed.
+	self deny: secondConn isClosed.
+	self assert: client isConnected
+]
+
+{ #category : 'tests' }
 ZnClientTest >> testSpecialPosts [
 	self withServerDo: [ :server |
 		{ ZnEntity with: 'A'. ZnEntity with: #[ 42 ]. ZnEntity with: ''. ZnEntity with: #[ ] }

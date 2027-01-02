@@ -67,6 +67,24 @@ VM_BOOTSTRAP="${BOOTSTRAP_DOWNLOADS}/vmBootstrap/pharo --headless"
 # Flags to run the image
 IMAGE_FLAGS="--no-default-preferences"
 
+# Bundled Unix VM libcrypto builds may embed a non-existent build-host OPENSSLDIR.
+# Configure SSL_CERT_FILE from standard system CA bundle locations when unset.
+if [ "$(uname -s 2>/dev/null || true)" != "Darwin" ] && [ -z "${SSL_CERT_FILE:-}" ] && [ -z "${SSL_CERT_DIR:-}" ]; then
+  for _ca_bundle in \
+    /etc/ssl/certs/ca-certificates.crt \
+    /etc/pki/tls/certs/ca-bundle.crt \
+    /etc/ssl/ca-bundle.pem \
+    /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem \
+    /etc/ssl/cert.pem \
+    /usr/local/share/certs/ca-root-nss.crt; do
+    if [ -r "${_ca_bundle}" ]; then
+      export SSL_CERT_FILE="${_ca_bundle}"
+      break
+    fi
+  done
+  unset _ca_bundle
+fi
+
 # Include pharo version 
 . $(cd "$(dirname "${BASH_SOURCE[0]}")" ; pwd -P)/envversion.sh
 
