@@ -3,8 +3,7 @@
 set -x
 
 function showHelp {
-  echo
-  "./testStrictInstall.sh Clap
+  echo "./testStrictInstall.sh Clap
 
   This script loads Core and Tests groups of BaselineOfClap in strict mode
   "

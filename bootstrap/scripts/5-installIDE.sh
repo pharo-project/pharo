@@ -10,14 +10,11 @@ echo $(date -u) "Bootstrap: Beginning to build the new image"
 SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" ; pwd -P)"
 . ${SCRIPTS}/envvars.sh
 
-set_version_variables
-
 # A POSIX variable
 OPTIND=1         # Reset in case getopts has been used previously in the shell.
 
 function show_help {
-  echo
-  "Pharo Build Script
+  echo "Pharo Build Script
   ==================
   This script assumes the existence of a metacello image. Then it proceeds to
     - Load the rest of the image using BaselineOfIDE
@@ -64,6 +61,8 @@ done
 
 shift $((OPTIND-1))
 [ "$1" = "--" ] && shift
+
+set_version_variables
 
 if [ -z "${ARCH_DESCRIPTION}" ]; then
   echo "No architecture specified. Please set the BOOTSTRAP_ARCH environment variable or use the -a argument";

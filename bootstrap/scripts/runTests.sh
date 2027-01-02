@@ -21,7 +21,11 @@ find ${CACHE}
 #
 # WARNING: I'm assuming CACHE=bootstrap-cache
 #
-TEST_NAME_PREFIX=$(basename `find ${CACHE} -name "Pharo*.zip" | head -n 1` | cut -d'-' -f 1-2)
+TEST_NAME_PREFIX=$(find "${CACHE}" -name "Pharo*-bootstrap-${1}bit-*.zip" | head -n 1 | sed -E 's|^.*/||; s|-bootstrap-.*$||')
+if [ -z "${TEST_NAME_PREFIX}" ]; then
+	echo "ERROR: Could not find Pharo*-bootstrap-${1}bit-*.zip in ${CACHE}" >&2
+	exit 1
+fi
 
 # Extract the VM version from the image file version, avoiding going to git to extract the tags
 # This is handy in later stages of the build process when no repository is available, e.g., to run the tests
