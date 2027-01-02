@@ -521,7 +521,9 @@ RGBehaviorDefinition >> superclassName: aSymbol [
 { #category : 'accessing' }
 RGBehaviorDefinition >> traitComposition [
 
-	^ (self class compiler evaluate: self traitCompositionSource) asTraitComposition
+	^ RGSafeTraitCompositionParser new
+		parse: self traitCompositionSource
+		in: self environment
 ]
 
 { #category : 'annotations' }
