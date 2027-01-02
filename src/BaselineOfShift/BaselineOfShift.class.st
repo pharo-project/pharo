@@ -13,15 +13,15 @@ BaselineOfShift >> baseline: spec [
 		do:
 			[
 			"The tests use the kinds of slots and class variables of VariablesLibrary"
-			spec baseline: 'Slot' with: [ spec loads: 'core' ].
+			spec baseline: 'Slot' with: [ spec loads: 'Core' ].
 			spec package: 'Shift-ClassBuilder'.
-			spec package: 'Shift-ClassBuilder-Tests' with:[spec requires: #(core Slot)].
+			spec package: 'Shift-ClassBuilder-Tests' with:[spec requires: #('Core' 'Slot')].
 
 			spec
-				group: 'core' with: #('Shift-ClassBuilder');
-				group: 'dev' with: #('core' 'tests');
+				group: 'Core' with: #('Shift-ClassBuilder');
+				group: 'dev' with: #('Core' 'tests');
 				group: 'shift-tests' with: #('Shift-ClassBuilder-Tests');
 				group: 'Tests' with: #('shift-tests');
-				group: 'default' with: #('core')
+				group: 'default' with: #('Core')
 			]
 ]

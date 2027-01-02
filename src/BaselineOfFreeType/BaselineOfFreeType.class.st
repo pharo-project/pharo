@@ -32,9 +32,9 @@ BaselineOfFreeType >> baseline: spec [
 
 			"FreeTypeFont renders its glyphs with FreeType-Graphics, so the core needs it"
 			spec
-				group: 'core' with: #( 'FreeType' 'EmbeddedFreeType' 'FreeType-Graphics' );
-				group: 'ui' with: #( 'core' );
-				group: 'Tests' with: #( 'core' 'FreeType-Tests' 'EmbeddedFreeType-Tests' ) ]
+				group: 'Core' with: #( 'FreeType' 'EmbeddedFreeType' 'FreeType-Graphics' );
+				group: 'ui' with: #( 'Core' );
+				group: 'Tests' with: #( 'Core' 'FreeType-Tests' 'EmbeddedFreeType-Tests' ) ]
 ]
 
 { #category : 'accessing' }
