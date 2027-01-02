@@ -134,7 +134,8 @@ TKTWorkerPool >> purge [
 { #category : 'scheduling' }
 TKTWorkerPool >> returnWorker: aTKTWorker [
 
-	freeWorkers nextPut: aTKTWorker
+	(workers includes: aTKTWorker)
+		ifTrue: [ freeWorkers nextPut: aTKTWorker ]
 ]
 
 { #category : 'scheduling' }
@@ -143,8 +144,8 @@ TKTWorkerPool >> scheduleTaskExecution: aTaskExecution [
 	poolWorker schedule: [ | worker |
 		worker := self getAvailableWorker.
 		worker schedule: [
-			aTaskExecution value.
-			self returnWorker: worker ] ]
+			[ aTaskExecution value ]
+				ensure: [ self returnWorker: worker ] ] ]
 ]
 
 { #category : 'accessing' }
@@ -166,9 +167,8 @@ TKTWorkerPool >> stop [
 	workers do: #stop.
 	workers removeAll.
 
-	"Empty the free workers queue"
-	[freeWorkers isEmpty]
-		whileFalse: [ freeWorkers next ]
+	"Empty the free workers queue without blocking on concurrent consumers"
+	[ (freeWorkers nextIfNone: [ nil ]) isNotNil ] whileTrue
 ]
 
 { #category : 'accessing' }

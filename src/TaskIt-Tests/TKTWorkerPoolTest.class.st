@@ -101,6 +101,51 @@ TKTWorkerPoolTest >> testWorkerPoolDoesNotExceedPoolSizeWhenSchedulingTasksInPar
 ]
 
 { #category : 'tests' }
+TKTWorkerPoolTest >> testWorkerPoolReturnsWorkersWhenScheduledTasksFail [
+
+	| handler pool secondStarted secondCompleted runningStarted cancelledHandler cancelledExecution recoveryDone |
+	handler := TKTTestExceptionHandler new.
+	secondStarted := Semaphore new.
+	secondCompleted := Semaphore new.
+	pool := TKTWorkerPool new.
+	pool poolMaxSize: 1.
+	pool start.
+	[
+		(pool future: [ true ]) waitForCompletion: 500 milliSeconds.
+		pool workers anyOne exceptionHandler: handler.
+		"Failing timed task must transition to finished so its watchdog does not cancel the next task on the reused worker."
+		pool schedule: [ Error signal: 'boom' ] asTask timeout: 60 milliSeconds.
+		pool schedule: [
+			secondStarted signal.
+			(Delay forMilliseconds: 120) wait.
+			secondCompleted signal ].
+		self deny: (secondStarted waitTimeoutMilliseconds: 500).
+		self deny: (secondCompleted waitTimeoutMilliseconds: 500).
+		self assert: handler error isNotNil.
+		self assert: handler error messageText equals: 'boom'.
+		self assert: pool isFree.
+
+		runningStarted := Semaphore new.
+		recoveryDone := Semaphore new.
+		cancelledHandler := TKTTestExceptionHandler new.
+		pool workers anyOne exceptionHandler: cancelledHandler.
+		cancelledExecution := TKTTaskExecution new.
+		cancelledExecution task: ([
+			runningStarted signal.
+			[ true ] whileTrue: [ Processor yield ] ] asTask).
+		pool scheduleTaskExecution: cancelledExecution.
+		self deny: (runningStarted waitTimeoutMilliseconds: 500).
+		self assert: cancelledExecution isRunning.
+		cancelledExecution cancelWithReason: 'cancelled while running'.
+		pool schedule: [ recoveryDone signal ].
+		self deny: (recoveryDone waitTimeoutMilliseconds: 500).
+		self assert: (cancelledHandler error isKindOf: TKTCancelledTaskException).
+		self deny: cancelledExecution isRunning.
+		self deny: cancelledExecution isFinished ]
+		ensure: [ pool stop ]
+]
+
+{ #category : 'tests' }
 TKTWorkerPoolTest >> testWorkerPoolStopStopsWorkers [
 
 	| pool workers |
