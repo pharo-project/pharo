@@ -9,10 +9,24 @@ Class {
 	#tag : 'Bindings'
 }
 
+{ #category : 'testing' }
+SDL2Library >> isRunningInWorkerThread [
+
+	^ Smalltalk vm isRunningInWorkerThread
+]
+
 { #category : 'accessing - platform' }
 SDL2Library >> macLibraryName [
 
 	^ FFIMacLibraryFinder findAnyLibrary: #( 'libSDL2.dylib' 'libSDL2-2.0.0.dylib' )
+]
+
+{ #category : 'accessing' }
+SDL2Library >> runner [
+
+	^ self isRunningInWorkerThread
+		  ifTrue: [ TFMainThreadRunner uniqueInstance ]
+		  ifFalse: [ super runner ]
 ]
 
 { #category : 'accessing - platform' }

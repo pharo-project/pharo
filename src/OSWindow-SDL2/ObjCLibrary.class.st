@@ -15,6 +15,12 @@ ObjCLibrary >> class_addMethodClass: cls selector: name implementation: imp sign
 	^ self ffiCall: #(int class_addMethod(void* cls, void* name, void* imp, const char *types))
 ]
 
+{ #category : 'testing' }
+ObjCLibrary >> isRunningInWorkerThread [
+
+	^ Smalltalk vm isRunningInWorkerThread
+]
+
 { #category : 'utilities - objectiveC' }
 ObjCLibrary >> lookupClass: aString [
 
@@ -71,6 +77,14 @@ ObjCLibrary >> release: aObjCObject [
 	| releaseSelector |
 	releaseSelector:= self lookupSelector: 'release'.
 	self sendMessage: releaseSelector to: aObjCObject
+]
+
+{ #category : 'accessing' }
+ObjCLibrary >> runner [
+
+	^ self isRunningInWorkerThread
+		  ifTrue: [ TFMainThreadRunner uniqueInstance ]
+		  ifFalse: [ super runner ]
 ]
 
 { #category : 'utilities - objectiveC' }
