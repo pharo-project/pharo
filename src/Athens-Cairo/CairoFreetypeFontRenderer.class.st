@@ -104,8 +104,7 @@ CairoFreetypeFontRenderer >> freeGlyphs: glyphs [
 
 { #category : 'accessing - font metrics' }
 CairoFreetypeFontRenderer >> getGlyphWidth: aCharacter [
-	utfConverter convert: aCharacter asString from: 1 to: 1.
-	font getExtentsOf: utfConverter buffer into: glyphExtents.
+	font getExtentsOf: (utfConverter convertChar: aCharacter) into: glyphExtents.
 	^ glyphExtents x_advance
 ]
 

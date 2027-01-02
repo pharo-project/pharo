@@ -34,18 +34,20 @@ CairoUTF8Converter >> checkBufferSpace: minimalSize [
 
 { #category : 'converting' }
 CairoUTF8Converter >> convert: aString from: start to: end [
+	| length |
 
-	self checkBufferSpace: 4*(end-start + 2).
+	self checkBufferSpace: 4 * (end - start + 2).
 	bs reset.
 
-	encoder next: end-start+1
+	encoder
+		next: end - start + 1
 		putAll: aString
 		startingAt: start
-		toStream: bs .
+		toStream: bs.
 
-	"DO NOT NULL-Terminate because its not used"
-
-	^ bs position
+	length := bs position.
+	buffer at: length + 1 put: 0.
+	^ length
 ]
 
 { #category : 'converting' }
