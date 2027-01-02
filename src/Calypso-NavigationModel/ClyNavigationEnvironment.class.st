@@ -192,7 +192,7 @@ ClyNavigationEnvironment >> attachToSystem [
 { #category : 'accessing' }
 ClyNavigationEnvironment >> cachedResultOf: aQuery [
 
-	^queryCache at: aQuery ifAbsent: [ nil ]
+	^ accessGuard critical: [ queryCache at: aQuery ifAbsent: [ nil ] ]
 ]
 
 { #category : 'cleaning' }
@@ -222,7 +222,8 @@ ClyNavigationEnvironment >> getPlugin: environmentPluginClass ifAbsent: absentBl
 ClyNavigationEnvironment >> handleSystemChange: aSystemAnnouncement [
 
 	| todoList todoSize anyResult |
-	todoList := 	(queryCache values select: [ :each | each isNotNil ]) as: IdentitySet.
+	todoList := (accessGuard critical: [
+		queryCache values select: [ :each | each isNotNil ] ]) as: IdentitySet.
 	todoSize := 0.
 	[[todoSize = todoList size] whileFalse: [
 		todoSize := todoList size.
@@ -249,7 +250,7 @@ ClyNavigationEnvironment >> initialize [
 { #category : 'queries' }
 ClyNavigationEnvironment >> isQueryEmpty: aQuery [
 	| result |
-	result := queryCache at: aQuery ifAbsent: [ nil ].	"cache is weak dict where ifAbsentPut: not works"
+	result := self cachedResultOf: aQuery.
 	result ifNotNil: [
 		result isBuilt ifTrue: [ ^result isEmpty ]].
 	^ aQuery checkEmptyResult
@@ -269,17 +270,21 @@ ClyNavigationEnvironment >> pluginsDo: aBlock [
 ClyNavigationEnvironment >> query: aQuery [
 
 	| result |
-	self cleanGarbageInCache.
-	result := queryCache at: aQuery ifAbsent: [nil]. "cache is weak dict where ifAbsentPut: not works"
+	result := accessGuard critical: [
+		queryCache clyCleanGarbage.
+		queryCache at: aQuery ifAbsent: [ nil ] ].
 	result ifNil: [
-		result := aQuery prepareNewResult.
+		| newResult |
+		newResult := aQuery prepareNewResult.
 		aQuery fixStateBeforeExecution.
 		"We should ensure that state of query will not be modified after execution
 		because it is the key in cache.
 		So aQuery is supposed to become readonly object together with required internal state"
-		accessGuard critical: [ queryCache at: aQuery put: result]].
+		result := accessGuard critical: [
+			(queryCache at: aQuery ifAbsent: [ nil ])
+				ifNil: [ queryCache at: aQuery put: newResult ] ] ].
 	result rebuildIfNeeded.
-	^result
+	^ result
 ]
 
 { #category : 'accessing' }
@@ -351,5 +356,8 @@ ClyNavigationEnvironment >> updateUsing: newUpdateStrategy by: updateBlock [
 { #category : 'accessing' }
 ClyNavigationEnvironment >> withCachedQueriesDo: aBlock [
 
-	queryCache select: [ :each | each isNotNil ] thenDo: aBlock
+	| cachedResults |
+	cachedResults := accessGuard critical: [
+		queryCache values select: [ :each | each isNotNil ] ].
+	cachedResults do: aBlock
 ]

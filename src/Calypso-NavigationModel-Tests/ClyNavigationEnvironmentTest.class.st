@@ -57,6 +57,51 @@ ClyNavigationEnvironmentTest >> testCheckEmptyQueryWhenThereIsNotEmptyResult [
 ]
 
 { #category : 'tests' }
+ClyNavigationEnvironmentTest >> testClyCleanGarbagePreservesMultipleCollisionClusters [
+	| cache liveA liveB keyDead1 keyLiveA keyDead2 keyLiveB |
+	cache := WeakValueDictionary new: 11.
+	keyDead1 := 1.
+	keyLiveA := 1 + cache capacity.
+	keyDead2 := 5.
+	keyLiveB := 5 + cache capacity.
+	liveA := Object new.
+	liveB := Object new.
+
+	cache at: keyDead1 put: Object new.
+	cache at: keyLiveA put: liveA.
+	cache at: keyDead2 put: Object new.
+	cache at: keyLiveB put: liveB.
+	SmalltalkImage current garbageCollect.
+
+	self assert: (cache clyIncludesCleanedKey: keyDead1).
+	self assert: (cache clyIncludesCleanedKey: keyDead2).
+	self deny: (cache clyIncludesCleanedKey: keyLiveA).
+	self deny: (cache clyIncludesCleanedKey: 999999).
+
+	cache clyCleanGarbage.
+
+	self deny: (cache clyIncludesCleanedKey: keyDead1).
+	self deny: (cache clyIncludesCleanedKey: keyDead2).
+	self assert: (cache at: keyLiveA) identicalTo: liveA.
+	self assert: (cache at: keyLiveB) identicalTo: liveB.
+	self assert: cache isHealthy
+]
+
+{ #category : 'tests' }
+ClyNavigationEnvironmentTest >> testConcurrentQueriesShareCachedResultSafely [
+	| done results |
+	done := Semaphore new.
+	results := SharedQueue new.
+	4 timesRepeat: [
+		[ 1 to: 20 do: [ :i |
+			results nextPut: (environment query: (self createQueryFromScopeOf: self class)) ].
+		  done signal ] fork ].
+	4 timesRepeat: [ done wait ].
+	self assert: results size equals: 80.
+	self assert: environment queryCache isHealthy
+]
+
+{ #category : 'tests' }
 ClyNavigationEnvironmentTest >> testMakeQueryOfResultAsReadOnlyObjectWhenItIsExecuted [
 
 	| query |
