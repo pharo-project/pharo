@@ -236,3 +236,25 @@ FSSymlinkTest >> testCanonicalizeCyclicSymlinkWithParent [
 		self assert: (tempDir / 'p1') targetFileReference path equals: (tempDir / 'q') path
 	] ensure: [ tempDir ifNotNil: [ tempDir ensureDeleteAll ] ]
 ]
+
+
+{ #category : 'tests' }
+FSSymlinkTest >> testCanonicalizeReusedSymlinkWithParent [
+
+	| tempDir status |
+	OSPlatform current isWindows ifTrue: [ ^ self ].
+
+	[
+		tempDir := FileReference newTempFilePrefix: 'testReusedSymlinkParent' suffix: 'dir'.
+		tempDir ensureCreateDirectory.
+		(tempDir / 'dir' / 'sub') ensureCreateDirectory.
+		(tempDir / 'f') writeStreamDo: [ :s | s nextPutAll: 'top' ].
+		(tempDir / 'dir' / 'f') writeStreamDo: [ :s | s nextPutAll: 'dir' ].
+
+		status := LibC uniqueInstance system: 'cd ', tempDir fullName, ' && ln -s dir/sub L && ln -s L/../../L/../f viaL'.
+		self assert: status equals: 0.
+
+		self assert: (tempDir / 'L/../../L/../f') canonicalize path equals: (tempDir / 'dir' / 'f') path.
+		self assert: (tempDir / 'viaL') targetFileReference path equals: (tempDir / 'dir' / 'f') path
+	] ensure: [ tempDir ifNotNil: [ tempDir ensureDeleteAll ] ]
+]

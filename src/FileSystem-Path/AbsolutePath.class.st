@@ -16,7 +16,7 @@ AbsolutePath class >> addEmptyElementTo: result [
 
 { #category : 'private' }
 AbsolutePath class >> addParentElementTo: result on: filesystem [
-	^ self addParentElementTo: result on: filesystem visited: Set new
+	^ self addParentElementTo: result on: filesystem visited: OrderedCollection new
 ]
 
 { #category : 'private' }
@@ -27,7 +27,7 @@ AbsolutePath class >> addParentElementTo: result on: filesystem visited: visited
 	[ result isNotEmpty ] whileTrue: [
 		| currentPath parentReference entry |
 		currentPath := self withAll: result.
-		(visited includes: currentPath)
+		visited size >= 32
 			ifTrue: [ ^ self removeParentElementFrom: result ].
 		parentReference := filesystem referenceTo: currentPath.
 		entry := parentReference symlinkEntry.

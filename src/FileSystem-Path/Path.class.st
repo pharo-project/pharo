@@ -58,7 +58,7 @@ Path class >> addElement: element to: result [
 
 { #category : 'private' }
 Path class >> addElement: element to: result on: filesystem [
-	^ self addElement: element to: result on: filesystem visited: Set new
+	^ self addElement: element to: result on: filesystem visited: OrderedCollection new
 ]
 
 { #category : 'private' }
@@ -109,7 +109,7 @@ Path class >> canonicalizeElements: aCollection [
 
 { #category : 'private' }
 Path class >> canonicalizeElements: aCollection filesystem: filesystem [
-	^ self canonicalizeElements: aCollection filesystem: filesystem visited: Set new
+	^ self canonicalizeElements: aCollection filesystem: filesystem visited: OrderedCollection new
 ]
 
 { #category : 'private' }
@@ -353,7 +353,7 @@ Path >> canonicalize [
 Path >> canonicalizeOnFilesystem: filesystem [
 	"Answer the receiver with references to the current folder (.) and parent folder (..) removed"
 
-	^ self canonicalizeOnFilesystem: filesystem visited: Set new
+	^ self canonicalizeOnFilesystem: filesystem visited: OrderedCollection new
 ]
 
 { #category : 'navigating' }
