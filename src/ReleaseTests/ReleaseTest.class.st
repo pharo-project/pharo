@@ -582,7 +582,7 @@ ReleaseTest >> testUndeclared [
 	Smalltalk cleanOutUndeclared.
 	undeclaredVariables := Undeclared associations select: [ :each | each isUndeclaredVariable ].
 
-	validExceptions := { #undeclaredStubInstVar1. #undeclaredStubInstVar2. #Gofer }. "The laste one is for Smalltalk CI and our external projects... But we should find a better solution at some point."
+	validExceptions := { #Gofer }. "The laste one is for Smalltalk CI and our external projects... But we should find a better solution at some point."
 
 	"for now we filter by name, maybe filtering by variable would be better"
 	remaining := undeclaredVariables reject: [ :each | validExceptions includes: each name ].
