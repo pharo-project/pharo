@@ -9,7 +9,7 @@ However  I have the following groups to describe the dependencies:
 - compatibility: I include a compatibility package with the old traits and classes to be used only to accept the extension methods. This will be removed with the time.
 - core-traits: Minimum required to use in an image.
 - default: I include the tests and all the previous.
-- traits-tests: adding the tests for Traits.
+- Tests: the tests of Traits.
 "
 Class {
 	#name : 'BaselineOfTraits',
@@ -36,14 +36,19 @@ BaselineOfTraits >> baseline: spec [
 	<baseline>
 	spec for: #common do: [
 			spec
+				baseline: 'Reflectivity';
+				baseline: 'Slot' with: [ spec loads: #( 'Core' 'Slot-Examples' ) ].
+
+			spec
 				package: 'Traits';
 				package: 'Kernel-Traits';
-				package: 'Traits-Tests' with: [ spec requires: #( 'Traits' ) ].
+				package: 'Kernel-Traits-Tests' with: [ spec requires: #( 'Kernel-Traits' ) ];
+				package: 'Traits-Tests' with: [ spec requires: #( 'Traits' 'Kernel-Traits' 'Reflectivity' 'Slot' ) ].
 
 			spec group: 'Core' with: #( 'Traits' ).
 
 			spec group: 'core-traits' with: #( 'Kernel-Traits' ).
 
 			spec group: 'default' with: #( 'core-traits' ).
-			spec group: 'traits-tests' with: #( 'default' 'Traits-Tests' ) ]
+			spec group: 'Tests' with: #( 'default' 'Kernel-Traits-Tests' 'Traits-Tests' ) ]
 ]
