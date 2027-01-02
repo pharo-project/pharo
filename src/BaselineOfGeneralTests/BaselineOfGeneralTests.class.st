@@ -37,6 +37,7 @@ BaselineOfGeneralTests >> baseline: spec [
 			baseline: 'Fonts' with: [ spec loads: #Tests ];
 			baseline: 'FreeType' with: [ spec loads: #Tests ];
 			baseline: 'Keymapping' with: [ spec loads: #Tests ];
+			baseline: 'Scopes' with: [ spec loads: #Tests ];
 			"The image file format tests draw with FormCanvas and read the logo from the settings"
 			package: 'Graphics-Files-Tests';
 			"Keymapping driven by morphs: Morph's keymapping methods live in Morphic-Widgets"
