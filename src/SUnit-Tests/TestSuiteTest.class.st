@@ -98,3 +98,17 @@ TestSuiteTest >> testHistory [
 
 	unitTest resetHistory	
 ]
+
+{ #category : 'tests' }
+TestSuiteTest >> testUnsubscribeRemovesSubscriberWithoutAllocatingAnnouncerWhenNil [
+
+	| suite subscriber count |
+	suite := TestSuite named: 'Sample'.
+	subscriber := Object new.
+	suite unsubscribe: subscriber.
+	count := 0.
+	suite when: TestAnnouncement do: [ count := count + 1 ] for: subscriber.
+	self assert: suite testSuiteAnnouncer numberOfSubscriptions equals: 1.
+	suite unsubscribe: subscriber.
+	self assert: suite testSuiteAnnouncer numberOfSubscriptions equals: 0
+]

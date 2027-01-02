@@ -132,3 +132,12 @@ DTTestCoverageTest >> testPackagesAvailableInTestCoveragePlugin [
 			(items
 				allSatisfy: [ :p | p definedClasses anySatisfy: [ :c | c isTestCase ] ])
 ]
+
+{ #category : 'tests' }
+DTTestCoverageTest >> testRunSuiteUnsubscribesPluginFromTestSuiteAnnouncer [
+
+	| suite |
+	suite := TestSuite new.
+	plugin runSuite: suite withResult: TestResult new.
+	self assert: suite testSuiteAnnouncer numberOfSubscriptions equals: 0
+]

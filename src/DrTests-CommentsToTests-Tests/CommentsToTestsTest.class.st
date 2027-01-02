@@ -34,6 +34,25 @@ CommentsToTestsTest >> testCommentWithSyntaxError [
 ]
 
 { #category : 'tests' }
+CommentsToTestsTest >> testConfigurationDoesNotMutateItemsAndPluginUnsubscribesFromSuite [
+
+	| items pkg config suite plugin |
+	items := OrderedCollection with: self class.
+	pkg := self class package.
+	config := DTCommentTestConfiguration items: items packages: { pkg }.
+	suite := config asTestSuite.
+	self assert: suite tests isNotEmpty.
+	self assertCollection: items asArray equals: { self class }.
+	self assert: (DTCommentTestConfiguration items: { self class } packages: { pkg }) asTestSuite tests isNotEmpty.
+
+	plugin := DTCommentToTestPlugin new.
+	plugin runSuite: TestSuite new withResult: TestResult new.
+	suite := TestSuite new.
+	plugin runSuite: suite withResult: TestResult new.
+	self assert: suite testSuiteAnnouncer numberOfSubscriptions equals: 0
+]
+
+{ #category : 'tests' }
 CommentsToTestsTest >> testErrorComment [
 	"(1+3)+6/0>>>4"
 
