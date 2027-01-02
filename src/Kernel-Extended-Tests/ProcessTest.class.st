@@ -682,6 +682,26 @@ ProcessTest >> testProcessFaithfulTermination [
 ]
 
 { #category : 'tests' }
+ProcessTest >> testRaisingPriorityOfActiveProcessDoesNotFork [
+
+	| process oldPriority forked before afterRaise |
+	self executionProcessMonitor enable. "setUp disables it"
+	process := Processor activeProcess.
+	oldPriority := process priority.
+	forked := self executionProcessMonitor forkedProcesses.
+	before := forked size.
+	process priority: oldPriority + 1.
+	afterRaise := forked size.
+	"Lower priority before assertions so we don't remain at high priority in case of failure"
+	process priority: oldPriority.
+	"No fork when raising priority"
+	self assert: afterRaise equals: before.
+	"Fork required to lower priority"
+	self assert: forked size equals: before + 1.
+
+]
+
+{ #category : 'tests' }
 ProcessTest >> testRealActiveProcessFromProcesor [
 
 	| processFromProcessor activeProcess |

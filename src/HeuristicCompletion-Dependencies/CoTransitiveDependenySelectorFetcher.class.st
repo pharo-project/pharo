@@ -4,8 +4,8 @@ Provides selector completions from the local package, its direct dependencies, a
 Class {
 	#name : 'CoTransitiveDependenySelectorFetcher',
 	#superclass : 'CoPackageSelectorFetcher',
-	#category : 'HeuristicCompletion-Model-Fetchers',
-	#package : 'HeuristicCompletion-Model',
+	#category : 'HeuristicCompletion-Dependencies-Fetchers',
+	#package : 'HeuristicCompletion-Dependencies',
 	#tag : 'Fetchers'
 }
 

@@ -51,6 +51,6 @@ ClySharedPoolReferencesQuery >> selectClass: aClass [
 ClySharedPoolReferencesQuery >> sharedPoolName [
 
 	| vars |
-	vars := variableQuery execute items.
+	vars := variableQuery executeForItems.
 	^ vars anyOne value name
 ]

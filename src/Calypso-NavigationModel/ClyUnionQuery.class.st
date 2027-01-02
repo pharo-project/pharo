@@ -73,10 +73,8 @@ ClyUnionQuery >> , anotherQuery [
 { #category : 'execution' }
 ClyUnionQuery >> buildResult: aQueryResult [
 
-	| subResult allItems |
-	allItems := subqueries flatCollect: [ :each |
-		subResult := each execute.
-		subResult items].
+	| allItems |
+	allItems := subqueries flatCollect: [ :each | each executeForItems ].
 
 	aQueryResult fillWith: allItems asIdentitySet
 ]

@@ -4,8 +4,8 @@ I'm a heurisitc that apply when i see a dependency for a package
 Class {
 	#name : 'CoDependencyMessageHeuristics',
 	#superclass : 'CoASTNodeFetcherHeuristic',
-	#category : 'HeuristicCompletion-Model-Heuristics',
-	#package : 'HeuristicCompletion-Model',
+	#category : 'HeuristicCompletion-Dependencies-Heuristics',
+	#package : 'HeuristicCompletion-Dependencies',
 	#tag : 'Heuristics'
 }
 
