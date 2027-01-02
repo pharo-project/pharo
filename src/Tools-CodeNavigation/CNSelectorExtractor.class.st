@@ -95,7 +95,7 @@ CNSelectorExtractor >> extractSelectorFromNode: aNode [
 CNSelectorExtractor >> extractSelectorFromSelection: aString [
    "Extract a selector from the given string in isolation, regardless of the context around it"
 
-	| node |
+	| node method |
 	node := OCParser parseFaultyExpression: aString.
 	node
 		nodesDo: [ :n |
@@ -105,6 +105,10 @@ CNSelectorExtractor >> extractSelectorFromSelection: aString [
 				ifTrue: [ ^ n name ].
 			n isLiteralNode
 				ifTrue: [ ^ n value ] ].
+
+	"A method header such as `< arg` is parsed as the start of a pragma, not as a message"
+	method := OCParser parseFaultyMethod: aString.
+	(method isFaulty not and: [ method selector isNotEmpty ]) ifTrue: [ ^ method selector ].
 
 	"fall back"
 	^ aString asSymbol

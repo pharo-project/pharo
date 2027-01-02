@@ -21,6 +21,20 @@ CNSelectorExtractionOnSelectionTest >> selectedSelector [
 ]
 
 { #category : 'tests - selection' }
+CNSelectorExtractionOnSelectionTest >> testSelectBinaryMethodHeaderShouldMatchBinarySelector [
+	"A selection starting with < is parsed as a pragma by the expression parser"
+
+	self select: '< arg'.
+	self assert: self selectedSelector equals: #<.
+
+	self select: '<= arg'.
+	self assert: self selectedSelector equals: #<=.
+
+	self select: '> arg'.
+	self assert: self selectedSelector equals: #>
+]
+
+{ #category : 'tests - selection' }
 CNSelectorExtractionOnSelectionTest >> testSelectCascadeFirstMessageShouldMatchFirstMessageSelector [
 
 	self select: 'foo bar: 7; fum'.
