@@ -150,13 +150,14 @@ SDLOSXPharoMenu >> addServicesMenuTo: aNSMenu [
 { #category : 'private' }
 SDLOSXPharoMenu >> allocatePharoMenuTarget [
 	
-	| nsObjectCls selAlloc |
+	| nsObjectCls selAlloc selInit allocatedTarget |
 
 	(pharoTargetObject isNotNil and: [ pharoTargetObject isNull not ])
 		ifTrue: [ ^ self ].
 
 	nsObjectCls := ObjCLibrary uniqueInstance lookupClass: 'NSObject'.
 	selAlloc := ObjCLibrary uniqueInstance lookupSelector: 'alloc'.
+	selInit := ObjCLibrary uniqueInstance lookupSelector: 'init'.
 
 	pharoMenuTargetClass := ObjCLibrary uniqueInstance 
 		objc_allocateClassPairSuperclass: nsObjectCls 
@@ -185,9 +186,12 @@ SDLOSXPharoMenu >> allocatePharoMenuTarget [
 
 	ObjCLibrary uniqueInstance objc_registerClassPair: pharoMenuTargetClass.
 
+	allocatedTarget := ObjCLibrary uniqueInstance
+		                   sendMessage: selAlloc
+		                   to: pharoMenuTargetClass.
 	pharoTargetObject := ObjCLibrary uniqueInstance
-		                     sendMessage: selAlloc
-		                     to: pharoMenuTargetClass
+		                     sendMessage: selInit
+		                     to: allocatedTarget
 ]
 
 { #category : 'menu options' }
@@ -241,14 +245,15 @@ SDLOSXPharoMenu >> installInOSXWindow [
 ]
 
 { #category : 'private' }
-SDLOSXPharoMenu >> newNSMenu [	
+SDLOSXPharoMenu >> newNSMenu [
 
-	| selAlloc clsNSMenu |
+	| selAlloc selInit clsNSMenu allocatedMenu |
 	selAlloc := ObjCLibrary uniqueInstance lookupSelector: 'alloc'.
+	selInit := ObjCLibrary uniqueInstance lookupSelector: 'init'.
 	clsNSMenu := ObjCLibrary uniqueInstance lookupClass: 'NSMenu'.
 
-	^ ObjCLibrary uniqueInstance sendMessage: selAlloc to: clsNSMenu.
-
+	allocatedMenu := ObjCLibrary uniqueInstance sendMessage: selAlloc to: clsNSMenu.
+	^ ObjCLibrary uniqueInstance sendMessage: selInit to: allocatedMenu
 ]
 
 { #category : 'accessing' }
