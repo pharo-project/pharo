@@ -1043,6 +1043,25 @@ RxMatcherTest >> testHenry137 [
 	self runRegex: #('\((.*), (.*)\)' '(a, b)' true (2 'a' 3 'b'))
 ]
 
+{ #category : 'tests - extensions' }
+RxMatcherTest >> testLookaheadAtStartOfAlternative [
+	"The characters that can start a match are not only those of the other alternatives"
+
+	self assert: ('(?=a)a|b' asRegex search: 'a').
+	self assert: ('b|(?!a)c' asRegex search: 'c').
+	self assert: ('ac' matchesRegex: '((?=a)a)*c').
+	self deny: ('b|(?!a)a' asRegex search: 'a')
+]
+
+{ #category : 'tests - extensions' }
+RxMatcherTest >> testLookaheadInAlternative [
+
+	self deny: ('c(x|(?!a)b)' asRegex search: 'ca').
+	self assert: ('cb' matchesRegex: 'c(x|(?!a)b)').
+	self assert: ('cab' matchesRegex: 'c(x|(?=ab)a)b').
+	self deny: ('caa' matchesRegex: 'c(x|(?=ab)a)a')
+]
+
 { #category : 'tests - protocol' }
 RxMatcherTest >> testMatches [
 	| matcher |
@@ -1115,6 +1134,39 @@ RxMatcherTest >> testMatchingRangesIn [
 			self assert: range first equals: expected removeFirst.
 			self assert: range last equals: expected removeFirst ].
 	self assertEmpty: expected
+]
+
+{ #category : 'tests - extensions' }
+RxMatcherTest >> testOptionalLookahead [
+
+	self assert: ('a' matchesRegex: '(?!a)?a').
+	self assert: ('cab' matchesRegex: 'c((?=ab)a)?b').
+	self assert: ('ca' matchesRegex: 'c(?!a){0,2}a')
+]
+
+{ #category : 'tests - extensions' }
+RxMatcherTest >> testPositiveLookahead [
+
+	self assert: ('a' matchesRegex: '(?=a)a').
+	self deny: ('b' matchesRegex: '(?=a)b').
+	self assert: ('abc' matchesRegex: 'a(?=bc)[a-z]+').
+	self deny: ('acb' matchesRegex: 'a(?=bc)[a-z]+').
+	self assert: ('abab' matchesRegex: '((?=ab)..)+').
+	self deny: ('abba' matchesRegex: '((?=ab)..)+').
+	self assert: ('b' matchesRegex: '(?=a|b).').
+	self deny: ('a' matchesRegex: '(?=(?!a)).').
+	self assert: ('foo(?=bar)' asRegex matchingRangesIn: 'foobaz foobar') asArray equals: { (8 to: 10) }.
+	self assert: ('foo(?!bar)' asRegex matchingRangesIn: 'foobaz foobar') asArray equals: { (1 to: 3) }
+]
+
+{ #category : 'tests - extensions' }
+RxMatcherTest >> testPositiveLookaheadKeepsItsGroups [
+
+	| matcher |
+	matcher := '((?=([0-9])).)+' asRegex.
+	self assert: (matcher matches: '12').
+	self assert: (matcher subexpressions: 2) equals: #( '1' '2' ).
+	self assert: (matcher subexpressions: matcher subexpressionCount) equals: #( '1' '2' )
 ]
 
 { #category : 'tests' }

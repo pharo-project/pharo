@@ -83,7 +83,7 @@ ClyVariableReferencesQuery >> = anObject [
 { #category : 'execution' }
 ClyVariableReferencesQuery >> buildResult: aQueryResult [
 	| filteredMethods vars |
-	vars := variableQuery execute items.
+	vars := variableQuery executeForItems.
 	filteredMethods := OrderedCollection new.
 
 	scope methodsDo: [ :each |
@@ -136,10 +136,7 @@ ClyVariableReferencesQuery >> printVariables [
 { #category : 'testing' }
 ClyVariableReferencesQuery >> selectsMethod: aMethod [
 
-	| vars |
-	vars := variableQuery execute.
-
-	^self doesMethod: aMethod useAnyOf: vars items
+	^self doesMethod: aMethod useAnyOf: variableQuery executeForItems
 ]
 
 { #category : 'accessing' }
