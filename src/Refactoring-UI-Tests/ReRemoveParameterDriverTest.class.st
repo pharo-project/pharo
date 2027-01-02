@@ -12,14 +12,14 @@ Class {
 ReRemoveParameterDriverTest >> testRemoveParameterExpectSuccess [
 
 	| rbclasses model method driver dialog methodName |
-	rbclasses := RBClassEnvironment classes: { RBClassDataForRefactoringTest }.
+	rbclasses := RBClassEnvironment classes: { ReExampleWithMessages }.
 	model := RBNamespace onEnvironment: rbclasses.
-	method := (model classObjectFor: RBClassDataForRefactoringTest) methodFor: 'renameThisMethod:' asSymbol.
+	method := (model classObjectFor: ReExampleWithMessages) methodFor: 'renameThisMethod:' asSymbol.
 	driver := ReRemoveParameterDriver new
 		          scopes: { rbclasses }
 		          model: model
 		          removeParameterFromMethodSignature: method
-		          in: RBClassDataForRefactoringTest.
+		          in: ReExampleWithMessages.
 	self setUpDriver: driver.
 	methodName := RBMethodName selector: #renameThisMethod arguments: #(  ).
 	dialog := MockObject new.

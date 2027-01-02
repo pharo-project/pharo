@@ -13,7 +13,7 @@ Class {
 { #category : 'running' }
 RePushDownMethodDriverTest >> createHierarchySubclassesReferToSelector [
 
-	environment := RBPackageEnvironment packageName: 'Refactoring-DataForTesting'.
+	environment := RBClassEnvironment classes: { ReExampleEmpty }.
 	model := RBNamespace onEnvironment: environment.
 	model
 		defineClass: [ :aBuilder |
@@ -77,9 +77,9 @@ RePushDownMethodDriverTest >> testPushDownMethodDriverWhenAbstractClassExpectBre
 RePushDownMethodDriverTest >> testPushDownMethodDriverWhenHappyPathExpectChanges [
 
 	| driver method |
-	environment := RBClassEnvironment classes: MyClassA withAllSubclasses.
+	environment := RBClassEnvironment classes: ReExampleRoot withAllSubclasses.
 	model := RBNamespace onEnvironment: environment.
-	method := MyClassA methodNamed: #methodForPushDown.
+	method := ReExampleRoot methodNamed: #methodForPushDown.
 	
 	driver := RePushDownMethodDriver new
 					model: model scopes: { environment } pushDownMethods: { method }.
@@ -87,7 +87,7 @@ RePushDownMethodDriverTest >> testPushDownMethodDriverWhenHappyPathExpectChanges
 	self setUpDriver: driver.
 	
 	driver runRefactoring.
-	self assert: driver refactoring model changes changes size equals: 5
+	self assert: driver refactoring model changes changes size equals: 3
 ]
 
 { #category : 'tests' }

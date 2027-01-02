@@ -22,9 +22,9 @@ RePullUpMethodDriverTest >> setUpDriver: driver [
 RePullUpMethodDriverTest >> testPullUpMethodDriverWhenHappyPathExpectChanges [
 
 	| driver method |
-	environment := RBClassEnvironment classes: MyClassAlpha withAllSubclasses.
+	environment := RBClassEnvironment classes: ReExampleRoot withAllSubclasses.
 	model := RBNamespace onEnvironment: environment.
-	method := MyClassBeta methodNamed: #methodForPullUp.
+	method := ReExampleFirstSubclass methodNamed: #methodForPullUp.
 
 	driver := RePullUpMethodDriver new model: model scopes: { environment } pullUpMethods: { method }.
 
@@ -38,9 +38,9 @@ RePullUpMethodDriverTest >> testPullUpMethodDriverWhenHappyPathExpectChanges [
 RePullUpMethodDriverTest >> testPullUpMethodDriverWhenSuperclassDefinerExceptBreakingChange [
 
 	| driver method |
-	environment := RBClassEnvironment classes: MyClassAlpha withAllSubclasses.
+	environment := RBClassEnvironment classes: ReExampleRoot withAllSubclasses.
 	model := RBNamespace onEnvironment: environment.
-	method := MyClassBetaSub methodNamed: #methodForSupersendInLeaf.
+	method := ReExampleLeaf methodNamed: #methodWithSuperSend.
 
 	driver := RePullUpMethodDriver new model: model scopes: { environment } pullUpMethods: { method }.
 

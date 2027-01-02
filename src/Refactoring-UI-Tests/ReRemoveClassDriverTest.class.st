@@ -23,10 +23,10 @@ ReRemoveClassDriverTest >> testBadPathRemovingNonEmptySubWithSubclasses [
 ReRemoveClassDriverTest >> testClassDoesNotExist [
 	
 	| pack driver |
-	pack := RBPackageEnvironment packageName: 'Refactoring-DataForTesting'.
+	pack := RBClassEnvironment classes: ReExampleRoot withAllSubclasses.
 	driver := ReRemoveClassDriver new 
 		scopes: { pack }
-		classes: { MyClassC class}.
+		classes: { ReExampleFirstSubclass class}.
 	self setUpDriver: driver.
 
 	self shouldnt: [driver runRefactoring ] raise: RBRefactoringError.  
@@ -37,10 +37,10 @@ ReRemoveClassDriverTest >> testClassDoesNotExist [
 ReRemoveClassDriverTest >> testGoodPathClassIsUnusedEmptyNoSubclasses [
 	
 	| pack driver |
-	pack := RBPackageEnvironment packageName: 'Refactoring-DataForTesting'.
+	pack := RBClassEnvironment classes: { ReExampleEmpty }.
 	driver := ReRemoveClassDriver new 
 		scopes: { pack }
-		classes: { RBUnusedRootClass}.
+		classes: { ReExampleEmpty}.
 	self setUpDriver: driver.
 	driver runRefactoring.
 	self assert: driver refactoring changes changes size equals: 1
@@ -51,10 +51,10 @@ ReRemoveClassDriverTest >> testGoodPathClassIsUnusedEmptyNoSubclasses [
 ReRemoveClassDriverTest >> testGoodPathRemovingNonEmptyLeaf [
 	
 	| pack driver |
-	pack := RBPackageEnvironment packageName: 'Refactoring-DataForTesting'.
+	pack := RBClassEnvironment classes: ReExampleRoot withAllSubclasses.
 	driver := ReRemoveClassDriver new 
 		scopes: { pack }
-		classes: { self class environment at: 'MyClassNonEmptyLeafUnused' asSymbol}.
+		classes: { ReExampleSecondSubclass}.
 	self setUpDriver: driver.
 	driver runRefactoring.
 	"It is not empty so we ask if the user really wants to lose something"

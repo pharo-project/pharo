@@ -27,7 +27,7 @@ ReInsertSubclassBeSiblingDriverTest >> assertSubclassesOf: rbClass [
 { #category : 'tests' }
 ReInsertSubclassBeSiblingDriverTest >> newSubclassName [
 
-	^ #ReChangeMock
+	^ #ReNewExample
 ]
 
 { #category : 'running' }
@@ -41,7 +41,7 @@ ReInsertSubclassBeSiblingDriverTest >> setUp [
 ReInsertSubclassBeSiblingDriverTest >> superclassToAddSubclass [
 	"Answer the <Class> which will be subclassed"
 	
-	^ RBRootClassForInsertingSubclasses 
+	^ ReExampleRoot 
 ]
 
 { #category : 'tests' }

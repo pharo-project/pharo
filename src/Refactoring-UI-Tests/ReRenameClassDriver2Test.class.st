@@ -22,9 +22,9 @@ ReRenameClassDriver2Test >> scope [
 
 	^ RBClassEnvironment classes: {
 			  Object.
-			  ReClassToBeRenamed.
-			  ReClassToBeRenamedChild.
-			  ReClassWithSharedVarAndRefToRenamingClass }
+			  ReExampleRoot.
+			  ReExampleFirstSubclass.
+			  ReExampleClient }
 ]
 
 { #category : 'tests' }
@@ -40,20 +40,20 @@ ReRenameClassDriver2Test >> testBrowseMethodsShowsTheMethodsThatWouldBeShadowed 
 	tools register: messageList as: #messageList.
 
 	driver := ReRenameClassDriver2 new
-		          oldName: #ReClassToBeRenamedChild;
-		          newName: #SharedVar;
+		          oldName: #ReExampleFirstSubclass;
+		          newName: #Shared1;
 		          scopes: { (RBClassEnvironment classes: {
-						          ReClassToBeRenamed.
-						          ReClassToBeRenamedChild }) };
+						          ReExampleRoot.
+						          ReExampleFirstSubclass }) };
 		          application: (StApplicationForRefactorDriverMock new tools: tools);
 		          yourself.
 	driver createAndSetNewRefactoring.
 	driver checkBehaviorPreconditions.
 	driver browseMethods.
 
-	self assertCollection: (driver refactoring violations collect: [ :method | method selector ]) hasSameElements: #( checkBehaviorPrecondition ).
+	self assertCollection: (driver refactoring violations collect: [ :method | method selector ]) hasSameElements: #( newFirstSubclass ).
 	self verify: messageList.
-	self assertCollection: shownMethods hasSameElements: { (ReClassToBeRenamed >> #checkBehaviorPrecondition) }
+	self assertCollection: shownMethods hasSameElements: { (ReExampleRoot >> #newFirstSubclass) }
 ]
 
 { #category : 'tests' }
@@ -62,7 +62,7 @@ ReRenameClassDriver2Test >> testChangesAfterReconfiguration [
 	| driver firstRefactoring firstChanges secondChanges |
 
 	driver := ReRenameClassDriver2 new
-		oldName: #ReClassToBeRenamed;
+		oldName: #ReExampleRoot;
 		newName: #NewName;
 		scopes: { self scope };
 		yourself.
@@ -95,7 +95,7 @@ ReRenameClassDriver2Test >> testChangesCanBeRequestedTwice [
 	| driver firstChanges secondChanges |
 
 	driver := ReRenameClassDriver2 new
-		oldName: #ReClassToBeRenamed;
+		oldName: #ReExampleRoot;
 		newName: #NewName;
 		scopes: { self scope };
 		yourself.
@@ -116,8 +116,8 @@ ReRenameClassDriver2Test >> testDetectsBehaviorPreservingPrecondition [
     | driver |
 
     driver := ReRenameClassDriver2 new
-        oldName: #ReClassToBeRenamedChild;
-        newName: #SharedVar;
+        oldName: #ReExampleFirstSubclass;
+        newName: #Shared1;
         scopes: { self scope };
         configureRefactoring.
 
@@ -134,7 +134,7 @@ ReRenameClassDriver2Test >> testInvalidNewClassNameFails [
 
 	driver := ReRenameClassDriver2 new.
 	driver
-		oldName: #ReClassToBeRenamed;
+		oldName: #ReExampleRoot;
 		newName: #newClass;
 		scopes: { self scope };
 		configureRefactoring.
@@ -150,7 +150,7 @@ ReRenameClassDriver2Test >> testNewNameOfClassOutsideScopeFails [
 
 	| driver |
 	driver := ReRenameClassDriver2 new
-		          oldName: #ReClassToBeRenamed;
+		          oldName: #ReExampleRoot;
 		          newName: #OrderedCollection;
 		          scopes: { self scope };
 		          yourself.
@@ -165,16 +165,16 @@ ReRenameClassDriver2Test >> testReferencesAreSearchedInAllScopes [
 
 	| driver |
 	driver := ReRenameClassDriver2 new
-		          oldName: #ReClassToBeRenamed;
+		          oldName: #ReExampleRoot;
 		          newName: #NewName;
 		          scopes: {
-				          (RBClassEnvironment classes: { ReClassToBeRenamed }).
-				          (RBClassEnvironment classes: { ReClassWithSharedVarAndRefToRenamingClass }) };
+				          (RBClassEnvironment classes: { ReExampleRoot }).
+				          (RBClassEnvironment classes: { ReExampleClient }) };
 		          yourself.
 
 	driver createAndSetNewRefactoring.
 
-	self assert: ((self classesWithUpdatedReferencesBy: driver) includes: #ReClassWithSharedVarAndRefToRenamingClass)
+	self assert: ((self classesWithUpdatedReferencesBy: driver) includes: #ReExampleClient)
 ]
 
 { #category : 'tests' }
@@ -182,14 +182,14 @@ ReRenameClassDriver2Test >> testReferencesOutsideScopeAreNotChanged [
 
 	| driver |
 	driver := ReRenameClassDriver2 new
-		          oldName: #ReClassToBeRenamed;
+		          oldName: #ReExampleRoot;
 		          newName: #NewName;
-		          scopes: { (RBClassEnvironment classes: { ReClassToBeRenamed }) };
+		          scopes: { (RBClassEnvironment classes: { ReExampleRoot }) };
 		          yourself.
 
 	driver createAndSetNewRefactoring.
 
-	self deny: ((self classesWithUpdatedReferencesBy: driver) includes: #ReClassWithSharedVarAndRefToRenamingClass)
+	self deny: ((self classesWithUpdatedReferencesBy: driver) includes: #ReExampleClient)
 ]
 
 { #category : 'tests' }
@@ -200,7 +200,7 @@ ReRenameClassDriver2Test >> testValidRenameClassPreconditions [
 
 	driver := ReRenameClassDriver2 new.
 	driver
-		oldName: #ReClassToBeRenamed;
+		oldName: #ReExampleRoot;
 		newName: #NewName;
 		scopes: { self scope };
 		configureRefactoring.

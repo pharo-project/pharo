@@ -10,14 +10,11 @@ ReRemoveInstanceVariablesDriverTest >> testBadPathVariableIsused [
 
 	| rbclasses driver |
 	"the variable is used so there is only one changes."
-	rbclasses := RBClassEnvironment classes: {
-			             RBLintRuleTestData.
-			             RBClassDataForRefactoringTest.
-			             MyClassARoot }.
+	rbclasses := RBClassEnvironment classes: { ReExampleRoot. ReExampleEmpty. ReExampleWithMessages }.
 	driver := ReRemoveInstanceVariablesDriver new
 		          scopes: { rbclasses }
-		          variables: { #instVarName1 }
-		          for: MyClassARoot.
+		          variables: { #usedVar }
+		          for: ReExampleRoot.
 	self setUpDriver: driver.
 	driver runRefactoring.
 	self assert: driver breakingChoices size equals: 3
@@ -27,11 +24,11 @@ ReRemoveInstanceVariablesDriverTest >> testBadPathVariableIsused [
 ReRemoveInstanceVariablesDriverTest >> testGoodPathTwoUnusedVariables [
 	
 	| rbclasses driver |
-	rbclasses := RBClassEnvironment classes: { RBLintRuleTestData . RBClassDataForRefactoringTest . MyClassARoot}.	
+	rbclasses := RBClassEnvironment classes: { ReExampleRoot. ReExampleEmpty. ReExampleWithMessages }.	
 	driver := ReRemoveInstanceVariablesDriver new 
 		scopes: { rbclasses }
 		variables: { #unusedVar1 . #unusedVar2 }
-		for: MyClassARoot. 
+		for: ReExampleRoot. 
 	self setUpDriver: driver.
 	driver runRefactoring.
 	self assert: driver refactoring changes changes size equals: 2
@@ -42,11 +39,11 @@ ReRemoveInstanceVariablesDriverTest >> testGoodPathTwoUnusedVariables [
 ReRemoveInstanceVariablesDriverTest >> testGoodPathVariableIsUnused [
 	
 	| rbclasses driver |
-	rbclasses := RBClassEnvironment classes: { RBLintRuleTestData . RBClassDataForRefactoringTest . MyClassARoot}.	
+	rbclasses := RBClassEnvironment classes: { ReExampleRoot. ReExampleEmpty. ReExampleWithMessages }.	
 	driver := ReRemoveInstanceVariablesDriver new 
 		scopes: { rbclasses }
 		variables: { #unusedVar2 }
-		for: MyClassARoot. 
+		for: ReExampleRoot. 
 	self setUpDriver: driver.
 	driver runRefactoring.
 	self assert: driver refactoring changes changes size equals: 1

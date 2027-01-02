@@ -12,7 +12,7 @@ Class {
 { #category : 'tests' }
 ReInsertSubclassDriverTest >> newSubclassName [
 
-	^ #ReChangeMock
+	^ #ReNewExample
 ]
 
 { #category : 'running' }
@@ -26,7 +26,7 @@ ReInsertSubclassDriverTest >> setUp [
 ReInsertSubclassDriverTest >> superclassToAddSubclass [
 	"Answer the <Class> which will be subclassed"
 	
-	^ RBRootClassForInsertingSubclasses 
+	^ ReExampleRoot 
 ]
 
 { #category : 'tests' }

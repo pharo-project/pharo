@@ -12,14 +12,14 @@ Class {
 { #category : 'tests' }
 ReInsertSuperclassDriverTest >> newSuperclassName [
 
-	^ #ReChangeMock
+	^ #ReNewExample
 ]
 
 { #category : 'running' }
 ReInsertSuperclassDriverTest >> setUp [
 
 	super setUp.
-	testingEnvironment := RBClassEnvironment classes: RBRootClassForInsertingSubclasses withAllSubclasses 
+	testingEnvironment := RBClassEnvironment classes: ReExampleRoot withAllSubclasses 
 ]
 
 { #category : 'tests' }
@@ -69,7 +69,7 @@ ReInsertSuperclassDriverTest >> testInsertSuperclassWithExistingClassNameInforms
 
 	self assert: driver refactoring failedApplicabilityPreconditions size equals: 1.
 	self assert: (driver application shownMessage includesSubstring: 'already exists').
-	self assert: self theClassToAddASuperclass superclass name equals: #RBRootClassForInsertingSubclasses
+	self assert: self theClassToAddASuperclass superclass name equals: #ReExampleRoot
 ]
 
 { #category : 'tests' }
@@ -89,7 +89,7 @@ ReInsertSuperclassDriverTest >> testInsertSuperclassWithInvalidClassNameInformsU
 
 	self assert: driver refactoring failedApplicabilityPreconditions size equals: 1.
 	self assert: (driver application shownMessage includesSubstring: 'is not a valid class name').
-	self assert: self theClassToAddASuperclass superclass name equals: #RBRootClassForInsertingSubclasses
+	self assert: self theClassToAddASuperclass superclass name equals: #ReExampleRoot
 ]
 
 { #category : 'tests' }
@@ -119,5 +119,5 @@ ReInsertSuperclassDriverTest >> testInsertSuperclassWithoutExplicitParent [
 ReInsertSuperclassDriverTest >> theClassToAddASuperclass [
 	"Answer the <Class> which will be superclassed"
 	
-	^ ReLeaf1 
+	^ ReExampleSecondSubclass 
 ]

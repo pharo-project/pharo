@@ -10,7 +10,7 @@ Class {
 ReRenameArgumentOrTemporaryDriverTest >> testGatherUserInputUsesInjectedDialog [
 
 	| method driver dialogMock |
-	method := ReClassToConvertTemporaryToInstanceVariable >> #doAction1.
+	method := ReExampleWithTemporaries >> #doAction1.
 	driver := ReRenameArgumentOrTemporaryDriver new.
 	driver
 		sourceNode: (OCVariableNode new

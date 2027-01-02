@@ -11,20 +11,20 @@ Class {
 }
 
 { #category : 'helpers' }
-ReInlineMethodDriverTest >> driverInliningProblemCount [
+ReInlineMethodDriverTest >> driverInliningExampleCount [
 
 	| scope interval |
-	scope := RBClassEnvironment classes: { RBDummyLintRuleTest }.
+	scope := RBClassEnvironment classes: { ReExampleWithMessages }.
 	model := RBNamespace onEnvironment: scope.
 	interval := self
-		            intervalForMessageSend: 'self problemCount'
+		            intervalForMessageSend: 'self exampleCount'
 		            inMethod: #displayName
-		            ofClass: (model classNamed: #RBDummyLintRuleTest).
+		            ofClass: (model classNamed: #ReExampleWithMessages).
 	^ ReInlineMethodDriver new
 		  scopes: { scope }
 		  interval: interval
 		  selector: #displayName
-		  class: RBDummyLintRuleTest
+		  class: ReExampleWithMessages
 ]
 
 { #category : 'calculating' }
@@ -39,7 +39,7 @@ ReInlineMethodDriverTest >> intervalForMessageSend: aString inMethod: aSelector 
 { #category : 'initialization' }
 ReInlineMethodDriverTest >> setUpDataForTesting [
 
-    environment := RBPackageEnvironment packageName: 'Refactoring-DataForTesting'.
+    environment := RBClassEnvironment classes: { ReExampleEmpty }.
     model := RBNamespace onEnvironment: environment.
 
     model
@@ -65,7 +65,7 @@ ReInlineMethodDriverTest >> testInlineMethodDriverWhenExecutionOrderChangedExpec
 
 	(model classNamed: #RBInlineBase) compile: 'foo | x | x := 1. x := x + 1. ^ x' classified: #( #accessing ).
 
-	(model classNamed: #RBInlineBase) compile: 'callerLate | y | y := 0. y := self foo. ^ y' classified: #( #accessing ).
+	(model classNamed: #RBInlineBase) compile: 'callerLate ^ self caller + self foo' classified: #( #accessing ).
 
 	interval := self intervalForMessageSend: 'self foo' inMethod: #callerLate ofClass: (model classNamed: #RBInlineBase).
 	driver := ReInlineMethodDriver new
@@ -107,7 +107,7 @@ ReInlineMethodDriverTest >> testInlineMethodDriverWhenMethodOverriddenExpectBrea
 ReInlineMethodDriverTest >> testInlineAndRemoveUseTheSameModel [
 
 	| driver |
-	driver := self driverInliningProblemCount.
+	driver := self driverInliningExampleCount.
 	self setUpDriver: driver.
 	driver configureRefactoring.
 
@@ -121,7 +121,7 @@ ReInlineMethodDriverTest >> testInlineAndRemoveUseTheSameModel [
 ReInlineMethodDriverTest >> testLastSenderSearchesWholeImageOnce [
 
 	| driver |
-	driver := self driverInliningProblemCount.
+	driver := self driverInliningExampleCount.
 	driver configureRefactoring.
 
 	self assert: driver wholeImageModel identicalTo: driver wholeImageModel.
@@ -135,9 +135,9 @@ ReInlineMethodDriverTest >> testLastSenderSearchesWholeImageOnce [
 ReInlineMethodDriverTest >> testSenderOutsideScopeIsNotLastSender [
 
 	| driver |
-	driver := self driverInliningProblemCount.
+	driver := self driverInliningExampleCount.
 	driver configureRefactoring.
 
-	self assert: (driver refactoring model allReferencesTo: #problemCount) size equals: 1.
+	self assert: (driver refactoring model allReferencesTo: #exampleCount) size equals: 1.
 	self deny: driver isLastSender
 ]
