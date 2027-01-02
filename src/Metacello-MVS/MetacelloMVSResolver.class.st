@@ -1,7 +1,7 @@
 "
 I resolve with minimal version selection. In a baseline, a version is a minimum; for each repository I keep the highest minimum anyone asks, and two majors of one repository are an error. What the image has installed counts as a requirement, so nothing is downgraded; a version locked in the registry is never changed.
 
-A prerelease (v1.1.0-rc1) is a candidate only when it is the minimum itself: a minimum of v1.0.1 never selects v1.1.0-rc1, a minimum of v1.1.0-rc1 does. A floating version (v1.6.x) is read as the minimum of its series (v1.6.0), with a warning.
+A prerelease (v1.1.0-rc1) is a candidate only when it is the minimum itself: a minimum of v1.0.1 never selects v1.1.0-rc1, a minimum of v1.1.0-rc1 does. A floating version (v1.6.x) or a pattern (v1.6.*, v1.*) is read as the minimum of its series (v1.6.0, v1.0.0), with a warning.
 
 I walk the requirements from a root as far as I can. Each version is read for the union of the groups asked of its repository, and read again when that union grows. I never signal: what I find becomes findings of the `MetacelloMVSResolution` I answer, and an error skips the requirement it is about.
 
@@ -317,7 +317,7 @@ MetacelloMVSResolver >> isRequestOfASelectedVersion: aRequirement in: aResolutio
 
 { #category : 'versions' }
 MetacelloMVSResolver >> isVersioned: aProjectSpec [
-	"Whether aProjectSpec names a minimum: a version string, or a floating version (vX.Y.x, vX.x.x) which moves with each release and counts as the first version of its series, to deprecate"
+	"Whether aProjectSpec names a minimum: a version string, or a floating version (vX.Y.x, vX.x.x, vX.*) which moves with each release and counts as the first version of its series, to deprecate"
 
 	| ref |
 	ref := self versionStringOf: aProjectSpec.

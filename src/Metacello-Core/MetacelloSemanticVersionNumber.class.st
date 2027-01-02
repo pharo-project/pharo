@@ -1,7 +1,7 @@
 "
 I am a semantic version: a normal version (major, minor, patch), prerelease identifiers and build metadata, ordered by semver precedence (numeric identifiers compare as numbers, a prerelease comes before its release).
 
-Read from a git tag (fromTag:), I keep the tag. The canonical form is vMAJOR.MINOR.PATCH with an optional -prerelease and no leading zeros; other forms are accepted, to deprecate: two numbers (v1.2 is v1.2.0), leading zeros (v1.02 is v1.2), no v (1.2.7 is v1.2.7). isCanonical tells them apart. A floating tag (vX.Y.x, vX.x.x) reads as the first version of its series (fromSeriesTag:).
+Read from a git tag (fromTag:), I keep the tag. The canonical form is vMAJOR.MINOR.PATCH with an optional -prerelease and no leading zeros; other forms are accepted, to deprecate: two numbers (v1.2 is v1.2.0), leading zeros (v1.02 is v1.2), no v (1.2.7 is v1.2.7). isCanonical tells them apart. A floating tag (vX.Y.x, vX.x.x) or a version pattern (vX.*, vX.Y.?) reads as the first version of its series (fromSeries:).
 
 fromString: reads a strict semver string, without v.
 "
@@ -43,17 +43,17 @@ MetacelloSemanticVersionNumber class >> extractNumericComponent: subString forPa
 
 { #category : 'versions' }
 MetacelloSemanticVersionNumber class >> fromSeries: aString [
-	"A floating version counts as the first version of its series: vX.Y.x as vX.Y.0, vX.x.x as vX.0.0"
+	"A floating version counts as the first version of its series: vX.Y.x and vX.Y.* as vX.Y.0, vX.x.x and vX.* as vX.0.0"
 
-	| pattern minor |
-	pattern := self seriesPattern.
-	(pattern matches: aString) ifFalse: [ ^ self error: aString printString , ' is not a vMAJOR.MINOR.x or vMAJOR.x.x string' ].
-	minor := pattern subexpression: 3.
+	| numbers minor |
+	(self isSeries: aString) ifFalse: [ ^ self error: aString printString , ' is not a floating version (v1.2.x, v1.x.x) nor a pattern (v1.*, v1.2.?)' ].
+	numbers := (aString withoutPrefix: 'v') substrings: '.'.
+	minor := numbers second.
 	^ self
-		  major: (pattern subexpression: 2) asNumber
-		  minor: (minor = 'x'
-				   ifTrue: [ 0 ]
-				   ifFalse: [ minor asNumber ])
+		  major: numbers first asNumber
+		  minor: (minor isAllDigits
+				   ifTrue: [ minor asNumber ]
+				   ifFalse: [ 0 ])
 		  patch: 0
 		  prerelease: nil
 ]
@@ -193,6 +193,13 @@ MetacelloSemanticVersionNumber class >> isSemanticIdentifier: aString [
 ]
 
 { #category : 'versions' }
+MetacelloSemanticVersionNumber class >> isPattern: aString [
+	"Whether aString names every version of a major or of a minor: v1.*, v1.2.?"
+
+	^ self wildcardPattern matches: aString
+]
+
+{ #category : 'versions' }
 MetacelloSemanticVersionNumber class >> isSemanticVersion: aString [
 
 	^ self versionPattern matches: aString
@@ -201,7 +208,7 @@ MetacelloSemanticVersionNumber class >> isSemanticVersion: aString [
 { #category : 'versions' }
 MetacelloSemanticVersionNumber class >> isSeries: aString [
 
-	^ self seriesPattern matches: aString
+	^ (self seriesPattern matches: aString) or: [ self isPattern: aString ]
 ]
 
 { #category : 'versions' }
@@ -223,7 +230,7 @@ MetacelloSemanticVersionNumber class >> major: major minor: minor patch: patch p
 
 { #category : 'versions' }
 MetacelloSemanticVersionNumber class >> seriesPattern [
-	"A floating version: vX.Y.x, or vX.x.x for a whole major"
+	"A floating version: vX.Y.x, or vX.x.x for a whole major. Other shapes, like v1.x, are often names of branches"
 
 	^ '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*|x)\.x$' asRegex
 ]
@@ -240,6 +247,13 @@ MetacelloSemanticVersionNumber class >> versionPattern [
 	"What a string may be: vX.Y.Z with an optional prerelease, vX.Y or vX, with or without the v, leading zeros allowed"
 
 	^ '^v?([0-9]+)(\.([0-9]+)(\.([0-9]+)(-[0-9A-Za-z.-]*[0-9A-Za-z])?)?)?$' asRegex
+]
+
+{ #category : 'versions' }
+MetacelloSemanticVersionNumber class >> wildcardPattern [
+	"A pattern of Metacello after the major or the minor: vX.*, vX.Y.* or vX.*.*, also with ? or #, with or without the v. Git does not allow * and ? in the name of a branch or a tag"
+
+	^ '^v?(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*|[*?#]))?\.[*?#]$' asRegex
 ]
 
 { #category : 'comparing' }
@@ -623,4 +637,13 @@ MetacelloSemanticVersionNumber >> ~> aMetacelloVersionNumber [
 
 	aMetacelloVersionNumber size == 1 ifTrue: [ ^false ].
 	^self >= aMetacelloVersionNumber and: [ self < aMetacelloVersionNumber approximateBase ]
+]
+
+{ #category : 'testing' }
+MetacelloSemanticVersionNumber >> matchesPattern: aString [
+	"Whether I am a version of the pattern aString: v1.2.3 is one of v1.* and of v1.2.*"
+
+	| numbers |
+	numbers := (aString withoutPrefix: 'v') substrings: '.'.
+	^ self major = numbers first asNumber and: [ numbers second isAllDigits not or: [ self minor = numbers second asNumber ] ]
 ]

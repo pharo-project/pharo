@@ -29,7 +29,7 @@ MCGitlabRepositoryTest >> testLocation [
 	self
 		assert: repository hostname equals: 'gitlab.com';
 		assert: repository projectPath equals: 'pharo-project/pharo';
-		assert: repository projectVersion equals: 'master';
+		assert: repository projectVersion isNil;
 		assertEmpty: repository repoPath;
 		assert: repository sshPort isNil
 ]
@@ -68,7 +68,7 @@ MCGitlabRepositoryTest >> testSelfHostedLocation [
 	self
 		assert: repository hostname equals: 'git.pharo.org';
 		assert: repository projectPath equals: 'pharo-project/pharo';
-		assert: repository projectVersion equals: 'master';
+		assert: repository projectVersion isNil;
 		assertEmpty: repository repoPath;
 		assert: repository sshPort isNil
 ]
@@ -96,7 +96,7 @@ MCGitlabRepositoryTest >> testSelfHostedLocationWithNonDefaultSSHPort [
 	self
 		assert: repository hostname equals: 'git.pharo.org';
 		assert: repository projectPath equals: 'pharo-project/pharo';
-		assert: repository projectVersion equals: 'master';
+		assert: repository projectVersion isNil;
 		assertEmpty: repository repoPath;
 		assert: repository sshPort equals: '1234'
 ]

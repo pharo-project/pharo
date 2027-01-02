@@ -81,6 +81,19 @@ MetacelloMaxVSResolverTest >> testAVersionNotSelectedIsNeverRead [
 ]
 
 { #category : 'tests' }
+MetacelloMaxVSResolverTest >> testAPatternSelectsTheLatestReleaseOfItsMajor [
+
+	| report |
+	self versions: #( 'v1.0.0' ) of: 'root'.
+	self versions: #( 'v1.0.0' 'v1.6.0' 'v2.0.0' ) of: 'dictionary'.
+	self version: 'v1.0.0' of: 'root' requires: #( 'dictionary:v1.*' ).
+	self version: 'v1.6.0' of: 'dictionary' requires: #(  ).
+	report := self resolve: 'root:v1.0.0'.
+	self assert: report resolves.
+	self assert: (self selected: 'dictionary' in: report buildList) equals: 'v1.6.0'
+]
+
+{ #category : 'tests' }
 MetacelloMaxVSResolverTest >> testAnotherMajorIsAnError [
 
 	self versions: #( 'v1.0.0' ) of: 'a'.
