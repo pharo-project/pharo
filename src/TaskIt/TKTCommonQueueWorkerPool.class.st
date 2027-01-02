@@ -146,15 +146,14 @@ TKTCommonQueueWorkerPool >> privateNewWorker [
 
 { #category : 'private' }
 TKTCommonQueueWorkerPool >> privateRemoveIdleWorkerIfNeeded [
-	| removing free waitingFree |
-	free := self privateFreeWorkers.
-	free size <= taskQueue size
-		ifTrue: [ ^ self ].
-	waitingFree := free select: [ :each | each process process isWaiting ].
-	waitingFree ifEmpty: [ ^ self ].
-	removing := waitingFree anyOne.
-	workers remove: removing.
-	removing stop
+	"Stop a worker only when the queue is empty. I hold my mutex, so it stays empty, and no worker can take a task before I stop it"
+
+	taskQueue size > 0 ifTrue: [ ^ self ].
+	workers
+		detect: [ :each | each isWaitingForTask ]
+		ifFound: [ :worker |
+			workers remove: worker.
+			worker stop ]
 ]
 
 { #category : 'public - mutexed' }

@@ -47,6 +47,49 @@ TextStreamTest >> testApplyAttributeBeginningAt [
 ]
 
 { #category : 'tests' }
+TextStreamTest >> testApplyAttributeOnAPartOfTheRuns [
+
+	| runs |
+	stream
+		nextPutAll: 'ab';
+		nextPutAll: ('cd' asText addAttribute: TextEmphasis bold);
+		nextPutAll: 'ef';
+		applyAttribute: TextColor red beginningAt: 4.
+	runs := stream contents runs.
+	self assertEmpty: (runs at: 2).
+	self assert: (runs at: 3) equals: { TextEmphasis bold }.
+	self assert: (runs at: 4) equals: {
+		TextEmphasis bold.
+		TextColor red }.
+	self assert: (runs at: 5) equals: { TextColor red }.
+	self assert: (runs at: 6) equals: { TextColor red }
+]
+
+{ #category : 'tests' }
+TextStreamTest >> testContentsBetweenTwoWrites [
+
+	stream withAttribute: TextEmphasis bold do: [ stream nextPutAll: 'ab' ].
+	self assert: stream contents runs equals: (RunArray runs: #( 2 ) values: { { TextEmphasis bold } }).
+	stream withAttribute: TextColor red do: [ stream nextPutAll: 'cde' ].
+	self assert: stream contents runs equals: (RunArray runs: #( 2 3 ) values: {
+		 { TextEmphasis bold }.
+		 { TextColor red } })
+]
+
+{ #category : 'tests' }
+TextStreamTest >> testCopyDoesNotSharePendingRuns [
+
+	| copy |
+	stream withAttribute: TextEmphasis bold do: [ stream nextPutAll: 'abc' ].
+	copy := stream copy.
+	copy withAttribute: TextColor red do: [ copy nextPutAll: 'defgh' ].
+	self assert: stream contents runs equals: (RunArray runs: #( 3 ) values: { { TextEmphasis bold } }).
+	self assert: copy contents runs equals: (RunArray runs: #( 3 5 ) values: {
+		 { TextEmphasis bold }.
+		 { TextColor red } })
+]
+
+{ #category : 'tests' }
 TextStreamTest >> testNextPutAll [
 	stream
 		nextPutAll: 'Pharo';
@@ -55,6 +98,36 @@ TextStreamTest >> testNextPutAll [
 	self assert: stream contents string equals: 'Pharo '.
 	"No attribute was set"
 	1 to: 6 do: [:index | self assertEmpty: (stream contents runs at: index) ]
+]
+
+{ #category : 'tests' }
+TextStreamTest >> testNextPutAllOnString [
+
+	| stringStream |
+	stringStream := TextStream on: String new.
+	stringStream
+		nextPutAll: 'abc';
+		space;
+		nextPutAll: 'def'.
+	self assert: stringStream contents equals: 'abc def'
+]
+
+{ #category : 'tests' }
+TextStreamTest >> testReuseForgetsPendingRuns [
+
+	{
+		[ stream on: Text new ].
+		[ stream on: Text new from: 1 to: 0 ].
+		[ stream with: Text new ].
+		[
+			stream collection: (Text new: 50).
+			stream resetToStart ] } do: [ :reuse |
+			stream nextPutAll: 'abc' asText allBold.
+			reuse value.
+			self assertEmpty: stream contents.
+			stream nextPutAll: 'de'.
+			self assert: stream contents string equals: 'de'.
+			self assert: stream contents runs equals: (RunArray runs: #( 2 ) values: #( #(  ) )) ]
 ]
 
 { #category : 'tests' }
@@ -83,6 +156,36 @@ TextStreamTest >> testWithAttributeDo [
 ]
 
 { #category : 'tests' }
+TextStreamTest >> testWithAttributeDoNested [
+
+	stream withAttribute: TextEmphasis bold do: [
+		stream nextPutAll: 'a'.
+		stream withAttribute: TextColor red do: [ stream nextPutAll: 'b' ].
+		stream nextPutAll: 'c' ].
+	self assert: stream contents runs equals: (RunArray runs: #( 1 1 1 ) values: {
+		 { TextEmphasis bold }.
+		 {
+			 TextColor red.
+			 TextEmphasis bold }.
+		 { TextEmphasis bold } })
+]
+
+{ #category : 'tests' }
+TextStreamTest >> testWithAttributeDoWithSingleCharacters [
+
+	stream nextPutAll: 'ab'.
+	stream nextPut: $c.
+	stream withAttribute: TextEmphasis bold do: [
+		stream
+			nextPut: $d;
+			nextPut: $e ].
+	self assert: stream contents string equals: 'abcde'.
+	self assert: stream contents runs equals: (RunArray runs: #( 3 2 ) values: {
+		 #(  ).
+		 { TextEmphasis bold } })
+]
+
+{ #category : 'tests' }
 TextStreamTest >> testWithAttributesDo [
 	| attributes |
 	stream
@@ -98,4 +201,18 @@ TextStreamTest >> testWithAttributesDo [
 	"No attribute for the remaining part of the text"
 	6 to: 12 do: [ :index |
 		self assertEmpty: (stream contents runs at: index ) ]
+]
+
+{ #category : 'tests' }
+TextStreamTest >> testWriteAfterMovingBack [
+
+	stream withAttribute: TextEmphasis bold do: [ stream nextPutAll: 'abcdef' ].
+	stream
+		position: 2;
+		nextPutAll: 'xy'.
+	self assert: stream contents string equals: 'abxy'.
+	self assert: stream contents runs equals: (RunArray runs: #( 2 2 ) values: {
+		 { TextEmphasis bold }.
+		 #(  ) }).
+	self assert: (stream originalContents runs at: 5) equals: { TextEmphasis bold }
 ]

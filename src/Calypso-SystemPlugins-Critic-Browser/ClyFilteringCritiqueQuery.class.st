@@ -50,10 +50,8 @@ ClyFilteringCritiqueQuery >> baseCritiqueQuery: aCritiqueQuery [
 { #category : 'execution' }
 ClyFilteringCritiqueQuery >> buildResult: aQueryResult [
 
-	| allCritiques filtered |
-	allCritiques := baseCritiqueQuery execute.
-
-	filtered := allCritiques items select: [:each | self selectsCritique: each].
+	| filtered |
+	filtered := baseCritiqueQuery executeForItems select: [:each | self selectsCritique: each].
 
 	aQueryResult fillWith: filtered
 ]
@@ -61,10 +59,7 @@ ClyFilteringCritiqueQuery >> buildResult: aQueryResult [
 { #category : 'execution' }
 ClyFilteringCritiqueQuery >> checkEmptyResult [
 
-	| allCritiques |
-	allCritiques := baseCritiqueQuery execute.
-
-	^(allCritiques items
+	^(baseCritiqueQuery executeForItems
 		anySatisfy: [:each | self selectsCritique: each]) not
 ]
 

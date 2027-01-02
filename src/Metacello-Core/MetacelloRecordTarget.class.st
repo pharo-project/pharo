@@ -9,6 +9,7 @@ Class {
 		'required',
 		'currentRepositorySpecs',
 		'recorded',
+		'recordedPackages',
 		'hookedVersionSpecs'
 	],
 	#category : 'Metacello-Core-Targets',
@@ -99,6 +100,13 @@ MetacelloRecordTarget >> recorded [
 ]
 
 { #category : 'accessing' }
+MetacelloRecordTarget >> recordedPackages [
+	"The directives of the packages recorded so far, in any directive"
+
+	^ recordedPackages ifNil: [ recordedPackages := Set new ]
+]
+
+{ #category : 'accessing' }
 MetacelloRecordTarget >> specBuilder [
 	"The engine's builder of the directive: what I add goes to its current directive"
 
@@ -112,17 +120,21 @@ MetacelloRecordTarget >> visitGroupSpec: aMetacelloGroupSpec [
 
 { #category : 'visiting' }
 MetacelloRecordTarget >> visitPackageSpec: aMetacelloPackageSpec [
-	"Create the directives of a package: its preLoad, the package, its postLoad; nothing when the package is in the directive already"
+	"Create the directives of a package: its preLoad, the package, its postLoad; nothing when the package is recorded already. Two groups of a project can have the same package (default includes Core), and each group asked from an atomic project has a directive of its own. When the image already has the package the three stay in the plan, marked so: none of them runs"
 
-	| directive packageRepositorySpecs |
+	| directive directives packageRepositorySpecs |
 	packageRepositorySpecs := aMetacelloPackageSpec repositorySpecs ifEmpty: [ currentRepositorySpecs ].
 	directive := (MetacelloPackageLoadDirective spec: aMetacelloPackageSpec)
 		             repositorySpecs: packageRepositorySpecs;
 		             yourself.
-	(self specBuilder currentLoadDirective includes: directive) ifTrue: [ ^ self ].
-	self preLoad: aMetacelloPackageSpec.
-	directive addTo: self specBuilder currentLoadDirective.
-	self postLoad: aMetacelloPackageSpec
+	(self recordedPackages includes: directive) ifTrue: [ ^ self ].
+	self recordedPackages add: directive.
+	directives := {
+		              (MetacelloPreLoadDirective spec: aMetacelloPackageSpec).
+		              directive.
+		              (MetacelloPostLoadDirective spec: aMetacelloPackageSpec) }.
+	(engine isInImage: directive) ifTrue: [ directives do: [ :each | each beInImage ] ].
+	directives do: [ :each | each addTo: self specBuilder currentLoadDirective ]
 ]
 
 { #category : 'visiting' }

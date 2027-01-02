@@ -693,9 +693,10 @@ HandMorph >> needsToBeDrawn [
 			or: [ (temporaryCursor isNotNil and: [hardwareCursor isNil])
 				]])
 		ifTrue: [ ^ true ].
-	"Switch from one hardware cursor to another, if needed."
+	"Switch from one hardware cursor to another, if needed.
+	I do not use Cursor >> show: it changes the cursor of the active hand of the current world, which can be another hand, and there is no current world without a UI"
 	cursor := hardwareCursor ifNil: [Cursor normal].
-	self currentCursor == cursor ifFalse: [cursor show].
+	self currentCursor == cursor ifFalse: [self currentCursor: cursor].
 	^ false
 ]
 

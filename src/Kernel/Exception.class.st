@@ -380,7 +380,7 @@ Exception >> stackTraceString [
 
 	^ String streamContents: [ :s |
 			  self printOn: s.
-			  s cr.
+			  s newLine.
 			  self signalerContext printStackTraceOn: s ]
 ]
 

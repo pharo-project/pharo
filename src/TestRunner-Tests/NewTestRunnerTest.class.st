@@ -264,11 +264,11 @@ NewTestRunnerTest >> testRunningACollectionOfTestCases [
 NewTestRunnerTest >> testRunningACollectionOfTestCasesWithSomeAbstractClass [
 
 	runner runClasses: { 
-			AthensCairoExportSurfaceTest.
-			AthensCairoPDFSurfaceTest.
-			AthensCairoSVGSurfaceTest }.
+			PaAbstractExampleTest.
+			PaCasesMatrixTest.
+			PaMatrixExampleTest }.
 
-	self assert: runner runCount equals: 8
+	self assert: runner runCount equals: 12
 ]
 
 { #category : 'tests' }
@@ -319,7 +319,7 @@ NewTestRunnerTest >> testSuiteCreationFromAbstractClass [
 
 	self deny: runner hasTestsToRun.
 
-	runner testSuiteFromClass: AbstractEnumerationVisitorTest.
+	runner testSuiteFromClass: PaAbstractExampleTest.
 
 	self deny: runner hasTestsToRun
 ]
@@ -329,7 +329,7 @@ NewTestRunnerTest >> testSuiteCreationFromTestClassWithSubClasses [
 
 	self deny: runner hasTestsToRun.
 
-	runner testSuiteFromClass: AbstractEnumerationVisitorTest.
+	runner testSuiteFromClass: PaAbstractExampleTest.
 
 	self deny: runner hasTestsToRun
 ]
@@ -361,7 +361,7 @@ NewTestRunnerTest >> testSuitesFromANonTestCaseIsEmpty [
 { #category : 'tests' }
 NewTestRunnerTest >> testSuitesFromAnAbstractTestCaseIsEmpty [
 
-	self classForRunner runClass: AthensCairoExportSurfaceTest.
+	self classForRunner runClass: PaAbstractExampleTest.
 	self deny: runner hasTestsToRun
 ]
 

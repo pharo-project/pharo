@@ -38,6 +38,8 @@ BaselineOfCompiler >> baseline: spec [
 
 		spec baseline: 'SystemVersion' with: [ spec loads: #( 'Core' ) ].
 
+		spec baseline: 'UIManager'.
+
 		spec
 			package: 'ClassDefinitionPrinters';
 			package: 'CodeExport';
@@ -52,6 +54,8 @@ BaselineOfCompiler >> baseline: spec [
 			package: 'Deprecation' with: [ spec requires: #( 'AST-Core' 'ParseTreeRewriter' 'SystemVersion' ) ];
 			package: 'AST-Core';
 			package: 'OpalCompiler-Core' with: [ spec requires: #( 'AST-Core' 'Collections' ) ];
+			package: 'OpalCompiler-UI' with: [ spec requires: #( 'ClassDefinitionPrinters' 'OpalCompiler-Core' 'UIManager' ) ];
+			package: 'OpalCompiler-UI-Tests' with: [ spec requires: #( 'OpalCompiler-Tests' 'OpalCompiler-UI' ) ];
 			package: 'DebugInfo' with: [ spec requires: #( 'OpalCompiler-Core' ) ];
 			package: 'Kernel-Extended-Tests' with: [ spec requires: #( 'CoreTraits' 'Deprecation' 'KernelTests' 'OpalCompiler-Core' ) ];
 			package: 'Kernel-Tests-WithCompiler' with: [ spec requires: #( 'OpalCompiler-Core' ) ];
@@ -67,5 +71,7 @@ BaselineOfCompiler >> baseline: spec [
 				'DebugInfo'. 'OpalCompiler-Core'. 'ParseTreeRewriter'. 'Deprecation' };
 			group: 'Tests'
 			with: { 'Kernel-Extended-Tests'. 'Kernel-Tests-WithCompiler'. 'AST-Core-Tests'. 'OpalCompiler-Tests'. 'DebugInfo-Tests'.
-				'CodeImport-Tests'. 'CodeExport-Tests' } ]
+				'CodeImport-Tests'. 'CodeExport-Tests' };
+			group: 'UI' with: #( 'OpalCompiler-UI' );
+			group: 'UITests' with: #( 'OpalCompiler-UI-Tests' ) ]
 ]

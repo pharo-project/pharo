@@ -91,6 +91,13 @@ MetacelloResolvedProject >> isAboutSameProjectAs: aSubject [
 	^ aSubject isAboutProject: self name
 ]
 
+{ #category : 'testing' }
+MetacelloResolvedProject >> isAtVersionOf: aProjectSpec [
+	"Whether aProjectSpec asks for the version I have: the repositories say the version. The baseline of aProjectSpec does not need to be read"
+
+	^ projectSpec repositories hasNoLoadConflicts: aProjectSpec repositories
+]
+
 { #category : 'pins' }
 MetacelloResolvedProject >> isLocked [
 	"The registry locks this version: it is never changed"

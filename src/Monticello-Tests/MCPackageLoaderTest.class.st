@@ -171,7 +171,7 @@ MCPackageLoaderTest >> testLoadMovedClassIgnoresModificationInItsOldPackage [
 	loader
 		addDefinition: newDefinition;
 		removeDefinition: oldDefinition;
-		modifyDefinition: oldDefinition to: oldDefinition copy removeMetaSideVariables;
+		modifyDefinition: oldDefinition to: (self withoutClassInstanceVariables: oldDefinition);
 		load.
 
 	self assert: (testingEnvironment at: self movedClassName ifAbsent: [ nil ]) identicalTo: class.
@@ -251,8 +251,16 @@ MCPackageLoaderTest >> testRemovalWinsOverModificationOfTheSameDefinition [
 
 	loader
 		removeDefinition: definition;
-		modifyDefinition: definition to: definition copy removeMetaSideVariables;
+		modifyDefinition: definition to: (self withoutClassInstanceVariables: definition);
 		load.
 
 	self deny: (testingEnvironment hasClassNamed: self movedClassName)
+]
+
+{ #category : 'helpers' }
+MCPackageLoaderTest >> withoutClassInstanceVariables: aClassDefinition [
+
+	^ aClassDefinition copy
+		  variables: (aClassDefinition variables reject: [ :each | each isClassInstanceVariable ]);
+		  yourself
 ]

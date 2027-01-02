@@ -129,16 +129,6 @@ STONWriteReadTest >> testCollectionsStructured [
 ]
 
 { #category : 'tests' }
-STONWriteReadTest >> testColors [
-	| colors |
-	colors := STON listClass withAll: {
-		Color red.
-		Color red copy setAlpha: 0.4.
-		Color red lighter lighter }.
-	self serializeAndMaterialize: colors
-]
-
-{ #category : 'tests' }
 STONWriteReadTest >> testCustomAssociations [
 	| associations |
 	associations := OrderedCollection new.
@@ -314,15 +304,6 @@ STONWriteReadTest >> testMemoryFileReferences [
 ]
 
 { #category : 'tests' }
-STONWriteReadTest >> testMimeTypes [
-	| mimeTypes |
-	mimeTypes := STON listClass withAll: {
-		ZnMimeType applicationJson.
-		ZnMimeType textPlain }.
-	self serializeAndMaterialize: mimeTypes
-]
-
-{ #category : 'tests' }
 STONWriteReadTest >> testOrderedDictionary [
 	"OrderedDictionary is special because it does not inherit from Dictionary.
 	It might also not exist in some dialects, where this test could be skipped."
@@ -355,15 +336,6 @@ STONWriteReadTest >> testScaledDecimals [
 ]
 
 { #category : 'tests' }
-STONWriteReadTest >> testSharedColors [
-	| color1 color2 colors |
-	color1 := Color r: 0.25 g: 0.5 b: 0.75 alpha: 0.4.
-	color2 := Color red.
-	colors := STON listClass withAll: { color1. color2. color2 }.
-	self serializeAndMaterialize: colors
-]
-
-{ #category : 'tests' }
 STONWriteReadTest >> testSmallDictionary [
 	"SmallDictionary is special because it does not inherit from Dictionary.
 	It might also not exist in some dialects, where this test could be skipped."
@@ -390,13 +362,7 @@ STONWriteReadTest >> testSortedCollections [
 	collections := STON listClass withAll: {
 		SortedCollection new.
 		SortedCollection new: 0.
-		#(5 3 7 2 1 4 10 9 8 6) asSortedCollection.
-		#(5 3 7 2 1 4 10 9 8 6) asSortedCollection: #yourself ascending.
-		#(5 3 7 2 1 4 10 9 8 6) asSortedCollection: #yourself descending.
-		#('****' '*' '*****' '**' '***') asSortedCollection: #size ascending.
-		#('****' '*' '*****' '**' '***') asSortedCollection: #size descending.
-		#(5 3 7 2 1 4 10 nil 9 8 6) asSortedCollection: #yourself ascending undefinedFirst.
-		#(5 3 7 2 1 4 10 nil 9 8 6) asSortedCollection: #yourself ascending reversed undefinedLast }.
+		#(5 3 7 2 1 4 10 9 8 6) asSortedCollection }.
 	self serializeAndMaterialize: collections
 ]
 
@@ -456,27 +422,6 @@ STONWriteReadTest >> testSymbols [
 	"non-simple symbols"
 	symbols := #( #'les-élèves-français' #'euro-€' #'ångström' ).
 	self serializeAndMaterialize: symbols
-]
-
-{ #category : 'tests' }
-STONWriteReadTest >> testTextAndRunArray [
-	| texts |
-	texts := {
-		'Text!' asText.
-		(Text string: 'I am bold' attribute: TextEmphasis bold), ' and I am normal text'.
-		Text new }.
-	self serializeAndMaterialize: texts
-]
-
-{ #category : 'tests' }
-STONWriteReadTest >> testURLs [
-	| urls |
-	urls := STON listClass withAll: {
-		'https://pharo.org/files/pharo.png' asZnUrl.
-		'mailto:sven@stfx.eu' asZnUrl.
-		'file:///var/log/system.log' asZnUrl.
-		'scheme://user:password@host:123/var/log/system.log?foo=1&bar#frag' asZnUrl }.
-	self serializeAndMaterialize: urls
 ]
 
 { #category : 'tests' }

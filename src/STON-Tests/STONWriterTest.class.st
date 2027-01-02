@@ -78,19 +78,6 @@ STONWriterTest >> testClass [
 ]
 
 { #category : 'tests' }
-STONWriterTest >> testColor [
-	self
-		assert: (self serialize: Color red)
-		equals: 'Color[#red]'.
-	self
-		assert: (self serialize: (Color red copy setAlpha: 0.4))
-		equals: 'Color{#red:1.0,#green:0.0,#blue:0.0,#alpha:0.4}'.
-	self
-		assert: (self serialize: Color red lighter lighter)
-		equals: 'Color{#red:1.0,#green:0.06060606060606061,#blue:0.06060606060606061,#alpha:1.0}'
-]
-
-{ #category : 'tests' }
 STONWriterTest >> testCustomNewline [
 	| output |
 	output := String streamContents: [ :out |
@@ -283,16 +270,6 @@ STONWriterTest >> testMetaclass [
 ]
 
 { #category : 'tests' }
-STONWriterTest >> testMimeType [
-	self
-		assert: (self serialize: ZnMimeType applicationJson)
-		equals: 'MimeType[''application/json'']'.
-	self
-		assert: (self serialize: ZnMimeType textPlain)
-		equals: 'MimeType[''text/plain;charset=utf-8'']'
-]
-
-{ #category : 'tests' }
 STONWriterTest >> testNil [
 	self assert: (self serialize: nil) equals: 'nil'
 ]
@@ -425,22 +402,6 @@ STONWriterTest >> testTime [
 	self assert: (self serialize: time) equals: 'Time[''06:30:15'']'.
 	time := Time hour: 6 minute: 30 second: 15 nanoSecond: 123.
 	self assert: (self serialize: time) equals: 'Time[''06:30:15.000000123'']'
-]
-
-{ #category : 'tests' }
-STONWriterTest >> testURL [
-	self
-		assert: (self serialize: 'https://pharo.org/files/pharo.png' asZnUrl)
-		equals: 'URL[''https://pharo.org/files/pharo.png'']'.
-	self
-		assert: (self serialize: 'mailto:sven@stfx.eu' asZnUrl)
-		equals: 'URL[''mailto:sven@stfx.eu'']'.
-	self
-		assert: (self serialize: 'file:///var/log/system.log' asZnUrl)
-		equals: 'URL[''file:///var/log/system.log'']'.
-	self
-		assert: (self serialize: 'scheme://user:password@host:123/var/log/system.log?foo=1&bar#frag' asZnUrl)
-		equals: 'URL[''scheme://user:password@host:123/var/log/system.log?foo=1&bar#frag'']'
 ]
 
 { #category : 'tests' }

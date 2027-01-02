@@ -285,12 +285,20 @@ RxParser >> inputUpTo: aCharacter nestedOn: anotherCharacter errorMessage: aStri
 	| accumulator nestLevel |
 	accumulator := WriteStream on: (String new: 20).
 	nestLevel := 0.
-	[lookahead ~= aCharacter or: [nestLevel > 0]] whileTrue:
-			[#epsilon = lookahead ifTrue: [self signalParseError: aString].
-			accumulator nextPut: lookahead.
-			lookahead = anotherCharacter ifTrue: [nestLevel := nestLevel + 1].
-			lookahead = aCharacter ifTrue: [nestLevel := nestLevel - 1].
-			self next].
+	[lookahead ~= aCharacter or: [nestLevel > 0]] whileTrue: [
+		#epsilon = lookahead ifTrue: [self signalParseError: aString].
+		lookahead = $\
+			ifTrue: [
+				accumulator nextPut: lookahead.
+				self next.
+				#epsilon = lookahead ifTrue: [self signalParseError: aString].
+				accumulator nextPut: lookahead.
+				self next ]
+			ifFalse: [
+				accumulator nextPut: lookahead.
+				lookahead = anotherCharacter ifTrue: [nestLevel := nestLevel + 1].
+				lookahead = aCharacter ifTrue: [nestLevel := nestLevel - 1].
+				self next ] ].
 	^accumulator contents
 ]
 
@@ -316,14 +324,16 @@ RxParser >> inputUpToAny: aDelimiterString errorMessage: aString [
 RxParser >> lookAround [
 	"Parse a lookaround expression after: (?<lookround>)
 	<lookround> ::= !<regex> | =<regex>"
-	| lookaround |
+	| lookaround isNegative |
 	(lookahead = $!
 	or: [ lookahead = $=])
 		ifFalse: [ ^ self signalParseError: 'Invalid lookaround expression ?', lookahead asString ].
+	isNegative := lookahead = $!.
 	self next.
 	lookaround := RxsLookaround with: self regex.
-	lookahead = $!
-		ifTrue: [ lookaround beNegative ].
+	isNegative
+		ifTrue: [ lookaround beNegative ]
+		ifFalse: [ lookaround bePositive ].
 	^ lookaround
 ]
 

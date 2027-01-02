@@ -2,7 +2,8 @@ Class {
 	#name : 'MetacelloDirective',
 	#superclass : 'Object',
 	#instVars : [
-		'spec'
+		'spec',
+		'isInImage'
 	],
 	#category : 'Metacello-Core-Directives',
 	#package : 'Metacello-Core',
@@ -29,6 +30,26 @@ MetacelloDirective >> addTo: aLoaderDirective [
 	aLoaderDirective add: self
 ]
 
+{ #category : 'accessing' }
+MetacelloDirective >> beInImage [
+	"My package is already in the image: I stay in the plan, but I am neither fetched nor loaded (see MetacelloScriptEngine>>isInImage:)"
+
+	isInImage := true
+]
+
+{ #category : 'initialization' }
+MetacelloDirective >> initialize [
+
+	super initialize.
+	isInImage := false
+]
+
+{ #category : 'testing' }
+MetacelloDirective >> isInImage [
+
+	^ isInImage
+]
+
 { #category : 'printing' }
 MetacelloDirective >> label [
 
@@ -53,6 +74,7 @@ MetacelloDirective >> printOn: aStream indent: indent [
 		nextPutAll: self title;
 		nextPutAll: ' : ';
 		nextPutAll: self label.
+	self isInImage ifTrue: [ aStream nextPutAll: ' (already in the image)' ]
 ]
 
 { #category : 'printing' }

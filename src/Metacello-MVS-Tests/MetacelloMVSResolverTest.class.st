@@ -465,6 +465,21 @@ MetacelloMVSResolverTest >> testANewerVersionInTheSameMajorIsReportedWithoutPrer
 	self assert: (self selected: 'c' in: report buildList) equals: 'v1.0.0'
 ]
 
+{ #category : 'tests - upgrades' }
+MetacelloMVSResolverTest >> testAPrereleaseOfAMajorWithoutReleaseReportsNoUpgrade [
+	"v2.0.0-beta is the only version of its major, and v1.0.0 is older: there is nothing newer to ask"
+
+	| report |
+	self versions: #( 'v1.0.0' ) of: 'root'.
+	self versions: #( 'v1.0.0' 'v2.0.0-beta' ) of: 'c'.
+	self version: 'v1.0.0' of: 'root' requires: #( 'c:v2.0.0-beta' ).
+	self version: 'v2.0.0-beta' of: 'c' requires: #(  ).
+	report := self resolve: 'root:v1.0.0'.
+	self assert: report resolves.
+	self assert: (self selected: 'c' in: report buildList) equals: 'v2.0.0-beta'.
+	self assertEmpty: report infos
+]
+
 { #category : 'tests - dev mode' }
 MetacelloMVSResolverTest >> testAProjectInDevModeIsTheOneInstalledFromTheSameDescription [
 	"Loaded from the directory it is in dev mode at: it is the one in dev mode, not another installation"
@@ -670,6 +685,24 @@ MetacelloMVSResolverTest >> testAVersionAskedOfAProjectInstalledFromADirectoryIs
 	self version: 'v1.0.0' of: 'b' requires: #(  ).
 	resolution := (MetacelloMVSResolver on: graph source: source)
 		              registry: (self registryInstalling: { (graph specFor: (self directory: '/work/b') project: 'b' loads: #(  )) });
+		              resolve: (self repo: 'a:v1.0.0') project: 'a'.
+	self
+		assert: (resolution errors collect: [ :each | each kind ]) asArray
+		equals: #( #installedAtNoVersion )
+]
+
+{ #category : 'tests - installed' }
+MetacelloMVSResolverTest >> testAVersionAskedOfAProjectInstalledFromAnUnreadableRepositoryIsAnError [
+	"Like the projects Pharo comes with: installed from pharo://, which names no version, and whose versions Iceberg may fail to read"
+
+	| resolution |
+	self versions: #( 'v1.0.0' ) of: 'a'.
+	self versions: #( 'v1.0.0' ) of: 'b'.
+	source repository: (self repo: 'pharo') failsWith: 'no network'.
+	self version: 'v1.0.0' of: 'a' requires: #( 'b:v1.0.0' ).
+	self version: 'v1.0.0' of: 'b' requires: #(  ).
+	resolution := (MetacelloMVSResolver on: graph source: source)
+		              registry: (self registryInstalling: { (self installed: (self repo: 'pharo') project: 'b') });
 		              resolve: (self repo: 'a:v1.0.0') project: 'a'.
 	self
 		assert: (resolution errors collect: [ :each | each kind ]) asArray
