@@ -100,7 +100,7 @@ SUnitExtensionsTest >> testAutoAssertFalse [
 		should: [ self assert: 1 = 2 description: 'self assert: 1 = 2' ] 
 		raise: self defaultTestFailure.
 	self 
-		assert: (self failureLog contents substrings: {Character cr}) last 
+		assert: self failureLog contents lines last 
 		equals: 'self assert: 1 = 2'.
 
 ]
@@ -119,7 +119,7 @@ SUnitExtensionsTest >> testAutoDenyFalse [
 		should: [ self deny: 1 = 1 description: 'self deny: 1 = 1' ] 
 		raise: self defaultTestFailure.
 	self 
-		assert: (self failureLog contents substrings:  {Character cr}) last 
+		assert: self failureLog contents lines last 
 		equals: 'self deny: 1 = 1'.
 	
 ]

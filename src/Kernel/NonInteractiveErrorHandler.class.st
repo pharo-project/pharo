@@ -73,7 +73,7 @@ NonInteractiveErrorHandler >> handleNotification: aNotification [
 		logger nextPutAll: aNotification class name;
 				 nextPutAll: ': ';
 				 nextPutAll: aNotification messageText;
-				 cr ].
+				 newLine ].
 
 	aNotification resume
 ]
@@ -85,10 +85,10 @@ NonInteractiveErrorHandler >> handleWarning: aWarning [
 
 	logBlock := [:logger |
 		logger
-			cr;
+			newLine;
 			nextPutAll: '*** Warning: ';
 			nextPutAll: aWarning description;
-			cr ].
+			newLine ].
 
 	Smalltalk logDuring: logBlock.
 	self logYellowDuring: logBlock.
@@ -135,15 +135,15 @@ NonInteractiveErrorHandler >> quitFrom: aContext withMessage: aString [
 	" Print stacks of all current processes "
 
 	Smalltalk logDuring: [:logger |
-		logger nextPutAll: 'Processes and their stacks: ';cr.
+		logger nextPutAll: 'Processes and their stacks: ';newLine.
 
 		Process allInstances do: [:each | | ctx |
-			logger nextPutAll: 'Process: '; print: each; cr; nextPutAll: '  stack:'; cr; cr.
+			logger nextPutAll: 'Process: '; print: each; newLine; nextPutAll: '  stack:'; newLine; newLine.
 
 			ctx := each isActive ifTrue: [ thisContext sender ] ifFalse: [ each suspendedContext ].
 			ctx ifNotNil: [
-				(ctx stackOfSize: 20) do: [:s | logger print: s; cr ]].
-			logger nextPutAll: '------------------------------'; cr; cr.
+				(ctx stackOfSize: 20) do: [:s | logger print: s; newLine ]].
+			logger nextPutAll: '------------------------------'; newLine; newLine.
 		]].
 	] ensure: [ self exitFailure ]
 ]

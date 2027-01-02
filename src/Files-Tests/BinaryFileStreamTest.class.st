@@ -70,6 +70,20 @@ BinaryFileStreamTest >> testFullFileIsAtEnd [
 ]
 
 { #category : 'tests' }
+BinaryFileStreamTest >> testNewLine [
+
+	| stream |
+	stream := self fileStreamForFileNamed: 'testFile'.
+	stream
+		nextPut: 1;
+		newLine;
+		close.
+
+	stream := self fileStreamForFileNamed: 'testFile'.
+	self assert: stream upToEnd equals: #[ 1 ] , OSPlatform current lineEnding asByteArray
+]
+
+{ #category : 'tests' }
 BinaryFileStreamTest >> testOpenFile [
 
 	self fileStreamForFileNamed: 'testFile'.
