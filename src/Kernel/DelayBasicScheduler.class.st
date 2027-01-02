@@ -200,17 +200,20 @@ DelayBasicScheduler >> scheduleAtTimingPriority [
 	"Private! Invoke only from the timing-priority process.
 	 This is the back-half of scheduling a delay. For front-half see #schedule:"
 
-	(delayToStart timingPriorityScheduleTicker: ticker) ifFalse:[ ^self ]. "Already scheduled"
+	| delay |
+	delay := delayToStart.
+	delayToStart := nil.
+	delay ifNil: [ ^ self ].
+	(delay timingPriorityScheduleTicker: ticker) ifFalse: [ ^ self ]. "Already scheduled"
 
 	activeDelay
-		ifNil: [ activeDelay := delayToStart ]
+		ifNil: [ activeDelay := delay ]
 		ifNotNil: [
-			delayToStart resumptionTick < activeDelay resumptionTick
+			delay resumptionTick < activeDelay resumptionTick
 				ifTrue: [
 					suspendedDelays add: activeDelay.
-					activeDelay := delayToStart ]
-				ifFalse: [ suspendedDelays add: delayToStart ]].
-	delayToStart := nil
+					activeDelay := delay ]
+				ifFalse: [ suspendedDelays add: delay ] ]
 ]
 
 { #category : 'system-api' }
@@ -326,12 +329,15 @@ DelayBasicScheduler >> unscheduleAtTimingPriority [
 	"Private! Invoke only from the timing-priority process.
 	 This is the back-half of unscheduling a delay. For front-half see #unschedule:"
 
-	delayToStop beingWaitedOn ifFalse:[ ^self ].
+	| delay |
+	delay := delayToStop.
+	delayToStop := nil.
+	delay ifNil: [ ^ self ].
+	delay beingWaitedOn ifFalse: [ ^ self ].
 
-	activeDelay == delayToStop
+	activeDelay == delay
 		ifTrue: [ activeDelay := suspendedDelays removeFirstOrNil ]
-		ifFalse:[ suspendedDelays remove: delayToStop ifAbsent: [] ].
+		ifFalse: [ suspendedDelays remove: delay ifAbsent: [ ] ].
 
-	delayToStop timingPriorityUnschedule.
-	delayToStop := nil
+	delay timingPriorityUnschedule
 ]

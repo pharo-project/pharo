@@ -317,3 +317,23 @@ DelayBasicSchedulerMicrosecondTickerTest >> testSuspendForSnapshot [
 	scheduler simulate_vmMilliseconds: 23.
 	self assert: delay isExpired
 ]
+
+{ #category : 'tests' }
+DelayBasicSchedulerMicrosecondTickerTest >> testUnscheduleExpiredDelayClearsDelayToStop [
+
+	| delay followUp |
+	delay := Delay new setDelay: 2 forSemaphore: Semaphore new.
+	followUp := Delay new setDelay: 5 forSemaphore: Semaphore new.
+
+	scheduler simulate_vmMilliseconds: 10.
+	scheduler schedule: delay.
+	scheduler simulate_vmMilliseconds: 15.
+	self assert: delay isExpired.
+
+	scheduler unschedule: delay.
+	self assert: (scheduler instVarNamed: 'delayToStop') isNil.
+
+	scheduler schedule: followUp.
+	scheduler simulate_vmMilliseconds: 21.
+	self assert: followUp isExpired
+]
