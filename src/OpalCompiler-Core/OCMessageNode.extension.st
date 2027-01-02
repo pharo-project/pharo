@@ -137,6 +137,11 @@ OCMessageNode >> isInlineWhile [
 
 { #category : '*OpalCompiler-Core' }
 OCMessageNode >> isInlined [
+	"Only messages with a block as receiver or argument are inlined (#caseOf: has them in an array).
+	Check that first, as each of the other tests has to go up the AST to the compilation context"
+	(self receiver isBlock or: [
+		self arguments anySatisfy: [ :each | each isBlock or: [ each isDynamicArray ] ] ]) ifFalse: [ ^ false ].
+
 	self methodCompilationContextOrNil ifNotNil:[:c | c optionInlineNone ifTrue: [ ^false ]].
 	self isInlineIf ifTrue: [^true].
 	self isInlineIfNil  ifTrue: [^true].
