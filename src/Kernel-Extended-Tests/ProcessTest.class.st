@@ -85,6 +85,13 @@ ProcessTest >> handleError: anError [
 	Processor activeProcess suspend
 ]
 
+{ #category : 'helpers' }
+ProcessTest >> handleWarning: aWarning [
+	"I am the warning handler of a process in a test: keep it, as a debugger does"
+
+	Processor activeProcess suspend
+]
+
 { #category : 'tests' }
 ProcessTest >> recursive [
 
@@ -1033,6 +1040,31 @@ ProcessTest >> testTerminateByTwoProcessesWithErrorDuringUnwind [
 ]
 
 { #category : 'tests - termination' }
+ProcessTest >> testTerminateByTwoProcessesWithWarningDuringUnwind [
+	"When a warning is not handled, each #terminate returns and the process stays. The next #terminate ends it."
+
+	| gate done unwound process |
+	gate := Semaphore new.
+	done := Semaphore new.
+	unwound := 0.
+	process := [
+		[ [ Semaphore new wait ] ensure: [ gate wait. Warning signal ] ] ensure: [ unwound := unwound + 1 ] ] newProcess.
+	process errorHandler: self.
+	process priority: Processor activePriority + 1; resume.
+
+	2 timesRepeat: [ [ process terminate. done signal ] forkAt: Processor activePriority - 1 ].
+	self waitForProcessesDownTo: Processor activePriority - 1.
+	gate signal.
+	2 timesRepeat: [ self deny: (done waitTimeoutSeconds: 2) ].
+	self deny: process isTerminated.
+	self assert: unwound equals: 0.
+
+	process terminate.
+	self assert: process isTerminated.
+	self assert: unwound equals: 1
+]
+
+{ #category : 'tests - termination' }
 ProcessTest >> testTerminateDoesNotWakeUpAProcessThatUnwinds [
 	"A second process, of a higher priority, is preempted at each point of #terminate. There, a third one sends
 	#terminate too, and the unwinding goes on and waits for a semaphore. Only #signal may wake it up."
@@ -1096,6 +1128,33 @@ ProcessTest >> testTerminateWhenRemovedFromItsSemaphoreAndResumed [
 		self
 			assertTerminatingAProcessRemovedFromItsSemaphoreWhile: [ :process | process resume ]
 			waitsForTheSameSemaphore: isSameSemaphore ]
+]
+
+{ #category : 'tests - termination' }
+ProcessTest >> testTerminatingWaitingTerminatorDoesNotWakeOtherTerminatorEarly [
+	"If P1 and P2 wait for X to terminate and P3 terminates P1, P2 must still wait until X finishes unwinding."
+
+	| gate p2Done x p1 p2 |
+	gate := Semaphore new.
+	p2Done := false.
+	x := [ [ Semaphore new wait ] ensure: [ gate wait ] ] forkAt: Processor activePriority + 1.
+
+	p1 := [ x terminate ] forkAt: Processor activePriority - 1.
+	p2 := [ x terminate. p2Done := true ] forkAt: Processor activePriority - 1.
+	self waitForProcessesDownTo: Processor activePriority - 1.
+
+	"Terminate P1 while X is still blocked in its ensure: block"
+	p1 terminate.
+	self waitForProcessesDownTo: Processor activePriority - 1.
+	self assert: p1 isTerminated.
+	self deny: p2Done.
+	self deny: x isTerminated.
+
+	"Now allow X to finish unwinding; P2 should complete"
+	gate signal.
+	self waitForProcessesDownTo: Processor activePriority - 1.
+	self assert: x isTerminated.
+	self assert: p2Done
 ]
 
 { #category : 'tests - termination' }
