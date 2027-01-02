@@ -290,6 +290,13 @@ ZnServer >> isRunning [
 ]
 
 { #category : 'options' }
+ZnServer >> listenBacklogSize [
+	"Return my server socket listen backlog size."
+
+	^ self localOptions at: #listenBacklogSize
+]
+
+{ #category : 'options' }
 ZnServer >> listenBacklogSize: integer [
 	"Set my server socket listen backlog size, the number of pending connections queued up, waiting to be accepted, at any one time."
 
@@ -331,6 +338,13 @@ ZnServer >> logServerErrorDetails: boolean [
 ]
 
 { #category : 'options' }
+ZnServer >> maximumEntitySize [
+	"Return the maximum entity size in bytes that I will read from a stream before signalling ZnEntityTooLarge."
+
+	^ self localOptions at: #maximumEntitySize
+]
+
+{ #category : 'options' }
 ZnServer >> maximumEntitySize: integer [
 	"Set the maximum entity size in bytes that I will read from a stream before signalling ZnEntityTooLarge"
 
@@ -338,10 +352,24 @@ ZnServer >> maximumEntitySize: integer [
 ]
 
 { #category : 'options' }
+ZnServer >> maximumLineLength [
+	"Return the maximum line length in bytes that I will read from a stream before signalling ZnLineTooLong."
+
+	^ self localOptions at: #maximumLineLength
+]
+
+{ #category : 'options' }
 ZnServer >> maximumLineLength: integer [
 	"Set the maximum line length in bytes that I will read from a stream before signalling ZnLineTooLong"
 
 	self localOptions at: #maximumLineLength put: integer
+]
+
+{ #category : 'options' }
+ZnServer >> maximumNumberOfConcurrentConnections [
+	"Return the maximum number of concurrent connections that I will accept."
+
+	^ self localOptions at: #maximumNumberOfConcurrentConnections
 ]
 
 { #category : 'options' }
@@ -358,9 +386,7 @@ ZnServer >> maximumNumberOfConcurrentConnections: count [
 ZnServer >> maximumNumberOfDictionaryEntries [
 	"Return the maximum number of entries allowed in ZnMutliValueDictionaries before signalling ZnTooManyDictionaryEntries. This protects us from overflow attacks."
 
-	^ self
-		optionAt: #maximumNumberOfDictionaryEntries
-		ifAbsent: [ ZnMaximumNumberOfDictionaryEntries value ]
+	^ self localOptions at: #maximumNumberOfDictionaryEntries
 ]
 
 { #category : 'options' }
@@ -373,9 +399,13 @@ ZnServer >> maximumNumberOfDictionaryEntries: anInteger [
 { #category : 'accessing' }
 ZnServer >> optionAt: key ifAbsent: block [
 	"Return my option/settings stored under key.
-	Execute block if I have no such option/setting.
-	This is a generic interface, see my options protocol for specific usages."
+	Known ZnOptions keys resolve through localOptions (including global defaults);
+	otherwise execute block if I have no such instance option."
 
+	| optionKey |
+	optionKey := key == #timeout ifTrue: [ #socketStreamTimeout ] ifFalse: [ key ].
+	(self localOptions includesKey: optionKey)
+		ifTrue: [ ^ self localOptions at: optionKey ].
 	options ifNil: [ ^ block value ].
 	^ options at: key ifAbsent: block
 ]
@@ -383,9 +413,14 @@ ZnServer >> optionAt: key ifAbsent: block [
 { #category : 'accessing' }
 ZnServer >> optionAt: key ifAbsentPut: block [
 	"Return my option/settings stored under key.
-	If I have no such option/setting, store the result of evaluating block as new value and return it.
-	This is a generic interface, see my options protocol for specific usages."
+	Known ZnOptions keys resolve through localOptions (including global defaults);
+	otherwise store the result of evaluating block if absent and return it."
 
+	| optionKey |
+	optionKey := key == #timeout ifTrue: [ #socketStreamTimeout ] ifFalse: [ key ].
+	(self localOptions includesKey: optionKey)
+		ifTrue: [ ^ self localOptions at: optionKey ].
+	options ifNil: [ options := Dictionary new ].
 	^ options at: key ifAbsentPut: block
 ]
 
@@ -394,6 +429,12 @@ ZnServer >> optionAt: key put: value [
 	"Set my option/setting identified by key to be value.
 	This is a generic interface, see my options protocol for specific usages."
 
+	| optionKey |
+	optionKey := key == #timeout ifTrue: [ #socketStreamTimeout ] ifFalse: [ key ].
+	(self localOptions includesKey: optionKey)
+		ifTrue: [
+			self localOptions at: optionKey put: value.
+			^ self ].
 	options ifNil: [ options := Dictionary new ].
 	options at: key put: value
 ]
@@ -548,6 +589,14 @@ ZnServer >> stop: unregister [
 	Does nothing when I am not running"
 
 	self subclassResponsibility
+]
+
+{ #category : 'options' }
+ZnServer >> timeout [
+	"Return the timeout in seconds for network socket stream operations
+	like connecting, reading and writing. Defaults to a global setting."
+
+	^ self localOptions at: #socketStreamTimeout
 ]
 
 { #category : 'options' }
