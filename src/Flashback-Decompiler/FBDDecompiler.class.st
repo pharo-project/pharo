@@ -162,26 +162,27 @@ FBDDecompiler >> decompile: aSelector in: aClass method: anInitialCompiledMethod
 { #category : 'data flow instructions' }
 FBDDecompiler >> directedSuperSend: selector numArgs: numberArguments [
 
-	| args currentClass |
-
-	currentClass := self popFromStack: 1.
+	| args |
+	simulatedStack removeLast.
 	args := self popFromStack: numberArguments.
 	simulatedStack removeLast.
-	simulatedStack addLast: (builder codeMessage: selector receiver: builder codeSuper arguments: args )
+	simulatedStack addLast: (builder
+		codeMessage: selector
+		receiver: builder codeSuper
+		arguments: args)
 ]
 
 { #category : 'data flow instructions' }
 FBDDecompiler >> doDup [
 	| dupTemp |
-	simulatedStack last class == OCVariableNode
-		ifTrue: [ ^ simulatedStack addLast: simulatedStack last ].
-	self incrTempCount.
+	simulatedStack last isVariable
+		ifTrue: [ ^ simulatedStack addLast: simulatedStack last copy ].
 	dupTemp := self newTemp.
 	currentSequence addNode: (builder codeAssignment: simulatedStack removeLast to: dupTemp).
-	currentSequence addTemporaryNamed: 'tmp' , tempCount printString.
+	currentSequence addTemporaryNamed: dupTemp name.
 	simulatedStack
 		addLast: dupTemp;
-		addLast: dupTemp
+		addLast: dupTemp copy
 ]
 
 { #category : 'data flow instructions' }
@@ -200,29 +201,31 @@ FBDDecompiler >> errorCodeNameFor: cm [
 ]
 
 { #category : 'closure support' }
-FBDDecompiler >> extractFullBlock: aCompiledBlock numCopied: numCopied [
+FBDDecompiler >> extractFullBlock: aCompiledBlock copied: copiedValues [
 
-	| oldInstructionStream oldLoops|
-
+	| oldInstructionStream oldLoops |
 	self
 		initializeStackNumArgs: aCompiledBlock numArgs
-		copied: (self popFromStack: numCopied)
-		numTemps: aCompiledBlock numTemps - aCompiledBlock numArgs - numCopied.
-
+		copied: copiedValues
+		numTemps: aCompiledBlock numTemps - aCompiledBlock numArgs - copiedValues size.
 	oldLoops := loopsArray.
 	oldInstructionStream := instructionStream.
-
 	loopsArray := FBDLoopScanner scan: aCompiledBlock.
 	instructionStream := InstructionStream on: aCompiledBlock.
-
 	self interpret: aCompiledBlock endPC.
-
 	instructionStream := oldInstructionStream.
 	loopsArray := oldLoops.
-
 	^ builder
 		codeBlock: currentSequence
 		arguments: (simulatedStack first: aCompiledBlock numArgs)
+]
+
+{ #category : 'closure support' }
+FBDDecompiler >> extractFullBlock: aCompiledBlock numCopied: numCopied [
+
+	^ self
+		extractFullBlock: aCompiledBlock
+		copied: (self popFromStack: numCopied)
 ]
 
 { #category : 'private' }
@@ -504,18 +507,20 @@ FBDDecompiler >> pushConstant: value [
 { #category : 'data flow instructions' }
 FBDDecompiler >> pushFullClosure: aCompiledBlock numCopied: numCopied receiverOnStack: receiverOnStack ignoreOuterContext: ignoreOuterContext [
 
-	| savedSimStack savedSequence |
-
+	| savedSimStack savedSequence copied blockReceiver blockNode |
+	copied := self popFromStack: numCopied.
+	blockReceiver := receiverOnStack ifTrue: [ simulatedStack removeLast ].
 	savedSimStack := simulatedStack.
 	savedSequence := currentSequence.
-
-	receiverOnStack ifTrue: [ self error: 'not yet supported, please open issue' ].
-
-	simulatedStack addLast: (self
-		extractFullBlock: aCompiledBlock numCopied: numCopied).
-
+	blockNode := self extractFullBlock: aCompiledBlock copied: copied.
+	receiverOnStack ifTrue: [
+		self
+			replaceBlockReceiverIn: blockNode
+			with: blockReceiver
+			inSequence: savedSequence ].
 	simulatedStack := savedSimStack.
-	currentSequence := savedSequence
+	currentSequence := savedSequence.
+	simulatedStack addLast: blockNode
 ]
 
 { #category : 'data flow instructions' }
@@ -567,6 +572,22 @@ FBDDecompiler >> quickMethod [
 			self pushReceiverVariable: instructionStream method returnField.
 			^ self methodReturnTop ].
 	self error: 'quick method inconsistency'
+]
+
+{ #category : 'closure support' }
+FBDDecompiler >> replaceBlockReceiverIn: blockNode with: blockReceiver inSequence: aSequence [
+
+	| receiverNode selfNodes temp |
+	selfNodes := blockNode variableNodes select: [ :each | each name = 'self' ].
+	selfNodes ifEmpty: [ ^ self ].
+	receiverNode := (blockReceiver isLiteralNode or: [ blockReceiver isVariable ])
+		ifTrue: [ blockReceiver ]
+		ifFalse: [
+			temp := self newTemp.
+			aSequence addNode: (builder codeAssignment: blockReceiver to: temp).
+			aSequence addTemporaryNamed: temp name.
+			temp ].
+	selfNodes do: [ :each | each replaceWith: receiverNode copy ]
 ]
 
 { #category : 'data flow instructions' }

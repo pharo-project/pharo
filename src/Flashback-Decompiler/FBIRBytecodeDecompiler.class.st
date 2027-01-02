@@ -18,6 +18,12 @@ Class {
 }
 
 { #category : 'instruction decoding' }
+FBIRBytecodeDecompiler >> blockReturnConstant: value [
+	self pushConstant: value.
+	self blockReturnTop
+]
+
+{ #category : 'instruction decoding' }
 FBIRBytecodeDecompiler >> blockReturnTop [
 	self popScope.
 	irBuilder blockReturnTop
@@ -49,6 +55,20 @@ FBIRBytecodeDecompiler >> decompile: aCompiledMethod [
 	"when compiling methods of context classes, force long form for iVar access by getting the correct context"
 	irBuilder compilationContext: aCompiledMethod methodClass compiler compilationContext.
 	^ irBuilder ir
+]
+
+{ #category : 'instruction decoding' }
+FBIRBytecodeDecompiler >> directedSuperSend: selector numArgs: numArgs [
+
+	| classInstruction targetBehavior |
+	classInstruction := irBuilder currentSequence removeLast.
+	targetBehavior := classInstruction isLiteralVariable
+		ifTrue: [ classInstruction association value ]
+		ifFalse: [
+			classInstruction isPushLiteral
+				ifTrue: [ classInstruction literal ]
+				ifFalse: [ self methodClass ] ].
+	irBuilder send: selector toSuperOf: targetBehavior
 ]
 
 { #category : 'instruction decoding' }
@@ -195,6 +215,11 @@ FBIRBytecodeDecompiler >> popScope [
 { #category : 'instruction decoding' }
 FBIRBytecodeDecompiler >> pushActiveContext [
 	irBuilder pushThisContext
+]
+
+{ #category : 'instruction decoding' }
+FBIRBytecodeDecompiler >> pushActiveProcess [
+	irBuilder pushThisProcess
 ]
 
 { #category : 'instruction decoding' }
