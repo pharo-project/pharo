@@ -42,12 +42,15 @@ Class {
 
 { #category : 'convenience' }
 STONJSON class >> fromStream: stream [
-	^ STON fromStream: stream
+	^ (STON reader
+		allowObjects: false;
+		on: stream;
+		yourself) next
 ]
 
 { #category : 'convenience' }
 STONJSON class >> fromString: string [
-	^ STON fromString: string
+	^ self fromStream: string readStream
 ]
 
 { #category : 'convenience' }

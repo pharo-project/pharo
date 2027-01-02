@@ -401,7 +401,7 @@ MCGitBasedNetworkRepository >> downloadJSON: url username: username pass: pass [
 	username ifNotNil: [ client username: username password: pass ].
 	client get.
 	json := client contents.
-	^ STON fromString: json
+	^ STONJSON fromString: json
 ]
 
 { #category : 'private' }

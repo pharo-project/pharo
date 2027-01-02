@@ -13,6 +13,10 @@ Customization options are:
 	if false, CR, LF and CRLF are read unmodified
 - newLine <String> default is String cr
 	sequence to use as EOL
+- allowObjects <Boolean> default is true
+	if false, only generic lists (Array), maps (Dictionary with string/symbol keys) and primitive literals are accepted; arbitrary class instantiation, references, fractions and associations are rejected
+- jsonMode <Boolean> default is false
+	if true, implies allowObjects = false and only strict JSON values (objects with double-quoted string keys, arrays, double-quoted strings, numbers, booleans and null) are accepted
 "
 Class {
 	#name : 'STONReader',
@@ -25,7 +29,9 @@ Class {
 		'stringStream',
 		'acceptUnknownClasses',
 		'newLine',
-		'convertNewLines'
+		'convertNewLines',
+		'allowObjects',
+		'jsonMode'
 	],
 	#category : 'STON-Core-Reader',
 	#package : 'STON-Core',
@@ -47,6 +53,11 @@ STONReader >> acceptUnknownClasses: boolean [
 { #category : 'initialization' }
 STONReader >> allowComplexMapKeys: boolean [
 	"This is a no-op, this used to be an option, but it is now always enabled"
+]
+
+{ #category : 'initialization' }
+STONReader >> allowObjects: boolean [
+	allowObjects := boolean
 ]
 
 { #category : 'testing' }
@@ -101,7 +112,8 @@ STONReader >> initialize [
 	super initialize.
 	objects := IdentityDictionary new.
 	classes := IdentityDictionary new.
-	acceptUnknownClasses := convertNewLines := false.
+	acceptUnknownClasses := convertNewLines := jsonMode := false.
+	allowObjects := true.
 	newLine := String cr.
 	unresolvedReferences := 0
 ]
@@ -119,6 +131,12 @@ STONReader >> isClassStartChar: char [
 { #category : 'private' }
 STONReader >> isSimpleSymbolChar: char [
 	^char isLetter or: ['0123456789-_./' includes: char]
+]
+
+{ #category : 'initialization' }
+STONReader >> jsonMode: boolean [
+	jsonMode := boolean.
+	boolean ifTrue: [ allowObjects := false ]
 ]
 
 { #category : 'private' }
@@ -157,6 +175,11 @@ STONReader >> matchChar: character [
 			self consumeWhitespace.
 			true ]
 		ifFalse: [ false ]
+]
+
+{ #category : 'accessing' }
+STONReader >> maxNumberExponent [
+	^ 1000
 ]
 
 { #category : 'initialization' }
@@ -280,7 +303,7 @@ STONReader >> parseConstantDo: block [
 	(readStream peek = $n)
 		ifTrue: [
 			readStream next.
-			(readStream peek = $i)
+			(jsonMode not and: [ readStream peek = $i ])
 				ifTrue: [
 					self match: 'il' do: [ block value: nil ] ].
 			(readStream peek = $u)
@@ -292,7 +315,9 @@ STONReader >> parseConstantDo: block [
 STONReader >> parseEscapedCharacter [
 	| char |
 	char := readStream next.
-	(#($' $" $/ $\) includes: char)
+	(jsonMode not and: [ char = $' ])
+		ifTrue: [ ^ char ].
+	(#($" $/ $\) includes: char)
 		ifTrue: [ ^ char ].
 	char = $b
 		ifTrue: [ ^ Character backspace ].
@@ -358,7 +383,14 @@ STONReader >> parseMapDo: block [
 	self expectChar: ${.
 	(self matchChar: $}) ifTrue: [ ^ self ]. "short cut for empty maps"
 	[ readStream atEnd ] whileFalse: [ | name value |
-		name := self parseSimpleValue.
+		name := jsonMode
+			ifTrue: [ self parseString ]
+			ifFalse: [
+				| parsedKey |
+				parsedKey := self parseSimpleValue.
+				(allowObjects or: [ parsedKey isString ])
+					ifFalse: [ self error: 'map keys must be strings' ].
+				parsedKey ].
 		self expectChar: $:.
 		value := self parseValue.
 		block value: name value: value.
@@ -403,18 +435,28 @@ STONReader >> parseNamedInstVarsFor: anObject [
 STONReader >> parseNumber [
 	| negated number |
 	negated := readStream peekFor: $-.
-	number := self parseNumberInteger.
+	number := self parseRequiredNumberInteger.
 	(readStream peekFor: $/)
-		ifTrue: [
-			number := Fraction numerator: number denominator: self parseNumberInteger.
+		ifTrue: [ | denominator |
+			allowObjects ifFalse: [ self error: 'fractions are not allowed' ].
+			denominator := self parseRequiredNumberInteger.
+			denominator = 0 ifTrue: [ self error: 'Zero denominator' ].
+			number := Fraction numerator: number denominator: denominator.
 			(readStream peekFor: $s)
-				ifTrue: [ number := ScaledDecimal newFromNumber: number scale: self parseNumberInteger ] ]
+				ifTrue: [ number := ScaledDecimal newFromNumber: number scale: self parseRequiredNumberInteger ] ]
 		ifFalse: [ | isFloat |
 			isFloat := false.
 			(readStream peekFor: $.)
-				ifTrue: [ number := number + self parseNumberFraction. isFloat := true ].
+				ifTrue: [
+					(readStream atEnd or: [ readStream peek isDigit not ])
+						ifTrue: [ self error: 'fraction digits expected' ].
+					number := number + self parseNumberFraction.
+					isFloat := true ].
 			((readStream peekFor: $e) or: [ readStream peekFor: $E ])
-				ifTrue: [ number := number * self parseNumberExponent ].
+				ifTrue: [ | exponent |
+					exponent := self parseNumberExponentValue.
+					exponent < 0 ifTrue: [ isFloat := true ].
+					number := number * (10 raisedTo: exponent) ].
 			isFloat
 				ifTrue: [ number := number asFloat ] ].
 	negated
@@ -425,15 +467,26 @@ STONReader >> parseNumber [
 
 { #category : 'parsing-internal' }
 STONReader >> parseNumberExponent [
-	| number negated |
+	^ 10 raisedTo: self parseNumberExponentValue
+]
+
+{ #category : 'parsing-internal' }
+STONReader >> parseNumberExponentValue [
+	| number negated maxExponent |
 	number := 0.
+	maxExponent := self maxNumberExponent.
 	(negated := readStream peekFor: $-)
 		ifFalse: [ readStream peekFor: $+ ].
+	(readStream atEnd or: [ readStream peek isDigit not ])
+		ifTrue: [ self error: 'exponent digits expected' ].
 	[ readStream atEnd not and: [ readStream peek isDigit ] ]
-		whileTrue: [ number := 10 * number + readStream next digitValue ].
-	negated
-		ifTrue: [ number := number negated ].
-	^ 10 raisedTo: number
+		whileTrue: [
+			number := 10 * number + readStream next digitValue.
+			number > maxExponent
+				ifTrue: [ self error: 'number exponent out of range' ] ].
+	^ negated
+		ifTrue: [ number negated ]
+		ifFalse: [ number ]
 ]
 
 { #category : 'parsing-internal' }
@@ -481,27 +534,35 @@ STONReader >> parseObject [
 STONReader >> parseReference [
 	| index |
 	self expectChar: $@.
-	index := self parseNumberInteger.
+	index := self parseRequiredNumberInteger.
 	self consumeWhitespace.
 	unresolvedReferences := unresolvedReferences + 1.
 	^ STONReference index: index
+]
+
+{ #category : 'parsing-internal' }
+STONReader >> parseRequiredNumberInteger [
+	(readStream atEnd or: [ readStream peek isDigit not ])
+		ifTrue: [ self error: 'integer digits expected' ].
+	^ self parseNumberInteger
 ]
 
 { #category : 'parsing' }
 STONReader >> parseSimpleValue [
 	| char |
 	readStream atEnd ifFalse: [
-		(self isClassStartChar: (char := readStream peek))
+		char := readStream peek.
+		(allowObjects and: [ self isClassStartChar: char ])
 			ifTrue: [ ^ self parseObject ].
 		char = ${
 			ifTrue: [ ^ self parseMap ].
 		char = $[
 			ifTrue: [ ^ self parseList ].
-		(char = $' or: [ char = $" ])
+		(char = $" or: [ jsonMode not and: [ char = $' ] ])
 			ifTrue: [ ^ self parseString ].
-		char = $#
+		(jsonMode not and: [ char = $# ])
 			ifTrue: [ ^ self parseSymbol ].
-		char = $@
+		(allowObjects and: [ char = $@ ])
 			ifTrue: [ ^ self parseReference ].
 		(char = $- or: [ char isDigit ])
 			ifTrue: [ ^ self parseNumber ].
@@ -518,8 +579,8 @@ STONReader >> parseString [
 STONReader >> parseStringInternal [
 	| result delimiter |
 	delimiter := readStream next.
-	(delimiter = $' or: [ delimiter = $" ])
-		ifFalse: [ self error: ''' or " expected' ].
+	(delimiter = $" or: [ jsonMode not and: [ delimiter = $' ] ])
+		ifFalse: [ self error: (jsonMode ifTrue: [ '" expected' ] ifFalse: [ ''' or " expected' ]) ].
 	result := self
 		stringStreamContents: [ :stream |
 			convertNewLines
@@ -560,7 +621,7 @@ STONReader >> parseTrailingSurrogateHexEscape [
 STONReader >> parseValue [
 	| value |
 	value := self parseSimpleValue.
-	^ (self matchChar: $:)
+	^ (allowObjects and: [ self matchChar: $: ])
 		ifTrue: [ STON associationClass key: value value: self parseValue ]
 		ifFalse: [ value ]
 ]
@@ -595,7 +656,9 @@ STONReader >> resolveReference: reference [
 
 { #category : 'private' }
 STONReader >> resolveReferenceIndex: index [
-	^ objects at: index
+	^ objects
+		at: index
+		ifAbsent: [ self error: 'Cannot resolve reference @' , index printString ]
 ]
 
 { #category : 'private' }

@@ -216,6 +216,29 @@ STONReaderTest >> testError [
 ]
 
 { #category : 'tests' }
+STONReaderTest >> testExponentBoundsAndMalformedExponents [
+	| hugeExponentInput |
+	self assert: (self materialize: '1e0') equals: 1.
+	self assert: (self materialize: '1e5') equals: 100000.
+	self assert: (self materialize: '1e-2') isFloat.
+	self assert: ((self materialize: '1e-2') closeTo: 0.01).
+	self assert: ((self materialize: '-5E-3') closeTo: -0.005).
+	self assert: (self materialize: '1.0e308') equals: 1.0e308.
+	self assert: (self materialize: '1.0e-308') equals: 1.0e-308.
+
+	#( '1e' '1E' '1e+' '1e-' '1.5e' '1.5e+' '1.5e-' '-' '-.5' '1.' ) do: [ :malformed |
+		self should: [ self materialize: malformed ] raise: STONReaderError ].
+
+	hugeExponentInput := '1e' , (String new: 50000 withAll: $9).
+	[
+		#( '1e999999999' '-1e999999999' '1.0e999999999' '1e-999999999' ) , { hugeExponentInput }
+			do: [ :bomb |
+				self should: [ self materialize: bomb ] raise: STONReaderError ] ]
+		valueWithin: 500 milliSeconds
+		onTimeout: [ self fail: 'Exponent bounds check timed out' ]
+]
+
+{ #category : 'tests' }
 STONReaderTest >> testFileReferenceBackwardsCompatibility [
 	"we now have FILE, make sure that we support the old generic format"
 	| fs |
@@ -255,7 +278,9 @@ STONReaderTest >> testFloat [
 STONReaderTest >> testFraction [
 	self assert: (self materialize: '1/3') equals: 1/3.
 	self assert: (self materialize: '-1/3') equals: -1/3.
-	self assert: (self materialize: '100/11') equals: 100/11
+	self assert: (self materialize: '100/11') equals: 100/11.
+	#( '1/0' '-5/0' '0/0' '1/' '1/3s' ) do: [ :invalid |
+		self should: [ self materialize: invalid ] raise: STONReaderError ]
 ]
 
 { #category : 'tests' }
@@ -399,6 +424,12 @@ STONReaderTest >> testReferenceCycle [
 	self assert: array size equals: 2.
 	self assert: array first equals: 1.
 	self assert: array second identicalTo: array
+]
+
+{ #category : 'tests' }
+STONReaderTest >> testReferenceInvalidAndUnresolved [
+	#( '@' '@0' '@1' '@99' '[@0]' '[@99]' '[1,@3]' ) do: [ :invalid |
+		self should: [ self materialize: invalid ] raise: STONReaderError ]
 ]
 
 { #category : 'tests' }
