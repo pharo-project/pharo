@@ -36,6 +36,7 @@ ZnUTF8Encoder class >> handlesEncoding: string [
 { #category : 'class initialization' }
 ZnUTF8Encoder class >> initialize [
 	| encoder stream |
+	Default := nil.
 	ByteASCIISet := ByteArray new: 256.
 	ByteUTF8Encoding := Array new: 256.
 	encoder := self new.
@@ -76,9 +77,12 @@ ZnUTF8Encoder >> backOnStream: stream [
 ZnUTF8Encoder >> encodedByteCountForCodePoint: codePoint [
 	"Return how many bytes are needed to encode integer code point"
 
+	codePoint < 0 ifTrue: [ ^ self errorOutsideRangeByteCount: codePoint ].
 	codePoint < 128 ifTrue: [ ^ 1 ].
 	codePoint < 2048 ifTrue: [ ^ 2 ].
-	codePoint < 65535 ifTrue: [ ^ 3 ].
+	(self isSurrogateCodePoint: codePoint)
+		ifTrue: [ ^ self errorOutsideRangeByteCount: codePoint ].
+	codePoint < 65536 ifTrue: [ ^ 3 ].
 	codePoint <= self maximumUTFCode ifTrue: [ ^ 4 ].
 	^ self errorOutsideRangeByteCount: codePoint
 ]
@@ -199,9 +203,13 @@ ZnUTF8Encoder >> next: count putAllByteString: string startingAt: offset toStrea
 ZnUTF8Encoder >> nextCodePointFromStream: stream [
 	"Read and return the next integer code point from stream"
 
-	| code byte next |
+	| code byte next wasNewStream |
 	(byte := stream next ifNil: [ ^ self errorIncompleteFrom: stream ]) < 128
-		ifTrue: [ ^ byte ].
+		ifTrue: [
+			lastStream == stream ifFalse: [ lastStream := stream ].
+			^ byte ].
+	wasNewStream := lastStream ~~ stream.
+	wasNewStream ifTrue: [ lastStream := stream ].
 	(byte bitAnd: 2r11100000) == 2r11000000
 		ifTrue: [
 			code := byte bitAnd: 2r00011111.
@@ -219,9 +227,15 @@ ZnUTF8Encoder >> nextCodePointFromStream: stream [
 					ifFalse: [ ^ self errorIllegalContinuationByte: next from: stream ] ].
 			code < 2048 ifTrue: [ ^ self errorOverlong: code from: stream ].
 			(self isSurrogateCodePoint: code) ifTrue: [ ^ self errorOutsideRange: code from: stream ].
-			(code = self byteOrderMark and: [ self ignoreByteOrderMark ]) ifTrue: [
-				stream atEnd ifTrue: [ ^ self errorIncompleteFrom: stream ].
-				^ self nextCodePointFromStream: stream ].
+			(code = self byteOrderMark and: [
+				 self ignoreByteOrderMark and: [
+					 self
+						 isAtLeadingByteOrderMarkAfterReading: 3
+						 from: stream
+						 wasNewStream: wasNewStream ] ])
+				ifTrue: [
+					stream atEnd ifTrue: [ ^ self errorIncompleteFrom: stream ].
+					^ self nextCodePointFromStream: stream ].
 			^ code ].
 	(byte bitAnd: 2r11111000) == 2r11110000
 		ifTrue: [
@@ -230,7 +244,7 @@ ZnUTF8Encoder >> nextCodePointFromStream: stream [
 				((next := stream next ifNil: [ ^ self errorIncompleteFrom: stream ]) bitAnd: 2r11000000) == 2r10000000
 					ifTrue: [ code := (code bitShift: 6) + (next bitAnd: 2r00111111) ]
 					ifFalse: [ ^ self errorIllegalContinuationByte: next from: stream ] ].
-			code < 65535 ifTrue: [ ^ self errorOverlong: code from: stream ].
+			code < 65536 ifTrue: [ ^ self errorOverlong: code from: stream ].
 			code > self maximumUTFCode ifTrue: [ ^ self errorOutsideRange: code from: stream ].
 			^ code ].
 	^ self errorIllegalLeadingByte: byte from: stream

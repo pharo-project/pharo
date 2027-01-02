@@ -5,7 +5,8 @@ Class {
 	#name : 'ZnUTFEncoder',
 	#superclass : 'ZnCharacterEncoder',
 	#instVars : [
-		'ignoreByteOrderMark'
+		'ignoreByteOrderMark',
+		'lastStream'
 	],
 	#category : 'Zinc-Character-Encoding-Core',
 	#package : 'Zinc-Character-Encoding-Core'
@@ -32,21 +33,34 @@ ZnUTFEncoder >> byteOrderMark [
 ]
 
 { #category : 'convenience' }
+ZnUTFEncoder >> decodeAsCodePoints: bytes [
+
+	^ [ super decodeAsCodePoints: bytes ]
+		  ensure: [ lastStream := nil ]
+]
+
+{ #category : 'convenience' }
 ZnUTFEncoder >> decodeBytes: bytes [
 	"Overridden to prevent the automagic switch from ByteString to WideString
 	and the slow #becomeForward: in there. See also #decodeBytesIntoWideString:"
 
 	| byteStream |
 	byteStream := bytes readStream.
-	^ String streamContents: [ :stream |
-		[ byteStream atEnd ] whileFalse: [ | codePoint |
-			codePoint := self nextCodePointFromStream: byteStream.
-			(codePoint > 255 and: [ stream originalContents isWideString not ])
-				ifTrue: [ | wideString position |
-					position := stream position.
-					wideString := WideString from: stream originalContents.
-					stream on: wideString; setFrom: position + 1 to: position ].
-			stream nextPut: (Character value: codePoint) ] ]
+	^ [
+		  String streamContents: [ :stream |
+			  [ byteStream atEnd ] whileFalse: [
+				  | codePoint |
+				  codePoint := self nextCodePointFromStream: byteStream.
+				  (codePoint > 255 and: [ stream originalContents isWideString not ])
+					  ifTrue: [
+						  | wideString position |
+						  position := stream position.
+						  wideString := WideString from: stream originalContents.
+						  stream
+							  on: wideString;
+							  setFrom: position + 1 to: position ].
+				  stream nextPut: (Character value: codePoint) ] ] ]
+		  ensure: [ lastStream := nil ]
 ]
 
 { #category : 'convenience' }
@@ -55,9 +69,11 @@ ZnUTFEncoder >> decodeBytesIntoWideString: bytes [
 
 	| byteStream |
 	byteStream := bytes readStream.
-	^ WideString streamContents: [ :stream |
-		[ byteStream atEnd ] whileFalse: [
-			stream nextPut: (self nextFromStream: byteStream) ] ]
+	^ [
+		  WideString streamContents: [ :stream |
+			  [ byteStream atEnd ] whileFalse: [
+				  stream nextPut: (self nextFromStream: byteStream) ] ] ]
+		  ensure: [ lastStream := nil ]
 ]
 
 { #category : 'convenience' }
@@ -82,6 +98,15 @@ ZnUTFEncoder >> ignoreByteOrderMark: boolean [
 	"When boolean is true I ignore Unicode byte-order mark (BOM) occurences that I read (the default)."
 
 	ignoreByteOrderMark := boolean
+]
+
+{ #category : 'private' }
+ZnUTFEncoder >> isAtLeadingByteOrderMarkAfterReading: byteCount from: stream wasNewStream: wasNewStream [
+
+	^ wasNewStream or: [
+		  [ stream position = byteCount ]
+			  on: Error
+			  do: [ false ] ]
 ]
 
 { #category : 'testing' }

@@ -38,6 +38,12 @@ teardown() {
   assert_line "Hello World!"
 }
 
+@test "eval can evaluate a valid Smalltalk expression from piped stdin and quit" {
+  run timeout 5 bash -c 'printf "1 + 2\n" | "$1" --headless "$2" eval' _ "$PHARO" "$IMAGE"
+  assert_success
+  assert_output "3"
+}
+
 @test "eval outputs error if any when evaluating a valid Smalltalk expression with runtime error" {
   run_pharo eval 1 / 0
   assert_failure
