@@ -71,6 +71,12 @@ CharacterBlock >> >= aCharacterBlock [
 ]
 
 { #category : 'comparing' }
+CharacterBlock >> hash [
+
+	^ self species hash bitXor: stringIndex hash
+]
+
+{ #category : 'comparing' }
 CharacterBlock >> max: aCharacterBlock [
 	aCharacterBlock ifNil:[^self].
 	^aCharacterBlock > self

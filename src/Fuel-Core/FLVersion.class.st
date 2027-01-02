@@ -60,6 +60,12 @@ FLVersion >> = aVersion [
 					self patch = aVersion patch ] ] ] ]
 ]
 
+{ #category : 'comparing' }
+FLVersion >> hash [
+	^ ((self class hash bitXor: self major hash) bitXor: self minor hash)
+		bitXor: self patch hash
+]
+
 { #category : 'initialization' }
 FLVersion >> initializeWithMajor: majorNumber minor: minorNumber patch: patchNumber [
 	major := majorNumber.

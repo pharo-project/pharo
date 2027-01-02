@@ -46,11 +46,14 @@ KMStorage >> initialize [
 { #category : 'accessing' }
 KMStorage >> keymapForShortcut: aShortcut [
 
+	| matches |
+	matches := [ :keymap |
+		keymap shortcut = aShortcut or: [ keymap shortcut includes: aShortcut ] ].
 	^ namedRegistry
-		detect: [ :keymap | keymap shortcut = aShortcut ]
+		detect: matches
 		ifNone: [
 			anonymousRegistry
-				detect: [ :keymap | keymap shortcut = aShortcut ]
+				detect: matches
 				ifNone: [ nil ] ]
 ]
 

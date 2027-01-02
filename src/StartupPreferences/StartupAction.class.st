@@ -79,6 +79,13 @@ StartupAction >> hasBeenExecuted: anObject [
 	hasBeenExecuted := anObject
 ]
 
+{ #category : 'comparing' }
+StartupAction >> hash [
+
+	^ ((self class hash bitXor: self code hash) bitXor: self name hash)
+		bitXor: self runOnce hash
+]
+
 { #category : 'accessing' }
 StartupAction >> name [
 

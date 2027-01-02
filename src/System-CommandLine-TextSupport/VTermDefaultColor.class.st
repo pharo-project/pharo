@@ -9,6 +9,11 @@ Class {
 	#package : 'System-CommandLine-TextSupport'
 }
 
+{ #category : 'comparing' }
+VTermDefaultColor >> = anObject [
+	^ self species = anObject species
+]
+
 { #category : 'terminfo' }
 VTermDefaultColor >> asTerminfoCharacterBackground [
 	"I give a value to the background default color"
@@ -19,6 +24,11 @@ VTermDefaultColor >> asTerminfoCharacterBackground [
 VTermDefaultColor >> asTerminfoCharacterFont [
 	"I give a value to the font default color"
 	^ (30 "Font indicator" + 9 "default color") asString
+]
+
+{ #category : 'comparing' }
+VTermDefaultColor >> hash [
+	^ self species hash
 ]
 
 { #category : 'testing' }
