@@ -661,12 +661,13 @@ Text >> unembellished [
 
 { #category : 'converting' }
 Text >> withInternalLineEndings [
-	"Answer a copy of myself in which all sequences of <CR><LF> or <LF> have been changed to <CR>"
+	"Answer a copy of myself in which all sequences of <CR><LF>, <CR> or <LF> have been changed to the line ending Pharo uses internally (see String class>>#newLine)"
 	| newText |
-	(string includes: Character lf) ifFalse: [ ^self copy ].
-	newText := self copyReplaceAll: String crlf with: String cr.
-	(newText asString includes: Character lf) ifFalse: [ ^newText ].
-	^newText copyReplaceAll: String lf with: String cr
+	newText := self copy.
+	{ String crlf. String cr. String lf } do: [ :lineEnding |
+		(lineEnding ~= String newLine and: [ newText string includesSubstring: lineEnding ]) ifTrue: [
+			newText := newText copyReplaceAll: lineEnding with: String newLine ] ].
+	^ newText
 ]
 
 { #category : 'converting' }
