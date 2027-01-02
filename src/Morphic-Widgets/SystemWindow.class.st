@@ -1379,7 +1379,6 @@ SystemWindow >> deleteCloseBox [
 SystemWindow >> deleteDiscardingChanges [
 
 	| thisWorld announcement |
-	self modalChild ifNotNil: [ :dialog | dialog delete ].
 	self removePaneSplitters. "in case we add some panes and reopen!"
 	thisWorld := self world.
 	self isFlexed
@@ -2444,8 +2443,7 @@ SystemWindow >> openModal: aSystemWindow [
 	self modalLockTo: aSystemWindow.
 	[ aSystemWindow openModal ] ensure: [
 		self modalUnlockFrom: aSystemWindow.
-		"The receiver has no hand when it was closed before the given window"
-		self activeHand ifNotNil: [ :hand | hand newKeyboardFocus: keyboardFocus ] ].
+		self activeHand newKeyboardFocus: keyboardFocus ].
 	^aSystemWindow
 ]
 
