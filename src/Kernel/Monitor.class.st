@@ -107,11 +107,27 @@ Monitor >> critical: aBlock [
 	in a critical section.
 	NOTE: All the following synchronization operations are only valid inside the critical section
 	of the monitor!"
+	| requestingProcess caught |
 
-	^[
-	self enter.
-	aBlock value]
-		ensure: [self exit]
+	requestingProcess := Processor activeProcess.
+	caught := false.
+	^ [ "See Semaphore>>critical: for a description of the structure of the code below."
+	caught := true.
+	requestingProcess == ownerProcess ifTrue: [
+		"Do not send #enter here: a process terminated before the increment would exit a level that it did not enter."
+		nestingLevel := nestingLevel + 1.
+	] ifFalse: [
+		"A process terminated before the wait of #enter gives the mutex one signal too many, but #enter is protected against it."
+		self enter ].
+	aBlock value ] ensure:
+		"The critical section is only exited if:
+		1. the ensured block was entered (caught), and
+		2. the process exiting was the owning process
+		If the process being terminated was waiting on the monitor (caught) and there is no
+		current owner, the mutex needs to be signalled to reestablish the excess signal."
+		[ caught ifTrue: [ requestingProcess == ownerProcess
+			ifTrue: [ self exit ]
+			ifFalse: [ ownerProcess ifNil: [ mutex signal ] ] ] ].
 ]
 
 { #category : 'private' }
@@ -125,7 +141,9 @@ Monitor >> enter [
 	self isOwnerProcess ifTrue: [
 		nestingLevel := nestingLevel + 1.
 	] ifFalse: [
-		mutex wait.
+		"Only one process should be able to enter at a time, but terminating a process can give the mutex one signal too many.
+		Protect against this by waiting again if another process owns the monitor."
+		[ mutex wait. ownerProcess isNil ] whileFalse.
 		ownerProcess := Processor activeProcess.
 		nestingLevel := 1.
 	]
