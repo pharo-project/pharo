@@ -32,6 +32,16 @@ DebugPointInstanceVariableTarget >> accessStrategy: aSymbol [
 	accessStrategy := aSymbol
 ]
 
+{ #category : 'private' }
+DebugPointInstanceVariableTarget >> addUsersOf: aClass to: users [
+	"On the class side, a trait that uses another one does not list its variables, but its own users have them."
+
+	aClass isTrait ifFalse: [ ^ self ].
+	aClass traitUsers do: [ :user |
+		(user slots anySatisfy: [ :slot | slot name = self instanceVariable name ]) ifTrue: [ users add: user ].
+		self addUsersOf: user to: users ]
+]
+
 { #category : 'announcements' }
 DebugPointInstanceVariableTarget >> hitAnnouncementOn: aDebugPoint inContext: aContext [
 
@@ -49,6 +59,14 @@ DebugPointInstanceVariableTarget >> hitAnnouncementOn: aDebugPoint inContext: aC
 DebugPointInstanceVariableTarget >> impactedNodes [
 
 	^ self instanceVariable accessingNodesFor: self accessStrategy
+]
+
+{ #category : 'installing' }
+DebugPointInstanceVariableTarget >> install: aLink [
+	"The methods of a trait do not run: each user runs its own copy of them. So the link of a trait's variable also goes on the variable of each user."
+
+	super install: aLink.
+	self traitUsers do: [ :user | self install: aLink on: user ]
 ]
 
 { #category : 'private' }
@@ -102,4 +120,14 @@ DebugPointInstanceVariableTarget >> removeFromMethod: aMethod for: aDebugPoint [
 DebugPointInstanceVariableTarget >> targetClass [
 
 	^ self instanceVariable owningClass
+]
+
+{ #category : 'private' }
+DebugPointInstanceVariableTarget >> traitUsers [
+	"The classes and traits that get my variable from the trait that defines it, directly or through another trait. None when a class defines it."
+
+	| users |
+	users := IdentitySet new.
+	self addUsersOf: self targetClass to: users.
+	^ users
 ]

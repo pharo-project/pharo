@@ -174,6 +174,13 @@ ReflectiveMethod >> isFromTrait [
 	^ compiledMethod isFromTrait
 ]
 
+{ #category : 'testing' }
+ReflectiveMethod >> isInstalled [
+	"False once the class got another version of the method, or lost it."
+
+	^ (ast methodClass compiledMethodAt: self selector ifAbsent: [ ^ false ]) reflectiveMethod == self
+]
+
 { #category : 'accessing' }
 ReflectiveMethod >> linkCount [
 	^self ast linkCount
@@ -254,6 +261,9 @@ ReflectiveMethod >> removeFromPackage [
 
 { #category : 'invalidate' }
 ReflectiveMethod >> removeLink: aMetaLink [
+	"When I am not installed anymore, the link went with me. Installing my method would bring an old version back."
+
+	self isInstalled ifFalse: [ ^ self ].
 	(aMetaLink optionCompileOnLinkInstallation or: [ compiledMethod isRealPrimitive ])
 		ifTrue: [ self compileAndInstallCompiledMethod ]
 		ifFalse: [ compiledMethod invalidate ].

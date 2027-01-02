@@ -50,10 +50,13 @@ MetaLinkRegistry >> addMetaLink: aLink forObject: anObject [
 
 { #category : 'permalinks' }
 MetaLinkRegistry >> canReinstallPermaLink: permalink [
-	^ (self hasPermaLinks: permalink link) not
-		or: [ | slotsOrVarsWithPermalink |
-			slotsOrVarsWithPermalink := self slotSourcesAt: permalink slotOrVarClass.
-			slotsOrVarsWithPermalink flattened noneSatisfy: [ :slotOrVar | permalink slotOrVariable == slotOrVar ] ]
+	"A link goes only once on a variable in a class hierarchy. It can go on the same variable for sibling classes that inherit it. The other links of the variable do not matter. The class is compared first because a trait is not in its own hierarchy."
+
+	| class |
+	class := permalink slotOrVarClass.
+	^ (self permaLinksFor: permalink link) noneSatisfy: [ :each |
+		  each slotOrVariable == permalink slotOrVariable and: [
+			  each slotOrVarClass == class or: [ each slotOrVarClass isInClassHierarchyOf: class ] ] ]
 ]
 
 { #category : 'registry access' }

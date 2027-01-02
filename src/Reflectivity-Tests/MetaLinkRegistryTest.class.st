@@ -27,6 +27,25 @@ MetaLinkRegistryTest >> setUp [
 ]
 
 { #category : 'tests' }
+MetaLinkRegistryTest >> testCanReinstallPermaLink [
+	"A slot that already has the permalink of another link can take this one. It cannot take the same link twice."
+
+	| link permaLinkOn |
+	link := MetaLink new.
+	permaLinkOn := [ :slotName |
+		               PermaLink new
+			               link: link;
+			               slotOrVarClass: ReflectivityExamples2;
+			               slotOrVariable: (ReflectivityExamples2 slotNamed: slotName);
+			               yourself ].
+	registry registerPermaLink: (permaLinkOn value: #instVar).
+	self assert: (registry canReinstallPermaLink: (permaLinkOn value: #instVar2)).
+
+	registry registerPermaLink: (permaLinkOn value: #instVar2).
+	self deny: (registry canReinstallPermaLink: (permaLinkOn value: #instVar2))
+]
+
+{ #category : 'tests' }
 MetaLinkRegistryTest >> testPermaLinksForMethod [
 	|plinks|
 	plinks := registry permaLinksForMethod: ReflectivityExamples2Subclass>>#useInstVarInSubclass.
