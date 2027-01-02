@@ -14,6 +14,12 @@ OCIRBuilderTest class >> compilerClass [
 	^ OpalCompiler
 ]
 
+{ #category : 'class initialization' }
+OCIRBuilderTest class >> initialize [
+
+	self deprecatedAliases: { #IRBuilderTest } in: #Pharo14
+]
+
 { #category : 'accessing' }
 OCIRBuilderTest class >> testToPush [
 	^TestToPush

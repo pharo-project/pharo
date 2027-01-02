@@ -45,7 +45,6 @@ BaselineOfGeneralTests >> baseline: spec [
 			package: 'Morphic-Tests';
 			package: 'Morphic-Widgets-FastTable-Tests';
 				package: 'Morphic-Widgets-ColorPicker-Tests';
-			package: 'NECompletion-Tests';
 			package: 'PragmaCollector-Tests';
 			package: 'Rubric-SpecFindReplaceDialog-Tests';
 			package: 'Rubric-Tests';
@@ -59,8 +58,7 @@ BaselineOfGeneralTests >> baseline: spec [
 			package: 'Text-Diff-Tests';
 			package: 'Tool-Diff-Tests';
 			package: 'Tool-ExternalBrowser-Tests';
-			package: 'Tool-Profilers-Tests';
-			package: 'Tool-ImageCleaner-Tests';
+			baseline: 'BasicTools' with: [ spec loads: #( 'Tests' ) ];
 			package: 'Tools-CodeNavigation-Tests';
 			package: 'Tools-Tests';
 			package: 'Zinc-Resource-Meta-Tests';

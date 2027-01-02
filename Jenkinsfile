@@ -291,6 +291,7 @@ def bootstrapImage(){
         isoTesters['StonExtensions'] = { defineIsoTestStage("StonExtensions") }
         isoTesters['ClassParser'] = { defineIsoTestStage("ClassParser") }
         isoTesters['Display'] = { defineIsoTestStage("Display") }
+        isoTesters['BasicTools'] = { defineIsoTestStage("BasicTools") }
         isoTesters['Fonts'] = { defineIsoTestStage("Fonts") }
         isoTesters['Keymapping'] = { defineIsoTestStage("Keymapping") }
         isoTesters['FreeType'] = { defineIsoTestStage("FreeType") }
