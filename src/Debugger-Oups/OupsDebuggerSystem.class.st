@@ -44,13 +44,36 @@ OupsDebuggerSystem >> ensureExceptionIn: aDebugSession [
 			 aDebugSession interruptedContext)
 ]
 
+{ #category : 'error management' }
+OupsDebuggerSystem >> failingSessionForRequest: aDebugRequest originalException: originalException [
+
+	^ [
+		aDebugRequest debugSession
+			name: self signalDebuggerErrorMessage;
+			yourself ]
+		on: Error
+		do: [
+			[
+				| context |
+				context := originalException ifNotNil: [ originalException signalerContext ].
+				(aDebugRequest process
+					newDebugSessionNamed: self signalDebuggerErrorMessage
+					startedAt: context)
+					exception: originalException;
+					yourself ]
+				on: Error
+				do: [ nil ] ]
+]
+
 { #category : 'handle debug requests' }
 OupsDebuggerSystem >> handleDebugRequest: aDebugRequest [
 	"A DebugRequest has been submitted. Ask what to do to the default UIManager. Typically, the UIManager will call back my #openDebuggerOnRequest: method to open a debugger"
 
 	[ self openDebuggerOnRequest: aDebugRequest ]
 		on: Error
-		do: [ self signalDebuggerError: aDebugRequest ]
+		do: [ :error |
+			[ self signalDebuggerError: error forRequest: aDebugRequest ]
+				ensure: [ self suspendDebuggedProcess: aDebugRequest ] ]
 ]
 
 { #category : 'handle debug requests' }
@@ -59,9 +82,28 @@ OupsDebuggerSystem >> handleWarningDebugRequest: aWarningDebugRequest [
 	"A WarningDebugRequest has been submitted. Ask what to do to the default UIManager. Typically, the UIManager will call back my #openDebuggerOnRequest: method to open a debugger"
 
 	[
-	ErrorHandler default handleWarningDebugRequest: aWarningDebugRequest fromDebuggerSystem: self]
+	ErrorHandler default handleWarningDebugRequest: aWarningDebugRequest fromDebuggerSystem: self ]
 		on: Error
-		do: [ self signalDebuggerError: aWarningDebugRequest ]
+		do: [ :error |
+			[ self signalDebuggerError: error forRequest: aWarningDebugRequest ]
+				ensure: [
+					self isInteractive
+						ifTrue: [ self suspendDebuggedProcess: aWarningDebugRequest ] ] ]
+]
+
+{ #category : 'testing' }
+OupsDebuggerSystem >> isInteractive [
+
+	^ SmalltalkImage current isInteractive
+]
+
+{ #category : 'error management' }
+OupsDebuggerSystem >> logEmergencyError: anError forSession: failingSession [
+
+	anError ifNil: [ ^ self ].
+	failingSession
+		ifNotNil: [ failingSession signalDebuggerError: anError ]
+		ifNil: [ DebuggerEmergencyLogger new logError: anError forSession: nil ]
 ]
 
 { #category : 'open debugger' }
@@ -89,11 +131,20 @@ OupsDebuggerSystem >> performPreDebugActionsIn: aDebugRequest [
 { #category : 'error management' }
 OupsDebuggerSystem >> signalDebuggerError: aDebugRequest [
 
-	| failingSession |
-	failingSession := aDebugRequest debugSession
-		                  name: self signalDebuggerErrorMessage;
-		                  yourself.
-	InformativeNotification signal: 'failingSession signalDebuggerError: aDebugRequest exception'
+	self signalDebuggerError: nil forRequest: aDebugRequest
+]
+
+{ #category : 'error management' }
+OupsDebuggerSystem >> signalDebuggerError: anError forRequest: aDebugRequest [
+
+	| failingSession originalException |
+	originalException := [ aDebugRequest exception ] on: Error do: [ nil ].
+	failingSession := self
+		failingSessionForRequest: aDebugRequest
+		originalException: originalException.
+	anError == originalException ifFalse: [
+		self logEmergencyError: anError forSession: failingSession ].
+	self logEmergencyError: originalException forSession: failingSession
 ]
 
 { #category : 'error management' }
@@ -103,7 +154,17 @@ OupsDebuggerSystem >> signalDebuggerErrorMessage [
 
 { #category : 'helpers' }
 OupsDebuggerSystem >> suspendDebuggedProcess: aDebugRequest [
-	aDebugRequest process suspend
+	| process manager |
+	process := aDebugRequest process.
+	manager := self uiManager.
+	manager uiProcess == process ifTrue: [ manager spawnNewProcess ].
+	process suspend
+]
+
+{ #category : 'accessing' }
+OupsDebuggerSystem >> uiManager [
+
+	^ UIManager default
 ]
 
 { #category : 'open debugger' }

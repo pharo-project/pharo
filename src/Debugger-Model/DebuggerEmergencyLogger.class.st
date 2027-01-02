@@ -14,6 +14,17 @@ Class {
 	#tag : 'Core'
 }
 
+{ #category : 'private' }
+DebuggerEmergencyLogger >> contextToLogError: anError forSession: aDebugSession [
+
+	| errorContext |
+	errorContext := [ anError signalerContext ] on: Error do: [ nil ].
+	aDebugSession ifNil: [ ^ errorContext ifNil: [ thisContext ] ].
+	^ (aDebugSession exception == anError or: [ errorContext isNil ])
+		ifTrue: [ aDebugSession interruptedContext ]
+		ifFalse: [ errorContext ]
+]
+
 { #category : 'api' }
 DebuggerEmergencyLogger >> debugError: anError fromSession: aDebugSession [
 
@@ -30,16 +41,20 @@ DebuggerEmergencyLogger >> logError: anError forSession: aDebugSession [
 
 	[
 	Smalltalk
-		logError: errDescription contents
-		inContext: aDebugSession interruptedContext ]
+		logError: errDescription asString
+		inContext: (self contextToLogError: anError forSession: aDebugSession) ]
 		on: Error
 		do: [ :err |
+			| logFailureDescription |
+			logFailureDescription := [ err description ]
+				                         on: Error
+				                         do: [ 'a ' , err class printString ].
 			InformativeNotification signal: (String streamContents: [ :str |
 					 str << 'Cannot log error:'.
 					 str space.
-					 str << anError description.
+					 str << errDescription asString.
 					 str space.
 					 str << 'due to error:'.
 					 str space.
-					 str << err description ]) ]
+					 str << logFailureDescription asString ]) ]
 ]
