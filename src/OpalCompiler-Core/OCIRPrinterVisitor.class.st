@@ -17,10 +17,10 @@ Class {
 OCIRPrinterVisitor >> label: seqNum [
 
 	"add tab and cr since this does not get called within interpretInstruction:"
-	stream cr.  "extra cr just to space out sequences"
+	stream newLine.  "extra cr just to space out sequences"
 	stream nextPutAll: 'label: '.
 	seqNum printOn: stream.
-	stream cr
+	stream newLine
 ]
 
 { #category : 'private' }
@@ -38,7 +38,7 @@ OCIRPrinterVisitor >> visitBlockReturnTop: blockReturnTop [
 { #category : 'visiting' }
 OCIRPrinterVisitor >> visitInstruction: aNode [
 	self visitNode: aNode.
-	stream cr
+	stream newLine
 ]
 
 { #category : 'visiting' }

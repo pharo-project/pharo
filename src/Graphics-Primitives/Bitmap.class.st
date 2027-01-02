@@ -517,9 +517,9 @@ Bitmap >> storeBits: startBit to: stopBit on: aStream [
 					aStream nextPut: (word >> shift bitAnd: 15) asHexDigit.
 					lineWidth := lineWidth + 1].
 			(lineWidth > 100)
-				ifTrue: [aStream cr.
+				ifTrue: [aStream newLine.
 					lineWidth := 0]].
-	lineWidth > 0 ifTrue: [ aStream cr ]
+	lineWidth > 0 ifTrue: [ aStream newLine ]
 ]
 
 { #category : 'filing' }

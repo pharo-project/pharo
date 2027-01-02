@@ -773,16 +773,16 @@ LogicalFont >> pointSize: aNumber [
 LogicalFont >> printOn: aStream [
 	super printOn: aStream.
 	aStream
-		cr;
+		newLine;
 		nextPutAll: ' familyName: ';
 		print: familyName ;
-		cr;
+		newLine;
 		nextPutAll: ' emphasis: ';
 		print: emphasis ;
-		cr;
+		newLine;
 		nextPutAll: ' pointSize: ';
 		print: pointSize ;
-		cr;
+		newLine;
 		nextPutAll: ' realFont: ';
 		print: realFont ;
 		nextPutAll: ' weight: ';

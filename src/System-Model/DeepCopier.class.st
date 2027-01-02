@@ -106,7 +106,7 @@ DeepCopier >> checkDeep [
 							(mm := aClass instVarNames size) > 0
 								ifTrue: [ aClass instSize - mm + 1 to: aClass instSize do: [ :index |
 										((aClass compiledMethodAt: #veryDeepInner:) writesField: index)
-											ifFalse: [ stream cr; tab.
+											ifFalse: [ stream newLine; tab.
 												aClass name printOn: stream.
 												stream space.
 												(aClass allInstVarNames at: index) printOn: stream ] ] ] ] ])

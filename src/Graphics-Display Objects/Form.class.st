@@ -2250,7 +2250,7 @@ Form >> store15To24HexBitsOn:aStream [
 		buf at: (i := i + 1) put: ((word bitShift: -6) bitAnd: 8) asHexDigit.
 		aStream nextPutAll: buf.
 		lineWidth := lineWidth + 12.
-		lineWidth > 100 ifTrue: [ aStream cr. lineWidth := 0 ].
+		lineWidth > 100 ifTrue: [ aStream newLine. lineWidth := 0 ].
 		"#( 31 26 21 15 10 5 )  do:[:startBit | ]"
 	]
 ]
@@ -2270,7 +2270,7 @@ Form >> storeBitsOn:aStream base:anInteger [
 	bits do: [:word |
 		anInteger = 10
 			ifTrue: [aStream space]
-			ifFalse: [aStream crtab: 2].
+			ifFalse: [aStream newLine; tab: 2].
 		word storeOn: aStream base: anInteger]
 ]
 
@@ -2292,17 +2292,17 @@ Form >> storeOn: aStream base: anInteger [
 	self unhibernate.
 	aStream nextPut: $(.
 	aStream nextPutAll: self species name.
-	aStream crtab: 1.
+	aStream newLine; tab: 1.
 	aStream nextPutAll: 'extent: '.
 	self extent printOn: aStream.
-	aStream crtab: 1.
+	aStream newLine; tab: 1.
 	aStream nextPutAll: 'depth: '.
 	self depth printOn: aStream.
-	aStream crtab: 1.
+	aStream newLine; tab: 1.
 	aStream nextPutAll: 'fromArray: #('.
 	self storeBitsOn:aStream base:anInteger.
 	aStream nextPut: $).
-	aStream crtab: 1.
+	aStream newLine; tab: 1.
 	aStream nextPutAll: 'offset: '.
 	self offset printOn: aStream.
 	aStream nextPut: $)

@@ -104,7 +104,7 @@ CharacterBlock >> printOn: aStream [
 				(text at: stringIndex) printOn: aStream].
 	aStream nextPutAll: ' and rectangle '.
 	super printOn: aStream.
-	textLine ifNotNil: [aStream cr; nextPutAll: ' in '.
+	textLine ifNotNil: [aStream newLine; nextPutAll: ' in '.
 				textLine printOn: aStream]
 ]
 

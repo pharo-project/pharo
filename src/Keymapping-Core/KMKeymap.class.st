@@ -175,7 +175,7 @@ KMKeymap >> printOn: aStream [
 		print: self shortcut ;
 		nextPutAll: ' do ' ;
 		print: self action ;
-		cr
+		newLine
 ]
 
 { #category : 'initialization' }
