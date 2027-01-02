@@ -679,3 +679,63 @@ BlockClosureTest >> testValueWithPossibleArgument [
 
 	self assert: (blockWith2Arg valueWithPossibleArgument: 1) equals: {1 . nil}
 ]
+
+{ #category : 'tests - loops' }
+BlockClosureTest >> testWhileFalseKeepsStackDepth [
+	"The block is in a variable: the compiler does not inline the loop"
+
+	| block depths |
+	depths := OrderedCollection new.
+	block := [
+		depths add: (thisContext depthBelow: nil).
+		depths size = 5 ].
+	block whileFalse.
+	self assert: depths size equals: 5.
+	self assert: depths last equals: depths first
+]
+
+{ #category : 'tests - loops' }
+BlockClosureTest >> testWhileFalseWithBlockKeepsStackDepth [
+	"The block is in a variable: the compiler does not inline the loop"
+
+	| block depths turns |
+	depths := OrderedCollection new.
+	turns := 0.
+	block := [
+		depths add: (thisContext depthBelow: nil).
+		depths size = 5 ].
+	self assert: (block whileFalse: [ turns := turns + 1 ]) equals: nil.
+	self assert: depths size equals: 5.
+	self assert: turns equals: 4.
+	self assert: depths last equals: depths first
+]
+
+{ #category : 'tests - loops' }
+BlockClosureTest >> testWhileTrueKeepsStackDepth [
+	"The block is in a variable: the compiler does not inline the loop"
+
+	| block depths |
+	depths := OrderedCollection new.
+	block := [
+		depths add: (thisContext depthBelow: nil).
+		depths size < 5 ].
+	block whileTrue.
+	self assert: depths size equals: 5.
+	self assert: depths last equals: depths first
+]
+
+{ #category : 'tests - loops' }
+BlockClosureTest >> testWhileTrueWithBlockKeepsStackDepth [
+	"The block is in a variable: the compiler does not inline the loop"
+
+	| block depths turns |
+	depths := OrderedCollection new.
+	turns := 0.
+	block := [
+		depths add: (thisContext depthBelow: nil).
+		depths size < 5 ].
+	self assert: (block whileTrue: [ turns := turns + 1 ]) equals: nil.
+	self assert: depths size equals: 5.
+	self assert: turns equals: 4.
+	self assert: depths last equals: depths first
+]
