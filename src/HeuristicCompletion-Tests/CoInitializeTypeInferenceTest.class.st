@@ -69,3 +69,57 @@ CoInitializeTypeInferenceTest >> testInferVariablesWithNoInitializeFindsNoTypes 
 
 	self assert: (types values allSatisfy: [ :e | e isEmpty ])
 ]
+
+{ #category : 'tests' }
+CoInitializeTypeInferenceTest >> testLazyGetterAndByteArrayInferenceHonorsSelector [
+
+	| mockClass itemsMethod types |
+	mockClass := CoMockClass new.
+	mockClass superclass: Object.
+	mockClass instanceVariables: #( items payload ).
+	itemsMethod := CoMockMethod new
+		               source: 'items ^ items ifNil: [ items := OrderedCollection new ]';
+		               methodClass: mockClass;
+		               yourself.
+	itemsMethod ast doSemanticAnalysis.
+	mockClass
+		methodAt: #initialize
+		put: ((CoMockMethod new source: 'initialize super initialize'; yourself)
+			methodClass: mockClass;
+			yourself).
+	mockClass methodAt: #items put: itemsMethod.
+	mockClass
+		methodAt: #payload
+		put: ((CoMockMethod new source: 'payload ^ payload ifNil: [ payload := #[ 1 2 3 ] ]'; yourself)
+			methodClass: mockClass;
+			yourself).
+
+	types := CoTypeInferencer new
+		         inferFrom: mockClass;
+		         variables.
+	self assertCollection: (types at: #items) hasSameElements: { OrderedCollection }.
+	self assertCollection: (types at: #payload) hasSameElements: { ByteArray }
+]
+
+{ #category : 'tests' }
+CoInitializeTypeInferenceTest >> testRecursiveInitializeAndRootSuperDoNotLoopOrCrash [
+
+	| mockClass types |
+	mockClass := CoMockClass new.
+	mockClass instanceVariables: #( count ).
+	mockClass
+		methodAt: #initialize
+		put: ((CoMockMethod new
+				  source: 'initialize
+					super initialize.
+					count := 0.
+					self initialize';
+				  yourself)
+			 methodClass: mockClass;
+			 yourself).
+
+	types := CoTypeInferencer new
+		         inferFrom: mockClass;
+		         variables.
+	self assertCollection: (types at: #count) hasSameElements: { SmallInteger }
+]

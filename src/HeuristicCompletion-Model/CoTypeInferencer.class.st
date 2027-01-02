@@ -13,7 +13,8 @@ Class {
 		'method',
 		'temporaryVariables',
 		'receiverClass',
-		'argumentVariables'
+		'argumentVariables',
+		'visitedMethods'
 	],
 	#category : 'HeuristicCompletion-Model-InitializeInferenceHeuristic',
 	#package : 'HeuristicCompletion-Model',
@@ -84,42 +85,40 @@ CoTypeInferencer >> inferFrom: aClass typeGetters: aBoolean [
 { #category : 'visiting' }
 CoTypeInferencer >> inferMessageReturn: aMessageNode receiverType: type argumentTypes: argumentTypes [
 
-	| lookupClass inferer |
-	lookupClass := aMessageNode receiver isSuperVariable
-		ifTrue: [ method methodClass superclass ]
-		ifFalse: [ type ].
-	method := lookupClass lookupSelector: aMessageNode selector.
-	method ifNil: [ ^ { CoUnknownType new } ].
+	| targetMethod inferer |
+	targetMethod := self lookupTargetMethodFor: aMessageNode on: type.
+	(targetMethod isNil or: [ visitedMethods includes: targetMethod ])
+		ifTrue: [ ^ { CoUnknownType new } ].
 
-	"We only explore n levels and we arrived at the last one.
-	But we only stop if this is not a conditional.
-	"
-	(level <= 0 and: [
-		(#( ifTrue: ifFalse: ifTrue:ifFalse: ifNil: ifNotNil: ifNil:ifNotNil:)
-			includes: aMessageNode selector) not ]) ifTrue: [
-				"When we stop, check fast if the looked-up method has no return, and guess self"
-				^ method ast body lastIsReturn
-					ifTrue: [ { CoUnknownType new } ]
-					ifFalse: [ { type } ] ].
+	(self shouldStopDescendingAt: aMessageNode) ifTrue: [
+		^ targetMethod ast body lastIsReturn
+			ifTrue: [ { CoUnknownType new } ]
+			ifFalse: [ { type } ] ].
 
 	inferer := self class new
 		level: level;
 		arguments: argumentTypes;
-		receiverClass: type.
-	(receiverClass includesBehavior: type)
+		receiverClass: type;
+		visitedMethods: visitedMethods.
+	(receiverClass == type or: [
+		 receiverClass isBehavior and: [ receiverClass includesBehavior: type ] ])
 		ifTrue: [ inferer variables: variables ].
 	^ inferer
-		inferMethod: method;
+		inferMethod: targetMethod;
 		returnType
 ]
 
 { #category : 'inference' }
 CoTypeInferencer >> inferMethod: aMethod [
 
-	method := aMethod.
-	aMethod methodClass allInstVarNames do: [ :each |
-		self ensureTypeOfVariable: each ].
-	method ast acceptVisitor: self
+	(visitedMethods includes: aMethod) ifTrue: [ ^ self ].
+	visitedMethods add: aMethod.
+	[
+		method := aMethod.
+		aMethod methodClass allInstVarNames do: [ :each |
+			self ensureTypeOfVariable: each ].
+		method ast acceptVisitor: self ]
+		ensure: [ visitedMethods remove: aMethod ifAbsent: [ ] ]
 ]
 
 { #category : 'initialization' }
@@ -131,6 +130,7 @@ CoTypeInferencer >> initialize [
 	argumentVariables := Dictionary new.
 	temporaryVariables := Dictionary new.
 	variables := Dictionary new.
+	visitedMethods := IdentitySet new.
 	returnType := OrderedCollection new.
 	returnType add: CoUnknownType new
 ]
@@ -143,6 +143,18 @@ CoTypeInferencer >> level [
 { #category : 'accessing' }
 CoTypeInferencer >> level: anObject [
 	level := anObject
+]
+
+{ #category : 'visiting' }
+CoTypeInferencer >> lookupTargetMethodFor: aMessageNode on: type [
+
+	| lookupClass |
+	lookupClass := aMessageNode receiver isSuperVariable
+		ifTrue: [
+			method ifNotNil: [
+				method methodClass ifNotNil: [ :cls | cls superclass ] ] ]
+		ifFalse: [ type ].
+	^ lookupClass ifNotNil: [ lookupClass lookupSelector: aMessageNode selector ]
 ]
 
 { #category : 'visiting' }
@@ -164,6 +176,14 @@ CoTypeInferencer >> receiverClass: aClass [
 { #category : 'accessing' }
 CoTypeInferencer >> returnType [
 	^ returnType
+]
+
+{ #category : 'testing' }
+CoTypeInferencer >> shouldStopDescendingAt: aMessageNode [
+
+	^ level <= 0 and: [
+		(#( ifTrue: ifFalse: ifTrue:ifFalse: ifNil: ifNotNil: ifNil:ifNotNil: )
+			includes: aMessageNode selector) not ]
 ]
 
 { #category : 'visiting' }
@@ -189,7 +209,7 @@ CoTypeInferencer >> tryInferSelector: aSelector [
 	If the class has no such selector, do nothing."
 
 	| foundMethod |
-	foundMethod := (receiverClass lookupSelector: #initialize).
+	foundMethod := receiverClass lookupSelector: aSelector asSymbol.
 	foundMethod ifNil: [ ^ self ].
 	self inferMethod: foundMethod
 ]
@@ -265,7 +285,9 @@ CoTypeInferencer >> visitInstanceVariableNode: aInstanceVariableNode [
 { #category : 'visiting' }
 CoTypeInferencer >> visitLiteralArrayNode: aLiteralArrayNode [
 
-	^ self visitArrayNode: aLiteralArrayNode
+	^ aLiteralArrayNode isForByteArray
+		ifTrue: [ { ByteArray } ]
+		ifFalse: [ self visitArrayNode: aLiteralArrayNode ]
 ]
 
 { #category : 'visiting' }
@@ -327,7 +349,7 @@ CoTypeInferencer >> visitMethodNode: aMethodNode [
 
 	aMethodNode arguments withIndexDo: [ :each :index |
 		(self ensureTypeOfArgumentVariable: each name)
-			addAll: (arguments at: index)
+			addAll: (arguments at: index ifAbsent: [ { CoUnknownType new } ])
 	].
 	aMethodNode statements do: [ :each |
 		each acceptVisitor: self ].
@@ -372,4 +394,9 @@ CoTypeInferencer >> visitThisContextNode: aThisContextNode [
 CoTypeInferencer >> visitVariableNode: aVariableNode [
 
 	^ self ensureTypeOfVariable: aVariableNode name
+]
+
+{ #category : 'accessing' }
+CoTypeInferencer >> visitedMethods: aSet [
+	visitedMethods := aSet
 ]
