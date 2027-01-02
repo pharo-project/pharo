@@ -16,6 +16,11 @@ Class {
 	#tag : 'Callouts'
 }
 
+{ #category : 'resolving' }
+FFIFunctionResolutionStrategy >> externalFunctionClass [
+	^ TFExternalFunction
+]
+
 { #category : 'testing' }
 FFIFunctionResolutionStrategy >> isApplicableFor: aRequestor [
 	"answers true if function should be resolved using this strategy"

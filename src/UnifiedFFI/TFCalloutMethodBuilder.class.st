@@ -82,23 +82,27 @@ TFCalloutMethodBuilder >> abiConstantFor: aSelector [
 	^ self class abiConstantFor: aSelector
 ]
 
-{ #category : 'private' }
+{ #category : 'private - factory' }
 TFCalloutMethodBuilder >> createFFICalloutLiteralFromSpec: functionSpec [
-	| externalFunction |
+	| externalFunction strategy |
 
-	externalFunction := TFExternalFunction
-		  name: functionSpec functionName
-		  moduleName: self libraryName
-		  parameterTypes:
-		  (functionSpec arguments collect: #tfExternalTypeWithArity)
-		  returnType: functionSpec returnType tfExternalTypeWithArity
-		  fixedArgumentCount: fixedArgumentCount
-		  abi: (self abiConstantFor: calloutAPI callingConvention).
-		  
-	functionResolutionStrategies
+	strategy := functionResolutionStrategies
 		detect: [ :each | each isApplicableFor: self requestor ]
-		ifFound: [ :each | each resolve: externalFunction ].
-		
+		ifNone: [ nil ].
+
+	externalFunction := (strategy
+		ifNil: [ TFExternalFunction ]
+		ifNotNil: [ strategy externalFunctionClass ])
+		name: functionSpec functionName
+		moduleName: self libraryName
+		parameterTypes:
+		(functionSpec arguments collect: #tfExternalTypeWithArity)
+		returnType: functionSpec returnType tfExternalTypeWithArity
+		fixedArgumentCount: fixedArgumentCount
+		abi: (self abiConstantFor: calloutAPI callingConvention).
+
+	strategy ifNotNil: [ :each | each resolve: externalFunction ].
+
 	^ externalFunction
 ]
 

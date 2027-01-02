@@ -13,6 +13,11 @@ Class {
 	#tag : 'Callouts'
 }
 
+{ #category : 'resolving' }
+FFIIndirectFunctionResolution >> externalFunctionClass [
+	^ TFIndirectExternalFunction
+]
+
 { #category : 'testing' }
 FFIIndirectFunctionResolution >> isApplicableFor: aRequestor [
 	^ aRequestor optionAt: #optIndirectCall
@@ -21,9 +26,8 @@ FFIIndirectFunctionResolution >> isApplicableFor: aRequestor [
 { #category : 'resolving' }
 FFIIndirectFunctionResolution >> resolveFunction: anExternalFunction [
 
-	<ignoreNotImplementedSelectors: #( module )>
 	^ (ExternalAddress
-		loadSymbol: anExternalFunction name
-		module: anExternalFunction module)
+		loadSymbol: anExternalFunction functionName
+		module: anExternalFunction moduleName)
 		pointerAt: 1
 ]
