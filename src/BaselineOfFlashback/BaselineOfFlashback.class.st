@@ -21,7 +21,7 @@ BaselineOfFlashback >> baseline: spec [
 			spec baseline: 'CompilerTests' with: [
 				spec
 					className: 'BaselineOfCompiler';
-					loads: #( 'OpalCompiler-Tests' ) ].
+					loads: #( 'AST-Core-Tests' 'OpalCompiler-Tests' ) ].
 
 			"Packages"
 			spec package: 'Flashback-Decompiler'.

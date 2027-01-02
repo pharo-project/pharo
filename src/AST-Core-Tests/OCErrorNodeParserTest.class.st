@@ -18,7 +18,7 @@ OCErrorNodeParserTest >> testFaultyAssigment [
 	self assert: node contents first value equals: 1.
 	self assert: node sourceInterval equals: (1 to: 3).
 	self assert: node errorMessage equals: 'variable expected in assigment'.
-	self assert: node formattedCode equals: ':= 1'
+	self assert: (OCSimpleFormatter format: node) equals: ':=1'
 ]
 
 { #category : 'tests' }
@@ -145,7 +145,7 @@ OCErrorNodeParserTest >> testFaultyBlockUnclosed [
 	self assert: node isEnglobingError.
 	self assert: node isBlockError.
 	self assert: node errorMessage equals: ''']'' expected'.
-	self assert: node formattedCode equals: '[ 1 + 2'
+	self assert: (OCSimpleFormatter format: node) equals: '[1 + 2'
 ]
 
 { #category : 'tests' }
@@ -157,7 +157,7 @@ OCErrorNodeParserTest >> testFaultyBlockUnopeneed [
 	self assert: node isEnglobingError.
 	self assert: node isUnfinishedStatement.
 	self assert: node errorMessage equals: 'Missing opener for closer: ]'.
-	self assert: node formattedCode equals: '1 + 2 ]'
+	self assert: (OCSimpleFormatter format: node) equals: '1 + 2]'
 ]
 
 { #category : 'tests' }
@@ -404,7 +404,7 @@ OCErrorNodeParserTest >> testFaultyLiterabByteArray [
 	self assert: node contents third value equals: 3.
 
 	self assert: node sourceInterval equals: (1 to: 14).
-	self assert: node formattedCode equals: source
+	self assert: (OCSimpleFormatter format: node) withSeparatorsCompacted equals: '#[1 hello 3]'
 ]
 
 { #category : 'tests' }

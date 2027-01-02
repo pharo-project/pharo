@@ -83,6 +83,22 @@ EFLiteralArrayExpressionTest >> testElementThatDoesNotFitStartsANewLine [
 ]
 
 { #category : 'tests' }
+EFLiteralArrayExpressionTest >> testKeepsSourceOfNumbers [
+	| source |
+	source := '#( 1 4r33 16r0F 0.02 2e-2 -1 )'.
+	configurationSelector := #oneSpaceConfiguration.
+	self assert: (self formatExpression: source) equals: source
+]
+
+{ #category : 'tests' }
+EFLiteralArrayExpressionTest >> testKeepsSourceOfSymbols [
+	| source |
+	source := '#( #withnumbersign nonumbersign ''string'' )'.
+	configurationSelector := #oneSpaceConfiguration.
+	self assert: (self formatExpression: source) equals: source
+]
+
+{ #category : 'tests' }
 EFLiteralArrayExpressionTest >> testNoExtraSpaceArroundParenthesis [
 	| source |
 	configurationSelector := #basicConfiguration.

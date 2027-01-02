@@ -255,7 +255,7 @@ def bootstrapImage(){
         isoTesters['SUnit'] = { defineIsoTestStage("SUnit") }
         isoTesters['SystemBenchmark'] = { defineIsoTestStage("SystemBenchmark") }
         isoTesters['Kernel'] = { defineIsoTestStage("Kernel", "\'Kernel-Tests\'  \'Kernel-CodeModel-Tests\'") }
-        isoTesters['Compiler'] = { defineIsoTestStage("Compiler", "\'OpalCompiler-Tests\'  \'DebugInfo-Tests\' \'Kernel-Extended-Tests\' \'Kernel-Tests-WithCompiler\'") }
+        isoTesters['Compiler'] = { defineIsoTestStage("Compiler", "\'AST-Core-Tests\' \'OpalCompiler-Tests\'  \'DebugInfo-Tests\' \'Kernel-Extended-Tests\' \'Kernel-Tests-WithCompiler\'") }
         isoTesters['Equals'] = { defineIsoTestStage("Equals") }
         isoTesters['Files'] = { defineIsoTestStage("Files") }
         isoTesters['Zinc-Character-Encoding'] = { defineIsoTestStage("ZincCharacterEncoding") }

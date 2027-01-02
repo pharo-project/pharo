@@ -2013,7 +2013,7 @@ OCParserTest >> testUnclosedArrayErrorNodeContainsRightValue [
 	| tree |
 	tree := self parseFaultyExpression: '{ faulty parentheses message node'.
 	self assert: tree isParseError.
-	self assert: tree formattedCode equals: '{ faulty parentheses message node'
+	self assert: (OCSimpleFormatter format: tree) equals: '{faulty parentheses message node'
 ]
 
 { #category : 'error testing' }
@@ -2021,7 +2021,7 @@ OCParserTest >> testUnclosedBracketErrorNodeContainsRightValue [
 	| tree |
 	tree := self parseFaultyExpression: '[ faulty parentheses message node'.
 	self assert: tree isEnglobingError.
-	self assert: tree formattedCode equals: '[ faulty parentheses message node'
+	self assert: (OCSimpleFormatter format: tree) equals: '[faulty parentheses message node'
 ]
 
 { #category : 'error testing' }
@@ -2029,7 +2029,7 @@ OCParserTest >> testUnclosedParenthesesErrorNodeContainsRightValue [
 	| tree |
 	tree := self parseFaultyExpression: '( faulty parentheses message node'.
 	self assert: tree isEnglobingError.
-	self assert: tree formattedCode equals: '( faulty parentheses message node'
+	self assert: (OCSimpleFormatter format: tree) equals: '(faulty parentheses message node'
 ]
 
 { #category : 'tests - garbage' }
