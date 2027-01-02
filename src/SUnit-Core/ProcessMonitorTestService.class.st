@@ -90,7 +90,8 @@ Class {
 		'testFailures',
 		'shouldSuspendBackgroundFailures',
 		'shouldFailTestLeavingProcesses',
-		'shouldTerminateProcesses'
+		'shouldTerminateProcesses',
+		'mutex'
 	],
 	#classInstVars : [
 		'shouldFailTestLeavingProcesses',
@@ -103,7 +104,7 @@ Class {
 
 { #category : 'fuel support' }
 ProcessMonitorTestService class >> fuelIgnoredInstanceVariableNames [
-    ^#('forkedProcesses' 'suspendedBackgroundFailures')
+    ^#('forkedProcesses' 'suspendedBackgroundFailures' 'mutex')
 ]
 
 { #category : 'settings' }
@@ -204,9 +205,10 @@ ProcessMonitorTestService >> cleanUpAfterTest [
 	super cleanUpAfterTest.
 
 	shouldTerminateProcesses ifTrue: [
-		self terminateRunningProcesses].
-	forkedProcesses removeAll.
-	testFailures removeAll.
+		self terminateRunningProcesses ].
+	mutex critical: [
+		forkedProcesses removeAll.
+		testFailures removeAll ].
 	self enableBackgroudFailuresSuspension.
 	self useDefaultFailingStrategyForRunningProcesses.
 	self useDefaultTerminationStrategyForRunningProcesses
@@ -312,7 +314,7 @@ ProcessMonitorTestService >> handleException: anException [
 ProcessMonitorTestService >> handleNewProcess: aProcess [
 	super handleNewProcess: aProcess.
 
-	forkedProcesses add: aProcess.
+	mutex critical: [ forkedProcesses add: aProcess ].
 
 	aProcess on: UnhandledException do: [ :err |
 		self handleBackgroundException: err]
@@ -335,6 +337,7 @@ ProcessMonitorTestService >> initialize [
 	self enableBackgroudFailuresSuspension.
 	self useDefaultFailingStrategyForRunningProcesses.
 	self useDefaultTerminationStrategyForRunningProcesses.
+	mutex := Mutex new.
 	forkedProcesses := WeakSet new.
 	testFailures := OrderedIdentityDictionary new
 ]
@@ -347,17 +350,18 @@ ProcessMonitorTestService >> isMainTestProcessFailed [
 { #category : 'testing' }
 ProcessMonitorTestService >> isTestProcessFailed: aProcess [
 
-	^testFailures at: aProcess ifPresent: [ true ] ifAbsent: [ false ]
+	^ mutex critical: [ testFailures at: aProcess ifPresent: [ true ] ifAbsent: [ false ] ]
 ]
 
 { #category : 'controlling' }
 ProcessMonitorTestService >> passBackgroundFailures [
+	| suspendedProcesses |
 	self disableBackgroudFailuresSuspension.
 	self disableProcessesTermination.
 
-	testFailures keys
-		select: [:each | each isSuspended ]
-		thenDo: [:each | each resume ]
+	suspendedProcesses := mutex critical: [
+		testFailures keys select: [ :each | each isSuspended ] ].
+	suspendedProcesses do: [ :each | each resume ]
 ]
 
 { #category : 'controlling' }
@@ -369,13 +373,14 @@ ProcessMonitorTestService >> recordTestFailure: anException [
 		"Do nothing for exceptions during process termination"
 		^self ].
 
-	testFailures at: activeProcess put: anException
+	mutex critical: [ testFailures at: activeProcess put: anException ]
 ]
 
 { #category : 'accessing' }
 ProcessMonitorTestService >> runningProcesses [
 	"Suspended processes are not scheduled and therefore they are not considered as running"
-	^ forkedProcesses reject: [ :each | each isTerminated or: [ each isSuspended ]]
+	^ mutex critical: [
+		forkedProcesses reject: [ :each | each isTerminated or: [ each isSuspended ] ] ]
 ]
 
 { #category : 'accessing' }
@@ -428,7 +433,7 @@ ProcessMonitorTestService >> suspendBackgroundFailure: anException [
 
 { #category : 'accessing' }
 ProcessMonitorTestService >> suspendedBackgroundFailures [
-	^ testFailures associationsSelect: [ :each | each key isSuspended ]
+	^ mutex critical: [ testFailures associationsSelect: [ :each | each key isSuspended ] ]
 ]
 
 { #category : 'accessing' }
@@ -439,14 +444,17 @@ ProcessMonitorTestService >> terminateProcessesAfterTest [
 
 { #category : 'controlling' }
 ProcessMonitorTestService >> terminateRunningProcesses [
-	forkedProcesses do: [:each | each terminate]
+	| processesToTerminate |
+	processesToTerminate := mutex critical: [ forkedProcesses asArray ].
+	processesToTerminate do: [ :each | each terminate ]
 ]
 
 { #category : 'accessing' }
 ProcessMonitorTestService >> testBackgroundFailures [
-	^ testFailures copy
-		removeKey: executionEnvironment mainTestProcess ifAbsent: [ ];
-		yourself
+	^ mutex critical: [
+		testFailures copy
+			removeKey: executionEnvironment mainTestProcess ifAbsent: [ ];
+			yourself ]
 ]
 
 { #category : 'accessing' }

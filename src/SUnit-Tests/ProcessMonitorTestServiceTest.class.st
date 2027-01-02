@@ -510,3 +510,27 @@ ProcessMonitorTestServiceTest >> testSuspendBackgroundWarning [
 	self assert: suspendedError class equals: UnhandledError.
 	self assert: suspendedError exception identicalTo: warning
 ]
+
+{ #category : 'tests' }
+ProcessMonitorTestServiceTest >> testConcurrentHandleNewProcessAndCleanUpAfterTest [
+
+	| done worker workerError |
+	done := Semaphore new.
+	workerError := nil.
+	worker := [
+		[ 50 timesRepeat: [
+			| dummy |
+			dummy := [ ] newProcess.
+			testService handleNewProcess: dummy.
+			Processor yield ] ]
+			on: Error do: [ :ex | workerError := ex ].
+		done signal ] forkAt: Processor activePriority.
+
+	50 timesRepeat: [
+		testService runningProcesses.
+		testService cleanUpAfterTest.
+		Processor yield ].
+
+	done wait.
+	self assert: workerError isNil
+]
