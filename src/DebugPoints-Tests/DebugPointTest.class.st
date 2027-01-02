@@ -271,8 +271,7 @@ DebugPointTest >> testBreakDebugPointOnVariableDetectsNewVariableAccessAfterComp
 		id := aNumber';
 		install.
 	self
-		should: [
-		Smalltalk compiler evaluate: 'DummyTestClass basicNew id2: 42' ]
+		should: [ DummyTestClass basicNew perform: #id2: with: 42 ]
 		raise: Break ] ensure: [ DummyTestClass removeSelector: #id2: ]
 ]
 

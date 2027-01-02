@@ -16,11 +16,12 @@ BaselineOfDebugPoints >> baseline: spec [
 				spec
 					className: #BaselineOfReflectivity;
 					loads: #( 'Reflectivity-Tools' ) ];
-			baseline: 'MorphicWidgets'.
+			baseline: 'MorphicWidgets';
+			baseline: 'Slot' with: [ spec loads: #( 'core' ) ].
 
 		spec
 			package: 'DebugPoints'
-			with: [ spec requires: #( 'Reflectivity' ) ];
+			with: [ spec requires: #( 'Reflectivity' 'Slot' ) ];
 			package: 'DebugPoints-Tools'
 			with: [ spec requires: #( 'DebugPoints' 'ReflectivityTools' 'MorphicWidgets' ) ].
 
