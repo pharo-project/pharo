@@ -37,9 +37,9 @@ MCPatchTest >> testPatchContents [
 MCPatchTest >> testRestoreMocksPreservesMethodTimeStamp [
 
 	| originalStamp freshSnapshot |
-	originalStamp := (MCMockClassA >> #one) timeStamp.
+	originalStamp := (self mockClassA >> #one) timeStamp.
 	freshSnapshot := MCSnapshotResource takeSnapshot.
 	self change: #one toReturn: 2.
 	freshSnapshot updatePackage: self mockPackage.
-	self assert: (MCMockClassA >> #one) timeStamp equals: originalStamp
+	self assert: (self mockClassA >> #one) timeStamp equals: originalStamp
 ]
