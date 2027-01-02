@@ -71,8 +71,6 @@ SDLOSXPlatform >> defaultRendererFlags [
 SDLOSXPlatform >> initPlatformSpecific [
 
 	| sharedApplication |
-	self isRunningInWorkerThread ifTrue: [ ^ self ].
-
 	sharedApplication := ObjCLibrary uniqueInstance sharedApplication.
 	
 	ObjCLibrary uniqueInstance sendMessage: (ObjCLibrary uniqueInstance lookupSelector: 'finishLaunching') to: sharedApplication.
@@ -81,10 +79,4 @@ SDLOSXPlatform >> initPlatformSpecific [
 	
 	self allowTouchpadInertia.
 
-]
-
-{ #category : 'testing' }
-SDLOSXPlatform >> isRunningInWorkerThread [
-
-	^ Smalltalk vm isRunningInWorkerThread
 ]
