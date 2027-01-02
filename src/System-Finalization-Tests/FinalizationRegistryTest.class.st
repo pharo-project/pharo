@@ -147,6 +147,34 @@ FinalizationRegistryTest >> testIntegrityWhenAlreadyRemovedElement [
 	self assert: registry hasIntegrity
 ]
 
+{ #category : 'tests' }
+FinalizationRegistryTest >> testMatchesKeysByIdentityRatherThanEquality [
+
+	| registry keyA keyB finalizerA finalizerB absentRan |
+	registry := FinalizationRegistry new.
+	keyA := String with: $a with: $b.
+	keyB := String with: $a with: $b.
+	self assert: keyA equals: keyB.
+	self deny: keyA identicalTo: keyB.
+
+	finalizerA := ObjectFinalizer receiver: [ ] selector: #value.
+	finalizerB := ObjectFinalizer receiver: [ ] selector: #value.
+	registry add: keyA finalizer: finalizerA.
+	self assert: (registry includes: keyA).
+	self deny: (registry includes: keyB).
+
+	absentRan := false.
+	registry remove: keyB ifAbsent: [ absentRan := true ].
+	self assert: absentRan.
+	self assert: (registry includes: keyA).
+
+	registry add: keyA finalizer: finalizerB.
+	self assert: registry size equals: 2.
+	registry remove: keyA finalizer: finalizerB ifAbsent: [ self fail ].
+	self assert: registry size equals: 1.
+	self assert: (registry ephemeronAtKey: keyA) value identicalTo: finalizerA
+]
+
 { #category : 'helpers' }
 FinalizationRegistryTest >> triggerFinalization [
 

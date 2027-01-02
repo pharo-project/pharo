@@ -28,23 +28,29 @@ WeakAnnouncementSubscription class >> new [
 { #category : 'finalization' }
 WeakAnnouncementSubscription >> finalize [
 
-	announcer removeSubscription: self
+	announcer ifNotNil: [ :ann | ann removeSubscription: self ]
 ]
 
 { #category : 'converting' }
 WeakAnnouncementSubscription >> makeStrong [
 
-	| sub |
-	sub := self subscriber.
-	sub ifNil: [ ^ self error: 'Subscriber is nil, cannot make strong subscription' ].
-
-	self unregister.
-
-	^ self becomeForward: (AnnouncementSubscription new
-		announcer: announcer;
-		action: action asMessageSend;
-		subscriber: sub;
-		announcementClass: announcementClass)
+	| convertBlock |
+	convertBlock := [
+		self class == AnnouncementSubscription
+			ifTrue: [ self ]
+			ifFalse: [
+				| sub |
+				sub := self subscriber.
+				sub ifNil: [ self error: 'Subscriber is nil, cannot make strong subscription' ].
+				self unregister.
+				self becomeForward: (AnnouncementSubscription new
+					announcer: announcer;
+					action: action asMessageSend;
+					subscriber: sub;
+					announcementClass: announcementClass) ] ].
+	^ announcer
+		ifNil: [ convertBlock value ]
+		ifNotNil: [ :ann | ann subscriptions protected: convertBlock ]
 ]
 
 { #category : 'converting' }
@@ -82,8 +88,9 @@ WeakAnnouncementSubscription >> subscriber: anObject [
 { #category : 'finalization' }
 WeakAnnouncementSubscription >> unregister [
 
-	self subscriber ifNotNil: [:sub | 
-		self finalizationRegistry 
-			remove: sub 
-			ifAbsent: ["I will ignore if the subscription has been already removed"]]
+	self subscriber ifNotNil: [ :sub |
+		self finalizationRegistry
+			remove: sub
+			finalizer: self
+			ifAbsent: [ "Ignore if this subscription has already been removed" ] ]
 ]

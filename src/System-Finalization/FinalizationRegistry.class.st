@@ -84,14 +84,17 @@ FinalizationRegistry >> add: anObject finalizer: finalizer [
 
 { #category : 'adding' }
 FinalizationRegistry >> ephemeronAtKey: aKey [
-	
-	^ ephemeronList detect: [ :e | e key = aKey ]
+
+	^ self ephemeronAtKey: aKey ifAbsent: [ NotFound signalFor: aKey ]
 ]
 
 { #category : 'adding' }
 FinalizationRegistry >> ephemeronAtKey: aKey ifAbsent: aBlock [
 
-	^ ephemeronList detect: [ :e | e key = aKey ] ifNone: aBlock
+	| ephemeron |
+	ephemeron := self protected: [
+		ephemeronList detect: [ :e | e key == aKey ] ifNone: [ nil ] ].
+	^ ephemeron ifNil: [ aBlock value ]
 ]
 
 { #category : 'finalization' }
@@ -124,16 +127,15 @@ FinalizationRegistry >> handleErrorsDuring: aBlock [
 
 { #category : 'testing' }
 FinalizationRegistry >> hasIntegrity [
-	"Answer a boolean indicating the receiver looks OK.
-	Assumes that the receiver is not modified while running the check."
+	"Answer a boolean indicating the receiver looks OK."
 
-	^ ephemeronList hasIntegrity
+	^ self protected: [ ephemeronList hasIntegrity ]
 ]
 
 { #category : 'testing' }
 FinalizationRegistry >> includes: aKey [
 
-	^ ephemeronList anySatisfy: [ :e | e key = aKey ]
+	^ self protected: [ ephemeronList anySatisfy: [ :e | e key == aKey ] ]
 ]
 
 { #category : 'initialization' }
@@ -149,14 +151,14 @@ FinalizationRegistry >> initialize [
 
 { #category : 'testing' }
 FinalizationRegistry >> isEmpty [
-		
-	^ ephemeronList isEmpty
+
+	^ self protected: [ ephemeronList isEmpty ]
 ]
 
 { #category : 'accessing' }
 FinalizationRegistry >> keys [
 
-	^ ephemeronList collect: [ :e | e key ]
+	^ self protected: [ ephemeronList collect: [ :e | e key ] ]
 ]
 
 { #category : 'copying' }
@@ -183,11 +185,35 @@ FinalizationRegistry >> remove: aKey [
 ]
 
 { #category : 'adding' }
+FinalizationRegistry >> remove: aKey finalizer: aFinalizer ifAbsent: aBlock [
+
+	| removed |
+	removed := self protected: [
+		| ephemeron |
+		ephemeron := ephemeronList
+			detect: [ :e | e key == aKey and: [ e value == aFinalizer ] ]
+			ifNone: [ nil ].
+		ephemeron isNotNil and: [
+			ephemeronList removeMaybeNotExistingLink: ephemeron link ] ].
+	^ removed
+		ifTrue: [ aKey ]
+		ifFalse: [ aBlock value ]
+]
+
+{ #category : 'adding' }
 FinalizationRegistry >> remove: aKey ifAbsent: aBlock [
 
-	| ephemeron |
-	ephemeron := self ephemeronAtKey: aKey ifAbsent: [ ^ aBlock value ].
-	^ self removeEphemeron: ephemeron
+	| removed |
+	removed := self protected: [
+		| ephemeron |
+		ephemeron := ephemeronList
+			detect: [ :e | e key == aKey ]
+			ifNone: [ nil ].
+		ephemeron isNotNil and: [
+			ephemeronList removeMaybeNotExistingLink: ephemeron link ] ].
+	^ removed
+		ifTrue: [ aKey ]
+		ifFalse: [ aBlock value ]
 ]
 
 { #category : 'adding' }
@@ -199,13 +225,13 @@ FinalizationRegistry >> removeEphemeron: anEphemeron [
 { #category : 'accessing' }
 FinalizationRegistry >> size [
 
-	^ ephemeronList size
+	^ self protected: [ ephemeronList size ]
 ]
 
 { #category : 'accessing' }
 FinalizationRegistry >> values [
 
-	^ ephemeronList collect: [ :e | e value ]
+	^ self protected: [ ephemeronList collect: [ :e | e value ] ]
 ]
 
 { #category : 'enumerating' }
