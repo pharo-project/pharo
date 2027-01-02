@@ -9,11 +9,11 @@ Class {
 { #category : 'writing - low level' }
 CodeExporterV200 >> writeClassDefinition: aClassDefinition [
 
-	writeStream cr.
+	writeStream newLine.
 	writeStream bang.
 	writeStream nextPut: #BehaviorDefinition.
 
-	writeStream cr.
+	writeStream newLine.
 	writeStream nextPut: aClassDefinition
 ]
 

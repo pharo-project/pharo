@@ -42,7 +42,7 @@ CodeExporterV100 >> writeClassCommentOf: aClass [
 { #category : 'writing - low level' }
 CodeExporterV100 >> writeClassDefinition: aClassDefinition [
 
-	writeStream cr.
+	writeStream newLine.
 	writeStream nextPut: aClassDefinition
 ]
 
@@ -73,17 +73,17 @@ CodeExporterV100 >> writeComment: commentString ofClass: aClass stamp: commentSt
 				          nextPutAll: priorSourcePointer printString ]. "Print header"
 
 	writeStream
-		cr;
+		newLine;
 		bang;
 		nextPut: header;
-		cr. "Print comment. If empty, we need to put an empty line anyways to avoid breaking the parser"
+		newLine. "Print comment. If empty, we need to put an empty line anyways to avoid breaking the parser"
 	
 	sourceCodePosition := writeStream position.
 		
 	"Print the source code"
 	writeStream
-		nextPut: (commentString ifEmpty: [ String cr ]);
-		cr.
+		nextPut: (commentString ifEmpty: [ String newLine ]);
+		newLine.
 
 	^ sourceCodePosition
 ]
@@ -124,11 +124,11 @@ CodeExporterV100 >> writeMethodWithClass: methodClass selector: methodSelector s
 		preamble := preamble, ' stamp: ', methodStamp printString ].
 	preamble := preamble, ' prior: ', priorSourcePointer printString.
 	writeStream
-		cr;
-		cr;
+		newLine;
+		newLine;
 		bang;
 		nextPut: preamble;
-		cr.	
+		newLine.	
 
 	sourceCodePosition := writeStream position.
 	
