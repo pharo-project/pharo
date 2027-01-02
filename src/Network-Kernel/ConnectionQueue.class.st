@@ -24,6 +24,26 @@ ConnectionQueue class >> portNumber: anInteger queueLength: queueLength [
 	^ self new initPortNumber: anInteger queueLength: queueLength
 ]
 
+{ #category : 'private' }
+ConnectionQueue >> acceptOneConnection [
+
+	| newConnection |
+	newConnection := [ socket waitForAcceptFor: 10 ]
+		on: ConnectionTimedOut
+		do: [ nil ].
+	newConnection ifNotNil: [
+		newConnection isConnected
+			ifTrue: [ self enqueueOrRejectAcceptedConnection: newConnection ]
+			ifFalse: [ newConnection destroy ] ].
+	self pruneStaleConnections
+]
+
+{ #category : 'private' }
+ConnectionQueue >> closeAndDestroyRejectedSocket: aSocket [
+
+	[ aSocket close ] ensure: [ aSocket destroy ]
+]
+
 { #category : 'public' }
 ConnectionQueue >> connectionCount [
 	"Return an estimate of the number of currently queued connections. This is only an estimate since a new connection could be made, or an existing one aborted, at any moment."
@@ -36,14 +56,54 @@ ConnectionQueue >> connectionCount [
 ConnectionQueue >> destroy [
 	"Terminate the listener process and destroy all sockets in my possesion."
 
+	| listeningSocket queuedConnections |
 	process ifNotNil: [
 		process terminate.
-		process := nil].
+		process := nil ].
+	listeningSocket := socket.
+	socket := nil.
+	listeningSocket ifNotNil: [ listeningSocket destroy ].
+	queuedConnections := accessSema critical: [
+		| old |
+		old := connections.
+		connections := OrderedCollection new.
+		old ].
+	queuedConnections do: [ :s | self closeAndDestroyRejectedSocket: s ]
+]
+
+{ #category : 'private' }
+ConnectionQueue >> enqueueOrRejectAcceptedConnection: newConnection [
+
+	| accepted |
+	accepted := accessSema critical: [
+		connections size < maxQueueLength
+			ifTrue: [
+				connections addLast: newConnection.
+				true ]
+			ifFalse: [ false ] ].
+	accepted
+		ifTrue: [ self changed ]
+		ifFalse: [ self closeAndDestroyRejectedSocket: newConnection ]
+]
+
+{ #category : 'private' }
+ConnectionQueue >> ensureListeningSocket [
+
+	(socket isNotNil and: [ socket isValid ]) ifTrue: [ ^ true ].
 	socket ifNotNil: [
 		socket destroy.
-		socket := nil].
-	connections do: [:s | s destroy].
-	connections := OrderedCollection new
+		socket := nil ].
+	socket := Socket createIfFail: [ ^ false ].
+	[ socket listenOn: portNumber backlogSize: 4 ]
+		on: Error
+		do: [
+			socket destroy.
+			socket := nil.
+			^ false ].
+	socket isValid ifTrue: [ ^ true ].
+	socket destroy.
+	socket := nil.
+	^ false
 ]
 
 { #category : 'public' }
@@ -104,38 +164,11 @@ ConnectionQueue >> isValid [
 { #category : 'private' }
 ConnectionQueue >> listenLoop [
 	"Private! This loop is run in a separate process. It will establish up to maxQueueLength connections on the given port."
-	"Details: When out of sockets or queue is full, retry more frequently, since a socket may become available, space may open in the queue, or a previously queued connection may be aborted by the client, making it available for a fresh connection."
-	"Note: If the machine is disconnected from the network while the server is running, the currently waiting socket will go from 'isWaitingForConnection' to 'unconnected', and attempts to create new sockets will fail. When this happens, delete the broken socket and keep trying to create a socket in case the network connection is re-established. Connecting and disconnecting was tested under PPP on Mac system 8.1. It is not if this will work on other platforms.
 
-	Fixed to not accept the connection if the queue is full (gvc)."
-
-
-	| newConnection |
-
-	socket := Socket newTCP.
-	"We'll accept four simultanous connections at the same time"
-	socket listenOn: portNumber backlogSize: 4.
-	"If the listener is not valid then the we cannot use the
-	BSD style accept() mechanism."
-	socket isValid ifFalse: [^self oldStyleListenLoop].
-	[true] whileTrue: [
-		socket isValid ifFalse: [
-			"socket has stopped listening for some reason"
-			socket destroy.
-			(Delay forMilliseconds: 10) wait.
-			^self listenLoop ].
-		[newConnection := socket waitForAcceptFor: 10]
-			on: ConnectionTimedOut
-			do: [:ex | newConnection := nil].
-		(newConnection isNotNil and: [newConnection isConnected])
-			ifTrue: [(accessSema critical: [connections size < maxQueueLength])
-						ifFalse: [newConnection close. newConnection := nil]]
-			ifFalse: [newConnection := nil].
-		(newConnection isNotNil and: [newConnection isConnected]) ifTrue: [
-			accessSema critical: [connections addLast: newConnection].
-			newConnection := nil.
-			self changed].
-		self pruneStaleConnections]
+	[ true ] whileTrue: [
+		self ensureListeningSocket
+			ifTrue: [ self acceptOneConnection ]
+			ifFalse: [ (Delay forMilliseconds: 10) wait ] ]
 ]
 
 { #category : 'private' }
