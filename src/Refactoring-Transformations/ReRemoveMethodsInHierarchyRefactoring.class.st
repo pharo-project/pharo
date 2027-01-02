@@ -1,13 +1,14 @@
 "
-I am a refactoring for removing a method and those of its subclasses,
- to remove the methods use RBRemoveMethodRefactoring.
+I am a refactoring for removing methods and the ones overriding them in the subclasses.
+
+I add the overrides to the methods to remove, and then I behave like my superclass. The methods that a subclass gets from a trait are not removed: they belong to the trait.
 
 Example
 -------
 Script
 ```
-(RBRemoveHierarchyMethodRefactoring 
-		removeMethods: #(#msg4)
+(ReRemoveMethodsInHierarchyRefactoring
+		selectors: #(#msg4)
 		from: RBSharedPoolForTestData) execute
 ```
 "
@@ -18,30 +19,23 @@ Class {
 	#package : 'Refactoring-Transformations'
 }
 
-{ #category : 'transforming' }
-ReRemoveMethodsInHierarchyRefactoring >> initializeRefactorings [
+{ #category : 'initialization' }
+ReRemoveMethodsInHierarchyRefactoring >> classSelectorMapping: classSelectorMappingList [
 
-	classSelectorMapping keysAndValuesDo: [ :class :selectors |
-		class allSubclasses do: [ :aClass |
-			self remove: selectors in: aClass ] ]
+	super classSelectorMapping: (self withOverridesInSubclasses: classSelectorMappingList)
 ]
 
-{ #category : 'transforming' }
-ReRemoveMethodsInHierarchyRefactoring >> remove: aSelectorsCollection in: aClass [
+{ #category : 'private' }
+ReRemoveMethodsInHierarchyRefactoring >> withOverridesInSubclasses: classSelectorMappingList [
+	"The same method can be found twice, when the list has a method and one of its overrides, but it should be removed only once."
 
-	| containingMethods |
-	containingMethods := aSelectorsCollection select: [ :sel |
-		                     aClass realClass includesSelector: sel ].
-	containingMethods ifNotEmpty: [
-		refactorings add: (ReRemoveMethodsRefactoring
-				 model: self model
-				 selectors: containingMethods
-				 from: aClass) ]
-]
-
-{ #category : 'accessing' }
-ReRemoveMethodsInHierarchyRefactoring >> selectors: aSelectorsCollection from: aClass [
-
-	super selectors: aSelectorsCollection from: aClass.
-	self initializeRefactorings 
+	| pairs |
+	pairs := OrderedCollection new.
+	classSelectorMappingList do: [ :pair |
+		| class |
+		class := self model classObjectFor: pair key.
+		pairs addIfNotPresent: class -> pair value.
+		class allSubclasses do: [ :subclass |
+			(subclass directlyDefinesLocalMethod: pair value) ifTrue: [ pairs addIfNotPresent: subclass -> pair value ] ] ].
+	^ pairs
 ]

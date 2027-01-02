@@ -10,6 +10,26 @@ Class {
 }
 
 { #category : 'tests' }
+StRefactoringPreviewPresenterTest >> testActiveScopeNotInTheScopesOfThePreview [
+
+	| activeScope oldActiveScope changes change presenter |
+	oldActiveScope := ScopesManager activeScope.
+	activeScope := RBPackageEnvironment packageName: 'Kernel'.
+	changes := ReChangeManager changeFactory compositeRefactoryChangeNamed: 'testing'.
+	change := changes compile: 'newMethod ^ 1' in: ReChangeMock.
+	[
+		ScopesManager addScope: activeScope.
+		ScopesManager activeScope: activeScope.
+		presenter := StRefactoringPreviewPresenter withChanges: changes scopes: { (RBClassEnvironment classes: { ReChangeMock }) }.
+		presenter updateGlobalActiveScope.
+
+		self assert: (presenter isChangeSelected: change).
+		self assert: ScopesManager activeScope equals: activeScope ] ensure: [
+			ScopesManager removeScope: activeScope.
+			ScopesManager activeScope: oldActiveScope ]
+]
+
+{ #category : 'tests' }
 StRefactoringPreviewPresenterTest >> testVariableRenameDependentChangeCannotBeSelected [
 
     | changes renameChange methodChanges methodChange scope presenter |
