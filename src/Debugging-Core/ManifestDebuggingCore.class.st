@@ -13,5 +13,5 @@ Class {
 ManifestDebuggingCore class >> manuallyResolvedDependencies [
 
 	<ignoreForCoverage>
-	^ #(#'Collections-Streams' #'Collections-Abstract' #'OpalCompiler-Core' #'System-NumberPrinting' #'AST-Core' #DebugInfo #'Kernel-BytecodeEncoders')
+	^ #(#'Collections-Streams' #'Collections-Abstract' #'OpalCompiler-Core' #'System-NumberPrinting' #'AST-Core' #DebugInfo)
 ]
