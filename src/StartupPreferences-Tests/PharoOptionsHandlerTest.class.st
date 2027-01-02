@@ -114,6 +114,20 @@ PharoOptionsHandlerTest >> testCanHandleNoDefaultPreferences [
 ]
 
 { #category : 'tests' }
+PharoOptionsHandlerTest >> testCanHandleNoDefaultPreferencesInAnyPosition [
+
+	#(
+		( 'eval' '--no-default-preferences' '1+1' )
+		( 'eval' '1+1' '--no-default-preferences' )
+	) do: [ :arguments |
+		| handler |
+		handler := PharoOptionsHandler forArguments: arguments.
+		self assert: handler isOmittingPreferences.
+		self deny: handler isOverridingPreferences.
+		self assert: handler filteredArguments equals: #( 'eval' '1+1' ) ]
+]
+
+{ #category : 'tests' }
 PharoOptionsHandlerTest >> testCanHandlePreferencesFile [
 
 	| arguments handler |
@@ -125,6 +139,46 @@ PharoOptionsHandlerTest >> testCanHandlePreferencesFile [
 	self assert: handler isOverridingPreferences.
 	self assert: handler preferencesFile basename equals: 'prefs.file'.
 	self assert: handler filteredArguments equals: #('foo' '--help')
+]
+
+{ #category : 'tests' }
+PharoOptionsHandlerTest >> testCanHandleSpaceSeparatedAndNonFirstPreferencesFile [
+
+	| handler |
+	handler := PharoOptionsHandler forArguments: #( '--preferences-file' 'prefs.file' 'eval' '1+1' ).
+	self deny: handler isOmittingPreferences.
+	self assert: handler isOverridingPreferences.
+	self assert: handler preferencesFile basename equals: 'prefs.file'.
+	self assert: handler filteredArguments equals: #( 'eval' '1+1' ).
+
+	handler := PharoOptionsHandler forArguments: #( 'eval' '--preferences-file' 'dir/my=prefs.st' '1+1' ).
+	self assert: handler isOverridingPreferences.
+	self assert: handler preferencesFile basename equals: 'my=prefs.st'.
+	self assert: handler filteredArguments equals: #( 'eval' '1+1' ).
+
+	handler := PharoOptionsHandler forArguments: #( 'eval' '--preferences-file=dir/my=prefs.st' '1+1' ).
+	self assert: handler isOverridingPreferences.
+	self assert: handler preferencesFile basename equals: 'my=prefs.st'.
+	self assert: handler filteredArguments equals: #( 'eval' '1+1' ).
+
+	self
+		should: [ (PharoOptionsHandler forArguments: #( '--preferences-file' )) preferencesFile ]
+		raise: Error.
+	self
+		should: [ (PharoOptionsHandler forArguments: #( '--preferences-file=' )) preferencesFile ]
+		raise: Error.
+	self
+		should: [
+			(PharoOptionsHandler forArguments: #( '--preferences-file' '--no-default-preferences' 'eval' '1+1' ))
+				preferencesFiles ]
+		raise: Error.
+	self
+		assert: (PharoOptionsHandler forArguments: #( '--preferences-file' '--no-default-preferences' 'eval' '1+1' )) filteredArguments
+		equals: #( 'eval' '1+1' ).
+
+	handler := PharoOptionsHandler forArguments: #( '--preferences-file' 'first.st' '--preferences-file=second.st' 'eval' '1+1' ).
+	self assert: (handler preferencesFiles collect: #basename) equals: #( 'first.st' 'second.st' ).
+	self assert: handler filteredArguments equals: #( 'eval' '1+1' )
 ]
 
 { #category : 'tests' }

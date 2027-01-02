@@ -205,6 +205,12 @@ StartupPreferencesLoader class >> preferencesGeneralFolder [
 ]
 
 { #category : 'private' }
+StartupPreferencesLoader class >> preferencesImageFolder [
+
+	^ self signalLoadingErrorIfNoFolderDuring: [ FileLocator imageDirectory resolve ]
+]
+
+{ #category : 'private' }
 StartupPreferencesLoader class >> preferencesVersionFolder [
 
 	^ self signalLoadingErrorIfNoFolderDuring: [ SettingsManager preferencesVersionFolder ]
@@ -352,7 +358,7 @@ StartupPreferencesLoader >> addAtStartupInGeneralPreferenceFolder: aCollection n
 StartupPreferencesLoader >> addAtStartupInImageDirectory:  aCollection [
 	self
 		addAtStartup: aCollection
-		inDirectory: FileSystem workingDirectory
+		inDirectory: self preferencesImageFolder
 		named: self class startupScriptName
 ]
 
@@ -460,6 +466,12 @@ StartupPreferencesLoader >> preferencesGeneralFolder [
 ]
 
 { #category : 'utilities' }
+StartupPreferencesLoader >> preferencesImageFolder [
+
+	^ self class preferencesImageFolder
+]
+
+{ #category : 'utilities' }
 StartupPreferencesLoader >> preferencesVersionFolder [
 
 	^ self class preferencesVersionFolder
@@ -495,7 +507,7 @@ StartupPreferencesLoader >> removeAllScriptsFromPreferencesVersionDirectory [
 
 { #category : 'cleaning' }
 StartupPreferencesLoader >> removeScriptFromImageDirectory [
-	(FileSystem workingDirectory / self class startupScriptName) delete
+	(self preferencesImageFolder / self class startupScriptName) ensureDelete
 ]
 
 { #category : 'startup loading' }

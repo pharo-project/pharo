@@ -74,9 +74,11 @@ StartupPreferencesHandler >> lookInGeneralPreferencesFolder [
 { #category : 'actions' }
 StartupPreferencesHandler >> lookInImageFolder [
 
-	^ self
-		lookInFolder: FileSystem workingDirectory
-		forFilesMatching: StartupPreferencesLoader startupScriptName
+	^ self preferencesLoaderClass preferencesImageFolder
+		ifNotNil: [ :folder |
+			self
+				lookInFolder: folder
+				forFilesMatching: self preferencesLoaderClass startupScriptName ]
 ]
 
 { #category : 'actions' }
@@ -98,4 +100,10 @@ StartupPreferencesHandler >> perform [
 		each value ifNotNil: [ :res |  results addAll: res ]
 	].
 	^ results
+]
+
+{ #category : 'accessing' }
+StartupPreferencesHandler >> preferencesLoaderClass [
+
+	^ StartupPreferencesLoader
 ]
