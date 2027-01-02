@@ -167,6 +167,19 @@ TextDiffBuilderTest >> testIfSequence6 [
 ]
 
 { #category : 'tests' }
+TextDiffBuilderTest >> testPrintAddsALineEndingOnlyWhenMissing [
+
+	{
+		String cr.
+		String lf.
+		String crlf } do: [ :lineEnding |
+			| printed |
+			printed := Text streamContents: [ :stream | TextDiffBuilder new print: 'line' , lineEnding withAttributes: #(  ) on: stream ].
+			self assert: printed string equals: 'line' , lineEnding ].
+	self assert: (Text streamContents: [ :stream | TextDiffBuilder new print: 'line' withAttributes: #(  ) on: stream ]) string equals: 'line' , String newLine
+]
+
+{ #category : 'tests' }
 TextDiffBuilderTest >> testSameSequence [
 
 	| patch |

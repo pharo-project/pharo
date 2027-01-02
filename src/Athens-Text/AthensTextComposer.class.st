@@ -50,7 +50,7 @@ AthensTextComposer >> scan: aText for: scanner [
 		scanner setAttributes: values.
 		start to: stop do: [:i |  | ch |
 			ch := text at: i.
-			ch = Character cr
+			(CharacterSet crlf includes: ch)
 				ifTrue: [
 					scanner endLine: i - 1.
 					scanner newLine: i + 1 ]

@@ -57,6 +57,15 @@ TextLineEndingsTest >> testDecoratedTextConversionNoLF [
 ]
 
 { #category : 'tests' }
+TextLineEndingsTest >> testMixedLineEndings [
+
+	| text |
+	text := ('one' , String cr , 'two' , String lf , 'three' , String crlf , 'four') asText.
+
+	self assert: text withInternalLineEndings string equals: (String newLine join: #( 'one' 'two' 'three' 'four' ))
+]
+
+{ #category : 'tests' }
 TextLineEndingsTest >> testSimpleTextConversionCrLF [
 
 	| string newText |
