@@ -136,6 +136,19 @@ ClySearchDialogTest >> testClosingTheDialogGivesTheFocusBackToTheBrowser [
 ]
 
 { #category : 'tests' }
+ClySearchDialogTest >> testClosingTheDialogRemovesItsSubscriptions [
+
+	| windows numbersOfSubscriptions |
+	self openBrowserInTab.
+	windows := browser ownerChain select: [ :each | each isSystemWindow ].
+	self assert: windows size equals: 2.
+	numbersOfSubscriptions := windows collect: [ :each | each announcer numberOfSubscriptions ].
+	self prepare: self findClassCommand andDo: [ dialog close ].
+
+	self assert: (windows collect: [ :each | each announcer numberOfSubscriptions ]) equals: numbersOfSubscriptions
+]
+
+{ #category : 'tests' }
 ClySearchDialogTest >> testClosingTheTabOfTheBrowserClosesTheDialog [
 
 	self openBrowserInTab.
