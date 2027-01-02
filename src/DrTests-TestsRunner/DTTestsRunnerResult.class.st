@@ -164,13 +164,13 @@ DTTestsRunnerResult >> summarizeInfo [
 			s
 				print: self testResults passed size;
 				<< ' passed';
-				cr;
+				newLine;
 				print: self testResults failures size;
 				<< ' failures';
-				cr;
+				newLine;
 				print: self testResults errors size;
 				<< ' errors';
-				cr;
+				newLine;
 				print: self testResults skipped size;
 				<< ' skipped' ]
 ]
