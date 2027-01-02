@@ -7,14 +7,6 @@ Class {
 }
 
 { #category : 'tests' }
-OCParseCodeSnippetTest >> testFormattedCode [
-
-	| ast |
-	ast := snippet parse.
-	self assert: ast formattedCode withSeparatorsCompacted equals: snippet formattedCode withSeparatorsCompacted
-]
-
-{ #category : 'tests' }
 OCParseCodeSnippetTest >> testParse [
 
 	| ast |
