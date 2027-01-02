@@ -113,6 +113,13 @@ MCCacheRepository >> initialize [
 	cacheEnabled := true
 ]
 
+{ #category : 'accessing' }
+MCCacheRepository >> sourceDirectories [
+	"My folder keeps copies of packages of other repositories. It is not where their sources are"
+
+	^ #(  )
+]
+
 { #category : 'storing' }
 MCCacheRepository >> storeVersion: aVersion [
 
@@ -128,13 +135,6 @@ MCCacheRepository >> useDirectory: aFolder during: aBlock [
 	[
 	self directory: aFolder.
 	aBlock value ] ensure: [ self directory: oldDirectory ]
-]
-
-{ #category : 'accessing' }
-MCCacheRepository >> sourceDirectories [
-	"My folder keeps copies of packages of other repositories. It is not where their sources are"
-
-	^ #(  )
 ]
 
 { #category : 'interface' }

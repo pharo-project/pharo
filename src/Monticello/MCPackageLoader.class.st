@@ -165,6 +165,13 @@ MCPackageLoader >> installSnapshot: aSnapshot [
 
 ]
 
+{ #category : 'private' }
+MCPackageLoader >> isProvided: aName [
+	"The names of the system are looked up one by one, because copying all of them is slow when there are few definitions to load."
+
+	^ (self provisions includes: aName) or: [ self class environment includesKey: aName asSymbol ]
+]
+
 { #category : 'public' }
 MCPackageLoader >> load [
 
@@ -222,7 +229,7 @@ MCPackageLoader >> orderedAdditions [
 
 { #category : 'private' }
 MCPackageLoader >> provisions [
-	^ provisions ifNil: [provisions := Set withAll: Smalltalk globals keys]
+	^ provisions ifNil: [provisions := Set new]
 ]
 
 { #category : 'patch ops' }
@@ -251,7 +258,7 @@ MCPackageLoader >> replaceRemovalsOfMovedDefinitions [
 MCPackageLoader >> sorterForItems: aCollection [
 	| sorter |
 	sorter := MCDependencySorter items: aCollection.
-	sorter addExternalProvisions: self provisions.
+	sorter addExternalProvisions: (sorter externalRequirements select: [ :requirement | self isProvided: requirement ]).
 	^ sorter
 ]
 

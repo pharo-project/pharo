@@ -257,6 +257,36 @@ MCPackageLoaderTest >> testRemovalWinsOverModificationOfTheSameDefinition [
 	self deny: (testingEnvironment hasClassNamed: self movedClassName)
 ]
 
+{ #category : 'tests' }
+MCPackageLoaderTest >> testValidateWarnsOnlyAboutMissingClasses [
+
+	| warnings |
+	warnings := OrderedCollection new.
+	loader
+		addDefinition: (MCMethodDefinition
+			 className: #Object
+			 selector: #mcMockLoadable
+			 category: 'mock'
+			 timeStamp: ''
+			 source: 'mcMockLoadable');
+		addDefinition: (MCMethodDefinition
+			 className: #MCMockMissingClass
+			 selector: #mcMockUnloadable
+			 category: 'mock'
+			 timeStamp: ''
+			 source: 'mcMockUnloadable').
+
+	[ loader validate ]
+		on: Warning
+		do: [ :warning |
+			warnings add: warning messageText.
+			warning resume ].
+
+	self assert: warnings size equals: 1.
+	self assert: (warnings first includesSubstring: 'MCMockMissingClass>>#mcMockUnloadable').
+	self deny: (warnings first includesSubstring: 'mcMockLoadable')
+]
+
 { #category : 'helpers' }
 MCPackageLoaderTest >> withoutClassInstanceVariables: aClassDefinition [
 
