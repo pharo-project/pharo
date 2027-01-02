@@ -145,7 +145,7 @@ TraitFluidClassDefinitionPrinterTest >> testMetaclassWithTrait [
 TraitFluidClassDefinitionPrinterTest >> testMultiPools [
 
 	self assert: (self forClass: MockClassWithPools) equals: 'Object << #MockClassWithPools
-	sharedPools: { MockPool . MockPool2 };
+	sharedPools: { TraitMockPool . TraitMockPool2 };
 	tag: ''Mocks'';
 	package: ''Traits-Tests'''
 ]

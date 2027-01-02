@@ -45,7 +45,7 @@ TraitLegacyPharoClassDefinitionPrinterTest >> testMultiPools [
 		equals: 'Object subclass: #MockClassWithPools
 	instanceVariableNames: ''''
 	classVariableNames: ''''
-	poolDictionaries: ''MockPool MockPool2''
+	poolDictionaries: ''TraitMockPool TraitMockPool2''
 	category: ''Traits-Tests-Mocks'''
 ]
 

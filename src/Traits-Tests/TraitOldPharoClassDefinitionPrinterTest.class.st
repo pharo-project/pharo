@@ -35,7 +35,7 @@ TraitOldPharoClassDefinitionPrinterTest >> testMultiPools [
 	self assert: (self forClass: MockClassWithPools) equals: 'Object subclass: #MockClassWithPools
 	instanceVariableNames: ''''
 	classVariableNames: ''''
-	poolDictionaries: ''MockPool MockPool2''
+	poolDictionaries: ''TraitMockPool TraitMockPool2''
 	package: ''Traits-Tests-Mocks'''
 ]
 

@@ -5,8 +5,8 @@ Class {
 	#name : 'MockClassWithPools',
 	#superclass : 'Object',
 	#pools : [
-		'MockPool',
-		'MockPool2'
+		'TraitMockPool',
+		'TraitMockPool2'
 	],
 	#category : 'Traits-Tests-Mocks',
 	#package : 'Traits-Tests',
