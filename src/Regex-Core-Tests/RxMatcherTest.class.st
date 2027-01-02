@@ -85,6 +85,25 @@ RxMatcherTest >> runRegex: anArray [
 			]
 ]
 
+{ #category : 'tests - extensions' }
+RxMatcherTest >> testAlternativeOfNegatedCharSets [
+
+	self
+		assert: ('aa' matchesRegex: '[^AB]*|[^ab]*');
+		assert: ('aa' matchesRegex: '[^ab]*|[^AB]*');
+		assert: ('aa' matchesRegex: '[^A]*|[^a]*');
+		assert: ('aa' matchesRegex: '[^AB]+|[^ab]+');
+		assert: ('aa' matchesRegex: '[^AB][^AB]|[^ab]*');
+		assert: ('aa' matchesRegex: '([^AB]*)|([^ab]*)');
+		assert: ('A' matchesRegex: '[^ABC]+|[^BCD]+');
+		assert: ('D' matchesRegex: '[^ABC]+|[^BCD]+');
+		deny: ('B' matchesRegex: '[^ABC]+|[^BCD]+');
+		deny: ('C' matchesRegex: '[^ABC]+|[^BCD]+');
+		assert: ('aX' matchesRegex: '[^A]?[^a]');
+		deny: ('a' matchesRegexIgnoringCase: '[^A]|[^a]');
+		assert: ('b' matchesRegexIgnoringCase: '[^A]|[^a]')
+]
+
 { #category : 'tests - protocol' }
 RxMatcherTest >> testCaseInsensitive [
 	| matcher |

@@ -89,7 +89,7 @@ RxMatchOptimizer >> initialize: aRegex ignoreCase: aBoolean [
 
 	ignoreCase := aBoolean.
 	prefixes := Set new: 10.
-	nonPrefixes := Set new: 10.
+	nonPrefixes := nil.
 	conditions := Set new: 3.
 	methodPredicates := Set new: 3.
 	nonMethodPredicates := Set new: 3.
@@ -155,7 +155,7 @@ RxMatchOptimizer >> nonPredicateTester [
 RxMatchOptimizer >> nonPrefixTester [
 
 	| np nonPrefixChar |
-	nonPrefixes isEmpty ifTrue: [^nil].
+	(nonPrefixes isNil or: [ nonPrefixes isEmpty ]) ifTrue: [ ^ nil ].
 	np := self optimizeSet: nonPrefixes. "also allows copying closures"
 	^np size = 1 "might be be pretty common case"
 		ifTrue:
@@ -245,12 +245,20 @@ RxMatchOptimizer >> syntaxCharSet: charSetNode [
 	"All these (or none of these) characters is the prefix."
 
 	charSetNode isNegated
-		ifTrue: [nonPrefixes addAll: (charSetNode enumerableSetIgnoringCase: ignoreCase)]
-		ifFalse: [prefixes addAll: (charSetNode enumerableSetIgnoringCase: ignoreCase)].
-	charSetNode hasPredicates ifTrue:
-			[charSetNode isNegated
-				ifTrue: [nonPredicates addAll: charSetNode predicates]
-				ifFalse: [predicates addAll: charSetNode predicates]]
+		ifTrue: [
+			| excluded |
+			excluded := charSetNode enumerableSetIgnoringCase: ignoreCase.
+			excluded isNotEmpty ifTrue: [
+				nonPrefixes
+					ifNil: [ nonPrefixes := excluded ]
+					ifNotNil: [
+						nonPrefixes := nonPrefixes intersection: excluded.
+						nonPrefixes isEmpty ifTrue: [ conditions add: #any ] ] ] ]
+		ifFalse: [ prefixes addAll: (charSetNode enumerableSetIgnoringCase: ignoreCase) ].
+	charSetNode hasPredicates ifTrue: [
+		charSetNode isNegated
+			ifTrue: [ nonPredicates addAll: charSetNode predicates ]
+			ifFalse: [ predicates addAll: charSetNode predicates ] ]
 ]
 
 { #category : 'double dispatch' }
