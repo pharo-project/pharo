@@ -50,6 +50,7 @@ TKTWorkerPool >> getAvailableWorker [
 			self size < poolMaxSize
 				ifTrue: [ self newWorker ]
 				ifFalse: [ freeWorkers next ] ].
+	worker ensureIsWorking.
 	^ worker
 ]
 

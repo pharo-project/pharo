@@ -65,6 +65,24 @@ TKTWorkerPoolTest >> testReturnWorkerAfterAHandledError [
 ]
 
 { #category : 'tests' }
+TKTWorkerPoolTest >> testReturnWorkerAfterProcessTermination [
+
+	| pool started process |
+	pool := TKTWorkerPool new.
+	pool poolMaxSize: 4.
+	started := Semaphore new.
+	pool start.
+	[
+		pool schedule: [ started signal. Semaphore new wait ].
+		self deny: (started waitTimeoutSeconds: 2).
+		process := pool workers anyOne process process.
+		process terminate.
+		self assert: process isTerminated.
+		self assert: ((pool future: [ 42 ]) synchronizeTimeout: 2 seconds) equals: 42
+	] ensure: [ pool stop ]
+]
+
+{ #category : 'tests' }
 TKTWorkerPoolTest >> testWorkerPoolCretesWorkersWhenExecutingATask [
 	| pool |
 	pool := TKTWorkerPool new.
