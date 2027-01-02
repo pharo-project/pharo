@@ -16,7 +16,8 @@ Class {
 
 { #category : 'testing' }
 TCPSocketTest >> expectedFailures [
-	"The stock VM passes testLingerOption on Windows. See pharo-project/pharo-vm#1247."
+	"On Windows, the stock VM reads the two fields of struct linger as one integer.
+	The same integer can return even when the timeout is zero. See pharo-project/pharo-vm#1247."
 
 	OSPlatform current isWindows ifTrue: [ ^ super expectedFailures ].
 	^ super expectedFailures copyWith: #testLingerOption
@@ -83,9 +84,9 @@ TCPSocketTest >> testDataSending [
 TCPSocketTest >> testLingerOption [
 
 	clientSocket := Socket newTCP.
-	clientSocket setOption: 'SO_LINGER' value: 5.
+	self assert: (clientSocket setOption: 'SO_LINGER' value: 5) equals: #( 0 5 ).
 	self assert: (clientSocket getOption: 'SO_LINGER') equals: #( 0 5 ).
-	clientSocket setOption: 'SO_LINGER' value: 0.
+	self assert: (clientSocket setOption: 'SO_LINGER' value: 0) equals: #( 0 0 ).
 	self assert: (clientSocket getOption: 'SO_LINGER') equals: #( 0 0 )
 ]
 
@@ -112,18 +113,20 @@ TCPSocketTest >> testLocalPort [
 
 { #category : 'tests' }
 TCPSocketTest >> testReceiveBufferSizeWithHexadecimalValue [
-	"The OS can adjust the buffer size. Compare two requests for the same size."
+	"Check the value that the VM parsed. The OS can adjust the buffer size."
 
 	<expectedFailure>
-	| decimalSize hexadecimalSize |
 	clientSocket := Socket newTCP.
-	serverSocket := Socket newTCP.
-	self assert: (clientSocket setOption: 'SO_RCVBUF' value: 2048) first equals: 0.
-	self assert: (serverSocket setOption: 'SO_RCVBUF' value: '0x800') first equals: 0.
-	decimalSize := clientSocket getOption: 'SO_RCVBUF'.
-	hexadecimalSize := serverSocket getOption: 'SO_RCVBUF'.
-	self assert: decimalSize first equals: 0.
-	self assert: hexadecimalSize equals: decimalSize
+	self assert: (clientSocket setOption: 'SO_RCVBUF' value: '0x800') equals: #( 0 2048 )
+]
+
+{ #category : 'tests' }
+TCPSocketTest >> testReceiveBufferSizeWithMoreThanFourDigits [
+	"The stock VM converts at most four characters. See pharo-project/pharo-vm#1247."
+
+	<expectedFailure>
+	clientSocket := Socket newTCP.
+	self assert: (clientSocket setOption: 'SO_RCVBUF' value: 65536) equals: #( 0 65536 )
 ]
 
 { #category : 'tests' }
