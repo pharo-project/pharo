@@ -124,7 +124,7 @@ TFExternalAsyncCall >> heldByTheCallersOf: aContext [
 	context := aContext sender.
 	[ context isNil ] whileFalse: [
 		held add: context receiver.
-		1 to: context stackPtr do: [ :index | held add: (context at: index) ].
+		1 to: context stackPtr do: [ :stackIndex | held add: (context at: stackIndex) ].
 		context := context sender ].
 	^ held
 ]
