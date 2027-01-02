@@ -41,6 +41,13 @@ TFPooledExternalAsyncCall >> initialize [
 ]
 
 { #category : 'private - semaphore' }
+TFPooledExternalAsyncCall >> newSemaphore [
+	"For the pool, in the place of one that an abandoned callout keeps"
+
+	^ TFExternalSemaphore new
+]
+
+{ #category : 'private - semaphore' }
 TFPooledExternalAsyncCall >> registerSemaphore [
 ]
 

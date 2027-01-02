@@ -80,6 +80,44 @@ TFFunctionCallTest >> testCallbackInSingleFunction [
 ]
 
 { #category : 'tests' }
+TFFunctionCallTest >> testCalloutOfATerminatedProcessDoesNotEndTheNextOne [
+	"A process terminated while it waits for a callout leaves the callout with the worker. The next one
+	must wait for its own end, and not be woken by the end of the one that was left."
+
+	| waiter answer duration |
+	runner class = TFWorker ifFalse: [ ^ self skip ].
+
+	waiter := [ self longCallout: 1 ] forkAt: Processor activePriority + 1.
+	waiter terminate.
+	duration := [ answer := self longCallout: 1 ] timeToRun.
+
+	self assert: answer equals: 1.
+	"one second for the callout that was left, one for this one"
+	self assert: duration >= 1900 milliSeconds
+]
+
+{ #category : 'tests' }
+TFFunctionCallTest >> testCalloutOfATerminatedProcessKeepsWhatItsCallerHolds [
+	"The function of a callout may still write into the caller's memory after the caller is gone."
+
+	| waiter reference |
+	runner class = TFWorker ifFalse: [ ^ self skip ].
+
+	reference := WeakArray new: 1.
+	waiter := [ | buffer |
+		buffer := ByteArray new: 16.
+		reference at: 1 put: buffer.
+		self longCallout: 1.
+		buffer size ] forkAt: Processor activePriority + 1.
+	waiter terminate.
+	Smalltalk garbageCollect.
+
+	self assert: (reference at: 1) isNotNil.
+	"after the callout that was left"
+	self assert: self shortCallout equals: 42
+]
+
+{ #category : 'tests' }
 TFFunctionCallTest >> testCallingFunctionWithW64CallingConvention [
 
 	| fun returnValue |
