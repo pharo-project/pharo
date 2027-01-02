@@ -135,10 +135,16 @@ MessageTally class >> defaultPollPeriod: numberOfMilliseconds [
 { #category : 'examples' }
 MessageTally class >> example [
 
+	^ self exampleInWorld: self currentWorld
+]
+
+{ #category : 'examples' }
+MessageTally class >> exampleInWorld: aWorld [
+
 	[1000 timesRepeat: [3.14159 printString. Processor yield]] fork.
 	[1000 timesRepeat: [20 factorial. Processor yield]] fork.
 	[1000 timesRepeat: [20 factorial. Processor yield]] fork.
-	MessageTally spyAllOn: [ (Delay forMilliseconds: 100) wait]
+	^ self spyAllOn: [ (Delay forMilliseconds: 100) wait ] cutoff: 1 inWorld: aWorld
 ]
 
 { #category : 'examples' }
@@ -156,6 +162,14 @@ MessageTally class >> spyAllOn: aBlock [
 
 { #category : 'spying' }
 MessageTally class >> spyAllOn: aBlock cutoff: aNumber [
+
+	^ self spyAllOn: aBlock cutoff: aNumber inWorld: self currentWorld
+]
+
+{ #category : 'spying' }
+MessageTally class >> spyAllOn: aBlock cutoff: aNumber inWorld: aWorld [
+	"Spy on all the processes in the system, and open the results in a window of aWorld"
+
 	| node result |
 	node := self new.
 	node reportOtherProcesses: true.	"Irrelevant in this case. All processes will be reported on their own."
@@ -164,7 +178,7 @@ MessageTally class >> spyAllOn: aBlock cutoff: aNumber [
 		withText:
 				(String streamContents: [ :s |  node report: s cutoff: aNumber; close ])
 			label: 'Spy Results';
-		openInWorld.
+		openInWorld: aWorld.
 	^ result
 ]
 
@@ -172,7 +186,25 @@ MessageTally class >> spyAllOn: aBlock cutoff: aNumber [
 MessageTally class >> spyFor: seconds [
 	"Run the system profiler for the specified number of seconds"
 
-	^self spyOn: [ (Delay forSeconds: seconds) wait ]
+	^ self spyFor: seconds inWorld: self currentWorld
+]
+
+{ #category : 'spying' }
+MessageTally class >> spyFor: seconds inWorld: aWorld [
+	"Run the system profiler for the specified number of seconds, and open the results in a window of aWorld"
+
+	| node |
+	node := self
+		        spyOn: [ (Delay forSeconds: seconds) wait ]
+		        reportOtherProcesses: false
+		        cutoff: 1
+		        openResultWindow: false
+		        closeAfter: false.
+	StandardWindow new
+		withText: (String streamContents: [ :s | node report: s cutoff: 1 ]) label: 'Spy Results';
+		openInWorld: aWorld.
+	node close.
+	^ node
 ]
 
 { #category : 'spying' }

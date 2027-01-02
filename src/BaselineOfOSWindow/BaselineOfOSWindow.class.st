@@ -10,7 +10,7 @@ BaselineOfOSWindow >> baseline: spec [
 	<baseline>
 	spec for: #'common' do: [
 		spec
-			baseline: 'FreeType' with: [ spec loads: 'core' ];
+			baseline: 'FreeType' with: [ spec loads: 'Core' ];
 			baseline: 'MorphicWidgets';
 			baseline: 'UnifiedFFI' with: [ spec loads: 'minimal' ];
 			"After MorphicWidgets: Athens-Core uses System-Caching"

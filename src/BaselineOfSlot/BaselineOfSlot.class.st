@@ -25,6 +25,8 @@ BaselineOfSlot >> baseline: spec [
 				package: 'VariablesLibrary-Tests' with: [ spec requires: #('VariablesLibrary' 'Slot-Tests') ].
 
 			spec
-				group: 'core' with: #('VariablesLibrary');
+				group: 'Core' with: #('VariablesLibrary');
+				"Old name of Core. Spec uses it: remove it once Spec uses Core"
+				group: 'core' with: #('Core');
 				group: 'Tests' with: #('Slot-Tests' 'VariablesLibrary-Tests') ]
 ]

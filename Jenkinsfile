@@ -146,7 +146,7 @@ Build Url: ${env.BUILD_URL}
 def defineIsoTestStage(projectName, testPackages=""){
     stage("Tests-ISO-" + projectName) {
         def testGroup = "Tests"
-        timeout(5) {
+        timeout(10) {
             dir(env.STAGE_NAME){
                 def PHARO_MAJOR = shellOutput('git describe --tags --first-parent | cut -d\'-\' -f 1 | cut -c 2- | cut -d\'.\' -f 1-1')
                 def PHARO_MINOR = shellOutput('git describe --tags --first-parent | cut -d\'-\' -f 1 | cut -c 2- | cut -d\'.\' -f 2-2')
@@ -273,6 +273,7 @@ def bootstrapImage(){
         isoTesters['TaskIt'] = { defineIsoTestStage("TaskIt") }
         isoTesters['System-Support'] = { defineIsoTestStage("SystemSupport") }
         isoTesters['Debugging'] = { defineIsoTestStage("Debugging") }
+        isoTesters['DebugPoints'] = { defineIsoTestStage("DebugPoints") }
         isoTesters['System-Version'] = { defineIsoTestStage("SystemVersion") }
         isoTesters['Collections'] = { defineIsoTestStage("Collections") }
         isoTesters['CalypsoNavigationModel'] = { defineIsoTestStage("CalypsoNavigationModel") }
@@ -280,6 +281,7 @@ def bootstrapImage(){
         isoTesters['Refactoring'] = { defineIsoTestStage("Refactoring") }
         isoTesters['Slot'] = { defineIsoTestStage("Slot") }
         isoTesters['DebuggerCLI'] = { defineIsoTestStage("DebuggerCLI") }
+        isoTesters['Reflectivity'] = { defineIsoTestStage("Reflectivity") }
         isoTesters['Clap'] = { defineIsoTestStage("Clap") }
         isoTesters['Commander2'] = { defineIsoTestStage("Commander2") }
         isoTesters['Regex'] = { defineIsoTestStage("Regex") }
@@ -291,6 +293,7 @@ def bootstrapImage(){
         isoTesters['StonExtensions'] = { defineIsoTestStage("StonExtensions") }
         isoTesters['ClassParser'] = { defineIsoTestStage("ClassParser") }
         isoTesters['Display'] = { defineIsoTestStage("Display") }
+        isoTesters['BasicTools'] = { defineIsoTestStage("BasicTools") }
         isoTesters['Fonts'] = { defineIsoTestStage("Fonts") }
         isoTesters['Keymapping'] = { defineIsoTestStage("Keymapping") }
         isoTesters['FreeType'] = { defineIsoTestStage("FreeType") }
@@ -306,6 +309,7 @@ def bootstrapImage(){
         isoTesters['Hermes'] = { defineIsoTestStage("Hermes") }
         isoTesters['Random'] = { defineIsoTestStage("Random") }
         isoTesters['Compression'] = { defineIsoTestStage("Compression") }
+        isoTesters['Epicea'] = { defineIsoTestStage("Epicea") }
         isoTesters['Network'] = { defineIsoTestStage("Network") }
         isoTesters['ZincHTTP'] = { defineIsoTestStage("ZincHTTP") }
         isoTesters['ZincHTTPGraphics'] = { defineIsoTestStage("ZincHTTPGraphics") }

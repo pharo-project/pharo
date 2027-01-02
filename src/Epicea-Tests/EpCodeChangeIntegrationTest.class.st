@@ -434,10 +434,10 @@ EpCodeChangeIntegrationTest >> testRedundantClassDefinition [
 
 	aClass := classFactory newClass.
 	self assert: (self countLogEventsWith: EpClassModification) equals: 0.
-	(self class compiler evaluate: aClass definitionString) fluidInstall.
+	(OpalEvaluator new evaluate: aClass definitionString) fluidInstall.
 
 	self assert: (self countLogEventsWith: EpClassModification) equals: 0.
-	(self class compiler evaluate: aClass classSide definitionString) fluidInstall.
+	(OpalEvaluator new evaluate: aClass classSide definitionString) fluidInstall.
 
 	self assert: (self countLogEventsWith: EpClassModification) equals: 0
 ]
@@ -445,7 +445,10 @@ EpCodeChangeIntegrationTest >> testRedundantClassDefinition [
 { #category : 'tests' }
 EpCodeChangeIntegrationTest >> testRemoveTraitFromComposition [
 
-	aClass := classFactory make: [ :aBuilder | aBuilder traitComposition: TSizeTest ].
+	| trait |
+	trait := classFactory newTrait.
+	trait compile: 'size ^ 1'.
+	aClass := classFactory make: [ :aBuilder | aBuilder traitComposition: trait ].
 	self
 		shouldnt: [
 			self class classInstaller make: [ :aBuilder |

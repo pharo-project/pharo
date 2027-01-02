@@ -31,11 +31,11 @@ OldClassDefinitionPrinterTest >> testArray [
 { #category : 'tests - classes' }
 OldClassDefinitionPrinterTest >> testArrayedCollectionWithPoolDictionary [
 
-	self assert: (self forClass: ExampleForTestWithSharedPool) equals: 'Object subclass: #ExampleForTestWithSharedPool
+	self assert: (self forClass: MockWithPool) equals: 'Object subclass: #MockWithPool
 	instanceVariableNames: ''''
 	classVariableNames: ''''
-	poolDictionaries: ''PoolDefiner''
-	package: ''Kernel-Tests-Classes'''
+	poolDictionaries: ''MockPool''
+	package: ''ClassDefinitionPrinters-Tests-Mocks'''
 ]
 
 { #category : 'tests - classes' }
@@ -53,17 +53,17 @@ OldClassDefinitionPrinterTest >> testByteString [
 OldClassDefinitionPrinterTest >> testClassPool [
 
 	self
-		assert: (self forClass: PoolDefiner)
-		equals: 'SharedPool subclass: #PoolDefiner
+		assert: (self forClass: MockPool)
+		equals: 'SharedPool subclass: #MockPool
 	instanceVariableNames: ''''
 	classVariableNames: ''AnAuthor Gloups''
-	package: ''Kernel-Tests-Classes'''
+	package: ''ClassDefinitionPrinters-Tests-Mocks'''
 ]
 
 { #category : 'tests - metaclasses' }
 OldClassDefinitionPrinterTest >> testClassSideDoesNotShowPackage [
 
-	self assert: (self forClass: ContextTest class) equals: 'ContextTest class
+	self assert: (self forClass: MockWithPool class) equals: 'MockWithPool class
 	instanceVariableNames: '''''
 ]
 
