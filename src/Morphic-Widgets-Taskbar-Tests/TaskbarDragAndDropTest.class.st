@@ -1,6 +1,7 @@
 "
 I test the reordering of the buttons of the taskbar with the mouse.
 I send real mouse and keyboard events to the hand of a world that is not displayed, and I run the step of the taskbar myself to control when it looks at the hand.
+I make this world the active one, and my windows have their own icon, because I also run in images without a world or icons.
 "
 Class {
 	#name : 'TaskbarDragAndDropTest',
@@ -10,7 +11,8 @@ Class {
 		'hand',
 		'taskbar',
 		'timeStamp',
-		'maximumButtons'
+		'maximumButtons',
+		'previousActiveWorld'
 	],
 	#category : 'Morphic-Widgets-Taskbar-Tests-DragAndDrop',
 	#package : 'Morphic-Widgets-Taskbar-Tests',
@@ -23,7 +25,7 @@ TaskbarDragAndDropTest >> addWindows: anInteger [
 
 	1 to: anInteger do: [ :index |
 			| window |
-			window := SystemWindow labelled: index asString.
+			window := TaskbarTestWindow labelled: index asString.
 			window bounds: (0 @ 100 extent: 200 @ 100).
 			world addMorph: window ].
 	taskbar updateTasks.
@@ -117,12 +119,14 @@ TaskbarDragAndDropTest >> setUp [
 	super setUp.
 	timeStamp := 0.
 	maximumButtons := TaskbarMorph maximumButtons.
+	previousActiveWorld := ActiveWorld.
 	world := WorldMorph new.
 	world extent: 800 @ 600.
 	hand := HandMorph new.
 	world
 		addHand: hand;
 		activeHand: hand.
+	ActiveWorld := world.
 	taskbar := TaskbarMorph new.
 	world addMorph: taskbar
 ]
@@ -140,6 +144,7 @@ TaskbarDragAndDropTest >> startDragging: aLabel [
 { #category : 'running' }
 TaskbarDragAndDropTest >> tearDown [
 
+	ActiveWorld := previousActiveWorld.
 	TaskbarMorph maximumButtons: maximumButtons.
 	super tearDown
 ]
