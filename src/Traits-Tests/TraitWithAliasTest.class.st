@@ -128,9 +128,7 @@ TraitWithAliasTest >> testChangingRenamedSlot [
 	"the slot that we got from the trait is now called ivar2"
 	self assert: c1 slotNames equals: #(ivar2).
 	"was the code rewritten?"
-	self assert: (c1>>#ivar) decompile printString equals: 'ivar
-
-	^ ivar2'.
+	self assert: (c1 new instVarNamed: 'ivar2' put: 42; ivar) equals: 42.
 
 	"make sure to not modify the Trait"
 	self assert: t1 slotNames equals: #(ivar)
@@ -139,7 +137,8 @@ TraitWithAliasTest >> testChangingRenamedSlot [
 { #category : 'tests' }
 TraitWithAliasTest >> testChangingRenamedSlot2Slots [
 
-	| t1 c1 |
+	<ignoreNotImplementedSelectors: #( ivar1 ivar2 )>
+	| t1 c1 instance |
 
 	t1 := self newTrait: #T1 with: #(ivar1 ivar2).
 	t1 compile: 'ivar2 ^ ivar2'.
@@ -151,11 +150,7 @@ TraitWithAliasTest >> testChangingRenamedSlot2Slots [
 	self assert: (c1 includesSelector: #ivar1).
 	self assert: (c1 includesSelector: #ivar2).
 	"but the code got rewritten to access the renamed variable"
-	self assert: (c1>>#ivar1) decompile printString equals: 'ivar1
-
-	^ rvar1'.
-
-	self assert: (c1>>#ivar2) decompile printString equals: 'ivar2
-
-	^ rvar2'
+	instance := c1 new instVarNamed: 'rvar1' put: 1; instVarNamed: 'rvar2' put: 2; yourself.
+	self assert: instance ivar1 equals: 1.
+	self assert: instance ivar2 equals: 2
 ]

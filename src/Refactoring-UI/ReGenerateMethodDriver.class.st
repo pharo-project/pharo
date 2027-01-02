@@ -38,7 +38,7 @@ ReGenerateMethodDriver >> dialogTitle [
 ReGenerateMethodDriver >> gatherUserInput [
 
 	| dialog selection |
-	dialog := SpSelectMultipleDialog newApplication: self application.
+	dialog := self application newSelectMultiple.
 	dialog
 		title: self dialogTitle;
 		message: 'Please select the variable(s)';

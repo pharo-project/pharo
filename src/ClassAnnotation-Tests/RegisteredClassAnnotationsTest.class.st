@@ -55,7 +55,7 @@ RegisteredClassAnnotationsTest >> testAreSortedByPriority [
 
 	self assert: annotations size equals: 3.
 
-	expected := annotations sorted: #priority descending.
+	expected := annotations sorted: [ :a :b | a priority >= b priority ].
 	self assert: annotations asArray equals: expected asArray
 ]
 

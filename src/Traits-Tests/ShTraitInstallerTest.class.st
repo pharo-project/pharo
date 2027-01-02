@@ -1,6 +1,6 @@
 Class {
 	#name : 'ShTraitInstallerTest',
-	#superclass : 'ShClassInstallerTest',
+	#superclass : 'TraitAbstractTest',
 	#category : 'Traits-Tests-ShiftClassInstaller',
 	#package : 'Traits-Tests',
 	#tag : 'ShiftClassInstaller'
@@ -10,16 +10,17 @@ Class {
 ShTraitInstallerTest >> testAddingATraitToAClassHasRightProtocolsOnMetaclass [
 	"Regression test. Some methods were copied on the method dic of a metaclass but the protocols were lost"
 
+	| newClass |
 	newClass := ShiftClassInstaller make: [ :builder |
 		            builder
 			            name: #SHClass;
-			            package: self generatedClassesPackageName ].
+			            package: self packageNameForTests ].
 
 	newClass := ShiftClassInstaller make: [ :builder |
 		            builder
 			            name: #SHClass;
-			            traits: { TViewModelMock };
-			            package: self generatedClassesPackageName ].
+			            traits: { TMockTraitWithClassSide };
+			            package: self packageNameForTests ].
 
 	self assert: (newClass methods allSatisfy: [ :method | method protocol isNotNil ]).
 	self assert: (newClass class methods allSatisfy: [ :method | method protocol isNotNil ]).
@@ -29,45 +30,46 @@ ShTraitInstallerTest >> testAddingATraitToAClassHasRightProtocolsOnMetaclass [
 { #category : 'tests' }
 ShTraitInstallerTest >> testCreatingFullTraitHasAllElements [
 
+	| newClass |
 	newClass := ShiftClassInstaller make: [ :builder |
 		            builder
 			            beTrait;
 			            name: #TSHClass;
 			            slots: { #a. #b };
-			            traits: { TViewModelMock };
+			            traits: { TMockTraitWithClassSide };
 			            tag: 'boring';
-			            package: self generatedClassesPackageName ].
+			            package: self packageNameForTests ].
 
 	self assert: newClass name equals: #TSHClass.
 	self assert: newClass slots size equals: 2.
 	self assert: newClass slotNames equals: #( a b ).
-	self assert: newClass traitComposition equals: { TViewModelMock } asTraitComposition.
-	self assert: newClass class traitComposition equals: { TViewModelMock classSide } asTraitComposition.
-	self assert: newClass package name equals: self generatedClassesPackageName.
+	self assert: newClass traitComposition equals: { TMockTraitWithClassSide } asTraitComposition.
+	self assert: newClass class traitComposition equals: { TMockTraitWithClassSide classSide } asTraitComposition.
+	self assert: newClass package name equals: self packageNameForTests.
 	self assert: newClass packageTag name equals: 'boring'
 ]
 
 { #category : 'tests' }
 ShTraitInstallerTest >> testRemovingTraitCompositionOfAClassShouldUpdateItsMetaclass [
 
-	| t1 |
+	| t1 newClass |
 	t1 := ShiftClassInstaller make: [ :builder |
 		      builder
 			      name: #TShCITestClass;
 			      beTrait;
-			      package: self generatedClassesPackageName ].
+			      package: self packageNameForTests ].
 	newClass := ShiftClassInstaller make: [ :builder |
 		            builder
 			            name: #ShCITestClass;
 			            traits: t1;
-			            package: self generatedClassesPackageName ].
+			            package: self packageNameForTests ].
 
 	self assert: newClass class class equals: TraitedMetaclass.
 
 	newClass := ShiftClassInstaller make: [ :builder |
 		            builder
 			            name: #ShCITestClass;
-			            package: self generatedClassesPackageName ].
+			            package: self packageNameForTests ].
 
 	self assert: newClass class class equals: Metaclass
 ]
@@ -75,18 +77,18 @@ ShTraitInstallerTest >> testRemovingTraitCompositionOfAClassShouldUpdateItsMetac
 { #category : 'tests' }
 ShTraitInstallerTest >> testRemovingTraitCompositionOfAClassThroughAnUpdateShouldUpdateItsMetaclass [
 
-	| t1 |
+	| t1 newClass |
 	t1 := ShiftClassInstaller make: [ :builder |
 		      builder
 			      name: #TShCITestClass;
 			      beTrait;
-			      package: self generatedClassesPackageName ].
+			      package: self packageNameForTests ].
 
 	newClass := ShiftClassInstaller make: [ :builder |
 		            builder
 			            name: #ShCITestClass;
 			            traits: t1;
-			            package: self generatedClassesPackageName ].
+			            package: self packageNameForTests ].
 
 	self assert: newClass class class equals: TraitedMetaclass.
 

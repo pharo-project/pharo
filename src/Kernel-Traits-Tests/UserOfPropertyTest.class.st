@@ -3,10 +3,6 @@ Class {
 	#superclass : 'TestCase',
 	#traits : 'TPropertiesTest',
 	#classTraits : 'TPropertiesTest classTrait',
-	#instVars : [
-		'keyAccess',
-		'removeKey'
-	],
 	#category : 'Kernel-Traits-Tests',
 	#package : 'Kernel-Traits-Tests'
 }
