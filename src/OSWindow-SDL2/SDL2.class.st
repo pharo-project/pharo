@@ -21,7 +21,8 @@ Class {
 SDL2 class >> checkForError [
 	| msg |
 	msg := self getErrorMessage.
-	( msg ~= SDL2 and: msg ~= '' ) ifTrue:[SDL2Error signal: msg]
+	(msg isNotNil and: [ msg isNotEmpty ])
+		ifTrue: [ SDL2Error signal: msg ]
 ]
 
 { #category : 'clipboard' }
@@ -29,7 +30,9 @@ SDL2 class >> clipboardText [
 
 	| text |
 	text := self primClipboardText.
-	^ text utf8StringFromCString
+	(text isNil or: [ text isNull ]) ifTrue: [ ^ '' ].
+	^ [ text utf8StringFromCString ]
+		ensure: [ self free: text ]
 ]
 
 { #category : 'clipboard' }
@@ -46,7 +49,8 @@ SDL2 class >> clipboardText: text [
 		stream nextPut: 0 ].
 
 	encoded pinInMemory.
-	self primClipboardText: encoded
+	^ [ self primClipboardText: encoded ]
+		ensure: [ encoded unpinInMemory ]
 ]
 
 { #category : 'audio' }
@@ -115,6 +119,12 @@ SDL2 class >> ffiLibrary [
 	
 	^ SDL2Library 
 	
+]
+
+{ #category : 'memory' }
+SDL2 class >> free: aPointer [
+
+	^ self ffiCall: #( void SDL_free ( void* aPointer ) )
 ]
 
 { #category : 'video' }
