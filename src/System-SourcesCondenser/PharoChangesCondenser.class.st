@@ -174,6 +174,12 @@ PharoChangesCondenser >> sourcePointerFor: remoteString [
 	^ SourcesManager current sourcePointerFromFileIndex: remoteString first andPosition: remoteString second
 ]
 
+{ #category : 'accessing' }
+PharoChangesCondenser >> stream: aStream [
+
+	stream := aStream
+]
+
 { #category : 'private - 2 swapping' }
 PharoChangesCondenser >> swapClassComment: classOrTrait [
 
@@ -197,11 +203,15 @@ PharoChangesCondenser >> swapSourcePointerOfClassOrTrait: classOrTrait [
 
 { #category : 'private - 2 swapping' }
 PharoChangesCondenser >> swapSourcePointerOfMethod: method [
+	"The first call of an FFI method replaces it by a generated one, which keeps the original to restore it later.
+	This can happen at any time while condensing (e.g. FreeType draws some text), before or after the source is written: update both methods."
 
-	remoteStringMap at: method ifPresent: [ :remoteString |
-			| sourcePointer |
-			sourcePointer := self sourcePointerFor: remoteString.
-			method setSourcePointer: sourcePointer ]
+	| original remoteString sourcePointer |
+	original := method propertyAt: #ffiNonCompiledMethod ifAbsent: [ method ].
+	remoteString := remoteStringMap at: method ifAbsent: [ remoteStringMap at: original ifAbsent: [ ^ self ] ].
+	sourcePointer := self sourcePointerFor: remoteString.
+	method setSourcePointer: sourcePointer.
+	original setSourcePointer: sourcePointer
 ]
 
 { #category : 'private - 2 swapping' }
