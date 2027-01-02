@@ -121,7 +121,7 @@ ClyClassGroup >> classQuery: anObject [
 
 { #category : 'accessing' }
 ClyClassGroup >> classes [
-	^classQuery execute items
+	^classQuery executeForItems
 ]
 
 { #category : 'accessing' }

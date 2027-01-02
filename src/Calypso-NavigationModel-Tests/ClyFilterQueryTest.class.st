@@ -62,3 +62,12 @@ ClyFilterQueryTest >> testExecutionOverExistingQuery [
 	self assert: resultItems size equals: 1.
 	self assert: resultItems first equals: self class
 ]
+
+{ #category : 'tests' }
+ClyFilterQueryTest >> testExecutionWhenSubqueryResultIsResetByAnotherProcess [
+
+	query subqueries: { ClyResetWhileBuildingExampleQuery from: (ClyExampleScope of: self class in: environment) }.
+	self executeQuery.
+
+	self assert: resultItems asArray equals: { self class }
+]
