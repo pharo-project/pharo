@@ -38,6 +38,27 @@ DebugPointTest >> compileTestClass2 [
 	testSubclass compile: 'accessingV4 ^v4'
 ]
 
+{ #category : 'compiling' }
+DebugPointTest >> compileTestTrait [
+	"Answer a trait with a variable, used by testClass through another trait. testSubclass is a subclass of testClass."
+
+	| trait usingTrait |
+	trait := ((Trait << #TDummyTestTrait)
+		          slots: { #traitVar };
+		          package: 'DummyPackage') install.
+	trait compile: 'traitVar ^ traitVar'.
+	trait compile: 'traitVar: anObject traitVar := anObject'.
+	usingTrait := ((Trait << #TDummyTestUsingTrait)
+		               traits: trait;
+		               package: 'DummyPackage') install.
+	testClass := ((Object << #DummyTestTraitUser)
+		              traits: usingTrait;
+		              package: 'DummyPackage') install.
+	testSubclass := (testClass << #DummyTestTraitUserSubclass package: 'DummyPackage') install.
+	testSubclass compile: 'accessingTraitVar ^ traitVar'.
+	^ trait
+]
+
 { #category : 'tests' }
 DebugPointTest >> newDummyClass [
 
@@ -242,6 +263,35 @@ DebugPointTest >> testBreakDebugPointOnClassVariableWrite [
 		equals:
 			(DummyTestClass classVariableNamed: #ClassVar) assignmentNodes
 				asIdentitySet
+]
+
+{ #category : 'tests' }
+DebugPointTest >> testBreakDebugPointOnTraitVariableAccess [
+
+	<ignoreNotImplementedSelectors: #( traitVar traitVar: accessingTraitVar )>
+	dp := DebugPointManager installNew: BreakDebugPoint inClass: self compileTestTrait onVariableAccessNamed: #traitVar.
+	self should: [ testClass new traitVar ] raise: Break.
+	self should: [ testClass new traitVar: 1 ] raise: Break.
+	self should: [ testSubclass new traitVar ] raise: Break.
+	self should: [ testSubclass new accessingTraitVar ] raise: Break
+]
+
+{ #category : 'tests' }
+DebugPointTest >> testBreakDebugPointOnTraitVariableRead [
+
+	<ignoreNotImplementedSelectors: #( traitVar traitVar: )>
+	dp := DebugPointManager installNew: BreakDebugPoint inClass: self compileTestTrait onVariableReadNamed: #traitVar.
+	self should: [ testClass new traitVar ] raise: Break.
+	self shouldnt: [ testClass new traitVar: 1 ] raise: Break
+]
+
+{ #category : 'tests' }
+DebugPointTest >> testBreakDebugPointOnTraitVariableWrite [
+
+	<ignoreNotImplementedSelectors: #( traitVar traitVar: )>
+	dp := DebugPointManager installNew: BreakDebugPoint inClass: self compileTestTrait onVariableWriteNamed: #traitVar.
+	self shouldnt: [ testClass new traitVar ] raise: Break.
+	self should: [ testClass new traitVar: 1 ] raise: Break
 ]
 
 { #category : 'tests' }
@@ -839,6 +889,38 @@ DebugPointTest >> testRemoveClassWithBreakpoint [
 	self assertCollection: DebugPoint all includesAll: { dp }.
 	cls removeFromSystem.
 	self assertEmpty: DebugPoint all
+]
+
+{ #category : 'tests' }
+DebugPointTest >> testRemoveDebugPointOnTraitVariable [
+
+	| trait methods |
+	trait := self compileTestTrait.
+	methods := {
+		           (trait >> #traitVar).
+		           (testClass >> #traitVar).
+		           (testSubclass >> #accessingTraitVar) }.
+	dp := DebugPointManager installNew: BreakDebugPoint inClass: trait onVariableAccessNamed: #traitVar.
+	self assert: (testClass >> #traitVar) hasMetaLinks.
+	dp remove.
+
+	methods do: [ :method |
+		| current |
+		current := method methodClass >> method selector.
+		self deny: current hasMetaLinks.
+		self assert: current bytecodes equals: method bytecodes ]
+]
+
+{ #category : 'tests' }
+DebugPointTest >> testRemoveDebugPointOnTraitVariableKeepsTheChangesOfTheTrait [
+
+	<ignoreNotImplementedSelectors: #( traitVar )>
+	| trait |
+	trait := self compileTestTrait.
+	dp := DebugPointManager installNew: BreakDebugPoint inClass: trait onVariableReadNamed: #traitVar.
+	trait compile: 'traitVar ^ traitVar ifNil: [ 42 ]'.
+	dp remove.
+	self assert: testClass new traitVar equals: 42
 ]
 
 { #category : 'tests' }

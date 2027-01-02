@@ -367,3 +367,17 @@ ReflectiveMethodTest >> testSetLinkWithPragmaOptionsPerClass [
 	self assert: (ReflectivityExamples class >> #exampleMethodWithMetaLinkOptionsViaClass) reflectiveMethod isNil.
 	ReflectivityExamples class recompile: #exampleMethodWithMetaLinkOptionsViaClass
 ]
+
+{ #category : 'tests' }
+ReflectiveMethodTest >> testUninstallLinkKeepsTheNewVersionOfTheMethod [
+
+	| link |
+	link := MetaLink new.
+	ReflectivityExamples compile: 'changedMethod ^ 1'.
+	[
+		(ReflectivityExamples >> #changedMethod) ast link: link.
+		ReflectivityExamples compile: 'changedMethod ^ 2'.
+		link uninstall.
+		self assert: (ReflectivityExamples new perform: #changedMethod) equals: 2 ] ensure: [
+			ReflectivityExamples removeSelector: #changedMethod ]
+]
