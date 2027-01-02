@@ -33,6 +33,12 @@ CmdCommand >> fillContextMenu: aMenu using: aCommandActivator [
 ]
 
 { #category : '*Commander-Activators-ContextMenu' }
+CmdCommand >> morphicUIManager [
+
+	^ MorphicUIManager new
+]
+
+{ #category : '*Commander-Activators-ContextMenu' }
 CmdCommand >> registerContextMenuItemsFor: aCommandItem withBuilder: aBuilder [
 
 	^ self doRegisterContextMenuItemsFor: aCommandItem withBuilder: aBuilder

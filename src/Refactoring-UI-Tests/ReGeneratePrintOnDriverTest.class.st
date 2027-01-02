@@ -18,7 +18,7 @@ ReGeneratePrintOnDriverTest >> classForPrintOn [
 { #category : 'tests' }
 ReGeneratePrintOnDriverTest >> testGeneratePrintOn [
 
-	| driver rbClass driverChanges |
+	| driver rbClass driverChanges dialog |
 
 	testingEnvironment := RBClassEnvironment class: self classForPrintOn. 	
 
@@ -29,11 +29,14 @@ ReGeneratePrintOnDriverTest >> testGeneratePrintOn [
 
 	self deny: (driver targetClass definesMethod: #printOn:).
 
-	SpWindowSimulateOpenModal 
-		value: [ :aDiag | 
-				aDiag presenter selectedItems: #(#iVarA #iVarB).
-				aDiag triggerOkAction ]
-		during: [ driver runRefactoring ].
+	dialog := StSelectMultipleDialogMock new
+		          selectedItems: #( #iVarA #iVarB );
+		          yourself.
+	driver application: (StApplicationForRefactorDriverMock new
+			 selectMultipleDialog: dialog;
+			 yourself).
+	driver runRefactoring.
+	self assertCollection: dialog items hasSameElements: self classForPrintOn instVarNames.
 	driverChanges := driver refactoring changes.
 
 

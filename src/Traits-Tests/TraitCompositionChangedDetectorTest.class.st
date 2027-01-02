@@ -5,38 +5,46 @@ I ensure that I detect a change if we update a trait composition and that I do n
 "
 Class {
 	#name : 'TraitCompositionChangedDetectorTest',
-	#superclass : 'ShAbstractChangeDetectorTest',
+	#superclass : 'TraitAbstractTest',
+	#instVars : [
+		'newBuilder',
+		'usedTrait'
+	],
 	#category : 'Traits-Tests',
 	#package : 'Traits-Tests'
 }
+
+{ #category : 'running' }
+TraitCompositionChangedDetectorTest >> setUp [
+
+	super setUp.
+	usedTrait := self newTrait: #TShTestForClass with: #( tivar1 ) traits: {  }.
+	newBuilder := ShiftClassBuilder new
+		              fillFor: usedTrait;
+		              yourself
+]
 
 { #category : 'tests' }
 TraitCompositionChangedDetectorTest >> testChangeInTraitCompositionIsDetected [
 
 	| newTrait |
-	newBuilder := ShiftClassBuilder new
-		              fillFor: usedTrait;
-		              yourself.
 	[
 		newTrait := self class classInstaller make: [ :builder |
 				            builder
 					            beTrait;
 					            name: #TToUseForChangeComparison;
-					            package: self packageName ].
+					            package: self packageNameForTests ].
 		newBuilder traits: newTrait.
 
-		self denyEmpty: self newComparer compareClass.
-		self assertChangeAreDetected ] ensure: [ newTrait ifNotNil: [ newTrait removeFromSystem ] ]
+		self denyEmpty: (TraitCompositionChangedDetector builder: newBuilder) compareClass.
+		self shouldnt: [ newBuilder compareWithOldClass ] raise: ShNoChangesInClass ] ensure: [ newTrait ifNotNil: [ newTrait removeFromSystem ] ]
 ]
 
 { #category : 'tests' }
 TraitCompositionChangedDetectorTest >> testNoChangeInTraitCompositionIsDetected [
 
-	newBuilder := ShiftClassBuilder new
-		              fillFor: usedTrait;
-		              yourself.
 	newBuilder traits: {  }.
 
-	self assertEmpty: self newComparer compareClass.
-	self assertChangeArentDetected
+	self assertEmpty: (TraitCompositionChangedDetector builder: newBuilder) compareClass.
+	self should: [ newBuilder compareWithOldClass ] raise: ShNoChangesInClass
 ]

@@ -11,11 +11,11 @@ TraitOldPharoClassDefinitionPrinterTest >> forClass: aClass [
 ]
 
 { #category : 'tests - traits' }
-TraitOldPharoClassDefinitionPrinterTest >> testAlignmentMorphClass [
+TraitOldPharoClassDefinitionPrinterTest >> testClassSideOfClassWithTrait [
 
 	self
-		assert: (self forClass: AlignmentMorph class) equals: 'AlignmentMorph class
-	uses: TAbleToRotate classTrait
+		assert: (self forClass: MockSubclassWithTrait class) equals: 'MockSubclassWithTrait class
+	uses: TMockTraitUser classTrait
 	instanceVariableNames: '''''
 ]
 
@@ -32,11 +32,11 @@ TraitOldPharoClassDefinitionPrinterTest >> testComplexTrait [
 { #category : 'tests - traits' }
 TraitOldPharoClassDefinitionPrinterTest >> testMultiPools [
 
-	self assert: (self forClass: ClassMultiplePoolUser) equals: 'Object subclass: #ClassMultiplePoolUser
+	self assert: (self forClass: MockClassWithPools) equals: 'Object subclass: #MockClassWithPools
 	instanceVariableNames: ''''
 	classVariableNames: ''''
-	poolDictionaries: ''PoolDefiner PoolDefiner2''
-	package: ''Kernel-Tests-Classes'''
+	poolDictionaries: ''TraitMockPool TraitMockPool2''
+	package: ''Traits-Tests-Mocks'''
 ]
 
 { #category : 'tests - traits' }
@@ -54,10 +54,10 @@ TraitOldPharoClassDefinitionPrinterTest >> testTEmpty [
 ]
 
 { #category : 'tests - traits' }
-TraitOldPharoClassDefinitionPrinterTest >> testTEventVisitorClassTrait [
+TraitOldPharoClassDefinitionPrinterTest >> testTraitUserClassTrait [
 
-	self assert: (self forClass: EpTEventVisitor classTrait) equals: 'EpTEventVisitor classTrait
-	uses: EpTCodeChangeVisitor classTrait
+	self assert: (self forClass: TMockTraitUser classTrait) equals: 'TMockTraitUser classTrait
+	uses: TMockTrait classTrait
 	instanceVariableNames: '''''
 ]
 
@@ -73,11 +73,11 @@ TraitOldPharoClassDefinitionPrinterTest >> testTIsEmpty [
 { #category : 'tests - traits' }
 TraitOldPharoClassDefinitionPrinterTest >> testTrait [
 
-	self assert: (self forClass: RubScrolledTextModel) equals: 'Object subclass: #RubScrolledTextModel
-	uses: TViewModel
-	instanceVariableNames: ''hasUnacceptedEdits announcer text primarySelectionInterval interactionModel''
+	self assert: (self forClass: MockClassWithTraitAndSlots) equals: 'Object subclass: #MockClassWithTraitAndSlots
+	uses: TMockTrait
+	instanceVariableNames: ''first second third''
 	classVariableNames: ''''
-	package: ''Morphic-Widgets-Editing-Widgets'''
+	package: ''Traits-Tests-Mocks'''
 ]
 
 { #category : 'tests - traits' }

@@ -11,10 +11,10 @@ TraitLegacyPharoClassDefinitionPrinterTest >> forClass: aClass [
 ]
 
 { #category : 'tests - traits' }
-TraitLegacyPharoClassDefinitionPrinterTest >> testAlignmentMorphClass [
+TraitLegacyPharoClassDefinitionPrinterTest >> testClassSideOfClassWithTrait [
 
 	self
-		assert: (self forClass: AlignmentMorph class) equals: 'AlignmentMorph class
+		assert: (self forClass: MockSubclassWithTrait class) equals: 'MockSubclassWithTrait class
 	instanceVariableNames: '''''
 ]
 
@@ -41,12 +41,12 @@ TraitLegacyPharoClassDefinitionPrinterTest >> testComplexTrait [
 TraitLegacyPharoClassDefinitionPrinterTest >> testMultiPools [
 
 	self
-		assert: (self forClass: ClassMultiplePoolUser)
-		equals: 'Object subclass: #ClassMultiplePoolUser
+		assert: (self forClass: MockClassWithPools)
+		equals: 'Object subclass: #MockClassWithPools
 	instanceVariableNames: ''''
 	classVariableNames: ''''
-	poolDictionaries: ''PoolDefiner PoolDefiner2''
-	category: ''Kernel-Tests-Classes'''
+	poolDictionaries: ''TraitMockPool TraitMockPool2''
+	category: ''Traits-Tests-Mocks'''
 ]
 
 { #category : 'tests - traits' }
@@ -64,9 +64,9 @@ TraitLegacyPharoClassDefinitionPrinterTest >> testTEmpty [
 ]
 
 { #category : 'tests - traits' }
-TraitLegacyPharoClassDefinitionPrinterTest >> testTEventVisitorClassTrait [
+TraitLegacyPharoClassDefinitionPrinterTest >> testTraitUserClassTrait [
 
-	self assert: (self forClass: EpTEventVisitor classTrait) equals: 'EpTEventVisitor classTrait
+	self assert: (self forClass: TMockTraitUser classTrait) equals: 'TMockTraitUser classTrait
 	instanceVariableNames: '''''
 ]
 
@@ -82,12 +82,12 @@ TraitLegacyPharoClassDefinitionPrinterTest >> testTIsEmpty [
 { #category : 'tests - traits' }
 TraitLegacyPharoClassDefinitionPrinterTest >> testTrait [
 
-	self assert: (self forClass: RubScrolledTextModel) equals: 'Object subclass: #RubScrolledTextModel
-	uses: TViewModel
-	instanceVariableNames: ''hasUnacceptedEdits announcer text primarySelectionInterval interactionModel''
+	self assert: (self forClass: MockClassWithTraitAndSlots) equals: 'Object subclass: #MockClassWithTraitAndSlots
+	uses: TMockTrait
+	instanceVariableNames: ''first second third''
 	classVariableNames: ''''
 	poolDictionaries: ''''
-	category: ''Morphic-Widgets-Editing-Widgets'''
+	category: ''Traits-Tests-Mocks'''
 ]
 
 { #category : 'tests - traits' }

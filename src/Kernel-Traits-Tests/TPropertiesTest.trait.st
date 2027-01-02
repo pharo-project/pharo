@@ -6,12 +6,12 @@ Trait {
 
 { #category : 'requirements' }
 TPropertiesTest >> classWithProperties [
-	^self explicitRequirement 
+	^self subclassResponsibility 
 ]
 
 { #category : 'requirements' }
 TPropertiesTest >> keyNotIn [ 
-	^self explicitRequirement 
+	^self subclassResponsibility 
 ]
 
 { #category : 'requirements' }
@@ -207,5 +207,5 @@ TPropertiesTest >> testPropertyAtPutNil [
 
 { #category : 'requirements' }
 TPropertiesTest >> valueNotIn [ 
-	^ self explicitRequirement 
+	^ self subclassResponsibility 
 ]
