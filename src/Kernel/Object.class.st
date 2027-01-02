@@ -1165,7 +1165,7 @@ Object >> longPrintOn: aStream limitedTo: sizeLimit indent: indent [
 		 tab;
 		 nextPutAll:
 			((self instVarAt: index) printStringLimitedTo: (sizeLimit -3 -title size max: 1));
-		 cr]
+		 newLine]
 ]
 
 { #category : 'printing' }
@@ -1176,7 +1176,7 @@ Object >> longPrintStringLimitedTo: aLimitValue [
 	str := String streamContents: [ :aStream | self longPrintOn: aStream limitedTo: aLimitValue indent: 0 ].
 
 	"Objects without inst vars should return something"
-	^ str ifEmpty: [ self printString , String cr ]
+	^ str ifEmpty: [ self printString , String newLine ]
 ]
 
 { #category : 'testing' }

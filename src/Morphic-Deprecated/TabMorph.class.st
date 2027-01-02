@@ -288,10 +288,10 @@ TabMorph >> defaultBounds [
 
 { #category : 'private - icons' }
 TabMorph >> defaultIcon [
-	^ self iconNamed: #blankIcon
+	^ self iconNamed: #blank
 ]
 
-{ #category : 'protocol' }
+{ #category : 'submorphs - add/remove' }
 TabMorph >> delete [
 
 	super delete.
@@ -639,7 +639,7 @@ TabMorph >> softRetrieveMorph [
 		                     Processor activePriority - 2
 ]
 
-{ #category : 'protocol' }
+{ #category : 'theme' }
 TabMorph >> themeChanged [
 	super themeChanged.
 	morph ifNotNil: #themeChanged

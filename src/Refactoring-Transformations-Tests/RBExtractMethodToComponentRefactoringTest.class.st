@@ -9,7 +9,7 @@ Class {
 { #category : 'tests' }
 RBExtractMethodToComponentRefactoringTest >> testExtractMethodAtEndOfMethodThatNeedsReturn [
 	| refactoring class selectorsSize |
-	refactoring := RBExtractMethodToComponentRefactoring extract: (52 to: 133) from: #openEditor in: RBLintRuleTestData.
+	refactoring := RBExtractMethodToComponentRefactoring model: (self modelOnTestClassesAnd: { Collection }) extract: (52 to: 133) from: #openEditor in: RBLintRuleTestData.
 	self setupMethodNameFor: refactoring toReturn: #foo:.
 	refactoring selfArgumentName:'asdf'.
 	self setupVariableToMoveToFor: refactoring toReturn: 'rules'.
@@ -39,7 +39,7 @@ RBExtractMethodToComponentRefactoringTest >> testExtractMethodAtEndOfMethodThatN
 	self assert: class selectors size equals: selectorsSize
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBExtractMethodToComponentRefactoringTest >> testFailureBadInterval [
 	self shouldFail: (RBExtractMethodToComponentRefactoring
 		extract: (24 to: 30) from: #testMethod in: RBClassDataForRefactoringTest).
@@ -47,7 +47,7 @@ RBExtractMethodToComponentRefactoringTest >> testFailureBadInterval [
 		extract: (80 to: 147) from: #subclassOf:overrides: in: RBBasicLintRuleTestData class)
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBExtractMethodToComponentRefactoringTest >> testFailureExtract [
 	self shouldFail: (RBExtractMethodToComponentRefactoring
 		extract: (80 to: 269) from: #subclassOf:overrides: in: RBBasicLintRuleTestData class).
@@ -57,7 +57,7 @@ RBExtractMethodToComponentRefactoringTest >> testFailureExtract [
 		extract: (77 to: 222) from: #subclassResponsibilityNotDefined in: RBBasicLintRuleTestData class)
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBExtractMethodToComponentRefactoringTest >> testFailureNonExistantSelector [
 	self shouldFail: (RBExtractMethodToComponentRefactoring
 		extract: (10 to: 20) from: #checkClass1: in: RBBasicLintRuleTestData)
@@ -66,7 +66,7 @@ RBExtractMethodToComponentRefactoringTest >> testFailureNonExistantSelector [
 { #category : 'tests' }
 RBExtractMethodToComponentRefactoringTest >> testMoveWithoutSelfReference [
 	| refactoring class selectorsSize |
-	refactoring := RBExtractMethodToComponentRefactoring extract: (118 to: 285) from: #copyDictionary: in: OCReadBeforeWrittenTester.
+	refactoring := RBExtractMethodToComponentRefactoring model: (self modelOnTestClassesAnd: { Dictionary. OCReadBeforeWrittenTester }) extract: (118 to: 285) from: #copyDictionary: in: OCReadBeforeWrittenTester.
 	self setupMethodNameFor: refactoring toReturn: #copyWithAssociations.
 	self setupVariableToMoveToFor: refactoring toReturn: 'aDictionary'.
 	self setupVariableTypesFor: refactoring toReturn: (Array with: (refactoring model classNamed: #Dictionary)).

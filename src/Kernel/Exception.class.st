@@ -115,7 +115,7 @@ Exception >> defaultAction [
 	^ self raiseUnhandledError
 ]
 
-{ #category : 'default' }
+{ #category : 'defaults' }
 Exception >> defaultDescription [
 	"Return a textual description of the exception."
 
@@ -380,7 +380,7 @@ Exception >> stackTraceString [
 
 	^ String streamContents: [ :s |
 			  self printOn: s.
-			  s cr.
+			  s newLine.
 			  self signalerContext printStackTraceOn: s ]
 ]
 

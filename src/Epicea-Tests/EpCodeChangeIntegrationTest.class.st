@@ -9,6 +9,19 @@ Class {
 	#tag : 'Integration'
 }
 
+{ #category : 'asserting' }
+EpCodeChangeIntegrationTest >> assertSingleMoveFrom: oldPackageName protocol: oldProtocol to: newPackageName protocol: newProtocol [
+
+	| events event |
+	events := self allLogEventsWith: EpMethodModification.
+	self assert: events size equals: 1.
+	event := events anyOne.
+	self assert: event oldMethod package equals: oldPackageName.
+	self assert: event oldMethod protocol equals: oldProtocol.
+	self assert: event newMethod package equals: newPackageName.
+	self assert: event newMethod protocol equals: newProtocol
+]
+
 { #category : 'tests' }
 EpCodeChangeIntegrationTest >> packageNameForTesting [
 
@@ -149,6 +162,30 @@ EpCodeChangeIntegrationTest >> testClassRemovalWithMethods [
 ]
 
 { #category : 'tests' }
+EpCodeChangeIntegrationTest >> testClassRemovalWithTrait [
+
+	| aTrait |
+	aTrait := classFactory newTrait.
+	aTrait
+		compile: 'fromTrait ^ 1';
+		compile: 'overridden ^ 2'.
+	aTrait classSide
+		compile: 'classFromTrait ^ 3';
+		compile: 'classOverridden ^ 4'.
+	aClass := classFactory make: [ :aBuilder | aBuilder traitComposition: aTrait ].
+	aClass
+		compile: 'local ^ 5';
+		compile: 'overridden ^ 6'.
+	aClass classSide compile: 'classOverridden ^ 7'.
+	aClass removeFromSystem.
+
+	self assert: (self countLogEventsWith: EpClassRemoval) equals: 1.
+	self
+		assertCollection: ((self allLogEventsWith: EpMethodRemoval) collect: [ :each | each methodAffected sourceCode ])
+		hasSameElements: #( 'local ^ 5' 'overridden ^ 6' 'classOverridden ^ 7' )
+]
+
+{ #category : 'tests' }
 EpCodeChangeIntegrationTest >> testInstanceVariableAddition [
 
 	aClass := classFactory newClass.
@@ -213,8 +250,8 @@ EpCodeChangeIntegrationTest >> testMethodModificationOfProtocol [
 	events := self allLogEventsWith: EpMethodModification.
 	self assert: events size equals: 1.
 	event := events anyOne.
-	self assert: event oldMethod protocol equals: 'old'.
-	self assert: event newMethod protocol equals: 'new'
+	self assert: event oldMethod protocol equals: #old.
+	self assert: event newMethod protocol equals: #new
 ]
 
 { #category : 'tests' }
@@ -240,6 +277,53 @@ EpCodeChangeIntegrationTest >> testMethodModificationWithWideString [
 	aClass compile: self wideStringSourceCode, ' '.
 
 	self assert: (self countLogEventsWith: EpMethodModification) equals: 1
+]
+
+{ #category : 'tests' }
+EpCodeChangeIntegrationTest >> testMethodMoveBetweenExtensions [
+
+	| otherPackageName |
+	aClass := classFactory newClass.
+	otherPackageName := (classFactory make: [ :aBuilder | aBuilder package: 'EpiceaTestingOtherPackage' ]) package name.
+	self packageOrganizer ensurePackage: self packageNameForTesting.
+	aClass compile: 'fortyTwo ^42' classified: '*' , self packageNameForTesting.
+	aClass >> #fortyTwo protocol: '*' , otherPackageName.
+
+	self
+		assertSingleMoveFrom: self packageNameForTesting
+		protocol: '*' , self packageNameForTesting
+		to: otherPackageName
+		protocol: '*' , otherPackageName
+]
+
+{ #category : 'tests' }
+EpCodeChangeIntegrationTest >> testMethodMoveFromExtension [
+
+	aClass := classFactory newClass.
+	self packageOrganizer ensurePackage: self packageNameForTesting.
+	aClass compile: 'fortyTwo ^42' classified: '*' , self packageNameForTesting.
+	aClass >> #fortyTwo protocol: #new.
+
+	self
+		assertSingleMoveFrom: self packageNameForTesting
+		protocol: '*' , self packageNameForTesting
+		to: aClass package name
+		protocol: #new
+]
+
+{ #category : 'tests' }
+EpCodeChangeIntegrationTest >> testMethodMoveToExtension [
+
+	aClass := classFactory newClass.
+	aClass compile: 'fortyTwo ^42' classified: #old.
+	self packageOrganizer ensurePackage: self packageNameForTesting.
+	aClass >> #fortyTwo protocol: '*' , self packageNameForTesting.
+
+	self
+		assertSingleMoveFrom: aClass package name
+		protocol: #old
+		to: self packageNameForTesting
+		protocol: '*' , self packageNameForTesting
 ]
 
 { #category : 'tests' }
@@ -298,7 +382,7 @@ EpCodeChangeIntegrationTest >> testPackageTagAddition [
 
 	self assert: (self countLogEventsWith: EpPackageTagAddition) equals: 1.
 	self assert: (self allLogEventsWith: EpPackageTagAddition) first packageName equals: self packageNameForTesting.
-	self assert: (self allLogEventsWith: EpPackageTagAddition) first tagName equals: self packageTagNameForTesting
+	self assert: (self allLogEventsWith: EpPackageTagAddition) first tagName equals: self packageTagNameForTesting asSymbol
 ]
 
 { #category : 'tests' }
@@ -312,7 +396,7 @@ EpCodeChangeIntegrationTest >> testPackageTagRemoval [
 
 	self assert: (self countLogEventsWith: EpPackageTagRemoval) equals: 1.
 	self assert: (self allLogEventsWith: EpPackageTagRemoval) first packageName equals: self packageNameForTesting.
-	self assert: (self allLogEventsWith: EpPackageTagRemoval) first tagName equals: self packageTagNameForTesting
+	self assert: (self allLogEventsWith: EpPackageTagRemoval) first tagName equals: self packageTagNameForTesting asSymbol
 ]
 
 { #category : 'tests' }
@@ -410,4 +494,28 @@ EpCodeChangeIntegrationTest >> testTraitRemoval [
 	self assert: events size equals: 1.
 	event := events anyOne.
 	self assert: event behaviorAffected package equals: package
+]
+
+{ #category : 'tests' }
+EpCodeChangeIntegrationTest >> testTraitRemovalWithMethods [
+
+	| trait |
+	trait := classFactory newTrait.
+	trait compile: 'instMethod ^ 1'.
+	trait classSide compile: 'classMethod ^ 2'.
+	trait removeFromSystem.
+
+	self assert: (self countLogEventsWith: EpTraitRemoval) equals: 1.
+	self
+		assertCollection: ((self allLogEventsWith: EpMethodRemoval) collect: [ :each | each methodAffected sourceCode ])
+		hasSameElements: #( 'instMethod ^ 1' 'classMethod ^ 2' )
+]
+
+{ #category : 'tests' }
+EpCodeChangeIntegrationTest >> testTraitRemovalWithoutMethods [
+
+	classFactory newTrait removeFromSystem.
+
+	self assert: (self countLogEventsWith: EpTraitRemoval) equals: 1.
+	self assert: (self countLogEventsWith: EpMethodRemoval) equals: 0
 ]

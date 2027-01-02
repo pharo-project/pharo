@@ -118,7 +118,7 @@ ChangeRecord >> fileOutOn: aFileStream [
 
 			chunkWriteStream
 				nextPut: aString;
-				cr ].
+				newLine ].
 
 	type == #preamble ifTrue: [ chunkWriteStream bang ].
 
@@ -126,11 +126,11 @@ ChangeRecord >> fileOutOn: aFileStream [
 			chunkWriteStream
 				bang;
 				nextPut: class asString , ' commentStamp: ' , stamp storeString;
-				cr ].
+				newLine ].
 
 	chunkWriteStream nextPut: self string.
 	type == #method ifTrue: [ chunkWriteStream nextPut: ' ' ].
-	chunkWriteStream cr
+	chunkWriteStream newLine
 ]
 
 { #category : 'testing' }

@@ -54,19 +54,6 @@ BalloonEdgeData >> source: anObject [
 	source := anObject
 ]
 
-{ #category : 'computing' }
-BalloonEdgeData >> stepToFirstScanLine [
-
-	<ignoreNotImplementedSelectors: #(stepToFirstScanLineAt:in:)>
-	source stepToFirstScanLineAt: yValue in: self
-]
-
-{ #category : 'computing' }
-BalloonEdgeData >> stepToNextScanLine [
-
-	<ignoreNotImplementedSelectors: #(stepToNextScanLineAt:in:)>
-	source stepToNextScanLineAt: yValue in: self
-]
 
 { #category : 'accessing' }
 BalloonEdgeData >> xValue [

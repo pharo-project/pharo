@@ -21,14 +21,14 @@ DTTestProfilingTest >> setUp [
 	dTconf := DTPluginConfiguration items: classes packages: { package }
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 DTTestProfilingTest >> testCoverageResultIsAnInstanceOfDTTestProfilingResult [
 	| result |
 	result := plugin runForConfiguration: dTconf.
 	self assert: result class equals: DTTestsProfilingResult
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 DTTestProfilingTest >> testDTTestCoverageResulLeafsContentHaveATestCase [
 	| resultTree leafs |
 	resultTree := (plugin runForConfiguration: dTconf) buildTreeForUI.
@@ -39,7 +39,7 @@ DTTestProfilingTest >> testDTTestCoverageResulLeafsContentHaveATestCase [
 				allSatisfy: [ :subResult | subResult content testCase isKindOf: TestCase])
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 DTTestProfilingTest >> testDTTestCoverageResulLeafsContentHaveATestResult [
 	| resultTree leafs |
 	resultTree := (plugin runForConfiguration: dTconf) buildTreeForUI.
@@ -50,7 +50,7 @@ DTTestProfilingTest >> testDTTestCoverageResulLeafsContentHaveATestResult [
 				allSatisfy: [ :subResult | subResult content testResult isKindOf: TestResult ])
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 DTTestProfilingTest >> testDTTestCoverageResulLeafsContentHaveDuration [
 	| resultTree leafs |
 	resultTree := (plugin runForConfiguration: dTconf) buildTreeForUI.
@@ -61,14 +61,14 @@ DTTestProfilingTest >> testDTTestCoverageResulLeafsContentHaveDuration [
 				allSatisfy: [ :subResult | subResult content duration class = Duration ])
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 DTTestProfilingTest >> testDTTestCoverageResultHas4Nodes [
 	| resultTree |
 	resultTree := (plugin runForConfiguration: dTconf) buildTreeForUI.
 	self assert: resultTree subResults size equals: 4
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 DTTestProfilingTest >> testDTTestCoverageResultTheSecondNodeSubResultsAreLeafs [
 	| resultTree leafs |
 	resultTree := (plugin runForConfiguration: dTconf) buildTreeForUI.
@@ -79,7 +79,7 @@ DTTestProfilingTest >> testDTTestCoverageResultTheSecondNodeSubResultsAreLeafs [
 				allSatisfy: [ :subResult | subResult class = DTTreeLeafNode  ])
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 DTTestProfilingTest >> testDTTestCoverageResultTheThirdNodeSubResultsLeafsContentsAreDTTestCaseProfilingData [
 	| resultTree leafs |
 	resultTree := (plugin runForConfiguration: dTconf) buildTreeForUI.
@@ -90,7 +90,7 @@ DTTestProfilingTest >> testDTTestCoverageResultTheThirdNodeSubResultsLeafsConten
 				allSatisfy: [ :subResult | subResult content class = DTTestCaseProfilingData  ])
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 DTTestProfilingTest >> testItemsAvailableInTestProfilerPlugin [
 	| items |
 	items := plugin itemsToBeAnalysedFor: {package}.

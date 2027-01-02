@@ -1,5 +1,29 @@
 "
-Please describe the package using the class comment of the included manifest class. The manifest class also includes other additional metadata for the package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I represent dates, times and durations, and I measure the time that code takes.
+
+## Entry points
+
+- `DateAndTime now`, `Date today` and `Time now`.
+- `Duration`, which numbers create: `2 days`, `10 milliSeconds`.
+- `Timespan` is a duration that starts at a given time. `Date`, `Week`, `Month` and `Year` are timespans.
+- `DateParser` reads a date in a given format.
+- `BlockClosure>>#timeToRun` measures a block, and `BlockClosure>>#valueWithin:onTimeout:` limits its time.
+
+```smalltalk
+DateAndTime now + 2 days
+```
+
+## Interactions with other packages
+
+*Used by*: more than 100 packages.
+
+## Extension points
+
+Subclass `AbstractTimeZone` for another kind of time zone, such as `LocalTimeZone`, which follows the operating system.
+
+## Platform and loading
+
+I am loaded by the bootstrap.
 "
 Class {
 	#name : 'ManifestSystemTime',

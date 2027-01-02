@@ -11,7 +11,7 @@ RubPlainSegmentMorph >> defaultBorderColor [
 	^ Color yellow
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 RubPlainSegmentMorph >> defaultColor [
 	^ Color yellow alpha: 0.5
 ]

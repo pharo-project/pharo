@@ -16,7 +16,7 @@ BaselineOfPharoBootstrapProcess >> baseline: spec [
 		spec blessing: #baseline.
 		spec baseline: 'Hermes' with: [
 			spec
-				repository: 'github://pharo-project/hermes:v3.1.0';
+				repository: 'github://pharo-project/hermes:v3.1.3';
 				loads: 'core' ].
 		spec package: 'PharoBootstrap' ]
 ]

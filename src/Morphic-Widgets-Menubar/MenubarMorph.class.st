@@ -7,6 +7,7 @@ I am a Morph of the form of a Menubar that can be displayed at the top of the Wo
 You can disable me with: `self showMenubar: false`.
 
 For now, when you open me, by default I will use the world menu pragma to collect the items to display. If you want a custom menu, just update the WorldMenu pragma to use.
+When a method with this pragma changes, I am replaced at the next cycle of the world.
  
 Internal Representation and Key Implementation Points.
 --------------------
@@ -22,7 +23,8 @@ Class {
 		'menuBarItems'
 	],
 	#classVars : [
-		'ShowMenubar'
+		'ShowMenubar',
+		'WorldToReset'
 	],
 	#category : 'Morphic-Widgets-Menubar-View',
 	#package : 'Morphic-Widgets-Menubar',
@@ -53,7 +55,7 @@ MenubarMorph class >> install [
 	self codeChangeAnnouncer weak when: MethodAnnouncement send: #methodAnnouncementReceived: to: self
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 MenubarMorph class >> menubarSettingOn: aBuilder [
 
 	<systemsettings>
@@ -69,7 +71,7 @@ MenubarMorph class >> menubarSettingOn: aBuilder [
 MenubarMorph class >> methodAnnouncementReceived: anAnnouncement [
 
 	(anAnnouncement methodAffected hasPragmaNamed: #worldMenu)
-		ifTrue: [ self reset ]
+		ifTrue: [ self requestReset ]
 ]
 
 { #category : 'instance creation' }
@@ -88,6 +90,19 @@ MenubarMorph class >> openIn: aWorld [
 	self new
 		menuBarItems: aWorld worldState menuBuilder menuSpec items;
 		openIn: aWorld
+]
+
+{ #category : 'class initialization' }
+MenubarMorph class >> requestReset [
+	"Reset the menubar at the next cycle of the world, only once for all the requests received before it. Loading a package can add many methods to the world menu and this avoid to reset multiple times."
+
+	| world |
+	world := self currentWorld ifNil: [ ^ self ].
+	WorldToReset == world ifTrue: [ ^ self ].
+	WorldToReset := world.
+	world defer: [
+		WorldToReset := nil.
+		self reset ]
 ]
 
 { #category : 'class initialization' }
@@ -121,7 +136,7 @@ MenubarMorph >> defaultBorderWidth [
 	^ self theme menubarBorderWidthFor: self
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 MenubarMorph >> defaultColor [
 	^ self theme menubarFillStyleFor: self
 ]
@@ -183,7 +198,7 @@ MenubarMorph >> openIn: aWorld [
 		openInWorld: aWorld
 ]
 
-{ #category : 'recategorized' }
+{ #category : 'events - processing' }
 MenubarMorph >> rejectsEvent: anEvent [
 	(anEvent isMouse and: [ anEvent isMouseDown ]) ifTrue: [ ^ (self submorphs anySatisfy: [ :each | each containsPoint: anEvent cursorPoint ]) not ].
 

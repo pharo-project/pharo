@@ -97,7 +97,7 @@ ReRenameClassChange >> oldName [
 ReRenameClassChange >> oldVersionTextToDisplay [
 
 	^ String streamContents: [ :s |
-			self changes do: [ :c | 	s << c oldVersionTextToDisplay; cr ]]
+			self changes do: [ :c | 	s << c oldVersionTextToDisplay; newLine ]]
 ]
 
 { #category : 'printing' }
@@ -130,6 +130,6 @@ ReRenameClassChange >> renameChangesForClass: oldClassName to: newClassName [
 ReRenameClassChange >> textToDisplay [
 
 	^ String streamContents: [ :s |
-         s << self printString ; cr.
-         self changes do: [ :c | 	s << c textToDisplay; cr ]]
+         s << self printString ; newLine.
+         self changes do: [ :c | 	s << c textToDisplay; newLine ]]
 ]

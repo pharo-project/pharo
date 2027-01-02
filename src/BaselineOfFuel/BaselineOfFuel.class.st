@@ -15,14 +15,12 @@ Class {
 BaselineOfFuel >> baseline: spec [
 
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
 	spec for: #common do: [
 		spec
-			baseline: 'Display' with: [ spec loads: #( 'Core' ) from: repository ];
-			baseline: 'Clap' with: [ spec loads: #( 'Tests' ) from: repository ];
+			baseline: 'Display' with: [ spec loads: #( 'Core' ) ];
+			baseline: 'Clap' with: [ spec loads: #( 'Tests' ) ];
 			"A trait materialized without its source is recompiled from decompiled code when a class uses it"
-			baseline: 'Flashback' with: [ spec loads: #( 'Core' ) from: repository ].
+			baseline: 'Flashback' with: [ spec loads: #( 'Core' ) ].
 
 		spec
 			package: 'Fuel-Core' with: [ spec requires: #( 'Display' ) ];

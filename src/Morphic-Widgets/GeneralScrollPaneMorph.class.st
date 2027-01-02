@@ -32,7 +32,7 @@ GeneralScrollPaneMorph >> changeScrollerTableLayout [
 	self scroller changeTableLayout
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 GeneralScrollPaneMorph >> defaultColor [
 	"Answer the default color/fill style for the receiver."
 

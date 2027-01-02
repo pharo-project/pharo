@@ -12,7 +12,7 @@ Class {
 	#tag : 'Architectural'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 PharoBootstrapRule class >> checksPackage [
 
 	^ true

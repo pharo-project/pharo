@@ -24,7 +24,7 @@ TickSelectionListNode >> nameMorph [
 	^ LabelMorph new contents: self name; enabled: false; hResizing: #spaceFill;yourself
 ]
 
-{ #category : 'event' }
+{ #category : 'events' }
 TickSelectionListNode >> pressed: anIndex [
 
 	self model pressed: anIndex

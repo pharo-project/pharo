@@ -15,7 +15,7 @@ SycCopyClassNameCommand >> canBeExecuted [
 	^ self selectedClass isNotNil
 ]
 
-{ #category : 'execution' }
+{ #category : 'executing' }
 SycCopyClassNameCommand >> execute [
 	| name |
 	

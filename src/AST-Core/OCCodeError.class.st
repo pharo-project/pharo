@@ -20,7 +20,7 @@ OCCodeError >> description [
 	^ self class name , ':' , self notice description
 ]
 
-{ #category : 'private - testing' }
+{ #category : 'testing' }
 OCCodeError >> isResumable [
 
 	"When resumed, faulty AST are produced"

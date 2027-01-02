@@ -9,7 +9,7 @@ Class {
 	#tag : 'Coding Idiom Violation'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReDefineEntityComplianceCheckRule class >> checksClass [
 	^ true
 ]

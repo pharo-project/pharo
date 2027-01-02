@@ -181,7 +181,7 @@ FindReplaceService >> initialize [
 	textAreaHolder := WeakArray new: 1
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 FindReplaceService >> isRegex [
 	^ isRegex ifNil: [isRegex := false]
 ]

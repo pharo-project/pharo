@@ -1,7 +1,11 @@
 "
-Growl is a small Morph extension to display notifications on the screen.
+I show a short notification on the world, in a corner by default, which disappears after a delay. I am inspired by the MIT Snarl of Tony Garnock-Jones.
 
-Freely inspired from the MIT Snarl developed by Tony Garnock-Jones.
+```smalltalk
+GrowlMorph openWithLabel: 'Tests' contents: 'All the tests passed'
+```
+
+*Used by*: `Spec2-Adapters-Morphic`, for the notifications of the Spec applications, and `Morphic-Desktop`.
 "
 Class {
 	#name : 'ManifestGrowl',

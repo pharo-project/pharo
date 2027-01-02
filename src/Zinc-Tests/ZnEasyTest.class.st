@@ -5,12 +5,7 @@ Class {
 	#package : 'Zinc-Tests'
 }
 
-{ #category : 'accessing' }
-ZnEasyTest >> smallHtmlUrl [
-	^ 'http://zn.stfx.eu/zn/small.html' asZnUrl
-]
-
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEasyTest >> testDelete [
 	self
 		withServerDo: [ :server |
@@ -26,27 +21,27 @@ ZnEasyTest >> testDelete [
 			self assert: (response entity string includesSubstring: 'foo') ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEasyTest >> testGetSmallHTMLDocument [
-	| url response |
-	url := self smallHtmlUrl.
-	response := ZnEasy get: url.
-	self assert: response headers contentType equals: ZnMimeType textHtml.
-	self assert: response statusLine code equals: 200.
-	self assert: (response entity string includesSubstring: 'small')
+	self withServerDo: [ :server |
+		| response |
+		response := ZnEasy get: server localUrl / #small.
+		self assert: response headers contentType equals: ZnMimeType textHtml.
+		self assert: response statusLine code equals: 200.
+		self assert: (response entity string includesSubstring: 'small') ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEasyTest >> testHeadSmallHTMLDocument [
-	| url response |
-	url := self smallHtmlUrl.
-	response := ZnEasy head: url.
-	self assert: response headers contentType equals: ZnMimeType textHtml.
-	self assert: response statusLine code equals: 200.
-	self assert: response hasEntity not
+	self withServerDo: [ :server |
+		| response |
+		response := ZnEasy head: server localUrl / #small.
+		self assert: response headers contentType equals: ZnMimeType textHtml.
+		self assert: response statusLine code equals: 200.
+		self assert: response hasEntity not ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEasyTest >> testPost [
 	self
 		withServerDo: [ :server |
@@ -64,7 +59,7 @@ ZnEasyTest >> testPost [
 			self assert: (response entity string includesSubstring: data) ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEasyTest >> testPostUnicodeUtf8 [
 	self
 		withServerDo: [ :server |
@@ -82,7 +77,7 @@ ZnEasyTest >> testPostUnicodeUtf8 [
 			self assert: (response entity string includesSubstring: data) ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEasyTest >> testPut [
 	self
 		withServerDo: [ :server |
@@ -100,7 +95,7 @@ ZnEasyTest >> testPut [
 			self assert: (response entity string includesSubstring: data) ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEasyTest >> testTimeout [
 	self withServerDo: [ : server |
 		self

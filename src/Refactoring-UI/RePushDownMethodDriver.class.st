@@ -98,7 +98,7 @@ RePushDownMethodDriver >> gatherUserInput [
 	^ true
 ]
 
-{ #category : 'private exe' }
+{ #category : 'testing' }
 RePushDownMethodDriver >> hasFailedBehaviorPreservingPreconditions [
 
 	isAbstract := refactoring preconditionIsAbstract.
@@ -125,19 +125,19 @@ RePushDownMethodDriver >> labelBasedOnBreakingChanges [
 	^ String streamContents: [ :stream |
 			  isAbstract isFalse ifTrue: [
 					  isAbstract violationMessageOn: stream.
-					  stream cr ].
+					  stream newLine ].
 			  subclassesSendSuper isFalse ifTrue: [
 					  subclassesSendSuper violationMessageOn: stream.
-					  stream cr ].
+					  stream newLine ].
 			  subclassDirectlyDefines isFalse ifTrue: [
 					  subclassDirectlyDefines violationMessageOn: stream.
-					  stream cr ].
+					  stream newLine ].
 			  refersToSelector isFalse ifTrue: [
 					  refersToSelector violationMessageOn: stream.
-					  stream cr ].
+					  stream newLine ].
 			  allSubclassesDirectlyDefines isFalse ifTrue: [
 					  allSubclassesDirectlyDefines violationMessageOn: stream.
-					  stream cr ].
+					  stream newLine ].
 			  stream nextPutAll: 'Select a strategy' ]
 ]
 

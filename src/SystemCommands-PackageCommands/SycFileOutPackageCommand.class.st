@@ -18,7 +18,7 @@ SycFileOutPackageCommand >> canBeExecuted [
 SycFileOutPackageCommand >> defaultFileName [
 
 	^ self packages size = 1
-		  ifTrue: [ self packages first name ]
+		  ifTrue: [ self packages first name asString ]
 		  ifFalse: [ 'packagefileout' ]
 ]
 

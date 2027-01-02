@@ -110,7 +110,7 @@ ClapCommandLineExamples >> language [
 	^ self positional: #language
 ]
 
-{ #category : 'accessing - private' }
+{ #category : 'private - accessing' }
 ClapCommandLineExamples >> outStream [
 	^ outStream ifNil: [ outStream := VTermOutputDriver on: self context stdout ]
 ]

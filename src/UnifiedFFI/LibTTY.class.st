@@ -15,7 +15,7 @@ Class {
 { #category : 'accessing - platform' }
 LibTTY >> macLibraryName [
 
-	^ 'libtty.dylib'
+	^ FFIMacLibraryFinder findLibrary: 'libtty.dylib'
 ]
 
 { #category : 'convenience' }
@@ -38,9 +38,15 @@ LibTTY >> ttySpawn: fdm path: path argv: argv envs: envp [
 ]
 
 { #category : 'accessing - platform' }
-LibTTY >> unixLibraryName [
+LibTTY >> unix32LibraryName [ 
 
-	^ 'libtty.so'
+	^ FFIUnix32LibraryFinder findLibrary: 'libtty.so'
+]
+
+{ #category : 'accessing - platform' }
+LibTTY >> unix64LibraryName [ 
+
+	^ FFIUnix64LibraryFinder findLibrary: 'libtty.so'
 ]
 
 { #category : 'private' }

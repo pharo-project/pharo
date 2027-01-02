@@ -3,7 +3,7 @@ I am class defining the main interface of a completion engine.
 -	I subscribe to a widget and receive events to provide completion.
 -	Then, when I decide to accept an element of the completion, I know how to modify the underlying text widget.
 
-I'm also used by the `NECPreferences` to detect the available engines in the system by checking my subclasses. It is important that I'm here, so there are no circular dependencies between the Morphic specific Completion engine and the abstract backend.
+My subclasses are the engines available in the setting that chooses the completion engine.
 
 
 I live as an instance variable in a Browser, Debugger, Workspace or other window. I'm the glue between all participants of the completion system. I create a `NECContext` and pass myself to the `NECMenuMorph`. I process the keyboard events and pass them to the `NECMenuMorph` or close the morph if needed.
@@ -33,6 +33,12 @@ Class {
 	#package : 'NECompletion-Morphic'
 }
 
+{ #category : 'private' }
+CompletionEngine class >> availableEngines [
+
+	^ CompletionEngine allSubclasses
+]
+
 { #category : 'accessing' }
 CompletionEngine class >> contextClass [
 
@@ -45,10 +51,28 @@ CompletionEngine class >> contextClass: aClass [
 	ContextClass := aClass
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 CompletionEngine class >> isCompletionEnabled [
 
 	^ NECPreferences enabled
+]
+
+{ #category : 'settings' }
+CompletionEngine class >> settingsOn: aBuilder [
+
+	<systemsettings>
+	| engines |
+	engines := self availableEngines.
+	engines size > 1 ifTrue: [
+			(aBuilder pickOne: #completionEngineClass)
+				parentName: #'Code Completion';
+				order: -1;
+				label: 'CompletionEngine';
+				target: RubSmalltalkEditor;
+				getSelector: #completionEngineClass;
+				setSelector: #completionEngineClass:;
+				defaultValue: (Smalltalk at: #CoCompletionEngine);
+				domainValues: engines ]
 ]
 
 { #category : 'private' }
@@ -126,6 +150,21 @@ CompletionEngine >> editor [
 	^ editor
 ]
 
+{ #category : 'accessing' }
+CompletionEngine >> editorWorld [
+	"Answer the world of my editor, or the current world when the editor is in no world."
+
+	^ editor textArea world ifNil: [ self currentWorld ]
+]
+
+{ #category : 'replacement' }
+CompletionEngine >> endOfNextWordIn: aString after: anIndex [
+	"Answer the index of the last character of the word that follows anIndex in aString: the character before the next uppercase letter, or the last index of aString."
+
+	anIndex + 2 to: aString size do: [ :index | (aString at: index) isUppercase ifTrue: [ ^ index - 1 ] ].
+	^ aString size
+]
+
 { #category : 'keyboard' }
 CompletionEngine >> handleKeyDownAfter: aKeyboardEvent editor: aParagraphEditor [
 
@@ -142,15 +181,12 @@ CompletionEngine >> handleKeyDownBefore: aKeyboardEvent editor: anEditor [
 	key := aKeyboardEvent key.
 
 	(self isMenuOpen not and: [
-		 self editor atCompletionPosition and: [
-			 NECPreferences popupShowWithShortcut matches: { aKeyboardEvent } ] ])
-		ifTrue: [
+		 self editor atCompletionPosition and: [ NECPreferences popupShowWithShortcut matches: { aKeyboardEvent } ] ]) ifTrue: [
 			aKeyboardEvent supressNextKeyPress: true.
 			self openMenu.
 			^ true ].
 
-	key = KeyboardKey backspace ifTrue: [
-		self smartBackspace ifTrue: [ ^ true ] ].
+	key = KeyboardKey backspace ifTrue: [ self smartBackspace ifTrue: [ ^ true ] ].
 
 	self isMenuOpen ifFalse: [ ^ false ].
 
@@ -158,29 +194,28 @@ CompletionEngine >> handleKeyDownBefore: aKeyboardEvent editor: anEditor [
 		 KeyboardKey left.
 		 KeyboardKey right.
 		 KeyboardKey keypadLeft.
-		 KeyboardKey keypadRight } includes: key) ifTrue: [ "just move the caret"
-		^ false ].
+		 KeyboardKey keypadRight } includes: key) ifTrue: [ "just move the caret" ^ false ].
 
 	({
 		 KeyboardKey up.
 		 KeyboardKey keypadUp } includes: key) ifTrue: [
-		menuMorph moveUp.
-		^ true ].
+			menuMorph moveUp.
+			^ true ].
 	({
 		 KeyboardKey down.
 		 KeyboardKey keypadDown } includes: key) ifTrue: [
-		menuMorph moveDown.
-		^ true ].
+			menuMorph moveDown.
+			^ true ].
 	key = KeyboardKey pageUp ifTrue: [
 		menuMorph pageUp.
 		^ true ].
 	key = KeyboardKey pageDown ifTrue: [
 		menuMorph pageDown.
 		^ true ].
-	((key = KeyboardKey enter or: [ key = KeyboardKey keypadEnter ])
-		 and: [ NECPreferences useEnterToAccept ]) ifTrue: [
+	((key = KeyboardKey enter or: [ key = KeyboardKey keypadEnter ]) and: [ NECPreferences useEnterToAccept ]) ifTrue: [
 		menuMorph insertSelected ifTrue: [ ^ true ] ].
-	key = KeyboardKey tab ifTrue: [
+	key = KeyboardKey tab ifTrue: [ "Tab completes one camel-case word at a time; on the last word it inserts the whole entry"
+		self insertSelectedUpToNextWord ifTrue: [ ^ true ].
 		menuMorph insertSelected ifTrue: [ ^ true ] ].
 	key = KeyboardKey backspace ifTrue: [
 		editor isCaretBehindChar ifFalse: [ self closeMenu ].
@@ -252,6 +287,24 @@ CompletionEngine >> hideDetail [
 	menuMorph hideDetail
 ]
 
+{ #category : 'replacement' }
+CompletionEngine >> insertSelectedUpToNextWord [
+	"Insert the selected entry only up to the start of its next camel-case word, and keep the menu open on the narrowed entries.
+	Answer false when no word is left after the typed token, so the caller inserts the entry whole."
+
+	| contents token end |
+	context hasEntries ifFalse: [ ^ false ].
+	contents := (context entries at: menuMorph selectedIndex) contents asString.
+	token := self completionToken.
+	end := self endOfNextWordIn: contents after: ((contents beginsWith: token)
+		        ifTrue: [ token size ]
+		        ifFalse: [ 0 ]).
+	end >= contents size ifTrue: [ ^ false ].
+	self replaceTokenInEditorWith: (contents first: end).
+	self updateCompletionAfterEdition: self editor.
+	^ true
+]
+
 { #category : 'keyboard' }
 CompletionEngine >> invalidateEditorMorph [
 	
@@ -287,6 +340,12 @@ CompletionEngine >> leftArrow [
 CompletionEngine >> menuClosed [
 	menuMorph := nil.
 	context := nil
+]
+
+{ #category : 'accessing' }
+CompletionEngine >> menuMorph [
+
+	^ menuMorph
 ]
 
 { #category : 'private' }

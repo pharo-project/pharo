@@ -116,7 +116,7 @@ AthensCairoTransform >> scaleBy: aScalarOrPoint [
 			self scaleX: double Y: double ]
 ]
 
-{ #category : 'transformation' }
+{ #category : 'transformations' }
 AthensCairoTransform >> scaleX: fx Y: fy [
 
 	^ self primScaleX: fx asFloat Y: fy asFloat

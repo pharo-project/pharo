@@ -1200,7 +1200,7 @@ DiffMorph >> srcMorph: anObject [
 	srcMorph := anObject
 ]
 
-{ #category : 'updating' }
+{ #category : 'theme' }
 DiffMorph >> themeChanged [
 	"Update the scrollbar width/frame."
 

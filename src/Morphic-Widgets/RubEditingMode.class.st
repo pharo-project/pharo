@@ -14,7 +14,7 @@ Class {
 	#tag : 'Editing-Core'
 }
 
-{ #category : 'keymap' }
+{ #category : 'keymaps' }
 RubEditingMode class >> buildTabKeymapOn: aBuilder [
 	<keymap>
 ]

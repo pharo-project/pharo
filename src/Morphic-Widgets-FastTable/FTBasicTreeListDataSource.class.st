@@ -133,7 +133,7 @@ FTBasicTreeListDataSource >> displayBlock [
 	^displayBlock
 ]
 
-{ #category : 'private' }
+{ #category : 'accessing' }
 FTBasicTreeListDataSource >> elementAt: index [
 	| curr b |
 

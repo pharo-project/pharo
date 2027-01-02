@@ -60,7 +60,7 @@ MetacelloScriptEngine >> ensureRecorded [
 	directive ifNotNil: [ ^ directive ].
 	self ensureResolved hasErrors ifTrue: [ MetacelloResolutionError signalFor: resolution ].
 	directive := self recordDirective.
-	MetacelloNotification signal: 'Load plan:' , String cr , directive printString.
+	MetacelloNotification signal: 'Load plan:' , String newLine , directive printString.
 	^ directive
 ]
 
@@ -159,6 +159,15 @@ MetacelloScriptEngine >> initialize [
 	specBuilder := MetacelloSpecBuilder new
 ]
 
+{ #category : 'testing' }
+MetacelloScriptEngine >> isInImage: aPackageLoadDirective [
+	"Whether the image already has the package of aPackageLoadDirective: it comes from the Pharo version of the image itself, and it is loaded. Loading it again is slow, and would lose the changes made to it in the image. With ignoreImage the script asks to load everything again. When the script gives a Pharo version, its code may be different. In both cases the package is always loaded"
+
+	self ignoreImage ifTrue: [ ^ false ].
+	(self options includesKey: #pharoVersion) ifTrue: [ ^ false ].
+	^ aPackageLoadDirective isFromPharoVersion and: [ self packageOrganizer hasPackage: aPackageLoadDirective packageName ]
+]
+
 { #category : 'actions api' }
 MetacelloScriptEngine >> list [
 	"Answer the project spec of each root, in order. Like the other registry actions (get, lock, unlock, register, unregister), it works on each root's registration on its own: it resolves and records nothing"
@@ -179,7 +188,7 @@ MetacelloScriptEngine >> loader [
 	^ (self options
 		   at: #loader
 		   ifAbsentPut: [ MetacelloMonticelloLoader new ])
-		  engine: self;
+		  resolver: self resolver;
 		  yourself
 ]
 
@@ -207,12 +216,6 @@ MetacelloScriptEngine >> lock [
 ]
 
 { #category : 'accessing' }
-MetacelloScriptEngine >> lookupProjectClassNamed: aString [ 
-	
-	^ self loader lookupProjectClassNamed: aString 
-]
-
-{ #category : 'accessing' }
 MetacelloScriptEngine >> options [
     options ifNil: [ options := Dictionary new ].
     ^ options
@@ -221,6 +224,20 @@ MetacelloScriptEngine >> options [
 { #category : 'accessing' }
 MetacelloScriptEngine >> options: aDictionary [
     options := aDictionary
+]
+
+{ #category : 'accessing' }
+MetacelloScriptEngine >> pharoVersion [
+	"Where this script takes the projects written pharo:// from: the Pharo version it was given (Metacello>>pharoVersion:), or else the image's own (see MetacelloPharoVersion)"
+
+	^ self options at: #pharoVersion ifAbsent: [ MetacelloPharoVersion image ]
+]
+
+{ #category : 'accessing' }
+MetacelloScriptEngine >> pharoVersion: aMetacelloPharoVersion [
+	"Take the projects written pharo:// from aMetacelloPharoVersion instead of the image's own (see #pharoVersion)"
+
+	self options at: #pharoVersion put: aMetacelloPharoVersion
 ]
 
 { #category : 'actions api' }
@@ -295,9 +312,18 @@ MetacelloScriptEngine >> resolvedProjectFor: aProjectSpec [
 
 { #category : 'resolution' }
 MetacelloScriptEngine >> resolver [
-	"The MetacelloResolver that chooses the version of each project, MetacelloInteractiveResolver unless the options name another"
+	"The MetacelloResolver that chooses the version of each project, MetacelloInteractiveResolver unless the options name another. It is given the script's Pharo version, to create the pharo:// repositories from"
 
-	^ self options at: #resolver ifAbsent: [ MetacelloInteractiveResolver new ]
+	^ (self options at: #resolver ifAbsent: [ MetacelloInteractiveResolver new ])
+		  pharoVersion: self pharoVersion;
+		  yourself
+]
+
+{ #category : 'resolution' }
+MetacelloScriptEngine >> resolver: aMetacelloResolver [
+	"Choose the versions with aMetacelloResolver instead of the default (see #resolver)"
+
+	self options at: #resolver put: aMetacelloResolver
 ]
 
 { #category : 'accessing' }

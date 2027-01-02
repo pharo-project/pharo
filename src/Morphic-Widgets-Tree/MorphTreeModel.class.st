@@ -256,7 +256,7 @@ MorphTreeModel >> helpText [
 	^ nil
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MorphTreeModel >> isCheckList [
 	^ isCheckList ifNil: [isCheckList := false]
 ]

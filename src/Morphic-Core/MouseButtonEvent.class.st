@@ -12,7 +12,7 @@ Class {
 	#tag : 'Events'
 }
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 MouseButtonEvent >> asPseudoDoubleClickEvent [
 
 	| pseudoEvent secondEvent |
@@ -31,13 +31,13 @@ MouseButtonEvent >> blueButtonChanged [
 	^ whichButton anyMask: self class blueButton
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MouseButtonEvent >> isSpecialGesture [
 	"This is the gesture to open the Halos"
 	^ self blueButtonPressed or: [self redButtonPressed & self altKeyPressed & self shiftPressed]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MouseButtonEvent >> isSpecialMetaMenuGesture [
 	"This is the gesture to open the Halos"
 	^ (self blueButtonPressed & self controlKeyPressed) 

@@ -6,7 +6,8 @@ Class {
 	#superclass : 'TestCase',
 	#instVars : [
 		'strategy',
-		'name'
+		'name',
+		'directory'
 	],
 	#category : 'Ombu-Tests',
 	#package : 'Ombu-Tests'
@@ -29,7 +30,8 @@ OmSessionStoreNameStrategyTest >> createFileWith: aName [
 { #category : 'private' }
 OmSessionStoreNameStrategyTest >> directory [
 
-	^ FileLocator temp asFileReference / 'ombu-strategy-tests'
+	^ directory ifNil: [
+		directory := FileLocator temp asFileReference / ('ombu-strategy-tests-', UUID new asString36) ]
 ]
 
 { #category : 'private' }
@@ -57,7 +59,7 @@ OmSessionStoreNameStrategyTest >> strategyClass [
 { #category : 'running' }
 OmSessionStoreNameStrategyTest >> tearDown [
 
-	self directory ensureDeleteAll.
+	directory ifNotNil: [ directory ensureDeleteAll ].
 	super tearDown
 ]
 

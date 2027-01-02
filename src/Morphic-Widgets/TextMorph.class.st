@@ -70,7 +70,7 @@ TextMorph >> acceptContents [
 	self updateFromParagraph
 ]
 
-{ #category : 'layout' }
+{ #category : 'dropping/grabbing' }
 TextMorph >> acceptDroppingMorph: aMorph event: evt [
 	"This message is sent when a morph is dropped onto me."
 
@@ -165,7 +165,7 @@ TextMorph >> asReadOnlyMorph [
 	^ StringMorph contents: self text
 ]
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 TextMorph >> asText [
 	^ text
 ]
@@ -489,7 +489,7 @@ TextMorph >> debugDrawLineRectsOn: aCanvas [
 		[:line | aCanvas frameRectangle: line rectangle color: Color brown]
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 TextMorph >> defaultColor [
 
 	^ defaultColor ifNil: [ self theme textColor ]
@@ -733,7 +733,7 @@ TextMorph >> font: aFont [
 { #category : 'accessing' }
 TextMorph >> fontName: fontName pointSize: fontSize [
 	| newTextStyle |
-	newTextStyle := ((TextStyle named: fontName asSymbol) ifNil: [ TextStyle default ]) copy.
+	newTextStyle := ((TextStyle named: fontName) ifNil: [ TextStyle default ]) copy.
 	newTextStyle ifNil: [self error: 'font ', fontName, ' not found.'].
 
 	textStyle := newTextStyle.
@@ -744,7 +744,7 @@ TextMorph >> fontName: fontName pointSize: fontSize [
 { #category : 'accessing' }
 TextMorph >> fontName: fontName size: fontSize [
 	| newTextStyle |
-	newTextStyle := ((TextStyle named: fontName asSymbol) ifNil: [ TextStyle default ]) copy.
+	newTextStyle := ((TextStyle named: fontName) ifNil: [ TextStyle default ]) copy.
 	textStyle := newTextStyle.
 	text addAttribute: (TextFontChange fontNumber: (newTextStyle fontIndexOfSize: fontSize)).
 	paragraph ifNotNil: [paragraph textStyle: newTextStyle]
@@ -1303,7 +1303,7 @@ TextMorph >> predecessorChanged [
 			]
 ]
 
-{ #category : 'editing' }
+{ #category : 'event handling' }
 TextMorph >> preferredKeyboardPosition [
 
 	| default rects |
@@ -1314,7 +1314,7 @@ TextMorph >> preferredKeyboardPosition [
 	^ rects first topLeft
 ]
 
-{ #category : 'geometry' }
+{ #category : 'private' }
 TextMorph >> privateMoveBy: delta [
 	super privateMoveBy: delta.
 	editor ifNil: [paragraph ifNotNil: [paragraph moveBy: delta]]

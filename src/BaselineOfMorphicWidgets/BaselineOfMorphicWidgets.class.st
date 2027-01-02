@@ -10,31 +10,19 @@ Class {
 	#package : 'BaselineOfMorphicWidgets'
 }
 
-{ #category : 'baseline' }
+{ #category : 'baselines' }
 BaselineOfMorphicWidgets >> baseline: spec [
 
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
-
 	spec for: #common do: [ "Plain morphs, events, layouts and worlds. The widgets build on them"
-		spec baseline: 'MorphicCore' with: [ spec repository: repository ].
+		spec baseline: 'MorphicCore'.
 		"Menus are built from pragmas and menu specs"
-		spec baseline: 'MenuRegistration' with: [ spec repository: repository ].
+		spec baseline: 'MenuRegistration'.
 		"Rubric's debug it submits an Oups debug request"
-		spec baseline: 'Debugging' with: [
-			spec
-				repository: repository;
-				loads: #( 'Core' ) ].
+		spec baseline: 'Debugging' with: [ spec loads: #( 'Core' ) ].
 		"Tables sort with sort functions"
-		spec baseline: 'SortFunctions' with: [
-			spec
-				repository: repository;
-				loads: #( 'Core' ) ].
-		spec baseline: 'Regex' with: [
-			spec
-				repository: repository;
-				loads: #( 'Core' ) ].
+		spec baseline: 'SortFunctions' with: [ spec loads: #( 'Core' ) ].
+		spec baseline: 'Regex' with: [ spec loads: #( 'Core' ) ].
 
 		spec package: 'System-Localization'.
 		spec package: 'Graphics-Shapes'.
@@ -61,6 +49,11 @@ BaselineOfMorphicWidgets >> baseline: spec [
 		spec package: 'Morphic-Widgets-Tree' with: [ spec requires: #( 'Morphic-Widgets' ) ].
 		spec package: 'Morphic-Widgets-FastTable' with: [ spec requires: #( 'Morphic-Widgets' 'Regex' 'SortFunctions' ) ].
 		spec package: 'DarkBlueTheme' with: [ spec requires: #( 'Morphic-Widgets' ) ].
+
+		"Morphs to compare and join two texts"
+		spec package: 'Tool-Diff' with: [ spec requires: #( 'Morphic-Widgets' ) ].
+		"Morphs that help other projects to test their widgets"
+		spec package: 'Morphic-Testing-Support' with: [ spec requires: #( 'Morphic-Widgets' ) ].
 
 		spec package: 'Graphics-Icons-Tests' with: [ spec requires: #( 'Graphics-Icons' ) ].
 		spec package: 'Rubric-Tests' with: [ spec requires: #( 'Morphic-Widgets' ) ].

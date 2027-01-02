@@ -6,7 +6,7 @@ Class {
 	#tag : 'Parametrized'
 }
 
-{ #category : 'tests' }
+{ #category : 'building suites' }
 RBMoveMethodToClassParametrizedTest class >> testParameters [
 	^ ParametrizedTestMatrix new
 		addCase: { #rbClass -> ReMoveMethodToClassRefactoring };
@@ -16,10 +16,10 @@ RBMoveMethodToClassParametrizedTest class >> testParameters [
 
 { #category : 'accessing' }
 RBMoveMethodToClassParametrizedTest >> constructor [
-	^ #model:method:class:
+	^ #method:class:
 ]
 
-{ #category : 'failure tests' }
+{ #category : 'tests - failures' }
 RBMoveMethodToClassParametrizedTest >> testFailureMethodAlreadyDefined [
 
 	| method targetClass sourceClass |
@@ -28,9 +28,9 @@ RBMoveMethodToClassParametrizedTest >> testFailureMethodAlreadyDefined [
 	method := (sourceClass methodFor: #foo) compiledMethod.
 	"refactoring will raise warning, so we proceed and test if the change was performed in the model"
 	self proceedThroughWarning: [
-		(self createRefactoringWithArguments: { model . method . targetClass }) generateChanges].
+		(self createRefactoringWithArguments: { method . targetClass }) generateChanges].
 	self deny: (sourceClass definesMethod: #foo).
-	self assert: (targetClass methodFor: #foo) source equals: 'foo' , String cr , String tab , '^ foo'
+	self assert: (targetClass methodFor: #foo) source equals: 'foo' , String newLine , String tab , '^ foo'
 	
 ]
 
@@ -41,7 +41,7 @@ RBMoveMethodToClassParametrizedTest >> testMoveMethodCopiesSourceAndProtocol [
 	sourceClass := model classNamed: #RBClassDataForRefactoringTest.
 	targetClass := model classNamed: #RBFooLintRuleTestData.
 	method := RBClassDataForRefactoringTest >> #threeElementPoint.
-	(self createRefactoringWithArguments: { model . method . targetClass }) generateChanges.
+	(self createRefactoringWithArguments: { method . targetClass }) generateChanges.
 	self deny: (sourceClass directlyDefinesMethod: #threeElementPoint).
 	self assert: (targetClass sourceCodeFor: #threeElementPoint) equals: method sourceCode.
 	self assert: (targetClass protocolsFor: #threeElementPoint) first equals: method protocolName

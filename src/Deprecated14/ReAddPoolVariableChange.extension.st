@@ -4,5 +4,5 @@ Extension { #name : 'ReAddPoolVariableChange' }
 ReAddPoolVariableChange class >> initialize [
 	"Renamed in Pharo 14"
 
-	self deprecatedAliases: { #RBAddPoolVariableChange }
+	self deprecatedAliases: { #RBAddPoolVariableChange } in: #Pharo14
 ]

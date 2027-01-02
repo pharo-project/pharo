@@ -41,7 +41,8 @@ Class {
 		'requestor',
 		'priorMethod',
 		'failBlock',
-		'compilationResult'
+		'compilationResult',
+		'package'
 	],
 	#classInstVars : [
 		'overlayEnvironment'
@@ -59,6 +60,23 @@ OpalCompiler class >> compilerClasses [
 	"Compiler and AST:
 	self package definedClasses, ASTProgramNode package definedClasses
 	"
+]
+
+{ #category : 'settings' }
+OpalCompiler class >> compilerSettingsOn: aBuilder [
+
+	<systemsettings>
+	(aBuilder group: #compiler)
+		label: 'Compiler';
+		description: 'All Compiler Settings';
+		with: [
+				(aBuilder setting: #createAndEnableOverlay)
+					label: 'Compiler Overlay Environment';
+					target: self;
+					defaultValue: false;
+					description:
+						'Create a overlay environment for the OpalCompiler package and sets this copy as the global compiler. After this all classes in the package OpalCompiler are not used anymore outside of tests.  Simplifies changing the compiler'.
+				OCCompilationContext compilerSettingsOn: aBuilder ]
 ]
 
 { #category : 'overlay' }
@@ -197,7 +215,9 @@ OpalCompiler >> ast: anObject [
 
 	ast := anObject.
 	source := ast source.
-	ast compiledMethod ifNotNil: [ :method | self priorMethod: method ].
+	ast compiledMethod ifNotNil: [ :method |
+		self priorMethod: method.
+		method isExtension ifTrue: [ self package: method package ] ].
 
 	"If a compilation context exists in the AST, we use this one.
 	Otherwise, we assign our"
@@ -399,6 +419,7 @@ OpalCompiler >> doSemanticAnalysis [
 	self callParsePlugins.
 	self compilationContext semanticAnalyzerClass new
 		compilationContext: self compilationContext;
+		package: self package;
 		outerScope: self buildOuterScope;
 		analyze: ast.
 		
@@ -498,7 +519,7 @@ OpalCompiler >> install: aSource [
 	^ self install
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 OpalCompiler >> isScripting [
 	^ self compilationContext isScripting
 ]
@@ -554,6 +575,20 @@ OpalCompiler >> options: anOptionsArray [
 	(anOptionsArray includesAny: #( #optionParseErrors #optionParseErrorsNonInteractiveOnly #optionSkipSemanticWarnings )) ifTrue: [ permitFaulty := true ].
 
 	self compilationContext parseOptions: anOptionsArray
+]
+
+{ #category : 'accessing' }
+OpalCompiler >> package [
+
+	^ package ifNil: [ self methodClass package ]
+]
+
+{ #category : 'accessing' }
+OpalCompiler >> package: aPackage [
+	"The package the method belongs to. The method sees the extensions that this package defines or imports.
+	By default, it is the package of the class."
+
+	package := aPackage
 ]
 
 { #category : 'public access' }

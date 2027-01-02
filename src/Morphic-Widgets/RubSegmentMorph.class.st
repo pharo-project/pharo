@@ -209,7 +209,7 @@ RubSegmentMorph >> coefficientsForMoreThanThreePoints [
 	^ coefficients
 ]
 
-{ #category : 'private' }
+{ #category : 'layout' }
 RubSegmentMorph >> computeBounds [
 	vertices ifNil: [^ self].
 	self changed.
@@ -231,7 +231,7 @@ RubSegmentMorph >> computeNextToEndPoints [
 	curveState at: 3 put: pointBeforeLast
 ]
 
-{ #category : 'testing' }
+{ #category : 'geometry - testing' }
 RubSegmentMorph >> containsPoint: aPoint [
 	(super containsPoint: aPoint)
 		ifFalse: [ ^ false ].
@@ -305,7 +305,7 @@ RubSegmentMorph >> defaultBorderColor [
 		b: 0.935
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 RubSegmentMorph >> defaultColor [
 	"answer the default color/fill style for the receiver"
 	^ Color orange
@@ -466,8 +466,6 @@ RubSegmentMorph >> initialize [
 
 { #category : 'geometry' }
 RubSegmentMorph >> intersects: aRectangle [
-
-	<ignoreNotImplementedSelectors: #(intersectsLineFrom:to:)>
 	"Answer whether any of my segments intersects aRectangle, which is in World coordinates."
 	| rect |
 	(super intersects: aRectangle) ifFalse: [ ^false ].

@@ -14,9 +14,9 @@ Context >> errorReportOn: stream [
 						print: date today;
 						space;
 						print: time now;
-						cr ] onErrorDo: [ :err | stream nextPutAll: '<< date and time not available >>'; cr ] ] ].
+						newLine ] onErrorDo: [ :err | stream nextPutAll: '<< date and time not available >>'; newLine ] ] ].
 
-	stream cr.
+	stream newLine.
 	stream
 		nextPutAll: 'VM: ';
 		nextPutAll: OSPlatform current name;
@@ -26,25 +26,25 @@ Context >> errorReportOn: stream [
 		nextPutAll: OSPlatform current version;
 		nextPutAll: ' - ';
 		nextPutAll: Smalltalk vm version;
-		cr.
+		newLine.
 
 	"During the bootstrap, SystemVersion can be loaded before what printing it needs (NumberParser). Reporting must not fail, or reporting that failure recurses forever."
 	self class environment at: #SystemVersion ifPresent: [ :class |
 		stream nextPutAll: 'Image: '.
 		[ stream nextPutAll: class current asString ] onErrorDo: [ :err | stream nextPutAll: '<< version not available >>' ].
-		stream cr ].
+		stream newLine ].
 
-	stream cr. "Note: The following is an open-coded version of  Context>>stackOfSize: since this method may be called during a  low space condition and we might run out of space for allocating the  full stack."
+	stream newLine. "Note: The following is an open-coded version of  Context>>stackOfSize: since this method may be called during a  low space condition and we might run out of space for allocating the  full stack."
 	stackDepth := 0.
 	aContext := self.
 	[ aContext isNotNil and: [ (stackDepth := stackDepth + 1) < 40 ] ] whileTrue: [ "variable values"
 			aContext printDetails: stream.
-			stream cr.
+			stream newLine.
 			aContext := aContext sender ].
 	stream
-		cr;
+		newLine;
 		nextPutAll: '--- The full stack ---';
-		cr.
+		newLine.
 	aContext := self.
 	stackDepth := 0.
 	[ aContext == nil ] whileFalse: [
@@ -53,10 +53,10 @@ Context >> errorReportOn: stream [
 					stream
 						nextPutAll: ' - - - - - - - - - - - - - - -
 			- - - - - - - - - - - - - - - - - -';
-						cr ]. "just class>>selector"
+						newLine ]. "just class>>selector"
 			stream
 				print: aContext;
-				cr.
+				newLine.
 			stackDepth > 200 ifTrue: [
 					stream nextPutAll: '-- and more not shown --'.
 					^ self ].
@@ -69,7 +69,7 @@ Context >> printDetails: stream [
 
 	| errorMessage string |
 	self printOn: stream.
-	stream cr.
+	stream newLine.
 	stream
 		tab;
 		nextPutAll: 'Receiver: '.
@@ -78,10 +78,10 @@ Context >> printDetails: stream [
 			 on: Exception
 			 do: [ :err | errorMessage , err messageText asString , '>>' ]).
 	stream
-		cr;
+		newLine;
 		tab;
 		nextPutAll: 'Receiver''s instance variables: ';
-		cr.
+		newLine.
 	[
 		receiver class allInstVarNames
 			ifEmpty: [ stream nextPutAll: (receiver printStringLimitedTo: 90) ]
@@ -90,15 +90,15 @@ Context >> printDetails: stream [
 		do: [ :err | stream nextPutAll: errorMessage , err messageText asString , '>>' ].
 
 	stream
-		cr;
+		newLine;
 		tab;
 		nextPutAll: 'Arguments and temporary variables: ';
-		cr.
+		newLine.
 	string := [ (self tempsAndValuesLimitedTo: 80 indent: 2) padRightTo: 1 with: $x ]
 		          on: Exception
 		          do: [ :ex | errorMessage , ex messageText asString , '>>' ].
 	stream nextPutAll: string.
-	stream cr
+	stream newLine
 ]
 
 { #category : '*System-Support' }
@@ -120,5 +120,5 @@ Context >> tempsAndValuesLimitedTo: sizeLimit indent: indent [
 							  tab.
 						  aStream nextPutAll: ((self tempAt: index) printStringLimitedTo: 
 						lineLimit) ]
-				  separatedBy: [ aStream cr ] ]
+				  separatedBy: [ aStream newLine ] ]
 ]

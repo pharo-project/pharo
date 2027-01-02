@@ -9,7 +9,7 @@ Class {
 	#tag : 'Exception'
 }
 
-{ #category : 'private - testing' }
+{ #category : 'testing' }
 MyResumableTestError >> isResumable [
 
 	^ true

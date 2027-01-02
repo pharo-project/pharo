@@ -9,7 +9,7 @@ Class {
 	#tag : 'Potential Bugs'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReUnconditionalRecursionRule class >> checksMethod [
 
 	^ true
@@ -31,7 +31,7 @@ ReUnconditionalRecursionRule class >> severity [
 	^ 'error'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReUnconditionalRecursionRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

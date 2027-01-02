@@ -86,6 +86,28 @@ DebugPointObserverTest >> testNotifyDebugPointRemoved [
 ]
 
 { #category : 'tests' }
+DebugPointObserverTest >> testNotifyDisabledDebugPointNotHit [
+
+	self class codeSupportAnnouncer when: DebugPointHit send: #update: to: observer.
+	dp := DebugPointManager installNew: DebugPoint on: node.
+
+	dp disable.
+
+	DummyTestClass new id: 2.
+
+	self assert: observer tag isNil.
+
+	"Reenabling the DebugPoint counts it again"
+	dp enable.
+
+	DummyTestClass new id: 2.	
+
+	self assert: observer tag class equals: DebugPointHit.
+	self assert: observer tag debugPoint identicalTo: dp.
+	self assertCollection: (Set withAll: observer tag nodes) equals: { (DummyTestClass >> #id:) ast } asSet
+]
+
+{ #category : 'tests' }
 DebugPointObserverTest >> testNotifyVariableDebugPointHit [
 
 	| obj |
@@ -97,7 +119,7 @@ DebugPointObserverTest >> testNotifyVariableDebugPointHit [
 	self assert: observer tag class equals: VariableDebugPointHit.
 	self assert: observer tag debugPoint identicalTo: dp.
 	"The collection is an identity set and we want a Set to compare it"
-	self assertCollection: (Set withAll: observer tag nodes) equals: { (DummyTestClass >> #initialize) ast statements second } asSet.
+	self assertCollection: (Set withAll: observer tag nodes) equals: { (DummyTestClass >> #initialize) ast assignmentNodes first } asSet.
 	self assert: observer tag variableValue equals: nil.
 
 	observer tag: nil.
@@ -113,7 +135,7 @@ DebugPointObserverTest >> testNotifyVariableDebugPointHit [
 
 	self assert: observer tag class equals: VariableDebugPointHit.
 	self assert: observer tag debugPoint identicalTo: dp.
-	self assertCollection: (Set withAll: observer tag nodes)  equals: { (DummyTestClass >> #id:) ast statements first value } asSet.
+	self assertCollection: (Set withAll: observer tag nodes)  equals: { (DummyTestClass >> #id:) ast assignmentNodes first } asSet.
 	self assert: observer tag variableValue equals: 0.
 
 	observer tag: nil.

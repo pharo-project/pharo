@@ -30,7 +30,7 @@ ReDoNotSendSuperInitializeInClassSideRule class >> ruleName [
 	^ 'Class-side #initialize should not send "super initialize".'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReDoNotSendSuperInitializeInClassSideRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

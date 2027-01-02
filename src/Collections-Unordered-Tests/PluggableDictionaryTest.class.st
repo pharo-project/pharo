@@ -15,7 +15,7 @@ PluggableDictionaryTest class >> classToBeTested [
 	^ IdentitySet
 ]
 
-{ #category : 'building suites' }
+{ #category : 'testing' }
 PluggableDictionaryTest class >> shouldInheritSelectors [
 
 ^true

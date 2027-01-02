@@ -38,7 +38,7 @@ OCMockRequestor >> initialize [
 	notifyList := OrderedCollection new.
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 OCMockRequestor >> isScripting [
 	^ isScripting
 ]

@@ -137,7 +137,7 @@ NumberParser >> allowPlusSignInExponent [
 	^self allowPlusSign
 ]
 
-{ #category : 'error' }
+{ #category : 'errors' }
 NumberParser >> expected: aString [
 
 	"This method handle errors on bad syntactically formated numbers.

@@ -88,7 +88,7 @@ RBAddSubtreeTransformation >> interval: anInterval with: aString from: aSelector
 	sourceCode := aString
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 RBAddSubtreeTransformation >> privateTransform [
 	| parseTree newNode |
 	parseTree := self definingClass parseTreeForSelector: selector.

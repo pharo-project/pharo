@@ -14,7 +14,7 @@ RubPrimarySelectionMorph >> defaultBorderColor [
 	^ Color orange
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 RubPrimarySelectionMorph >> defaultColor [
 	^ self theme selectionColor
 ]

@@ -11,6 +11,14 @@ Class {
 	#tag : 'Nodes'
 }
 
+{ #category : 'testing' }
+RxsNode >> canConsumeNothing [
+	"True if the node can match without consuming a character. Such a node cannot be repeated without a limit.
+	Unlike #isNullable, it is also true for a lookaround, which consumes nothing but does not match everywhere."
+
+	^ self isNullable
+]
+
 { #category : 'constants' }
 RxsNode >> indentCharacter [
 	"Normally, #printOn:withIndent: method in subclasses

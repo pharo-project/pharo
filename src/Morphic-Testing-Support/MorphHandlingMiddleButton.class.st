@@ -32,7 +32,7 @@ MorphHandlingMiddleButton >> initialize [
 	receivedBlueButtonUp := receivedBlueButtonDown := false
 ]
 
-{ #category : 'meta actions' }
+{ #category : 'event handling' }
 MorphHandlingMiddleButton >> mouseDown: anEvent [
 
 	anEvent blueButtonPressed ifTrue: [ receivedBlueButtonDown := true ]

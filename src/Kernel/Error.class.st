@@ -19,7 +19,7 @@ Error class >> captureIfSignalledWhenStepping [
 	^self == Error
 ]
 
-{ #category : 'private - testing' }
+{ #category : 'testing' }
 Error >> isResumable [
 	"Determine whether an exception is resumable."
 

@@ -130,7 +130,7 @@ Class {
 	#tag : 'Model'
 }
 
-{ #category : 'default' }
+{ #category : 'defaults' }
 ClyNavigationEnvironment class >> defaultOver: aSystem [
 	defaultGlobalEnvironments ifNil: [ defaultGlobalEnvironments := Dictionary new ].
 
@@ -140,7 +140,7 @@ ClyNavigationEnvironment class >> defaultOver: aSystem [
 			attachToSystem ]
 ]
 
-{ #category : 'default' }
+{ #category : 'defaults' }
 ClyNavigationEnvironment class >> installNewPlugin: anEnvironmentPluginClass [
 	defaultGlobalEnvironments ifNil: [ ^self ].
 

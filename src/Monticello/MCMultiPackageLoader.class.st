@@ -1,5 +1,5 @@
 "
-A PackageLoader doing some additional cross-package checks
+I am deprecated: use `MCPackageLoader`, which now does the checks across packages that I used to do.
 "
 Class {
 	#name : 'MCMultiPackageLoader',
@@ -9,13 +9,8 @@ Class {
 	#tag : 'Loading'
 }
 
-{ #category : 'private' }
-MCMultiPackageLoader >> analyze [
-	| index |
-	index := MCDefinitionIndex definitions: additions.
-	removals removeAllSuchThat: [:removal |
-		(index definitionLike: removal
-			ifPresent: [:addition | obsoletions at: addition put: removal]
-			ifAbsent: []) isNotNil].
-	super analyze
+{ #category : 'testing' }
+MCMultiPackageLoader class >> isDeprecated [
+
+	^ true
 ]

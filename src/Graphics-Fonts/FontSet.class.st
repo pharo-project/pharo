@@ -29,7 +29,7 @@ FontSet class >> fontCategory [
 
 { #category : 'private' }
 FontSet class >> fontName [
-	^ self name asSymbol
+	^ self name asString
 ]
 
 { #category : 'installing' }

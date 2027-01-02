@@ -281,7 +281,7 @@ OCBlockNode >> isConstant [
 		ifNotEmpty: [:statements | statements size = 1 and: [statements first isLiteralNode] ]
 ]
 
-{ #category : 'errors' }
+{ #category : 'notice' }
 OCBlockNode >> isFaulty [
 	self isError ifTrue: [ ^ true ].
 	^(self arguments anySatisfy: [:each | each isFaulty] ) or: [ self body isFaulty]

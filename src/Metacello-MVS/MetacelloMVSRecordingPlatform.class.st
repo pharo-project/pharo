@@ -1,5 +1,5 @@
 "
-While recording, I stand in for the image's platform. I make repositories with it, and record in a MetacelloMVSRecordedSource each one it answers under another description than the one written: a repository moved on GitHub answers its new place (github://olekscode/SingularizePluralize is now pharo-contributions/SingularizePluralize). A MetacelloMVSReplayPlatform replays these redirects without network.
+While recording, I stand in for the image's platform. I make repositories with it, and record in a MetacelloMVSRecordedRepositorySource each one it answers under another description than the one written: a repository moved on GitHub answers its new place (github://olekscode/SingularizePluralize is now pharo-contributions/SingularizePluralize). A MetacelloMVSReplayPlatform replays these redirects without network.
 "
 Class {
 	#name : 'MetacelloMVSRecordingPlatform',

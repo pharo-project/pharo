@@ -90,7 +90,7 @@ RBAddTemporaryVariableTransformation >> preconditionMethodAlreadyDefines [
 			  , ' already defines a temporary variable named ' , variableName
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 RBAddTemporaryVariableTransformation >> privateTransform [
 
 	| methodTree parseTree |

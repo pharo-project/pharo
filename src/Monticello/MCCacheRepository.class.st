@@ -130,6 +130,13 @@ MCCacheRepository >> useDirectory: aFolder during: aBlock [
 	aBlock value ] ensure: [ self directory: oldDirectory ]
 ]
 
+{ #category : 'accessing' }
+MCCacheRepository >> sourceDirectories [
+	"My folder keeps copies of packages of other repositories. It is not where their sources are"
+
+	^ #(  )
+]
+
 { #category : 'interface' }
 MCCacheRepository >> versionWithInfo: aVersionInfo ifAbsent: errorBlock [
 	(self allFileNamesForVersionNamed: aVersionInfo name) do: [:fileName | | version |

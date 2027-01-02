@@ -184,7 +184,7 @@ AbstractFont >> installOn: aDisplayContext foregroundColor: foregroundColor back
 	^ self subclassResponsibility
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 AbstractFont >> isRegular [
 
 	^ false

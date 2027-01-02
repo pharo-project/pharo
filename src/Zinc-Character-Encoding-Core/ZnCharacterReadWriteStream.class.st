@@ -61,6 +61,12 @@ ZnCharacterReadWriteStream >> isReadOnly [
 ]
 
 { #category : 'accessing' }
+ZnCharacterReadWriteStream >> newLine [
+
+	writeStream newLine
+]
+
+{ #category : 'accessing' }
 ZnCharacterReadWriteStream >> next [
 
 	^ readStream next

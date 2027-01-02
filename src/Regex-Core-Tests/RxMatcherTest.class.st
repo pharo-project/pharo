@@ -1148,6 +1148,31 @@ RxMatcherTest >> testRegex004 [
 ]
 
 { #category : 'tests - extensions' }
+RxMatcherTest >> testRepeatedGroupWithLookaround [
+	"Such a group can be repeated when it consumes characters, or when the repetition has a limit"
+
+	self assert: ('xbb' matchesRegex: 'x((?!a)b)*').
+	self assert: ('bb' matchesRegex: '((?!a)b)+').
+	self assert: ('bb' matchesRegex: '((?!a)b){2,}').
+	self deny: ('ba' matchesRegex: '((?!a)[ab])+').
+
+	self assert: ('xbb' matchesRegex: 'x((?!a)b){1,2}').
+	self deny: ('xba' matchesRegex: 'x((?!a)b){1,2}').
+	self assert: ('xbb' matchesRegex: 'x((?!a)b*){1,2}').
+	self deny: ('xba' matchesRegex: 'x((?!a)b*){1,2}').
+	self assert: ('b' matchesRegex: '(?!a)?b').
+	self assert: ('=b' matchesRegex: '(?!a)?=b')
+]
+
+{ #category : 'tests - extensions' }
+RxMatcherTest >> testRepeatedLookaround [
+	"A lookaround consumes nothing, so repeating it without a limit would never end"
+
+	#( '(?=a)*' '(?!a)+' '(?!bar){2,}' 'foo(?!bar)*' '((?!a))*' '(b|(?!a))+' '((?=a)|b){2,}' '((?!a)b*)*' '((?!a){1,2})*' )
+		do: [ :regex | self should: [ regex asRegex ] raise: RegexSyntaxError ]
+]
+
+{ #category : 'tests - extensions' }
 RxMatcherTest >> testStringAllRangesOfRegexMatches [
 	| result |
 	result := 'aabbcc' allRangesOfRegexMatches: 'b+'.

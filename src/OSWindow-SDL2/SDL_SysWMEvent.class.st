@@ -23,7 +23,7 @@ SDL_SysWMEvent class >> eventType [
 	^ SDL_SYSWMEVENT
 ]
 
-{ #category : 'field description' }
+{ #category : 'field definition' }
 SDL_SysWMEvent class >> fieldsDesc [
 	"
 		self rebuildFieldAccessors

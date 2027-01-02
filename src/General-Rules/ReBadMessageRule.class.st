@@ -27,7 +27,7 @@ ReBadMessageRule class >> ruleName [
 	^ 'Sends "questionable" message'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReBadMessageRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

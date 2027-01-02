@@ -329,7 +329,7 @@ Context >> belongsToDoIt [
 	^self homeMethod isDoIt
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 Context >> bottomContext [
 	"Return the last context (the first context invoked) in my sender chain"
 
@@ -406,13 +406,13 @@ Context >> contextTag [
 	^self
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 Context >> copyStack [
 
 	^ self copyTo: nil
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 Context >> copyTo: aContext [
 	"Copy self and my sender chain down to, but not including, aContext.  End of copied chain will have nil sender."
 
@@ -498,8 +498,12 @@ Context >> evaluateSignal: exception [
 
 { #category : 'special context access' }
 Context >> exception [
-	"signaling context (Context>>evaluateSignal:) only. Access the exception argument."
-	^self tempAt: 1
+	"signaling context (Context>>evaluateSignal:) only. Access the exception argument.
+	Answer nil if the receiver is not a signaling context."
+
+	(self isBlockContext not and: [ self selector == #evaluateSignal: ])
+		ifFalse: [ ^ nil ].
+	^ self tempAt: 1
 ]
 
 { #category : 'special context access' }
@@ -543,7 +547,7 @@ Context >> filterDebuggerStack [
 		  ifFalse: [ self ]
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 Context >> findContextSuchThat: testBlock [
 	"Search self and my sender chain for first one that satisfies testBlock.  Return nil if none satisfy"
 
@@ -556,7 +560,7 @@ Context >> findContextSuchThat: testBlock [
 	^ nil
 ]
 
-{ #category : 'query' }
+{ #category : 'queries' }
 Context >> findMethodContextSuchThat: testBlock [
 	"Search self and my sender chain for first one that satisfies testBlock. Ignore block contexts. Return nil if none satisfy"
 
@@ -1032,7 +1036,7 @@ Context >> printStackTraceOn: aStream [
 
 	self withSendersDo: [ :context |
 			context printOn: aStream.
-			aStream cr ]
+			aStream newLine ]
 ]
 
 { #category : 'initialization' }

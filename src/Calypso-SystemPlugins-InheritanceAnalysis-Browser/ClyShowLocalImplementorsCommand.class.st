@@ -51,11 +51,10 @@ ClyShowLocalImplementorsCommand >> createQueryScope [
 { #category : 'execution' }
 ClyShowLocalImplementorsCommand >> executeRefactoring [
 
-	| query scopedMethods |
+	| query |
 	query := ClyMessageImplementorsQuery ofAny: (methods collect: [ :method | method selector ]) from: self createQueryScope.
-	scopedMethods := query execute.
 
-	(Smalltalk tools toolNamed: #messageList) browse: scopedMethods items
+	(Smalltalk tools toolNamed: #messageList) browse: query executeForItems
 ]
 
 { #category : 'execution' }

@@ -36,10 +36,13 @@ MetacelloLoadTarget >> load: aDirective [
 
 { #category : 'loading' }
 MetacelloLoadTarget >> loadPackageDirectives: aCollectionOfDirectives [
-	"Load the packages of aCollectionOfDirectives together, saying first what loads: when a package fails to compile, the last line printed names it"
+	"Load the packages of aCollectionOfDirectives together, without those the image already has (see MetacelloDirective>>beInImage). Say first what loads: when a package fails to compile, the last line printed names it"
 
-	MetacelloNotification signal: 'Loading -> ' , ((aCollectionOfDirectives collect: [ :each | each packageName ]) joinUsing: ', ') , ' (' , ((aCollectionOfDirectives collect: [ :each | each spec project label ]) asSet asSortedCollection joinUsing: ', ') , ')'.
-	engine loader loadAtomicPackageDirectives: aCollectionOfDirectives engine: engine
+	| directives |
+	directives := aCollectionOfDirectives reject: [ :each | each isInImage ].
+	directives ifEmpty: [ ^ self ].
+	MetacelloNotification signal: 'Loading -> ' , ((directives collect: [ :each | each packageName ]) joinUsing: ', ') , ' (' , ((directives collect: [ :each | each spec project label ]) asSet asSortedCollection joinUsing: ', ') , ')'.
+	engine loader loadAtomicPackageDirectives: directives engine: engine
 ]
 
 { #category : 'accessing' }
@@ -50,21 +53,11 @@ MetacelloLoadTarget >> loader [
 
 { #category : 'loading' }
 MetacelloLoadTarget >> registerResolvedProjectsAsLoaded [
-	"After a load, the registry says exactly what the image has: every project of the resolution, at its version, with the groups loaded from it, loaded in the image"
+	"Every project of the resolution, root or dependency, is in the image: register each as loaded, at the version chosen and with the groups loaded (see MetacelloProjectRegistration>>#isInstalled). The registry is the one of this load (see MetacelloProjectRegistry class>>#copyRegistryDuring:commitIfSuccess:)"
 
-	engine resolution projects do: [ :project |
-			| spec |
-			spec := project projectSpec copy.
-			MetacelloProjectRegistry
-				registrationNamed: project className
-				ifPresent: [ :existing |
-						existing
-							projectSpec: spec;
-							loadedInImage: true ]
-				ifAbsent: [
-						spec asProjectRegistration
-							loadedInImage: true;
-							registerProject ] ]
+	| registry |
+	registry := MetacelloProjectRegistry registry.
+	engine resolution projects do: [ :each | registry registerLoaded: each projectSpec ]
 ]
 
 { #category : 'visiting' }
@@ -94,6 +87,7 @@ MetacelloLoadTarget >> visitPackageLoadDirective: aMetacelloPackageLoadDirective
 { #category : 'visiting' }
 MetacelloLoadTarget >> visitPostLoadDirective: aMetacelloPostLoadDirective [
 
+	aMetacelloPostLoadDirective isInImage ifTrue: [ ^ self ].
 	aMetacelloPostLoadDirective spec postLoadDoIt ifNotNil: [ :symbol |
 			MetacelloNotification signal: 'Executing: ' , aMetacelloPostLoadDirective label.
 			
@@ -109,6 +103,7 @@ MetacelloLoadTarget >> visitPostLoadDirective: aMetacelloPostLoadDirective [
 { #category : 'visiting' }
 MetacelloLoadTarget >> visitPreLoadDirective: aMetacelloPreLoadDirective [
 
+	aMetacelloPreLoadDirective isInImage ifTrue: [ ^ self ].
 	aMetacelloPreLoadDirective spec preLoadDoIt ifNotNil: [ :symbol |
 			MetacelloNotification signal: 'Executing: ' , aMetacelloPreLoadDirective label.
 

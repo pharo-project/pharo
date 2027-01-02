@@ -44,6 +44,6 @@ ReSingleReadCondition >> violationMessageOn: aStream [
 		nextPutAll: 'Cannot inline ''';
 		nextPutAll: variableName;
 		nextPutAll: ''': it is referenced more than once.';
-		cr;
+		newLine;
 		nextPutAll: 'Inlining would duplicate the initializer expression and may change program behavior.'
 ]

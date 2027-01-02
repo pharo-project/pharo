@@ -12,7 +12,7 @@ Class {
 { #category : 'internal' }
 TraitClassDefinitionCustomizer class >> extendedFluidClassDefinitionFor: forClass on: stream [
 
-	stream crtab.
+	stream newLine; tab.
 	stream nextPutAll: 'traits: '.
 	forClass hasTraitComposition
 		ifTrue: [
@@ -31,7 +31,8 @@ TraitClassDefinitionCustomizer class >> fluidClassDefinitionFor: forClass on: st
 			"forClass traitComposition innerClass = TEmpty ifTrue: [ ^ self ]."
 			"isEmpty traitComposition should probably moved to Trait."
 			stream
-				crtab;
+				newLine;
+				tab;
 				nextPutAll: 'traits: {';
 				nextPutAll: forClass traitCompositionString;
 				nextPutAll: '};' ]
@@ -45,7 +46,8 @@ TraitClassDefinitionCustomizer class >> fluidMetaclassDefinitionFor: forClass on
 			"forClass traitComposition innerClass = TEmpty ifTrue: [ ^ self ]."
 			"isEmpty traitComposition should probably moved to Trait."
 			stream
-				crtab;
+				newLine;
+				tab;
 				nextPutAll: 'traits: {';
 				nextPutAll: forClass traitCompositionString;
 				nextPutAll: '}'.
@@ -63,7 +65,8 @@ TraitClassDefinitionCustomizer class >> legacyClassDefinitionFor: forClass on: s
 
 	forClass hasTraitComposition ifTrue: [
 			stream
-				crtab;
+				newLine;
+				tab;
 				nextPutAll: 'uses: ';
 				nextPutAll: forClass traitCompositionString ]
 ]
@@ -73,7 +76,8 @@ TraitClassDefinitionCustomizer class >> oldClassDefinitionFor: forClass on: stre
 
 	forClass hasTraitComposition ifTrue: [
 			stream
-				crtab;
+				newLine;
+				tab;
 				nextPutAll: 'uses: ';
 				nextPutAll: forClass traitCompositionString ]
 ]

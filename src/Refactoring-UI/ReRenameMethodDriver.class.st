@@ -127,7 +127,9 @@ ReRenameMethodDriver >> instantiateRefactoring [
 	"here we do not fully configure the refactoring because we are missing information such as the signature.
 	Since we want to let the refactoring validate input we need to create it upfront then configure later."
 
+	model := self modelOnAllScopes.
 	^ ReRenameMethodRefactoring new 
+		model: model;
 		renameMethod: originalMessage selector 
 		in: class
 ]
@@ -195,7 +197,7 @@ ReRenameMethodDriver >> requestNewMessage [
 	
 	
 	"We need a nice way to know whether a piece of code is an identifier
-	parametersAreWrong := parameters anySatisfy: [ :each | (RBScanner on: each readStream) scanToken isIdentifier not ].
+	parametersAreWrong := parameters anySatisfy: [ :each | (OCScanner on: each readStream) scanToken isIdentifier not ].
 	parametersAreWrong .... Like that we could make the difference 
 	bewteeen rename from call site and rename from method signature. "
 							

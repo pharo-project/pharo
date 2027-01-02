@@ -155,7 +155,7 @@ DropListMorph >> cornerStyle: aSymbol [
 	self fillStyle: self fillStyleToUse
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 DropListMorph >> defaultColor [
 	"Answer the default color of the receiver."
 
@@ -727,14 +727,14 @@ DropListMorph >> stepTime [
 	^100
 ]
 
-{ #category : 'protocol' }
+{ #category : 'event handling' }
 DropListMorph >> takesKeyboardFocus [
 	"Answer whether the receiver can normally take keyboard focus."
 
 	^true
 ]
 
-{ #category : 'updating' }
+{ #category : 'theme' }
 DropListMorph >> themeChanged [
 	"Update the selection colour."
 
@@ -854,7 +854,7 @@ DropListMorph >> useSelectionIndex: anObject [
 	useSelectionIndex := anObject
 ]
 
-{ #category : 'testing' }
+{ #category : 'event handling' }
 DropListMorph >> wantsKeyboardFocus [
 	"Answer whether the receiver would like keyboard focus
 	in the general case (mouse action normally)."

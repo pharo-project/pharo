@@ -127,6 +127,10 @@ Number >> abs [
 	"Answer a Number that is the absolute value (positive magnitude) of the
 	receiver."
 
+	"-3 abs >>> 3"
+	"3 abs >>> 3"
+	"(-1/2) abs >>> (1/2)"
+
 	^ self < 0
 		ifTrue: [self negated]
 		ifFalse: [self]
@@ -245,6 +249,10 @@ Number >> asSmallPositiveDegrees [
 Number >> ceiling [
        "Answer the integer nearest the receiver toward  infinity."
 
+	"(7/2) ceiling >>> 4"
+	"(-7/2) ceiling >>> -3"
+	"3 ceiling >>> 3"
+
        | truncation |
        truncation := self truncated.
        self <= 0 ifTrue: [ ^ truncation ].
@@ -272,6 +280,9 @@ Number >> clampBetween: min and: max [
 { #category : 'converting' }
 Number >> copySignTo: aNumber [
 	"Return a number with same magnitude as aNumber and same sign as self."
+
+	"(-2 copySignTo: 5) >>> -5"
+	"(2 copySignTo: -5) >>> 5"
 
 	^ self signBit = 0
 		ifTrue: [aNumber abs]
@@ -307,6 +318,10 @@ Number >> exp [
 { #category : 'truncation and round off' }
 Number >> floor [
 	"Answer the integer nearest the receiver toward negative infinity."
+
+	"(7/2) floor >>> 3"
+	"(-7/2) floor >>> -4"
+	"3 floor >>> 3"
 
 	| truncation |
 	truncation := self truncated.
@@ -352,6 +367,9 @@ Number >> literalEqual: other [
 Number >> negated [
 	"Answer a Number that is the negation of the receiver."
 
+	"3 negated >>> -3"
+	"(-1/2) negated >>> (1/2)"
+
 	^0 - self
 ]
 
@@ -373,11 +391,12 @@ Number >> positive [
 { #category : 'arithmetic' }
 Number >> quo: aNumber [
 	"Integer quotient defined by division with truncation toward zero.
+	rem: answers the remainder from this division. // truncates toward negative infinity instead, so the two differ when the quotient is negative."
 
-	(-9 quo: 4) = -2.
-	(-0.9 quo: 0.4) = -2.
-
-	rem: answers the remainder from this division."
+	"(9 quo: 4) >>> 2"
+	"(-9 quo: 4) >>> -2"
+	"(-0.9 quo: 0.4) >>> -2"
+	"(-9 // 4) >>> -3"
 
 	^(self / aNumber) truncated
 ]
@@ -411,7 +430,12 @@ Number >> raisedTo: aNumber [
 { #category : 'arithmetic' }
 Number >> rem: aNumber [
 	"Remainder defined in terms of quo:. Answer a Number with the same
-	sign as self. e.g. 9 rem: 4 = 1, -9 rem: 4 = -1. 0.9 rem: 0.4 = 0.1."
+	sign as self. \\ answers a Number with the sign of the argument instead."
+
+	"(9 rem: 4) >>> 1"
+	"(-9 rem: 4) >>> -1"
+	"(9 rem: -4) >>> 1"
+	"(-9 \\ 4) >>> 3"
 
 	^self - ((self quo: aNumber) * aNumber)
 ]
@@ -433,6 +457,10 @@ Number >> roundDownTo: aNumber [
 Number >> roundTo: quantum [
 	"Answer the nearest number that is a multiple of quantum."
 
+	"(17 roundTo: 5) >>> 15"
+	"(18 roundTo: 5) >>> 20"
+	"((7/3) roundTo: 1/2) >>> (5/2)"
+
 	^(self / quantum) rounded * quantum
 ]
 
@@ -452,6 +480,10 @@ Number >> roundUpTo: aNumber [
 Number >> sign [
 	"Answer 1 if the receiver is greater than 0, -1 if less than 0, else 0."
 
+	"5 sign >>> 1"
+	"-5 sign >>> -1"
+	"0 sign >>> 0"
+
 	self > 0 ifTrue: [^1].
 	self < 0 ifTrue: [^-1].
 	^0
@@ -460,6 +492,9 @@ Number >> sign [
 { #category : 'converting' }
 Number >> sign: aNumber [
  	"Return a Number with the same sign as aNumber"
+
+	"(5 sign: -2) >>> -5"
+	"(-5 sign: 2) >>> 5"
 
  	^ aNumber copySignTo: self
 ]
@@ -494,6 +529,9 @@ Number >> truncateTo: aNumber [
 { #category : 'truncation and round off' }
 Number >> truncated [
 	"Answer an integer nearest the receiver toward zero."
+
+	"(7/2) truncated >>> 3"
+	"(-7/2) truncated >>> -3"
 
 	^self quo: 1
 ]

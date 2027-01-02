@@ -42,7 +42,7 @@ NECDetailMorph >> contentBounds [
 	^ rectangle
 ]
 
-{ #category : 'drawing' }
+{ #category : 'accessing - defaults' }
 NECDetailMorph >> defaultColor [
 
 	^ NECMenuMorph backgroundColor
@@ -77,6 +77,11 @@ NECDetailMorph >> drawOn: aCanvas [
 
 	super drawOn: aCanvas.
 	arrowPosition ifNotNil: [ self drawArrowOn: aCanvas ]
+]
+
+{ #category : 'drawing' }
+NECDetailMorph >> drawOnAthensCanvas: anAthensCanvas [
+	self drawOnCanvasWrapperFor: anAthensCanvas
 ]
 
 { #category : 'accessing' }
@@ -139,11 +144,11 @@ NECDetailMorph >> position: aPoint menuWidth: anInteger [
 	| y x |
 	arrowPosition := aPoint.
 	y := aPoint y + self class height.
-	y := y > self currentWorld height
-		     ifTrue: [ self currentWorld height - self class height ]
+	y := y > self world height
+		     ifTrue: [ self world height - self class height ]
 		     ifFalse: [ aPoint y - self itemHeight ].
 	x := aPoint x.
-	x := x + self class width > self currentWorld width
+	x := x + self class width > self world width
 		     ifTrue: [
 			     arrowPosition := (self positionOnLeft: anInteger) @ aPoint y.
 			     arrowPosition x ]

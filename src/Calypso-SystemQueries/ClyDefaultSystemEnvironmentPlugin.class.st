@@ -23,7 +23,7 @@ ClyDefaultSystemEnvironmentPlugin >> checkPackageHasClassGroups: aPackage [
 	^ false
 ]
 
-{ #category : 'method groups' }
+{ #category : 'groups collecting' }
 ClyDefaultSystemEnvironmentPlugin >> collectClassGroupProviders [
 
 	^ {
@@ -32,7 +32,7 @@ ClyDefaultSystemEnvironmentPlugin >> collectClassGroupProviders [
 		  ClyTaggedClassGroupProvider } collect: [ :each | each new ]
 ]
 
-{ #category : 'method groups' }
+{ #category : 'groups collecting' }
 ClyDefaultSystemEnvironmentPlugin >> collectMethodGroupProviders [
 
 	^{ClyInheritedMethodGroupProvider. ClyMethodsInProtocolGroupProvider. ClyUnclassifiedMethodGroupProvider. ClyExtendedMethodGroupProvider}

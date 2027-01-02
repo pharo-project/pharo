@@ -8,7 +8,8 @@ Class {
 	#traits : 'TMorphicWidget',
 	#classTraits : 'TMorphicWidget classTrait',
 	#instVars : [
-		'tasks'
+		'tasks',
+		'targetWorld'
 	],
 	#classVars : [
 		'KeepOpen'
@@ -16,6 +17,17 @@ Class {
 	#category : 'Morphic-Widgets-Taskbar',
 	#package : 'Morphic-Widgets-Taskbar'
 }
+
+{ #category : 'instance creation' }
+TaskListMorph class >> forWorld: aWorld [
+	"Answer the list of the windows of aWorld.
+	Set the world before #initialize, because #initialize already asks the world for its windows and its width"
+
+	^ self basicNew
+		  targetWorld: aWorld;
+		  initialize;
+		  yourself
+]
 
 { #category : 'testing' }
 TaskListMorph class >> isNavigationEvent: aKeyboardEvent [
@@ -121,7 +133,7 @@ TaskListMorph >> effectivePreviewExtent [
 	^ (self defaultPreviewExtent * scale) asIntegerPoint
 ]
 
-{ #category : 'event handling' }
+{ #category : 'events - processing' }
 TaskListMorph >> handleEvent: event [
 
 	"Handle Alt+Tab navigation directly to avoid wasHandled flag issues.
@@ -191,7 +203,7 @@ TaskListMorph >> initializeLayout [
 { #category : 'initialization' }
 TaskListMorph >> initializeTasks [
 
-	self tasks: self currentWorld taskbarTasks
+	self tasks: self targetWorld taskbarTasks
 ]
 
 { #category : 'settings' }
@@ -224,11 +236,19 @@ TaskListMorph >> label: task truncation: labelTruncation size: size [
 ]
 
 { #category : 'private' }
+TaskListMorph >> labelFontSizeFor: previewExtent [
+	"The labels shrink with the previews.
+	This is apart from the creation of the label, so that it can be tested without the fonts of the full image"
+
+	^ (11 * previewExtent x / self defaultPreviewExtent x) asInteger max: 8
+]
+
+{ #category : 'private' }
 TaskListMorph >> maxWidth [
 
 	"Answer the maximum width the task list may occupy, derived from the world extent."
 	
-	^ self currentWorld width - self containerPadding
+	^ self targetWorld width - self containerPadding
 ]
 
 { #category : 'geometry' }
@@ -317,7 +337,7 @@ TaskListMorph >> stepTime [
 	^ 100
 ]
 
-{ #category : 'open/close' }
+{ #category : 'event handling' }
 TaskListMorph >> takesKeyboardFocus [
 	"Answer whether the receiver can normally take keyboard focus."
 
@@ -347,6 +367,21 @@ TaskListMorph >> taskContainer: task [
 		cellInset: 8;
 		layoutInset: 4;
 		yourself
+]
+
+{ #category : 'accessing' }
+TaskListMorph >> targetWorld [
+	"The world whose windows I list. It is not always my #world, nor the current world:
+	- #world is nil until I open, and I need the windows and the width before that.
+	- #currentWorld is global: it can be another world, or nil without a UI"
+
+	^ targetWorld
+]
+
+{ #category : 'accessing' }
+TaskListMorph >> targetWorld: aWorld [
+
+	targetWorld := aWorld
 ]
 
 { #category : 'accessing' }
@@ -403,17 +438,16 @@ TaskListMorph >> updateButtonsAndPreview [
 { #category : 'private' }
 TaskListMorph >> updateTask: task extent: previewExtent [
 
-	| container thumbWrapper thumb label scaleFactor labelTruncation fontSize |
+	| container thumbWrapper thumb label scaleFactor labelTruncation |
 	
 	scaleFactor := previewExtent x / self defaultPreviewExtent x.
 	labelTruncation := (25 * scaleFactor) asInteger max: 8.
-	fontSize := (11 * scaleFactor) asInteger max: 8.
 	thumb := task morph taskThumbnailOfSize: previewExtent.
 	thumb extent: previewExtent.
 
 	thumbWrapper := (self thumbWrapper: task) addMorphBack: thumb; yourself.
 	
-	label := self label: task truncation: labelTruncation size: fontSize.
+	label := self label: task truncation: labelTruncation size: (self labelFontSizeFor: previewExtent).
 	container := (self taskContainer: task)
 		addMorphBack: thumbWrapper;
 		addMorphBack: label;

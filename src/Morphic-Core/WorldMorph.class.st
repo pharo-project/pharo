@@ -71,19 +71,19 @@ WorldMorph class >> declareWorldGlobals [
 	#( #World #ActiveWorld ) do: [ :global | self environment at: global ifAbsentPut: [ nil ] ]
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 WorldMorph class >> defaultWorldColor [
 
 	^ Color r: 0.937 g: 0.937 b: 0.937
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 WorldMorph class >> displayScaleFactor [
 
 	^ displayScaleFactor ifNil: [ displayScaleFactor := 1 ]
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 WorldMorph class >> displayScaleFactor: aNumber [
 
 	displayScaleFactor := aNumber
@@ -236,19 +236,19 @@ WorldMorph class >> toggleFullscreen [
 	self fullscreen: self isFullscreen not
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 WorldMorph class >> zoomFactor [
 
 	^ World zoomFactor
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 WorldMorph class >> zoomFactor: aValue [
 
 	World zoomFactor: aValue
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 WorldMorph class >> zoomFactorSettingsOn: aBuilder [
 
 	<systemsettings>

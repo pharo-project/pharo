@@ -97,7 +97,7 @@ AthensSceneView >> handlesMouseOver: evt [
 	^ true
 ]
 
-{ #category : 'event handling' }
+{ #category : 'events - processing' }
 AthensSceneView >> handlesMouseWheel: event [
 	^ true
 ]

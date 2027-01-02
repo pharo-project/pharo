@@ -88,7 +88,7 @@ DockingBarToggleMenuItemMorph >> drawSubMenuMarker: aFormSet on: aCanvas in: aRe
 	self drawIcon: aFormSet on: aCanvas in: markerRect
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 DockingBarToggleMenuItemMorph >> mouseDown: evt [
 	"Handle a mouse down event. Menu items get activated when the mouse is over them."
 
@@ -101,7 +101,7 @@ DockingBarToggleMenuItemMorph >> mouseDown: evt [
 			owner selectItem: self event: evt. ]
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 DockingBarToggleMenuItemMorph >> mouseEnter: evt [
 	"The mouse entered the receiver"
 
@@ -111,7 +111,7 @@ DockingBarToggleMenuItemMorph >> mouseEnter: evt [
 			ifTrue: [owner selectItem: self event: evt.]
 ]
 
-{ #category : 'events' }
+{ #category : 'event handling' }
 DockingBarToggleMenuItemMorph >> mouseUp: evt [
 	"Handle a mouse up event. Menu items get activated when the mouse is over them. Do nothing if we're not in a 'valid menu transition', meaning that the current hand focus must be aimed at the owning menu."
 	evt hand mouseFocus == owner ifFalse: [^self].

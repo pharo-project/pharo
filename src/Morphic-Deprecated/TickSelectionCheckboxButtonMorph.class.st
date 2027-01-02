@@ -17,7 +17,7 @@ TickSelectionCheckboxButtonMorph >> index: anIndex [
 	index := anIndex
 ]
 
-{ #category : 'event' }
+{ #category : 'event handling' }
 TickSelectionCheckboxButtonMorph >> mouseUp: evt [
 	"Handle the transitions."
 	| result |
@@ -26,7 +26,7 @@ TickSelectionCheckboxButtonMorph >> mouseUp: evt [
 	^ result
 ]
 
-{ #category : 'event' }
+{ #category : 'events' }
 TickSelectionCheckboxButtonMorph >> pressed: anIndex [
 
 	self owner pressed: anIndex

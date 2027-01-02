@@ -20,7 +20,7 @@ Class {
 	#tag : 'Base'
 }
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 FTSelectableMorph >> defaultColor [
 	^ Color transparent
 ]

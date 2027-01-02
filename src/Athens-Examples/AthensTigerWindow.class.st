@@ -55,7 +55,7 @@ AthensTigerWindow >> rotationSpeed [
 	^1
 ]
 
-{ #category : 'stepping and presenter' }
+{ #category : 'stepping' }
 AthensTigerWindow >> step [
 	| zoom |
 	rotation := rotation + self rotationSpeed.

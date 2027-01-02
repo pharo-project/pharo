@@ -3,7 +3,7 @@ SUnit tests for Package Monticello synchronization
 "
 Class {
 	#name : 'PackageMonticelloSynchronisationTest',
-	#superclass : 'PackageTestCase',
+	#superclass : 'AbstractEnvironmentTestCase',
 	#category : 'Monticello-Tests-Package',
 	#package : 'Monticello-Tests',
 	#tag : 'Package'
@@ -13,6 +13,20 @@ Class {
 PackageMonticelloSynchronisationTest >> allWorkingCopies [
 
 	^ MCWorkingCopy allWorkingCopies
+]
+
+{ #category : 'accessing' }
+PackageMonticelloSynchronisationTest >> organizer [
+
+	^ testingEnvironment organization
+]
+
+{ #category : 'running' }
+PackageMonticelloSynchronisationTest >> tearDown [
+
+	self organizer packages do: [ :package | package removeFromSystem ].
+
+	super tearDown
 ]
 
 { #category : 'tests - operations on MCPackages' }

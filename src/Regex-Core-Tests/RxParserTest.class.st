@@ -74,6 +74,39 @@ recognizer:"
 ]
 
 { #category : 'tests' }
+RxParserTest >> testCharacterSetEscapedBrackets [
+
+	self assert: ('[' matchesRegex: '[\[]').
+	self deny: (']' matchesRegex: '[\[]').
+	self deny: ('a' matchesRegex: '[\[]').
+
+	self assert: (']' matchesRegex: '[\]]').
+	self deny: ('[' matchesRegex: '[\]]').
+
+	self assert: ('[' matchesRegex: '[\[\]]').
+	self assert: (']' matchesRegex: '[\[\]]').
+	self deny: ('a' matchesRegex: '[\[\]]').
+
+	self assert: ('\' matchesRegex: '[\\]').
+	self deny: (']' matchesRegex: '[\\]').
+
+	self assert: ('^' matchesRegex: '[\^]').
+	self deny: ('a' matchesRegex: '[\^]').
+
+	self deny: ('[' matchesRegex: '[^\[]').
+	self assert: ('a' matchesRegex: '[^\[]').
+
+	"Ranges ending with an escaped metacharacter"
+	self assert: ('[' matchesRegex: '[!-\[]').
+	self deny: ('\' matchesRegex: '[!-\[]').
+	self assert: (']' matchesRegex: '[Z-\]]').
+	self assert: ('\' matchesRegex: '[Z-\\]').
+	self deny: (']' matchesRegex: '[Z-\\]').
+	self assert: ('^' matchesRegex: '[Z-\^]').
+	self assert: ('-' matchesRegex: '[!-\-]')
+]
+
+{ #category : 'tests' }
 RxParserTest >> testCharacterSetInversion [
 	"If the first character after the opening bracket is `^', the set is
 inverted: it matches any single character *not* appearing between the
@@ -166,6 +199,51 @@ RxParserTest >> testQuantifier [
 	self assert: ('aa'   matchesRegex: 'a{,3}').
 	self assert: ('aaa'  matchesRegex: 'a{,3}').
 	self deny:   ('aaaa' matchesRegex: 'a{,3}')
+]
+
+{ #category : 'tests' }
+RxParserTest >> testQuantifierBounds [
+
+	| matcher |
+	self deny: ('aa' matchesRegex: 'a{3,}').
+	self assert: ('aaa' matchesRegex: 'a{3,}').
+	self assert: ('aaaaa' matchesRegex: 'a{3,}').
+
+	self assert: ('' matchesRegex: 'a{0}').
+	self deny: ('a' matchesRegex: 'a{0}').
+	self assert: ('' matchesRegex: 'a{0,0}').
+	self deny: ('a' matchesRegex: 'a{,0}').
+	self assert: ('bc' matchesRegex: 'ba{0}c').
+	self deny: ('bac' matchesRegex: 'ba{0}c').
+
+	"A group that is never matched keeps its number"
+	matcher := '(a){0}(b)' asRegex.
+	self assert: (matcher matches: 'b').
+	self assert: (matcher subexpression: 2) isNil.
+	self assert: (matcher subexpression: 3) equals: 'b'
+]
+
+{ #category : 'tests' }
+RxParserTest >> testQuantifierOfGroup [
+
+	| matcher |
+	self assert: ('ab' matchesRegex: '(a|b){2}').
+	self deny: ('a' matchesRegex: '(a|b){2}').
+	self deny: ('aba' matchesRegex: '(a|b){2}').
+	self assert: ('abcbac' matchesRegex: '((a|b){2}c){2}').
+
+	"A loop inside the group"
+	self assert: ('192.168.10.254' matchesRegex: '(\d+\.){3}\d+').
+	self deny: ('192.168.10' matchesRegex: '(\d+\.){3}\d+').
+	self assert: ('aabb' matchesRegex: '(a*b){1,2}').
+	self deny: ('aabbb' matchesRegex: '(a*b){1,2}').
+
+	"The repetitions belong to one group, and the next group keeps its number"
+	matcher := '(a|b){2,}(c)' asRegex.
+	self assert: (matcher matches: 'abac').
+	self assert: matcher subexpressionCount equals: 3.
+	self assert: (matcher subexpressions: 2) equals: #( 'a' 'b' 'a' ).
+	self assert: (matcher subexpressions: 3) equals: #( 'c' )
 ]
 
 { #category : 'tests' }

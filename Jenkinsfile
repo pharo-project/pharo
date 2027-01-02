@@ -155,8 +155,8 @@ def defineIsoTestStage(projectName, testPackages=""){
                 unstash "bootstrap64"
                 unzip "build/bootstrap-cache/metacello.zip"
                 shell "bash -c './bootstrap/scripts/getPharoVM.sh ${PHARO_SHORT}'"
-                shell "bash -c './pharo metacello.image metacello install --strict --signalErrorOnWarning \"filetree://../src\" SUnit --groups Core'"
-                shell "bash -c './pharo metacello.image metacello install --strict --signalErrorOnWarning \"filetree://../src\" " + projectName + " --groups " + testGroup + "'"
+                shell "bash -c './pharo metacello.image metacello install --strict --signalErrorOnWarning --pharo-version \"tonel://../src\" SUnit --groups Core'"
+                shell "bash -c './pharo metacello.image metacello install --strict --signalErrorOnWarning --pharo-version \"tonel://../src\" " + projectName + " --groups " + testGroup + "'"
                 /* 
                 Some Baselines do specify tests in the Tests group that do not run on isolation.
                 For that scenario, users can define an explicit list of packages as `testPackages`.
@@ -250,41 +250,65 @@ def bootstrapImage(){
         def isoTesters = [:]
         isoTesters['Beacon'] = { defineIsoTestStage("Beacon") }
 	      isoTesters['EnlumineurFormatter'] = { defineIsoTestStage("EnlumineurFormatter") }
+        isoTesters['Monticello'] = { defineIsoTestStage("Monticello") }
         isoTesters['ReferenceFinder'] = { defineIsoTestStage("ReferenceFinder") }
         isoTesters['SUnit'] = { defineIsoTestStage("SUnit") }
+        isoTesters['SystemBenchmark'] = { defineIsoTestStage("SystemBenchmark") }
         isoTesters['Kernel'] = { defineIsoTestStage("Kernel", "\'Kernel-Tests\'  \'Kernel-CodeModel-Tests\'") }
         isoTesters['Compiler'] = { defineIsoTestStage("Compiler", "\'OpalCompiler-Tests\'  \'DebugInfo-Tests\' \'Kernel-Extended-Tests\' \'Kernel-Tests-WithCompiler\'") }
+        isoTesters['Equals'] = { defineIsoTestStage("Equals") }
         isoTesters['Files'] = { defineIsoTestStage("Files") }
         isoTesters['Zinc-Character-Encoding'] = { defineIsoTestStage("ZincCharacterEncoding") }
+        isoTesters['Ring'] = { defineIsoTestStage("Ring") }
         isoTesters['System-SessionManager'] = { defineIsoTestStage("SystemSessionManager") }
+        isoTesters['SortFunctions'] = { defineIsoTestStage("SortFunctions") }
         isoTesters['System-Platforms'] = { defineIsoTestStage("SystemPlatforms") }
+        isoTesters['TestRunner'] = { defineIsoTestStage("TestRunner") }
         isoTesters['Announcements-Core'] = { defineIsoTestStage("Announcements") }
         isoTesters['Shift-ClassBuilder'] = { defineIsoTestStage("Shift") }
+        isoTesters['NewValueHolder'] = { defineIsoTestStage("NewValueHolder") }
         isoTesters['System-CommandLineHandler'] = { defineIsoTestStage("SystemCommandLineHandler") }
         isoTesters['FileSystem'] = { defineIsoTestStage("FileSystem") }
         isoTesters['System-Finalization'] = { defineIsoTestStage("SystemFinalization") }
+        isoTesters['TaskIt'] = { defineIsoTestStage("TaskIt") }
         isoTesters['System-Support'] = { defineIsoTestStage("SystemSupport") }
+        isoTesters['Debugging'] = { defineIsoTestStage("Debugging") }
         isoTesters['System-Version'] = { defineIsoTestStage("SystemVersion") }
         isoTesters['Collections'] = { defineIsoTestStage("Collections") }
         isoTesters['Refactoring'] = { defineIsoTestStage("Refactoring") }
+        isoTesters['Slot'] = { defineIsoTestStage("Slot") }
         isoTesters['DebuggerCLI'] = { defineIsoTestStage("DebuggerCLI") }
         isoTesters['Clap'] = { defineIsoTestStage("Clap") }
+        isoTesters['Commander2'] = { defineIsoTestStage("Commander2") }
         isoTesters['Regex'] = { defineIsoTestStage("Regex") }
         isoTesters['Flashback'] = { defineIsoTestStage("Flashback") }
+        isoTesters['Athens'] = { defineIsoTestStage("Athens") }
+        isoTesters['AthensMorphic'] = { defineIsoTestStage("AthensMorphic") }
         isoTesters['Fuel'] = { defineIsoTestStage("Fuel") }
+        isoTesters['Ston'] = { defineIsoTestStage("Ston") }
+        isoTesters['StonExtensions'] = { defineIsoTestStage("StonExtensions") }
         isoTesters['ClassParser'] = { defineIsoTestStage("ClassParser") }
         isoTesters['Display'] = { defineIsoTestStage("Display") }
         isoTesters['Fonts'] = { defineIsoTestStage("Fonts") }
         isoTesters['Keymapping'] = { defineIsoTestStage("Keymapping") }
+        isoTesters['FreeType'] = { defineIsoTestStage("FreeType") }
         isoTesters['MorphicCore'] = { defineIsoTestStage("MorphicCore") }
+        isoTesters['OSWindow'] = { defineIsoTestStage("OSWindow") }
         isoTesters['MorphicWidgets'] = { defineIsoTestStage("MorphicWidgets") }
+        isoTesters['ReflectionMirrors'] = { defineIsoTestStage("ReflectionMirrors") }
+        isoTesters['Settings'] = { defineIsoTestStage("Settings") }
+        isoTesters['MorphicDesktop'] = { defineIsoTestStage("MorphicDesktop") }
         isoTesters['Metacello'] = { defineIsoTestStage("Metacello") }
+        isoTesters['Shout'] = { defineIsoTestStage("Shout") }
+        isoTesters['HeuristicCompletion'] = { defineIsoTestStage("HeuristicCompletion") }
         isoTesters['Hermes'] = { defineIsoTestStage("Hermes") }
         isoTesters['Random'] = { defineIsoTestStage("Random") }
         isoTesters['Compression'] = { defineIsoTestStage("Compression") }
         isoTesters['Network'] = { defineIsoTestStage("Network") }
         isoTesters['ZincHTTP'] = { defineIsoTestStage("ZincHTTP") }
         isoTesters['ZincHTTPGraphics'] = { defineIsoTestStage("ZincHTTPGraphics") }
+        isoTesters['Zodiac'] = { defineIsoTestStage("Zodiac") }
+        isoTesters['UnifiedFFI'] = { defineIsoTestStage("UnifiedFFI") }
         parallel isoTesters
 
         stage ("Full Image") {

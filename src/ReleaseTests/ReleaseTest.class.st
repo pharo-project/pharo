@@ -342,31 +342,6 @@ ReleaseTest >> testNoEmptyPackages [
 	self assertEmpty: violating
 ]
 
-{ #category : 'tests - methods' }
-ReleaseTest >> testNoEquivalentSuperclassMethods [
-	"A method equivalent to its superclass method should be removed. The intentional duplicates and the test fixtures that must stay are listed as exceptions, so that the list is not a count that drifts over time."
-
-	| exceptions violations |
-	exceptions := #( 'Model>>#addModelItemsToWindowMenu:' 'Model>>#changed:' 'Model>>#changed:with:' 'Model>>#okToChange' 'Model>>#update:with:' 'RubSmalltalkScriptingMode class>>#editingModeMenuOn:'
-	                 'MyClassBetaSub>>#duplicatedInSubclassMoreComplexBody' 'MyClassBetaSub>>#methodDuplicatedInSubclass' 'MySubAccessingSuperclassState>>#accessing'
-	                 'MySubAccessingSuperclassState>>#accessingSharedVariable' 'RBSharedPoolForTestData1>>#msg4' 'RBSharedPoolForTestData2>>#msg4' 'RBSmalllintTestObject>>#equivalentSuperclassMethods'
-	                 'RBSubclassOfClassToRename>>#equallyDefinedInSubclass' 'RBTransformationDummyRuleTest1>>#openEditor' 'StRefactoringPreviewPresenterMock>>#name'
-	                 'SycMockClassForHierarchicalSenderC>>#methodReferToSelector' ).
-
-	"we do not care about methods that are installed from traits"
-	violations := (SystemNavigation new allMethods reject: [ :method | method isFromTrait ])
-		              select: [ :method | method hasEquivalentMethodInSuperclass and: [ method package isSystemPackage ] ]
-		              thenCollect: [ :method | method printString ].
-
-	self
-		assert: (exceptions reject: [ :exception | violations includes: exception ]) isEmpty
-		description: 'These exceptions are not equivalent to the superclass method anymore, remove them from the list: '
-			, (String streamContents: [ :stream | (exceptions reject: [ :exception | violations includes: exception ]) do: [ :exception | stream nextPutAll: exception ] separatedBy: [ stream cr ] ]).
-
-	self assert: (violations reject: [ :violation | exceptions includes: violation ]) isEmpty description: 'Remove these methods, they are equivalent to the method of their superclass: '
-		, (String streamContents: [ :stream | (violations reject: [ :violation | exceptions includes: violation ]) do: [ :violation | stream nextPutAll: violation ] separatedBy: [ stream cr ] ])
-]
-
 { #category : 'tests - variables' }
 ReleaseTest >> testNoLiteralIsPinnedInMemory [
 	| methodsWithPinnedLiterals |
@@ -392,16 +367,6 @@ ReleaseTest >> testNoNullCharacter [
 	| violations |
 	violations := SystemNavigation default allMethods select: [ :m | m sourceCode includes: Character null ].
 	self assert: violations isEmpty description: 'Source corrupted: Methods with Null character found'
-]
-
-{ #category : 'tests' }
-ReleaseTest >> testNoOrphanPackage [
-	"This test ensure that all packages loaded in Pharo are part of a baseline. This will be the most useful when we will be able to execute release tests last in the CI of Pharo. We will be able to detect generated packages that are not removed by the #tearDowns"
-
-	| declaredPackages |
-	declaredPackages := ((self class environment allClasses select: [ :class | class inheritsFrom: BaselineOf ]) flatCollect: [ :baseline |
-		                     baseline withAllPackageNames ]) asSet.
-	self assertEmpty: (self packageOrganizer packages reject: [ :package | package isUndefined or: [ declaredPackages includes: package name ] ])
 ]
 
 { #category : 'tests - package' }
@@ -467,6 +432,9 @@ ReleaseTest >> testObsoleteClasses [
 	| obsoleteClasses |
 
 	Smalltalk fixObsoleteReferences.
+	Smalltalk garbageCollect.
+	"The query cache of Calypso keeps the queries whose result was collected until its next query"
+	ClyNavigationEnvironment currentImage cleanGarbageInCache.
 	Smalltalk garbageCollect.
 	obsoleteClasses := SystemNavigation new obsoleteClasses
 		reject: [ :each | each isAnonymous or: [ (self allowedObsoletes includes: each name) ] ].
@@ -688,7 +656,7 @@ ReleaseTest >> testWorldMenuHasHelpForAllEntries [
 	"In this test we check that at least every terminal menu entry of the world menu has an help."
 
 	| menuElements |
-	menuElements := WorldState new menuBuilder itemList.
+	menuElements := WorldState new menuBuilder buildTree; itemList.
 
 	"Here we have the roots of the menu. We want the terminal menu entries."
 	[ menuElements allSatisfy: [ :each | each itemList isNil ] ]

@@ -207,6 +207,25 @@ ScaledDecimalTest >> testConvertFromNonDecimalFraction [
 ]
 
 { #category : 'tests' }
+ScaledDecimalTest >> testHashOfEqualNumbers [
+	"Equal numbers have equal hashes, whatever their scale or class"
+
+	{
+		(1.00s2 -> 1.0s1).
+		(1.00s2 -> 1).
+		(1.00s2 -> 1.0).
+		(0.50s2 -> 0.5s1).
+		(0.50s2 -> (1 / 2)).
+		(0.50s2 -> 0.5).
+		(-3.25s2 -> (-13 / 4)).
+		(((1 / 3) asScaledDecimal: 4) -> (1 / 3)) } do: [ :each |
+		self assert: each key equals: each value.
+		self assert: each key hash equals: each value hash ].
+	self assert: ((Set with: 1.00s2) includes: 1).
+	self assert: ((Set with: (1 / 2)) includes: 0.50s2)
+]
+
+{ #category : 'tests' }
 ScaledDecimalTest >> testLiteral [
 
 	| sd |
@@ -305,6 +324,26 @@ ScaledDecimalTest >> testScaleExtension [
 	"The scale for multiplication is the sum of the operand scales"
 	self assert: (2.5s1 * 1.000s3) scale equals: 4.
 	self assert: (3.5000s4 * 1.0s1) scale equals: 5
+]
+
+{ #category : 'tests' }
+ScaledDecimalTest >> testStoreOnRoundTrip [
+	"Both results should be 1.
+	ScaledDecimal representations are exact
+	(though only scale digits or fractional part are printed)"
+
+	self assert: (OpalEvaluator new evaluate: 0.5s1 squared storeString) * 4 equals: 0.5s1 squared * 4.
+
+
+	"However, exact literals should store literaly
+	If not, they would break the decompiler."
+
+	"BUG: i cannot write the test like this:
+	self assert:
+    		0.5s2 squared storeString = '0.25s2'
+	BECAUSE the compiler would consider 0.5s2 as = 0.5s1 and would reuse same slot..."
+
+	self assert: 0.25s2 storeString equals: '0.25s2'
 ]
 
 { #category : 'tests' }

@@ -109,9 +109,15 @@ OCMessageNode >> bestNodeFor: anInterval [
 
 { #category : 'accessing' }
 OCMessageNode >> children [
-	^(OrderedCollection with: receiver)
-		addAll: arguments;
-		yourself
+	"The messages of a cascade share their receiver node: only the first one answers it, so that iterating over the tree reaches it once.
+	In a faulty cascade, the first one can be an error node, which also answers the receiver"
+
+	| children |
+	children := OrderedCollection new.
+	(self isCascaded and: [ self isFirstCascaded not ]) ifFalse: [ children add: receiver ].
+	^ children
+		  addAll: arguments;
+		  yourself
 ]
 
 { #category : 'matching' }
@@ -188,7 +194,7 @@ OCMessageNode >> isContainmentReplacement: aNode [
 		or: [self arguments anySatisfy: [:each | (self mappingFor: each) = aNode]]
 ]
 
-{ #category : 'errors' }
+{ #category : 'notice' }
 OCMessageNode >> isFaulty [
 	self isError ifTrue: [ ^ true ].
 	^self receiver isFaulty or: [self arguments anySatisfy: [:each | each isFaulty]]

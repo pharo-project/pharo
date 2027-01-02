@@ -96,7 +96,7 @@ AlphaImageMorph >> cachedFormSet: anObject [
 	cachedFormSet := anObject
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 AlphaImageMorph >> defaultColor [
 	"Answer the default color for the receiver."
 

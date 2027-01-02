@@ -91,12 +91,6 @@ ClyToolContext >> isMethodSourceContext [
 ]
 
 { #category : 'testing' }
-ClyToolContext >> isQueryBrowserContext [
-
-	^ false
-]
-
-{ #category : 'testing' }
 ClyToolContext >> isSimilarTo: anotherToolContext [
 	^self = anotherToolContext
 ]

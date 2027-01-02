@@ -106,7 +106,7 @@ RubTextSegmentIconDisplayer >> fontToUse [
 	^ RubAbstractTextArea lineNumbersFont
 ]
 
-{ #category : 'event handling' }
+{ #category : 'events - processing' }
 RubTextSegmentIconDisplayer >> handleMouseOver: anEvent [
 	| lineIndex |
 	super handleMouseOver: anEvent.
@@ -122,7 +122,7 @@ RubTextSegmentIconDisplayer >> handlesMouseDown: evt [
 	^ true
 ]
 
-{ #category : 'event handling' }
+{ #category : 'events - processing' }
 RubTextSegmentIconDisplayer >> handlesMouseMove: evt [
 	^ true
 ]
@@ -173,7 +173,7 @@ RubTextSegmentIconDisplayer >> invokeIconMenuOfSegments: aSegmentList event: anE
 		to: [
 			menu delete.
 			self changed ].
-	menu invokeAt: (self iconPositionOfSegment: aSegmentList first) - (1 @ 4 negated) in: self
+	menu invokeAt: (self iconPositionOfSegment: aSegmentList first) - (1 @ 4 negated) in: self world
 ]
 
 { #category : 'accessing' }

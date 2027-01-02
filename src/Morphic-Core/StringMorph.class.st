@@ -51,26 +51,26 @@ StringMorph class >> contents: aString font: aFont emphasis: aCodeOrTextEmphasis
 	^ self new initWithContents: aString font: aFont emphasis: aCodeOrTextEmphasis value
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 StringMorph class >> defaultTextColor [
 	"Answer the color new string morphs take. Morphic-Core asks no theme: a theme sets it when it becomes current"
 
 	^ DefaultTextColor ifNil: [ Color black ]
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 StringMorph class >> defaultTextColor: aColorOrNil [
 	"Set the color new string morphs take. Nil goes back to black"
 
 	DefaultTextColor := aColorOrNil
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 StringMorph class >> editableStringMorph [
 	^ EditableStringMorph ifNil: [EditableStringMorph := false]
 ]
 
-{ #category : 'setting' }
+{ #category : 'settings' }
 StringMorph class >> editableStringMorph: aBoolean [
 	EditableStringMorph := aBoolean
 ]
@@ -179,7 +179,7 @@ StringMorph >> contrastingBackgroundColor [
 	backgroundColor := self color contrastingBlackAndWhiteColor
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 StringMorph >> defaultColor [
 	"answer the default color/fill style for the receiver.
 	This is bad design: a core morph should not get its color from the theme. But widgets build their labels with string morphs and do not style those children with the theme. Until they do, string morphs take a default text color that the current theme sets."
@@ -219,6 +219,12 @@ StringMorph >> drawOn: aCanvas [
 		underlineColor: self underlineColor
 		strikethrough: (emphasis bitAnd: 2r10000) ~~ 0
 		strikethroughColor: self strikethroughColor
+]
+
+{ #category : 'accessing' }
+StringMorph >> emphasis [
+
+	^ emphasis
 ]
 
 { #category : 'accessing' }
@@ -387,7 +393,7 @@ StringMorph >> measureContents [
 	^((((f widthOfString: contents) max: self minimumWidth)  @ f height) + (self layoutInset * 2)) ceiling
 ]
 
-{ #category : 'accessing' }
+{ #category : 'layout' }
 StringMorph >> minHeight [
 	"Answer the minimum height of the receiver."
 
@@ -462,7 +468,7 @@ StringMorph >> stringColor [
 	^ self color
 ]
 
-{ #category : 'initialization' }
+{ #category : 'theme' }
 StringMorph >> themeChanged [
 	self color: self defaultColor.
 	super themeChanged

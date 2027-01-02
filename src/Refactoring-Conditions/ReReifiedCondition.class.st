@@ -38,7 +38,7 @@ ReReifiedCondition >> not [
 	^ ReNewNegationCondition on: self
 ]
 
-{ #category : 'accessing - private' }
+{ #category : 'private - accessing' }
 ReReifiedCondition >> subjects [
 	"Complex conditions require this method to compute their own subjects"
 	^ subjects

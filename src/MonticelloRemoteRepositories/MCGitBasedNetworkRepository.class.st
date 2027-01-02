@@ -133,7 +133,7 @@ MCGitBasedNetworkRepository class >> initialize [
 	self resetCacheDirectoryIfInvalid
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MCGitBasedNetworkRepository class >> isAbstract [
     "abstract as far as creating new repositories interactively? yes"
 
@@ -328,7 +328,7 @@ MCGitBasedNetworkRepository >> allFileNames [
 	^ self localRepository allFileNames
 ]
 
-{ #category : 'accessing' }
+{ #category : 'converting' }
 MCGitBasedNetworkRepository >> asRepositorySpec [
 
 	^ (MetacelloRepositorySpec description: self description)
@@ -340,7 +340,14 @@ MCGitBasedNetworkRepository >> asRepositorySpec [
 MCGitBasedNetworkRepository >> baselineOf: aProjectName [
 	"The baseline at the ref my description names"
 
-	^ self baselineOf: aProjectName atVersion: projectVersion
+	^ self baselineOf: aProjectName atVersion: self projectVersion
+]
+
+{ #category : 'metacello' }
+MCGitBasedNetworkRepository >> baselineOf: aProjectName atVersion: aVersionName [
+	"Read from the zip of that version, downloaded once per version (see projectDirectoryFrom:version:)"
+
+	^ (self class new projectPath: self projectPath projectVersion: aVersionName repoPath: self repoPath) localRepository baselineOf: aProjectName
 ]
 
 { #category : 'accessing' }
@@ -368,7 +375,7 @@ MCGitBasedNetworkRepository >> canUpgradeTo: anMCGitBasedRepository [
 			  self projectVersion = anMCGitBasedRepository projectVersion ] ]
 ]
 
-{ #category : 'descriptions' }
+{ #category : 'accessing' }
 MCGitBasedNetworkRepository >> description [
   | desc |
   desc := self class description , self projectPath , ':'
@@ -686,6 +693,13 @@ MCGitBasedNetworkRepository >> resolveProjectVersionPattern: aString [
 	theTag := sortedMatchingTags last.
 	projectVersionPattern := aString.
 	projectVersion := theTag value
+]
+
+{ #category : 'accessing' }
+MCGitBasedNetworkRepository >> sourceDirectories [
+	"The folder of my unpacked zip"
+
+	^ self localRepository sourceDirectories
 ]
 
 { #category : 'storing' }

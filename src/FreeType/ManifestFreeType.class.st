@@ -1,5 +1,26 @@
 "
-Please describe the package using the class comment of the included manifest class. The manifest class also includes other additional metadata for the package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I read and measure the fonts stored in files, such as the TrueType fonts, with the FreeType library called through `UnifiedFFI`.
+
+## Entry points
+
+- `FreeTypeFontProvider current` finds the font files, on the system or in a directory, and gives their families to the `LogicalFontManager`.
+- `FreeTypeFont` is a font read from a file. Get one with a `LogicalFont`, not directly.
+- `FreeTypeSettings` holds how the characters are drawn, such as the anti-aliasing.
+- `FT2FFILibrary` finds the external library. The classes with the prefix `FT` map its structures.
+
+```smalltalk
+FreeTypeFontProvider current updateFromSystem
+```
+
+## Interactions with other packages
+
+*Depends on*:
+- `UnifiedFFI`, for the calls to the library.
+- `Fonts-Infrastructure`, whose font providers and families I implement.
+- `EmbeddedFreeType`, for the fonts stored in the image. We need each other.
+- `FreeType-Graphics`, to draw the characters. The dependency is hidden: it extends my classes, and the baseline always loads it with me.
+
+*Used by*: `EmbeddedFreeType`, `FreeType-Graphics`, `Athens-Text`, `Athens-Morphic` and `NewTools-FontChooser`.
 "
 Class {
 	#name : 'ManifestFreeType',

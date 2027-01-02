@@ -116,6 +116,37 @@ CodeSimulationTest >> testErrorWithErrorHandler [
 ]
 
 { #category : 'tests' }
+CodeSimulationTest >> testFailingPrimitiveStoresErrorCode [
+
+	| result |
+	self runSimulated: [ result := self perform: #indexedBasicAt: withArguments: #( 100 ) ].
+	self assert: result isNotNil.
+	self assert: result equals: (self indexedBasicAt: 100)
+]
+
+{ #category : 'tests' }
+CodeSimulationTest >> testFailingPrimitiveWithPerformWithArguments [
+
+	| class |
+	self runSimulated: [
+		class := [ Object new perform: #basicAt: withArguments: #( 5 ) ]
+			         on: Error
+			         do: [ :error | error class ] ].
+	self assert: class equals: SubscriptOutOfBounds
+]
+
+{ #category : 'tests' }
+CodeSimulationTest >> testFailingPrimitiveWithPerformWithArgumentsInSuperclass [
+
+	| class |
+	self runSimulated: [
+		class := [ Object new perform: #basicAt: withArguments: #( 5 ) inSuperclass: Object ]
+			         on: Error
+			         do: [ :error | error class ] ].
+	self assert: class equals: SubscriptOutOfBounds
+]
+
+{ #category : 'tests' }
 CodeSimulationTest >> testGoodSimulation [
 	self runSimulated: [ 1 + 2 ]
 ]

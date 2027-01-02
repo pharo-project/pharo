@@ -24,7 +24,7 @@ CairoScaledFont class >> defaultInches [
 	^ 72.0
 ]
 
-{ #category : 'finalizing' }
+{ #category : 'finalization' }
 CairoScaledFont class >> finalizeResourceData: handle [
 	"
 void                cairo_scaled_font_destroy           (cairo_scaled_font_t *scaled_font);

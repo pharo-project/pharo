@@ -9,7 +9,7 @@ Class {
 	#tag : 'Potential Bugs'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReCollectionCopyEmptyRule class >> checksClass [
 	^ true
 ]
@@ -25,7 +25,7 @@ ReCollectionCopyEmptyRule class >> ruleName [
 	^ 'Subclass of collection that has instance variable but doesn''t define copyEmpty'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReCollectionCopyEmptyRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

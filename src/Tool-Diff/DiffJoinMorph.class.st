@@ -34,7 +34,7 @@ DiffJoinMorph >> compositeText [
 	^t
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 DiffJoinMorph >> defaultColor [
 	"Answer the default color for the receiver."
 

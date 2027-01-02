@@ -118,7 +118,7 @@ ReExtractMethodDriver >> gatherUserInput [
 	^ true
 ]
 
-{ #category : 'private exe' }
+{ #category : 'testing' }
 ReExtractMethodDriver >> hasFailedBehaviorPreservingPreconditions [
 
 	notOverride := refactoring preconditionNoOverrides.
@@ -140,8 +140,8 @@ ReExtractMethodDriver >> labelBasedOnBreakingChanges [
 	^ String streamContents: [ :stream |
 			  refactoring failedBreakingChangePreconditions do: [ :cond |
 					  cond violationMessageOn: stream.
-					  stream cr ].
-			  stream cr.
+					  stream newLine ].
+			  stream newLine.
 			  stream nextPutAll: 'Select a strategy' ]
 ]
 

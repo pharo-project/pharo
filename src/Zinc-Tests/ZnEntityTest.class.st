@@ -5,7 +5,7 @@ Class {
 	#package : 'Zinc-Tests'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEntityTest >> testApplicationUrlEncodingAddAll [
 	| entity bytes data |
 	data := Dictionary new.
@@ -25,7 +25,7 @@ ZnEntityTest >> testApplicationUrlEncodingAddAll [
 	self assert: (entity at: 'bar') equals: '2'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEntityTest >> testApplicationUrlEncodingWriteRead [
 	| originalEntity bytes parsedEntity |
 	originalEntity := ZnApplicationFormUrlEncodedEntity new.
@@ -41,7 +41,7 @@ ZnEntityTest >> testApplicationUrlEncodingWriteRead [
 	self assert: (parsedEntity at: 'Param2') equals: 'ValueB'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEntityTest >> testMultiPartFormDataWriteRead [
 	| input output bytes |
 	input := ZnMultiPartFormDataEntity new
@@ -67,7 +67,7 @@ ZnEntityTest >> testMultiPartFormDataWriteRead [
 	self assert: (output partNamed: 'file') contents equals: 'Zinc HTTP Components'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEntityTest >> testMultiPartFormDataWriteReadBinary [
 	| input output bytes |
 	input := ZnMultiPartFormDataEntity new
@@ -88,7 +88,7 @@ ZnEntityTest >> testMultiPartFormDataWriteReadBinary [
 	self assert: (output partNamed: 'file') contents equals: 'Zinc HTTP Components' asByteArray
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEntityTest >> testReading [
 	| contents entity |
 	contents := 'This is a test'.
@@ -102,7 +102,7 @@ ZnEntityTest >> testReading [
 	self assert: entity contentType equals: ZnMimeType textPlain
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEntityTest >> testReadingApplicationFormUrlEncoding [
 	| input entity |
 	input := #(111 97 117 116 104 95 116 111 107 101 110 95 115 101 99 114 101 116 61 98 121 112 104 57 99 109 104 106 49 53 101 108 121 56 38 111 97 117 116 104 95 116 111 107 101 110 61 56 54 101 112 106 51 116 118 100 49 107 115 120 111 57)
@@ -115,7 +115,7 @@ ZnEntityTest >> testReadingApplicationFormUrlEncoding [
 	self assert: (entity at: 'oauth_token') equals: '86epj3tvd1ksxo9'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEntityTest >> testReadingApplicationFormUrlEncodingNoLength [
 	| input entity |
 	input := #(111 97 117 116 104 95 116 111 107 101 110 95 115 101 99 114 101 116 61 98 121 112 104 57 99 109 104 106 49 53 101 108 121 56 38 111 97 117 116 104 95 116 111 107 101 110 61 56 54 101 112 106 51 116 118 100 49 107 115 120 111 57)
@@ -128,7 +128,7 @@ ZnEntityTest >> testReadingApplicationFormUrlEncodingNoLength [
 	self assert: (entity at: 'oauth_token') equals: '86epj3tvd1ksxo9'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEntityTest >> testReadingBinary [
 	| contents entity |
 	contents := 'This is a test'.
@@ -142,7 +142,7 @@ ZnEntityTest >> testReadingBinary [
 	self assert: entity contentType equals: ZnMimeType textPlain
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEntityTest >> testReadingLimited [
 	| contents |
 	contents := String new: 1025 withAll: $X.
@@ -165,7 +165,7 @@ ZnEntityTest >> testReadingLimited [
 						raise: ZnEntityTooLarge ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEntityTest >> testStringEntityEncoderInitialization [
 	| entity response |
 	entity := ZnEntity text: 'Regression test'.
@@ -176,7 +176,7 @@ ZnEntityTest >> testStringEntityEncoderInitialization [
 	self assert: entity hasEncoder
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEntityTest >> testUTF8ReadingDetermined [
 	| string entity bytes |
 	string := String
@@ -192,7 +192,7 @@ ZnEntityTest >> testUTF8ReadingDetermined [
 	self assert: entity contents equals: string
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEntityTest >> testUTF8ReadingUndetermined [
 	| string entity bytes |
 	string := String
@@ -208,7 +208,7 @@ ZnEntityTest >> testUTF8ReadingUndetermined [
 	self assert: entity contents equals: string
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEntityTest >> testUTF8Writing [
 	| string entity bytes |
 	string := String
@@ -223,7 +223,7 @@ ZnEntityTest >> testUTF8Writing [
 	self assert: bytes equals: #(16r24 16rC2 16rA2 16rE2 16r82 16rAC 16rF0 16rA4 16rAD 16rA2) asByteArray
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEntityTest >> testUnspecifiedEncoding [
 	| json bytes entity |
 	json := '{"text":"Der Weg zur Hölle ist mit guten Vorsätzen gepflastert."}'.
@@ -241,7 +241,7 @@ ZnEntityTest >> testUnspecifiedEncoding [
 			self assert: entity encoder equals: ZnUTF8Encoder new ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEntityTest >> testWritingApplicationUrlEncoding [
 	| entity bytes |
 	entity := ZnApplicationFormUrlEncodedEntity new.
@@ -251,7 +251,7 @@ ZnEntityTest >> testWritingApplicationUrlEncoding [
 	self assert: entity contentLength equals: 7
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEntityTest >> testWritingApplicationUrlEncodingWithTextEncodingLatin1 [
 	| entity bytes |
 	entity := ZnApplicationFormUrlEncodedEntity new.
@@ -262,7 +262,7 @@ ZnEntityTest >> testWritingApplicationUrlEncodingWithTextEncodingLatin1 [
 	self assert: entity contentLength equals: 7
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnEntityTest >> testWritingApplicationUrlEncodingWithTextEncodingUtf8 [
 	| entity bytes |
 	entity := ZnApplicationFormUrlEncodedEntity new.

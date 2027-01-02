@@ -39,7 +39,7 @@ DiffChangeMorph class >> from: old label: oldLabel to: new label: newLabel conte
 		toDescription: newLabel
 ]
 
-{ #category : 'actions' }
+{ #category : 'accessing' }
 DiffChangeMorph >> adoptPaneColor: paneColor [
 	"Change the fill styles on the descriptions."
 

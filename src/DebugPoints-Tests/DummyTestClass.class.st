@@ -35,12 +35,12 @@ DummyTestClass >> classVarWrite [
 { #category : 'accessing' }
 DummyTestClass >> id [
 
-	^ id     
+	^ id
 ]
 
 { #category : 'accessing' }
 DummyTestClass >> id: anId [
-	^id := anId
+	id := anId
 ]
 
 { #category : 'initialization' }

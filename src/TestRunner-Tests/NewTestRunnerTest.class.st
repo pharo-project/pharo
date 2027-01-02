@@ -27,7 +27,53 @@ NewTestRunnerTest >> setUp [
 NewTestRunnerTest >> tearDown [
 
 	MockTest ignore.
-	super tearDown 
+	{ RedTest. YellowTest } do: [ :each | each resetHistory ].
+	super tearDown
+]
+
+{ #category : 'tests' }
+NewTestRunnerTest >> testDebugCaseLetsTheFailureOpenADebugger [
+
+	self should: [ runner debugCase: (YellowTest selector: #testFail) ] raise: TestFailure
+]
+
+{ #category : 'tests' }
+NewTestRunnerTest >> testDebugSuiteForgetsTheCasesOfThePreviousSuite [
+
+	| suiteWithOnePassingTest |
+	runner debugSuite: RedTest suite.
+	self assert: runner casesToDebug size equals: 2.
+
+	suiteWithOnePassingTest := YellowTest suiteForSelector: #testPass.
+	runner debugSuite: suiteWithOnePassingTest.
+	self assert: runner runCount equals: 1.
+	self assertEmpty: runner casesToDebug
+]
+
+{ #category : 'tests' }
+NewTestRunnerTest >> testDebugSuiteWithOneTestDebugsIt [
+
+	self should: [ runner debugSuite: (YellowTest suiteForSelector: #testFail) ] raise: TestFailure.
+	self assertEmpty: runner casesToDebug.
+	self assert: (YellowTest methodFailed: #testFail)
+]
+
+{ #category : 'tests' }
+NewTestRunnerTest >> testDebugSuiteWithSeveralTestsRunsThemAll [
+
+	runner debugSuite: RedTest suite.
+	self assert: runner runCount equals: 3.
+	self assert: runner casesToDebug size equals: 2.
+	self assert: runner casesToDebug asSet equals: runner result defects asSet
+]
+
+{ #category : 'tests' }
+NewTestRunnerTest >> testDebugSuiteWithSeveralTestsUpdatesTheHistory [
+
+	runner debugSuite: RedTest suite.
+	self assert: RedTest hasPassedTest.
+	self assert: RedTest hasFailedTest.
+	self assert: RedTest hasErrorTest
 ]
 
 { #category : 'tests' }
@@ -73,6 +119,12 @@ NewTestRunnerTest >> testNewCreatedRunnerHasAnyTestsToRun [
 	"
 
 	self deny: runner hasTestsToRun
+]
+
+{ #category : 'tests' }
+NewTestRunnerTest >> testNewRunnerHasNoCasesToDebug [
+
+	self assertEmpty: runner casesToDebug
 ]
 
 { #category : 'tests' }
@@ -212,11 +264,11 @@ NewTestRunnerTest >> testRunningACollectionOfTestCases [
 NewTestRunnerTest >> testRunningACollectionOfTestCasesWithSomeAbstractClass [
 
 	runner runClasses: { 
-			AthensCairoExportSurfaceTest.
-			AthensCairoPDFSurfaceTest.
-			AthensCairoSVGSurfaceTest }.
+			PaAbstractExampleTest.
+			PaCasesMatrixTest.
+			PaMatrixExampleTest }.
 
-	self assert: runner runCount equals: 8
+	self assert: runner runCount equals: 12
 ]
 
 { #category : 'tests' }
@@ -267,7 +319,7 @@ NewTestRunnerTest >> testSuiteCreationFromAbstractClass [
 
 	self deny: runner hasTestsToRun.
 
-	runner testSuiteFromClass: AbstractEnumerationVisitorTest.
+	runner testSuiteFromClass: PaAbstractExampleTest.
 
 	self deny: runner hasTestsToRun
 ]
@@ -277,7 +329,7 @@ NewTestRunnerTest >> testSuiteCreationFromTestClassWithSubClasses [
 
 	self deny: runner hasTestsToRun.
 
-	runner testSuiteFromClass: AbstractEnumerationVisitorTest.
+	runner testSuiteFromClass: PaAbstractExampleTest.
 
 	self deny: runner hasTestsToRun
 ]
@@ -309,7 +361,7 @@ NewTestRunnerTest >> testSuitesFromANonTestCaseIsEmpty [
 { #category : 'tests' }
 NewTestRunnerTest >> testSuitesFromAnAbstractTestCaseIsEmpty [
 
-	self classForRunner runClass: AthensCairoExportSurfaceTest.
+	self classForRunner runClass: PaAbstractExampleTest.
 	self deny: runner hasTestsToRun
 ]
 

@@ -31,9 +31,22 @@ TaRenameSlot class >> rename: anArrayOfAssociations on: aTrait [
 		yourself
 ]
 
+{ #category : 'comparing' }
+TaRenameSlot >> = anotherComposition [
+	"The renames are part of the composition"
+
+	^ super = anotherComposition and: [ renames asSet = anotherComposition renames asSet ]
+]
+
 { #category : 'copying' }
 TaRenameSlot >> copyTraitExpression [
 	^ self class rename: renames on: inner
+]
+
+{ #category : 'comparing' }
+TaRenameSlot >> hash [
+
+	^ super hash bitXor: renames asSet hash
 ]
 
 { #category : 'accessing' }

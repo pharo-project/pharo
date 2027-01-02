@@ -58,7 +58,7 @@ SDL_TextEditingEvent class >> eventType [
 	^ SDL_TEXTEDITING
 ]
 
-{ #category : 'fields description' }
+{ #category : 'field definition' }
 SDL_TextEditingEvent class >> fieldsDesc [
 	"
 	self initializeAccessors

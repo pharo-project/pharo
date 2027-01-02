@@ -12,18 +12,10 @@ Class {
 }
 
 { #category : 'decoration' }
-ClyUncommentedItemTableDecorator class >> balloonText [
-
-	^ 'There is no comment!'
-]
-
-{ #category : 'decoration' }
 ClyUncommentedItemTableDecorator class >> decorateMainTableCell: anItemCellMorph of: aDataSourceItem [
-	| noCommentWarn |
 	super decorateMainTableCell: anItemCellMorph of: aDataSourceItem.
 
-	noCommentWarn := anItemCellMorph addExtraIcon: #uncommentedClass.
-	noCommentWarn setBalloonText: self balloonText
+	anItemCellMorph addExtraIcon: #uncommentedClass
 ]
 
 { #category : 'decoration' }

@@ -175,7 +175,7 @@ ColorSelectorDialogWindow >> newColorPickerButtonMorph [
 		arguments: nil
 		getEnabled: nil
 		labelForm:
-			((self iconNamed: #eyedropperIcon)
+			((self iconNamed: #eyedropper)
 				scaledIntoFormOfSize: 16)
 		help: 'Pick a color from the screen'
 ]
@@ -233,7 +233,7 @@ ColorSelectorDialogWindow >> pickColor [
 	| p c h |
 	h := self activeHand.
 	h
-		showTemporaryCursor: (self iconNamed: #eyedropperIcon)
+		showTemporaryCursor: (self iconNamed: #eyedropper)
 		hotSpotOffset: 6 @ 31.
 	h captureEventsUntil: [ :evt |
 		evt isMove ifTrue: [

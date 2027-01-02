@@ -46,6 +46,44 @@ FTTableMorphTest >> testCanAlternateRowColors [
 ]
 
 { #category : 'tests' }
+FTTableMorphTest >> testLastRowIsFullyVisibleWhenRowsAreNotHomogeneous [
+
+	| canvas lastRow |
+	table
+		beRowNotHomogeneous;
+		hideColumnHeaders;
+		rowHeight: 20;
+		intercellSpacing: 0 @ 1;
+		extent: 300 @ 721;
+		dataSource: (FTSimpleDataSource elements: (1 to: 60)).
+	canvas := FormCanvas extent: table extent.
+	table fullDrawOn: canvas.
+
+	table scrollToIndex: 60.
+	table fullDrawOn: canvas.
+
+	lastRow := table container exposedRows at: 60.
+	self assert: lastRow height equals: 20
+]
+
+{ #category : 'tests' }
+FTTableMorphTest >> testDoubleClickNotifiesEventHandler [
+
+	| fired event |
+	fired := false.
+	table on: #doubleClick send: #value to: [ fired := true ].
+	event := MouseButtonEvent new
+		setType: #mouseDown
+		position: 10 @ 10
+		which: MouseButtonEvent redButton
+		buttons: MouseButtonEvent redButton
+		hand: nil
+		stamp: 0.
+	table doubleClick: event.
+	self assert: fired
+]
+
+{ #category : 'tests' }
 FTTableMorphTest >> testResizeContainer [
 
 	| expectedRightSide borderWidth widgetWidth widgetHeight |
@@ -64,4 +102,22 @@ FTTableMorphTest >> testResizeContainer [
 	self assert: table bounds equals: (0@0 corner: widgetWidth @ widgetHeight).
 	expectedRightSide := widgetWidth - table verticalScrollBarWidth - borderWidth.
 	self assert: table container bounds equals: (borderWidth @ borderWidth corner: expectedRightSide @ (widgetHeight - borderWidth))
+]
+
+{ #category : 'tests' }
+FTTableMorphTest >> testVisibleRowsDoNotDependOnTheShownRowWhenRowsAreNotHomogeneous [
+
+	| visibleRowsAtTop |
+	table
+		beRowNotHomogeneous;
+		hideColumnHeaders;
+		rowHeight: 20;
+		intercellSpacing: 0 @ 1;
+		extent: 300 @ 721;
+		dataSource: (FTSimpleDataSource elements: (1 to: 60)).
+	visibleRowsAtTop := table container calculateExactVisibleRows.
+
+	table basicMoveShowIndexTo: 50.
+
+	self assert: table container calculateExactVisibleRows equals: visibleRowsAtTop
 ]

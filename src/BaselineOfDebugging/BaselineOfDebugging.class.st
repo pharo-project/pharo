@@ -9,14 +9,13 @@ Class {
 BaselineOfDebugging >> baseline: spec [
 
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
 	spec for: #common do: [
 		spec
-			baseline: 'UIManager' with: [ spec repository: repository ];
+			baseline: 'UIManager';
+			baseline: 'Compiler' with: [ spec loads: #( 'UI' ) ];
 			package: 'Debugging-Utils';
 			package: 'Debugging-Core' with: [ spec requires: #( 'Debugging-Utils' ) ];
-			package: 'Debugger-Model' with: [ spec requires: #( 'Debugging-Core' ) ];
+			package: 'Debugger-Model' with: [ spec requires: #( 'Debugging-Core' 'Compiler' ) ];
 			package: 'Debugger-Oups' with: [ spec requires: #( 'Debugger-Model' ) ];
 			package: 'Debugging-Utils-Tests' with: [ spec requires: #( 'Debugging-Core' ) ];
 			package: 'Debugger-Model-Tests' with: [ spec requires: #( 'Debugger-Model' ) ];

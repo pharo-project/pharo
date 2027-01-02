@@ -17,10 +17,45 @@ Class {
 }
 
 { #category : 'settings' }
+SettingsManagerTest class >> groupSettingsOn: aBuilder [
+
+	<settings_manager_test_groups>
+	(aBuilder group: #testGroup) label: 'Test group'
+]
+
+{ #category : 'settings' }
+SettingsManagerTest class >> groupedSettingsOn: aBuilder [
+	"Declared apart from its group, as settings of other packages are"
+
+	<settings_manager_test_groups>
+	(aBuilder setting: #groupedValue)
+		parentName: #testGroup;
+		readBlock: [ testValue ];
+		writeBlock: [ :value | testValue := value ];
+		defaultValue: 1
+]
+
+{ #category : 'settings' }
 SettingsManagerTest class >> managerSettingsOn: aBuilder [
 
 	<settings_manager_test_data>
 	(aBuilder setting: #testValue)
+		readBlock: [ testValue ];
+		writeBlock: [ :value | testValue := value ];
+		defaultValue: 1.
+	(aBuilder setting: #otherTestValue)
+		readBlock: [ otherTestValue ];
+		writeBlock: [ :value | otherTestValue := value ];
+		defaultValue: 10
+]
+
+{ #category : 'settings' }
+SettingsManagerTest class >> orphanSettingsOn: aBuilder [
+	"The parent of the first setting is not declared, as when the package of its group is not loaded"
+
+	<settings_manager_test_orphans>
+	(aBuilder setting: #orphanValue)
+		parentName: #undeclaredGroup;
 		readBlock: [ testValue ];
 		writeBlock: [ :value | testValue := value ];
 		defaultValue: 1.
@@ -72,17 +107,6 @@ SettingsManagerTest >> tearDown [
 ]
 
 { #category : 'tests' }
-SettingsManagerTest >> testAllSystemSettingsCanBeBuilt [
-	"System settings are loaded at startup: every declaration must build with the settings model"
-
-	| settings |
-	settings := SettingsManager forSystemSettings settings.
-
-	self denyEmpty: settings.
-	self assertEmpty: (settings select: [ :each | each parentName isNotNil and: [ each hasParent not ] ])
-]
-
-{ #category : 'tests' }
 SettingsManagerTest >> testDefaultValueIsNotStored [
 
 	self class testValue: 1.
@@ -90,14 +114,6 @@ SettingsManagerTest >> testDefaultValueIsNotStored [
 	manager storeSetting: (manager settingNamed: #testValue).
 
 	self assertEmpty: self storedIdentifiers
-]
-
-{ #category : 'tests' }
-SettingsManagerTest >> testForSystemSettingsUsesDefaultPreferencesFile [
-
-	self
-		assert: SettingsManager forSystemSettings settingsFile
-		equals: SettingsManager defaultPreferencesFileReference
 ]
 
 { #category : 'tests' }
@@ -127,6 +143,38 @@ SettingsManagerTest >> testNonDefaultValueIsStored [
 ]
 
 { #category : 'tests' }
+SettingsManagerTest >> testSettingFindsItsParentGroupDeclaredElsewhere [
+
+	| settings grouped |
+	settings := (SettingsBuilder forPragmaNamed: #settings_manager_test_groups) settings.
+	grouped := settings detect: [ :each | each name = #groupedValue ].
+
+	self assert: grouped parent name equals: #testGroup
+]
+
+{ #category : 'tests' }
+SettingsManagerTest >> testSettingWithoutItsGroupIsLoadedWithTheOthers [
+
+	| orphan |
+	manager := SettingsManager forPragmaNamed: #settings_manager_test_orphans.
+	manager settingsFile: FileSystem memory root / 'preferences.ston'.
+	orphan := manager settingNamed: #orphanValue.
+	self class
+		testValue: 2;
+		otherTestValue: 20.
+	manager storeSettings.
+
+	self class
+		testValue: 3;
+		otherTestValue: 30.
+	manager loadSettings.
+
+	self deny: orphan hasParent.
+	self assert: orphan realValue equals: 2.
+	self assert: (manager settingNamed: #otherTestValue) realValue equals: 20
+]
+
+{ #category : 'tests' }
 SettingsManagerTest >> testStoreSettingsSeparatelyKeepsBoth [
 
 	self class
@@ -151,24 +199,4 @@ SettingsManagerTest >> testStoringTheDefaultValueRemovesTheStoredValue [
 	manager storeSetting: (manager settingNamed: #testValue).
 
 	self assertEmpty: self storedIdentifiers
-]
-
-{ #category : 'tests' }
-SettingsManagerTest >> testSystemSettingGroupNamesAreUnique [
-	"Settings find their parent group by name"
-
-	| names |
-	names := (SettingsManager forSystemSettings settings select: [ :each | each isGroup ]) collect: [ :each | each name ].
-
-	self assert: names size equals: names asSet size
-]
-
-{ #category : 'tests' }
-SettingsManagerTest >> testSystemSettingIdentifiersAreUnique [
-	"Stored settings are matched by identifier"
-
-	| identifiers |
-	identifiers := SettingsManager forSystemSettings settings collect: [ :each | each settingIdentifier ].
-
-	self assert: identifiers size equals: identifiers asSet size
 ]

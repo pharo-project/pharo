@@ -1,9 +1,9 @@
 Extension { #name : 'ClyCompositeQuery' }
 
 { #category : '*Calypso-SystemTools-Core' }
-ClyCompositeQuery >> decorateMethodGroupTableCell: anItemCellMorph of: groupItem [
+ClyCompositeQuery >> decorateMethodGroupTableCell: aRowDecoration of: groupItem [
 	subqueries do: [:each |
-		each decorateMethodGroupTableCell: anItemCellMorph of: groupItem  ]
+		each decorateMethodGroupTableCell: aRowDecoration of: groupItem  ]
 ]
 
 { #category : '*Calypso-SystemTools-Core' }

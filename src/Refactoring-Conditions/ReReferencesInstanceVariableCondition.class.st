@@ -43,5 +43,5 @@ ReReferencesInstanceVariableCondition >> violationMessageOn: aStream [
 				  nextPutAll: ('The selector {1} references an instance variable in the class {2}' format: {
 								   violator.
 								   class name });
-				  nextPut: Character cr ]
+				  newLine ]
 ]

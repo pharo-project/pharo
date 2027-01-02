@@ -82,7 +82,8 @@ KMKeymap >> description [
 
 { #category : 'accessing' }
 KMKeymap >> description: aDescription [
-	description := aDescription asString
+
+	description := aDescription ifNotNil: [ :text | text asString ]
 ]
 
 { #category : 'displaying' }
@@ -100,7 +101,7 @@ KMKeymap >> executeActionTargetting: target [
 	^ self action cull: target cull: target
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 KMKeymap >> hasName [
 	^name isNotNil
 ]

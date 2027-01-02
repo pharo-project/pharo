@@ -7,6 +7,30 @@ Class {
 }
 
 { #category : 'tests' }
+ComputedSlotTest >> testDefinitionString [
+
+	| formatter |
+	"The definition prints the block with the current formatter: use the one of AST-Core"
+	formatter := OCProgramNode formatterClass.
+	[
+	OCProgramNode formatterClass: OCSimpleFormatter.
+	self assert: (#slot1 => ComputedSlot with: [ :obj | 3 + 2 ]) definitionString equals: '#slot1 => ComputedSlot with: [:obj |  3 + 2 ]'.
+	self assert: (#slot1 => ComputedSlot with: #class) definitionString equals: '#slot1 => ComputedSlot with: #class' ] ensure: [
+		OCProgramNode formatterClass: formatter ]
+]
+
+{ #category : 'tests' }
+ComputedSlotTest >> testHasSameDefinitionAs [
+
+	| slot |
+	slot := #slot1 => ComputedSlot with: [ :obj | 3 + 2 ].
+
+	self assert: (slot hasSameDefinitionAs: (#slot1 => ComputedSlot with: [ :obj | 3 + 2 ])).
+	self deny: (slot hasSameDefinitionAs: (#slot1 => ComputedSlot with: [ :obj | 1 + 2 ])).
+	self deny: (slot hasSameDefinitionAs: (#slot2 => ComputedSlot with: [ :obj | 3 + 2 ]))
+]
+
+{ #category : 'tests' }
 ComputedSlotTest >> testReadComputedSlotCompiled [
 	| object slot |
 	<ignoreNotImplementedSelectors: #(slot1)>

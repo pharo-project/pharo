@@ -63,7 +63,7 @@ EpBehaviorCommentChange >> fileOutEntryOn: aWriteStream [
 		nextPutAll: ') comment: '.
 	(ChunkWriteStream on: aWriteStream)
 		nextPut: self newComment surroundedBySingleQuotes;
-		cr
+		newLine
 ]
 
 { #category : 'initialization' }

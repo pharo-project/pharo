@@ -9,7 +9,7 @@ Class {
 	#tag : 'Potential Bugs'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReMethodSignaturePeriodRule class >> checksMethod [
 	^ true
 ]

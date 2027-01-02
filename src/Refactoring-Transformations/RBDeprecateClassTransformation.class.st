@@ -56,7 +56,7 @@ RBDeprecateClassTransformation >> privateTransform [
 			 sourceCode: (String streamContents: [ :code |
 					  code
 						  nextPutAll: 'isDeprecated';
-						  nextPutAll: String cr;
+						  newLine;
 						  nextPutAll: String tab;
 						  nextPutAll: '^ true' ])
 			 in: (className , ' class') asSymbol

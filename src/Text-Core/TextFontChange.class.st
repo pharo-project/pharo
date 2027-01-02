@@ -56,7 +56,7 @@ TextFontChange >> = other [
 		and: [other fontNumber = fontNumber]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 TextFontChange >> dominates: other [
 	^ other isKindOf: TextFontChange
 ]

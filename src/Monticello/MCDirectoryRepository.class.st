@@ -102,6 +102,12 @@ MCDirectoryRepository >> readStreamForFileNamed: aString do: aBlock [
 	^ val
 ]
 
+{ #category : 'accessing' }
+MCDirectoryRepository >> sourceDirectories [
+
+	^ { self directory asFileReference }
+]
+
 { #category : 'i/o' }
 MCDirectoryRepository >> writeStreamForFileNamed: aString do: aBlock [
 

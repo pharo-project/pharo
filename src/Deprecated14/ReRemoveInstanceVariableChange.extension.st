@@ -4,5 +4,5 @@ Extension { #name : 'ReRemoveInstanceVariableChange' }
 ReRemoveInstanceVariableChange class >> initialize [
 	"Renamed in Pharo 14"
 
-	self deprecatedAliases: { #RBRemoveInstanceVariableChange }
+	self deprecatedAliases: { #RBRemoveInstanceVariableChange } in: #Pharo14
 ]

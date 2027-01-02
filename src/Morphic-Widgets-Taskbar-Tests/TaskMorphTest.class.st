@@ -78,15 +78,3 @@ TaskMorphTest >> task3 [
 
 	^ tasks third
 ]
-
-{ #category : 'builders' }
-TaskMorphTest >> taskListWithTasks: someTasks [ 
-
-	| taskList |
-
-	taskList := TaskListMorph new.
-	taskList removeAllMorphs.
-	taskList tasks: someTasks asOrderedCollection.
-
-	^ taskList
-]

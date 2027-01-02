@@ -76,12 +76,6 @@ WinPlatform >> keyForValue: aKeyValue [
 ]
 
 { #category : 'accessing' }
-WinPlatform >> lastError [
-
-	^ self ffiCall: #(ulong GetLastError())
-]
-
-{ #category : 'accessing' }
 WinPlatform >> lineEnding [
 
 	^ String crlf
@@ -96,12 +90,6 @@ WinPlatform >> menuShortcutString [
 WinPlatform >> multiByteToWideCharacterCodepage: codepage flags: flags input: input inputLen: inputLen output: output outputLen: outputLen [
 
 	^self ffiCall: #(int MultiByteToWideChar(uint codepage, ulong flags, void* input, int inputLen, Win32WideString output, int outputLen ))
-]
-
-{ #category : 'accessing' }
-WinPlatform >> setLastError: aValue [
-
-	^ self ffiCall: #(void SetLastError(ulong aValue))
 ]
 
 { #category : 'accessing' }

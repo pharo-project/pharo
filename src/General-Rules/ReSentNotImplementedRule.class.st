@@ -9,7 +9,7 @@ Class {
 	#tag : 'Bugs'
 }
 
-{ #category : 'testing' }
+{ #category : 'testing - interest' }
 ReSentNotImplementedRule class >> checksMethod [
 	^ true
 ]
@@ -35,7 +35,7 @@ ReSentNotImplementedRule class >> severity [
 	^ 'error'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReSentNotImplementedRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

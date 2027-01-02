@@ -42,7 +42,7 @@ Class {
 { #category : 'private' }
 ReRemoveClassesTransformation class >> cannotRemoveTopLevelClassErrorMesssage [
 
-	^ 'Cannot remove top level class' , String cr
+	^ 'Cannot remove top level class' , String newLine
 	  , 'when it has subclasses'
 ]
 
@@ -97,7 +97,7 @@ ReRemoveClassesTransformation >> prepareForExecution [
 	classesDictionary := (classNames collect: [ :cl | cl -> (self model classNamed: cl) ]) asDictionary
 ]
 
-{ #category : 'executing' }
+{ #category : 'transforming' }
 ReRemoveClassesTransformation >> privateTransform [
 
 	self

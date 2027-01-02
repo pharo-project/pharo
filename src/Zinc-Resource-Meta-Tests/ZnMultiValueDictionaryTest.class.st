@@ -5,7 +5,7 @@ Class {
 	#package : 'Zinc-Resource-Meta-Tests'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnMultiValueDictionaryTest >> testDynamicLimit [
 	ZnOptions globalDefault clone
 		at: #maximumNumberOfDictionaryEntries put: 10;
@@ -19,7 +19,7 @@ ZnMultiValueDictionaryTest >> testDynamicLimit [
 				raise: ZnTooManyDictionaryEntries ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnMultiValueDictionaryTest >> testMultiValues [
 	| dictionary values keys |
 	dictionary := ZnMultiValueDictionary new.
@@ -50,7 +50,7 @@ ZnMultiValueDictionaryTest >> testOrder [
 		index := index + 1 ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 ZnMultiValueDictionaryTest >> testTooManyEntries [
 	| dictionary |
 	dictionary := ZnMultiValueDictionary new.

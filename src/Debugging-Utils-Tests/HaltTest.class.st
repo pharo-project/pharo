@@ -38,6 +38,51 @@ HaltTest >> differentCallSite: aBoolean [
 ]
 
 { #category : 'helpers' }
+HaltTest >> differentExceptionInShouldRaiseWithExceptionDoTest [
+
+	[ self
+		should: [ Error signal ]
+		raise: Halt
+		withExceptionDo: [ :anException | 
+									self 
+										assert: false 
+										description: 'should:raise:withExceptionDo: handled an exception that should not handle'] ]
+	on: Error
+	do: [ :anException | anException return: nil ]
+]
+
+{ #category : 'helpers' }
+HaltTest >> runWithNoHandlers: aBlock [
+	"Executing the given block directly would go through all handlers of SUnit machinery.
+	Here we simulate the clean environment with no outer handlers for possible block errors"
+
+	| synchSemaphore result |
+	synchSemaphore := Semaphore new.
+	[ result := aBlock ensure: [ synchSemaphore signal ] ] forkNamed:
+		'Test process'.
+	"we should not wait forever in case of wrong behaviour
+	(general test timeout is disabled in #runCaseManaged)"
+	(synchSemaphore waitTimeoutSeconds: 2) ifTrue: [
+		self error: 'Timeout for block execution' ].
+	^ result
+]
+
+{ #category : 'helpers' }
+HaltTest >> shouldGoOnAfterResumingHaltIn: aBlock [
+	"aBlock halts, then answers #done"
+
+	| signalerContext answer |
+	answer := aBlock
+		          on: Halt
+		          do: [ :halt |
+			          signalerContext := halt signalerContext.
+			          halt resume ].
+	"The debugger opens on the signaler context: it must be the code that halts, not the code of Halt"
+	self assert: signalerContext closure identicalTo: aBlock.
+	self assert: answer equals: #done
+]
+
+{ #category : 'helpers' }
 HaltTest >> shouldHaltAfter: aNumber times: aBlock [
 	
 	self shouldHaltWhen: [ aNumber timesRepeat: aBlock ].
@@ -59,6 +104,15 @@ HaltTest >> shouldntHaltAfter: aNumber times: aBlock [
 HaltTest >> shouldntHaltWhen: aBlock [
 
 	self shouldnt: aBlock raise: Halt.
+]
+
+{ #category : 'tests' }
+HaltTest >> testCaptureIfSignalledWhenStepping [
+	self deny: Exception captureIfSignalledWhenStepping.
+	self assert: Error captureIfSignalledWhenStepping.
+	self deny: (Error allSubclasses anySatisfy: [ :c| c  captureIfSignalledWhenStepping]).
+	self assert: (UnhandledException withAllSubclasses select:[:c| c captureIfSignalledWhenStepping]) size equals: 1.
+	self assert: (UnhandledException withAllSubclasses select:[:c| c captureIfSignalledWhenStepping]) first identicalTo: Halt
 ]
 
 { #category : 'tests' }
@@ -100,6 +154,18 @@ HaltTest >> testCounterFor [
 		self assert: (Halt counterFor: 123 andPc: 2) equals: 2. 
 	
 		self assert: (Halt counterFor: 124 andPc: 1) equals: 1 ]
+]
+
+{ #category : 'tests' }
+HaltTest >> testDifferentExceptionInShouldRaiseWithExceptionDo [
+	| testCase testResult |
+	testCase := self class selector: #differentExceptionInShouldRaiseWithExceptionDoTest.
+	testResult := testCase run.
+
+	self assert: (testResult passed includes: testCase).
+	self assertEmpty: testResult errors.
+	self assertEmpty: testResult failures.
+	self assert: testResult passed size equals: 1
 ]
 
 { #category : 'tests' }
@@ -362,4 +428,70 @@ HaltTest >> testOnce [
 		Halt initialize.
 		self should: [ Halt once ] raise: Halt.
 		Halt resetOnce ]
+]
+
+{ #category : 'tests' }
+HaltTest >> testResumeHaltIfBlock [
+
+	<haltOrBreakpointForTesting>
+	self shouldGoOnAfterResumingHaltIn: [
+		Halt if: [ true ].
+		#done ]
+]
+
+{ #category : 'tests' }
+HaltTest >> testResumeHaltIfBlockWithCallingObject [
+
+	<haltOrBreakpointForTesting>
+	self shouldGoOnAfterResumingHaltIn: [
+		Halt if: [ :receiver | receiver == self ].
+		#done ]
+]
+
+{ #category : 'tests' }
+HaltTest >> testResumeHaltIfBoolean [
+
+	<haltOrBreakpointForTesting>
+	self shouldGoOnAfterResumingHaltIn: [
+		Halt if: true.
+		#done ]
+]
+
+{ #category : 'tests' }
+HaltTest >> testResumeHaltIfNotTest [
+
+	<haltOrBreakpointForTesting>
+	DefaultExecutionEnvironment beActiveDuring: [
+		self shouldGoOnAfterResumingHaltIn: [
+			Halt ifNotTest.
+			#done ] ]
+]
+
+{ #category : 'tests' }
+HaltTest >> testResumeHaltIfSelector [
+
+	<haltOrBreakpointForTesting>
+	self shouldGoOnAfterResumingHaltIn: [
+		Halt if: #testResumeHaltIfSelector.
+		#done ]
+]
+
+{ #category : 'tests' }
+HaltTest >> testResumeHaltIfTest [
+
+	<haltOrBreakpointForTesting>
+	self shouldGoOnAfterResumingHaltIn: [
+		Halt ifTest.
+		#done ]
+]
+
+{ #category : 'tests' }
+HaltTest >> testUnhandledExceptionShouldAllowToCatchHalt [
+
+	| halt caughtException |
+	halt := Halt new.
+	self runWithNoHandlers: [
+		[ halt signal ] on: UnhandledException do: [ :err | caughtException := err ]
+	].
+	self assert: caughtException equals: halt
 ]

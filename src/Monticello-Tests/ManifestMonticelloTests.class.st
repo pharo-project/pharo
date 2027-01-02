@@ -1,5 +1,7 @@
 "
-Please describe the package using the class comment of the included manifest class. The manifest class also includes other additional metadata for the package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold the tests of `Monticello` and of the packages around it, such as `Monticello-Model`, `MonticelloFileServices` and `MonticelloRemoteRepositories`.
+They change, unload and load again the classes of `MonticelloMocks`: do not use these for anything else.
+`MCSmalltalkhubRepositoryTest` needs the network.
 "
 Class {
 	#name : 'ManifestMonticelloTests',

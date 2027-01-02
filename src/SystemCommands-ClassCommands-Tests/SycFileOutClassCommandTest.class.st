@@ -26,5 +26,6 @@ SycFileOutClassCommandTest >> testDefaultFileNameForSingleClass [
 	cmd := SycFileOutClassCommand new.
 	cmd context: self contextOnPoint.
 
-	self assert: cmd defaultFileName equals: 'Point'
+	self assert: cmd defaultFileName equals: 'Point'.
+	self deny: cmd defaultFileName isSymbol
 ]

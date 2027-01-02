@@ -267,80 +267,33 @@ ComplexBorderStyle >> computeRaisedColors [
 
 { #category : 'drawing' }
 ComplexBorderStyle >> drawLineFrom: startPoint to: stopPoint on: aCanvas [
-	"Here we're using the balloon engine since this is much faster than BitBlt w/ brushes."
 
-	<ignoreNotImplementedSelectors: #(transformBy:during:)>
-	| delta length dir cos sin tfm w h w1 w2 h1 h2 fill |
-	width isPoint
-		ifTrue:
-			[w := width x.
-			h := width y]
-		ifFalse: [w := h := width].
-	w1 := w // 2.
-	w2 := w - w1.
-	h1 := h // 2.
-	h2 := h - h1.
-	"Compute the rotational transform from (0@0) -> (1@0) to startPoint -> stopPoint"
+	| delta length dir across extent before after start stop |
+	extent := width asPoint.
+	before := extent // 2.
+	after := extent - before.
 	delta := stopPoint - startPoint.
 	length := delta r.
 	dir := length > 1.0e-10 ifTrue: [delta / length] ifFalse: [ 1 @ 0].
-	cos := dir dotProduct: 1 @ 0.
-	sin := dir crossProduct: 1 @ 0.
-	tfm := (MatrixTransform2x3 new)
-				a11: cos;
-				a12: sin;
-				a21: sin negated;
-				a22: cos.
-	"Install the start point offset"
-	tfm offset: startPoint.
-	"Now get the fill style appropriate for the given direction"
-	fill := self fillStyleForDirection: dir.
-	"And draw..."
-	aCanvas transformBy: tfm
-		during:
-			[:cc |
-			cc drawPolygon: {
-						(0 - w1) @ (0 - h1).	"top left"
-						(length + w2) @ (0 - h1).	"top right"
-						(length + w2) @ h2.	"bottom right"
-						(0 - w1) @ h2	"bottom left"}
-				fillStyle: fill]
+	"The direction from one side of the line to the other"
+	across := dir y negated @ dir x.
+	start := startPoint - (dir * before x).
+	stop := startPoint + (dir * (length + after x)).
+	aCanvas
+		drawPolygon: {
+				start - (across * before y).	"top left"
+				stop - (across * before y).	"top right"
+				stop + (across * after y).	"bottom right"
+				start + (across * after y)	"bottom left"}
+		fillStyle: (self fillStyleForDirection: dir from: startPoint)
 ]
 
 { #category : 'drawing' }
 ComplexBorderStyle >> drawPolyPatchFrom: startPoint to: stopPoint on: aCanvas usingEnds: endsArray [
 
-	<ignoreNotImplementedSelectors: #(transformBy:during:)>
-	| cos sin tfm fill dir fsOrigin fsDirection points x y |
-	dir := (stopPoint - startPoint) normalized.
-	"Compute the rotational transform from (0@0) -> (1@0) to startPoint -> stopPoint"
-	cos := dir dotProduct: (1@0).
-	sin := dir crossProduct: (1@0).
-	"Now get the fill style appropriate for the given direction"
-	fill := self fillStyleForDirection: dir.
-false ifTrue:[
-	"Transform the fill appropriately"
-	fill := fill shallowCopy.
-	"Note: Code below is inlined from tfm transformPoint:/transformDirection:"
-	x := fill origin x. y := fill origin y.
-	fsOrigin := ((x * cos) + (y * sin) + startPoint x) @
-					((y * cos) - (x * sin) + startPoint y).
-	x := fill direction x. y := fill direction y.
-	fsDirection := ((x * cos) + (y * sin)) @ ((y * cos) - (x * sin)).
-	fill origin: fsOrigin;
-		direction: fsDirection rounded; "NOTE: This is a bug in the balloon engine!!!"
-		normal: nil.
-	aCanvas drawPolygon: endsArray fillStyle: fill.
-] ifFalse:[
-	"Transform the points rather than the fills"
-	tfm := (MatrixTransform2x3 new) a11: cos; a12: sin; a21: sin negated; a22: cos.
-	"Install the start point offset"
-	tfm offset: startPoint.
-	points := endsArray collect:[:pt| tfm invertPoint: pt].
-	aCanvas transformBy: tfm during:[:cc|
-		cc drawPolygon: points fillStyle: fill.
-	].
-]
+	aCanvas
+		drawPolygon: endsArray
+		fillStyle: (self fillStyleForDirection: (stopPoint - startPoint) normalized from: startPoint)
 ]
 
 { #category : 'private' }
@@ -361,6 +314,22 @@ ComplexBorderStyle >> fillStyleForDirection: direction [
 	lineStyles ifNil:[lineStyles := Array new: 37].
 	lineStyles at: index put: fill.
 	^fill
+]
+
+{ #category : 'color tracking' }
+ComplexBorderStyle >> fillStyleForDirection: direction from: startPoint [
+	"Answer the fill for a line in the given direction, moved and rotated to start at startPoint.
+	The fill of #fillStyleForDirection: is relative to a horizontal line starting at 0@0."
+
+	| fill across |
+	fill := (self fillStyleForDirection: direction) shallowCopy.
+	across := direction y negated @ direction x.
+	^ fill
+		  origin: startPoint + (direction * fill origin x) + (across * fill origin y);
+		  "the balloon engine needs an integer direction"
+		  direction: (across * fill direction y) rounded;
+		  normal: nil;
+		  yourself
 ]
 
 { #category : 'drawing' }

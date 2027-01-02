@@ -11,7 +11,7 @@ Class {
 	#tag : 'Basic'
 }
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 ComposableMorph >> defaultBorderColor [
 	"Answer the default border color/fill style for the receiver"
 

@@ -22,9 +22,22 @@ TaRemoveSlot class >> remove: anArrayOfSlotNames from: aTrait [
 		yourself
 ]
 
+{ #category : 'comparing' }
+TaRemoveSlot >> = anotherComposition [
+	"The removed slots are part of the composition"
+
+	^ super = anotherComposition and: [ removedSlots asSet = anotherComposition removedSlots asSet ]
+]
+
 { #category : 'copying' }
 TaRemoveSlot >> copyTraitExpression [
 	^ self class remove: removedSlots from: inner
+]
+
+{ #category : 'comparing' }
+TaRemoveSlot >> hash [
+
+	^ super hash bitXor: removedSlots asSet hash
 ]
 
 { #category : 'accessing' }

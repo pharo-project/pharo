@@ -1,5 +1,8 @@
 "
-I store metadata for this package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold `AbstractFont`, the messages that every font understands: its measures, the width of its characters and how to draw them.
+I am a separate package so that the packages about texts and fonts can share this class without a dependency on a kind of font.
+
+*Implemented by*: `LogicalFont` in `Fonts-Infrastructure`, `StrikeFont` and `FixedFaceFont` in `Graphics-Fonts`, and `FreeTypeFont` in `FreeType`.
 "
 Class {
 	#name : 'ManifestFontsAbstract',

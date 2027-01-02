@@ -35,7 +35,7 @@ ReWhileTrueRule class >> ruleName [
 	^ 'Uses whileTrue: instead of to:do:'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReWhileTrueRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 

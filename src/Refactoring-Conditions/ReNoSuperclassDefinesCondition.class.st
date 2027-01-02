@@ -34,7 +34,7 @@ ReNoSuperclassDefinesCondition >> violationMessageOn: aStream [
 				nextPutAll: definer name;
 				nextPutAll: ' defines selector ';
 				nextPutAll: selector;
-				cr ]
+				newLine ]
 ]
 
 { #category : 'accessing' }

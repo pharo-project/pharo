@@ -17,7 +17,7 @@ HEConstantBlock class >> tag [
 	^ 29
 ]
 
-{ #category : 'reading' }
+{ #category : 'converting' }
 HEConstantBlock >> asLiteralIn: anEnvironment [
 
 	^ (ConstantBlockClosure

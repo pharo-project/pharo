@@ -18,13 +18,13 @@ Class {
 	#tag : 'Delays'
 }
 
-{ #category : 'action' }
+{ #category : 'actions' }
 DelayBenchmark class >> run [
 	"DelayBenchmark run"
 	self new bench
 ]
 
-{ #category : 'action' }
+{ #category : 'actions' }
 DelayBenchmark class >> runAll [
 	"DelayBenchmark runAll"
 

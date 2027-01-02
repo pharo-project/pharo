@@ -84,7 +84,10 @@ RxCharSetParser >> parseCharOrRange [
 				ifNil: [ self
 						addChar: firstChar;
 						addChar: $- ]
-				ifNotNil: [ self addRangeFrom: firstChar to: lookahead.
+				ifNotNil: [
+					(lookahead = $\ and: [ '-[]^\' includes: source peek ])
+						ifTrue: [ self match: $\ ].
+					self addRangeFrom: firstChar to: lookahead.
 					self match: lookahead ] ].
 	self addChar: firstChar
 ]
@@ -93,9 +96,9 @@ RxCharSetParser >> parseCharOrRange [
 RxCharSetParser >> parseEscapeChar [
 
 	self match: $\.
-	$- = lookahead
-		ifTrue: [elements add: (RxsCharacter with: $-)]
-		ifFalse: [elements add: (RxsPredicate forEscapedLetter: lookahead)].
+	('-[^]' includes: lookahead)
+		ifTrue: [ elements add: (RxsCharacter with: lookahead) ]
+		ifFalse: [ elements add: (RxsPredicate forEscapedLetter: lookahead) ].
 	self match: lookahead
 ]
 

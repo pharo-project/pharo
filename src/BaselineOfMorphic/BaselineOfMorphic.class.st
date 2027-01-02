@@ -10,24 +10,11 @@ Class {
 	#package : 'BaselineOfMorphic'
 }
 
-{ #category : 'baseline' }
+{ #category : 'baselines' }
 BaselineOfMorphic >> baseline: spec [
 
 	<baseline>
-	| repository |
-	repository := self packageRepositoryURLForSpec: spec.
-
 	spec for: #common do: [
-		spec baseline: 'MorphicWidgets' with: [ spec repository: repository ].
-		spec baseline: 'MorphicDesktop' with: [ spec repository: repository ] ]
-]
-
-{ #category : 'baseline' }
-BaselineOfMorphic >> project [
-	
-	| aProject |
-	
-	aProject := super project.
-	aProject loadType: #atomic.
-	^ aProject.
+		spec baseline: 'MorphicWidgets'.
+		spec baseline: 'MorphicDesktop' ]
 ]

@@ -2,17 +2,13 @@ Class {
 	#name : 'MetacelloMonticelloLoader',
 	#superclass : 'Object',
 	#instVars : [
+		'resolver',
 		'projectCache'
 	],
 	#category : 'Metacello-Core-Monticello',
 	#package : 'Metacello-Core',
 	#tag : 'Monticello'
 }
-
-{ #category : 'accessing' }
-MetacelloMonticelloLoader >> engine: aMetacelloScriptEngine [ 
-	"Nothing"
-]
 
 { #category : 'loading' }
 MetacelloMonticelloLoader >> fetchPackageDirective: aMetacelloPackageLoadDirective [
@@ -98,7 +94,7 @@ MetacelloMonticelloLoader >> loadProject: aMetacelloProjectSpec engine: anEngine
 	"Loads the project BaselineOf and creates a project from it 
 	 There is no need at loading a project twice as long as it has the same version.
 	 But if ignoreImage is true, then we want to load it anyway."
-	| projectClass projectClassInstance project |
+	| projectClass project |
 	
 	anEngine ignoreImage ifFalse: [ 
 		projectCache 
@@ -113,11 +109,8 @@ MetacelloMonticelloLoader >> loadProject: aMetacelloProjectSpec engine: anEngine
 				engine: anEngine ].
 
 	projectClass := self lookupProjectClassNamed: aMetacelloProjectSpec className asSymbol.
-	
-	projectClassInstance := projectClass new. 
 	"Subclasses typically change the load type of the project to #atomic"
-	projectClassInstance initalizeProjectWithRepositoryDescription: aMetacelloProjectSpec repositoryDescriptions.
-	project := projectClassInstance project.
+	project := projectClass new projectFromRepositoryDescriptions: aMetacelloProjectSpec repositoryDescriptions.
 	
 	projectCache 
 		at: aMetacelloProjectSpec className 
@@ -135,11 +128,17 @@ MetacelloMonticelloLoader >> lookupProjectClassNamed: aString [
 MetacelloMonticelloLoader >> repositoriesFrom: aMetacelloMVRepositorySpecs [
 
 	aMetacelloMVRepositorySpecs size = 1 ifTrue: [
-		^ aMetacelloMVRepositorySpecs first createRepository ].
+		^ self repositoryFor: aMetacelloMVRepositorySpecs first ].
 
 	^ MetacelloRepositoryGroup onRepositories:
-		  (aMetacelloMVRepositorySpecs collect: [ :aSpec |
-			   aSpec createRepository ])
+		  (aMetacelloMVRepositorySpecs collect: [ :aSpec | self repositoryFor: aSpec ])
+]
+
+{ #category : 'repository-resolution' }
+MetacelloMonticelloLoader >> repositoryFor: aRepositorySpec [
+	"The repository aRepositorySpec names, created by the resolver and added to Monticello's default group"
+
+	^ aRepositorySpec addedToGroup: [ self resolver repositoryFor: aRepositorySpec ]
 ]
 
 { #category : 'repository-resolution' }
@@ -153,4 +152,18 @@ MetacelloMonticelloLoader >> resolveRepositorySpecs: aCollection [
 		repository repositoryDescription , '('
 		, repository repositoryVersionString , ')'.
 	^ aCollection
+]
+
+{ #category : 'accessing' }
+MetacelloMonticelloLoader >> resolver [
+	"The resolver of the script"
+
+	^ resolver
+]
+
+{ #category : 'accessing' }
+MetacelloMonticelloLoader >> resolver: aResolver [
+	"The resolver of the script: it creates the repositories I load from (see MetacelloResolver>>repositoryFor:)"
+
+	resolver := aResolver
 ]

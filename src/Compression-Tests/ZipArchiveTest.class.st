@@ -173,10 +173,12 @@ ZipArchiveTest >> testArchiveStoresCrc32OfMembers [
 ZipArchiveTest >> testArchiveWithThousandFilesShouldWork [
 
 	"Smoke test showing that we can create zip archives with up to 1000 elements.
-	This test was created as a regression test. Previous implementations were leaking files and reaching the open file limits from the operating system."
+	This test was created as a regression test. Previous implementations were leaking files and reaching the open file limits from the operating system.
+	The directory and the archive get unique names because the temporary directory can be shared by several images running their tests at the same time."
 
-	| dir theZip |
-	dir := (FileLocator temp / 'testfiles') ensureCreateDirectory.
+	| dir theZip resultFile |
+	dir := (FileReference newTempFilePrefix: 'testfiles-' suffix: '') ensureCreateDirectory.
+	resultFile := FileReference newTempFilePrefix: 'result-' suffix: '.zip'.
 	[
 		1 to: 1000 do: [ :i |
 			(dir / ('test-' , i asString))
@@ -185,11 +187,11 @@ ZipArchiveTest >> testArchiveWithThousandFilesShouldWork [
 
 		theZip := ZipArchive new.
 		dir children do: [ :eachFile | theZip addFile: eachFile resolve ].
-		theZip writeToFile: FileLocator temp / 'result.zip'.
+		theZip writeToFile: resultFile.
 		theZip close.
 	] ensure: [
 		dir ensureDeleteAll.
-		(FileLocator temp / 'result.zip') ensureDelete. ]
+		resultFile ensureDelete. ]
 ]
 
 { #category : 'tests - members' }
@@ -212,22 +214,23 @@ ZipArchiveTest >> testCanUnzipFromFileName [
 	nestedFileToZip := (subdir / '_test-zip-file.txt')
 		writeStreamDo: [ :stream | stream nextPutAll: 'file contents' ];
 		yourself.
-	zipFile := FileLocator temp / ('pharo_test_ZipArchive_testCanUnzipFromFileName' , '.zip').
-	zipFile binaryWriteStreamDo: [ :stream |
-		zip
-			addDirectory: subdir as: subdir basename;
-			addDirectory: subsubdir as: (subsubdir relativeTo: subdir parent) fullName;
-			addFile: nestedFileToZip as: nestedFileToZip basename;
-			writeTo: stream;
-			close. ].
+	zipFile := FileLocator temp / ('pharo_test_ZipArchive_testCanUnzipFromFileName-' , UUID new asString36 , '.zip').
+	[
+		zipFile binaryWriteStreamDo: [ :stream |
+			zip
+				addDirectory: subdir as: subdir basename;
+				addDirectory: subsubdir as: (subsubdir relativeTo: subdir parent) fullName;
+				addFile: nestedFileToZip as: nestedFileToZip basename;
+				writeTo: stream;
+				close. ].
 
-	extracted := fs root / 'extracted'.
-	extracted ensureCreateDirectory.
-	ZipArchive new
-		readFrom: zipFile fullName;
-		extractAllTo: extracted overwrite: true;
-		close.
-	zipFile ensureDelete
+		extracted := fs root / 'extracted'.
+		extracted ensureCreateDirectory.
+		ZipArchive new
+			readFrom: zipFile fullName;
+			extractAllTo: extracted overwrite: true;
+			close ]
+		ensure: [ zipFile ensureDelete ]
 ]
 
 { #category : 'tests' }

@@ -2,7 +2,7 @@
 
 load test_helper.bash
 
-BASE_TEST_COUNT=21
+BASE_TEST_COUNT=22
 TOTAL_TEST_COUNT=$((BASE_TEST_COUNT + 1))
 
 setup() {

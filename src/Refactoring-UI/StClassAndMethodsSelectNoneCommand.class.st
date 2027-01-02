@@ -9,19 +9,19 @@ Class {
 	#tag : 'UI'
 }
 
-{ #category : 'default' }
+{ #category : 'defaults' }
 StClassAndMethodsSelectNoneCommand class >> defaultDescription [
 
 	^ 'Unselect all methods'
 ]
 
-{ #category : 'default' }
+{ #category : 'defaults' }
 StClassAndMethodsSelectNoneCommand class >> defaultIconName [
 
 	^ #checkboxUnselected
 ]
 
-{ #category : 'default' }
+{ #category : 'defaults' }
 StClassAndMethodsSelectNoneCommand class >> defaultName [
 
 	^ 'Select None'

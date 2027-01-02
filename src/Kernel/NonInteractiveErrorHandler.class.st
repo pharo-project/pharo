@@ -31,6 +31,22 @@ NonInteractiveErrorHandler class >> snapshotErrorImage: aBoolean [
 	SnapshotErrorImage := aBoolean
 ]
 
+{ #category : 'settings' }
+NonInteractiveErrorHandler class >> uiSettingsOn: aBuilder [
+
+	<systemsettings>
+	(aBuilder group: #nonInteractive)
+		label: 'Headless mode';
+		parentName: #pharoSystem;
+		description: 'Settings related to mode without UI';
+		with: [
+				(aBuilder setting: #snapshotErrorImage)
+					label: 'Snapshot before quitting';
+					defaultValue: false;
+					target: self;
+					description: 'On unhandled exception, save a new version of the image before quitting' ]
+]
+
 { #category : 'events' }
 NonInteractiveErrorHandler >> exitFailure [
 	[
@@ -57,7 +73,7 @@ NonInteractiveErrorHandler >> handleNotification: aNotification [
 		logger nextPutAll: aNotification class name;
 				 nextPutAll: ': ';
 				 nextPutAll: aNotification messageText;
-				 cr ].
+				 newLine ].
 
 	aNotification resume
 ]
@@ -69,10 +85,10 @@ NonInteractiveErrorHandler >> handleWarning: aWarning [
 
 	logBlock := [:logger |
 		logger
-			cr;
+			newLine;
 			nextPutAll: '*** Warning: ';
 			nextPutAll: aWarning description;
-			cr ].
+			newLine ].
 
 	Smalltalk logDuring: logBlock.
 	self logYellowDuring: logBlock.
@@ -119,15 +135,15 @@ NonInteractiveErrorHandler >> quitFrom: aContext withMessage: aString [
 	" Print stacks of all current processes "
 
 	Smalltalk logDuring: [:logger |
-		logger nextPutAll: 'Processes and their stacks: ';cr.
+		logger nextPutAll: 'Processes and their stacks: ';newLine.
 
 		Process allInstances do: [:each | | ctx |
-			logger nextPutAll: 'Process: '; print: each; cr; nextPutAll: '  stack:'; cr; cr.
+			logger nextPutAll: 'Process: '; print: each; newLine; nextPutAll: '  stack:'; newLine; newLine.
 
 			ctx := each isActive ifTrue: [ thisContext sender ] ifFalse: [ each suspendedContext ].
 			ctx ifNotNil: [
-				(ctx stackOfSize: 20) do: [:s | logger print: s; cr ]].
-			logger nextPutAll: '------------------------------'; cr; cr.
+				(ctx stackOfSize: 20) do: [:s | logger print: s; newLine ]].
+			logger nextPutAll: '------------------------------'; newLine; newLine.
 		]].
 	] ensure: [ self exitFailure ]
 ]

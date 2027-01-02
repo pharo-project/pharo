@@ -4,5 +4,5 @@ Extension { #name : 'ReCommentChange' }
 ReCommentChange class >> initialize [
 	"Renamed in Pharo 14"
 
-	self deprecatedAliases: { #RBCommentChange }
+	self deprecatedAliases: { #RBCommentChange } in: #Pharo14
 ]

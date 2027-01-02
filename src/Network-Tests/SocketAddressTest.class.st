@@ -9,7 +9,7 @@ Class {
 	#tag : 'Kernel'
 }
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SocketAddressTest >> testByteArrayConversionErrors [
 	self should: [ SocketAddress fromOldByteAddress: #[ ] ] raise: Error.
 	self should: [ SocketAddress fromOldByteAddress: #[ 1 ] ] raise: Error.
@@ -18,7 +18,7 @@ SocketAddressTest >> testByteArrayConversionErrors [
 	self should: [ SocketAddress fromOldByteAddress: #[ 1 2 3 4 5] ] raise: Error
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SocketAddressTest >> testDottedRepresentation [
 	| address |
 	address := SocketAddress fromDottedString: '104.28.27.35'.
@@ -26,7 +26,7 @@ SocketAddressTest >> testDottedRepresentation [
 	self assert: address printString equals: '104.28.27.35'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SocketAddressTest >> testDottedRepresentationErrors [
 	self should: [ SocketAddress fromDottedString: '' ] raise: Error.
 	self should: [ SocketAddress fromDottedString: '1' ] raise: Error.
@@ -37,7 +37,7 @@ SocketAddressTest >> testDottedRepresentationErrors [
 	self should: [ SocketAddress fromDottedString: '1 . 2 . 3 . 200' ] raise: Error
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SocketAddressTest >> testIsPrivateAddress [
 	#('10.0.0.1' '172.20.1.1' '192.168.10.12') do: [ :each |
 		self assert: (SocketAddress fromDottedString: each) isPrivateAddress ].
@@ -45,7 +45,7 @@ SocketAddressTest >> testIsPrivateAddress [
 		self deny: (SocketAddress fromDottedString: each) isPrivateAddress ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 SocketAddressTest >> testZero [
 	| address |
 	address := SocketAddress zero.

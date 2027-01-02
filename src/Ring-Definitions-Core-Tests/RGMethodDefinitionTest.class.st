@@ -25,7 +25,7 @@ RGMethodDefinitionTest >> tearDown [
 	super tearDown
 ]
 
-{ #category : 'test - accessing source' }
+{ #category : 'tests - accessing source' }
 RGMethodDefinitionTest >> testASTExistingMethod [
 	"accessing ring methods ast from active method"
 
@@ -35,7 +35,7 @@ RGMethodDefinitionTest >> testASTExistingMethod [
 	self assert: method ast equals: method compiledMethod ast
 ]
 
-{ #category : 'test - accessing source' }
+{ #category : 'tests - accessing source' }
 RGMethodDefinitionTest >> testASTNonExistingMethodWithNoSource [
 	"accessing ring methods ast for passive ring definition with no source"
 
@@ -46,7 +46,7 @@ RGMethodDefinitionTest >> testASTNonExistingMethodWithNoSource [
 	self assert: newMethod ast isNil
 ]
 
-{ #category : 'test - accessing source' }
+{ #category : 'tests - accessing source' }
 RGMethodDefinitionTest >> testASTNonExistingMethodWithSource [
 	"accessing ring methods ast for passive ring definition created with source"
 
@@ -60,7 +60,7 @@ RGMethodDefinitionTest >> testASTNonExistingMethodWithSource [
 	self assert: newMethod ast equals: (OCParser parseMethod: source)
 ]
 
-{ #category : 'test - accessing source' }
+{ #category : 'tests - accessing source' }
 RGMethodDefinitionTest >> testArgumentNamesExistingMethod [
 	"accessing ring methods arguments from active method"
 
@@ -70,7 +70,7 @@ RGMethodDefinitionTest >> testArgumentNamesExistingMethod [
 	self assertCollection: method argumentNames  hasSameElements: #(#aRGBehaviorDefinition #aString)
 ]
 
-{ #category : 'test - accessing source' }
+{ #category : 'tests - accessing source' }
 RGMethodDefinitionTest >> testArgumentNamesNonExistingMethodWithNoSource [
 	"accessing ring methods arguments for passive ring definition created with source"
 
@@ -81,7 +81,7 @@ RGMethodDefinitionTest >> testArgumentNamesNonExistingMethodWithNoSource [
 	self assert: newMethod argumentNames isNil
 ]
 
-{ #category : 'test - accessing source' }
+{ #category : 'tests - accessing source' }
 RGMethodDefinitionTest >> testArgumentNamesNonExistingMethodWithSource [
 	"accessing ring methods arguments for passive ring definition created with source"
 
@@ -95,7 +95,7 @@ RGMethodDefinitionTest >> testArgumentNamesNonExistingMethodWithSource [
 	self assertCollection: newMethod argumentNames hasSameElements: #( #aClass #aSelector)
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGMethodDefinitionTest >> testAsActive [
 	| newMethod |
 	RGMethodDefinitionTest compileSilently: 'foo	^ ''first version''' classified: 'test'.
@@ -120,7 +120,33 @@ RGMethodDefinitionTest >> testAsActive [
 	self assert: newMethod sourcePointer isNotNil
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
+RGMethodDefinitionTest >> testAsFullMethodDefinition [
+	| rgMethod |
+	rgMethod := (Class >> #asRingDefinition) asRingDefinition.
+	self assert: rgMethod parent isNil.
+	self assert: rgMethod package isNil.
+
+	"retrieves package information from protocol name (class extension)"
+	rgMethod := Class asFullRingDefinition methodNamed: #asRingDefinition.
+	self assert: rgMethod parent isNotNil.
+	self assert: rgMethod parentName equals: #Class.
+	self assert: rgMethod parent methods size equals: Class methods size.
+	self assert: rgMethod parent package name equals: #'Kernel-CodeModel'.
+	self assert: rgMethod package isNotNil.
+	self assert: rgMethod package name equals: #'Ring-Definitions-Core'.
+
+	"retrieves package information from class package name "
+	rgMethod := Class asFullRingDefinition methodNamed: #name.
+	self assert: rgMethod parent isNotNil.
+	self assert: rgMethod parentName equals: #Class.
+	self assert: rgMethod parent methods size equals: Class methods size.
+	self assert: rgMethod parent package name equals: #'Kernel-CodeModel'.
+	self assert: rgMethod package isNotNil.
+	self assert: rgMethod package name equals: #'Kernel-CodeModel'
+]
+
+{ #category : 'tests' }
 RGMethodDefinitionTest >> testAsHistorical [
 	| firstVersion secondVersion |
 	RGMethodDefinitionTest compileSilently: 'foo	^ ''first version''' classified: 'test'.
@@ -139,7 +165,7 @@ RGMethodDefinitionTest >> testAsHistorical [
 	self deny: firstVersion sourceCode equals: secondVersion sourceCode
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGMethodDefinitionTest >> testAsMethodDefinition [
 	| newMethod |
 	newMethod := (OrderedCollection >> #size) asRingDefinition.
@@ -152,20 +178,20 @@ RGMethodDefinitionTest >> testAsMethodDefinition [
 	self assert: newMethod stamp isNotNil
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGMethodDefinitionTest >> testAsMethodDefinition2 [
 	| newMethod |
 	newMethod := (Object >> #printOn:) asRingDefinition.
 	self assert: newMethod protocol equals: 'printing'.
 
-	newMethod := (TCloneTest >> #testCopyEmpty) asRingDefinition.
-	self assert: newMethod protocol equals: 'tests - copy - clone'.
+	newMethod := (TIsEmpty >> #isNotEmpty) asRingDefinition.
+	self assert: newMethod protocol equals: 'testing'.
 
-	newMethod := (ArrayTest >> #testCopyEmpty) asRingDefinition.
-	self assert: newMethod protocol equals: 'tests - copy - clone'
+	newMethod := (RGMockClassWithTrait >> #isNotEmpty) asRingDefinition.
+	self assert: newMethod protocol equals: 'testing'
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGMethodDefinitionTest >> testAsPassive [
 	| newMethod |
 	RGMethodDefinitionTest compileSilently: 'foo	^ ''first version''' classified: 'test'.
@@ -178,7 +204,7 @@ RGMethodDefinitionTest >> testAsPassive [
 	self assert: newMethod compiledMethod sourceCode equals: 'foo	^ ''second version'''
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGMethodDefinitionTest >> testClassNameSelectorIsMeta [
 	| rg |
 	rg := RGMethodDefinition className: 'Point' selector: #x isMeta: false.
@@ -188,7 +214,7 @@ RGMethodDefinitionTest >> testClassNameSelectorIsMeta [
 	self assert: rg isMeta not
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGMethodDefinitionTest >> testCreatingMethodsWithoutFactory [
 	| newMethod newClass |
 	newMethod := RGMethodDefinition realClass: OrderedCollection selector: 'size'.
@@ -214,7 +240,7 @@ RGMethodDefinitionTest >> testCreatingMethodsWithoutFactory [
 	self assert: newMethod stamp isNotNil
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGMethodDefinitionTest >> testDifferentObjectButSameMethodInSet [
 	| s rgmethod rgmethod2 |
 	s := Set new.
@@ -228,7 +254,7 @@ RGMethodDefinitionTest >> testDifferentObjectButSameMethodInSet [
 	self assert: (s includes: rgmethod2)
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGMethodDefinitionTest >> testExistingMethodWithClass [
 	| newMethod newClass |
 	newClass := RGClassDefinition named: #OrderedCollection.
@@ -251,7 +277,7 @@ RGMethodDefinitionTest >> testExistingMethodWithClass [
 	self assert: newMethod compiledMethod equals: (OrderedCollection compiledMethodAt: #add:)
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGMethodDefinitionTest >> testExistingMethodWithPointer [
 
 	| newMethod |
@@ -266,7 +292,7 @@ RGMethodDefinitionTest >> testExistingMethodWithPointer [
 	self deny: newMethod isExtension
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGMethodDefinitionTest >> testExistingMethodWithoutClass [
 	"its parent class is not assigned only its name"
 
@@ -299,7 +325,7 @@ RGMethodDefinitionTest >> testExistingMethodWithoutClass [
 	self assert: newMethod compiledMethod equals: (OrderedCollection compiledMethodAt: #add:)
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGMethodDefinitionTest >> testExtensionMethod [
 	| newMethod newClass newPackage newPackageExt |
 
@@ -322,7 +348,7 @@ RGMethodDefinitionTest >> testExtensionMethod [
 	self assert: (newMethod isExtension)
 ]
 
-{ #category : 'test - accessing source' }
+{ #category : 'tests - accessing source' }
 RGMethodDefinitionTest >> testIsAbstractExistingMethod [
 	"testing existing ring method isAbstract"
 
@@ -332,7 +358,7 @@ RGMethodDefinitionTest >> testIsAbstractExistingMethod [
 	self deny: method isAbstract
 ]
 
-{ #category : 'test - accessing source' }
+{ #category : 'tests - accessing source' }
 RGMethodDefinitionTest >> testIsAbstractNonExistingMethod [
 	"testing non existing ring method isAbstract"
 
@@ -343,16 +369,37 @@ RGMethodDefinitionTest >> testIsAbstractNonExistingMethod [
 	self deny: newMethod isAbstract
 ]
 
-{ #category : 'test - accessing source' }
+{ #category : 'tests - accessing source' }
 RGMethodDefinitionTest >> testIsDeprecatedExistingMethod [
 
 	| method |
-	method := (SUnitTest >> #deprecatedMessage) asRingDefinition.
+	method := (RGMockClassWithTrait >> #deprecatedMessage) asRingDefinition.
 	self assert: method isDeprecated .
 
 ]
 
-{ #category : 'test - accessing source' }
+{ #category : 'testing' }
+RGMethodDefinitionTest >> testIsTestMethod [
+
+	| rgMethod |
+	rgMethod := (RGMethodDefinitionTest >> #testSorting) asRingDefinition.
+	self assert: rgMethod isTestMethod.
+
+	rgMethod := (OrderedCollection >> #size) asRingDefinition.
+	self deny: rgMethod isTestMethod.
+
+	rgMethod := RGMethodDefinition named: #testUndefinedVariable.
+	self assert: rgMethod methodClass isNil.
+	self deny: rgMethod isTestMethod.
+
+	rgMethod := RGMethodDefinition new
+		            parent: RGMethodDefinitionTest asRingDefinition;
+		            yourself.
+	self assert: rgMethod selector isNil.
+	self deny: rgMethod isTestMethod
+]
+
+{ #category : 'tests - accessing source' }
 RGMethodDefinitionTest >> testMessagesExistingMethod [
 	"accessing ring sent messages for active method"
 
@@ -362,7 +409,7 @@ RGMethodDefinitionTest >> testMessagesExistingMethod [
 	self assert: method messages equals: method compiledMethod messages
 ]
 
-{ #category : 'test - accessing source' }
+{ #category : 'tests - accessing source' }
 RGMethodDefinitionTest >> testMessagesNonExistingMethodWithNoSource [
 	"accessing ring sent messages for passive method with no source"
 
@@ -373,7 +420,7 @@ RGMethodDefinitionTest >> testMessagesNonExistingMethodWithNoSource [
 	self assert: newMethod messages equals: #()
 ]
 
-{ #category : 'test - accessing source' }
+{ #category : 'tests - accessing source' }
 RGMethodDefinitionTest >> testMessagesNonExistingMethodWithSource [
 	"accessing ring sent messages for passive method created with source"
 
@@ -387,7 +434,7 @@ RGMethodDefinitionTest >> testMessagesNonExistingMethodWithSource [
 	self assertCollection: newMethod messages hasSameElements: #( #new #yourself)
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGMethodDefinitionTest >> testMethodEquality [
 	| newMethod newClass |
 	self assert: (OrderedCollection >> #size) asRingDefinition equals: (OrderedCollection >> #size) asRingDefinition.
@@ -406,7 +453,7 @@ RGMethodDefinitionTest >> testMethodEquality [
 	self deny: (OrderedCollection >> #size) asRingDefinition equals: newMethod
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGMethodDefinitionTest >> testNonExistingMethodWithClass [
 	"method does not exist in OrderedCollection"
 
@@ -433,7 +480,18 @@ RGMethodDefinitionTest >> testNonExistingMethodWithClass [
 	self assert: newMethod compiledMethod isNil
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
+RGMethodDefinitionTest >> testReadFrom [
+	| st rg |
+	rg := (Point >> #x) asRingDefinition.
+	st := String
+		streamContents: [ :s |
+			rg storeOn: s.
+			s contents ].
+	self assert: (OpalEvaluator new evaluate: st) equals: rg
+]
+
+{ #category : 'tests' }
 RGMethodDefinitionTest >> testSameMethodInSet [
 	| s rgmethod |
 	s := Set new.
@@ -446,7 +504,7 @@ RGMethodDefinitionTest >> testSameMethodInSet [
 	self assert: (s includes: rgmethod)
 ]
 
-{ #category : 'testing' }
+{ #category : 'tests' }
 RGMethodDefinitionTest >> testSorting [
 
 	| rgMethod1 rgMethod2 |
@@ -456,4 +514,14 @@ RGMethodDefinitionTest >> testSorting [
 
 	rgMethod1 := RGMethodDefinition realClass: RGElementDefinition selector: #parentName.
 	self assert: rgMethod2 <= rgMethod1
+]
+
+{ #category : 'tests' }
+RGMethodDefinitionTest >> testStoreOn [
+	| st |
+	st := String
+		streamContents: [ :s |
+			(Point >> #x) asRingDefinition storeOn: s.
+			s contents ].
+	self assert: st equals: '(RGMethodDefinition className: ''Point'' selector: #x isMeta: false)'
 ]

@@ -16,9 +16,10 @@ BaselineOfQualityAssistant >> baseline: spec [
 			"for now the required packages are not listed because it is a mess
 				actions depend on UI and should be moved to NewTools. 
 				"
-			package: 'Renraku-UI' with: [ spec requires: #( 'Renraku' ) ].
+			package: 'Renraku-UI' with: [ spec requires: #( 'Renraku' ) ];
+			package: 'Renraku-CLI' with: [ spec requires: #( 'Renraku' ) ].
 		spec
-			group: 'Core' with: #( 'Renraku' 'Renraku-UI');
+			group: 'Core' with: #( 'Renraku' 'Renraku-UI' 'Renraku-CLI' );
 			group: 'Tests' with: #( 'Renraku-Tests' );
 			group: 'default' with: #( 'Core' 'Tests' ) ]
 ]

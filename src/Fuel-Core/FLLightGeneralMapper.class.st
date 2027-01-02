@@ -208,6 +208,18 @@ FLLightGeneralMapper >> visitWeakObject: anObject [
 ]
 
 { #category : 'visiting' }
+FLLightGeneralMapper >> visitWideSymbol: aWideSymbol [
+	"Put the symbol with the primitives, because a class that is serialized fully needs its name first. Use the cluster of the other word objects, because earlier versions of Fuel can read it."
+
+	(analysis clusterization primitivesBucket
+		at: aWideSymbol class
+		ifAbsentPut: [
+			(FLWordObjectCluster newAnalyzing: aWideSymbol class)
+				traceWith: analysis;
+				yourself ]) add: aWideSymbol traceWith: analysis
+]
+
+{ #category : 'visiting' }
 FLLightGeneralMapper >> visitWordsObject: anObject [
 
 	self mapAndTraceByObjectClass: anObject to: FLWordObjectCluster

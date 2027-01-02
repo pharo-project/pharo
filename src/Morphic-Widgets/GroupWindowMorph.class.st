@@ -18,7 +18,7 @@ Class {
 	#tag : 'Windows'
 }
 
-{ #category : 'layout' }
+{ #category : 'dropping/grabbing' }
 GroupWindowMorph >> acceptDroppingMorph: aSystemWindow event: evt [
 	"Add the window."
 
@@ -73,7 +73,7 @@ GroupWindowMorph >> closeTopWindow [
 			
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing - defaults' }
 GroupWindowMorph >> defaultColor [
 	^ self theme windowColor lighter
 ]
@@ -220,7 +220,7 @@ GroupWindowMorph >> tabLabelFor: aSystemWindow [
 			help: 'Close this tab and free the window'}
 ]
 
-{ #category : 'event handling' }
+{ #category : 'theme' }
 GroupWindowMorph >> themeChanged [
 	self color: self defaultColor.
 	super themeChanged
@@ -261,7 +261,7 @@ GroupWindowMorph >> wantsDroppedMorph: aMorph event: evt [
   ^aMorph isSystemWindow
 ]
 
-{ #category : 'initialization' }
+{ #category : 'event handling' }
 GroupWindowMorph >> wantsKeyboardFocus [
 
 	^ false

@@ -191,7 +191,7 @@ ScrollBarMorph >> adoptGradientColor: aColor [
 	self updateDownButtonImage
 ]
 
-{ #category : 'private - accessing' }
+{ #category : 'accessing' }
 ScrollBarMorph >> adoptPaneColor: aColor [
 	"Adopt the given pane color"
 	aColor ifNil:[^self].
@@ -998,7 +998,7 @@ ScrollBarMorph >> stepTime [
 	^ currentScrollDelay ifNil: [300]
 ]
 
-{ #category : 'update' }
+{ #category : 'theme' }
 ScrollBarMorph >> themeChanged [
 	"Update the buttons, slider and paging area."
 

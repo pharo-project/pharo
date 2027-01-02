@@ -20,7 +20,7 @@ ReToDoCollectRule class >> ruleName [
 	^ 'to:do: used instead of collect:'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'manifest' }
 ReToDoCollectRule class >> uniqueIdentifierName [
 	"This number should be unique and should change only when the rule completely change semantics"
 
