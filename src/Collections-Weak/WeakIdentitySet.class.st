@@ -11,10 +11,17 @@ Class {
 
 { #category : 'private' }
 WeakIdentitySet >> scanFor: anObject [
-	"Scan the key array for the first slot containing either flag (indicating an empty slot) or an element that matches anObject. Answer the index of that slot or raise an error if no slot is found. This method will be overridden in various subclasses that have different interpretations for matching elements."
+	"Scan the key array for the first slot containing either flag (indicating an empty slot) or an element that is anObject. Answer the index of that slot or raise an error if no slot is found."
+
+	^ self scanFor: anObject hash: anObject identityHash
+]
+
+{ #category : 'private' }
+WeakIdentitySet >> scanFor: anObject hash: aHash [
+	"Scan the key array for the first slot containing either flag (indicating an empty slot) or an element that is anObject, whose identityHash is aHash. Answer the index of that slot or raise an error if no slot is found."
 
 	| index start |
-	index := start := anObject identityHash \\ array size + 1.
+	index := start := aHash \\ array size + 1.
 	[
 		| element |
 		((element := array at: index) == flag or: [ element enclosedElement == anObject ])

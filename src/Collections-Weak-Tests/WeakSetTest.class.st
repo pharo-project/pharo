@@ -297,6 +297,33 @@ WeakSetTest >> testIncludesNil [
 	self deny: (ws includes: nil)
 ]
 
+{ #category : 'tests' }
+WeakSetTest >> testLikeHash [
+
+	| set element |
+	element := 'element' copy.
+	set := WeakSet with: element.
+	self assert: (set like: 'element' copy hash: 'element' hash) identicalTo: element.
+	self assert: (set like: 'other' hash: 'other' hash) isNil
+]
+
+{ #category : 'tests' }
+WeakSetTest >> testLikeHashIfAbsentAdd [
+
+	| set element elements |
+	element := 'element' copy.
+	set := WeakSet new.
+	self assert: (set like: 'element' hash: 'element' hash ifAbsentAdd: [ element ]) identicalTo: element.
+	self assert: (set like: 'element' copy hash: 'element' hash ifAbsentAdd: [ self fail ]) identicalTo: element.
+	self assert: set size equals: 1.
+
+	"It grows like #add: does"
+	elements := (1 to: 1000) collect: [ :i | i printString ].
+	elements do: [ :each | set like: each hash: each hash ifAbsentAdd: [ each ] ].
+	self assert: set size equals: 1001.
+	elements do: [ :each | self assert: (set like: each copy) identicalTo: each ]
+]
+
 { #category : 'tests - iterating' }
 WeakSetTest >> testSelectThenCollectPrint [
 

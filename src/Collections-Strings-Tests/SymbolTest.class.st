@@ -406,6 +406,15 @@ SymbolTest >> testEndsWithAColon [
 ]
 
 { #category : 'tests - interning' }
+SymbolTest >> testInternAfterNewSymbolsWasReplaced [
+	"The tables can be replaced between a miss and the lock: a Symbol that moved to SymbolTable must be found there."
+
+	| found |
+	found := Symbol rawIntern: 'printString' copy hash: 'printString' hash afterMissIn: WeakSet new.
+	self assert: found identicalTo: #printString
+]
+
+{ #category : 'tests - interning' }
 SymbolTest >> testInternConcurrently [
 	"Processes that intern the same new strings while the tables grow must all get the same Symbols."
 
@@ -433,6 +442,19 @@ SymbolTest >> testInternExistingAnswersSameSymbol [
 
 	self assert: 'testInternExistingAnswersSameSymbol' copy asSymbol identicalTo: #testInternExistingAnswersSameSymbol.
 	self assert: (Symbol intern: #testInternExistingAnswersSameSymbol) identicalTo: #testInternExistingAnswersSameSymbol
+]
+
+{ #category : 'tests - interning' }
+SymbolTest >> testInternNewAnswersSameSymbol [
+
+	| string symbol |
+	string := 'testInternNew' , Time microsecondClockValue printString.
+	self assert: (Symbol findInterned: string) isNil.
+	symbol := Symbol intern: string.
+	self assert: symbol isSymbol.
+	self assert: symbol asString equals: string.
+	self assert: (Symbol intern: string copy) identicalTo: symbol.
+	self assert: (Symbol findInterned: string) identicalTo: symbol
 ]
 
 { #category : 'tests - interning' }

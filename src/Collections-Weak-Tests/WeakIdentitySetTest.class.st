@@ -64,3 +64,13 @@ WeakIdentitySetTest >> testCollisions [
 	The logic is based on WeakSet and it is not compatible to WeakIdentitySet.
 	Adopting this test for WeakIdentitySest is not simple task"
 ]
+
+{ #category : 'tests' }
+WeakIdentitySetTest >> testLikeHashComparesByIdentity [
+
+	| set element |
+	element := 'element' copy.
+	set := WeakIdentitySet with: element.
+	self assert: (set like: element hash: element identityHash) identicalTo: element.
+	self assert: (set like: element copy hash: element identityHash) isNil
+]
