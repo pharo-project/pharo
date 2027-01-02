@@ -330,7 +330,7 @@ ShiftClassInstaller >> makeWithBuilder: aBuilder [
 
 { #category : 'migrating' }
 ShiftClassInstaller >> migrateClassTo: newClass [
-	| slotsToMigrate oldClassVariables newClassVariables|
+	| slotsToMigrate oldClassVariables newClassVariables selectorsToFlush |
 
 	"A new class has nothing to migrate, but its class-side slots initialize it, as new initializes the slots of an instance"
 	builder isRebuild ifFalse: [ ^ newClass class initializeSlots: newClass ].
@@ -357,12 +357,16 @@ ShiftClassInstaller >> migrateClassTo: newClass [
 				newClassVariables add: newVar.
 				oldClassVariables add: oldVar. ]].
 
+	selectorsToFlush := self selectorsToFlushFor: newClass.
+
 	[
 		(self builder hasToMigrateInstances)
 			ifTrue: [ builder builderEnhancer migrateInstancesTo: newClass installer: self ].
 
 		{ self oldClass. builder oldMetaclass } , oldClassVariables asArray
 			elementsForwardIdentityTo: { newClass. builder newMetaclass }, newClassVariables asArray.
+
+		selectorsToFlush do: [ :selector | selector flushCache ].
 
 		self fixSlotScope: newClass.
 		self fixSlotScope: newClass class.
@@ -514,6 +518,16 @@ ShiftClassInstaller >> selectorsOf: aBehavior usingHiddenVariablesNamed: names [
 	^ aBehavior methods
 		  select: [ :method | method hasLiteralSuchThat: [ :literal | literal isVariableBinding and: [ (names includes: literal key) and: [ (aBehavior bindingOf: literal key) ~~ literal ] ] ] ]
 		  thenCollect: [ :method | method selector ]
+]
+
+{ #category : 'migrating' }
+ShiftClassInstaller >> selectorsToFlushFor: newClass [
+	"Workaround for https://github.com/pharo-project/pharo-vm/issues/1250: once the old class became newClass, the virtual machine can still run the methods of the old class on the instances of newClass. Flushing their selectors makes it look the methods up again. To remove once the virtual machine is fixed."
+
+	newClass superclass == self oldClass superclass ifTrue: [ ^ self oldClass selectors asSet addAll: newClass selectors; yourself ].
+
+	"The inherited methods change too"
+	^ self oldClass allSelectors asSet addAll: newClass allSelectors; yourself
 ]
 
 { #category : 'private' }
