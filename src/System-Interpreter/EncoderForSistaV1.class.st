@@ -745,19 +745,21 @@ EncoderForSistaV1 class >> method: method refersInBytecodeToLiteral: aLiteral sp
 				  extended := b = 225 and: [ scanner secondByte = byte ].
 				  false ] ] ].
 	aLiteral isCharacter ifTrue: [
-		aLiteral asciiValue <= 65535 ifFalse: [ ^ false ].
+		| code |
+		code := aLiteral asciiValue.
+		code <= 65535 ifFalse: [ ^ false ].
 		scanner := InstructionStream on: method.
-		aLiteral asciiValue <= 255 ifTrue: [
+		code <= 255 ifTrue: [
 			^ scanner scanFor: [ :b |
-				  (b = 233 and: [ extended not and: [ scanner secondByte = aLiteral ] ]) or: [
+				  (b = 233 and: [ extended not and: [ scanner secondByte = code ] ]) or: [
 					  extended := b = 225.
 					  false ] ] ].
-		byte := (aLiteral bitShift: -8) bitAnd: 255.
+		byte := (code bitShift: -8) bitAnd: 255.
 		^ scanner scanFor: [ :b |
-			  (b = 233 and: [ extended and: [ scanner secondByte = (aLiteral bitAnd: 255) ] ]) or: [
+			  (b = 233 and: [ extended and: [ scanner secondByte = (code bitAnd: 255) ] ]) or: [
 				  extended := b = 225 and: [ scanner secondByte = byte ].
 				  false ] ] ].
-	aLiteral ifNil: [ ^ (InstructionStream on: method) scanFor: [ :b | b = 79 or: [ b = 91 or: b = 93 ] ] ].
+	aLiteral ifNil: [ ^ (InstructionStream on: method) scanFor: [ :b | #(79 91 93) includes: b ] ].
 	aLiteral == true ifTrue: [ ^ (InstructionStream on: method) scanFor: [ :b | b = 77 or: [ b = 89 ] ] ].
 	aLiteral == false ifTrue: [ ^ (InstructionStream on: method) scanFor: [ :b | b = 78 or: [ b = 90 ] ] ].
 
