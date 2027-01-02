@@ -2281,15 +2281,14 @@ RubTextEditor >> selectWord [
 
 	| openDelimiter closeDelimiter direction match level leftDelimiters rightDelimiters
 	string here hereChar start stop |
-	string := self string.
+	"All the line endings are seen as CR, in a copy of the same size, to match the delimiters below"
+	string := self string copyReplaceAll: String lf with: String cr.
 	here := self pointIndex.
 	(here between: 2 and: string size)
 		ifFalse: ["if at beginning or end, select entire string"
 			^self selectLine].
-	leftDelimiters := '([{<''"
-'.
-	rightDelimiters := ')]}>''"
-'.
+	leftDelimiters := '([{<''"' , String cr.
+	rightDelimiters := ')]}>''"' , String cr.
 	openDelimiter := string at: here - 1.
 	match := leftDelimiters indexOf: openDelimiter.
 	match > 0

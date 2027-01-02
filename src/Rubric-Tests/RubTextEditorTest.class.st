@@ -1294,3 +1294,27 @@ RubTextEditorTest >> testSelectWordMarkPoint [
 	self assert: editor markIndex equals: 23.
 	self assert: editor pointIndex equals: 26 + 1
 ]
+
+{ #category : 'tests' }
+RubTextEditorTest >> testSelectWordNextToALineEnding [
+
+	{
+		String cr.
+		String lf.
+		String crlf } do: [ :lineEnding |
+			| firstPosition lastPosition |
+			editor selectAll.
+			self setString: 'one two' , lineEnding , 'three four' , lineEnding , lineEnding , 'five'.
+			editor selectFrom: 8 to: 7.
+			editor selectWord.
+			self assert: editor selection equals: 'one two'.
+
+			firstPosition := 8 + lineEnding size.
+			lastPosition := firstPosition + 'three four' size.
+			{
+				firstPosition.
+				lastPosition } do: [ :position |
+					editor selectFrom: position to: position - 1.
+					editor selectWord.
+					self assert: editor selection equals: 'three four' ] ]
+]
