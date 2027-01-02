@@ -1,6 +1,6 @@
 Extension { #name : 'RBSelectorEnvironment' }
 
-{ #category : '*Manifest-Core' }
+{ #category : '*Refactoring-Critics' }
 RBSelectorEnvironment >> smallLintCritics [
 
 	| array |

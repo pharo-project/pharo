@@ -261,11 +261,11 @@ FFICalloutAPITest >> testCharPointer [
 	| result buffer |
 
 	buffer := ByteArray new: 512.
-	buffer writeString: 'Hello, '.
+	buffer writeString: 'Hello, ' copy.
 
 	result := self
 		primStr:  buffer
-		cat: 'World'.
+		cat: 'World' copy.
 
 	self assert: result equals: 'Hello, World'
 ]

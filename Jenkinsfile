@@ -279,6 +279,7 @@ def bootstrapImage(){
         isoTesters['CalypsoNavigationModel'] = { defineIsoTestStage("CalypsoNavigationModel") }
         isoTesters['CalypsoSystemQueries'] = { defineIsoTestStage("CalypsoSystemQueries") }
         isoTesters['Refactoring'] = { defineIsoTestStage("Refactoring") }
+        isoTesters['Scopes'] = { defineIsoTestStage("Scopes") }
         isoTesters['Slot'] = { defineIsoTestStage("Slot") }
         isoTesters['DebuggerCLI'] = { defineIsoTestStage("DebuggerCLI") }
         isoTesters['Reflectivity'] = { defineIsoTestStage("Reflectivity") }
@@ -301,6 +302,7 @@ def bootstrapImage(){
         isoTesters['OSWindow'] = { defineIsoTestStage("OSWindow") }
         isoTesters['MorphicWidgets'] = { defineIsoTestStage("MorphicWidgets") }
         isoTesters['ReflectionMirrors'] = { defineIsoTestStage("ReflectionMirrors") }
+        isoTesters['Manifest'] = { defineIsoTestStage("Manifest") }
         isoTesters['Settings'] = { defineIsoTestStage("Settings") }
         isoTesters['MorphicDesktop'] = { defineIsoTestStage("MorphicDesktop") }
         isoTesters['Metacello'] = { defineIsoTestStage("Metacello") }

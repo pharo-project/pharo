@@ -32,6 +32,13 @@ ClassDescription >> critiques [
 ]
 
 { #category : '*Renraku' }
+ClassDescription >> manifestBuilderForRuleChecker: aRuleChecker [
+	"Return the manifestsince the rulechecker is keeping a cache, we ask it back"
+
+	^ aRuleChecker manifestBuilderOfClass: self
+]
+
+{ #category : '*Renraku' }
 ClassDescription >> reBanName [
 
 	^ self name, ' (Class)'

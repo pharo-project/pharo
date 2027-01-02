@@ -1,6 +1,6 @@
 Extension { #name : 'RBPackageEnvironment' }
 
-{ #category : '*Manifest-Core' }
+{ #category : '*Refactoring-Critics' }
 RBPackageEnvironment >> smallLintCritics [
 	^ self packages
 ]
