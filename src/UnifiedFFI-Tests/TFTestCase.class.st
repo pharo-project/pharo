@@ -30,6 +30,20 @@ TFTestCase >> libraryPath [
 	self error: 'Unsupported Platform'
 ]
 
+{ #category : 'accessing' }
+TFTestCase >> longCallout: seconds [
+
+	| fun |
+	fun := TFExternalFunction
+		name: 'longCallout'
+		moduleName: self libraryPath
+		definition: (TFFunctionDefinition
+			parameterTypes: { TFBasicType sint32 }
+			returnType: TFBasicType sint32).
+
+	^ runner invokeFunction: fun withArguments: { seconds }
+]
+
 { #category : 'running' }
 TFTestCase >> runCaseManaged [
 
