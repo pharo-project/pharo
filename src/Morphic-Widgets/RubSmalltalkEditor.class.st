@@ -1077,7 +1077,7 @@ RubSmalltalkEditor >> selectedSymbol [
 	| aString |
 	self hasCursor ifTrue: [^self findSelectorFromAST].
 	aString := self selection string copyWithoutAll:
-		{Character space.  Character cr.  Character tab}.
+		{Character space.  Character cr.  Character lf.  Character tab}.
 	aString size = 0 ifTrue: [^ nil].
 	Symbol hasInterned: aString ifTrue: [:sym | ^sym].
 

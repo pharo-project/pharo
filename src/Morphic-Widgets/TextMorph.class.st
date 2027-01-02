@@ -137,7 +137,7 @@ TextMorph >> anchorMorph: aMorph at: aPoint type: anchorType [
 		self paragraph replaceFrom: index to: index-1 with: newText displaying: false.
 	] ifFalse:[
 		index := index min: paragraph text size.
-		index := paragraph text string lastIndexOf: Character cr startingAt: index ifAbsent:[0].
+		index := paragraph text string lastIndexOfAnyOf: CharacterSet crlf startingAt: index ifAbsent:[0].
 		block := paragraph characterBlockForIndex: index+1.
 		aMorph relativeTextAnchorPosition: (relPt x - bounds left) @ (relPt y - block top ).
 		self paragraph replaceFrom: index+1 to: index with: newText displaying: false.

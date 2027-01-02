@@ -185,7 +185,7 @@ RubCharacterScanner >> isBreakableAt: index in: sourceString [
 
 	char := sourceString at: index.
 	char = Character space ifTrue: [^ true].
-	char = Character cr ifTrue: [^ true].
+	(CharacterSet crlf includes: char) ifTrue: [^ true].
 
 	^ false
 ]

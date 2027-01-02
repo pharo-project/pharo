@@ -24,7 +24,11 @@ RubMoveRightAction >> moveFromPosition: position inEditor: editor [
 { #category : 'movement' }
 RubMoveRightAction >> nextCharacterPosition: position editor: editor [
 
-	^ position + 1 min: editor bufferSize + 1
+	| step |
+	step := (editor isCRLFAt: position in: editor string)
+		        ifTrue: [ 2 ]
+		        ifFalse: [ 1 ].
+	^ position + step min: editor bufferSize + 1
 ]
 
 { #category : 'movement' }

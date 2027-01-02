@@ -322,6 +322,12 @@ RubTextEditorTest >> testCursorDownTwoTabInOriginLineOneTabsInDstLine [
 ]
 
 { #category : 'tests' }
+RubTextEditorTest >> testCursorDownWithCRLF [
+
+	self assertFrom: 'longer¶<r><l>abc<r><l>three' applying: { down } equals: 'longer<r><l>abc¶<r><l>three'
+]
+
+{ #category : 'tests' }
 RubTextEditorTest >> testCursorDownWithTabInOriginLine [
 
 	self assertFrom: 'self aaaasaasaa<r><t>tes¶t<r><t><t>anotherTest' applying: { down }
@@ -343,6 +349,12 @@ RubTextEditorTest >> testCursorEndWithCmd [
 ]
 
 { #category : 'tests' }
+RubTextEditorTest >> testCursorEndWithLineFeed [
+
+	self assertFrom: 'one<l><t>t¶wo<l>three' applying: { [ :test | test moveEndCmd: false ] } equals: 'one<l><t>two¶<l>three'
+]
+
+{ #category : 'tests' }
 RubTextEditorTest >> testCursorHome [
 
 	self assertFrom: 'self aaaasaasaa<r><t>te¶st<r>anotherTest' applying: { [:t | t moveHomeCmd: false] }
@@ -357,6 +369,12 @@ RubTextEditorTest >> testCursorHomeWithCmd [
 ]
 
 { #category : 'tests' }
+RubTextEditorTest >> testCursorHomeWithLineFeed [
+
+	self assertFrom: 'one<l><t>t¶wo<l>three' applying: { [ :test | test moveHomeCmd: false ] } equals: 'one<l>¶<t>two<l>three'
+]
+
+{ #category : 'tests' }
 RubTextEditorTest >> testCursorLeftInvalidatesVirtualPosition [
 
 	self assertFrom: 'sdasd1231123123213<r>asdasdasd<r>asdasdasdas¶das' applying: { up . up . left . down . down }
@@ -364,10 +382,22 @@ RubTextEditorTest >> testCursorLeftInvalidatesVirtualPosition [
 ]
 
 { #category : 'tests' }
+RubTextEditorTest >> testCursorLeftWithCRLF [
+
+	self assertFrom: 'one<r><l>¶two' applying: { left } equals: 'one¶<r><l>two'
+]
+
+{ #category : 'tests' }
 RubTextEditorTest >> testCursorRightInvalidatesVirtualPosition [
 
 	self assertFrom: 'sdasd1231123123213<r>asdasdasd<r>asdasdasdas¶das' applying: { up . up . right . down . down }
 		equals: 'sdasd1231123123213<r>asdasdasd<r>asdasdasdasd¶as'.
+]
+
+{ #category : 'tests' }
+RubTextEditorTest >> testCursorRightWithCRLF [
+
+	self assertFrom: 'one¶<r><l>two' applying: { right } equals: 'one<r><l>¶two'
 ]
 
 { #category : 'tests' }
@@ -407,6 +437,13 @@ RubTextEditorTest >> testCursorUpTwoTabInOriginLineOneTabsInDstLine [
 ]
 
 { #category : 'tests' }
+RubTextEditorTest >> testCursorUpWithCRLF [
+	"The line between the two others is empty"
+
+	self assertFrom: 'one<r><l><r><l>three¶' applying: { up } equals: 'one<r><l>¶<r><l>three'
+]
+
+{ #category : 'tests' }
 RubTextEditorTest >> testCursorUpWithTabInOriginLine [
 		
 	self assertFrom: 'self aaaasaasaa<r><t>test<r><t><t>¶anotherTest'applying: { up }
@@ -418,6 +455,17 @@ RubTextEditorTest >> testDownUpWithTab [
 
 	self assertFrom: 'self ¶aaaasaasaa<r><t>test' applying: { down. up }
 		equals: 'self ¶aaaasaasaa<r><t>test'
+]
+
+{ #category : 'tests' }
+RubTextEditorTest >> testIndentAndOutdentEveryLine [
+
+	CharacterSet crlf do: [ :lineEnding |
+		| text indented |
+		text := 'one' , lineEnding asString , lineEnding asString , 'two'.
+		indented := String streamContents: [ :stream | editor indent: 1 fromStream: text readStream toStream: stream ].
+		self assert: indented equals: String tab , 'one' , lineEnding asString , lineEnding asString , String tab , 'two'.
+		self assert: (String streamContents: [ :stream | editor indent: -1 fromStream: indented readStream toStream: stream ]) equals: text ]
 ]
 
 { #category : 'tests' }
@@ -453,6 +501,21 @@ RubTextEditorTest >> testLineStart [
 ]
 
 { #category : 'tests' }
+RubTextEditorTest >> testLineStartWithLineFeed [
+
+	self setString: 'a<l><l>bc' expandMacros.
+	self assert: ((1 to: 6) collect: [ :index | editor lineStart: index ]) equals: #( 1 1 3 4 4 4 )
+]
+
+{ #category : 'tests' }
+RubTextEditorTest >> testLinesEndingWithALineEnding [
+
+	CharacterSet crlf do: [ :lineEnding |
+		self setString: 'ab' , lineEnding asString.
+		self assert: editor lines size equals: 2 ]
+]
+
+{ #category : 'tests' }
 RubTextEditorTest >> testMoveCursorBetweenWordsToLeft [
 
 	self assertFrom: 'word1 ¶ word2 word3' applying: { [:t | t moveLeftCmd: true opt: false ]  }
@@ -484,6 +547,24 @@ RubTextEditorTest >> testMoveCursorBetweenWordsToRightWithOpt [
 	
 	self assertFrom: 'word1 ads¶ woArdA2 word3' applying: { cmd . cmd }
 		equals: 'word1 ads woArd¶A2 word3'
+]
+
+{ #category : 'tests' }
+RubTextEditorTest >> testNextAndPreviousWordStopAtLineFeed [
+
+	self setString: 'a<l><l>b' expandMacros.
+	self assert: (editor nextWord: 2) equals: 3.
+	self assert: (editor previousWord: 4) equals: 3
+]
+
+{ #category : 'tests' }
+RubTextEditorTest >> testNextAndPreviousWordWithCRLF [
+
+	self setString: 'a<r><l><r><l>b' expandMacros.
+	self assert: (editor nextWord: 2) equals: 4.
+	self assert: (editor nextWord: 4) equals: 6.
+	self assert: (editor previousWord: 6) equals: 4.
+	self assert: (editor previousWord: 4) equals: 2
 ]
 
 { #category : 'tests' }
@@ -1237,4 +1318,28 @@ RubTextEditorTest >> testSelectWordMarkPoint [
 	editor selectWordMark: 999 point: 999. "Lorem ipsum dolor sit amet >> Lorem ipsum dolor sit [amet]"
 	self assert: editor markIndex equals: 23.
 	self assert: editor pointIndex equals: 26 + 1
+]
+
+{ #category : 'tests' }
+RubTextEditorTest >> testSelectWordNextToALineEnding [
+
+	{
+		String cr.
+		String lf.
+		String crlf } do: [ :lineEnding |
+			| firstPosition lastPosition |
+			editor selectAll.
+			self setString: 'one two' , lineEnding , 'three four' , lineEnding , lineEnding , 'five'.
+			editor selectFrom: 8 to: 7.
+			editor selectWord.
+			self assert: editor selection equals: 'one two'.
+
+			firstPosition := 8 + lineEnding size.
+			lastPosition := firstPosition + 'three four' size.
+			{
+				firstPosition.
+				lastPosition } do: [ :position |
+					editor selectFrom: position to: position - 1.
+					editor selectWord.
+					self assert: editor selection equals: 'three four' ] ]
 ]
