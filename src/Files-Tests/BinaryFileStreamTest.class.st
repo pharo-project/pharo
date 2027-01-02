@@ -186,6 +186,74 @@ BinaryFileStreamTest >> testSkipLecture [
 ]
 
 { #category : 'tests' }
+BinaryFileStreamTest >> testTruncateAtBeginningAndEnd [
+
+	| file |
+	file := self fileStreamForFileNamed: 'testFile'.
+	file nextPutAll: #[ 1 2 3 4 ].
+	file truncate.
+	file close.
+
+	file := self fileStreamForFileNamed: 'testFile'.
+	self assert: file upToEnd equals: #[ 1 2 3 4 ].
+	file position: 0.
+	file truncate.
+	file close.
+
+	file := self fileStreamForFileNamed: 'testFile'.
+	self assert: file upToEnd equals: #[  ].
+	file close
+]
+
+{ #category : 'tests' }
+BinaryFileStreamTest >> testTruncateAtCurrentPosition [
+
+	| file |
+	file := self fileStreamForFileNamed: 'testFile'.
+	file nextPutAll: #[ 10 20 30 40 50 ].
+	file close.
+
+	file := self fileStreamForFileNamed: 'testFile'.
+	file position: 3.
+	file truncate.
+	file close.
+
+	file := self fileStreamForFileNamed: 'testFile'.
+	self assert: file upToEnd equals: #[ 10 20 30 ].
+	file close
+]
+
+{ #category : 'tests' }
+BinaryFileStreamTest >> testTruncateToClampsPositionWhenPastNewEnd [
+
+	| file |
+	file := self fileStreamForFileNamed: 'testFile'.
+	file nextPutAll: #[ 10 20 30 40 50 60 ].
+	file truncate: 3.
+	self assert: file position equals: 3.
+	file nextPut: 99.
+	file close.
+
+	file := self fileStreamForFileNamed: 'testFile'.
+	self assert: file upToEnd equals: #[ 10 20 30 99 ].
+	file close
+]
+
+{ #category : 'tests' }
+BinaryFileStreamTest >> testTruncateViaBufferedWriteStream [
+
+	| ref stream |
+	ref := 'testFile' asFileReference.
+	ref binaryWriteStreamDo: [ :out | out nextPutAll: #[ 11 22 33 44 55 ] ].
+	stream := ZnBufferedWriteStream on: (self fileStreamForFileNamed: 'testFile').
+	stream position: 2.
+	stream truncate.
+	stream close.
+
+	self assert: (ref binaryReadStreamDo: [ :in | in upToEnd ]) equals: #[ 11 22 ]
+]
+
+{ #category : 'tests' }
 BinaryFileStreamTest >> testWriteFromStartingAtCount [
 
 	| file |

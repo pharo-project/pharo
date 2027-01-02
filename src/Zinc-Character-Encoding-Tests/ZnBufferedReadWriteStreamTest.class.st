@@ -6,6 +6,45 @@ Class {
 }
 
 { #category : 'tests' }
+ZnBufferedReadWriteStreamTest >> testBufferedReadThenTruncateOnFile [
+	| tempFile |
+	tempFile := FileReference newTempFilePrefix: 'zn-rw-truncate-' suffix: '.bin'.
+	[
+		tempFile binaryWriteStreamDo: [ :out | out nextPutAll: #[ 1 2 3 4 5 6 7 8 9 10 ] ].
+		ZnBufferedReadWriteStream
+			on: (File named: tempFile fullName) openForWrite
+			do: [ :stream |
+				stream sizeBuffer: 8.
+				self assert: (stream next: 3) equals: #[ 1 2 3 ].
+				self assert: stream position equals: 3.
+				stream truncate.
+				stream close ].
+		self assert: (tempFile binaryReadStreamDo: [ :in | in upToEnd ]) equals: #[ 1 2 3 ] ]
+		ensure: [ tempFile ensureDelete ]
+]
+
+{ #category : 'tests' }
+ZnBufferedReadWriteStreamTest >> testBufferedReadThenWrite [
+	| stream stringStream |
+	stringStream := ReadWriteStream with: '0123456789' copy.
+	stringStream reset.
+	stream := ZnBufferedReadWriteStream on: stringStream.
+	stream sizeBuffer: 16.
+
+	self assert: (stream next: 4) equals: '0123'.
+	self assert: stream position equals: 4.
+
+	stream nextPutAll: 'ABCD'.
+	self assert: stream position equals: 8.
+
+	self assert: stream peek equals: $8.
+	self assert: stream upToEnd equals: '89'.
+	self assert: stream atEnd.
+
+	self assert: stringStream contents equals: '0123ABCD89'
+]
+
+{ #category : 'tests' }
 ZnBufferedReadWriteStreamTest >> testBuffering [
 	| stream |
 	stream := ZnBufferedReadWriteStream on: '01234567890123456789' readStream.
@@ -15,6 +54,17 @@ ZnBufferedReadWriteStreamTest >> testBuffering [
 	self deny: stream atEnd.
 	self assert: (stream next: 10) equals: '0123456789'.
 	self assert: stream atEnd
+]
+
+{ #category : 'tests' }
+ZnBufferedReadWriteStreamTest >> testFlushDuringReadingPreservesReadBuffer [
+	| stream |
+	stream := ZnBufferedReadWriteStream on: '0123456789' readStream.
+	stream sizeBuffer: 8.
+	self assert: (stream next: 2) equals: '01'.
+	stream flush.
+	self assert: stream position equals: 2.
+	self assert: (stream next: 2) equals: '23'
 ]
 
 { #category : 'tests' }
@@ -31,6 +81,27 @@ ZnBufferedReadWriteStreamTest >> testNextPutAllStartingAt [
 ]
 
 { #category : 'tests' }
+ZnBufferedReadWriteStreamTest >> testOnDoFlushesPendingWrites [
+	| string |
+	string := String streamContents: [ :stringStream |
+		ZnBufferedReadWriteStream on: stringStream do: [ :bufferedStream |
+			bufferedStream sizeBuffer: 16.
+			bufferedStream nextPutAll: 'ABC' ] ].
+	self assert: string equals: 'ABC'
+]
+
+{ #category : 'tests' }
+ZnBufferedReadWriteStreamTest >> testOnDoReadOnlyStream [
+	| read |
+	read := ZnBufferedReadWriteStream
+		on: '0123456789' readStream
+		do: [ :bufferedStream |
+			bufferedStream sizeBuffer: 8.
+			bufferedStream next: 3 ].
+	self assert: read equals: '012'
+]
+
+{ #category : 'tests' }
 ZnBufferedReadWriteStreamTest >> testPeek [
 	| stream |
 	stream := ZnBufferedReadWriteStream on: '0123456789' readStream.
@@ -42,6 +113,22 @@ ZnBufferedReadWriteStreamTest >> testPeek [
 	self assert: stream atEnd.
 	self assert: stream peek isNil.
 	self assert: stream next isNil
+]
+
+{ #category : 'tests' }
+ZnBufferedReadWriteStreamTest >> testPeekThenWrite [
+	| stream stringStream |
+	stringStream := ReadWriteStream with: '0123456789' copy.
+	stringStream reset.
+	stream := ZnBufferedReadWriteStream on: stringStream.
+	stream sizeBuffer: 8.
+
+	self assert: stream peek equals: $0.
+	stream nextPut: $X.
+	stream flush.
+	self assert: stream position equals: 1.
+	self assert: stream upToEnd equals: '123456789'.
+	self assert: stringStream contents equals: 'X123456789'
 ]
 
 { #category : 'tests' }
@@ -114,6 +201,29 @@ ZnBufferedReadWriteStreamTest >> testReadUpToEnd [
 	stream next: 2.
 	self assert: stream upToEnd equals: '23456789'.
 	self assert: stream atEnd
+]
+
+{ #category : 'tests' }
+ZnBufferedReadWriteStreamTest >> testTruncateToClampsPositionAndInterleavedReadSeekWrite [
+	| tempFile |
+	tempFile := FileReference newTempFilePrefix: 'zn-rw-interleaved-' suffix: '.bin'.
+	[
+		ZnBufferedReadWriteStream
+			on: (File named: tempFile fullName) openForWrite
+			do: [ :stream |
+				stream sizeBuffer: 8.
+				stream nextPutAll: #[ 10 20 30 40 50 60 70 80 90 100 ].
+				stream truncate: 4.
+				self assert: stream position equals: 4.
+				stream nextPutAll: #[ 55 66 ].
+				stream position: 1.
+				self assert: (stream next: 2) equals: #[ 20 30 ].
+				stream skip: 1.
+				stream nextPut: 77.
+				self assert: stream upToEnd equals: #[ 66 ].
+				stream close ].
+		self assert: (tempFile binaryReadStreamDo: [ :in | in upToEnd ]) equals: #[ 10 20 30 40 77 66 ] ]
+		ensure: [ tempFile ensureDelete ]
 ]
 
 { #category : 'tests' }
