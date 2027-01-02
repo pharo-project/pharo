@@ -50,7 +50,7 @@ PluggableMenuSpec class >> exampleWithTwoSimpleItems [
 	s
 		add: 'Print Hello again'
 		selector: #trace:
-		argumentList: {('Hello again' , String cr)}.
+		argumentList: {('Hello again' , String newLine)}.
 	s asMenuMorph popUpInWorld
 ]
 

@@ -17,7 +17,6 @@ Class {
 	#tag : 'BalloonEngine'
 }
 
-
 { #category : 'accessing' }
 BalloonFillData >> destForm [
 	^destForm
