@@ -322,6 +322,12 @@ RubTextEditorTest >> testCursorDownTwoTabInOriginLineOneTabsInDstLine [
 ]
 
 { #category : 'tests' }
+RubTextEditorTest >> testCursorDownWithCRLF [
+
+	self assertFrom: 'longer¶<r><l>abc<r><l>three' applying: { down } equals: 'longer<r><l>abc¶<r><l>three'
+]
+
+{ #category : 'tests' }
 RubTextEditorTest >> testCursorDownWithTabInOriginLine [
 
 	self assertFrom: 'self aaaasaasaa<r><t>tes¶t<r><t><t>anotherTest' applying: { down }
@@ -416,6 +422,13 @@ RubTextEditorTest >> testCursorUpTwoTabInOriginLineOneTabsInDstLine [
 
 	self assertFrom: 'self aaaasaasaa<r><t>testa<r><t><t>a¶notherTest' applying: { up }
 		equals: 'self aaaasaasaa<r><t>test¶a<r><t><t>anotherTest'.
+]
+
+{ #category : 'tests' }
+RubTextEditorTest >> testCursorUpWithCRLF [
+	"The line between the two others is empty"
+
+	self assertFrom: 'one<r><l><r><l>three¶' applying: { up } equals: 'one<r><l>¶<r><l>three'
 ]
 
 { #category : 'tests' }

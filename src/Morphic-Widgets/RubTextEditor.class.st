@@ -2122,6 +2122,8 @@ RubTextEditor >> sameColumn: start newLine: lineBlock forward: isForward [
 	targetLine := lines at: targetLineNumber.
 	offsetAtTargetLine := targetLine first.
 	targetEOL := targetLine last + (targetLineNumber = numberOfLines ifTrue: [1] ifFalse: [0]).
+	"The position before the LF is inside the line ending"
+	(self isCRLFAt: targetEOL - 1 in: self string) ifTrue: [ targetEOL := targetEOL - 1 ].
 	targetLineNumber = currentLineNumber
 	"No movement or movement failed. Move to beginning or end of line."
 		ifTrue:[^isForward
