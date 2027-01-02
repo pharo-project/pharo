@@ -1,5 +1,21 @@
 "
-Please describe the package using the class comment of the included manifest class. The manifest class also includes other additional metadata for the package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold the command `test`, which runs the tests of some packages from a terminal, and their report in the XML format of JUnit.
+
+```
+pharo Pharo.image test --junit-xml-output 'Kernel-Tests'
+```
+
+`ClapTestRunner` is the command, and `HDTestReport` writes the report.
+
+## Interactions with other packages
+
+*Depends on*: `Clap-Core`, for the command line, and `SUnit-Core`.
+
+*Used by*: `SUnit-UI`, which prints the results in the terminal. I load without it, but then only the option `--junit-xml-output` works.
+
+## Extension points
+
+`HDReport` is subclassed to write another report, as `HDCoverageReport` of `SUnit-UI` does.
 "
 Class {
 	#name : 'ManifestSUnitBasicCLI',

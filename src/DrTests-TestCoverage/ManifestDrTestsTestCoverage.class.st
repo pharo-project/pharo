@@ -1,5 +1,6 @@
 "
-Please describe the package using the class comment of the included manifest class. The manifest class also includes other additional metadata for the package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold the plugin of `DrTests` that shows which methods of the selected packages are run by their tests, and which statements of a method are not covered.
+I subclass the collector and the result of `Coverage`, which does the measure.
 "
 Class {
 	#name : 'ManifestDrTestsTestCoverage',

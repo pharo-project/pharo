@@ -1,5 +1,6 @@
 "
-Please describe the package using the class comment of the included manifest class. The manifest class also includes other additional metadata for the package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold test classes that pass, fail or signal an error on purpose, such as `GreenTest`, `RedTest` and `YellowTest`. The tests of `TestRunner-Tests` run them and count the results: do not change them.
+They are ignored in a normal run of the tests.
 "
 Class {
 	#name : 'ManifestTestRunnerFakeTests',

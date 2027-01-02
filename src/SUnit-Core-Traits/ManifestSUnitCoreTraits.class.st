@@ -1,5 +1,6 @@
 "
-Please describe the package using the class comment of the included manifest class. The manifest class also includes other additional metadata for the package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold `TAssertable`, a trait that gives the assertions of SUnit to classes that are not tests.
+`TestCase` does not use it: its assertions come from `TestAsserter`, in `SUnit-Core`. In this repository, only tests of the refactorings and of Ring refer to the trait, as an example of a trait. Do not build on me.
 "
 Class {
 	#name : 'ManifestSUnitCoreTraits',

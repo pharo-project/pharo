@@ -1,5 +1,6 @@
 "
-Please comment package here 
+I hold the tests of `Commander-Calypso-Compatibility`: the deprecated class annotations of Calypso must still work, and `ClyCommandDeclarationGenerator` must convert them into declarations with the `<calypsoCommands>` pragma.
+I will be removed with that package, in Pharo 16.
 "
 Class {
 	#name : 'ManifestCommanderCalypsoCompatibilityTests',

@@ -1,5 +1,16 @@
 "
-Please describe the package using the class comment of the included manifest class. The manifest class also includes other additional metadata for the package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold `MockObject`, an object that a test teaches which messages to expect and what to answer. `TestCase>>#verify:` then checks that it received them, in this order.
+
+```smalltalk
+| mock |
+mock := MockObject new.
+mock on: #name respond: 'Pharo'.
+mock name
+```
+
+`MockUnorderedObject` ignores the order of the messages.
+
+*Used by*: `Refactoring-UI-Tests`, `SystemCommands-PackageCommands-Tests` and `Rubric-SpecFindReplaceDialog-Tests`.
 "
 Class {
 	#name : 'ManifestSUnitMockObjects',
