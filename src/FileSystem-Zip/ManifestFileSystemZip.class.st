@@ -1,9 +1,19 @@
 "
-This package contains the zip implementation of Pharo's FileSystem manager. 
+I open a ZIP archive as a file system, so that its content is read and changed with the same messages as the files of the disk.
 
-It make it possible to look over zip archives.
+`FileSystem zip: aReference` answers the file system. Send it `open` before use, and `close` to write the changes in the archive.
 
-A documentation of this library is available in the Deep Into Pharo book, «Chapter 3: Files with FileSystem».
+The book *Deep Into Pharo* describes the library in its chapter ""Files with FileSystem"".
+
+## Interactions with other packages
+
+*Depends on*:
+- `Compression`, for the archive.
+- `FileSystem-Memory`: my store is a store in memory, filled from the archive.
+
+*Used by*: `Graphics-Icons`, to read the icon packs.
+
+`BaselineOfCompression` loads me, not `BaselineOfFileSystem`.
 "
 Class {
 	#name : 'ManifestFileSystemZip',

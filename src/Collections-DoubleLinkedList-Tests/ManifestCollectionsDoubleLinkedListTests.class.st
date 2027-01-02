@@ -1,5 +1,5 @@
 "
-I store metadata for this package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold the tests of `Collections-DoubleLinkedList`.
 "
 Class {
 	#name : 'ManifestCollectionsDoubleLinkedListTests',

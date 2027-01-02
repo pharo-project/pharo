@@ -1,7 +1,5 @@
 "
-This package contains the memory tests of Pharo's FileSystem manager. 
-
-A documentation of this library is available in the Deep Into Pharo book, «Chapter 3: Files with FileSystem».
+I hold the tests of `FileSystem-Memory`. Most of them are inherited from the abstract classes of `FileSystem-Core-Tests`.
 "
 Class {
 	#name : 'ManifestFileSystemMemoryTests',

@@ -1,9 +1,14 @@
 "
-This package contains the path management of Pharo's FileSystem manager. 
+I hold the paths of FileSystem: `AbsolutePath`, `RelativePath`, and `UNCNetworkPath` for the network paths of Windows.
+A path only knows its names. It does not know if the file exists, nor in which file system it is. This is the job of `FileReference`, in `FileSystem-Core`, which most code should use instead of me.
 
-It is responsible for the modelisation of absolute and relative paths in the file system.
+The book *Deep Into Pharo* describes the library in its chapter ""Files with FileSystem"".
 
-A documentation of this library is available in the Deep Into Pharo book, «Chapter 3: Files with FileSystem».
+## Interactions with other packages
+
+*Used by*: `FileSystem-Core`, `FileSystem-Disk` and `Iceberg`.
+
+My tests are in `FileSystem-Core-Tests`.
 "
 Class {
 	#name : 'ManifestFileSystemPath',

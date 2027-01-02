@@ -1,32 +1,35 @@
 "
-Fuel is a general-purpose object serialization framework developed in Pharo. Fuel is developed under the MIT license.
+I am Fuel, a fast serializer: I write a graph of objects in a binary format, and create it again later or in another image.
 
-#Description
+I serialize plain objects, and also classes, traits, methods, closures and contexts. A class can be written as a name, to find in the target image, or in full, with its methods.
+The format is made for Pharo and not for exchanges with other languages or dialects. I need no special support from the virtual machine. For a format that people can read, see `STON-Core`.
 
-**Concrete**
-We don't aspire to have a dialect-interchange format. This enables us to serialize special objects like contexts, block closures, exceptions, compiled methods and classes. Although there are ports to other dialects, Fuel development is Pharo-centric.
+## Entry points
 
-**Flexible**
-Depending on the context, there could be multiple ways of serializing the same object. For example, a class can be considered either a global or a regular object. In the former case, it will be encoded just its name; in the latter case, the class will be encoded in detail, with its method dictionary, etc.
+`FLSerializer` and `FLMaterializer` hold the options, and have class messages for the simple cases.
 
-**Fast**
-We worry about to have the best performance. We developed a complete benchmark suite to help analyse the performance with diverse sample sets, as well as compare against other serializers. Our pickling algorithm allows outstanding materialization performance, as well as very good serialization performance too.
+```smalltalk
+FLMaterializer materializeFromByteArray: (FLSerializer serializeToByteArray: #(1 $a 'text'))
+```
 
-**Object-Oriented Design**
-From the beginning it was a constraint to have a good object-oriented design and to do not need any special support from the VM. In addition, Fuel has a complete test suite, with a high coverage. We also worry about writing comments on classes and methods.
+The test class `FLUserGuidesTest`, in `Fuel-Core-Tests`, shows more uses.
 
-#Properties
-- Binary format.
-- Object-Oriented design.
-- No special VM-support needed.
-- Modular (clear division in packages).
-- Can serialize/materialize not only plain objects but also classes, traits, methods, closures, contexts, packages, etc.
-- Support for global references.
-- Very customizable: ignore certain instance variables, substitute objects by others, pre and post serialization and materialization actions, etc.
-- Supports class rename and class reshape.
-- Good test coverage (over 700 unit tests).
-- Large suite of benchmarks.
+## Interactions with other packages
 
+*Depends on*:
+- `Kernel-CodeModel` and `Traits`, to serialize the code.
+- `Graphics-Primitives` and `Graphics-Display Objects`, to write points and rectangles in a compact way, and to copy words quickly in the streams.
+- `Clap-Core`, for the command that loads a Fuel file from the command line.
+
+*Used by*: `NewTools-Debugger-Fuel`, `Ombu` for its entries, `System-Identification` and `Iceberg`.
+
+## Extension points
+
+- `fuelIgnoredInstanceVariableNames`, on the class side, names the variables not to serialize.
+- `fuelAfterMaterialization` is sent to each object once it is created again.
+- `fuelAccept:` chooses how an object is serialized, for example to replace it by another one.
+- `FLSerializer>>#when:substituteBy:` does the same for one serialization, without a change in the class.
+- `FLMaterializer>>#migrateClassNamed:toClass:` reads objects whose class was renamed.
 "
 Class {
 	#name : 'ManifestFuelCore',

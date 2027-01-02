@@ -1,6 +1,12 @@
 "
-This package only makes extensions to existing collection classes by adding the arithmetic protocols. 
-Such protocols allow one to perform in particular vector-operations on collection
+I add arithmetic to the collections: operations between a collection and a number, or between two collections of the same size, element by element. I also add math functions and simple statistics, such as `average`, `max` and `stdev`.
+I only hold extension methods.
+
+```smalltalk
+#(0 1 2) + #(10 20 30)
+```
+
+I am not part of the kernel that the bootstrap builds: `BaselineOfCompiler` loads me.
 "
 Class {
 	#name : 'ManifestCollectionsArithmetic',

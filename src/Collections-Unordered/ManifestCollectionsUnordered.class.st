@@ -1,6 +1,20 @@
 "
-I contain collections that do not care about the order of the elements they contain.
-Main classes: Bag, Dictionary, Matrix, Set
+I hold the collections that find their elements by hash and not by position: `Set`, `Bag` and `Dictionary`.
+
+Each has variants:
+- The *identity* ones, such as `IdentitySet`, compare with `==` instead of `=`.
+- The *pluggable* ones, such as `PluggableSet`, compare with blocks given by the user.
+- `SmallDictionary` is faster for few elements.
+
+The dictionaries that keep the order of insertion are in `Collections-Sequenceable`, and the collections that hold their elements weakly are in `Collections-Weak`.
+
+## Interactions with other packages
+
+*Depends on*: `Collections-Abstract`, `Collections-Sequenceable` and `Collections-Support`.
+
+*Used by*: almost every package.
+
+I am part of the kernel that the bootstrap builds.
 "
 Class {
 	#name : 'ManifestCollectionsUnordered',

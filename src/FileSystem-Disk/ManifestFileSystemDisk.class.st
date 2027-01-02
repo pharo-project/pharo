@@ -1,9 +1,27 @@
 "
-This package contains the disk management of Pharo's FileSystem manager. 
+I give access to the files of the disk, on each operating system, and to the well-known places on it, such as the home directory or the directory of the image.
 
-Its responsibility is to provid a common API for the different OS's disks. 
+The book *Deep Into Pharo* describes the library in its chapter ""Files with FileSystem"".
 
-A documentation of this library is available in the Deep Into Pharo book, «Chapter 3: Files with FileSystem».
+## Entry points
+
+- `FileSystem disk` is the file system of the disk.
+- `asFileReference`, sent to a string or a path, answers a file of the disk.
+- `FileLocator` is a reference relative to a known place, which stays valid when the image moves to another computer: `FileLocator home`, `FileLocator temp`, `FileLocator imageDirectory`.
+
+## Interactions with other packages
+
+*Depends on*:
+- `FileSystem-Core`, which I complete with a store for the disk.
+- `Files`, for the primitives on files.
+- `System-Platforms`, to know the operating system.
+
+*Used by*: `Iceberg`, `NewTools-FileBrowser`, `PharoSettings`, `FreeType` and `System-Sources-Files`.
+
+## Extension points
+
+- `DiskStore` has one subclass for each operating system. The one whose `isActiveClass` answers true is used.
+- A method with the pragma `<origin>` in a `FileSystemResolver` adds a place that `FileLocator` can find.
 "
 Class {
 	#name : 'ManifestFileSystemDisk',
