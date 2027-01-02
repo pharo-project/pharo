@@ -31,7 +31,8 @@ Class {
 		'terminating',
 		'level',
 		'shouldOverflow',
-		'errorHandler'
+		'errorHandler',
+		'terminationSemaphore'
 	],
 	#classVars : [
 		'InheritablePSKeys',
@@ -152,25 +153,56 @@ Process >> copyStack [
 ]
 
 { #category : 'private' }
-Process >> doTerminationFromAnotherProcess [ 
-	"Stop this process forever from another process.
+Process >> doTerminationFromAnotherProcess [
+	"Stop this process forever from another process, and wait until it has stopped.
 	Unwind to execute pending ensure:/ifCurtailed: blocks before terminating.
-	It assumes that self is not the active process and the termination is requested from another process.
-	It assumes the terminator process won't resume before the process represented by self is terminated."	
+	It assumes that self is not the active process and the termination is requested from another process."
 
-	[ ] ensure: [ | oldList context terminator |
+	"Several processes can do this at the same time. The first one sets terminationSemaphore, and gives this process
+	the stack it unwinds itself from. The others do not touch the stack. They raise the priority if theirs is higher,
+	and resume this process if it is suspended. All wait for the same semaphore.
+
+	So no other process may run between the test of terminationSemaphore and #primitiveResume. The VM can only
+	preempt a process when it enters a method that is not a primitive, or when it jumps backwards. All that needs
+	such a send is done before, or later by this process, in the block of the helper. Note that stepping through
+	this critical section in a debugger can still allow another process to interleave between #primitiveSuspend and
+	#primitiveResume.
+	There is one exception. A primitive that fails enters its method, and #primitiveSuspend fails when this process is not
+	in the list it names. So terminationSemaphore and the new stack are set before it."
+
+	[ ] ensure: [ | semaphore helper activePriority oldList context |
 		terminating := true.
-		oldList := self suspend.
-		suspendedContext ifNil: [^self].
-		context := oldList handleProcessTerminationOfWaitingContext: suspendedContext.
-		terminator := Semaphore new.
-		context bottomContext insertSender: 
-			(Context contextOn: UnhandledException do: [:ex | terminator signal. ex pass]).
-		context bottomContext insertSender: (Context contextEnsure: [terminator signal]).
-		suspendedContext := context unwindAndStop: self.
-		self priority: Processor activePriority; resume.
-		terminator wait
-	]
+		semaphore := Semaphore new.
+		helper := Context contextEnsure: [
+			"There is no context if an exception unwinds the terminating process while it creates this helper"
+			context ifNotNil: [ (oldList handleProcessTerminationOfWaitingContext: context) unwindTo: nil ] ].
+		"#ensure: is waiting for the value of its receiver"
+		helper push: nil; privSender: [ self endProcess ] asContext.
+		activePriority := Processor activePriority.
+
+		terminationSemaphore
+			ifNil: [
+				suspendedContext ifNil: [ ^ self ].
+				terminationSemaphore := semaphore.
+				priority := activePriority.
+				oldList := myList.
+				context := suspendedContext.
+				suspendedContext := helper.
+				oldList ifNotNil: [ self primitiveSuspend ].
+				"If this failed, another process may have resumed this one meanwhile. Then it is ready, or it runs or waits in a
+				context above the helper. Do not put it in a second list"
+				(suspendedContext == helper and: [ myList class ~~ ProcessList ]) ifTrue: [ self primitiveResume ] ]
+			ifNotNil: [
+				semaphore := terminationSemaphore.
+				priority < activePriority ifTrue: [
+					priority := activePriority.
+					"If it is ready, move it to the list of its new priority"
+					myList class == ProcessList ifTrue: [ self primitiveSuspend ] ].
+				myList ifNil: [ self primitiveResume ] ].
+
+		semaphore wait.
+		"Let the next process that waits go on too, unless this wait was skipped by unwinding"
+		terminationSemaphore == semaphore ifFalse: [ semaphore signal ] ]
 ]
 
 { #category : 'private' }
@@ -205,6 +237,8 @@ Process >> endProcess [
 	"When I reach this method, I'm terminated. Suspending or terminating me is harmless."
 
 	thisContext terminateTo: nil.   "set thisContext sender to nil"
+	"From here on, I'm terminated for the processes that wait for it"
+	self takeTerminationSemaphore ifNotNil: [ :semaphore | semaphore signal ].
 	self suspend.
 
 	"Restart this method.
@@ -239,6 +273,8 @@ Process >> evaluate: aBlock onBehalfOf: aProcess [
 { #category : 'error handling' }
 Process >> handleError: anError [
 
+	"If I am being terminated, the processes that wait for my end go on: I may stay for the debugger"
+	self takeTerminationSemaphore ifNotNil: [ :semaphore | semaphore signal ].
 	^ self errorHandler handleError: anError
 ]
 
@@ -251,6 +287,8 @@ Process >> handleNotification: aNotification [
 { #category : 'error handling' }
 Process >> handleWarning: aWarning [
 
+	"If I am being terminated, the processes that wait for my end go on: I may stay for the debugger"
+	self takeTerminationSemaphore ifNotNil: [ :semaphore | semaphore signal ].
 	^ self errorHandler handleWarning: aWarning
 ]
 
@@ -378,6 +416,15 @@ Process >> primitiveResume [
 
 	<primitive: 87>
 	self primitiveFailed
+]
+
+{ #category : 'changing process state' }
+Process >> primitiveSuspend [
+	"As #suspend, but do nothing when I am not in the list that myList names. #suspend then clears myList and tries to
+	remove me from the list, and another process can run in between"
+
+	<primitive: 88>
+	^ nil
 ]
 
 { #category : 'printing' }
@@ -637,28 +684,32 @@ Process >> suspendingList [
 	^myList
 ]
 
+{ #category : 'private' }
+Process >> takeTerminationSemaphore [
+	"Answer the semaphore that the processes that terminate this one wait for, or nil. The sender has to signal it at
+	once: then no other process can run in between, see #doTerminationFromAnotherProcess."
+
+	| semaphore |
+	semaphore := terminationSemaphore.
+	terminationSemaphore := nil.
+	^ semaphore
+]
+
 { #category : 'changing process state' }
 Process >> terminate [
 	"Stop the process that the receiver represents forever. Unwind to execute pending ensure: and
 	ifCurtailed: blocks before terminating; allow all unwind blocks to run; if they are currently in
 	progress, let them finish. If the process is in the middle of a #critical: section, release it properly."
 
-	"If terminating the active process, create a parallel stack and run unwinds from there;
-	if terminating a suspended process, create a parallel stack for the process being terminated
-	and resume the suspended process to complete its termination from the parallel stack. Use
-	a priority higher than the active priority to make the process that invoked the termination
-	wait for its completion."
-
-	"If terminating a suspended process (including runnable or blocked), always suspend the 
-	terminating process first so it doesn't accidentally get woken up. Equally important is the
-	side effect of the suspension. In 2022 a new suspend semantics has been introduced:
-	the revised #suspend backs up a process waiting on a conditional variable to the send that
-	invoked the wait state, while the pre-2022 #suspend simply removed the process from
-	the conditional variable's list it was previously waiting on; figure out if we are terminating
-	the process while waiting in Semaphore>>critical:. In this case, pop the suspendedContext
-	so that we leave the ensure: block inside Semaphore>>critical: without signaling the semaphore.
-	Execute termination wrapped in #ensure to ensure it completes even if the terminator
-	process itself gets terminated before it's finished; see testTerminateInTerminate."
+	"If terminating the active process, create a parallel stack and run unwinds from there.
+	If terminating another process, set up a parallel unwind stack on it, resume it if needed,
+	and wait on a termination semaphore until the process reaches #endProcess (or return early
+	if an unhandled error or warning suspends it for the debugger). Several processes can
+	terminate the same process concurrently; all wait on the same semaphore.
+	When the target was waiting on a semaphore (e.g. inside Semaphore>>#critical:), let its list
+	adjust the suspendedContext via #handleProcessTerminationOfWaitingContext: before unwinding.
+	Execute termination wrapped in #ensure: so it completes even if the terminator process itself
+	gets terminated before it finishes; see #doTerminationFromAnotherProcess and testTerminateInTerminate."
 
 	self isActive
 		ifTrue: [ self doTerminationFromYourself ]
