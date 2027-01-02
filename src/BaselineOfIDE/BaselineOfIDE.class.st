@@ -126,6 +126,7 @@ BaselineOfIDE >> baseline: spec [
 		self roassal: spec.
 		self microdown: spec.
 		self newTools: spec.
+		spec baseline: 'SystemCommandsNewTools'.
 		self drTests: spec.
 
 		spec project: 'Clap-UI' copyFrom: 'Clap' with: [ spec loads: #('UI') ].

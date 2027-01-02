@@ -280,6 +280,7 @@ def bootstrapImage(){
         isoTesters['CalypsoSystemQueries'] = { defineIsoTestStage("CalypsoSystemQueries") }
         isoTesters['ClassAnnotation'] = { defineIsoTestStage("ClassAnnotation") }
         isoTesters['Commander'] = { defineIsoTestStage("Commander") }
+        isoTesters['SystemCommands'] = { defineIsoTestStage("SystemCommands") }
         isoTesters['Refactoring'] = { defineIsoTestStage("Refactoring") }
         isoTesters['Scopes'] = { defineIsoTestStage("Scopes") }
         isoTesters['Slot'] = { defineIsoTestStage("Slot") }

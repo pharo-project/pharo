@@ -4,9 +4,8 @@ I am a command to add classes scope to listScopes
 Class {
 	#name : 'SycAddClassesScopeCommand',
 	#superclass : 'SycSingleClassCommand',
-	#category : 'SystemCommands-ClassCommands-Scope',
-	#package : 'SystemCommands-ClassCommands',
-	#tag : 'Scope'
+	#category : 'SystemCommands-NewTools',
+	#package : 'SystemCommands-NewTools'
 }
 
 { #category : 'testing' }

@@ -98,7 +98,7 @@ ClyCommandRegistryTest >> testPresentedGroupOfAMenuGroupClass [
 	group := root presentedGroupOf: ClyExtraMenuGroup.
 	self assert: group descriptor class identicalTo: ClyExtraMenuGroup.
 	self assert: (group entries collect: [ :entry | entry command class ]) asArray equals: { ClyMockRegisteredSecondCommand }.
-	self assert: (root presentedGroupOf: ClyQueryMenuGroup) isNil.
+	self assert: (root presentedGroupOf: ClyMenuGroup) isNil.
 	self assert: group toolContext identicalTo: context
 ]
 

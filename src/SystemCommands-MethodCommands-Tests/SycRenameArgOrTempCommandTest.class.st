@@ -13,9 +13,8 @@ Class {
 SycRenameArgOrTempCommandTest >> testCanExecuteOnArgumentNode [
 
 	| argNode sourceCodeContext |
-	"we don't need to set the tools"
 	argNode := OCVariableNode new variable: ArgumentVariable new.
-	sourceCodeContext := ClySourceCodeContext for: nil selectedNode: argNode.
+	sourceCodeContext := SycMockSourceCodeContext selectedNode: argNode.
 	self assert: (SycRenameArgOrTempCommand new
 			 context: sourceCodeContext;
 			 yourself) canBeExecuted
@@ -25,9 +24,8 @@ SycRenameArgOrTempCommandTest >> testCanExecuteOnArgumentNode [
 SycRenameArgOrTempCommandTest >> testCanExecuteOnTemporaryNode [
 
 	| sourceCodeContext tempNode |
-	"we don't need to set the tools"
 	tempNode := OCVariableNode new variable: TemporaryVariable new.
-	sourceCodeContext := ClySourceCodeContext for: nil selectedNode: tempNode.
+	sourceCodeContext := SycMockSourceCodeContext selectedNode: tempNode.
 	self assert: (SycRenameArgOrTempCommand new
 			 context: sourceCodeContext;
 			 yourself) canBeExecuted
