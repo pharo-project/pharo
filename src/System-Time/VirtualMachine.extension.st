@@ -49,41 +49,41 @@ VirtualMachine >> statisticsReport [
 		nextPut: $m;
 		print: (upTime / 1000 \\ 60) asInteger;
 		nextPut: $s;
-		cr.
+		newLine.
 
 	str << 'memory			'.
 	memorySize printWithCommasOn: str.
 	str
 		<< ' bytes';
-		cr.
+		newLine.
 	str << '	old			'.
 	oldSpaceSize printWithCommasOn: str.
 	str
 		<< ' bytes (';
 		print: (oldSpaceSize / memorySize * 100 roundTo: 0.1);
 		<< '%)';
-		cr.
+		newLine.
 	str << '	young		'.
 	youngSpaceSize printWithCommasOn: str.
 	str
 		<< ' bytes (';
 		print: (youngSpaceSize / memorySize * 100 roundTo: 0.1);
 		<< '%)';
-		cr.
+		newLine.
 	str << '	used		'.
 	youngSpaceSize + oldSpaceSize - freeSize printWithCommasOn: str.
 	str
 		<< ' bytes (';
 		print: (youngSpaceSize + oldSpaceSize - freeSize / memorySize * 100 roundTo: 0.1);
 		<< '%)';
-		cr.
+		newLine.
 	str << '	free		'.
 	freeSize printWithCommasOn: str.
 	str
 		<< ' bytes (';
 		print: (freeSize / memorySize * 100 roundTo: 0.1);
 		<< '%)';
-		cr.
+		newLine.
 
 	str << 'GCs				'.
 	fullGCs + incrGCs printWithCommasOn: str.
@@ -92,7 +92,7 @@ VirtualMachine >> statisticsReport [
 				<< ' (';
 				print: (upTime / (fullGCs + incrGCs) roundTo: 1);
 				<< 'ms between GCs)' ].
-	str cr.
+	str newLine.
 	str
 		<< '	full			';
 		print: fullGCs;
@@ -107,7 +107,7 @@ VirtualMachine >> statisticsReport [
 				<< ', avg ';
 				print: (fullGCTime / fullGCs roundTo: 0.1);
 				<< 'ms' ].
-	str cr.
+	str newLine.
 	str
 		<< '	incr		';
 		print: incrGCs;
@@ -119,7 +119,7 @@ VirtualMachine >> statisticsReport [
 		<< '% uptime), avg ';
 		print: (incrGCTime / incrGCs roundTo: 0.1);
 		<< 'ms';
-		cr.
+		newLine.
 	str << '	tenures		'.
 	tenureCount printWithCommasOn: str.
 	tenureCount = 0 ifFalse: [
@@ -127,7 +127,7 @@ VirtualMachine >> statisticsReport [
 				<< ' (avg ';
 				print: (incrGCs / tenureCount) asInteger;
 				<< ' GCs/tenure)' ].
-	str cr.
+	str newLine.
 
 	LastStats ifNil: [ LastStats := Array new: 6 ] ifNotNil: [
 			upTime2 := upTime - (LastStats at: 1).
@@ -144,12 +144,12 @@ VirtualMachine >> statisticsReport [
 						<< ' (';
 						print: (upTime2 / (fullGCs2 + incrGCs2) roundTo: 1);
 						<< 'ms between GCs)' ].
-			str cr.
+			str newLine.
 			str
 				<< '	uptime		';
 				print: (upTime2 / 1000.0 roundTo: 0.1);
 				<< 's';
-				cr.
+				newLine.
 			str
 				<< '	full			';
 				print: fullGCs2;
@@ -164,7 +164,7 @@ VirtualMachine >> statisticsReport [
 						<< ', avg ';
 						print: (fullGCTime2 / fullGCs2 roundTo: 0.1);
 						<< 'ms' ].
-			str cr.
+			str newLine.
 			str
 				<< '	incr		';
 				print: incrGCs2;
@@ -178,7 +178,7 @@ VirtualMachine >> statisticsReport [
 					str
 						print: (incrGCTime2 / incrGCs2 roundTo: 0.1);
 						<< 'ms' ].
-			str cr.
+			str newLine.
 			str << '	tenures		'.
 			tenureCount2 printWithCommasOn: str.
 			tenureCount2 = 0 ifFalse: [
@@ -186,7 +186,7 @@ VirtualMachine >> statisticsReport [
 						<< ' (avg ';
 						print: (incrGCs2 / tenureCount2) asInteger;
 						<< ' GCs/tenure)' ].
-			str cr ].
+			str newLine ].
 	LastStats at: 1 put: upTime.
 	LastStats at: 2 put: fullGCs.
 	LastStats at: 3 put: fullGCTime.
