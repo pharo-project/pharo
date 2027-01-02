@@ -17,12 +17,12 @@ TraitFluidClassDefinitionPrinterTest >> forClass: aClass [
 ]
 
 { #category : 'tests - traits' }
-TraitFluidClassDefinitionPrinterTest >> testAlignmentMorphClass [
+TraitFluidClassDefinitionPrinterTest >> testClassSideOfClassWithTrait [
 
 	self
-		assert: (self forClass: AlignmentMorph class)
-		equals: 'BorderedMorph class << AlignmentMorph class
-	traits: {TAbleToRotate classTrait}'
+		assert: (self forClass: MockSubclassWithTrait class)
+		equals: 'MockClassWithTraitAndSlots class << MockSubclassWithTrait class
+	traits: {TMockTraitUser classTrait}'
 ]
 
 { #category : 'tests - metaclasses' }
@@ -60,40 +60,40 @@ TraitFluidClassDefinitionPrinterTest >> testDefinitionWithComplexSlot [
 ]
 
 { #category : 'tests - expanded' }
-TraitFluidClassDefinitionPrinterTest >> testExpandedClySubclassWithTraitsOfClassWithTraits [
+TraitFluidClassDefinitionPrinterTest >> testExpandedSubclassWithTraitOfClassWithTrait [
 
 	self
-		assert: (self expandedForClass: ClySubclassWithTraitsOfClassWithTraits)
-		equals: 'ClyClassWithTraits << #ClySubclassWithTraitsOfClassWithTraits
+		assert: (self expandedForClass: MockSubclassWithTrait)
+		equals: 'MockClassWithTraitAndSlots << #MockSubclassWithTrait
 	layout: FixedLayout;
-	traits: {ClyTraitChild3};
+	traits: {TMockTraitUser};
 	slots: {};
 	sharedVariables: {};
 	sharedPools: {};
 	tag: '''';
-	package: ''Calypso-SystemPlugins-Traits-Queries-Tests-PWithTraits'''
+	package: ''Traits-Tests'''
 ]
 
 { #category : 'tests - expanded' }
-TraitFluidClassDefinitionPrinterTest >> testExpandedEpTEventVisitorClassTrait [
+TraitFluidClassDefinitionPrinterTest >> testExpandedTraitUserClassTrait [
 
 	self
-		assert: (self expandedForClass: EpTEventVisitor classTrait)
-		equals: 'Trait << EpTEventVisitor classTrait
-	traits: {EpTCodeChangeVisitor classTrait};
+		assert: (self expandedForClass: TMockTraitUser classTrait)
+		equals: 'Trait << TMockTraitUser classTrait
+	traits: {TMockTrait classTrait};
 	slots: {}'
 ]
 
 { #category : 'tests - expanded' }
-TraitFluidClassDefinitionPrinterTest >> testExpandedEpTEventVisitorTrait [
+TraitFluidClassDefinitionPrinterTest >> testExpandedTraitUser [
 
 	self
-		assert: (self expandedForClass: EpTEventVisitor)
-		equals: 'Trait << #EpTEventVisitor
-	traits: {EpTCodeChangeVisitor};
+		assert: (self expandedForClass: TMockTraitUser)
+		equals: 'Trait << #TMockTraitUser
+	traits: {TMockTrait};
 	slots: {};
-	tag: ''Visitors'';
-	package: ''Epicea'''
+	tag: ''Mocks'';
+	package: ''Traits-Tests'''
 ]
 
 { #category : 'tests - expanded' }
@@ -144,10 +144,10 @@ TraitFluidClassDefinitionPrinterTest >> testMetaclassWithTrait [
 { #category : 'tests - traits' }
 TraitFluidClassDefinitionPrinterTest >> testMultiPools [
 
-	self assert: (self forClass: ClassMultiplePoolUser) equals: 'Object << #ClassMultiplePoolUser
-	sharedPools: { PoolDefiner . PoolDefiner2 };
-	tag: ''Classes'';
-	package: ''Kernel-Tests'''
+	self assert: (self forClass: MockClassWithPools) equals: 'Object << #MockClassWithPools
+	sharedPools: { TraitMockPool . TraitMockPool2 };
+	tag: ''Mocks'';
+	package: ''Traits-Tests'''
 ]
 
 { #category : 'tests - traits' }
@@ -157,12 +157,12 @@ TraitFluidClassDefinitionPrinterTest >> testTComparableClassTrait [
 ]
 
 { #category : 'tests - traits' }
-TraitFluidClassDefinitionPrinterTest >> testTEventVisitorClassTrait [
+TraitFluidClassDefinitionPrinterTest >> testTraitUserClassTrait [
 
 	self
-		assert: (self forClass: EpTEventVisitor classTrait)
-		equals: 'Trait << EpTEventVisitor classTrait
-	traits: {EpTCodeChangeVisitor classTrait}'
+		assert: (self forClass: TMockTraitUser classTrait)
+		equals: 'Trait << TMockTraitUser classTrait
+	traits: {TMockTrait classTrait}'
 ]
 
 { #category : 'tests - traits' }
@@ -201,11 +201,11 @@ TraitFluidClassDefinitionPrinterTest >> testTUses [
 { #category : 'tests - traits' }
 TraitFluidClassDefinitionPrinterTest >> testTrait [
 
-	self assert: (self forClass: RubScrolledTextModel) equals: 'Object << #RubScrolledTextModel
-	traits: {TViewModel};
-	slots: { #hasUnacceptedEdits . #announcer . #text . #primarySelectionInterval . #interactionModel };
-	tag: ''Editing-Widgets'';
-	package: ''Morphic-Widgets'''
+	self assert: (self forClass: MockClassWithTraitAndSlots) equals: 'Object << #MockClassWithTraitAndSlots
+	traits: {TMockTrait};
+	slots: { #first . #second . #third };
+	tag: ''Mocks'';
+	package: ''Traits-Tests'''
 ]
 
 { #category : 'tests - traits' }

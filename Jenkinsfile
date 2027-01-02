@@ -310,6 +310,7 @@ def bootstrapImage(){
         isoTesters['HeuristicCompletion'] = { defineIsoTestStage("HeuristicCompletion") }
         isoTesters['Hermes'] = { defineIsoTestStage("Hermes") }
         isoTesters['Random'] = { defineIsoTestStage("Random") }
+        isoTesters['Traits'] = { defineIsoTestStage("Traits") }
         isoTesters['Compression'] = { defineIsoTestStage("Compression") }
         isoTesters['Epicea'] = { defineIsoTestStage("Epicea") }
         isoTesters['Network'] = { defineIsoTestStage("Network") }

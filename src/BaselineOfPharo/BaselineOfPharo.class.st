@@ -201,6 +201,7 @@ BaselineOfPharo >> baseline: spec [
 				package: 'Morphic-Deprecated';
 				package: 'Deprecated13';
 				package: 'Deprecated13-Kernel';
+				package: 'Deprecated13-Kernel-Tests' with: [ spec requires: #( 'IDE' 'Deprecated13-Kernel' ) ];
 				package: 'Deprecated14';
 				package: 'Deprecated14-Kernel';
 				package: 'Deprecated15';
