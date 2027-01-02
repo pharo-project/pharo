@@ -271,7 +271,8 @@ DebugPointTest >> testBreakDebugPointOnVariableDetectsNewVariableAccessAfterComp
 		id := aNumber';
 		install.
 	self
-		should: [ DummyTestClass basicNew perform: #id2: with: 42 ]
+		should: [
+		OpalEvaluator new evaluate: 'DummyTestClass basicNew id2: 42' ]
 		raise: Break ] ensure: [ DummyTestClass removeSelector: #id2: ]
 ]
 

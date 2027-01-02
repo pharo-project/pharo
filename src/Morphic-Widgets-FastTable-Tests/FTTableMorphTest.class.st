@@ -67,6 +67,23 @@ FTTableMorphTest >> testLastRowIsFullyVisibleWhenRowsAreNotHomogeneous [
 ]
 
 { #category : 'tests' }
+FTTableMorphTest >> testDoubleClickNotifiesEventHandler [
+
+	| fired event |
+	fired := false.
+	table on: #doubleClick send: #value to: [ fired := true ].
+	event := MouseButtonEvent new
+		setType: #mouseDown
+		position: 10 @ 10
+		which: MouseButtonEvent redButton
+		buttons: MouseButtonEvent redButton
+		hand: nil
+		stamp: 0.
+	table doubleClick: event.
+	self assert: fired
+]
+
+{ #category : 'tests' }
 FTTableMorphTest >> testResizeContainer [
 
 	| expectedRightSide borderWidth widgetWidth widgetHeight |

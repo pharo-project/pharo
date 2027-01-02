@@ -50,6 +50,11 @@ RxsLookaround >> initializePiece: anRsxPiece [
 	piece := anRsxPiece
 ]
 
+{ #category : 'testing' }
+RxsLookaround >> isPositive [
+	^ positive
+]
+
 { #category : 'accessing' }
 RxsLookaround >> piece [
 	^ piece

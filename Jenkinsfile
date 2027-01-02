@@ -273,11 +273,13 @@ def bootstrapImage(){
         isoTesters['TaskIt'] = { defineIsoTestStage("TaskIt") }
         isoTesters['System-Support'] = { defineIsoTestStage("SystemSupport") }
         isoTesters['Debugging'] = { defineIsoTestStage("Debugging") }
+        isoTesters['DebugPoints'] = { defineIsoTestStage("DebugPoints") }
         isoTesters['System-Version'] = { defineIsoTestStage("SystemVersion") }
         isoTesters['Collections'] = { defineIsoTestStage("Collections") }
         isoTesters['Refactoring'] = { defineIsoTestStage("Refactoring") }
         isoTesters['Slot'] = { defineIsoTestStage("Slot") }
         isoTesters['DebuggerCLI'] = { defineIsoTestStage("DebuggerCLI") }
+        isoTesters['Reflectivity'] = { defineIsoTestStage("Reflectivity") }
         isoTesters['Clap'] = { defineIsoTestStage("Clap") }
         isoTesters['Commander2'] = { defineIsoTestStage("Commander2") }
         isoTesters['Regex'] = { defineIsoTestStage("Regex") }
@@ -300,6 +302,7 @@ def bootstrapImage(){
         isoTesters['MorphicDesktop'] = { defineIsoTestStage("MorphicDesktop") }
         isoTesters['Metacello'] = { defineIsoTestStage("Metacello") }
         isoTesters['Shout'] = { defineIsoTestStage("Shout") }
+        isoTesters['HeuristicCompletion'] = { defineIsoTestStage("HeuristicCompletion") }
         isoTesters['Hermes'] = { defineIsoTestStage("Hermes") }
         isoTesters['Random'] = { defineIsoTestStage("Random") }
         isoTesters['Compression'] = { defineIsoTestStage("Compression") }

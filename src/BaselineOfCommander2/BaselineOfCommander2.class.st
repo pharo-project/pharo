@@ -21,9 +21,9 @@ BaselineOfCommander2 >> baseline: spec [
 			package: 'Commander2-UI-Tests' with: [ spec requires: #('Commander2-UI' 'Keymapping') ];
 			package: 'Commander2-V2ReleaseMigrator'.
 		spec
-			group: 'core' with: #('Commander2');
+			group: 'Core' with: #('Commander2');
 			group: 'ui' with: #('Commander2-UI');
-			group: 'Tests' with: #('core' 'ui' 'Commander2-Tests' 'Commander2-UI-Tests');
+			group: 'Tests' with: #('Core' 'ui' 'Commander2-Tests' 'Commander2-UI-Tests');
 			group: 'migration' with: #('Commander2-V2ReleaseMigrator');
-			group: 'default' with: #('core' 'ui' 'Tests'). ]
+			group: 'default' with: #('Core' 'ui' 'Tests'). ]
 ]

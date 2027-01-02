@@ -1,6 +1,6 @@
 Extension { #name : 'OCAssignmentNode' }
 
-{ #category : '*Reflectivity-Examples' }
+{ #category : '*Reflectivity-Tools-Tests' }
 OCAssignmentNode >> tagType: anObject [
 	"record the type of the assigned value"
 
