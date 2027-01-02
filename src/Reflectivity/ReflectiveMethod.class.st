@@ -32,6 +32,28 @@ ReflectiveMethod >> ast [
 ]
 
 { #category : 'evaluation' }
+ReflectiveMethod >> buildWrapperMethodNodeFor: originalAST calling: wrappedMethod [
+
+	| send assignmentNode wrapperMethod |
+	send := OCMessageNode
+		        receiver: OCVariableNode selfNode
+		        selector: (OCSelectorNode value: #rFwithArgs:executeMethod:)
+		        arguments: {
+				        (OCArrayNode statements: originalAST arguments).
+				        (OCLiteralNode value: wrappedMethod) }.
+	assignmentNode := OCAssignmentNode
+		                  variable: (OCVariableNode named: #RFReifyValueVar)
+		                  value: send.
+	wrapperMethod := OCMethodNode
+		                 selector: originalAST selector
+		                 arguments: originalAST arguments
+		                 body: assignmentNode asSequenceNode.
+	wrapperMethod methodClass: originalAST methodClass.
+	wrapperMethod propertyAt: #wrapperMethod put: true.
+	^ wrapperMethod
+]
+
+{ #category : 'evaluation' }
 ReflectiveMethod >> compileAST [
 
 	| method |
@@ -50,6 +72,7 @@ ReflectiveMethod >> compileAST [
 
 { #category : 'evaluation' }
 ReflectiveMethod >> compileAndInstallCompiledMethod [
+	self unwrapWrapperAST.
 	self wrapperNeeded ifTrue: [ self generatePrimitiveWrapper ].
 	self recompileAST.
 	self installCompiledMethod
@@ -79,10 +102,15 @@ ReflectiveMethod >> decreaseLinkCount [
 
 { #category : 'invalidate' }
 ReflectiveMethod >> destroyTwin [
-	ast removeProperty: #linkCount ifAbsent:["nothing to do"].
-	(ast hasProperty: #wrapperMethod) ifTrue: [  ast :=  compiledMethod parseTree].
+	| previousOriginalMethod |
+	previousOriginalMethod := ast
+		propertyAt: #wrappedOriginalMethod
+		ifAbsent: [ nil ].
+	self unwrapWrapperAST.
+	ast removeProperty: #linkCount ifAbsent: [ "nothing to do" ].
 	self recompileAST.
 	self installCompiledMethod.
+	previousOriginalMethod ifNotNil: [ previousOriginalMethod reflectiveMethod: nil ].
 	compiledMethod reflectiveMethod: nil.
 	self class codeSupportAnnouncer unsubscribe: self.
 	self class codeChangeAnnouncer unsubscribe: self
@@ -102,29 +130,20 @@ ReflectiveMethod >> flushCache [
 { #category : 'evaluation' }
 ReflectiveMethod >> generatePrimitiveWrapper [
 
-	| methodLinks wrappedMethod send wrapperMethod assignmentNode |
-	methodLinks := ast removeProperty: #links ifAbsent: [ nil ].
+	| originalAST originalMethod methodLinks wrappedMethod wrapperMethod |
+	originalAST := ast.
+	originalMethod := compiledMethod.
+	methodLinks := originalAST removeProperty: #links ifAbsent: [ nil ].
 	[ wrappedMethod := self compileAST ] ensure: [
-		methodLinks ifNotNil: [ ast propertyAt: #links put: methodLinks ] ].
-
-	send := OCMessageNode
-		        receiver: OCVariableNode selfNode
-		        selector: (OCSelectorNode value: #rFwithArgs:executeMethod:)
-		        arguments: {
-				        (OCArrayNode statements: ast arguments).
-				        (OCLiteralNode value: wrappedMethod) }.
-
-	assignmentNode := OCAssignmentNode
-		                  variable: (OCVariableNode named: #RFReifyValueVar)
-		                  value: send.
-
-	wrapperMethod := OCMethodNode
-		                 selector: ast selector
-		                 arguments: ast arguments
-		                 body: assignmentNode asSequenceNode.
-
-	wrapperMethod methodClass: ast methodClass.
-	wrapperMethod propertyAt: #wrapperMethod put: true.
+		methodLinks ifNotNil: [ originalAST propertyAt: #links put: methodLinks ] ].
+	wrapperMethod := self
+		                 buildWrapperMethodNodeFor: originalAST
+		                 calling: wrappedMethod.
+	wrapperMethod propertyAt: #wrappedAST put: originalAST.
+	wrapperMethod propertyAt: #wrappedOriginalMethod put: originalMethod.
+	originalAST
+		propertyAt: #linkCount
+		ifPresent: [ :count | wrapperMethod linkCount: count ].
 	methodLinks ifNotNil: [
 		wrapperMethod propertyAt: #links put: methodLinks ].
 	ast := wrapperMethod
@@ -133,6 +152,15 @@ ReflectiveMethod >> generatePrimitiveWrapper [
 { #category : 'testing' }
 ReflectiveMethod >> hasMetaLinks [
 	^self linkCount > 0
+]
+
+{ #category : 'testing' }
+ReflectiveMethod >> hasRealPrimitiveMethod [
+
+	compiledMethod isRealPrimitive ifTrue: [ ^ true ].
+	^ (ast propertyAt: #wrappedOriginalMethod ifAbsent: [ nil ])
+		ifNil: [ false ]
+		ifNotNil: [ :originalMethod | originalMethod isRealPrimitive ]
 ]
 
 { #category : 'invalidate' }
@@ -254,11 +282,11 @@ ReflectiveMethod >> removeFromPackage [
 
 { #category : 'invalidate' }
 ReflectiveMethod >> removeLink: aMetaLink [
-	(aMetaLink optionCompileOnLinkInstallation or: [ compiledMethod isRealPrimitive ])
-		ifTrue: [ self compileAndInstallCompiledMethod ]
-		ifFalse: [ compiledMethod invalidate ].
 	self decreaseLinkCount.
-	self linkCount = 0 ifTrue: [ self destroyTwin ]
+	self linkCount = 0 ifTrue: [ ^ self destroyTwin ].
+	(aMetaLink optionCompileOnLinkInstallation or: [ self hasRealPrimitiveMethod ])
+		ifTrue: [ self compileAndInstallCompiledMethod ]
+		ifFalse: [ compiledMethod invalidate ]
 ]
 
 { #category : 'evaluation' }
@@ -301,7 +329,47 @@ ReflectiveMethod >> spotterSelectFor: aStep [
 ]
 
 { #category : 'evaluation' }
+ReflectiveMethod >> syncWrapperLinksFrom: wrapperAST to: originalAST [
+
+	| origLinks wrapperLinks mergedLinks |
+	origLinks := originalAST propertyAt: #links ifAbsent: [ #() ].
+	wrapperLinks := wrapperAST propertyAt: #links ifAbsent: [ #() ].
+	mergedLinks := OrderedCollection withAll: origLinks.
+	wrapperLinks
+		reject: [ :each | mergedLinks includes: each ]
+		thenDo: [ :each | mergedLinks add: each ].
+	wrapperLinks do: [ :each |
+		(each nodes includes: wrapperAST) ifTrue: [
+			each removeNode: wrapperAST.
+			each installOn: originalAST ] ].
+	mergedLinks
+		ifEmpty: [ originalAST removeProperty: #links ifAbsent: [ ] ]
+		ifNotEmpty: [ originalAST propertyAt: #links put: mergedLinks ]
+]
+
+{ #category : 'evaluation' }
+ReflectiveMethod >> unwrapWrapperAST [
+
+	| wrapperAST originalAST |
+	(ast hasProperty: #wrapperMethod) ifFalse: [ ^ self ].
+	wrapperAST := ast.
+	originalAST := wrapperAST
+		propertyAt: #wrappedAST
+		ifAbsent: [ [ compiledMethod parseTree ] on: Error do: [ compiledMethod decompile ] ].
+	self syncWrapperLinksFrom: wrapperAST to: originalAST.
+	wrapperAST
+		propertyAt: #linkCount
+		ifPresent: [ :count | originalAST linkCount: count ].
+	compiledMethod := wrapperAST
+		propertyAt: #wrappedOriginalMethod
+		ifAbsent: [ originalAST compiledMethod ifNil: [ compiledMethod ] ].
+	originalAST compiledMethod: compiledMethod.
+	ast := originalAST
+]
+
+{ #category : 'evaluation' }
 ReflectiveMethod >> wrapperNeeded [
+	(ast hasProperty: #wrapperMethod) ifTrue: [ ^false ].
 	ast hasMetalink ifFalse: [ ^false ].
 	compiledMethod isRealPrimitive ifTrue: [ ^true ].
 	ast hasMetalinkAfter ifTrue: [ ^true ].
