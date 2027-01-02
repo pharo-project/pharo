@@ -58,7 +58,6 @@ BaselineOfKernel >> baseline: spec [
 			package: 'Files';
 			package: 'Kernel';
 			package: 'Kernel-CodeModel';
-			package: 'Kernel-BytecodeEncoders';
 			package: 'Transcript-NonInteractive';
 			package: 'PharoBootstrap-Initialization';
 			package: 'Shift-ClassBuilder';
@@ -87,7 +86,7 @@ BaselineOfKernel >> baseline: spec [
 			with:
 				{ 'Announcements-Core'. 'Collections-Abstract'. 'Collections-DoubleLinkedList'. 'Collections-Native'. 'Collections-Sequenceable'.
 				'Collections-Streams'. 'Collections-Strings'. 'Collections-Support'. 'Collections-Unordered'. 'Collections-Weak'.
-				'Files'. 'Kernel'. 'Kernel-CodeModel'. 'Kernel-BytecodeEncoders'. 'Transcript-NonInteractive'. 'PharoBootstrap-Initialization'.
+				'Files'. 'Kernel'. 'Kernel-CodeModel'. 'Transcript-NonInteractive'. 'PharoBootstrap-Initialization'.
 				'Shift-ClassBuilder'. 'System-Announcements'. 'System-CommandLineHandler'. 'System-Finalization'. 'System-Platforms'.
 				'System-SessionManager'. 'System-Support'. 'Zinc-Character-Encoding-Core' . 'Hermes' };
 			group: 'AdditionalPackages'
