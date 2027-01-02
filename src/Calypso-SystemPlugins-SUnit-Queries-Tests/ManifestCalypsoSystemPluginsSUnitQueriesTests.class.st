@@ -1,5 +1,5 @@
 "
-I hold the tests of `Calypso-SystemPlugins-SUnit-Queries`, and those of the commands of `Calypso-SystemPlugins-SUnit-Browser` that run tests.
+I hold the tests of `Calypso-SystemPlugins-SUnit-Queries`.
 "
 Class {
 	#name : 'ManifestCalypsoSystemPluginsSUnitQueriesTests',

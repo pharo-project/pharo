@@ -11,8 +11,8 @@ Class {
 		'proposedCases',
 		'debugAction'
 	],
-	#category : 'Calypso-SystemPlugins-SUnit-Queries-Tests',
-	#package : 'Calypso-SystemPlugins-SUnit-Queries-Tests'
+	#category : 'Calypso-SystemPlugins-SUnit-Browser-Tests',
+	#package : 'Calypso-SystemPlugins-SUnit-Browser-Tests'
 }
 
 { #category : 'execution' }

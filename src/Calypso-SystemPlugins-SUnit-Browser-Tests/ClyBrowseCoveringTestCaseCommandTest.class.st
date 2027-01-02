@@ -4,8 +4,8 @@ I test when ClyBrowseCoveringTestCaseCommand can run.
 Class {
 	#name : 'ClyBrowseCoveringTestCaseCommandTest',
 	#superclass : 'TestCase',
-	#category : 'Calypso-SystemPlugins-SUnit-Queries-Tests',
-	#package : 'Calypso-SystemPlugins-SUnit-Queries-Tests'
+	#category : 'Calypso-SystemPlugins-SUnit-Browser-Tests',
+	#package : 'Calypso-SystemPlugins-SUnit-Browser-Tests'
 }
 
 { #category : 'tests' }

@@ -11,6 +11,20 @@ ClyUndeclaredMethodsQueryTest >> createQuery [
 		from: (ClyClassScope of: ClyClassWithUndeclares in: environment)
 ]
 
+{ #category : 'running' }
+ClyUndeclaredMethodsQueryTest >> setUp [
+
+	super setUp.
+	ClyClassWithUndeclares installMethodsWithUndeclares
+]
+
+{ #category : 'running' }
+ClyUndeclaredMethodsQueryTest >> tearDown [
+
+	ClyClassWithUndeclares removeMethodsWithUndeclares.
+	super tearDown
+]
+
 { #category : 'tests' }
 ClyUndeclaredMethodsQueryTest >> testCheckIfEmpty [
 	query scope: (ClyMethodScope

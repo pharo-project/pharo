@@ -67,6 +67,20 @@ ClyMethodGroupDecorationTest >> itemOf: aMethodGroup [
 	^ ClyDataSourceItem new browserItem: (ClyBrowserItem named: aMethodGroup name with: aMethodGroup)
 ]
 
+{ #category : 'running' }
+ClyMethodGroupDecorationTest >> setUp [
+
+	super setUp.
+	ClyClassWithUndeclares installMethodsWithUndeclares
+]
+
+{ #category : 'running' }
+ClyMethodGroupDecorationTest >> tearDown [
+
+	ClyClassWithUndeclares removeMethodsWithUndeclares.
+	super tearDown
+]
+
 { #category : 'tests' }
 ClyMethodGroupDecorationTest >> testCellShowsTheDecorationOfTheGroup [
 	| cell |

@@ -15,3 +15,17 @@ ClyUndeclaredMethodGroupProviderTest >> classSampleWhichHasGroup [
 ClyUndeclaredMethodGroupProviderTest >> groupProviderClass [
 	^ClyUndeclaredMethodGroupProvider
 ]
+
+{ #category : 'running' }
+ClyUndeclaredMethodGroupProviderTest >> setUp [
+
+	super setUp.
+	ClyClassWithUndeclares installMethodsWithUndeclares
+]
+
+{ #category : 'running' }
+ClyUndeclaredMethodGroupProviderTest >> tearDown [
+
+	ClyClassWithUndeclares removeMethodsWithUndeclares.
+	super tearDown
+]
