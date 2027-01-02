@@ -1,17 +1,11 @@
 "
 This class implements TCP/IP style network name lookup and translation facilities.
-
-Attempt to keep track of whether there is a network available.
-HaveNetwork	true if last attempt to contact the network was successful.
-LastContact		Time of that contact (totalSeconds).
-haveNetwork	returns true, false, or #expired.  True means there was contact in the last 30 minutes.  False means contact failed or was false last time we asked.  Get out of false state by making contact with a server in some way (FileList or updates).
 "
 Class {
 	#name : 'NetNameResolver',
 	#superclass : 'Object',
 	#classVars : [
 		'DefaultHostName',
-		'HaveNetwork',
 		'ResolverBusy',
 		'ResolverError',
 		'ResolverMutex',
@@ -60,31 +54,77 @@ NetNameResolver class >> addressForName: hostName timeout: secs [
 
 { #category : 'address string utils' }
 NetNameResolver class >> addressFromIPv6String: aString [
-	"Return a ByteArray corresponding to an IPv6 address in text format"
-	| stream headStream headBytes tailStream tailBytes hextets |
-	headStream := WriteStream on: ByteArray new.
-	tailStream := WriteStream on: ByteArray new.
+	"Return a 16-byte ByteArray corresponding to an IPv6 address in RFC 4291 text format, or nil if malformed."
 
-	"Obtain a collection of the string hextets from the
-	original IPv6 string. Any instance of a double colon (::)
-	will be present in the list as an empty string."
-	hextets := self splitIPv6HextetsOn: aString.
-	stream := hextets readStream.
-	(stream upTo: '') do: [ :hextet |
-		headStream nextPutAll: (ByteArray readHexFrom: hextet) ].
-	(stream upToEnd) do: [ :hextet |
-		tailStream nextPutAll: (ByteArray readHexFrom: hextet) ].
-	headBytes := headStream contents.
-	tailBytes := tailStream contents.
+	| doubleColon leftTokens rightTokens trailingIPv4 parseHextets headBytes tailBytes result |
+	aString isEmpty ifTrue: [ ^ nil ].
+	((aString beginsWith: ':') and: [ (aString beginsWith: '::') not ]) ifTrue: [ ^ nil ].
+	((aString endsWith: ':') and: [ (aString endsWith: '::') not ]) ifTrue: [ ^ nil ].
 
-	"If the total number of bytes is less than 16, that means
-	we have a compressed range of 0-value hextets specified
-	using the double colon (::). We add these at the end of
-	the headBytes collection"
-	(16 - (headBytes size + tailBytes size)) timesRepeat: [
-		headBytes := headBytes,#[0] ].
+	doubleColon := aString findString: '::'.
+	doubleColon > 0
+		ifTrue: [
+			| leftPart rightPart |
+			(aString findString: '::' startingAt: doubleColon + 1) > 0 ifTrue: [ ^ nil ].
+			leftPart := aString copyFrom: 1 to: doubleColon - 1.
+			rightPart := aString copyFrom: doubleColon + 2 to: aString size.
+			leftTokens := leftPart isEmpty
+				ifTrue: [ #() ]
+				ifFalse: [ (leftPart splitOn: $:) asArray ].
+			rightTokens := rightPart isEmpty
+				ifTrue: [ #() ]
+				ifFalse: [ (rightPart splitOn: $:) asArray ] ]
+		ifFalse: [
+			(aString includes: $:) ifFalse: [ ^ nil ].
+			leftTokens := (aString splitOn: $:) asArray.
+			rightTokens := #() ].
 
-	^ headBytes,tailBytes
+	trailingIPv4 := #().
+	(rightTokens isNotEmpty and: [ rightTokens last includes: $. ])
+		ifTrue: [
+			trailingIPv4 := self parseStrictIPv4DottedQuad: rightTokens last.
+			trailingIPv4 ifNil: [ ^ nil ].
+			rightTokens := rightTokens allButLast ]
+		ifFalse: [
+			(doubleColon = 0 and: [ leftTokens isNotEmpty and: [ leftTokens last includes: $. ] ])
+				ifTrue: [
+					trailingIPv4 := self parseStrictIPv4DottedQuad: leftTokens last.
+					trailingIPv4 ifNil: [ ^ nil ].
+					leftTokens := leftTokens allButLast ] ].
+
+	parseHextets := [ :tokens |
+		| out |
+		out := WriteStream on: (ByteArray new: 16).
+		tokens do: [ :token |
+			| value |
+			(token size between: 1 and: 4) ifFalse: [ ^ nil ].
+			value := 0.
+			token do: [ :ch |
+				((ch between: $0 and: $9)
+					or: [ (ch between: $a and: $f)
+						or: [ ch between: $A and: $F ] ])
+					ifFalse: [ ^ nil ].
+				value := (value bitShift: 4) + ch digitValue ].
+			out
+				nextPut: (value bitShift: -8);
+				nextPut: (value bitAnd: 16rFF) ].
+		out contents ].
+
+	headBytes := parseHextets value: leftTokens.
+	tailBytes := (parseHextets value: rightTokens) , trailingIPv4.
+
+	doubleColon > 0
+		ifTrue: [ headBytes size + tailBytes size <= 14 ifFalse: [ ^ nil ] ]
+		ifFalse: [ headBytes size + tailBytes size = 16 ifFalse: [ ^ nil ] ].
+
+	result := ByteArray new: 16.
+	result replaceFrom: 1 to: headBytes size with: headBytes startingAt: 1.
+	result
+		replaceFrom: 16 - tailBytes size + 1
+		to: 16
+		with: tailBytes
+		startingAt: 1.
+	^ result
 ]
 
 { #category : 'address string utils' }
@@ -112,6 +152,8 @@ NetNameResolver class >> addressFromString: addressString [
 		i < 4 ifTrue: [
 			delimiter := s next.
 			(delimiter = $. or: [ delimiter = $, or: [ delimiter = $  ] ]) ifFalse: [ ^ nil ] ] ].
+	s skipSeparators.
+	s atEnd ifFalse: [ ^ nil ].
 	^ newAddr
 ]
 
@@ -192,38 +234,33 @@ NetNameResolver class >> initialize [
 	ResolverError := 3. "resolver idle, last request failed"
 
 	DefaultHostName := ''.
-	HaveNetwork := nil.
 	ResolverMutex := Mutex new
 ]
 
 { #category : 'network initialization' }
 NetNameResolver class >> initializeNetwork [
-	"Initialize the network drivers and record the semaphore to be used by the resolver. Do nothing if the network is already initialized.."
+	"Initialize the network drivers and record the semaphore to be used by the resolver. Do nothing if the network is already initialized."
 	"NetNameResolver initializeNetwork"
 
-	| successful  sema|
-	 "network is already initialized"
-	(self resolverStatus = ResolverUninitialized)
-		ifFalse: [^true].
-	"No real message sends allowed in the atomic check, so pre-create a semaphore"
-	sema := Semaphore forMutualExclusion.
-	"Atomically check if another process is in the progress of initializing network.
-	If so, block untill it is done and retry, otherwise start setting it up.
-	Not doing so could lead to
-	- External semaphore leakage (if we both try to set up simultaneously)
-	- Returning an incorrect result (if we return a value independent of whether the other process was successful)"
-	HaveNetwork == nil ifTrue: [HaveNetwork := sema].
-	"Then, enter critical section where other process has initialized, or we need to do it."
-	HaveNetwork critical: [ |semaIndex|
-		"If other process initialized while we were blocked, retry to see if it were successful"
-		HaveNetwork ifNil: [^self initializeNetwork].
-		"If the network has previously been initialized, but now unavailable, we need to unregister semaphore"
-		ResolverSemaphore ifNotNil: [Smalltalk unregisterExternalObject: ResolverSemaphore].
-		ResolverSemaphore := Semaphore new.
-		semaIndex := Smalltalk registerExternalObject: ResolverSemaphore.
-		successful := (self primInitializeNetwork: semaIndex) isNotNil.
-		HaveNetwork := nil.].
-	^successful or: [NoNetworkError signal: 'failed network initialization']
+	| initialized |
+	self resolverStatus = ResolverUninitialized
+		ifFalse: [ ^ true ].
+	initialized := true.
+	self resolverMutex critical: [
+		self resolverStatus = ResolverUninitialized ifTrue: [
+			| sema semaIndex |
+			self resolverSemaphore ifNotNil: [ :oldSema |
+				ExternalSemaphoreTable unregisterExternalObject: oldSema.
+				self resolverSemaphore: nil ].
+			sema := Semaphore new.
+			self resolverSemaphore: sema.
+			semaIndex := ExternalSemaphoreTable registerExternalObject: sema.
+			(self primInitializeNetwork: semaIndex)
+				ifNil: [
+					self resolverSemaphore: nil.
+					ExternalSemaphoreTable unregisterExternalObject: sema.
+					initialized := false ] ] ].
+	^ initialized or: [ NoNetworkError signal: 'failed network initialization' ]
 ]
 
 { #category : 'testing' }
@@ -320,6 +357,23 @@ NetNameResolver class >> nextSocketAddressInformation [
 		protocol: self primGetAddressInfoProtocol.
 	self primGetAddressInfoNext.
 	^info
+]
+
+{ #category : 'private' }
+NetNameResolver class >> parseStrictIPv4DottedQuad: aString [
+	"Parse a strict dot-separated IPv4 address without commas or spaces, or return nil."
+
+	| out stream |
+	(aString allSatisfy: [ :ch | ch = $. or: [ ch between: $0 and: $9 ] ]) ifFalse: [ ^ nil ].
+	out := ByteArray new: 4.
+	stream := ReadStream on: aString.
+	1 to: 4 do: [ :i |
+		| byte |
+		byte := (self readDecimalByteFrom: stream) ifNil: [ ^ nil ].
+		out at: i put: byte.
+		i < 4 ifTrue: [ stream next = $. ifFalse: [ ^ nil ] ] ].
+	stream atEnd ifFalse: [ ^ nil ].
+	^ out
 ]
 
 { #category : 'primitives' }
@@ -499,21 +553,25 @@ NetNameResolver class >> putIPv6HexIntegers: aCollection on: aWriteStream [
 
 { #category : 'private' }
 NetNameResolver class >> readDecimalByteFrom: aStream [
-	"Read a positive, decimal integer from the given stream. Stop when a non-digit or end-of-stream is encountered. Return nil if stream is not positioned at a decimal digit or if the integer value read exceeds 255.
-JMM - 000503 fixed didn't work correctly"
+	"Read a positive, decimal integer without ambiguous leading zeros from the given stream. Stop when a non-digit or end-of-stream is encountered. Return nil if stream is not positioned at a decimal digit, has leading zeros on multi-digit octets, or exceeds 255."
 
-	| digitSeen value digit |
-	digitSeen := false.
+	| digitCount leadingZero value ch digit |
+	digitCount := 0.
+	leadingZero := false.
 	value := 0.
-	[aStream atEnd] whileFalse:
-		[digit := aStream next digitValue.
-		(digit < 0 or: [digit > 9]) ifTrue: [
+	[ aStream atEnd ] whileFalse: [
+		ch := aStream next.
+		(ch between: $0 and: $9) ifFalse: [
 			aStream skip: -1.
-			(digitSeen not or: [value > 255]) ifTrue: [^ nil].
-			^ value].
-		digitSeen := true.
-		value := (value * 10) + digit].
-	(digitSeen not or: [value > 255]) ifTrue: [^ nil].
+			(digitCount = 0 or: [ (leadingZero and: [ digitCount > 1 ]) or: [ value > 255 ] ])
+				ifTrue: [ ^ nil ].
+			^ value ].
+		digit := ch asciiValue - $0 asciiValue.
+		(digitCount = 0 and: [ digit = 0 ]) ifTrue: [ leadingZero := true ].
+		digitCount := digitCount + 1.
+		value := (value * 10) + digit ].
+	(digitCount = 0 or: [ (leadingZero and: [ digitCount > 1 ]) or: [ value > 255 ] ])
+		ifTrue: [ ^ nil ].
 	^ value
 ]
 
@@ -529,35 +587,19 @@ NetNameResolver class >> resolverMutex [
 	^ResolverMutex
 ]
 
-{ #category : 'lookups' }
-NetNameResolver class >> resolverStatus [
-	^self primNameResolverStatus
+{ #category : 'private' }
+NetNameResolver class >> resolverSemaphore [
+	^ ResolverSemaphore
 ]
 
 { #category : 'private' }
-NetNameResolver class >> splitIPv6HextetsOn: aString [
-	"Respond with a collection of hextet strings extracted
-	from a single string in IPv6 format. These are separated
-	by the $: character.
-	We avoid using #splitOn: or #splitBy: since they
-	are not consistent across Smalltalks"
-	| stream result |
-	result := OrderedCollection new.
-	stream := aString readStream.
-	[ stream atEnd ] whileFalse: [
-		"Pad any valid hextets so that they are each length 4,
-		ie they have the leading zeros. This is so that ByteArray class >> #readFromHex:
-		will work properly -- it does not correctly parse hextets without the leading zeros."
-		| next |
-		next := stream upTo: $:.
-		(next = '')
-			ifTrue: [ result add: next ]
-			ifFalse: [
-				(4 - next size) timesRepeat: [
-					next := '0',next ].
-				result add: next ] ].
+NetNameResolver class >> resolverSemaphore: aSemaphore [
+	ResolverSemaphore := aSemaphore
+]
 
-	^ result
+{ #category : 'lookups' }
+NetNameResolver class >> resolverStatus [
+	^self primNameResolverStatus
 ]
 
 { #category : 'address string utils' }

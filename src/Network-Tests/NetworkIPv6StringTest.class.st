@@ -57,6 +57,39 @@ NetworkIPv6StringTest >> testHeadCompressedZerosToString [
 ]
 
 { #category : 'tests' }
+NetworkIPv6StringTest >> testIPv4MappedAndFullIPv6ToBytes [
+
+	self
+		assert: (NetNameResolver addressFromIPv6String: '2001:0db8:0000:0000:0000:ff00:0042:8329')
+		equals: #[ 32 1 13 184 0 0 0 0 0 0 255 0 0 66 131 41 ].
+	self
+		assert: (NetNameResolver addressFromIPv6String: '::1')
+		equals: #[ 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 ].
+	self
+		assert: (NetNameResolver addressFromIPv6String: '::ffff:127.0.0.1')
+		equals: #[ 0 0 0 0 0 0 0 0 0 0 255 255 127 0 0 1 ].
+	self
+		assert: (NetNameResolver addressFromIPv6String: '1:2:3:4:5:6:1.2.3.4')
+		equals: #[ 0 1 0 2 0 3 0 4 0 5 0 6 1 2 3 4 ]
+]
+
+{ #category : 'tests' }
+NetworkIPv6StringTest >> testInvalidIPv6StringsReturnNil [
+
+	self assert: (NetNameResolver addressFromIPv6String: 'example.com:8080') isNil.
+	self assert: (NetNameResolver addressFromIPv6String: 'fe80::1%eth0') isNil.
+	self assert: (NetNameResolver addressFromIPv6String: '1:2:3:4:5:6:7:8:9') isNil.
+	self assert: (NetNameResolver addressFromIPv6String: '1:2:3') isNil.
+	self assert: (NetNameResolver addressFromIPv6String: '1::2::3') isNil.
+	self assert: (NetNameResolver addressFromIPv6String: ':::') isNil.
+	self assert: (NetNameResolver addressFromIPv6String: '12345::1') isNil.
+	self assert: (NetNameResolver addressFromIPv6String: ':1:2:3:4:5:6:7') isNil.
+	self assert: (NetNameResolver addressFromIPv6String: '1:2:3:4:5:6:7:') isNil.
+	self assert: (NetNameResolver addressFromIPv6String: '::ffff:0127.0.0.1') isNil.
+	self assert: (NetNameResolver addressFromIPv6String: '::' , (String with: 16r0661 asCharacter)) isNil
+]
+
+{ #category : 'tests' }
 NetworkIPv6StringTest >> testMiddleCompressedZeroToBytes [
 	"Ensure that the compressed zeros, represented by '::' in
 	the source IPv6 string, are accurately written out to the
