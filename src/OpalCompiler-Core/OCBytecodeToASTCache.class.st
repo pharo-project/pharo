@@ -35,6 +35,14 @@ OCBytecodeToASTCache >> bcToASTMap [
 ]
 
 { #category : 'private' }
+OCBytecodeToASTCache >> bytecodesOf: aCompiledMethod [
+	"The bytecodes of aCompiledMethod and of its blocks"
+
+	^ OrderedCollection streamContents: [ :stream |
+		  aCompiledMethod withAllBlocksDo: [ :each | stream nextPut: each bytecodes ] ]
+]
+
+{ #category : 'private' }
 OCBytecodeToASTCache >> fillMissingBCOffsetsWithLastBCOffsetNodes [
 	 "It happens that different bytecode offsets map to the same AST node.
 	These cases are detected when there is no node mapped between, for example, bcOffset 46 and bcOffset 50.
@@ -91,7 +99,22 @@ OCBytecodeToASTCache >> generateForNode: aNode [
 						ifNotNil: [ bcToASTMap at: ir bytecodeOffset ifAbsentPut: [ ir sourceNode ].
 							currentBcOffset := ir bytecodeOffset + 1 ] ] ].
 	lastBcOffset := currentBcOffset - 1.
-	self fillMissingBCOffsetsWithLastBCOffsetNodes
+	self fillMissingBCOffsetsWithLastBCOffsetNodes.
+	(self isDecompiledWithOtherBytecodes: aNode) ifTrue: [
+		"The offsets would point to the wrong nodes: map them all to the method or block node"
+		bcToASTMap keysDo: [ :offset | bcToASTMap at: offset put: methodOrBlockNode ] ]
+]
+
+{ #category : 'testing' }
+OCBytecodeToASTCache >> isDecompiledWithOtherBytecodes: aNode [
+	"A method without source code gets its AST from the decompiler.
+	That AST can compile to other bytecodes than the method, for example when it introduces a temporary for a cascade.
+	Its offsets then do not match the method: answer true in this case"
+
+	| method |
+	method := aNode methodNode compiledMethod.
+	(method isNil or: [ method hasSourceCode ]) ifTrue: [ ^ false ].
+	^ (self bytecodesOf: method) ~= (self bytecodesOf: aNode methodNode ir compiledMethod)
 ]
 
 { #category : 'accessing' }

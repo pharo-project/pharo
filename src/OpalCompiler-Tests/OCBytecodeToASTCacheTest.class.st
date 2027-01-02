@@ -30,6 +30,39 @@ OCBytecodeToASTCacheTest >> testCachedMethodNode [
 ]
 
 { #category : 'tests' }
+OCBytecodeToASTCacheTest >> testDecompiledMethodWithOtherBytecodesMapsToTheMethodNode [
+	"The decompiler gives this cascade a temporary, so its AST compiles to other bytecodes: no offset maps to a wrong node.
+	https://github.com/pharo-project/pharo/issues/18102"
+
+	| method ast |
+	method := OpalCompiler new
+		          source: 'foo
+	^ self new
+		bar: [ :e | e ];
+		baz: (1 to: 10) asArray;
+		yourself';
+		          compileOrFail.
+	method removeProperty: #source.
+	self deny: method hasSourceCode.
+	ast := method ast.
+	self deny: ast ir compiledMethod bytecodes equals: method bytecodes.
+	method initialPC to: method endPC do: [ :pc | self assert: (method sourceNodeForPC: pc) identicalTo: ast ]
+]
+
+{ #category : 'tests' }
+OCBytecodeToASTCacheTest >> testDecompiledMethodWithSameBytecodesKeepsItsMapping [
+
+	| method ast |
+	method := OpalCompiler new
+		          source: 'foo ^ self bar: 1 + 2';
+		          compileOrFail.
+	method removeProperty: #source.
+	ast := method ast.
+	self assert: ast ir compiledMethod bytecodes equals: method bytecodes.
+	self assert: (method sourceNodeForPC: method endPC - 1) selector equals: #bar:
+]
+
+{ #category : 'tests' }
 OCBytecodeToASTCacheTest >> testFirstBCOffsetTest [
 	self assert: cache firstBcOffset equals: compiledMethod initialPC
 ]
