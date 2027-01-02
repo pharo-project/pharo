@@ -50,6 +50,7 @@ TKTWorkerPool >> getAvailableWorker [
 			self size < poolMaxSize
 				ifTrue: [ self newWorker ]
 				ifFalse: [ freeWorkers next ] ].
+	worker ensureIsWorking.
 	^ worker
 ]
 
@@ -143,8 +144,7 @@ TKTWorkerPool >> scheduleTaskExecution: aTaskExecution [
 	poolWorker schedule: [ | worker |
 		worker := self getAvailableWorker.
 		worker schedule: [
-			aTaskExecution value.
-			self returnWorker: worker ] ]
+			[ aTaskExecution value ] ensure: [ self returnWorker: worker ] ] ]
 ]
 
 { #category : 'accessing' }
