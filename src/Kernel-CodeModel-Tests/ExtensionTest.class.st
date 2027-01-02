@@ -649,3 +649,31 @@ ExtensionTest >> test37AliasFollowsTheRecompiledMethod [
 
 	self assert: (pointClass new perform: selector) equals: 2
 ]
+
+{ #category : 'tests - runtime' }
+ExtensionTest >> test38RecordSelectorConvertsScopedSelectorToSymbol [
+
+	| scopedSelector |
+	scopedSelector := definerPackage defineScopedSelector: #scopedSelectorRecordTest.
+
+	Symbol recordSelector: scopedSelector.
+	self deny: (Symbol selectorTable includes: scopedSelector).
+	self assert: (Symbol selectorTable includes: #scopedSelectorRecordTest)
+]
+
+{ #category : 'tests - runtime' }
+ExtensionTest >> test39RebuildSelectorTableContainsOnlySymbols [
+
+	| navigation table scopedSelector |
+	self compile: 'extensionMethod ^ 42' on: extensionOnObject.
+	scopedSelector := extensionOnObject localSelectors anyOne.
+	self deny: scopedSelector isSymbol.
+
+	navigation := SystemNavigation new
+		              environment: environment;
+		              yourself.
+	table := Symbol rebuildSelectorTableFrom: navigation.
+	self deny: (table includes: scopedSelector).
+	self assert: (table includes: #extensionMethod).
+	self assert: (table allSatisfy: [ :each | each isSymbol ])
+]

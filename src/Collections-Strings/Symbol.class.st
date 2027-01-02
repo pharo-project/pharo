@@ -171,14 +171,20 @@ Symbol class >> rawIntern: aStringOrSymbol [
 { #category : 'selector table' }
 Symbol class >> rebuildSelectorTable [
 
-	^ SystemNavigation new allMethods
-		  collect: [ :method | method selector ]
+	^ self rebuildSelectorTableFrom: SystemNavigation new
+]
+
+{ #category : 'selector table' }
+Symbol class >> rebuildSelectorTableFrom: aSystemNavigation [
+
+	^ aSystemNavigation allMethods
+		  collect: [ :method | method selector asSymbol ]
 		  as: WeakIdentitySet
 ]
 
 { #category : 'selector table' }
 Symbol class >> recordSelector: aSymbol [
-	self selectorTable add: aSymbol
+	self selectorTable add: aSymbol asSymbol
 ]
 
 { #category : 'cleanup' }
