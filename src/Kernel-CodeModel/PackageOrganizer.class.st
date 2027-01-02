@@ -137,7 +137,9 @@ PackageOrganizer >> initialize [
 	super initialize.
 
 	packages := IdentityDictionary new.
-	undefinedPackage := UndefinedPackage new.
+	undefinedPackage := UndefinedPackage new
+		                    organizer: self;
+		                    yourself.
 	self basicRegisterPackage: undefinedPackage
 ]
 

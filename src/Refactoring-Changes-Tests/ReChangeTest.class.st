@@ -218,6 +218,28 @@ ReChangeTest >> testAddTraitPattern [
 ]
 
 { #category : 'tests' }
+ReChangeTest >> testChangeFactoryCreatesProtocolAndRepackageChanges [
+
+	| factory addProtocol removeProtocol methodProtocol repackage composite |
+	factory := ReChangeFactory instance.
+	addProtocol := factory addProtocolNamed: 'testing' in: self changeMockClass.
+	removeProtocol := factory removeProtocolNamed: 'testing' in: self changeMockClass.
+	methodProtocol := factory selector: #foo in: self changeMockClass classified: 'testing'.
+	repackage := factory repackage: self changeMockClass in: 'TestPackage' tag: 'Tag'.
+
+	self assert: addProtocol class equals: ReAddProtocolChange.
+	self assert: removeProtocol class equals: ReRemoveProtocolChange.
+	self assert: methodProtocol class equals: ReMethodProtocolChange.
+	self assert: repackage class equals: ReClassRepackagingChange.
+
+	composite := factory compositeRefactoryChange.
+	self assert: (composite addProtocolNamed: 'testing' in: self changeMockClass) class equals: ReAddProtocolChange.
+	self assert: (composite removeProtocolNamed: 'testing' in: self changeMockClass) class equals: ReRemoveProtocolChange.
+	self assert: (composite selector: #foo in: self changeMockClass classified: 'testing') class equals: ReMethodProtocolChange.
+	self assert: (composite repackage: self changeMockClass in: 'TestPackage' tag: 'Tag') class equals: ReClassRepackagingChange
+]
+
+{ #category : 'tests' }
 ReChangeTest >> testComment [
 
 	| change |

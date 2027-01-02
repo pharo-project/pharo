@@ -77,12 +77,12 @@ HiRulerBuilderTest >> buildRulerWith: valuesAndParentsAsAssociations [
 		build;
 		ruler.
 
-	self debugShowingRulerInPresenter: valuesAndParentsAsDictionary
+	self debugShowingRulerInTable: valuesAndParentsAsDictionary
 ]
 
 { #category : 'running' }
-HiRulerBuilderTest >> debugShowingRulerInPresenter: valuesAndParentsAsDictionary [
-	"Open a Spec window when a class variable enables it.
+HiRulerBuilderTest >> debugShowingRulerInTable: valuesAndParentsAsDictionary [
+	"Open a window with a table when a class variable enables it.
 
 	Enable with:
 		DebugShowingRulerInWindow := true.
@@ -90,28 +90,14 @@ HiRulerBuilderTest >> debugShowingRulerInPresenter: valuesAndParentsAsDictionary
 		DebugShowingRulerInWindow := false.
 	"
 
-	| hiedraColumnController values |
 	DebugShowingRulerInWindow ifFalse: [ ^ self ].
 
-	values := valuesAndParentsAsDictionary keys.
-
-	"Set up the ruler controller."
-	hiedraColumnController := HiColumnController new.
-	hiedraColumnController ruler: (HiRulerBuilder newRulerValues: values linksBlock: [ :key | valuesAndParentsAsDictionary at: key ]).
-	hiedraColumnController renderer
-		rowHeight: FTTableMorph defaultRowHeight floor;
-		cellWidth: 10.
-	hiedraColumnController reset.
-
-	"Show the ruler in a Spec tree."
-	(SpTablePresenter new
-		addColumn:
-			((SpStringTableColumn evaluated: #value)
-				width: 15;
-				yourself);
-		addColumn: (SpImageTableColumn evaluated: [ :item | hiedraColumnController cellMorphAtValue: item ]);
-		items: values;
-		open) title: testSelector asString
+	(HiFastTableExample tableOn: (valuesAndParentsAsDictionary associations collect: [ :each |
+				 HiExampleCommit new
+					 id: each key;
+					 comment: each key asString;
+					 parentIds: each value;
+					 yourself ])) openInWindowLabeled: testSelector asString
 ]
 
 { #category : 'tests' }

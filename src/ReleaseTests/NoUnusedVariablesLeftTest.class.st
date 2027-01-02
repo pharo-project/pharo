@@ -57,7 +57,7 @@ NoUnusedVariablesLeftTest >> testNoUnusedTemporaryVariablesLeft [
 				sequence temporaries anySatisfy: [ :x | x binding isUsed not ] ] ] ].
 
 	"No other exceptions beside the ones mentioned here should be allowed"
-	validExceptions := { MFClassA>>#method. MFClassB>>#method3. MFClassB>>#method2. TemporaryVariableTest>>#testIsReferenced }.
+	validExceptions := { TemporaryVariableTest>>#testIsReferenced }.
 	"These tests and examples check how the compiler and the debugger handle unused temporaries of blocks"
 	validExceptions := validExceptions , {
 		DebugInfoTest>>#testBlockTemporaryVariableIsNotArgument.

@@ -120,12 +120,10 @@ FIFOQueueTest >> testContention1 [
 
 	self assert: q nextOrNil equals: 5.
 
-	[ r1 := q next ] fork.
-	[ r2 := q next ] fork.
-	Processor  yield.   "let the above two threads block"
+	[ r1 := q next ] forkAt: Processor activePriority + 1.
+	[ r2 := q next ] forkAt: Processor activePriority + 1.
 
 	q nextPut: 10.
-	Processor yield.
 
 	self assert: r1 equals: 10.
 	self assert: r2 equals: 10.

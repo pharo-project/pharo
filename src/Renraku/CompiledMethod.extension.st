@@ -39,6 +39,13 @@ CompiledMethod >> critiques [
 ]
 
 { #category : '*Renraku' }
+CompiledMethod >> manifestBuilderForRuleChecker: aRuleChecker [
+	"Return the manifestsince the rulechecker is keeping a cache, we ask it back"
+
+	^ aRuleChecker manifestBuilderOfMethod: self
+]
+
+{ #category : '*Renraku' }
 CompiledMethod >> overriddenMethods [
 	"all the methods of my superclasses that are overriden by me"
 	| selector |

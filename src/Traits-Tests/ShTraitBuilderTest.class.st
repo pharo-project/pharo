@@ -22,3 +22,42 @@ ShTraitBuilderTest >> testRemovingTraitCompositionOfAClassShouldUpdateItsMetacla
 
 	self assert: newClass class class equals: Metaclass
 ]
+
+{ #category : 'tests' }
+ShTraitBuilderTest >> testSubtraitCanBeUsedByClassAndRedefined [
+
+	| tSuper tSub newClass |
+	tSuper := (Trait << #TShCITestSuper package: self packageNameForTests) install.
+	tSub := (tSuper << #TShCITestSub package: self packageNameForTests) install.
+
+	newClass := ((Object << #ShCITestSubtraitUser)
+		             traits: { tSub };
+		             package: self packageNameForTests) install.
+
+	self assert: newClass class class equals: TraitedMetaclass.
+	self assert: (newClass traitComposition traits includes: tSub).
+
+	tSub := ((tSuper << #TShCITestSub)
+		         slots: { #x };
+		         package: self packageNameForTests) install.
+
+	self assert: tSub class class equals: MetaclassForTraits.
+	self assert: tSub slotNames equals: #( x )
+]
+
+{ #category : 'tests' }
+ShTraitBuilderTest >> testSubtraitHasMetaclassForTraits [
+
+	| tSuper tSub tSubSub |
+	tSuper := (Trait << #TShCITestSuper package: self packageNameForTests) install.
+	tSub := (tSuper << #TShCITestSub package: self packageNameForTests) install.
+	tSubSub := (tSub << #TShCITestSubSub package: self packageNameForTests) install.
+
+	self assert: tSuper class class equals: MetaclassForTraits.
+	self assert: tSub class class equals: MetaclassForTraits.
+	self assert: tSubSub class class equals: MetaclassForTraits.
+	self assert: tSub isTrait.
+	self assert: tSub class isTrait.
+	self assert: tSubSub isTrait.
+	self assert: tSubSub class isTrait
+]

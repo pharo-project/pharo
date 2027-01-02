@@ -23,7 +23,7 @@ OCCodeSnippetScriptingTest >> testEvaluateFailBlock [
 	error := nil.
 	runBlock := [
 		OpalEvaluator new
-			failBlock: [ :e | error := e. #tag ];
+			onCompilationError: [ :e | error := e errorNotices first. #tag ];
 			evaluate: snippet source ].
 
 	snippet isFaulty

@@ -58,8 +58,13 @@ Path class >> addElement: element to: result [
 
 { #category : 'private' }
 Path class >> addElement: element to: result on: filesystem [
+	^ self addElement: element to: result on: filesystem visited: OrderedCollection new
+]
+
+{ #category : 'private' }
+Path class >> addElement: element to: result on: filesystem visited: visited [
 	element = '..'
-		ifTrue: [ ^ self addParentElementTo: result on: filesystem ].
+		ifTrue: [ ^ self addParentElementTo: result on: filesystem visited: visited ].
 	element = ''
 		ifTrue: [ ^ self addEmptyElementTo: result ].
 	element = '.'
@@ -89,6 +94,11 @@ Path class >> addParentElementTo: result on: filesystem [
 ]
 
 { #category : 'private' }
+Path class >> addParentElementTo: result on: filesystem visited: visited [
+	^ self addParentElementTo: result on: filesystem
+]
+
+{ #category : 'private' }
 Path class >> canonicalizeElements: aCollection [
 	| result |
 	result := OrderedCollection new.
@@ -99,11 +109,16 @@ Path class >> canonicalizeElements: aCollection [
 
 { #category : 'private' }
 Path class >> canonicalizeElements: aCollection filesystem: filesystem [
+	^ self canonicalizeElements: aCollection filesystem: filesystem visited: OrderedCollection new
+]
+
+{ #category : 'private' }
+Path class >> canonicalizeElements: aCollection filesystem: filesystem visited: visited [
 	| result |
 
 	result := OrderedCollection new.
 	aCollection do: [ :element |
-		self addElement: element to: result on: filesystem ].
+		self addElement: element to: result on: filesystem visited: visited ].
 	^ result
 ]
 
@@ -338,9 +353,18 @@ Path >> canonicalize [
 Path >> canonicalizeOnFilesystem: filesystem [
 	"Answer the receiver with references to the current folder (.) and parent folder (..) removed"
 
-	^self class withAll: (self class 
-		canonicalizeElements: self segments 
-		filesystem: filesystem)
+	^ self canonicalizeOnFilesystem: filesystem visited: OrderedCollection new
+]
+
+{ #category : 'navigating' }
+Path >> canonicalizeOnFilesystem: filesystem visited: visited [
+	"Answer the receiver with references to the current folder (.) and parent folder (..) removed,
+	sharing the set of visited symbolic links across nested resolutions."
+
+	^ self class withAll: (self class
+		canonicalizeElements: self segments
+		filesystem: filesystem
+		visited: visited)
 ]
 
 { #category : 'comparing' }
