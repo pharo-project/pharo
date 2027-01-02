@@ -65,6 +65,11 @@ RBMultiEnvironment >> isEmpty [
 	^environmentDictionaries isEmpty
 ]
 
+{ #category : 'testing' }
+RBMultiEnvironment >> isMultiEnvironment [
+	^ true
+]
+
 { #category : 'accessing' }
 RBMultiEnvironment >> packages [
 	self shouldBeImplemented
@@ -98,4 +103,9 @@ RBMultiEnvironment >> removeClass: aClass selector: aSelector into: aValue [
 RBMultiEnvironment >> selectEnvironment: aValue [
 	environment := environmentDictionaries at: aValue
 				ifAbsent: [RBSelectorEnvironment new]
+]
+
+{ #category : 'accessing' }
+RBMultiEnvironment >> smallLintCritics [
+	^ self asSelectorEnvironment smallLintCritics
 ]

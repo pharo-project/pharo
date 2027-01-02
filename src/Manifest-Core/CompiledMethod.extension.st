@@ -13,10 +13,3 @@ CompiledMethod >> criticTheNonMetaclassClass [
 
 	^ self methodClass instanceSide
 ]
-
-{ #category : '*Manifest-Core' }
-CompiledMethod >> manifestBuilderForRuleChecker: aRuleChecker [
-	"Return the manifestsince the rulechecker is keeping a cache, we ask it back"
-
-	^ aRuleChecker manifestBuilderOfMethod: self
-]

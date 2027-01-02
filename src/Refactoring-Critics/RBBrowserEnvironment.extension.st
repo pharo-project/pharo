@@ -1,6 +1,6 @@
 Extension { #name : 'RBBrowserEnvironment' }
 
-{ #category : '*Manifest-Core' }
+{ #category : '*Refactoring-Critics' }
 RBBrowserEnvironment >> isMultiEnvironment [
 	^ false
 ]
