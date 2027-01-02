@@ -40,7 +40,7 @@ VTermOutputDriver class >> printText: aText [
 		aText attributesAt: index do: [ :attr|
 			(attr isKindOf: TextEmphasis )	ifTrue: [ out bold ].
 			(attr isKindOf: TextColor )	ifTrue: [ out color256: attr color ]].
-		(char = Character cr)
+		(CharacterSet crlf includes: char)
 			ifTrue: [ out lf ]
 			ifFalse: [ out << char ].
 		out clear ].

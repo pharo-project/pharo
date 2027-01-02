@@ -244,10 +244,8 @@ TextDiffBuilder >> print: aString withAttributes: attributes on: stream [
 		withAttributes: attributes
 		do: [
 			stream nextPutAll: aString.
-			(aString isNotEmpty and: [
-				aString last = Character cr or: [
-					aString endsWith: String crlf ] ])
-						ifFalse: [ stream cr ] ]
+			(aString isNotEmpty and: [ CharacterSet crlf includes: aString last ])
+				ifFalse: [ stream newLine ] ]
 ]
 
 { #category : 'private' }
