@@ -1,5 +1,5 @@
 "
-Manifest for DEPRECATED package of Ring tests
+I hold the tests of `Ring-Definitions-Core`. I am deprecated like it.
 "
 Class {
 	#name : 'ManifestRingDefinitionsCoreTests',

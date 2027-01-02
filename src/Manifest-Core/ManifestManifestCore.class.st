@@ -1,5 +1,21 @@
 "
-Support for package Manifest creation
+I read and write the manifest of a package: the class that holds its comment, the critiques that its authors rejected, and other information on it.
+
+## Entry points
+
+- `packageComment` and `packageComment:`, sent to a package, read and write its comment.
+- `packageManifest`, sent to a package, answers its manifest, and creates it if it is missing.
+- `TheManifestBuilder` stores the rejected critiques and rules in the manifest as methods.
+
+```smalltalk
+'Kernel' asPackage packageComment
+```
+
+## Interactions with other packages
+
+*Depends on*: `Kernel`, which holds `PackageManifest`, the superclass of the manifests, and `Ring-Definitions-Core`, to write in a manifest which class or method was rejected.
+
+*Used by*: `Renraku`, to know the critiques to ignore. I also use `Renraku`, so neither of us loads alone.
 "
 Class {
 	#name : 'ManifestManifestCore',

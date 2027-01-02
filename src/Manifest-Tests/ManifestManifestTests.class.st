@@ -1,5 +1,6 @@
 "
-Tests for Manifests
+I hold the tests of `Manifest-Core`.
+They create and remove the manifest of `Manifest-Resources-Tests`, a package that exists only for them.
 "
 Class {
 	#name : 'ManifestManifestTests',

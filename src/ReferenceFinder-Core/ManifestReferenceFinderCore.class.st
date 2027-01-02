@@ -1,5 +1,11 @@
 "
-I store metadata for this package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I find why an object is still in memory: I search the shortest path of references from one object to another, by default from the globals of the system.
+
+```smalltalk
+ReferenceFinder findPathToInstanceOf: WriteStream
+```
+
+My test, `ReferenceFinderTest`, is in me and not in a package of its own.
 "
 Class {
 	#name : 'ManifestReferenceFinderCore',

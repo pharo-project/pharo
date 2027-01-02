@@ -1,5 +1,8 @@
 "
-Please describe the package using the class comment of the included manifest class. The manifest class also includes other additional metadata for the package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold no test despite my name, but classes with bad code on purpose, that the tests of the quality rules check.
+`RBSmalllintTestObject` has the methods with a defect. The other subclasses of `RBSmalllintTestSuperclassObject` have a defect as a class, or show the correct code.
+
+*Used by*: `General-Rules-Tests` and `Refactoring-Environment-Tests`. `ReleaseTests` ignores my defects by name, so update it when you add some.
 "
 Class {
 	#name : 'ManifestRefactoringCriticsTests',

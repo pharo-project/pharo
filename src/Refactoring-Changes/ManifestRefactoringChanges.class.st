@@ -1,5 +1,19 @@
 "
-Please describe the package using the class comment of the included manifest class. The manifest class also includes other additional metadata for the package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold the changes that a refactoring makes to the code: add a method, rename a class, remove a variable. Each one is an object that a tool can show before it is executed, and that can be undone.
+I check nothing: the conditions of a refactoring are in `Refactoring-Conditions` and `Refactoring-Core`.
+
+## Entry points
+
+- `ReChange` is the root of the changes. `execute` performs a change and answers the change that undoes it.
+- `ReCompositeChange` groups changes. This is what a refactoring produces.
+- `ReChangeManager` executes the changes and keeps those needed to undo and redo them.
+- `ReChangeFactory` creates the changes.
+
+## Interactions with other packages
+
+*Depends on*: `Refactoring-Environment`, and `Shift-ClassBuilder` to change the classes.
+
+*Used by*: `Refactoring-Core`, `Renraku` for the fixes that its critiques propose, `Epicea` and the previews of `NewTools-CodeCritiques`.
 "
 Class {
 	#name : 'ManifestRefactoringChanges',

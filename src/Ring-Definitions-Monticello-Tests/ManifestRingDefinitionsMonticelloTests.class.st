@@ -1,5 +1,5 @@
 "
-Manifest for DEPRECATED package for Ring monticello tests
+I hold the tests of `Ring-Definitions-Monticello`. I am deprecated like it.
 "
 Class {
 	#name : 'ManifestRingDefinitionsMonticelloTests',

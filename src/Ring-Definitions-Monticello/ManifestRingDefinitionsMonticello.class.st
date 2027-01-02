@@ -1,5 +1,6 @@
 "
-Deprecated ring extensions for Monticello.
+I convert the definitions of Monticello, such as `MCMethodDefinition`, into the old Ring model, with `asRingDefinition`.
+I am deprecated like `Ring-Definitions-Core`, which holds this model. For the present model, use `Ring-Monticello`.
 "
 Class {
 	#name : 'ManifestRingDefinitionsMonticello',

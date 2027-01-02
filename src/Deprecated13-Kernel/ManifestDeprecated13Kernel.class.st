@@ -1,6 +1,6 @@
 "
-Deprecated classes and methods of Pharo 13 - Kernel.
-I will be removed in Pharo 17
+I hold the classes and methods of the kernel deprecated in Pharo 13. The others are in `Deprecated13`.
+I will be removed in Pharo 17: the kernel keeps its deprecated code for four versions, the rest of the system for two.
 "
 Class {
 	#name : 'ManifestDeprecated13Kernel',

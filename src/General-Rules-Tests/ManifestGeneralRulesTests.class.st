@@ -1,5 +1,6 @@
 "
-Please describe the package using the class comment of the included manifest class. The manifest class also includes other additional metadata for the package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold the tests of `General-Rules`. The code they check is in `Refactoring-Critics-Tests`, or compiled by the test.
+`ReAbstractRuleTestCase` is the superclass of the test of a rule.
 "
 Class {
 	#name : 'ManifestGeneralRulesTests',

@@ -1,37 +1,20 @@
 "
-This package supports the handling (syntax highlighting and first class manipulation) of small executable examples inline in method comment. 
+I handle the examples written in the comments of methods with `>>>`, such as `""3 + 4 >>> 7""`: an expression, and the result it must have.
+The code editor colours them and shows an icon beside them, which tells if the example is right.
 
-Assuming the following method is defined
+## Entry points
 
-AbstractFileReference >> basename
-            ""Returns the basename, i.e. /foo/gloops.taz basename is 'gloops.taz'""
-            ""'/foo/gloops.taz' asFileReference basename >>> 'gloops.taz'""
-            ^ self fullPath basename
+`pharoDocCommentNodes`, sent to a method, answers its examples. Each one is a `PharoDocCommentNode`, whose `expression` can be evaluated.
 
-The following expression allows one to access to the expression and its expected result. 
+```smalltalk
+(Object >> #>>>) pharoDocCommentNodes
+```
 
-[[[
-| doc |
-doc := (AbstractFileReference >> #basename) ast pharoDocCommentNodes.
-doc first expression 
-> '/foo/gloops.taz' asFileReference basename
-doc result
->  'gloops.taz'
-]]]
+## Interactions with other packages
 
-The code browser will show a little icon with the executed examples.  In that case you will get the original expression, its returned result and the expected result. 
+*Depends on*: `Reflectivity-Tools` for the icons, `Shout` for the colours, and `OpalCompiler-Core` to evaluate the examples.
 
-Now you can also execute manually the expression and you will get a pair containing the result of the 
-
-
-Implementation Notes
-
-- may be PharoDocCommentNode and PharoDocCommentExpression should be subclass of ProgramNode.
-- questions for nicolai
-	it would be nice to address 
-		example expression expressionCode 
-- I renamed expression and result into expressionNode, resultNode. To be able to make the difference between an expression, its expected value and its effective value. 		
-	
+*Used by*: `PharoDocComment-Tests`, which turns the examples into tests, and `DrTests-CommentsToTests`.
 "
 Class {
 	#name : 'ManifestPharoDocComment',

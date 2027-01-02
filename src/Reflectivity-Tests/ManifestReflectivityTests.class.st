@@ -1,3 +1,7 @@
+"
+I hold the tests of `Reflectivity`.
+They install links on my own classes, such as `ReflectivityExamples`, and remove them after each test.
+"
 Class {
 	#name : 'ManifestReflectivityTests',
 	#superclass : 'PackageManifest',

@@ -1,5 +1,10 @@
 "
-I store metadata for this package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser
+I hold the tests of `AST-Core` and those of `ParseTreeRewriter`.
+
+Other test packages use my helpers:
+- `OCCodeSnippet` is a collection of small pieces of code, correct or faulty, with what the tools must answer for each. `OCCodeSnippetTest` is subclassed to run a test on all of them, as `General-Rules-Tests` and `Shout-Tests` do.
+- `OCParseTreeTest` is a superclass for the tests on syntax trees, such as those of `Refactoring-CompilerSupport-Tests`.
+- `OCMockRequestor` records what the compiler tells its requestor.
 "
 Class {
 	#name : 'ManifestASTCoreTests',
