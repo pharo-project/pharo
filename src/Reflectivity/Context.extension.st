@@ -1,6 +1,32 @@
 Extension { #name : 'Context' }
 
 { #category : '*Reflectivity' }
+Context >> blockOf: aCompiledMethod replacing: aCompiledBlock [
+	"Answer the block of aCompiledMethod that takes the place of aCompiledBlock, a block of the method aCompiledMethod replaces.
+	The blocks are matched by their position in their methods, not by their ASTs: the AST of aCompiledBlock is looked up by its pc in the AST of its method. Once links are installed, that AST is the one of aCompiledMethod, with other pcs, so the lookup can answer another node, even the method node.
+	Like #computePCForNewMethod:, this assumes that aCompiledMethod only adds bytecodes, not blocks"
+
+	| oldBlocks newBlocks |
+	oldBlocks := OrderedCollection new.
+	aCompiledBlock method allBlocksDo: [ :each | oldBlocks add: each ].
+	newBlocks := OrderedCollection new.
+	aCompiledMethod allBlocksDo: [ :each | newBlocks add: each ].
+	^ newBlocks at: (oldBlocks identityIndexOf: aCompiledBlock)
+]
+
+{ #category : '*Reflectivity' }
+Context >> comparableDescriptionOf: aSymbolicBytecode [
+	"The description of aSymbolicBytecode, without the block a fullClosure bytecode pushes.
+	That block prints its source, which it looks up by its pc in the AST of its method. For a block of a method replaced by links, that AST is the one of the new method, with other pcs, so the block can print the source of another node, and would not match its new version"
+
+	| description |
+	description := aSymbolicBytecode description.
+	^ (description beginsWith: 'fullClosure:')
+		  ifTrue: [ 'fullClosure: NumCopied: ' , (description substrings: ' ') last ]
+		  ifFalse: [ description ]
+]
+
+{ #category : '*Reflectivity' }
 Context >> computePCForNewMethod: aCompiledMethod [
 
 	| offset currentSymbolicBytecodes newSymbolicBytecodes currentSymbolicBytecodeIndex newSymbolicBytecodeIndex currentBytecode newBytecode |
@@ -37,7 +63,7 @@ Context >> computePCForNewMethod: aCompiledMethod [
 Context >> currentBytecode: currentBytecode equalsToNewBytecode: newBytecode withCurrents: currentSymbolicBytecodes withNews: newSymbolicBytecodes [
 
 	| result |
-	result := currentBytecode description = newBytecode description.
+	result := (self comparableDescriptionOf: currentBytecode) = (self comparableDescriptionOf: newBytecode).
 	^ result
 		  ifTrue: [ true ]
 		  ifFalse: [
@@ -75,19 +101,15 @@ Context >> currentBytecode: currentBytecode equalsToNewBytecode: newBytecode wit
 Context >> method: aCompiledMethod [
 
 	| compiledCode |
-	compiledCode := method ast == aCompiledMethod ast
-		                ifTrue: [ aCompiledMethod ]
-		                ifFalse: [
-			                aCompiledMethod allBlocks detect: [ :compiledBlock |
-				                compiledBlock ast = method ast ] ].
+	compiledCode := method isCompiledBlock
+		                ifTrue: [ self blockOf: aCompiledMethod replacing: method ]
+		                ifFalse: [ aCompiledMethod ].
 
 	1 to: self stackPtr do: [ :index |
 		| obj |
 		obj := self at: index.
 		obj isClosure ifTrue: [
-			obj compiledBlock:
-				(aCompiledMethod allBlocks detect: [ :compiledBlock |
-					 compiledBlock ast = obj compiledBlock ast ]) ] ].
+			obj compiledBlock: (self blockOf: aCompiledMethod replacing: obj compiledBlock) ] ].
 
 	pc := self computePCForNewMethod: compiledCode.
 	method := compiledCode.
