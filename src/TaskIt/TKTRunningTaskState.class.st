@@ -12,15 +12,22 @@ Class {
 { #category : 'cancelling' }
 TKTRunningTaskState >> cancelTaskExecution: aTaskExecution reason: aReason [
 
-	| cancelState activeContext timeoutContext |
+	| process exception waitList |
 
-	cancelState := TKTCancelledTaskState reason: aReason.
+	aTaskExecution setCancelStateWithReason: aReason.
+	process := aTaskExecution executionProcess.
+	exception := TKTCancelledTaskException new
+		             messageText: aReason;
+		             yourself.
+	process isWaiting ifFalse: [ ^ process signalException: exception ].
 
-	activeContext := aTaskExecution executionProcess suspendedContext.
-	timeoutContext := [ cancelState signalCancelledException ] asContext.
-	timeoutContext privSender: activeContext.
-	aTaskExecution executionProcess suspendedContext: timeoutContext.
-	aTaskExecution setCancelStateWithReason: aReason
+	"As in Process>>terminate, skip the release in Semaphore>>critical:
+	if the process never acquired the lock."
+	waitList := process suspend.
+	process suspendedContext:
+		(waitList handleProcessTerminationOfWaitingContext: process suspendedContext).
+	process signalException: exception.
+	waitList ifNotNil: [ process resume ]
 ]
 
 { #category : 'testing' }

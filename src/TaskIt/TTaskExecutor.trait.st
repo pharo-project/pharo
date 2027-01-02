@@ -21,12 +21,13 @@ TTaskExecutor >> exceptionHandler [
 
 { #category : 'executing' }
 TTaskExecutor >> executeTask: aTaskExecution [
-	[ self noteBusy.
-	aTaskExecution noteRunningOn: self.
-	aTaskExecution value.
-	self noteFree ]
+
+	self noteBusy.
+	[ [ aTaskExecution noteRunningOn: self.
+	    aTaskExecution value ]
 		on: Error
-		do: [ :error | self exceptionHandler handleException: error ]
+		do: [ :error | self exceptionHandler handleException: error ] ]
+		ensure: [ self noteFree ]
 ]
 
 { #category : 'testing' }
