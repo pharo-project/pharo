@@ -1,9 +1,9 @@
 Class {
 	#name : 'ReNoPrintStringInPrintOnRuleTest',
-	#superclass : 'ReCodeBasedTestCase',
-	#category : 'Renraku-Tests-Rules',
-	#package : 'Renraku-Tests',
-	#tag : 'Rules'
+	#superclass : 'ReAbstractRuleTestCase',
+	#category : 'General-Rules-Tests-Optimization',
+	#package : 'General-Rules-Tests',
+	#tag : 'Optimization'
 }
 
 { #category : 'printing' }
@@ -17,23 +17,13 @@ ReNoPrintStringInPrintOnRuleTest >> printOn: aStream [
 { #category : 'tests' }
 ReNoPrintStringInPrintOnRuleTest >> testBasicCheck [
 
-	testMethod := testClass >> (testClass compile:
-	'printOn: aStream
-		| anObject |
-		anObject := { ''one'', ''two'' } asOrderedCollection.
-		^ aStream nextPutAll: anObject printString.' ).
+	self assert: (self myCritiquesOnMethod: RePrintStringInPrintOnFixture >> #printOn:) size equals: 1
+]
 
-	self
-		assert: (testMethod critiques anySatisfy: [ :critic | critic rule class = ReNoPrintStringInPrintOnRule ]).
+{ #category : 'tests' }
+ReNoPrintStringInPrintOnRuleTest >> testRuleNotViolated [
 
-	testMethod := testClass >> (testClass compile:
-	'printOn: aStream
-		| anObject |
-		anObject := { ''one'', ''two'' } asOrderedCollection.
-		^ aStream print anObject.').
-
-	self
-		assert: (testMethod critiques noneSatisfy: [ :critic | critic rule class = ReNoPrintStringInPrintOnRule ])
+	self assertEmpty: (self myCritiquesOnMethod: RePrintInPrintOnFixture >> #printOn:)
 ]
 
 { #category : 'tests' }

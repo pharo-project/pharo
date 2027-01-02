@@ -35,3 +35,14 @@ ReAsClassRuleTest >> testRuleWithAsClassIfPresent [
 
 	self assert: (self myCritiquesOnMethod: self class >> #methodWithAsClassIfAbsent) size equals: 1
 ]
+
+{ #category : 'tests' }
+ReAsClassRuleTest >> testTransformation [
+
+	| critique |
+	critique := (self myCritiquesOnMethod: self class >> #methodWithAsClassIfAbsent) first.
+	critique sourceAnchor initializeEnitity: self class >> #methodWithAsClassIfAbsent.
+
+	self assert: critique change class equals: ReAddMethodChange.
+	self assert: (critique change source includesSubstring: 'self class environment at:')
+]

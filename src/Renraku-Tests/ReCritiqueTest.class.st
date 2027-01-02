@@ -67,7 +67,7 @@ ReCritiqueTest >> testTarget [
 ReCritiqueTest >> testTitle [
 	| rule critic |
 
-	rule := (ReAbstractRule allSubclasses select: #isVisible)	 anyOne new.
+	rule := ReNoCommentRuleForTest new.
 	critic := ReAbstractCritique for: thisContext method by: rule.
 
 	self assert: critic title equals: rule name

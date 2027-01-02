@@ -11,7 +11,7 @@ ReBasicScenarioExceptionStrategyTest >> testIgnore [
 	| critiques |
 	ReExceptionStrategy current: ReIgnoreExceptionStrategy.
 
-	self shouldnt: [ critiques := self validationScenario ] raise: MyTestError.
+	self shouldnt: [ critiques := self validationScenario ] raise: ReErrorForTests.
 
 	self assertEmpty: critiques
 ]
@@ -25,7 +25,7 @@ ReBasicScenarioExceptionStrategyTest >> testLog [
 	self
 		shouldnt: [
 			critiques := self validationScenario  ]
-		raise: MyTestError.
+		raise: ReErrorForTests.
 
 	self assert: critiques isNotEmpty.
 	self assert: (
@@ -41,7 +41,7 @@ ReBasicScenarioExceptionStrategyTest >> testPass [
 
 	self
 		should: [ self validationScenario  ]
-		raise: MyTestError
+		raise: ReErrorForTests
 ]
 
 { #category : 'helpers' }
@@ -50,7 +50,7 @@ ReBasicScenarioExceptionStrategyTest >> validationScenario [
 
 	critiques := Set new.
 
-	[ MyTestError signal: self errorMessage ]
+	[ ReErrorForTests signal: self errorMessage ]
 		on: Error
 		do: [ :er |
 			ReExceptionStrategy current

@@ -4,9 +4,9 @@ A ReInstanceSideEqualsMethodProtocolRuleTest is a test class for testing the beh
 Class {
 	#name : 'ReInstanceSideEqualsMethodProtocolRuleTest',
 	#superclass : 'ReProperInstanceMethodProtocolRuleTest',
-	#category : 'Renraku-Tests-Rules',
-	#package : 'Renraku-Tests',
-	#tag : 'Rules'
+	#category : 'General-Rules-Tests-Protocols',
+	#package : 'General-Rules-Tests',
+	#tag : 'Protocols'
 }
 
 { #category : 'accessing' }

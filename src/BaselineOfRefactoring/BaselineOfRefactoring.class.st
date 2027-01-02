@@ -26,6 +26,7 @@ BaselineOfRefactoring >> baseline: spec [
 		package: 'Refactoring-Core-Tests'
 		with: [ spec requires: #( 'Refactoring-Core' 'AST-Core-Tests' 'Refactoring-DataForTesting' 'Refactoring-Changes-Tests' ) ];
 		package: 'Refactoring-Changes-Tests' with: [ spec requires: #( 'Refactoring-Changes' ) ];
+		package: 'Refactoring-Critics' with: [ spec requires: #( 'Refactoring-Changes' 'Refactoring-Environment' ) ];
 		package: 'Refactoring-Critics-Tests';
 		package: 'Refactoring-Environment-Tests' with: [ spec requires: #( 'Refactoring-Environment' ) ];
 		package: 'Refactoring-Transformations-Tests'
@@ -33,6 +34,7 @@ BaselineOfRefactoring >> baseline: spec [
 		group: 'Core'
 		with:
 			#( 'Refactoring-Changes' 'Refactoring-Conditions' 'Refactoring-Core' 'Refactoring-Environment' 'Refactoring-Transformations' );
+		group: 'Critics' with: #( 'Refactoring-Critics' );
 		group: 'Tests'
 		with: #( 'Refactoring-Core-Tests' 'Refactoring-Changes-Tests' 'Refactoring-Critics-Tests' 'Refactoring-Environment-Tests'
 			   'Refactoring-Transformations-Tests' );

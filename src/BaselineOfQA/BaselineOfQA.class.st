@@ -16,11 +16,12 @@ BaselineOfQA >> baseline: spec [
 			package: 'NautilusRefactoring'
 			with: [ spec requires: #( 'Refactoring-UI' ) ].
 
-		spec package: 'Refactoring-Critics'.
+		spec baseline: 'Refactoring' with: [ spec loads: #( 'Critics' ) ].
 		spec baseline: 'Manifest'.
 
 		spec
-			baseline: 'QualityAssistant'.
+			baseline: 'QualityAssistant';
+			baseline: 'QualityAssistantUI'.
 		spec
 			package: 'General-Rules'
 			with: [ spec requires: #( 'QualityAssistant' ) ];
