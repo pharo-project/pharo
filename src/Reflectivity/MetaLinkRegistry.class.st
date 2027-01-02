@@ -50,10 +50,9 @@ MetaLinkRegistry >> addMetaLink: aLink forObject: anObject [
 
 { #category : 'permalinks' }
 MetaLinkRegistry >> canReinstallPermaLink: permalink [
-	^ (self hasPermaLinks: permalink link) not
-		or: [ | slotsOrVarsWithPermalink |
-			slotsOrVarsWithPermalink := self slotSourcesAt: permalink slotOrVarClass.
-			slotsOrVarsWithPermalink flattened noneSatisfy: [ :slotOrVar | permalink slotOrVariable == slotOrVar ] ]
+	"A link goes only once on a variable. The other links of this variable do not matter."
+
+	^ (self permaLinksFor: permalink link) noneSatisfy: [ :each | each slotOrVariable == permalink slotOrVariable ]
 ]
 
 { #category : 'registry access' }

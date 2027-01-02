@@ -34,12 +34,12 @@ DebugPointInstanceVariableTarget >> accessStrategy: aSymbol [
 
 { #category : 'private' }
 DebugPointInstanceVariableTarget >> addUsersOf: aClass to: users [
+	"On the class side, a trait that uses another one does not list its variables, but its own users have them."
 
 	aClass isTrait ifFalse: [ ^ self ].
 	aClass traitUsers do: [ :user |
-		(user slots anySatisfy: [ :slot | slot name = self instanceVariable name ]) ifTrue: [
-			users add: user.
-			self addUsersOf: user to: users ] ]
+		(user slots anySatisfy: [ :slot | slot name = self instanceVariable name ]) ifTrue: [ users add: user ].
+		self addUsersOf: user to: users ]
 ]
 
 { #category : 'announcements' }

@@ -40,14 +40,16 @@ DebugPointTest >> compileTestClass2 [
 
 { #category : 'compiling' }
 DebugPointTest >> compileTestTrait [
-	"Answer a trait with a variable, used by testClass through another trait. testSubclass is a subclass of testClass."
+	"Answer a trait with a variable on each side, used by testClass through another trait. testSubclass is a subclass of testClass."
 
 	| trait usingTrait |
 	trait := ((Trait << #TDummyTestTrait)
 		          slots: { #traitVar };
+		          classSlots: { #traitClassVar };
 		          package: 'DummyPackage') install.
 	trait compile: 'traitVar ^ traitVar'.
 	trait compile: 'traitVar: anObject traitVar := anObject'.
+	trait class compile: 'traitClassVar ^ traitClassVar'.
 	usingTrait := ((Trait << #TDummyTestUsingTrait)
 		               traits: trait;
 		               package: 'DummyPackage') install.
@@ -263,6 +265,14 @@ DebugPointTest >> testBreakDebugPointOnClassVariableWrite [
 		equals:
 			(DummyTestClass classVariableNamed: #ClassVar) assignmentNodes
 				asIdentitySet
+]
+
+{ #category : 'tests' }
+DebugPointTest >> testBreakDebugPointOnTraitClassSideVariable [
+
+	<ignoreNotImplementedSelectors: #( traitClassVar )>
+	dp := DebugPointManager installNew: BreakDebugPoint inClass: self compileTestTrait class onVariableAccessNamed: #traitClassVar.
+	self should: [ testClass traitClassVar ] raise: Break
 ]
 
 { #category : 'tests' }
@@ -1017,6 +1027,22 @@ DebugPointTest >> testTwoDebugPointsOnSameTargetBothActivate [
 	his add: 2.
 	self assertCollection: dp history equals: his.
 	self assertCollection: dp2 history equals: his
+]
+
+{ #category : 'tests' }
+DebugPointTest >> testTwoDebugPointsOnTraitVariable [
+
+	<ignoreNotImplementedSelectors: #( traitVar traitVar: )>
+	| trait |
+	trait := self compileTestTrait.
+	dp := DebugPointManager installNew: BreakDebugPoint inClass: trait onVariableReadNamed: #traitVar.
+	dp2 := DebugPointManager installNew: BreakDebugPoint inClass: trait onVariableWriteNamed: #traitVar.
+	self should: [ testClass new traitVar ] raise: Break.
+	self should: [ testClass new traitVar: 1 ] raise: Break.
+
+	dp remove.
+	self shouldnt: [ testClass new traitVar ] raise: Break.
+	self should: [ testClass new traitVar: 1 ] raise: Break
 ]
 
 { #category : 'tests' }
