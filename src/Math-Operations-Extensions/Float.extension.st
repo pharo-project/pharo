@@ -218,8 +218,15 @@ Float >> closeTo: num precision: aPrecision [
 
 { #category : '*Math-Operations-Extensions' }
 Float >> cos [
-	"Answer the cosine of the receiver taken as an angle in radians."
+	"Answer the cosine of the receiver taken as an angle in radians.
+	For large magnitudes, self + Halfpi loses precision of Halfpi (and for |self| >= 2^53,
+	self + Halfpi = self, making cos return sin). Use the half-angle identity
+	cos(x) = 1 - 2*sin^2(x/2), where dividing by 2.0 is exact in binary floating-point."
 
+	self abs > Twopi ifTrue: [
+		| halfSin |
+		halfSin := (self / 2.0) sin.
+		^ 1.0 - (2.0 * halfSin * halfSin) ].
 	^ (self + Halfpi) sin
 ]
 

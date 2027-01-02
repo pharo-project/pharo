@@ -174,3 +174,22 @@ MathOperationsExtensionsFloatTest >> testRounding [
 	self assert: (10.1234 round: 2) equals: 10.12.
  	self assert: (10.1234 round: 0) equals: 10
 ]
+
+{ #category : 'tests' }
+MathOperationsExtensionsFloatTest >> testCosAtLargeValues [
+
+	| x |
+	x := (10 ** 22) asFloat.
+	self assert: (x cos closeTo: 0.523214785395139).
+	self assert: (x negated cos closeTo: 0.523214785395139).
+	self deny: (x cos closeTo: x sin).
+	self assert: (x sin squared + x cos squared closeTo: 1.0).
+
+	#(1.0e8 1.0e15 1.0e16 1.0e22) do: [ :v |
+		self assert: (v sin squared + v cos squared closeTo: 1.0).
+		self assert: v cos equals: v negated cos ].
+
+	self assert: Float nan cos isNaN.
+	self assert: Float infinity cos isNaN.
+	self assert: Float negativeInfinity cos isNaN
+]
