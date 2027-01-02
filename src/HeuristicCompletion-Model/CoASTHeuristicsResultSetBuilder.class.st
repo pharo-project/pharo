@@ -44,7 +44,6 @@ CoASTHeuristicsResultSetBuilder class >> initializeMessagesHeuristic [
 		MessagesHeuristic :=  OrderedCollection <- {  
 				                      CoSelfMessageHeuristic new .
 				                      CoSuperMessageHeuristic new.
-				                      CoDependencyMessageHeuristics new .
 				                      CoTypedReceiverMessageHeuristic  new .
 				                      CoInitializeInferencedMessageHeuristic  new .
 				                      CoLiteralMessageHeuristic  new . 
@@ -75,7 +74,6 @@ CoASTHeuristicsResultSetBuilder class >> initializeVariablesHeuristic [
 		                      CoLocalScopeVariablesHeuristic new.
 		                      CoWorkspaceVariablesHeuristic new.
 		                      CoInstanceAccessibleVariablesHeuristic new.
-		                      (CoGlobalVariablesHeuristic new globalVariableFetcherClass: CoDependencyGlobalVariableFetcher).
 		                      CoGlobalVariablesHeuristic new } 
 ]
 

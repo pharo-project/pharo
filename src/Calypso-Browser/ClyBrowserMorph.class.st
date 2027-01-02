@@ -475,7 +475,7 @@ ClyBrowserMorph >> itemsForQuery: aQuery [
 
 	^ (aQuery isBoundToEnvironment
 		   ifTrue: [ aQuery ]
-		   ifFalse: [ aQuery withScope: self systemScope ]) execute items
+		   ifFalse: [ aQuery withScope: self systemScope ]) executeForItems
 ]
 
 { #category : 'accessing' }

@@ -223,6 +223,16 @@ ClyQuery >> execute [
 	^scope query: self
 ]
 
+{ #category : 'execution' }
+ClyQuery >> executeForItems [
+	"Execute me and answer the items of the result.
+	Use this instead of reading #items from the result of #execute: when the system is changed while the result is built, another process waits to reset the items and does it as soon as the build is finished. Then #items answers nil"
+
+	| result |
+	result := self execute.
+	^ result protectItemsWhile: [ result items ]
+]
+
 { #category : 'testing' }
 ClyQuery >> executesQuery: aTypedQueryClass [
 	"We should be able to check that given query executes particular kind of query class.
