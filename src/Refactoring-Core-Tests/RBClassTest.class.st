@@ -269,6 +269,39 @@ RBClassTest >> testObjectIsNotAbstract [
 	self deny: objectClass classSide isAbstract
 ]
 
+{ #category : 'tests - methods' }
+RBClassTest >> testParseTreeForSelectorOnUnparseableMethodReturnsNil [
+
+	newClass compile: 'broken ^ 1 +' classified: #accessing.
+	self assert: (newClass parseTreeForSelector: #broken) isNil
+]
+
+{ #category : 'tests - methods' }
+RBClassTest >> testParseTreeResolvesModelAndExistingVariables [
+
+	| tree statements metaTree |
+	newClass
+		compile: 'sample super initialize. ^ { self. instanceVariable1. ClassVariable1. Object yourself }'
+		classified: #accessing.
+	tree := (newClass methodFor: #sample) parseTree.
+	self assert: (tree superMessages includes: #initialize).
+	statements := tree body statements second value statements.
+	self assert: statements first variable isSelfVariable.
+	self assert: statements second variable isInstanceVariable.
+	self assert: statements third variable isClassVariable.
+	self assert: statements fourth receiver variable isGlobalVariable.
+
+	statements := (newClass parseTreeForSelector: #sample) body statements second value statements.
+	self assert: statements second variable isInstanceVariable.
+	self assert: statements third variable isClassVariable.
+
+	newClass classSide
+		compile: 'sampleClassSide ^ ClassVariable1 yourself'
+		classified: #accessing.
+	metaTree := (newClass classSide methodFor: #sampleClassSide) parseTree.
+	self assert: metaTree body statements first value receiver variable isClassVariable
+]
+
 { #category : 'tests' }
 RBClassTest >> testRenameClassVariableKeepsItsKind [
 

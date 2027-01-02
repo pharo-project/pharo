@@ -95,3 +95,11 @@ RBPackage >> realPackageFor: aSymbol [
 
 	self realPackage: (self model environment packageAt: aSymbol ifAbsent: [nil])
 ]
+
+{ #category : 'accessing' }
+RBPackage >> visibleSelectorForSymbol: aSymbol [
+
+	^ realPackage
+		ifNotNil: [ realPackage visibleSelectorForSymbol: aSymbol ]
+		ifNil: [ aSymbol ]
+]

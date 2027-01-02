@@ -106,7 +106,7 @@ RGMethod >> argumentNames [
 RGMethod >> ast [
 	"Answer my AST with semantic analysis. See #parseTree."
 
-	^ self propertyNamed: #ast ifAbsentPut: [ self parseTree doSemanticAnalysisIn: self methodClass ]
+	^ self propertyNamed: #ast ifAbsentPut: [ self parseTree ifNil: [ ^ nil ] ]
 ]
 
 { #category : 'private' }
@@ -361,7 +361,7 @@ RGMethod >> parseTree [
 	tree := OCParser
 		  parseMethod: self sourceCode
 		  onError: [ :str :pos | ^ nil ].
-	tree ifNotNil: [ tree doSemanticAnalysis ].
+	tree ifNotNil: [ tree doSemanticAnalysisIn: self methodClass ].
 	^ tree
 ]
 

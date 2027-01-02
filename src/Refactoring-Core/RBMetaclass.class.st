@@ -94,6 +94,12 @@ RBMetaclass >> isMeta [
 	^true
 ]
 
+{ #category : 'accessing' }
+RBMetaclass >> packageName [
+
+	^ model ifNotNil: [ self instanceSide packageName ]
+]
+
 { #category : 'printing' }
 RBMetaclass >> printOn: aStream [
 	super printOn: aStream.

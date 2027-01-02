@@ -307,7 +307,7 @@ RGBehavior >> cleanTagsWithoutAnnouncemnt [
 { #category : 'accessing' }
 RGBehavior >> compiler [
 
-	^ self class compiler
+	^ self class compiler class: self
 ]
 
 { #category : 'converting' }

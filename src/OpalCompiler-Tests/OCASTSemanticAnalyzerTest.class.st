@@ -7,6 +7,19 @@ Class {
 }
 
 { #category : 'tests' }
+OCASTSemanticAnalyzerTest >> testDoSemanticAnalysisInBehavior [
+
+	| ast returned variable |
+	ast := OCParser parseMethod: 'readX ^ x'.
+	returned := ast doSemanticAnalysisIn: Point.
+	self assert: returned identicalTo: ast.
+	self assert: ast methodClass equals: Point.
+	variable := ast body statements first value variable.
+	self deny: variable isUndeclaredVariable.
+	self assert: variable equals: (Point slotNamed: #x)
+]
+
+{ #category : 'tests' }
 OCASTSemanticAnalyzerTest >> testFaultyMethodArgumentDefiningNode [
 	| ast argNode |
 	ast := OCParser parseFaultyMethod: 'baseline: of:spec ^ spec'.

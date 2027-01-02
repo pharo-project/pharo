@@ -167,6 +167,32 @@ ReChangeTest >> testAddInstanceVariable [
 ]
 
 { #category : 'tests' }
+ReChangeTest >> testAddMethodChangeParseTreeScopesVariablesToChangeClass [
+
+	| change elements metaChange metaElements missingClassChange |
+	change := ReAddMethodChange
+		compile: 'accessMock ^ { instVar. SharedVar }'
+		in: self changeMockClass.
+	self assert: change parseTree methodClass equals: self changeMockClass.
+	elements := change parseTree body statements first value statements.
+	self assert: elements first variable isInstanceVariable.
+	self assert: elements second variable isClassVariable.
+
+	metaChange := ReAddMethodChange
+		compile: 'accessMeta ^ { classInstVar. SharedVar }'
+		in: self changeMockClass class.
+	self assert: metaChange parseTree methodClass equals: self changeMockClass class.
+	metaElements := metaChange parseTree body statements first value statements.
+	self assert: metaElements first variable isInstanceVariable.
+	self assert: metaElements second variable isClassVariable.
+
+	missingClassChange := change
+		renameChangesForClass: self changeMockClass name
+		to: #NonExistentFutureClassForParseTreeTest.
+	self assert: missingClassChange parseTree isMethod
+]
+
+{ #category : 'tests' }
 ReChangeTest >> testAddPool [
 
 	| change |
