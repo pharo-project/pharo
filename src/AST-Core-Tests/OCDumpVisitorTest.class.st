@@ -31,7 +31,7 @@ OCDumpVisitorTest >> testArrayNodeDump [
 	| node dumpedNode |
 	"Empty Array"
 	node := self parseExpression: '{}'.
-	dumpedNode := self compiler evaluate: node dump.
+	dumpedNode := OpalEvaluator new evaluate: node dump.
 
 	self assert: dumpedNode class equals: OCArrayNode.
 	self assert: node class equals: dumpedNode class.
@@ -39,7 +39,7 @@ OCDumpVisitorTest >> testArrayNodeDump [
 
 	"non-empty Array"
 	node := self parseExpression: '{1 + 1. true. Object new}'.
-	dumpedNode := self compiler evaluate: node dump.
+	dumpedNode := OpalEvaluator new evaluate: node dump.
 
 	self assert: dumpedNode class equals: OCArrayNode.
 	self assert: node class equals: dumpedNode class.
@@ -51,7 +51,7 @@ OCDumpVisitorTest >> testAssignmentNodeDump [
 
 	| node dumpedNode |
 	node := self parseExpression: 'a := 3.'.
-	dumpedNode := self compiler evaluate: node dump.
+	dumpedNode := OpalEvaluator new evaluate: node dump.
 
 	self assert: dumpedNode class equals: OCAssignmentNode.
 	self assert: node class equals: dumpedNode class.
@@ -64,7 +64,7 @@ OCDumpVisitorTest >> testBlockNodeDump [
 	| node dumpedNode |
 	"Simple block"
 	node := self parseExpression: '[self]'.
-	dumpedNode := self compiler evaluate: node dump.
+	dumpedNode := OpalEvaluator new evaluate: node dump.
 
 	self assert: dumpedNode class equals: OCBlockNode.
 	self assert: node class equals: dumpedNode class.
@@ -72,7 +72,7 @@ OCDumpVisitorTest >> testBlockNodeDump [
 
 	"Block with argument"
 	node := self parseExpression: '[:each | each]'.
-	dumpedNode := self compiler evaluate: node dump.
+	dumpedNode := OpalEvaluator new evaluate: node dump.
 
 	self assert: dumpedNode class equals: OCBlockNode.
 	self assert: node class equals: dumpedNode class.
@@ -80,7 +80,7 @@ OCDumpVisitorTest >> testBlockNodeDump [
 
 	"Block with arguments and temps"
 	node := self parseExpression: '[:each :i | |a b| a := each. b := i.]'.
-	dumpedNode := self compiler evaluate: node dump.
+	dumpedNode := OpalEvaluator new evaluate: node dump.
 
 	self assert: dumpedNode class equals: OCBlockNode.
 	self assert: node class equals: dumpedNode class.
@@ -92,7 +92,7 @@ OCDumpVisitorTest >> testCascadeNodeDump [
 
 	| node dumpedNode |
 	node := self parseExpression: 'self foo; bar'.
-	dumpedNode := self compiler evaluate: node dump.
+	dumpedNode := OpalEvaluator new evaluate: node dump.
 
 	self assert: dumpedNode class equals: OCCascadeNode.
 	self assert: node class equals: dumpedNode class.
@@ -104,7 +104,7 @@ OCDumpVisitorTest >> testDumpOnObjectMethod [
 
 	| node dumpedNode |
 	node := (Object >> #readSlot:) ast.
-	dumpedNode := self compiler evaluate: node dump.
+	dumpedNode := OpalEvaluator new evaluate: node dump.
 
 	self assert: dumpedNode class equals: OCMethodNode.
 	self assert: node class equals: dumpedNode class.
@@ -123,7 +123,7 @@ OCDumpVisitorTest >> testDumpOnSelfClassMethods [
 		           (self class >> #testReturnNodeDump) }.
 	methods do: [ :each |
 		node := each ast.
-		dumpedNode := self compiler evaluate: node dump.
+		dumpedNode := OpalEvaluator new evaluate: node dump.
 		self assert: dumpedNode class equals: OCMethodNode.
 		self assert: node class equals: dumpedNode class.
 		self assert: node equals: dumpedNode ]
@@ -134,7 +134,7 @@ OCDumpVisitorTest >> testErrorNodeDump [
 
 	| node dumpedNode |
 	node := self parseFaultyExpression: '( +'.
-	dumpedNode := self compiler evaluate: node dump.
+	dumpedNode := OpalEvaluator new evaluate: node dump.
 
 	self assert: dumpedNode class equals: OCParenthesesErrorNode.
 	self assert: node class equals: dumpedNode class.
@@ -148,7 +148,7 @@ OCDumpVisitorTest >> testGlobalNodeDump [
 	"Global nodes are only generated when a semantic analysis is triggered on a method"
 	node := self parseMethod: 'foo ^ Object'.
 	node doSemanticAnalysis.
-	dumpedNode := self compiler evaluate: node dump.
+	dumpedNode := OpalEvaluator new evaluate: node dump.
 	dumpedNode doSemanticAnalysis.
 
 	self assert: dumpedNode statements first value isGlobalVariable.
@@ -161,7 +161,7 @@ OCDumpVisitorTest >> testLiteralArrayNodeDump [
 
 	| node dumpedNode |
 	node := self parseExpression: '#(1 $a true ''a'')'.
-	dumpedNode := self compiler evaluate: node dump.
+	dumpedNode := OpalEvaluator new evaluate: node dump.
 
 	self assert: dumpedNode class equals: OCLiteralArrayNode.
 	self assert: node class equals: dumpedNode class.
@@ -174,7 +174,7 @@ OCDumpVisitorTest >> testLiteralValueNodeDump [
 	| node dumpedNode |
 	"Numeric are literals"
 	node := self parseExpression: '1'.
-	dumpedNode := self compiler evaluate: node dump.
+	dumpedNode := OpalEvaluator new evaluate: node dump.
 
 	self assert: dumpedNode class equals: OCLiteralValueNode.
 	self assert: node class equals: dumpedNode class.
@@ -182,7 +182,7 @@ OCDumpVisitorTest >> testLiteralValueNodeDump [
 
 	"Symbol are literals"
 	node := self parseExpression: '#foo'.
-	dumpedNode := self compiler evaluate: node dump.
+	dumpedNode := OpalEvaluator new evaluate: node dump.
 
 	self assert: dumpedNode class equals: OCLiteralValueNode.
 	self assert: node class equals: dumpedNode class.
@@ -190,7 +190,7 @@ OCDumpVisitorTest >> testLiteralValueNodeDump [
 
 	"Booleans are literals"
 	node := self parseExpression: 'true'.
-	dumpedNode := self compiler evaluate: node dump.
+	dumpedNode := OpalEvaluator new evaluate: node dump.
 
 	self assert: dumpedNode class equals: OCLiteralValueNode.
 	self assert: node class equals: dumpedNode class.
@@ -198,7 +198,7 @@ OCDumpVisitorTest >> testLiteralValueNodeDump [
 
 	"char are literals"
 	node := self parseExpression: '$a'.
-	dumpedNode := self compiler evaluate: node dump.
+	dumpedNode := OpalEvaluator new evaluate: node dump.
 
 	self assert: dumpedNode class equals: OCLiteralValueNode.
 	self assert: node class equals: dumpedNode class.
@@ -206,7 +206,7 @@ OCDumpVisitorTest >> testLiteralValueNodeDump [
 
 	"String are literals"
 	node := self parseExpression: '''a'''.
-	dumpedNode := self compiler evaluate: node dump.
+	dumpedNode := OpalEvaluator new evaluate: node dump.
 
 	self assert: dumpedNode class equals: OCLiteralValueNode.
 	self assert: node class equals: dumpedNode class.
@@ -219,7 +219,7 @@ OCDumpVisitorTest >> testMessageNodeDump [
 	| node dumpedNode |
 	"Simple selector"
 	node := self parseExpression: 'self foo'.
-	dumpedNode := self compiler evaluate: node dump.
+	dumpedNode := OpalEvaluator new evaluate: node dump.
 
 	self assert: dumpedNode class equals: OCMessageNode.
 	self assert: node class equals: dumpedNode class.
@@ -227,7 +227,7 @@ OCDumpVisitorTest >> testMessageNodeDump [
 
 	"With an argument"
 	node := self parseExpression: 'self foo: 1'.
-	dumpedNode := self compiler evaluate: node dump.
+	dumpedNode := OpalEvaluator new evaluate: node dump.
 
 	self assert: dumpedNode class equals: OCMessageNode.
 	self assert: node class equals: dumpedNode class.
@@ -235,7 +235,7 @@ OCDumpVisitorTest >> testMessageNodeDump [
 
 	"With many arguments"
 	node := self parseExpression: 'self foo: 1 bar: 2'.
-	dumpedNode := self compiler evaluate: node dump.
+	dumpedNode := OpalEvaluator new evaluate: node dump.
 
 	self assert: dumpedNode class equals: OCMessageNode.
 	self assert: node class equals: dumpedNode class.
@@ -243,7 +243,7 @@ OCDumpVisitorTest >> testMessageNodeDump [
 
 	"Binary message"
 	node := self parseExpression: '1 + 2'.
-	dumpedNode := self compiler evaluate: node dump.
+	dumpedNode := OpalEvaluator new evaluate: node dump.
 
 	self assert: dumpedNode class equals: OCMessageNode.
 	self assert: node class equals: dumpedNode class.
@@ -255,7 +255,7 @@ OCDumpVisitorTest >> testMethodNodeDump [
 
 	| node dumpedNode |
 	node := self parseMethod: 'foo <useless>'.
-	dumpedNode := self compiler evaluate: node dump.
+	dumpedNode := OpalEvaluator new evaluate: node dump.
 
 	self assert: dumpedNode class equals: OCMethodNode.
 	self assert: node class equals: dumpedNode class.
@@ -267,7 +267,7 @@ OCDumpVisitorTest >> testPragmaNodeDump [
 
 	| node dumpedNode |
 	node := self parseMethod: 'foo <useless>'.
-	dumpedNode := self compiler evaluate: node dump.
+	dumpedNode := OpalEvaluator new evaluate: node dump.
 
 	self assert: dumpedNode pragmas first class equals: OCPragmaNode.
 	self
@@ -281,7 +281,7 @@ OCDumpVisitorTest >> testReturnNodeDump [
 
 	| node dumpedNode |
 	node := self parseExpression: '^ 1 + 1'.
-	dumpedNode := self compiler evaluate: node dump.
+	dumpedNode := OpalEvaluator new evaluate: node dump.
 
 	self assert: dumpedNode class equals: OCReturnNode.
 	self assert: node class equals: dumpedNode class.
@@ -293,7 +293,7 @@ OCDumpVisitorTest >> testSelfNodeDump [
 
 	| node dumpedNode |
 	node := self parseExpression: 'self'.
-	dumpedNode := self compiler evaluate: node dump.
+	dumpedNode := OpalEvaluator new evaluate: node dump.
 
 	self assert: dumpedNode class equals: OCVariableNode.
 	self assert: node class equals: dumpedNode class.
@@ -305,7 +305,7 @@ OCDumpVisitorTest >> testSequenceNodeDump [
 
 	| node dumpedNode |
 	node := self parseExpression: 'foo. bar.'.
-	dumpedNode := self compiler evaluate: node dump.
+	dumpedNode := OpalEvaluator new evaluate: node dump.
 
 	self assert: dumpedNode class equals: OCSequenceNode.
 	self assert: node class equals: dumpedNode class.
@@ -317,7 +317,7 @@ OCDumpVisitorTest >> testSuperNodeDump [
 
 	| node dumpedNode |
 	node := self parseExpression: 'super'.
-	dumpedNode := self compiler evaluate: node dump.
+	dumpedNode := OpalEvaluator new evaluate: node dump.
 
 	self assert: dumpedNode class equals: OCVariableNode.
 	self assert: node class equals: dumpedNode class.
@@ -329,7 +329,7 @@ OCDumpVisitorTest >> testThisContextNodeDump [
 
 	| node dumpedNode |
 	node := self parseExpression: 'thisContext'.
-	dumpedNode := self compiler evaluate: node dump.
+	dumpedNode := OpalEvaluator new evaluate: node dump.
 
 	self assert: dumpedNode class equals: OCVariableNode.
 	self assert: node class equals: dumpedNode class.
@@ -341,7 +341,7 @@ OCDumpVisitorTest >> testVariableNodeDump [
 
 	| node dumpedNode |
 	node := self parseExpression: 'a'.
-	dumpedNode := self compiler evaluate: node dump.
+	dumpedNode := OpalEvaluator new evaluate: node dump.
 
 	self assert: dumpedNode class equals: OCVariableNode.
 	self assert: node class equals: dumpedNode class.

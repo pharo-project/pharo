@@ -255,7 +255,7 @@ def bootstrapImage(){
         isoTesters['SUnit'] = { defineIsoTestStage("SUnit") }
         isoTesters['SystemBenchmark'] = { defineIsoTestStage("SystemBenchmark") }
         isoTesters['Kernel'] = { defineIsoTestStage("Kernel", "\'Kernel-Tests\'  \'Kernel-CodeModel-Tests\'") }
-        isoTesters['Compiler'] = { defineIsoTestStage("Compiler", "\'OpalCompiler-Tests\'  \'DebugInfo-Tests\' \'Kernel-Extended-Tests\' \'Kernel-Tests-WithCompiler\'") }
+        isoTesters['Compiler'] = { defineIsoTestStage("Compiler", "\'AST-Core-Tests\' \'OpalCompiler-Tests\'  \'DebugInfo-Tests\' \'Kernel-Extended-Tests\' \'Kernel-Tests-WithCompiler\'") }
         isoTesters['Equals'] = { defineIsoTestStage("Equals") }
         isoTesters['Files'] = { defineIsoTestStage("Files") }
         isoTesters['Zinc-Character-Encoding'] = { defineIsoTestStage("ZincCharacterEncoding") }
@@ -277,6 +277,7 @@ def bootstrapImage(){
         isoTesters['System-Version'] = { defineIsoTestStage("SystemVersion") }
         isoTesters['Collections'] = { defineIsoTestStage("Collections") }
         isoTesters['CalypsoNavigationModel'] = { defineIsoTestStage("CalypsoNavigationModel") }
+        isoTesters['CalypsoSystemQueries'] = { defineIsoTestStage("CalypsoSystemQueries") }
         isoTesters['ClassAnnotation'] = { defineIsoTestStage("ClassAnnotation") }
         isoTesters['Commander'] = { defineIsoTestStage("Commander") }
         isoTesters['Refactoring'] = { defineIsoTestStage("Refactoring") }

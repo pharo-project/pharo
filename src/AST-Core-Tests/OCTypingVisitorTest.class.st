@@ -120,7 +120,7 @@ OCTypingVisitorTest >> expectedNodeType: aNode [
 		thenDo: [ :comment | | typeString |
 			typeString := (comment contents copyFrom: 2 to: comment contents size - 1).
 			typeString ifEmpty: [ ^ nil ].
-			^ self class compiler evaluate: typeString ].
+			^ OpalEvaluator new evaluate: typeString ].
 	^ nil
 ]
 

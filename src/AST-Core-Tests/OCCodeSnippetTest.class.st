@@ -23,6 +23,21 @@ OCCodeSnippetTest class >> testParameters [
 		  yourself
 ]
 
+{ #category : 'helpers' }
+OCCodeSnippetTest >> compileSnippet: anOCCodeSnippet [
+
+	^ [
+		  OpalCompiler new
+			  permitFaulty: true;
+			  isScripting: anOCCodeSnippet isScripting;
+			  source: anOCCodeSnippet source;
+			  compileOrFail ]
+		  on: OCCompilationError
+		  do: [ :e | "Compilation should success, because its the *faulty* mode"
+				  anOCCodeSnippet ifSkip: #compile then: [ ^ nil ]. "If this is expected, then just return nil" "Otherwise, pass the error"
+				  e pass ]
+]
+
 { #category : 'running' }
 OCCodeSnippetTest >> setUp [
 

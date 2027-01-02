@@ -23,6 +23,14 @@ RGBehavior >> includesVariablesAffectedByModificationOf: modifiedClass [
 ]
 
 { #category : '*Calypso-Ring' }
+RGBehavior >> isUntaggedForCalypso [
+	"The real fix here is to reify package tags in Ring (which is planned to be removed).
+	See issue #15931 for details"
+
+	^ self packageTag isNotNil
+]
+
+{ #category : '*Calypso-Ring' }
 RGBehavior >> metaLevelScope [
 	^self isInstanceSide ifTrue: [ ClyInstanceSideScope ] ifFalse: [ ClyClassSideScope ]
 ]

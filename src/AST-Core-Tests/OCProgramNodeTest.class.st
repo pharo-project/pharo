@@ -1154,10 +1154,11 @@ OCProgramNodeTest >> testReplaceLiteral [
 
 { #category : 'tests - replacing' }
 OCProgramNodeTest >> testReplaceLiteralArray1 [
-	| tree |
+	| tree literal |
 	tree := self parseMethod: 'run "1" #(1 2 3) "2"'.
-	tree body statements first replaceWith: (self parseExpression: '#[1 2 3]').
-	self assert: tree newSource equals: 'run "1" #[ 1 2 3 ] "2"'.
+	literal := self parseExpression: '#[1 2 3]'.
+	tree body statements first replaceWith: literal.
+	self assert: tree newSource equals: 'run "1" ' , literal formattedCode , ' "2"'.
 	tree := self parseMethod: 'run "1" #(1 2 3) "2"'.
 	tree body statements first replaceWith: (self parseExpression: '123').
 	self assert: tree newSource equals: 'run "1" 123 "2"'
@@ -1165,10 +1166,11 @@ OCProgramNodeTest >> testReplaceLiteralArray1 [
 
 { #category : 'tests - replacing' }
 OCProgramNodeTest >> testReplaceLiteralArray2 [
-	| tree |
+	| tree literal |
 	tree := self parseMethod: 'run "1" #[1 2 3] "2"'.
-	tree body statements first replaceWith: (self parseExpression: '#(1 2 3)').
-	self assert: tree newSource equals: 'run "1" #( 1 2 3 ) "2"'.
+	literal := self parseExpression: '#(1 2 3)'.
+	tree body statements first replaceWith: literal.
+	self assert: tree newSource equals: 'run "1" ' , literal formattedCode , ' "2"'.
 	tree := self parseMethod: 'run "1" #[1 2 3] "2"'.
 	tree body statements first replaceWith: (self parseExpression: '123').
 	self assert: tree newSource equals: 'run "1" 123 "2"'

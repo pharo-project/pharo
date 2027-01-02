@@ -9,8 +9,8 @@ Class {
 	#instVars : [
 		'baseline'
 	],
-	#category : 'Tools',
-	#package : 'Tools'
+	#category : 'Tool-Projects',
+	#package : 'Tool-Projects'
 }
 
 { #category : 'instance creation' }

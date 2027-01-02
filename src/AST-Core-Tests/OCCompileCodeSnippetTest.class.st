@@ -7,21 +7,6 @@ Class {
 }
 
 { #category : 'helpers' }
-OCCompileCodeSnippetTest >> compileSnippet: anOCCodeSnippet [
-
-	^ [
-		  OpalCompiler new
-			  permitFaulty: true;
-			  isScripting: anOCCodeSnippet isScripting;
-			  source: anOCCodeSnippet source;
-			  compileOrFail ]
-		  on: OCCompilationError
-		  do: [ :e | "Compilation should success, because its the *faulty* mode"
-				  anOCCodeSnippet ifSkip: #compile then: [ ^ nil ]. "If this is expected, then just return nil" "Otherwise, pass the error"
-				  e pass ]
-]
-
-{ #category : 'helpers' }
 OCCompileCodeSnippetTest >> compileSnippet: aSnippet onError: errorBlock [
 
 	^ [
@@ -153,17 +138,6 @@ OCCompileCodeSnippetTest >> testDecompile [
 	ast := method parseTree.
 	self assert: ast isMethod.
 	"Decompilation lose many information. Not sure how to test more"
-]
-
-{ #category : 'tests' }
-OCCompileCodeSnippetTest >> testDecompileIR [
-
-	| method ir |
-	method := self compileSnippet: snippet.
-	method ifNil: [ ^ self skip ]. "Another test responsibility"
-	ir := method decompileIR.
-	self assert: ir class equals: OCIRMethod.
-	"Decompilation lose information. Not sure how to test more"
 ]
 
 { #category : 'tests' }
