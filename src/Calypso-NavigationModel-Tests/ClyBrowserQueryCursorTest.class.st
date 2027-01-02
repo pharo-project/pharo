@@ -4,7 +4,10 @@ Class {
 	#instVars : [
 		'cursor',
 		'queryResult',
-		'itemObserver'
+		'itemObserver',
+		'itemA',
+		'itemB',
+		'itemC'
 	],
 	#category : 'Calypso-NavigationModel-Tests',
 	#package : 'Calypso-NavigationModel-Tests'
@@ -18,7 +21,7 @@ ClyBrowserQueryCursorTest class >> isAbstract [
 { #category : 'running' }
 ClyBrowserQueryCursorTest >> createQuery [
 	^ClyReturningScopeBasisExampleQuery
-		from: (ClyExampleScope ofAll: {Array. Object. String} in: environment)
+		from: (ClyExampleScope ofAll: {itemA. itemB. itemC} in: environment)
 		as: self createQueryResult
 ]
 
@@ -36,6 +39,9 @@ ClyBrowserQueryCursorTest >> rawResultItems [
 ClyBrowserQueryCursorTest >> setUp [
 	| query |
 	super setUp.
+	itemA := ClyExampleItem named: 'A'.
+	itemB := ClyExampleItem named: 'B'.
+	itemC := ClyExampleItem named: 'C'.
 	query := self createQuery.
 	queryResult := query execute.
 	itemObserver := ClyItemObserverExample new.
@@ -64,12 +70,12 @@ ClyBrowserQueryCursorTest >> testCurrentItem [
 ClyBrowserQueryCursorTest >> testFindItemsSimilarToOthers [
 
 	| found |
-	found := cursor findItemsSimilarTo: ({Class. Array} collect: [:each | each asCalypsoBrowserItem]).
+	found := cursor findItemsSimilarTo: ({ClyExampleItem named: 'absent'. itemA} collect: [:each | each asCalypsoBrowserItem]).
 
 	self assert: found size equals: 1.
-	self assert: found first actualObject equals: Array.
+	self assert: found first actualObject equals: itemA.
 	self assert: found first isPrepared.
-	self assert: found first position equals: (self rawResultItems indexOf: Array)
+	self assert: found first position equals: (self rawResultItems indexOf: itemA)
 ]
 
 { #category : 'tests' }
@@ -77,24 +83,24 @@ ClyBrowserQueryCursorTest >> testFindItemsSimilarToOthersWhenTheyAreNotInCache [
 
 	| found |
 	cursor cleanCache.
-	found := cursor findItemsSimilarTo: ({Class. Array} collect: [:each | each asCalypsoBrowserItem]).
+	found := cursor findItemsSimilarTo: ({ClyExampleItem named: 'absent'. itemA} collect: [:each | each asCalypsoBrowserItem]).
 
 	self assert: found size equals: 1.
-	self assert: found first actualObject equals: Array.
+	self assert: found first actualObject equals: itemA.
 	self assert: found first isPrepared.
-	self assert: found first position equals: (self rawResultItems indexOf: Array)
+	self assert: found first position equals: (self rawResultItems indexOf: itemA)
 ]
 
 { #category : 'tests' }
 ClyBrowserQueryCursorTest >> testFindItemsUsingPredicate [
 
 	| allItems |
-	allItems := cursor findItemsWhere: [:each | each actualObject = Array].
+	allItems := cursor findItemsWhere: [:each | each actualObject = itemA].
 
 	self assert: allItems size equals: 1.
-	self assert: allItems first actualObject equals: Array.
+	self assert: allItems first actualObject equals: itemA.
 	self assert: allItems first isPrepared.
-	self assert: allItems first position equals: (self rawResultItems indexOf: Array)
+	self assert: allItems first position equals: (self rawResultItems indexOf: itemA)
 ]
 
 { #category : 'tests' }
@@ -102,10 +108,10 @@ ClyBrowserQueryCursorTest >> testFindItemsUsingPredicateWhenTheyAreNotInCache [
 
 	| allItems |
 	cursor cleanCache.
-	allItems := cursor findItemsWhere: [:each | each actualObject = Object].
+	allItems := cursor findItemsWhere: [:each | each actualObject = itemB].
 
 	self assert: allItems size equals: 1.
-	self assert: allItems first actualObject equals: Object.
+	self assert: allItems first actualObject equals: itemB.
 	self assert: allItems first isPrepared.
 	self assert: allItems first position equals: 2
 ]
@@ -114,14 +120,14 @@ ClyBrowserQueryCursorTest >> testFindItemsUsingPredicateWhenTheyAreNotInCache [
 ClyBrowserQueryCursorTest >> testFindItemsWithActualObjects [
 
 	| found |
-	found := cursor findItemsWith: {#absentItem1. Array. #absentItem2}.
+	found := cursor findItemsWith: {#absentItem1. itemA. #absentItem2}.
 
 	self assert: found size equals: 3.
 	self assert: found first equals: nil.
 	self assert: found last equals: nil.
-	self assert: found second actualObject equals: Array.
+	self assert: found second actualObject equals: itemA.
 	self assert: found second isPrepared.
-	self assert: found second position equals: (self rawResultItems indexOf: Array)
+	self assert: found second position equals: (self rawResultItems indexOf: itemA)
 ]
 
 { #category : 'tests' }
@@ -129,21 +135,21 @@ ClyBrowserQueryCursorTest >> testFindItemsWithActualObjectsWhenTheyAreNotInCache
 
 	| found |
 	cursor cleanCache.
-	found := cursor findItemsWith: {#absentItem1. Array. #absentItem2}.
+	found := cursor findItemsWith: {#absentItem1. itemA. #absentItem2}.
 
 	self assert: found size equals: 3.
 	self assert: found first equals: nil.
 	self assert: found last equals: nil.
-	self assert: found second actualObject equals: Array.
+	self assert: found second actualObject equals: itemA.
 	self assert: found second isPrepared.
-	self assert: found second position equals: (self rawResultItems indexOf: Array)
+	self assert: found second position equals: (self rawResultItems indexOf: itemA)
 ]
 
 { #category : 'tests' }
 ClyBrowserQueryCursorTest >> testMoveToItemWhichNotSatisfiesCondition [
 
 	| found |
-	found := cursor moveToItemWhich: [:each | each actualObject = Object].
+	found := cursor moveToItemWhich: [:each | each actualObject = itemB].
 	self assert: found.
 	self assert: cursor position equals: 2.
 
@@ -156,11 +162,11 @@ ClyBrowserQueryCursorTest >> testMoveToItemWhichNotSatisfiesCondition [
 ClyBrowserQueryCursorTest >> testMoveToItemWhichSatisfiesCondition [
 
 	| found |
-	found := cursor moveToItemWhich: [:each | each actualObject = Object].
+	found := cursor moveToItemWhich: [:each | each actualObject = itemB].
 
 	self assert: found.
 	self assert: cursor position equals: 2.
-	self assert: cursor currentItem actualObject equals: Object
+	self assert: cursor currentItem actualObject equals: itemB
 ]
 
 { #category : 'tests' }
@@ -168,11 +174,11 @@ ClyBrowserQueryCursorTest >> testMoveToItemWhichSatisfiesConditionWhenItNotExist
 
 	| found |
 	cursor cleanCache.
-	found := cursor moveToItemWhich: [:each | each actualObject = Object].
+	found := cursor moveToItemWhich: [:each | each actualObject = itemB].
 
 	self assert: found.
 	self assert: cursor position equals: 2.
-	self assert: cursor currentItem actualObject equals: Object
+	self assert: cursor currentItem actualObject equals: itemB
 ]
 
 { #category : 'tests' }

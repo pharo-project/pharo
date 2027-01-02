@@ -310,7 +310,8 @@ FTTableMorph >> disableFunction [
 
 { #category : 'event handling' }
 FTTableMorph >> doubleClick: event [
-	
+
+	super doubleClick: event.
 	(self selectionModeStrategy selectableIndexContainingPoint: event cursorPoint) 
 		ifNotNil: [ :index | 
 			lastIndexOnMouseDown = index ifTrue: [ 

@@ -47,8 +47,8 @@ ClyDesiredSelectionTest >> listShows: shownItems withSelected: selectedItems [
 ClyDesiredSelectionTest >> setUp [
 
 	super setUp.
-	item := ClyBrowserItem named: 'size' with: Array.
-	itemOfSameName := ClyBrowserItem named: 'size' with: String.
+	item := ClyBrowserItem named: 'size' with: 'Array>>size'.
+	itemOfSameName := ClyBrowserItem named: 'size' with: 'String>>size'.
 	desiredSelection := ClyDesiredSelection new.
 	currentSelection := ClyItemSelectionStub new
 ]
@@ -80,7 +80,7 @@ ClyDesiredSelectionTest >> testItemSelectedByItsNameIsKeptWhenAnotherSelectedIte
 
 	| otherItem isChanged |
 	"The user selects item and otherItem. The next list has none of them, but it has itemOfSameName, which is selected"
-	otherItem := ClyBrowserItem named: 'other' with: Symbol.
+	otherItem := ClyBrowserItem named: 'other' with: 'Symbol>>other'.
 	self userSelected: { item. otherItem }.
 	self listShows: { itemOfSameName } withSelected: #(  ).
 	desiredSelection restoreCurrentSelection: currentSelection.
@@ -210,7 +210,7 @@ ClyDesiredSelectionTest >> testNewItemsSelectTheOnesOfTheSameNameInATree [
 	"For example, the user selects a tag. In the next list, two open packages have a tag of this name: both are selected"
 
 	| anotherOfSameName |
-	anotherOfSameName := ClyBrowserItem named: 'size' with: Symbol.
+	anotherOfSameName := ClyBrowserItem named: 'size' with: 'Symbol>>size'.
 	self userSelected: { item }.
 	self listShows: { itemOfSameName. anotherOfSameName } withSelected: #(  ).
 
@@ -286,7 +286,7 @@ ClyDesiredSelectionTest >> testUpdateKeepsTheItemSelectedByItsNameWithAnother [
 
 	| otherItem isChanged |
 	"The user selected item and otherItem. This list does not have item, so itemOfSameName is selected with otherItem"
-	otherItem := ClyBrowserItem named: 'other' with: Symbol.
+	otherItem := ClyBrowserItem named: 'other' with: 'Symbol>>other'.
 	self userSelected: { item. otherItem }.
 	self listShows: { itemOfSameName. otherItem } withSelected: { itemOfSameName. otherItem }.
 

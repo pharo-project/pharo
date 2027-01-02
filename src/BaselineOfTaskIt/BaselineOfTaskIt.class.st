@@ -31,10 +31,10 @@ BaselineOfTaskIt >> baselineForCommon: spec [
 		package: #'TaskItDebugger-Tests' with: [ spec requires: #('TaskItDebugger') ].
 
 	spec
-		group: 'core' with: #('TaskIt');
+		group: 'Core' with: #('TaskIt');
 		group: 'Tests' with: #('TaskIt' 'TaskIt-Tests');
 		group: 'default' with: #(
-			'core' 
+			'Core' 
 			'TaskItProcesses' 
 			'TaskItRetry' 
 			'TaskItDebugger' 

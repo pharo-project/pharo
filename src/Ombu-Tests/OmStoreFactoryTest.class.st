@@ -28,6 +28,7 @@ OmStoreFactoryTest >> testStoreNamed [
 
 	| factory store storeAgain anEntry |
 	factory := OmStoreFactory new.
+	factory defaultDirectory ensureCreateDirectory.
 	store := factory named: self aStoreName.
 	storeAgain := factory named: self aStoreName.
 	self assert: storeAgain == store description: 'Singleton'.

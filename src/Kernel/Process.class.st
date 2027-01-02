@@ -398,11 +398,29 @@ Process >> priority [
 { #category : 'accessing' }
 Process >> priority: anInteger [
 	"Set the receiver's priority to anInteger.
-	When changing the process priority we need to yield to make it reschedule the processor"
+	After changing priority, ensure that the new priority is respected by the Processor.
+	If we are waiting on a ProcessList, we must reschedule so that we wait on the
+	correct one for our new priority. If we are active and dropping priority, we must yield,
+	and the yield primitive only works within processes of the same priority--it does not
+	try to resume a process in a higher priority. Both cases can be handled by a
+	suspend/resume, but in the case of the active process, we must handle the resume
+	from a forked process.
+	We must also be careful not to resume a process that was suspended to begin with.
+	(In particular, processes all receive #priority: as part of their creation, before
+	it is safe to resume them.)"
 
-	(anInteger between: Processor lowestPriority and: Processor highestPriority)
-		ifTrue: [ priority := anInteger. Processor interpriorityYield: self ]
-		ifFalse: [ self error: 'Invalid priority: ' , anInteger printString ]
+	| oldPriority |
+	(anInteger between: Processor lowestPriority and: Processor highestPriority) ifFalse: [
+		^self error: 'Invalid priority: ' , anInteger printString ].
+	oldPriority := priority.
+	priority := anInteger.
+	self isReady ifTrue: [
+		self
+			suspend;
+			resume ].
+	(self isActive and: [ priority < oldPriority ]) ifTrue: [
+		[ self resume ] fork.
+		self suspend ]
 ]
 
 { #category : 'process specific' }

@@ -16,11 +16,11 @@ BaselineOfMorphicDesktop >> baseline: spec [
 	<baseline>
 	spec for: #common do: [
 		spec baseline: 'MorphicWidgets'.
-		spec baseline: 'NewValueHolder' with: [ spec loads: 'core' ].
+		spec baseline: 'NewValueHolder' with: [ spec loads: 'Core' ].
 
 		spec baseline: 'Settings'.
 		spec baseline: 'UIManager'.
-		spec baseline: 'FreeType' with: [ spec loads: 'core' ].
+		spec baseline: 'FreeType' with: [ spec loads: 'Core' ].
 		spec package: 'StartupPreferences' with: [ spec requires: #( 'Settings' ) ]. "This should move out of Morphic"
 		spec baseline: 'UnifiedFFI' with: [ spec loads: 'minimal' ].
 		spec package: 'Native-Browser' with: [ spec requires: 'UnifiedFFI' ].

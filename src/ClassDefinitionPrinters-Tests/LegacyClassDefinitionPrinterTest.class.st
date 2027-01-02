@@ -25,12 +25,12 @@ LegacyClassDefinitionPrinterTest >> testArray [
 { #category : 'tests - classes' }
 LegacyClassDefinitionPrinterTest >> testArrayedCollectionWithPoolDictionary [
 
-	self assert: (self forClass: ExampleForTestWithSharedPool)
-		equals: 'Object subclass: #ExampleForTestWithSharedPool
+	self assert: (self forClass: MockWithPool)
+		equals: 'Object subclass: #MockWithPool
 	instanceVariableNames: ''''
 	classVariableNames: ''''
-	poolDictionaries: ''PoolDefiner''
-	category: ''Kernel-Tests-Classes'''
+	poolDictionaries: ''MockPool''
+	category: ''ClassDefinitionPrinters-Tests-Mocks'''
 ]
 
 { #category : 'tests - classes' }
@@ -49,18 +49,18 @@ LegacyClassDefinitionPrinterTest >> testByteString [
 LegacyClassDefinitionPrinterTest >> testClassPool [
 
 	self
-		assert: (self forClass: PoolDefiner)
-		equals: 'SharedPool subclass: #PoolDefiner
+		assert: (self forClass: MockPool)
+		equals: 'SharedPool subclass: #MockPool
 	instanceVariableNames: ''''
 	classVariableNames: ''AnAuthor Gloups''
 	poolDictionaries: ''''
-	category: ''Kernel-Tests-Classes'''
+	category: ''ClassDefinitionPrinters-Tests-Mocks'''
 ]
 
 { #category : 'tests - metaclasses' }
 LegacyClassDefinitionPrinterTest >> testClassSideDoesNotShowPackage [
 
-	self assert: (self forClass: ContextTest class) equals: 'ContextTest class
+	self assert: (self forClass: MockWithPool class) equals: 'MockWithPool class
 	instanceVariableNames: '''''
 ]
 

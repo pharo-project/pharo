@@ -95,6 +95,11 @@ RBLintRule >> checkPackage: aPackage [
 	"Is a hook to specify a check that is performed at the pacakge level"
 ]
 
+{ #category : 'accessing' }
+RBLintRule >> critics [
+	^ self result smallLintCritics
+]
+
 { #category : 'private' }
 RBLintRule >> genericPatternForSelector: aSymbol [
 	^ String streamContents: [ :stream |

@@ -6,7 +6,8 @@ Class {
 	#superclass : 'TestCase',
 	#instVars : [
 		'count',
-		'deferrer'
+		'deferrer',
+		'executed'
 	],
 	#category : 'Ombu-Tests',
 	#package : 'Ombu-Tests'
@@ -27,22 +28,22 @@ OmDeferrerTest >> count: anInteger [
 { #category : 'accessing' }
 OmDeferrerTest >> increase [
 
-	count := count + 1
+	count := count + 1.
+	executed ifNotNil: [ executed signal ]
 ]
 
 { #category : 'tests' }
 OmDeferrerTest >> testExecuteOnceAfterScheduling [
 
-	self skipOnPharoCITestingEnvironment.
-
 	self count: 0.
+	executed := Semaphore new.
 	deferrer := OmDeferrer
 		send: #increase
 		to: self
-		after: 250 milliSeconds.
+		after: 50 milliSeconds.
 
 	deferrer schedule.
-	(Delay forMilliseconds: 350) wait.
+	self deny: (executed waitTimeoutSeconds: 5).
 
 	self assert: self count equals: 1
 ]
@@ -50,9 +51,8 @@ OmDeferrerTest >> testExecuteOnceAfterScheduling [
 { #category : 'tests' }
 OmDeferrerTest >> testExecuteWithoutDelay [
 
-	self skipOnPharoCITestingEnvironment.
-
 	self count: 0.
+	executed := Semaphore new.
 	deferrer := OmDeferrer
 		send: #increase
 		to: self
@@ -62,6 +62,6 @@ OmDeferrerTest >> testExecuteWithoutDelay [
 
 	"Just to document it needs an interruption"
 	self assert: self count equals: 0.
-	Processor yield.
+	self deny: (executed waitTimeoutSeconds: 5).
 	self assert: self count equals: 1
 ]

@@ -728,7 +728,7 @@ RBNamespace >> renamePackage: aRBPackage to: aSymbol [
 { #category : 'accessing' }
 RBNamespace >> repackage: aClass in: aPackage tag: aTag [
 
-	^ changes addChange: (ReClassRepackagingChange repackage: aClass in: aPackage tag: aTag)
+	^ changes addChange: (changeFactory repackage: aClass in: aPackage tag: aTag)
 ]
 
 { #category : 'changes' }
