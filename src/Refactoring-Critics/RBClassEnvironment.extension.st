@@ -1,6 +1,6 @@
 Extension { #name : 'RBClassEnvironment' }
 
-{ #category : '*Manifest-Core' }
+{ #category : '*Refactoring-Critics' }
 RBClassEnvironment >> smallLintCritics [
 	^ self allClasses
 ]

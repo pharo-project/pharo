@@ -1,6 +1,6 @@
 Extension { #name : 'RBVariableEnvironment' }
 
-{ #category : '*Manifest-Core' }
+{ #category : '*Refactoring-Critics' }
 RBVariableEnvironment >> smallLintCritics [
 	^ self classes
 ]

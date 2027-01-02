@@ -31,6 +31,13 @@ Package >> critiques [
 ]
 
 { #category : '*Renraku' }
+Package >> manifestBuilderForRuleChecker: aRuleChecker [
+	"Return the manifestsince the rulechecker is keeping a cache, we ask it back"
+
+	^ aRuleChecker manifestBuilderOfPackage: self
+]
+
+{ #category : '*Renraku' }
 Package >> package [
 	^ self
 ]

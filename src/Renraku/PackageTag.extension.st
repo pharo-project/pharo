@@ -1,6 +1,6 @@
 Extension { #name : 'PackageTag' }
 
-{ #category : '*Manifest-Core' }
+{ #category : '*Renraku' }
 PackageTag >> manifestBuilderForRuleChecker: aRuleChecker [
 	"Return the manifestsince the rulechecker is keeping a cache, we ask it back"
 
