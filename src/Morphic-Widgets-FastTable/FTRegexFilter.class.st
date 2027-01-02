@@ -19,7 +19,11 @@ Class {
 
 { #category : 'matching' }
 FTRegexFilter >> matches: aString [
-	^(regex matchesIn: aString) isNotEmpty
+
+	regex ifNil: [ ^ false ].
+	^ [ regex search: aString ]
+		on: RegexError
+		do: [ false ]
 ]
 
 { #category : 'accessing' }
@@ -34,6 +38,6 @@ FTRegexFilter >> patternFromString: aString [
 	" do not throw an error if the pattern is bad - important in case of auto-accepting"
 
 	^ [ aString asRegexIgnoringCase ]
-		on: RegexSyntaxError
-		do: [ :ex |  ]
+		on: RegexError
+		do: [ nil ]
 ]
