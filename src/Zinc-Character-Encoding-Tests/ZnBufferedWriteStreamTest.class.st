@@ -6,6 +6,19 @@ Class {
 }
 
 { #category : 'tests' }
+ZnBufferedWriteStreamTest >> testNewLine [
+
+	| string |
+	string := String streamContents: [ :stringStream |
+		          (ZnBufferedWriteStream on: stringStream)
+			          nextPutAll: 'one';
+			          newLine;
+			          nextPutAll: 'two';
+			          flush ].
+	self assert: string equals: 'one' , OSPlatform current lineEnding , 'two'
+]
+
+{ #category : 'tests' }
 ZnBufferedWriteStreamTest >> testNextPutAllStartingAt [
 	| string |
 	string := String streamContents: [ :stringStream |

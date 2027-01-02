@@ -83,7 +83,7 @@ TestAsserter class >> logFailure: aString [
 	
 	self isLogging ifTrue:
 		[ self failureLog 
-				cr; 
+				newLine; 
 				nextPutAll: aString; 
 				flush ]
 ]
