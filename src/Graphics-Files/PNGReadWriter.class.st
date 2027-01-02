@@ -780,7 +780,11 @@ PNGReadWriter >> nextImage [
 	[ stream atEnd or: [ self processNextChunk = 'IEND' ] ] whileFalse.
 	idatChunkStream ifNil: [ PNGFormatError signal: 'image data is missing' ].
 	"Set up our form"
-	palette ifNotNil: [ "Dump the palette if it's the same as our standard palette" palette = (StandardColors copyFrom: 1 to: palette size) ifTrue: [ palette := nil ] ].
+	palette ifNotNil: [
+		"Dump the palette if it's the same as our standard palette"
+		(palette size <= StandardColors size and: [
+			 palette = (StandardColors copyFrom: 1 to: palette size) ])
+			ifTrue: [ palette := nil ] ].
 	(depth <= 8 and: [ palette isNotNil ])
 		ifTrue: [
 				form := ColorForm extent: width @ height depth: depth.
@@ -874,17 +878,22 @@ PNGReadWriter >> processBackgroundChunk [
 	"Transcript show: '  BACKGROUND: ',chunk printString."
 	| val red green blue max |
 	colorType = 3 ifTrue:
-		[ backColor := palette at: chunk first + 1.
+		[ palette ifNil: [ PNGFormatError signal: 'bKGD requires PLTE in indexed image' ].
+		chunk size = 1 ifFalse: [ PNGFormatError signal: 'invalid bKGD chunk size' ].
+		chunk first + 1 <= palette size ifFalse: [ PNGFormatError signal: 'bKGD palette index out of bounds' ].
+		backColor := palette at: chunk first + 1.
 		^ self ].
 	max := (2 raisedTo: bitsPerChannel) - 1.
 	(colorType = 0 or: [ colorType = 4 ]) ifTrue:
-		[ val := chunk
+		[ chunk size = 2 ifFalse: [ PNGFormatError signal: 'invalid bKGD chunk size' ].
+		val := chunk
 			unsignedShortAt: 1
 			bigEndian: true.
-		backColor := Color gray: val / max.
+		backColor := Color gray: (val min: max) / max.
 		^ self ].
 	(colorType = 2 or: [ colorType = 6 ]) ifTrue:
-		[ red := chunk
+		[ chunk size = 6 ifFalse: [ PNGFormatError signal: 'invalid bKGD chunk size' ].
+		red := chunk
 			unsignedShortAt: 1
 			bigEndian: true.
 		green := chunk
@@ -894,9 +903,9 @@ PNGReadWriter >> processBackgroundChunk [
 			unsignedShortAt: 5
 			bigEndian: true.
 		backColor := Color
-			r: red / max
-			g: green / max
-			b: blue / max.
+			r: (red min: max) / max
+			g: (green min: max) / max
+			b: (blue min: max) / max.
 		^ self ]
 	"self halt."
 
@@ -998,13 +1007,19 @@ PNGReadWriter >> processInterlaced [
 PNGReadWriter >> processNextChunk [
 	"Read the next chunk from the stream, check its CRC and its position among the other chunks, and process it. Answer the chunk type, so that the caller can stop after the IEND chunk."
 
-	| length chunkType crc chunkCrc |
-	length := self nextLong.
-	chunkType := (self next: 4) asString.
-	(chunk isNil or: [ chunk size ~= length ])
-		ifTrue: [ chunk := self next: length ]
-		ifFalse: [ stream next: length into: chunk startingAt: 1 ].
-	chunkCrc := self nextLong bitXor: 4294967295.
+	| length chunkTypeBytes chunkType crcBytes crc chunkCrc |
+	length := [ self nextLong ]
+		on: Error
+		do: [ PNGFormatError signal: 'truncated PNG chunk length' ].
+	(length between: 0 and: 16r7FFFFFFF)
+		ifFalse: [ PNGFormatError signal: 'invalid PNG chunk length' ].
+	chunkTypeBytes := self next: 4.
+	chunkTypeBytes size = 4 ifFalse: [ PNGFormatError signal: 'truncated PNG chunk type' ].
+	chunkType := chunkTypeBytes asString.
+	chunk := self readChunkPayloadOfLength: length.
+	crcBytes := self next: 4.
+	crcBytes size = 4 ifFalse: [ PNGFormatError signal: 'truncated PNG chunk CRC' ].
+	chunkCrc := (crcBytes unsignedLongAt: 1 bigEndian: true) bitXor: 4294967295.
 	crc := self
 		       updateCrc: 4294967295
 		       from: 1
@@ -1079,7 +1094,11 @@ PNGReadWriter >> processNonInterlaced [
 { #category : 'chunks' }
 PNGReadWriter >> processPLTEChunk [
 	| colorCount i |
+	(chunk isNotEmpty and: [ chunk size \\ 3 = 0 ])
+		ifFalse: [ PNGFormatError signal: 'PLTE chunk size must be a positive multiple of 3' ].
 	colorCount := chunk size // 3.	"TODO - validate colorCount against depth"
+	colorCount <= 256
+		ifFalse: [ PNGFormatError signal: 'PLTE chunk cannot exceed 256 entries' ].
 	palette := Array new: colorCount.
 	0
 		to: colorCount - 1
@@ -1104,6 +1123,7 @@ PNGReadWriter >> processPhysicalPixelChunk [
 PNGReadWriter >> processSBITChunk [
 	| rBits gBits bBits aBits |
 	colorType = 6 ifFalse:[^self].
+	chunk size >= 4 ifFalse: [ PNGFormatError signal: 'invalid sBIT chunk size' ].
 	rBits := chunk at: 1.
 	gBits := chunk at: 2.
 	bBits := chunk at: 3.
@@ -1119,14 +1139,19 @@ PNGReadWriter >> processTransparencyChunk [
 	"Transcript show: '  TRANSPARENCY ',chunk printString."
 	colorType = 0
 		ifTrue:
-			[transparentPixelValue := chunk unsignedShortAt: 1 bigEndian: true.
+			[chunk size = 2 ifFalse: [ PNGFormatError signal: 'invalid tRNS chunk size' ].
+			transparentPixelValue := chunk unsignedShortAt: 1 bigEndian: true.
 			bitsPerChannel <= 8
-				ifTrue: [palette at: transparentPixelValue + 1 put: Color transparent]
+				ifTrue: [
+					transparentPixelValue + 1 <= palette size
+						ifFalse: [ PNGFormatError signal: 'tRNS gray value out of range' ].
+					palette at: transparentPixelValue + 1 put: Color transparent]
 				ifFalse: [palette at: 1 put: Color transparent].
 			^self].
 	colorType = 2
 		ifTrue:
 			[| red green blue |
+			chunk size = 6 ifFalse: [ PNGFormatError signal: 'invalid tRNS chunk size' ].
 			red :=  chunk unsignedShortAt: 1 bigEndian: true.
 			green :=  chunk unsignedShortAt: 3 bigEndian: true.
 			blue :=  chunk unsignedShortAt: 5 bigEndian: true.
@@ -1136,9 +1161,34 @@ PNGReadWriter >> processTransparencyChunk [
 			^self].
 	colorType = 3
 		ifTrue:
-			[chunk withIndexDo: [ :alpha :index |
+			[palette ifNil: [ PNGFormatError signal: 'tRNS requires PLTE in indexed image' ].
+			chunk size <= palette size
+				ifFalse: [ PNGFormatError signal: 'tRNS cannot exceed PLTE entry count' ].
+			chunk withIndexDo: [ :alpha :index |
 				palette at: index put: ((palette at: index) alpha: alpha/255)].
 			^self]
+]
+
+{ #category : 'chunks' }
+PNGReadWriter >> readChunkPayloadOfLength: length [
+	| blockSize remaining out slice |
+	length <= 65536 ifTrue: [
+		slice := self next: length.
+		slice size = length
+			ifFalse: [ PNGFormatError signal: 'truncated PNG chunk data' ].
+		^ slice ].
+	blockSize := 65536.
+	remaining := length.
+	out := WriteStream on: (ByteArray new: blockSize).
+	[ remaining > 0 ] whileTrue: [
+		| toRead |
+		toRead := remaining min: blockSize.
+		slice := self next: toRead.
+		slice size = toRead
+			ifFalse: [ PNGFormatError signal: 'truncated PNG chunk data' ].
+		out nextPutAll: slice.
+		remaining := remaining - toRead ].
+	^ out contents
 ]
 
 { #category : 'pixel copies' }
