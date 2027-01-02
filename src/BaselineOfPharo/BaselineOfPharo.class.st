@@ -209,7 +209,9 @@ BaselineOfPharo >> baseline: spec [
 
 { #category : 'actions' }
 BaselineOfPharo >> postload: loader package: packageSpec [
-	"If we added a github token for the build, we remove it."
+	"If we added a github token for the build, we remove it, once the projects are registered in Iceberg: this asks the github API for their commits."
+
+	(self classNamed: #IcebergSystemProjectRecorder) register.
 
 	OSEnvironment current at: #GITHUB_TOKEN ifPresent: [ :token |
 		| credential |
