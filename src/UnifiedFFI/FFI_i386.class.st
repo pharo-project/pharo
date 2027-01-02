@@ -14,7 +14,3 @@ FFI_i386 class >> isActive [
 	^ Smalltalk vm wordSize = 4
 ]
 
-{ #category : 'default abi' }
-FFI_i386 >> returnSingleFloatsAsDoubles [
-	^ true
-]
