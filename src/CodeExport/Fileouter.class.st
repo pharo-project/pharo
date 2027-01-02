@@ -87,7 +87,9 @@ Fileouter >> fileoutBehavior: aBehavior [
 { #category : 'private - writing' }
 Fileouter >> fileoutBehaviorInitializer: aBehavior [
 
-	(aBehavior includesSelector: #initialize)
+	"As Monticello does, initialize only what has a class-side initialize, and never a trait"
+
+	(aBehavior isTrait not and: [ aBehavior class includesSelector: #initialize ])
 		ifTrue: [exporter writeClassInitializer: aBehavior]
 ]
 
@@ -145,8 +147,19 @@ Fileouter >> packageDefinitions: anObject [
 
 { #category : 'accessing' }
 Fileouter >> sortBehaviors [
+	"A shared pool has to exist when a class that uses it is filed in. When pools use each other, no order does that, and only the superclasses and the traits decide"
 
-	^ Package new sortTopologically: self behaviors
+	| toSort sorted |
+	toSort := Package new sortTopologically: self behaviors.
+	sorted := OrderedCollection new.
+	[ toSort isEmpty ] whileFalse: [
+		| next |
+		next := toSort
+			        detect: [ :behavior |
+				        behavior dependencies , behavior sharedPools noneSatisfy: [ :dependency | toSort includes: dependency ] ]
+			        ifNone: [ toSort first ].
+		sorted add: (toSort remove: next) ].
+	^ sorted
 ]
 
 { #category : 'private - writing' }

@@ -73,6 +73,24 @@ RingChunkImporter >> classes [
 ]
 
 { #category : 'private' }
+RingChunkImporter >> copyContentsOf: aClass to: aTrait [
+	"The methods and the comment of a trait can come before its definition. The trait is then read as a class at first"
+
+	aClass hasComment ifTrue: [
+		aTrait
+			comment: aClass comment content;
+			stamp: aClass stamp ].
+	{
+		(aClass -> aTrait).
+		(aClass classSide -> aTrait classSide) } do: [ :sides |
+			sides key methods do: [ :method |
+				method
+					parent: aTrait;
+					isMeta: sides key isMeta.
+				sides value addMethod: method ] ]
+]
+
+{ #category : 'private' }
 RingChunkImporter >> createClassNamed: className [
 	| rgClass |
 	rgClass := RGClassDefinition named: className.
@@ -87,6 +105,7 @@ RingChunkImporter >> createTraitNamed: traitName [
 	| trait |
 	trait := RGTraitDefinition named: traitName.
 	trait withMetaclass.
+	(package includesClassNamed: traitName) ifTrue: [ self copyContentsOf: (package classNamed: traitName) to: trait ].
 	package addTrait: trait.
 	^ trait
 ]
@@ -102,6 +121,40 @@ RingChunkImporter >> fileInFrom: aStream [
 	| changes |
 	changes := (CodeImporter readStream: aStream) parseChunks.
 	changes do: [ :change | change accept: self ]
+]
+
+{ #category : 'private' }
+RingChunkImporter >> fluidDefinition: aDefinition source: aString [
+
+	| theClass side |
+	theClass := self classNamed: aDefinition className.
+	(aDefinition isTrait and: [ theClass isTrait not ]) ifTrue: [ theClass := self createTraitNamed: aDefinition className ].
+
+	side := aDefinition isMeta
+		        ifTrue: [ theClass classSide ]
+		        ifFalse: [ theClass ].
+	side
+		definitionSource: aString;
+		traitCompositionSource: aDefinition traitCompositionString.
+	"Ring has no place for the slots of a trait"
+	theClass isTrait ifFalse: [
+		side
+			instanceVariables: OrderedCollection new;
+			addInstanceVariables: aDefinition slotNames ].
+	aDefinition isMeta ifTrue: [ ^ self ].
+
+	theClass superclassName: aDefinition superclassName.
+	aDefinition packageName ifNotNil: [ :packageName |
+		theClass
+			package: (RGPackageDefinition named: packageName);
+			packageTag: aDefinition tagName ].
+	theClass isTrait ifTrue: [ ^ self ].
+
+	theClass
+		classVariables: OrderedCollection new;
+		addClassVariables: aDefinition sharedVariableNames;
+		sharedPools: OrderedCollection new;
+		addSharedPools: aDefinition sharedPoolNames
 ]
 
 { #category : 'reading' }
@@ -219,6 +272,8 @@ RingChunkImporter >> visitDoItChunk: aChunk [
 
 	| contents |
 	contents := aChunk contents.
+	(FluidDefinition readFrom: contents ifNone: [ nil ])
+		ifNotNil: [ :definition | ^ self fluidDefinition: definition source: contents ].
 	('*ubclass:*instanceVariableNames:*'
 		match: contents) ifTrue:[^self classDefinition: contents with: aChunk].
 	('* class*instanceVariableNames:*'

@@ -48,8 +48,9 @@ CodeExporterV100 >> writeClassDefinition: aClassDefinition [
 
 { #category : 'writing' }
 CodeExporterV100 >> writeClassDefinitionOf: aClass [ 
+	"Evaluating a fluid definition only answers a class builder: ask it to install the class"
 
-	self writeClassDefinition: aClass oldPharoDefinition
+	self writeClassDefinition: ('({1}) install' format: { aClass definitionString })
 ]
 
 { #category : 'writing' }

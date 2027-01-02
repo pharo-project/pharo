@@ -40,6 +40,8 @@ MCStReader >> addDefinitionsFromDoit: aString [
 MCStReader >> classDefinitionFrom: aRingClass [
 
 	| tokens traitCompositionString lastIndex classTraitCompositionString converter |
+	(FluidDefinition readFrom: aRingClass definitionSource ifNone: [ nil ])
+		ifNotNil: [ :definition | ^ self fluidDefinition: definition from: aRingClass ].
 	tokens := OCParser parseLiterals: aRingClass definitionSource.
 	traitCompositionString := (aRingClass definitionSource readStream
 		                           match: 'uses:';
@@ -103,6 +105,47 @@ MCStReader >> definitions [
 	^ definitions
 ]
 
+{ #category : 'reading' }
+MCStReader >> fluidDefinition: aDefinition from: aRingClass [
+	"See Class>>#asClassDefinition for the way to write a complex slot"
+
+	| metaDefinition hasComplexVariables variablesOf |
+	metaDefinition := FluidDefinition
+		                  readFrom: aRingClass classSide definitionSource asString
+		                  ifNone: [ nil ].
+	hasComplexVariables := aDefinition hasComplexVariables or: [
+		                       metaDefinition isNotNil and: [ metaDefinition hasComplexVariables ] ].
+	variablesOf := [ :definition |
+	               hasComplexVariables
+		               ifTrue: [ definition slotDefinitions ]
+		               ifFalse: [ definition slotNames ] ].
+
+	^ (aDefinition isTrait
+		   ifTrue: [ MCTraitDefinition named: aDefinition className ]
+		   ifFalse: [
+			   (MCClassDefinition named: aDefinition className)
+				   superclassName: aDefinition superclassName;
+				   type: (self typeOfLayout: aDefinition layoutName);
+				   classVarNames: (hasComplexVariables
+						    ifTrue: [ aDefinition sharedVariableDefinitions ]
+						    ifFalse: [ aDefinition sharedVariableNames ]);
+				   poolDictionaryNames: aDefinition sharedPoolNames;
+				   yourself ])
+		  traitComposition: aDefinition traitCompositionString;
+		  classTraitComposition: (metaDefinition
+				   ifNil: [ '{}' ]
+				   ifNotNil: [ metaDefinition traitCompositionString ]);
+		  packageName: (aDefinition packageName ifNil: [ UndefinedPackage undefinedPackageName ]);
+		  tagName: aDefinition tagName;
+		  instVarNames: (variablesOf value: aDefinition);
+		  classInstVarNames: (metaDefinition
+				   ifNil: [ #(  ) ]
+				   ifNotNil: [ variablesOf value: metaDefinition ]);
+		  comment: (self commentFor: aRingClass);
+		  commentStamp: (self commentStampFor: aRingClass);
+		  yourself
+]
+
 { #category : 'evaluating' }
 MCStReader >> loadDefinitions [
 	| filePackage |
@@ -136,6 +179,15 @@ MCStReader >> readStream [
 { #category : 'accessing' }
 MCStReader >> snapshot [
 	^ MCSnapshot fromDefinitions: self definitions
+]
+
+{ #category : 'reading' }
+MCStReader >> typeOfLayout: aSymbol [
+
+	^ self class environment
+		  at: aSymbol
+		  ifPresent: [ :layoutClass | layoutClass mcTypeSymbol ]
+		  ifAbsent: [ aSymbol ]
 ]
 
 { #category : 'reading' }
