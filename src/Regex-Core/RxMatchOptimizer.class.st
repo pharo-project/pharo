@@ -280,8 +280,9 @@ RxMatchOptimizer >> syntaxEpsilon [
 
 { #category : 'double dispatch' }
 RxMatchOptimizer >> syntaxLookaround: lookaroundNode [
+	"What follows a lookaround decides which characters can start a match: accept any."
 
-
+	conditions add: #any.
 	lookarounds add: lookaroundNode
 ]
 
